@@ -8,7 +8,7 @@
 # runners hit rate limits on (HTTP 429). The 3.10 tag is multi-arch (amd64 + arm64 for
 # Apple Silicon); keep its minor line in sync with
 # .mvn/wrapper/maven-wrapper.properties.
-FROM maven:3.10-eclipse-temurin-25 AS build
+FROM maven:3-eclipse-temurin-27 AS build
 WORKDIR /workspace
 
 # The pom selects JDK 25 through maven-toolchains-plugin; register this image's JDK.
