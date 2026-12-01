@@ -8,8 +8,23 @@
  * the API is the authority on whether a token is valid.
  */
 
-export const ACCESS_TOKEN_COOKIE = "sch_at";
-export const REFRESH_TOKEN_COOKIE = "sch_rt";
+/**
+ * Session cookies are `__Host-` cookies when they are `Secure` (production): the browser then accepts them only with
+ * `Secure`, `Path=/` and no `Domain`, so neither a sibling subdomain nor a plain-http response can set or shadow them.
+ * `next dev` over http cannot set `Secure` cookies on every browser, so development keeps the bare names.
+ */
+export function sessionCookieNames(secure: boolean): { access: string; refresh: string } {
+  const prefix = secure ? "__Host-" : "";
+  return { access: `${prefix}sch_at`, refresh: `${prefix}sch_rt` };
+}
+
+export function isSecureEnvironment(): boolean {
+  return process.env.NODE_ENV === "production";
+}
+
+const NAMES = sessionCookieNames(isSecureEnvironment());
+export const ACCESS_TOKEN_COOKIE = NAMES.access;
+export const REFRESH_TOKEN_COOKIE = NAMES.refresh;
 
 /** Refresh when the access token has this many seconds (or fewer) left. */
 export const REFRESH_SKEW_SECONDS = 60;
@@ -32,8 +47,8 @@ export interface SessionCookieOptions {
 }
 
 /**
- * httpOnly (no JavaScript access), `Secure` in production, `SameSite=Lax` and
- * site-wide. `maxAge` is in seconds and is clamped to at least 1 so a bad
+ * httpOnly (no JavaScript access), `Secure` in production (with the `__Host-` names), `SameSite=Lax`,
+ * site-wide and without `Domain`. `maxAge` is in seconds and is clamped to at least 1 so a bad
  * response from the API can never produce a session cookie.
  */
 export function buildSessionCookieOptions(maxAgeSeconds: number, secure: boolean): SessionCookieOptions {
@@ -46,8 +61,12 @@ export function buildSessionCookieOptions(maxAgeSeconds: number, secure: boolean
   };
 }
 
-export function isSecureEnvironment(): boolean {
-  return process.env.NODE_ENV === "production";
+/**
+ * Options that expire a session cookie. A `__Host-` cookie is only replaced (and so only deleted) by a `Set-Cookie` with the
+ * same `Secure` and `Path=/`, so never delete one by name alone.
+ */
+export function buildExpiredSessionCookieOptions(secure: boolean): Omit<SessionCookieOptions, "maxAge"> & { maxAge: 0 } {
+  return { ...buildSessionCookieOptions(1, secure), maxAge: 0 };
 }
 
 /** Maps the API's token response onto cookie lifetimes. */
