@@ -3573,7 +3573,12 @@
     "studentApp": {
       "title": "Student home",
       "body": "Your points and your portfolio are here. For everything else, use the School app on your phone or tablet and sign in with the same class code.",
-      "portfolioLink": "My portfolio"
+      "portfolioLink": "My portfolio",
+      "tiles": {
+        "portfolio": "Show your best work",
+        "messages": "Talk with your class",
+        "calendar": "See what is coming"
+      }
     },
     "teacherRole": {
       "LEAD": "Lead teacher",
@@ -7665,7 +7670,9 @@
         "undo": "Undo",
         "undone": "Undone.",
         "undoFailed": "We couldn't undo this."
-      }
+      },
+      "studentHello": "Hi, {name}!",
+      "studentLead": "Here is what you've earned."
     },
     "attendance": {
       "title": "Attendance",
@@ -7685,7 +7692,8 @@
       },
       "minutesLate": "{minutes} min late",
       "notesNote": "Teachers' notes are not shown here.",
-      "studentTitle": "My attendance"
+      "studentTitle": "My attendance",
+      "studentSubtitle": "Marks your teachers recorded."
     },
     "absence": {
       "title": "Report an absence",

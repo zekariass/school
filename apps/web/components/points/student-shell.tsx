@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { SiteHeader } from "@/components/site-header";
+import { AppHeader } from "@/components/app-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireSession } from "@/lib/server/dal";
 import { StudentHome } from "./student-points-view";
@@ -23,7 +23,7 @@ async function Page() {
     .map((m) => ({ schoolId: m.schoolId, schoolName: m.schoolName, studentId: m.studentId! }));
   return (
     <>
-      <SiteHeader user={{ name: me.displayName }} />
+      <AppHeader me={me} />
       <main id="main" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6">
         <StudentHome schools={schools} name={me.givenName || me.displayName} />
       </main>

@@ -37,7 +37,7 @@ export function AttendanceHistory({ schoolId, studentId, audience, heading }: { 
             <ClipboardCheckIcon className="size-5 text-primary" aria-hidden />
             {audience === "student" ? t("studentTitle") : t("title")}
           </CardTitle>
-          <p className="text-sm text-muted-foreground">{heading ? `${heading} · ` : ""}{t("subtitle")}</p>
+          <p className="text-sm text-muted-foreground">{heading ? `${heading} · ` : ""}{audience === "student" ? t("studentSubtitle") : t("subtitle")}</p>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {history.isPending ? (
