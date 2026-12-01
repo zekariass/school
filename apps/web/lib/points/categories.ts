@@ -41,7 +41,9 @@ export function readableOn(background: string): "#000000" | "#ffffff" {
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   };
   const luminance = 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2);
-  return luminance > 0.4 ? "#000000" : "#ffffff";
+  // Black and white have the same contrast against a colour whose luminance is about 0.179: above that black is the more
+  // readable text, below it white (a higher threshold gave white on mid-tones, such as a green, at only about 2.5:1).
+  return luminance > 0.179 ? "#000000" : "#ffffff";
 }
 
 export function compareCategories(a: CategoryLike, b: CategoryLike): number {

@@ -4017,7 +4017,8 @@
         "absences": "መቅረቶች",
         "feed": "ዜና",
         "portfolio": "የሥራ ስብስብ"
-      }
+      },
+      "tabsLabel": "የክፍል ክፍሎች"
     },
     "roster": {
       "addExisting": "ተማሪዎችን ያክሉ",

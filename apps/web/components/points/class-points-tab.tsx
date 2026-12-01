@@ -68,10 +68,15 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="me-auto text-sm text-muted-foreground" data-testid="class-total">
-          {t("classTotal", { total: data.total ?? 0, count: students.length })}
-        </p>
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-3 shadow-xs">
+        <div className="me-auto flex items-center gap-3">
+          <span aria-hidden className="grid size-12 min-w-12 place-items-center rounded-full bg-points-positive px-2 text-lg font-extrabold text-slate-950 tabular-nums shadow-sm">
+            {data.total ?? 0}
+          </span>
+          <p className="text-sm leading-tight font-semibold" data-testid="class-total">
+            {t("classTotal", { total: data.total ?? 0, count: students.length })}
+          </p>
+        </div>
         {abilities.canAward ? (
           <>
             <Button onClick={() => setSheet({ kind: "class" })} disabled={students.length === 0} data-testid="award-whole-class">
@@ -131,7 +136,8 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
       {students.length === 0 ? (
         <EmptyNotice>{t("noStudents")}</EmptyNotice>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6" aria-label={t("gridLabel")}>
+        <div className="rounded-3xl bg-accent/40 p-3 sm:p-4" data-testid="class-wall">
+        <ul className="grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6" aria-label={t("gridLabel")}>
           {students.map((student) => {
             const on = selected.includes(student.studentId);
             return (
@@ -144,8 +150,8 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
                   disabled={!abilities.canAward}
                   onClick={() => tap(student)}
                   className={cn(
-                    "relative flex min-h-36 w-full flex-col items-center gap-2 rounded-3xl border bg-card p-3 pt-5 text-center shadow-xs transition-all",
-                    "focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none enabled:hover:bg-accent enabled:motion-safe:hover:-translate-y-0.5",
+                    "relative flex min-h-44 w-full flex-col items-center gap-2.5 rounded-3xl border bg-card p-3 pt-6 text-center shadow-sm transition-all",
+                    "focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none enabled:hover:border-primary/40 enabled:hover:shadow-md enabled:motion-safe:hover:-translate-y-0.5",
                     on && "border-primary bg-primary/10 ring-2 ring-primary",
                   )}
                 >
@@ -161,13 +167,14 @@ export function ClassPointsTab({ cls }: { cls: ClassView }) {
                       {on ? <CheckIcon className="size-4" /> : null}
                     </span>
                   ) : null}
-                  <StudentAvatar id={student.studentId} name={student.displayName} mediaId={student.avatar?.id} config={student.avatarConfig} size={72} />
-                  <span className="w-full text-sm leading-tight font-semibold break-words">{student.displayName}</span>
+                  <StudentAvatar id={student.studentId} name={student.displayName} mediaId={student.avatar?.id} config={student.avatarConfig} size={84} />
+                  <span className="w-full text-base leading-tight font-bold break-words">{student.displayName}</span>
                 </button>
               </li>
             );
           })}
         </ul>
+        </div>
       )}
 
       {leaderboard ? <LeaderboardCard classId={cls.id} /> : null}
@@ -200,8 +207,8 @@ function PointBubble({ total, animate }: { total: number; animate: boolean }) {
       key={total}
       data-testid="point-bubble"
       className={cn(
-        "absolute end-2 top-2 grid min-w-8 place-items-center rounded-full px-2 py-0.5 text-sm font-extrabold tabular-nums shadow-sm",
-        negative ? "bg-destructive text-destructive-foreground" : "bg-primary text-primary-foreground",
+        "absolute end-2.5 top-2.5 grid h-8 min-w-8 place-items-center rounded-full px-2 text-sm font-extrabold tabular-nums text-slate-950 shadow-sm",
+        negative ? "bg-points-needs-work" : "bg-points-positive",
         animate && "points-pop",
       )}
     >

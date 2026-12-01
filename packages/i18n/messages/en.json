@@ -4017,7 +4017,8 @@
         "absences": "Absences",
         "feed": "Feed",
         "portfolio": "Portfolio"
-      }
+      },
+      "tabsLabel": "Class sections"
     },
     "roster": {
       "addExisting": "Add students",

@@ -5,8 +5,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList } from "@/components/ui/tabs";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { classAttendanceAbilities } from "@/lib/attendance/access";
@@ -19,11 +18,13 @@ import { ClassFeedTab } from "@/components/feed/class-feed-tab";
 import { ClassPortfolioTab } from "@/components/portfolio/class-portfolio-tab";
 import { ClassPointsTab } from "@/components/points/class-points-tab";
 import { ClassToolkitTab } from "@/components/points/toolkit/class-toolkit-tab";
+import { ClassBanner } from "./class-banner";
 import { ClassCodesTab } from "./class-codes";
 import { ClassConsentTab } from "./consent-views";
 import { ClassGroupsTab } from "./class-groups";
 import { ClassRosterTab } from "./class-roster";
 import { ClassSettingsTab } from "./class-settings";
+import { ClassTabTrigger } from "./class-tabs";
 import { ClassTeachersTab } from "./class-teachers";
 import { useSchool } from "./school-context";
 
@@ -64,24 +65,13 @@ export function ClassDetail({ classId, initialTab, initialDate, initialSlot }: {
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <BackLink />
-      <header className="flex flex-wrap items-center gap-4">
-        <span
-          aria-hidden
-          style={{ backgroundColor: card.color }}
-          className="grid size-20 shrink-0 place-items-center rounded-3xl text-5xl shadow-inner"
-        >
-          {card.icon}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-3xl font-bold">{data.name}</h1>
-          <p className="text-muted-foreground">{[card.grade, card.year].filter(Boolean).join(" · ")}</p>
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            {card.archived ? <Badge variant="outline">{t("archived")}</Badge> : null}
-            <Badge variant="secondary">{t("students", { count: data.studentCount })}</Badge>
-          </div>
-        </div>
-      </header>
+      <ClassBanner
+        card={card}
+        backHref={`/s/${encodeURIComponent(school.slug)}/classes`}
+        backLabel={t("back")}
+        studentsLabel={t("students", { count: data.studentCount })}
+        archivedLabel={t("archived")}
+      />
 
       {card.archived ? (
         <p role="status" className="rounded-xl bg-muted p-3 text-sm font-medium">
@@ -90,65 +80,30 @@ export function ClassDetail({ classId, initialTab, initialDate, initialSlot }: {
       ) : null}
 
       <Tabs
+        className="gap-0"
         value={active}
         onValueChange={(next) => {
           if (active === "attendance") setRollOpened(true);
           setTab(next);
         }}
       >
-        <TabsList className="w-full justify-start overflow-x-auto group-data-[orientation=horizontal]/tabs:h-11">
-          {points.canUse ? (
-            <TabsTrigger value="points" className="min-h-10 flex-none px-4" data-testid="tab-points">
-              {t("tabs.points")}
-            </TabsTrigger>
-          ) : null}
-          {points.canUse ? (
-            <TabsTrigger value="toolkit" className="min-h-10 flex-none px-4" data-testid="tab-toolkit">
-              {t("tabs.toolkit")}
-            </TabsTrigger>
-          ) : null}
-          {attendance.canView ? (
-            <TabsTrigger value="attendance" className="min-h-10 flex-none px-4" data-testid="tab-attendance">
-              {t("tabs.attendance")}
-            </TabsTrigger>
-          ) : null}
-          {attendance.canView ? (
-            <TabsTrigger value="absences" className="min-h-10 flex-none px-4" data-testid="tab-absences">
-              {t("tabs.absences")}
-            </TabsTrigger>
-          ) : null}
-          <TabsTrigger value="feed" className="min-h-10 flex-none px-4" data-testid="tab-feed">
-            {t("tabs.feed")}
-          </TabsTrigger>
-          <TabsTrigger value="portfolio" className="min-h-10 flex-none px-4" data-testid="tab-portfolio">
-            {t("tabs.portfolio")}
-          </TabsTrigger>
-          <TabsTrigger value="roster" className="min-h-10 flex-none px-4">
-            {t("tabs.roster")}
-          </TabsTrigger>
-          <TabsTrigger value="teachers" className="min-h-10 flex-none px-4">
-            {t("tabs.teachers")}
-          </TabsTrigger>
-          {abilities.canTeach ? (
-            <TabsTrigger value="groups" className="min-h-10 flex-none px-4">
-              {t("tabs.groups")}
-            </TabsTrigger>
-          ) : null}
-          {abilities.canTeach ? (
-            <TabsTrigger value="codes" className="min-h-10 flex-none px-4">
-              {t("tabs.codes")}
-            </TabsTrigger>
-          ) : null}
-          {abilities.canTeach ? (
-            <TabsTrigger value="consent" className="min-h-10 flex-none px-4">
-              {t("tabs.consent")}
-            </TabsTrigger>
-          ) : null}
-          {abilities.canLead ? (
-            <TabsTrigger value="settings" className="min-h-10 flex-none px-4">
-              {t("tabs.settings")}
-            </TabsTrigger>
-          ) : null}
+        <TabsList
+          variant="line"
+          aria-label={t("tabsLabel")}
+          className="w-full justify-start gap-0 overflow-x-auto rounded-none border-b p-0 group-data-[orientation=horizontal]/tabs:h-12"
+        >
+          {points.canUse ? <ClassTabTrigger id="points" label={t("tabs.points")} testId="tab-points" /> : null}
+          {points.canUse ? <ClassTabTrigger id="toolkit" label={t("tabs.toolkit")} testId="tab-toolkit" /> : null}
+          {attendance.canView ? <ClassTabTrigger id="attendance" label={t("tabs.attendance")} testId="tab-attendance" /> : null}
+          {attendance.canView ? <ClassTabTrigger id="absences" label={t("tabs.absences")} testId="tab-absences" /> : null}
+          <ClassTabTrigger id="feed" label={t("tabs.feed")} testId="tab-feed" />
+          <ClassTabTrigger id="portfolio" label={t("tabs.portfolio")} testId="tab-portfolio" />
+          <ClassTabTrigger id="roster" label={t("tabs.roster")} />
+          <ClassTabTrigger id="teachers" label={t("tabs.teachers")} />
+          {abilities.canTeach ? <ClassTabTrigger id="groups" label={t("tabs.groups")} /> : null}
+          {abilities.canTeach ? <ClassTabTrigger id="codes" label={t("tabs.codes")} /> : null}
+          {abilities.canTeach ? <ClassTabTrigger id="consent" label={t("tabs.consent")} /> : null}
+          {abilities.canLead ? <ClassTabTrigger id="settings" label={t("tabs.settings")} /> : null}
         </TabsList>
         <TabsContent value="feed" className="pt-4">
           <ClassFeedTab cls={data} />
