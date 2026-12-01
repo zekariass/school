@@ -157,8 +157,12 @@ function FilterChip({ active, onClick, children, testId }: { active: boolean; on
   );
 }
 
-/** A student's own feed (the API answers `GET /me/feed` for them): read, with reactions and comments only where the API allows. */
-export function StudentFeed() {
+/**
+ * A student's own feed (the API answers `GET /me/feed` for them): read, with reactions and comments only where the API allows.
+ * `intro` replaces the feed's own banner: the student's home puts its welcome banner and tiles there, and gives the banner the
+ * id `student-feed-title`, which labels this section.
+ */
+export function StudentFeed({ intro }: { intro?: React.ReactNode }) {
   const t = useTranslations("family.feed");
   const tr = useTranslations("school.feed.redesign");
   const [tab, setTab] = useState<FeedTab>(DEFAULT_TAB);
@@ -177,7 +181,7 @@ export function StudentFeed() {
   return (
     <section aria-labelledby="student-feed-title" data-testid="student-feed">
       <FeedColumns rail={rail} railLabel={tr("rail.label")}>
-        <FeedBanner title={tr("banner.studentTitle")} titleId="student-feed-title" />
+        {intro ?? <FeedBanner title={tr("banner.studentTitle")} titleId="student-feed-title" />}
         <FeedTabs value={tab} onValueChange={setTab}>
           {tab === "feed" ? (
             <>

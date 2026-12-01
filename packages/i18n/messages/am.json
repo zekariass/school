@@ -77,6 +77,7 @@
         "unavailable": "አሁን ከSchool ጋር መገናኘት አልቻልንም። ኢንተርኔትዎን አይተው እንደገና ይሞክሩ።"
       }
     },
+    "otherWays": "ሌሎች የመግቢያ መንገዶች",
     "emergency": {
       "title": "እርስዎ ወይም የሚያውቁት ሰው አደጋ ላይ ከሆነ",
       "fallback": "ሕፃን አደጋ ላይ ከሆነ የአካባቢውን ባለሥልጣናት ያነጋግሩ።"
@@ -3604,7 +3605,12 @@
     "studentApp": {
       "title": "የተማሪ መነሻ",
       "body": "ነጥቦቻችሁና የሥራ ስብስባችሁ እዚህ አሉ። ለሌላው ነገር ሁሉ በስልካችሁ ወይም በታብሌታችሁ ላይ ያለውን School መተግበሪያ ተጠቀሙ፤ በተመሳሳይ የክፍል ኮድ ግቡ።",
-      "portfolioLink": "የሥራ ስብስቤ"
+      "portfolioLink": "የሥራ ስብስቤ",
+      "tiles": {
+        "portfolio": "ምርጥ ሥራዎን ያሳዩ",
+        "messages": "ከክፍልዎ ጋር ይነጋገሩ",
+        "calendar": "የሚመጡትን ይመልከቱ"
+      }
     },
     "teacherRole": {
       "LEAD": "ዋና መምህር",
@@ -4043,7 +4049,8 @@
         "absences": "መቅረቶች",
         "feed": "ዜና",
         "portfolio": "የሥራ ስብስብ"
-      }
+      },
+      "tabsLabel": "የክፍል ክፍሎች"
     },
     "roster": {
       "addExisting": "ተማሪዎችን ያክሉ",
@@ -7696,7 +7703,9 @@
         "undo": "ሰርዝ",
         "undone": "ተሰርዟል።",
         "undoFailed": "ይህን መሰረዝ አልተቻለም።"
-      }
+      },
+      "studentHello": "ሰላም፣ {name}!",
+      "studentLead": "ያገኙትን ይመልከቱ።"
     },
     "attendance": {
       "title": "ተገኝነት",
@@ -7716,7 +7725,8 @@
       },
       "minutesLate": "{minutes} ደቂቃ ዘግይቷል",
       "notesNote": "የመምህራን ማስታወሻዎች እዚህ አይታዩም።",
-      "studentTitle": "የእኔ ተገኝነት"
+      "studentTitle": "የእኔ ተገኝነት",
+      "studentSubtitle": "መምህራንዎ የመዘገቡት ምልክቶች።"
     },
     "absence": {
       "title": "መቅረት ሪፖርት ያድርጉ",

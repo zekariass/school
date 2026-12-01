@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -6,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { FamilyNav } from "./family-nav";
 
 /**
- * Header, tabs and a centered column for the guardian screens (`wide` for the home feed, which has three columns).
+ * Header (with the navigation pills) and a centered column for the guardian screens (`wide` for the home feed, which has three columns).
  * Reads the session inside Suspense (cacheComponents).
  */
 export function FamilyShell({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
@@ -19,11 +20,11 @@ export function FamilyShell({ children, wide = false }: { children: React.ReactN
 
 async function Shell({ children, wide }: { children: React.ReactNode; wide: boolean }) {
   const me = await requireSession();
+  const t = await getTranslations("roles");
   return (
     <>
-      <SiteHeader user={{ name: me.displayName }} />
+      <SiteHeader user={{ name: me.displayName, detail: t("guardian") }} nav={<FamilyNav />} />
       <main id="main" className={cn("mx-auto flex w-full flex-1 flex-col gap-6 px-4 py-6", wide ? "max-w-7xl" : "max-w-3xl")}>
-        <FamilyNav />
         {children}
       </main>
     </>

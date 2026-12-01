@@ -1,5 +1,6 @@
 "use client";
 
+import { BackpackIcon, KeyRoundIcon } from "lucide-react";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
@@ -215,16 +216,27 @@ function PhoneStep({ onSent }: { onSent: (phone: string, expiresIn: number, coun
             ) : null}
           </div>
 
-          {/* A parent with a printed code has no account yet: the code is accepted before signing in. */}
-          <Button asChild variant="ghost">
-            <Link href="/connect">{t("family.connect.open")}</Link>
-          </Button>
-          {/* A student signs in with the class code their teacher gave them (D41), not with a phone number. */}
-          <Button asChild variant="ghost">
-            <Link href="/student-code" data-testid="student-code-link">
-              {t("auth.studentCode.link")}
-            </Link>
-          </Button>
+          <div className="flex items-center gap-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase" aria-hidden>
+            <span className="h-px flex-1 bg-border" />
+            {t("auth.otherWays")}
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {/* A parent with a printed code has no account yet: the code is accepted before signing in. */}
+            <Button asChild variant="outline" className="h-auto min-h-11 py-2.5">
+              <Link href="/connect">
+                <KeyRoundIcon aria-hidden />
+                {t("family.connect.open")}
+              </Link>
+            </Button>
+            {/* A student signs in with the class code their teacher gave them (D41), not with a phone number. */}
+            <Button asChild variant="outline" className="h-auto min-h-11 py-2.5">
+              <Link href="/student-code" data-testid="student-code-link">
+                <BackpackIcon aria-hidden />
+                {t("auth.studentCode.link")}
+              </Link>
+            </Button>
+          </div>
         </form>
       </CardContent>
     </Card>
