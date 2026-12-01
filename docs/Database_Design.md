@@ -1270,7 +1270,7 @@ Who may start a conversation with whom is decided in the service layer from rela
 |---|---|---|
 | `messaging.parent_teacher.enabled` | true | Guardians can message teachers of their child's classes (§29) |
 | `messaging.parent_parent.enabled` | false | Guardians can message other guardians directly |
-| `messaging.student.enabled` | true | Students can use messaging at all (class and group conversations) |
+| `messaging.student.enabled` | false | Students can use messaging at all (class and group conversations). **Off by default** (1 December 2026): a school switches it on after designating a safeguarding lead (`SafeguardingSettingsGuard`, Safeguarding_Rules decision 3) |
 | `messaging.student.min_age` | null | Minimum age for student messaging. Null means no minimum |
 | `messaging.student.teacher_direct.enabled` | false | Teacher↔student direct messages allowed |
 | `messaging.student.teacher_direct.initiator` | TEACHER_ONLY | TEACHER_ONLY or EITHER |

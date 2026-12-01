@@ -176,6 +176,15 @@ export function groupByChild(items: readonly ConversationSummary[]): InboxSectio
   return [...all.filter((section) => section.key !== 'none'), ...all.filter((section) => section.key === 'none')];
 }
 
+/**
+ * A student's Messages tab is hidden only when it is known that student messaging is off in every school they study at
+ * (`capabilities.studentMessagingEnabled`, off by default until a school has a safeguarding lead). Unknown (still loading or
+ * failed) keeps the tab: the inbox shows its own states. A student with no school has nothing to decide.
+ */
+export function studentMessagingHidden(capabilities: readonly ({ studentMessagingEnabled: boolean } | undefined)[]): boolean {
+  return capabilities.length > 0 && capabilities.every((caps) => caps !== undefined && !caps.studentMessagingEnabled);
+}
+
 /** The tab badge: nothing at 0, "99+" past 99. */
 export function badgeText(unread: number | undefined): string | undefined {
   if (!unread || unread <= 0) return undefined;

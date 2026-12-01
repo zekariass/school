@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   accessOf,
   badgeText,
+  studentMessagingHidden,
   editMinutesLeft,
   editRemainingMs,
   groupByChild,
@@ -184,5 +185,20 @@ describe('composing and announcing', () => {
     const old = message({ id: 'm1' });
     const fresh = [old, message({ id: 'm2' }), message({ id: 'm3', mine: true }), message({ id: 'm4', status: 'DELETED' }), message({ id: 'm5', messageType: 'SYSTEM' })];
     expect(incomingFromOthers([old], fresh).map((m) => m.id)).toEqual(['m2']);
+  });
+});
+
+describe('studentMessagingHidden', () => {
+  it('hides the tab only when every school is known to have student messaging off', () => {
+    expect(studentMessagingHidden([{ studentMessagingEnabled: false }])).toBe(true);
+    expect(studentMessagingHidden([{ studentMessagingEnabled: false }, { studentMessagingEnabled: false }])).toBe(true);
+    expect(studentMessagingHidden([{ studentMessagingEnabled: false }, { studentMessagingEnabled: true }])).toBe(false);
+    expect(studentMessagingHidden([{ studentMessagingEnabled: true }])).toBe(false);
+  });
+
+  it('keeps the tab while unknown and for a student without a school', () => {
+    expect(studentMessagingHidden([])).toBe(false);
+    expect(studentMessagingHidden([undefined])).toBe(false);
+    expect(studentMessagingHidden([{ studentMessagingEnabled: false }, undefined])).toBe(false);
   });
 });

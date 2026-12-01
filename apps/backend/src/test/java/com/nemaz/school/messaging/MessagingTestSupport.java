@@ -75,6 +75,11 @@ public abstract class MessagingTestSupport extends MediaTestSupport {
 		UUID co = this.personas.newTeacher(school, label + "-co");
 		UUID subject = this.personas.newTeacher(school, label + "-subject");
 		UUID assistant = this.personas.newTeacher(school, label + "-assistant");
+		// Student messaging is off in a new school (Safeguarding_Rules decision 3). The fixture school has it on, written straight
+		// to the table (no safeguarding lead is designated, so the lead-requirement tests can still start from "no lead"). Tests
+		// of the default, and of switching it on through the guard, use `Personas.newSchool` or switch it off first.
+		this.jdbc.update("insert into settings (key, scope_type, school_id, value) values ('messaging.student.enabled', 'SCHOOL', ?, 'true')",
+				school);
 		UUID classId = this.personas.newClass(school, "1A");
 		this.personas.addTeacherToClass(school, classId, lead, "LEAD", null);
 		this.personas.addTeacherToClass(school, classId, co, "CO_TEACHER", null);

@@ -1,5 +1,7 @@
 package com.nemaz.school.moderation.api;
 
+import java.time.Duration;
+
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.web.Idempotent;
 import com.nemaz.school.moderation.application.EmergencyInfoService;
@@ -11,6 +13,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +23,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Reporting (docs/Safeguarding_Rules.md S1): any signed-in person, students included, and the safety text of the screens. */
+/**
+ * Reporting (docs/Safeguarding_Rules.md S1): any signed-in person, students included. The country safety text of the screens is
+ * the one public read of this module.
+ */
 @RestController
 @Tag(name = "moderation")
 public class ReportController {
@@ -49,10 +56,17 @@ public class ReportController {
 
 	@GetMapping("/api/v1/safety/emergency-info")
 	@Operation(operationId = "getEmergencyInfo", summary = """
-			The country's safety text for the reporting screens ('if a child is in danger contact ...'), in your language. \
-			reviewed false means the wording is a placeholder the owner has not approved. The country is required; a country with no text answers 404 safety.emergency_info_not_found (the text of another country is never served instead).""")
-	public EmergencyInfoView emergencyInfo(@RequestParam String country) {
-		return this.emergency.forCountry(country);
+			The country's safety text ('if a child is in danger contact ...'), in the language of the Accept-Language header. \
+			PUBLIC: no sign-in is needed (a child on the sign-in screen sees it) and the caller is never looked at; the answer \
+			carries only the country, the text and the reviewed flag, and may be cached for five minutes. Limited per client \
+			address (429 safety.emergency_info_rate_limited). reviewed false means the wording is a placeholder the owner has not \
+			approved. The country is required; a country with no text answers 404 safety.emergency_info_not_found (the text of \
+			another country is never served instead).""")
+	public ResponseEntity<EmergencyInfoView> emergencyInfo(@RequestParam String country) {
+		return ResponseEntity.ok()
+			.cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic())
+			.header(HttpHeaders.VARY, HttpHeaders.ACCEPT_LANGUAGE)
+			.body(this.emergency.forCountry(country));
 	}
 
 }

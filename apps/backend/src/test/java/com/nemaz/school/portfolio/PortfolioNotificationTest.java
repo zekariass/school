@@ -167,7 +167,9 @@ class PortfolioNotificationTest extends PortfolioTestSupport {
 		awaitNotifications(p.lead().userId(), "PORTFOLIO_SUBMITTED", 1);
 		UUID submission = this.jdbc.queryForObject("select id from portfolio_approvals where item_id = ? and action = 'SUBMITTED'", UUID.class, id);
 		UUID approval = this.jdbc.queryForObject("select id from portfolio_approvals where item_id = ? and action = 'APPROVED'", UUID.class, id);
-		int before = completedEvents();
+		// the events of THIS school only: publications of other tests that complete meanwhile must not satisfy the wait
+		awaitNoIncompleteEvents(p);
+		int before = completedEvents(p);
 		this.tx.executeWithoutResult((s) -> {
 			for (int i = 0; i < 2; i++) {
 				this.publisher.publishEvent(new PortfolioItemSubmitted(id, p.schoolId(), submission));
@@ -175,7 +177,7 @@ class PortfolioNotificationTest extends PortfolioTestSupport {
 				this.publisher.publishEvent(new PortfolioCommentPosted(comment, id, p.schoolId(), p.guardian1().userId()));
 			}
 		});
-		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(completedEvents()).isGreaterThanOrEqualTo(before + 6));
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(completedEvents(p)).isGreaterThanOrEqualTo(before + 6));
 		assertThat(count(p.guardian1(), "PORTFOLIO_NEW_ITEM")).isEqualTo(1);
 		assertThat(count(p.student1(), "PORTFOLIO_REVIEWED")).isEqualTo(1);
 		assertThat(count(p.student1(), "PORTFOLIO_COMMENT")).isEqualTo(1);
@@ -183,10 +185,16 @@ class PortfolioNotificationTest extends PortfolioTestSupport {
 		assertThat(count(p.co(), "PORTFOLIO_SUBMITTED")).isEqualTo(1);
 	}
 
-	private int completedEvents() {
+	private int completedEvents(Pf p) {
 		return this.jdbc.queryForObject("""
-				select count(*) from event_publication where completion_date is not null and event_type like 'com.nemaz.school.portfolio.%'""",
-				Integer.class);
+				select count(*) from event_publication where completion_date is not null and event_type like 'com.nemaz.school.portfolio.%'
+				  and serialized_event like ?""", Integer.class, "%" + p.schoolId() + "%");
+	}
+
+	private void awaitNoIncompleteEvents(Pf p) {
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(this.jdbc.queryForObject("""
+				select count(*) from event_publication where completion_date is null and event_type like 'com.nemaz.school.portfolio.%'
+				  and serialized_event like ?""", Integer.class, "%" + p.schoolId() + "%")).isZero());
 	}
 
 	@Test

@@ -1,6 +1,8 @@
 import "server-only";
+import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { createApiClient } from "@school/api-client";
+import { forwardedIdentityHeaders, forwardingConfig } from "./client-ip";
 import { getApiOrigin } from "./env";
 import { getAccessToken } from "./session";
 
@@ -18,5 +20,10 @@ export async function createServerApi(locale?: string) {
     baseUrl: getApiOrigin(),
     getAccessToken,
     getLocale: () => resolved,
+    // The real client address of the browser (when the deployment is set up for it), so the API's limits count the browser.
+    getHeaders: async () => {
+      const config = forwardingConfig();
+      return config ? forwardedIdentityHeaders(await headers(), config) : {};
+    },
   });
 }

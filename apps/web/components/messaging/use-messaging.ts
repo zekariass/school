@@ -1,6 +1,6 @@
 "use client";
 
-import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useSyncExternalStore } from "react";
 import { pollInterval } from "@/lib/messaging/doorbell";
 import { mk, MESSAGING_GC_MS } from "@/lib/messaging/keys";
@@ -17,6 +17,9 @@ import {
   fetchUnread,
 } from "@/lib/messaging/queries";
 import { useSocketUp } from "@/lib/messaging/socket-status";
+import { messagingViewer, studentMessagingHidden } from "@/lib/messaging/viewer";
+import { getBrowserApi } from "@/lib/api-client";
+import { unwrap } from "@/lib/api-error";
 
 function subscribeVisibility(onChange: () => void) {
   document.addEventListener("visibilitychange", onChange);
@@ -118,6 +121,32 @@ export function useCapabilities(schoolId: string | undefined) {
     gcTime: MESSAGING_GC_MS,
     retry: false,
   });
+}
+
+/**
+ * True when the signed-in person is a student whose schools all have student messaging switched off (it is off in a new school until
+ * a safeguarding lead is designated): the header then has no messages link. Only a student view reads the capabilities; a failure
+ * or a slow answer keeps the link.
+ */
+export function useStudentMessagingHidden(): boolean {
+  const me = useQuery({
+    queryKey: ["me"] as const,
+    queryFn: async () => unwrap(await getBrowserApi().GET("/api/v1/me")),
+    staleTime: 5 * 60_000,
+    retry: false,
+  }).data;
+  const viewer = me ? messagingViewer(me) : null;
+  const schoolIds = viewer?.isStudent ? [...new Set(me!.memberships.filter((m) => m.type === "STUDENT").map((m) => m.schoolId))] : [];
+  const results = useQueries({
+    queries: schoolIds.map((schoolId) => ({
+      queryKey: mk.capabilities(schoolId),
+      queryFn: () => fetchCapabilities(schoolId),
+      staleTime: 60_000,
+      gcTime: MESSAGING_GC_MS,
+      retry: false,
+    })),
+  });
+  return studentMessagingHidden(!!viewer?.isStudent, results.map((result) => result.data));
 }
 
 export function useContacts(schoolId: string | undefined, studentId: string | undefined, audience: "TEACHERS" | "PARENTS", enabled = true) {

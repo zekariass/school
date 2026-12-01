@@ -146,10 +146,11 @@ class DeliveryTest extends MessagingTestSupport {
 		// in the app at once, the push waits for the end of the recipient's quiet hours
 		assertThat(notificationsOf(m.g1(), "NEW_MESSAGE")).hasSize(1);
 		assertThat(this.pushes.sentTo(token)).isEmpty();
-		assertThat(this.jdbc.queryForObject("""
+		// the inbox row is written with the message, the (held) delivery row by the asynchronous fan-out: wait for it
+		await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(this.jdbc.queryForObject("""
 				select count(*) from notification_deliveries d join notifications n on n.id = d.notification_id
 				where n.user_id = ? and n.type_code = 'NEW_MESSAGE' and d.status = 'QUEUED' and d.not_before is not null""",
-				Integer.class, m.g1().userId())).isEqualTo(1);
+				Integer.class, m.g1().userId())).isEqualTo(1));
 		assertThat(bodies(messagesOf(m.g1(), thread))).containsExactly("evening message");
 	}
 

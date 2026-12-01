@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   const input = parseLoginCodeInput(body);
   if (!input) return problemResponse(request, "bff_bad_request", 400);
 
-  const upstream = await postAuth("login-code", input, localeFromRequest(request));
+  const upstream = await postAuth("login-code", input, localeFromRequest(request), request);
   if (!upstream) return problemResponse(request, "bff_upstream_unavailable", 502);
   if (!upstream.ok) return relay(upstream);
 

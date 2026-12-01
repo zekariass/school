@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   if (refreshToken) {
     // Best effort: even if the API is down the cookies go, and the refresh token
     // expires on its own.
-    await postAuth("logout", { refreshToken }, localeFromRequest(request));
+    await postAuth("logout", { refreshToken }, localeFromRequest(request), request);
   }
   await clearSessionCookies();
   return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });

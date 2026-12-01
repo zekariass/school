@@ -12,6 +12,8 @@ import java.util.stream.Stream;
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.common.security.AccessScope;
+import com.nemaz.school.support.ClientAddress;
+import com.nemaz.school.support.NotificationFanoutSupport;
 import com.nemaz.school.support.Persona;
 import com.nemaz.school.support.Personas;
 import com.nemaz.school.support.Personas.Fixture;
@@ -590,7 +592,12 @@ class AuthorizationMatrixTest {
 				(f) -> Map.of("columnMapping", Map.of("given_name", 0, "father_name", 1, "date_of_birth", 2)), 200, importers,
 				SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
 		cases.add(school("POST import dry run", HttpMethod.POST,
-				(f) -> SCHOOLS + f.schoolA() + imports + "/" + importJob(f, "PREVIEWED") + "/dry-run", null, 202, importers,
+				(f) -> {
+					// every allowed call leaves a dry run VALIDATING until its listener ends it (the file is a fake), and a school
+					// runs at most `school.imports.running-per-school` at once: start each call from none running (429 otherwise)
+					awaitNoRunningImports(f);
+					return SCHOOLS + f.schoolA() + imports + "/" + importJob(f, "PREVIEWED") + "/dry-run";
+				}, null, 202, importers,
 				SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
 		cases.add(school("GET import rows", HttpMethod.GET,
 				(f) -> SCHOOLS + f.schoolA() + imports + "/" + importJob(f, "VALIDATED") + "/rows", null, 200, importers,
@@ -896,6 +903,15 @@ class AuthorizationMatrixTest {
 				values (?, ?, ?, 'IMPORT_FILE', 'SCHOOL', ?, 'school-media-test', ?, 'text/csv', 'OTHER', ?, 'READY', 'matrix.csv')""",
 				id, this.personas.get(SCHOOL_ADMIN_A).userId(), f.schoolA(), f.schoolA(), key, IMPORT_CSV.length());
 		return id.toString();
+	}
+
+	/** Waits until no import of school A is VALIDATING or COMMITTING, so the per-school limit of running imports cannot answer 429. */
+	private void awaitNoRunningImports(Fixture f) {
+		org.awaitility.Awaitility.await("running imports of school A")
+			.atMost(java.time.Duration.ofSeconds(30))
+			.until(() -> this.jdbc.queryForObject(
+					"select count(*) from import_jobs where school_id = ? and status in ('VALIDATING', 'COMMITTING')", Integer.class,
+					f.schoolA()) == 0);
 	}
 
 	/** An import job of school A in the given state (a VALIDATED one has a row that is a possible duplicate). */
@@ -2016,11 +2032,16 @@ class AuthorizationMatrixTest {
 
 	/** Removes every messaging row of school A: each call of the matrix starts from nothing. */
 	private void resetMessaging(Fixture f) {
+		// Student messaging is off in a new school until it has a safeguarding lead and switches it on: the rows below are about who may
+		// do what once it is on (rows about the setting being off are in the messaging tests).
+		this.personas.ensureSafeguardingLead(f.schoolA());
+		this.messagingSettings.set("messaging.student.enabled", com.nemaz.school.tenancy.SettingScope.school(f.schoolA()),
+				this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
 		this.jdbc.update("delete from messages where school_id = ?", f.schoolA());
 		this.jdbc.update("delete from user_blocks where school_id = ?", f.schoolA());
 		this.jdbc.update("delete from conversation_members where school_id = ?", f.schoolA());
 		this.jdbc.update("delete from conversations where school_id = ?", f.schoolA());
-		this.jdbc.update("delete from notifications where school_id = ? and type_code like '%MESSAGE%'", f.schoolA());
+		NotificationFanoutSupport.deleteNotifications(this.jdbc, f.schoolA(), "%MESSAGE%");
 	}
 
 	private UUID msgConversation(Fixture f, String type, String directKind, String groupKind, UUID classId, UUID student,
@@ -2277,7 +2298,13 @@ class AuthorizationMatrixTest {
 	 * the extra ones); the suspended user and anonymous callers get 401. Safeguarding endpoints answer 404 as if nothing existed.
 	 */
 	private record M13Case(String name, HttpMethod method, Function<Fixture, String> url, Function<Fixture, Object> body,
-			Map<String, Integer> allowed, int denied) {
+			Map<String, Integer> allowed, int denied, boolean open) {
+
+		M13Case(String name, HttpMethod method, Function<Fixture, String> url, Function<Fixture, Object> body,
+				Map<String, Integer> allowed, int denied) {
+			this(name, method, url, body, allowed, denied, false);
+		}
+
 	}
 
 	private static Map<String, Integer> m13(int status, String... keys) {
@@ -2385,8 +2412,9 @@ class AuthorizationMatrixTest {
 				(f) -> Map.of("targetType", "POST", "targetId", m13Post(f), "reasonCode", "SPAM"),
 				m13(m13(201, "PLATFORM_ADMIN", "COUNTRY_ADMIN_ET", "ORG_ADMIN", "SCHOOL_ADMIN_A", "TEACHER_SUBJECT_A", "STUDENT_A1", "GUARDIAN_A1"),
 						m13(409, "TEACHER_LEAD_A")), 404));
-		cases.add(new M13Case("GET emergency information", HttpMethod.GET, (f) -> "/api/v1/safety/emergency-info?country=ET", null,
-				m13(200, everyActive), 200));
+		// public (a child on the sign-in screen must see it): nobody is refused, a suspended account and an anonymous caller included
+		cases.add(new M13Case("GET emergency information (public)", HttpMethod.GET, (f) -> "/api/v1/safety/emergency-info?country=ET", null,
+				m13(200), 200, true));
 
 		// --- queues and cases
 		cases.add(new M13Case("GET the school's moderation queue", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + "/moderation/cases", null, queueSeers, 404));
@@ -2456,8 +2484,9 @@ class AuthorizationMatrixTest {
 		return moderationCases().stream().map((c) -> DynamicTest.dynamicTest(c.name(), () -> {
 			List<String> mismatches = new ArrayList<>();
 			for (Map.Entry<String, Persona> entry : everyone.entrySet()) {
-				int expected = "SUSPENDED_USER".equals(entry.getKey()) ? 401 : c.allowed().getOrDefault(entry.getKey(), c.denied());
-				MockHttpServletRequestBuilder builder = request(c.method(), c.url().apply(fixture));
+				int expected = (!c.open() && "SUSPENDED_USER".equals(entry.getKey())) ? 401 : c.allowed().getOrDefault(entry.getKey(), c.denied());
+				// a random address per call: the public reads are limited per address, and every test shares 127.0.0.1
+				MockHttpServletRequestBuilder builder = request(c.method(), c.url().apply(fixture)).with(ClientAddress.fromRandom());
 				if (c.body() != null) {
 					builder = builder.contentType(MediaType.APPLICATION_JSON).content(this.json.writeValueAsString(c.body().apply(fixture)));
 				}
@@ -2466,13 +2495,14 @@ class AuthorizationMatrixTest {
 					mismatches.add(entry.getKey() + ": expected " + expected + " but was " + status);
 				}
 			}
-			MockHttpServletRequestBuilder anonymous = request(c.method(), c.url().apply(fixture));
+			MockHttpServletRequestBuilder anonymous = request(c.method(), c.url().apply(fixture)).with(ClientAddress.fromRandom());
 			if (c.body() != null) {
 				anonymous = anonymous.contentType(MediaType.APPLICATION_JSON).content(this.json.writeValueAsString(c.body().apply(fixture)));
 			}
 			int status = this.mvc.perform(anonymous).andReturn().getResponse().getStatus();
-			if (status != 401) {
-				mismatches.add("anonymous: expected 401 but was " + status);
+			int anonymousExpected = c.open() ? c.denied() : 401;
+			if (status != anonymousExpected) {
+				mismatches.add("anonymous: expected " + anonymousExpected + " but was " + status);
 			}
 			assertThat(mismatches).as(c.name()).isEmpty();
 		}));

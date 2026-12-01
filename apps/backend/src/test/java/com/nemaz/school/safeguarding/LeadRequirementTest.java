@@ -64,6 +64,32 @@ class LeadRequirementTest extends SafeguardingTestSupport {
 	}
 
 	@Test
+	void studentMessagingIsOffInAFreshSchoolAndSwitchingItOnNeedsALead() throws Exception {
+		// a school made the ordinary way, not the messaging fixture (which has it on): nothing was ever set for it
+		UUID school = this.personas.newSchool("lead-req-default");
+		Persona admin = this.personas.schoolAdmin(school, "lead-req-default-admin");
+		UUID classId = this.personas.newClass(school, "1A");
+		UUID studentId = this.personas.newStudent(school, "Abel");
+		this.personas.addStudentToClass(school, classId, studentId);
+		Persona student = this.personas.personaFor("lead-req-default-student", studentId);
+		String capabilities = "/api/v1/schools/" + school + "/messaging/capabilities";
+		assertThat(this.settings.getBoolean("messaging.student.enabled", SettingScope.school(school))).isFalse();
+		assertThat(call(HttpMethod.GET, capabilities, student, null, 200).get("studentMessagingEnabled").asBoolean()).isFalse();
+		assertThat(call(HttpMethod.GET, capabilities, admin, null, 200).get("studentMessagingEnabled").asBoolean()).isFalse();
+		// the other student-facing switches that are guarded are off too
+		for (String key : new String[] { "messaging.student.teacher_direct.enabled", "messaging.student.student_direct.enabled",
+				"messaging.student.media_enabled", "feed.student_contributions.enabled", "announcements.students_enabled" }) {
+			assertThat(this.settings.getBoolean(key, SettingScope.school(school))).as(key).isFalse();
+		}
+		// switching it on is refused until a lead is designated, then allowed
+		assertThat(refusal(school, "messaging.student.enabled", true)).isEqualTo("safeguarding.lead_required");
+		assertThat(call(HttpMethod.GET, capabilities, student, null, 200).get("studentMessagingEnabled").asBoolean()).isFalse();
+		this.personas.ensureSafeguardingLead(school);
+		set(school, "messaging.student.enabled", true);
+		assertThat(call(HttpMethod.GET, capabilities, student, null, 200).get("studentMessagingEnabled").asBoolean()).isTrue();
+	}
+
+	@Test
 	void theRefusalIsAClearStableCodeOverHttpInBothLanguages() throws Exception {
 		Msg m = school("lead-req-http");
 		Persona platformAdmin = this.personas.platformAdmin();
@@ -95,12 +121,23 @@ class LeadRequirementTest extends SafeguardingTestSupport {
 		assertThat(code(call(HttpMethod.PUT, "/api/v1/platform/settings", platformAdmin,
 				body("key", "messaging.student.student_direct.enabled", "value", true, "scope", Map.of("type", "PLATFORM")), 409))).isEqualTo("safeguarding.lead_required_scope");
 		// a school override of false hides a platform value of true: clearing it would enable the feature, so it is guarded too
-		set(m.schoolId(), "messaging.student.enabled", false);
-		assertThat(statusOf(HttpMethod.DELETE, "/api/v1/platform/settings?key=messaging.student.enabled&scopeType=SCHOOL&schoolId=" + m.schoolId(), platformAdmin, null))
-			.isEqualTo(409);
-		safeguardingLead(m, "lead-req-scope-lead");
-		assertThat(statusOf(HttpMethod.DELETE, "/api/v1/platform/settings?key=messaging.student.enabled&scopeType=SCHOOL&schoolId=" + m.schoolId(), platformAdmin, null))
-			.isEqualTo(204);
+		// (the platform may switch student messaging on only with the requirement relaxed; both are put back in the finally)
+		UUID admin = platformAdmin.userId();
+		this.settings.set("safeguarding.require_lead_for_student_messaging", SettingScope.platform(), this.json.valueToTree(false), admin);
+		this.settings.set("messaging.student.enabled", SettingScope.platform(), this.json.valueToTree(true), admin);
+		try {
+			this.settings.set("safeguarding.require_lead_for_student_messaging", SettingScope.platform(), this.json.valueToTree(true), admin);
+			set(m.schoolId(), "messaging.student.enabled", false);
+			assertThat(statusOf(HttpMethod.DELETE, "/api/v1/platform/settings?key=messaging.student.enabled&scopeType=SCHOOL&schoolId=" + m.schoolId(), platformAdmin, null))
+				.isEqualTo(409);
+			safeguardingLead(m, "lead-req-scope-lead");
+			assertThat(statusOf(HttpMethod.DELETE, "/api/v1/platform/settings?key=messaging.student.enabled&scopeType=SCHOOL&schoolId=" + m.schoolId(), platformAdmin, null))
+				.isEqualTo(204);
+		}
+		finally {
+			this.settings.clear("messaging.student.enabled", SettingScope.platform(), admin);
+			this.settings.clear("safeguarding.require_lead_for_student_messaging", SettingScope.platform(), admin);
+		}
 	}
 
 	@Test
@@ -119,7 +156,7 @@ class LeadRequirementTest extends SafeguardingTestSupport {
 		assertThat(before.get("leadCount").asInt()).isZero();
 		assertThat(before.get("leadRequiredForStudentFeatures").asBoolean()).isTrue();
 		assertThat(before.get("guardedSettings").toString()).contains("messaging.student.teacher_direct.enabled");
-		assertThat(before.get("studentFeaturesOnWithoutLead").asBoolean()).isTrue(); // student messaging is on by default
+		assertThat(before.get("studentFeaturesOnWithoutLead").asBoolean()).isTrue(); // the messaging fixture school has student messaging on, with no lead
 		// teachers and strangers cannot see it
 		assertThat(statusOf(HttpMethod.GET, base + "/capability", m.lead(), null)).isEqualTo(403);
 		assertThat(statusOf(HttpMethod.GET, base + "/capability", m.otherAdmin(), null)).isEqualTo(404);

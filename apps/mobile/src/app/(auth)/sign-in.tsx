@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 
 import { phoneSchema, toFieldErrors } from '@school/validation';
 
+import { SignInSafetyLine } from '@/components/moderation/sign-in-safety-line';
 import { PhoneCountryPicker } from '@/components/phone-country-picker';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, Screen, Text, TextField } from '@/components/ui';
@@ -123,6 +124,8 @@ export default function SignInScreen() {
         {/* A parent with a printed code has no account yet: the code is accepted before signing in. */}
         <Button variant="ghost" label={t('family.connect.open')} onPress={() => router.push('/parent-code')} />
       </View>
+
+      <SignInSafetyLine />
 
       <View style={{ alignItems: 'center', gap: spacing[1] }}>
         <Link href="/status" accessibilityRole="link" style={{ paddingVertical: spacing[2] }}>

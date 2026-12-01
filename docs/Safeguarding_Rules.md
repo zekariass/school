@@ -315,9 +315,12 @@ test. Please confirm or relax each one.
     `.group_create` = STUDENTS_WITH_APPROVAL and `feed.student_contributions.enabled`, when the **effective value goes from off to on**
     (also by clearing an override that hid a higher "on"). Switching on **above the school** (organization, country, platform) is
     refused (`safeguarding.lead_required_scope`) because it would apply to schools that may have no lead.
-    **OPEN QUESTION (child safety): `messaging.student.enabled` is ON by default**, so a school that never touched it has student
-    class messaging without a lead; the rule only blocks the switch-on. Making the default OFF is a one-line seed change plus test
-    updates, recommended before any pilot. The capability endpoint reports `studentFeaturesOnWithoutLead` so the screens can warn.
+    **Resolved (1 December 2026): `messaging.student.enabled` is OFF by default** (`R__20_definitions.sql`), so a school gets student
+    class messaging only by switching it on, which the guard allows only once a safeguarding lead exists. The other student-facing
+    switches were already off (`teacher_direct`, `student_direct`, `media_enabled`, `feed.student_contributions.enabled`,
+    `announcements.students_enabled`); `portfolio.student_create.enabled` is on by default and is not guarded (a student's own work
+    goes to a teacher's review before anybody else sees it). The capability endpoint still reports
+    `studentFeaturesOnWithoutLead` for schools that switched something on before the rule (existing overrides are untouched).
 
 ### Retention and platform data
 
@@ -325,7 +328,13 @@ test. Please confirm or relax each one.
     suspension still in force is kept. The reported content (posts, messages, media) is **not** purged by moderation: hidden and
     removed content stays with its owner for the period by the evidence hold, and a later retention job of the owning modules must
     release it (not built).
-28. **`GET /safety/emergency-info` needs sign-in** (every user of the apps is signed in); it serves the text in the caller's language,
-    English as the fallback. The Ethiopian text is a placeholder, flagged `reviewed: false` in the table, the API and the seed.
+28. **`GET /safety/emergency-info` is public** (changed 1 December 2026: a child on the sign-in or class-code screen must be able to
+    see where to get help, so it needs no sign-in and never looks at who calls). It answers only `{country, text, reviewed}` in the
+    language of `Accept-Language` (English as the fallback), may be cached for five minutes (`Cache-Control: public`, `Vary:
+    Accept-Language`; errors are not cached), and is limited per client address (`safeguarding.emergency_info.per_minute`, platform
+    or country setting, default 60 a minute; 429 `safety.emergency_info_rate_limited`). The web sign-in pages and the phone's sign-in
+    and student-code screens show it ("If you or someone you know is in danger") for the platform default country, and a static
+    translated sentence ("If a child is in danger, contact the local authorities.") when the call fails or the country has no text:
+    never another country's text. The Ethiopian text is a placeholder, flagged `reviewed: false` in the table, the API and the seed.
 29. **Rate limits** (all fixed windows): reports 20/day (students 10), case-bound reads 60/hour, incident opens 60/hour, incident lists
     120/hour, concerns 30/day. Each answers 429 with its own stable code.

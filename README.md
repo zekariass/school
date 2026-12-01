@@ -134,6 +134,15 @@ tab (never in URLs, storage or query caches), so reloading the print page asks y
   and `/api/bff/*` must come from this origin (`Origin` header, or
   `Sec-Fetch-Site: same-origin`); it defaults to the origin of the request URL,
   so set it only behind a proxy that rewrites the host.
+- `SCHOOL_WEB_FORWARDED_IP_SECRET`, `SCHOOL_WEB_TRUST_PROXY`, `SCHOOL_WEB_CLIENT_IP_HEADER` (server-only, all
+  optional): the real client address of a browser, passed to the API so web sign-ins have a rate-limit bucket
+  per client and not one for the whole web server (U-40). The secret must be the API's
+  `SCHOOL_WEB_FORWARDED_IP_SECRET` (at least 32 characters); without it nothing is forwarded. The address is
+  read only from the header named by `SCHOOL_WEB_CLIENT_IP_HEADER` (default `x-forwarded-for`; Cloudflare:
+  `cf-connecting-ip`), first hop only, and only while `SCHOOL_WEB_TRUST_PROXY=true` (default `false`). Turn
+  trust on only when the reverse proxy **overwrites** that header and the web container cannot be reached
+  except through the proxy; otherwise a client could name any address. The secret is sent to the API only and
+  never reaches a browser; `X-School-*` headers sent by a browser are discarded by the BFF.
 - `NEXT_PUBLIC_UPLOAD_MODE` (build-time, `direct` by default): `direct` PUTs files from the
   browser straight to the presigned storage URL (the bucket needs a CORS rule for the web
   origin); `proxy` streams them through `PUT /api/bff/uploads/{mediaId}` instead, for buckets
@@ -211,6 +220,7 @@ They configure, besides the database:
 | `SCHOOL_AUTH_OTP_PEPPER` | **Required.** HMAC key (≥ 32 characters) of stored one-time-code hashes. Secret; changing it invalidates codes in flight only. |
 | `SCHOOL_SAFEGUARDING_ENCRYPTION_ACTIVE_KEY_ID`, `SCHOOL_SAFEGUARDING_ENCRYPTION_KEYS_K1` (`_K2`, ... for rotation) | **Required in `staging` and `prod`** (startup is refused without a valid key). AES-256 keys (base64 of 32 random bytes, `openssl rand -base64 32`) that encrypt safeguarding incidents; the active id encrypts new text, every listed key still decrypts. Secret. The `local` profile has a development key in `application-local.yaml` (refused when deployed). Without any key (a bare `docker run`) safeguarding incidents cannot be stored or read (503 `safeguarding.encryption_unavailable`). |
 | `SCHOOL_ATTENDANCE_SECRETS_ACTIVE_KEY_ID`, `SCHOOL_ATTENDANCE_SECRETS_KEYS_K1` (`_K2`, ... for rotation), `SCHOOL_ATTENDANCE_SECRETS_QR_KEY` | **Required in `staging` and `prod`** (startup is refused without valid values). Base64 of 32 random bytes (`openssl rand -base64 32`): the pepper keys of the attendance QR credentials (the active id hashes new credentials, every listed key still verifies) and the server key of the rotating codes. Secret. The `local` profile has development keys in `application-local.yaml` (refused when deployed). Without them the QR check-in endpoints answer 503 `attendance.secrets_unavailable`. Rotation: `docs/ops/Runbook.md` section 6. |
+| `SCHOOL_WEB_FORWARDED_IP_SECRET` | Optional (`school.web.forwarded-ip.secret`). Shared with the web server (the same variable there). A request that carries it in `X-School-Web-Secret` (constant-time comparison) may name the real client address of a browser in `X-School-Client-Ip` (exactly one valid IPv4/IPv6 literal); that address then drives every rate limit, session and audit row. Without the secret, or with a wrong one, both headers are ignored and the connection address is used, so a client that calls the API directly cannot choose its own. Blank (default) = off. In `staging`/`prod` at least 32 characters when set. Secret. Rotation: deploy both services with the new value (`docs/ops/Runbook.md` section 6). |
 | `SCHOOL_AUTH_JWT_ISSUER` / `SCHOOL_AUTH_JWT_AUDIENCE` | Token `iss` / `aud` (default `school-api` / `school-apps`) |
 | `SCHOOL_SMS_PROVIDER` | **Required.** SMS provider; only `console` (log output) exists yet, which is refused unless `SCHOOL_SMS_ALLOW_CONSOLE=true` (staging only, never production) |
 | `SCHOOL_PUSH_PROVIDER` | **Required.** Push provider: `expo` (Expo push service, `https://exp.host`) or `log` (writes a masked line per push; refused outside local/test unless `SCHOOL_PUSH_ALLOW_LOG=true`). |
