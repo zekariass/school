@@ -3,12 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ensureOk, unwrap } from "@/lib/api-error";
-import { getBrowserApi } from "@/lib/api-client";
 import { errorMessage } from "@/lib/console/errors";
 import {
   fetchDefinitions,
@@ -17,10 +13,13 @@ import {
   type ScopeRef,
 } from "@/lib/console/queries";
 import { ErrorNotice, LoadingRows } from "./states";
+import { FeatureOverrideSelect } from "./feature-override-select";
 import { ScopePicker } from "./scope-picker";
-import { useSubmit } from "./use-submit";
 
-type Choice = "INHERIT" | "ON" | "OFF";
+/** A change at some level can alter the effective configuration of the schools below it. */
+function schoolConfigKeys(scope: ScopeRef): ReadonlyArray<readonly unknown[]> {
+  return scope.type === "SCHOOL" && scope.schoolId ? [queryKeys.configuration(scope.schoolId)] : [["platform", "school"]];
+}
 
 export function FeatureFlagsView() {
   const t = useTranslations("console");
@@ -102,36 +101,6 @@ function FeatureRow({
   current: boolean | undefined;
 }) {
   const t = useTranslations("console");
-  const choice: Choice = current === undefined ? "INHERIT" : current ? "ON" : "OFF";
-
-  const change = useSubmit({
-    mutationFn: async (next: Choice) => {
-      const api = getBrowserApi();
-      if (next === "INHERIT") {
-        return ensureOk(
-          await api.DELETE("/api/v1/platform/feature-overrides", {
-            params: {
-              query: {
-                featureKey,
-                scopeType: scope.type,
-                countryCode: scope.countryCode,
-                organizationId: scope.organizationId,
-                schoolId: scope.schoolId,
-              },
-            },
-          }),
-        );
-      }
-      return unwrap(
-        await api.PUT("/api/v1/platform/feature-overrides", {
-          body: { featureKey, scope, enabled: next === "ON" },
-        }),
-      );
-    },
-    invalidate: [queryKeys.featureOverrides(scope)],
-    errorFallback: t("saveFailed"),
-    onSuccess: () => toast.success(t("featureFlags.saved", { key: featureKey })),
-  });
 
   return (
     <TableRow>
@@ -143,16 +112,7 @@ function FeatureRow({
         <Badge variant="outline">{defaultEnabled ? t("featureFlags.on") : t("featureFlags.off")}</Badge>
       </TableCell>
       <TableCell>
-        <Select value={choice} disabled={change.isPending} onValueChange={(v) => change.mutate(v as Choice)}>
-          <SelectTrigger className="w-full" aria-label={t("featureFlags.overrideFor", { key: featureKey })}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="INHERIT">{t("featureFlags.inherit")}</SelectItem>
-            <SelectItem value="ON">{t("featureFlags.on")}</SelectItem>
-            <SelectItem value="OFF">{t("featureFlags.off")}</SelectItem>
-          </SelectContent>
-        </Select>
+        <FeatureOverrideSelect scope={scope} featureKey={featureKey} current={current} alsoInvalidate={schoolConfigKeys(scope)} />
       </TableCell>
     </TableRow>
   );

@@ -1,6 +1,7 @@
 import type { components } from "@school/api-client";
 import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
+import { auditApiQuery, type AuditFilterValues } from "./audit-filters";
 
 type S = components["schemas"];
 
@@ -133,19 +134,12 @@ export async function fetchSettingOverrides(scope: ScopeRef) {
   );
 }
 
-export interface AuditFilters {
-  actionPrefix?: string;
-  actorUserId?: string;
-  targetType?: string;
-  schoolId?: string;
-  from?: string;
-  to?: string;
-}
+export type AuditFilters = AuditFilterValues;
 
 export async function fetchAudit(filters: AuditFilters, cursor?: string) {
   return unwrap(
     await api().GET("/api/v1/platform/audit-logs", {
-      params: { query: { ...filters, cursor, limit: PAGE_SIZE } },
+      params: { query: { ...auditApiQuery(filters), cursor, limit: PAGE_SIZE } },
     }),
   );
 }

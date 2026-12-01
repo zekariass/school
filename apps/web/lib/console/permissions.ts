@@ -12,30 +12,52 @@ export const P = {
   auditRead: "audit.read",
   moderationManage: "platform.moderation.manage",
   safeguardingRead: "school.safeguarding.read",
+  // M13d (Safeguarding_Rules, "Settings, permissions, roles"): the sections that use them arrive with their screens.
+  usersLock: "platform.users.lock",
+  supportView: "platform.support.view",
 } as const;
 
 export type SectionId = "schools" | "organizations" | "featureFlags" | "settings" | "audit" | "moderation" | "safeguarding";
 
+/** The navigation groups, in the order they are shown. A group without a visible section is not shown. */
+export const NAV_GROUPS = ["configuration", "safety", "operations"] as const;
+export type NavGroupId = (typeof NAV_GROUPS)[number];
+
 export interface Section {
   id: SectionId;
   href: string;
+  /** The navigation group the section is listed under. */
+  group: NavGroupId;
   /** Any one of these opens the section. */
   anyOf: readonly string[];
 }
 
 export const SECTIONS: readonly Section[] = [
-  { id: "schools", href: "/platform/schools", anyOf: [P.schoolRead] },
-  { id: "organizations", href: "/platform/organizations", anyOf: [P.organizationsManage] },
-  { id: "featureFlags", href: "/platform/feature-flags", anyOf: [P.featuresManage] },
-  { id: "settings", href: "/platform/settings", anyOf: [P.settingsManage, P.schoolSettingsManage] },
-  { id: "audit", href: "/platform/audit-log", anyOf: [P.auditRead] },
+  { id: "schools", group: "configuration", href: "/platform/schools", anyOf: [P.schoolRead] },
+  { id: "organizations", group: "configuration", href: "/platform/organizations", anyOf: [P.organizationsManage] },
+  { id: "featureFlags", group: "configuration", href: "/platform/feature-flags", anyOf: [P.featuresManage] },
+  { id: "settings", group: "configuration", href: "/platform/settings", anyOf: [P.settingsManage, P.schoolSettingsManage] },
+  { id: "audit", group: "operations", href: "/platform/audit-log", anyOf: [P.auditRead] },
   // The platform moderation queue: platform moderators (the API keeps the school queues apart).
-  { id: "moderation", href: "/platform/moderation", anyOf: [P.moderationManage] },
+  { id: "moderation", group: "safety", href: "/platform/moderation", anyOf: [P.moderationManage] },
   // Platform safeguarding leads only: administrators do not hold this permission and are not told the area exists.
-  { id: "safeguarding", href: "/platform/safeguarding", anyOf: [P.safeguardingRead] },
+  { id: "safeguarding", group: "safety", href: "/platform/safeguarding", anyOf: [P.safeguardingRead] },
 ];
 
 /** The sections a user with these permissions (held at any scope) sees. The API still checks every call. */
 export function visibleSections(permissions: ReadonlySet<string>): Section[] {
   return SECTIONS.filter((s) => s.anyOf.some((p) => permissions.has(p)));
+}
+
+export interface NavGroup {
+  id: NavGroupId;
+  sections: Section[];
+}
+
+/** The visible sections under their group headings (empty groups left out); the order within a group is that of `SECTIONS`. */
+export function visibleGroups(permissions: ReadonlySet<string>): NavGroup[] {
+  const visible = visibleSections(permissions);
+  return NAV_GROUPS.map((id) => ({ id, sections: visible.filter((s) => s.group === id) })).filter(
+    (group) => group.sections.length > 0,
+  );
 }

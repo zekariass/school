@@ -40,6 +40,7 @@ export function SchoolSubscription({ school }: { school: School }) {
 
   const current = configuration.data?.planCode;
   const chosen = plan ?? current ?? "";
+  const includedFeatures = (configuration.data?.features ?? []).filter((f) => f.entitled);
 
   const assign = useSubmit({
     mutationFn: async () =>
@@ -81,13 +82,32 @@ export function SchoolSubscription({ school }: { school: School }) {
               onRetry={() => void configuration.refetch()}
             />
           ) : (
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xl font-bold">
-                {plans.data?.find((p) => p.code === current)?.name ?? current}
-              </span>
-              {configuration.data.planIsFreeFallback ? (
-                <Badge variant="outline">{t("subscription.freeFallback")}</Badge>
-              ) : null}
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-xl font-bold">
+                  {plans.data?.find((p) => p.code === current)?.name ?? current}
+                </span>
+                {configuration.data.planIsFreeFallback ? (
+                  <Badge variant="outline">{t("subscription.freeFallback")}</Badge>
+                ) : null}
+              </div>
+              <div className="flex flex-col gap-2">
+                <h3 className="text-sm font-semibold">{t("subscription.includes")}</h3>
+                {includedFeatures.length ? (
+                  <ul className="flex flex-wrap gap-2">
+                    {includedFeatures.map((f) => (
+                      <li key={f.key}>
+                        <Badge variant="outline" className="font-mono">
+                          {f.key}
+                          {f.limit != null ? ` · ${t("subscription.limit", { limit: f.limit })}` : ""}
+                        </Badge>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted-foreground">{t("subscription.includesNone")}</p>
+                )}
+              </div>
             </div>
           )}
         </CardContent>
