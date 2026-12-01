@@ -2771,6 +2771,7 @@
   "console": {
     "loading": "Loading…",
     "loadMore": "Load more",
+    "retryAfter": "Try again in {seconds} seconds.",
     "loadFailed": "We couldn't load this. Please try again.",
     "saveFailed": "We couldn't save your changes. Please try again.",
     "saving": "Saving…",
@@ -2791,6 +2792,9 @@
       "audit": "Audit log",
       "moderation": "Moderation",
       "safeguarding": "Safeguarding",
+      "users": "Users",
+      "support": "Support",
+      "health": "System health",
       "groups": {
         "configuration": "Schools and settings",
         "safety": "Safety",
@@ -2805,7 +2809,10 @@
       "settings": "Change behaviour settings at any level of the hierarchy.",
       "audit": "Review who changed what, and when.",
       "moderation": "Review reports of content and people, and decide what happens.",
-      "safeguarding": "Safeguarding incidents across schools, for platform safeguarding leads."
+      "safeguarding": "Safeguarding incidents across schools, for platform safeguarding leads.",
+      "users": "Find an account by its exact phone number, e-mail address or id, and lock or unlock it.",
+      "support": "Open a time-limited, read-only view of one account to help with a problem. Every opening is recorded.",
+      "health": "Whether the platform is ready, how its scheduled jobs ran and what is stuck or failing."
     },
     "filters": {
       "status": "Status",
@@ -3021,7 +3028,236 @@
       "details": "Details",
       "filterActor": "Show only entries by this actor",
       "filterSchool": "Show only entries of this school",
-      "filterTarget": "Show only entries about this target"
+      "filterTarget": "Show only entries about this target",
+      "counts": {
+        "title": "Counts per action",
+        "hintDefault": "The last 30 days. Pick a range above to count a different period (at most a year).",
+        "hintRange": "The range picked above (at most a year).",
+        "empty": "Nothing was recorded in this period.",
+        "success": "Succeeded",
+        "denied": "Denied",
+        "failure": "Failed",
+        "total": "Total"
+      }
+    },
+    "users": {
+      "title": "Users",
+      "subtitle": "Find one account by its exact phone number, e-mail address or id. There is no list and no partial match.",
+      "searchBy": "Search by",
+      "kind": {
+        "phone": "Phone number",
+        "email": "E-mail address",
+        "id": "User id"
+      },
+      "hint": {
+        "phone": "The whole number, with or without the country code.",
+        "email": "The whole address.",
+        "id": "The whole id (36 characters)."
+      },
+      "problem": {
+        "required": "Enter what to search for.",
+        "phone": "This is not a valid phone number.",
+        "email": "This is not a valid e-mail address.",
+        "id": "This is not a valid id (36 characters)."
+      },
+      "search": "Search",
+      "searching": "Searching…",
+      "noMatch": "No account matches.",
+      "card": {
+        "phone": "Phone",
+        "email": "E-mail",
+        "type": "Account type",
+        "created": "Created",
+        "roles": "Platform roles:"
+      },
+      "accountType": {
+        "STANDARD": "Standard",
+        "MANAGED": "Managed by a school"
+      },
+      "status": {
+        "PENDING": "Pending",
+        "ACTIVE": "Active",
+        "LOCKED": "Locked",
+        "SUSPENDED": "Suspended",
+        "DEACTIVATED": "Deactivated"
+      },
+      "lock": "Lock account",
+      "unlock": "Unlock account",
+      "openSupport": "Open support view",
+      "reason": "Reason",
+      "reasonChoose": "Choose a reason",
+      "reasonCode": {
+        "SAFEGUARDING": "Safeguarding",
+        "ABUSE": "Abuse",
+        "COMPROMISED": "Account compromised",
+        "SCHOOL_REQUEST": "School request",
+        "LEGAL": "Legal",
+        "OTHER": "Other",
+        "MODERATION_CASE": "Moderation case"
+      },
+      "note": "Note (optional)",
+      "noteHint": "Plain text, kept only in the lock history. {count} of {max} characters.",
+      "noteTooLong": "A note can have at most {max} characters.",
+      "lockTitle": "Lock {name}'s account?",
+      "lockBody": "Every signed-in session ends at once and the person cannot sign in until the account is unlocked. Your name, the reason and the time are recorded.",
+      "lockConfirm": "Lock account",
+      "unlockTitle": "Unlock {name}'s account?",
+      "unlockBody": "The person can sign in again. Your name, the reason and the time are recorded.",
+      "unlockConfirm": "Unlock account",
+      "history": {
+        "show": "Show lock history",
+        "hide": "Hide lock history",
+        "title": "Lock history",
+        "empty": "This account has never been locked or unlocked.",
+        "by": "By {name}",
+        "case": "case {id}",
+        "action": {
+          "LOCK": "Locked",
+          "UNLOCK": "Unlocked"
+        }
+      }
+    },
+    "support": {
+      "title": "Support",
+      "subtitle": "A support view is read-only and ends after a short time. Every opening and every read is recorded.",
+      "back": "Back to support",
+      "ended": "This support view has ended.",
+      "endedOrNotYours": "This support view has ended or is not yours.",
+      "reasonCode": {
+        "SIGN_IN_PROBLEM": "Sign-in problem",
+        "NOTIFICATIONS": "Notifications",
+        "SCHOOL_REQUEST": "School request",
+        "ACCOUNT_STATUS": "Account status",
+        "OTHER": "Other"
+      },
+      "state": {
+        "OPEN": "Open",
+        "CLOSED": "Closed",
+        "EXPIRED": "Expired"
+      },
+      "open": {
+        "title": "Open a support view of {name}",
+        "body": "You will see the account's status, memberships, devices, recent activity and notification delivery for a limited time. You will not see messages, posts, portfolios or children's details.",
+        "reasonCode": "Reason",
+        "reason": "Why do you need to look?",
+        "reasonHint": "Between {min} and {max} characters, in plain words. Do not write personal details.",
+        "problem": {
+          "short": "Write at least {min} characters.",
+          "long": "Write at most {max} characters."
+        },
+        "recorded": "This opening is recorded with your name and your reason, and platform administrators can see it.",
+        "confirm": "Open support view"
+      },
+      "mine": {
+        "title": "My open support views",
+        "hint": "Views you opened that have not ended yet.",
+        "empty": "You have no open support view.",
+        "until": "Open until {when}",
+        "resume": "Resume"
+      },
+      "oversight": {
+        "title": "All support views",
+        "hint": "Who opened a support view of whom, why, and how often it was read.",
+        "agentId": "Agent id",
+        "targetId": "Account id",
+        "empty": "No support views match these filters.",
+        "opened": "Opened",
+        "agent": "Agent",
+        "target": "Account",
+        "reason": "Reason",
+        "state": "State",
+        "reads": "Reads",
+        "lastRead": "last read {when}"
+      },
+      "view": {
+        "timeLeft": "Time left in this view",
+        "readOnly": "Read-only. No messages, posts or children's details are shown.",
+        "refresh": "Read again",
+        "close": "Close view",
+        "locked": "The account is locked.",
+        "notLocked": "The account is not locked.",
+        "latestLock": "Last change: {action}, {reason}, {when}",
+        "lastSignIn": "Last sign-in",
+        "language": "Language",
+        "country": "Home country",
+        "memberships": "Schools and roles",
+        "noMemberships": "No school memberships or other roles.",
+        "otherRoles": "Other roles",
+        "staff": "Staff: {type}, {status}",
+        "student": "Student: {status}",
+        "guardianChildren": "Guardian, linked children: {count}",
+        "linkStatus": {
+          "PENDING": "waiting",
+          "ACTIVE": "active",
+          "REJECTED": "rejected",
+          "REVOKED": "revoked"
+        },
+        "devices": "Devices and sessions",
+        "noDevices": "No devices or sessions.",
+        "platform": "Device",
+        "signInMethod": "Signed in with",
+        "started": "Started",
+        "lastSeen": "Last seen",
+        "session": "Session",
+        "sessionActive": "Active until {until}",
+        "sessionInactive": "Ended",
+        "push": "Push",
+        "activity": "Recent activity (30 days)",
+        "noActivity": "No recent activity.",
+        "relation": "Account was",
+        "relationValue": {
+          "ACTOR": "the actor",
+          "TARGET": "the target"
+        },
+        "deliveries": "Recent notification deliveries",
+        "noDeliveries": "No recent deliveries.",
+        "notificationType": "Type",
+        "channel": "Channel",
+        "deliveryStatus": "Status",
+        "created": "Created",
+        "sent": "Sent",
+        "failure": "Failure code"
+      }
+    },
+    "health": {
+      "title": "System health",
+      "subtitle": "No personal data is shown here. The page refreshes every minute while it is open.",
+      "refresh": "Refresh now",
+      "attention": "Something needs a look.",
+      "allClear": "Everything looks fine.",
+      "generatedAt": "checked {when}",
+      "readiness": "Readiness",
+      "component": {
+        "database": "Database",
+        "redis": "Redis",
+        "objectStorage": "Object storage"
+      },
+      "state": {
+        "UP": "Up",
+        "DOWN": "Down"
+      },
+      "publications": "Incomplete event publications",
+      "oldest": "Oldest since {when}",
+      "none": "None waiting.",
+      "importsFailed": "Failed imports",
+      "last7Days": "Last 7 days",
+      "last24Hours": "Last 24 hours",
+      "deliveries": "Failed notification deliveries",
+      "jobs": "Scheduled jobs",
+      "job": "Job",
+      "jobState": "State",
+      "jobStateValue": {
+        "never": "Not run yet",
+        "running": "Running",
+        "ok": "Succeeded",
+        "failing": "Failed"
+      },
+      "lastStarted": "Last started",
+      "lastFinished": "Last finished",
+      "duration": "Duration",
+      "exception": "Exception class",
+      "runs": "Runs",
+      "failures": "Failures"
     },
     "branding": {
       "title": "Branding",

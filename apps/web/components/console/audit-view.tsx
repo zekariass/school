@@ -1,7 +1,7 @@
 "use client";
 
 import { ScrollTextIcon } from "lucide-react";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -15,6 +15,7 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import {
   ACTION_CHIPS,
   EMPTY_DRAFT,
+  auditApiQuery,
   auditFiltersToQuery,
   draftFromFilters,
   filtersFromDraft,
@@ -25,9 +26,11 @@ import {
   type AuditProblems,
 } from "@/lib/console/audit-filters";
 import { errorMessage } from "@/lib/console/errors";
+import { PLATFORM_GC_MS, fetchAuditCounts, pak } from "@/lib/console/platform-admin";
 import { fetchAudit, queryKeys, type AuditEntry } from "@/lib/console/queries";
 import { cn } from "@/lib/utils";
 import { FormField } from "./form-field";
+import { ProblemNotice } from "./problem-notice";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "./states";
 import { PageHeader, pageContainerClass } from "@/components/school/page-header";
 
@@ -72,8 +75,64 @@ export function AuditScreen({
         timeZone={timeZone}
         onApply={onApply}
       />
+      {filters.actionPrefix === SAFEGUARDING_PREFIX ? <AuditCounts filters={filters} /> : null}
       <AuditList filters={filters} timeZone={timeZone} onApply={onApply} />
     </div>
+  );
+}
+
+/** The prefix of the safeguarding reads (S7.3: they are listed by this viewer and counted per action). */
+const SAFEGUARDING_PREFIX = "safeguarding.";
+
+/** Counts per action and outcome of what matches the prefix, school and range (the API's default range is the last 30 days; at most a year). */
+export function AuditCounts({ filters }: { filters: AuditFilterValues }) {
+  const t = useTranslations("console");
+  const range = { actionPrefix: filters.actionPrefix, schoolId: filters.schoolId, from: filters.from, to: filters.to };
+  const counts = useQuery({
+    queryKey: pak.auditCounts(auditApiQuery(range)),
+    queryFn: () => fetchAuditCounts(range),
+    gcTime: PLATFORM_GC_MS,
+  });
+
+  return (
+    <section className="flex flex-col gap-3" aria-label={t("audit.counts.title")}>
+      <div>
+        <h2 className="text-lg font-semibold">{t("audit.counts.title")}</h2>
+        <p className="text-sm text-muted-foreground">{filters.from || filters.to ? t("audit.counts.hintRange") : t("audit.counts.hintDefault")}</p>
+      </div>
+      {counts.isPending ? (
+        <LoadingRows rows={2} />
+      ) : counts.isError ? (
+        <ProblemNotice error={counts.error} fallback={t("loadFailed")} />
+      ) : counts.data.length === 0 ? (
+        <EmptyNotice>{t("audit.counts.empty")}</EmptyNotice>
+      ) : (
+        <div className="rounded-2xl border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("audit.action")}</TableHead>
+                <TableHead className="text-end">{t("audit.counts.success")}</TableHead>
+                <TableHead className="text-end">{t("audit.counts.denied")}</TableHead>
+                <TableHead className="text-end">{t("audit.counts.failure")}</TableHead>
+                <TableHead className="text-end">{t("audit.counts.total")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {counts.data.map((row) => (
+                <TableRow key={row.action}>
+                  <TableCell className="font-mono text-sm">{row.action}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.success}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.denied}</TableCell>
+                  <TableCell className="text-end tabular-nums">{row.failure}</TableCell>
+                  <TableCell className="text-end font-semibold tabular-nums">{row.total}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </section>
   );
 }
 

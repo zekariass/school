@@ -2771,6 +2771,7 @@
   "console": {
     "loading": "በመጫን ላይ…",
     "loadMore": "ተጨማሪ ጫን",
+    "retryAfter": "ከ{seconds} ሰከንድ በኋላ እንደገና ይሞክሩ።",
     "loadFailed": "ይህን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
     "saveFailed": "ለውጦችዎን ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
     "saving": "በማስቀመጥ ላይ…",
@@ -2791,6 +2792,9 @@
       "audit": "የኦዲት መዝገብ",
       "moderation": "ቁጥጥር",
       "safeguarding": "ጥበቃ",
+      "users": "ተጠቃሚዎች",
+      "support": "ድጋፍ",
+      "health": "የሥርዓት ጤና",
       "groups": {
         "configuration": "ትምህርት ቤቶችና ቅንብሮች",
         "safety": "ደህንነት",
@@ -2805,7 +2809,10 @@
       "settings": "የባህሪ ቅንብሮችን በማንኛውም የደረጃ ሰንሰለት ላይ ይለውጡ።",
       "audit": "ማን ምን እና መቼ እንደለወጠ ይመልከቱ።",
       "moderation": "የይዘትና የሰዎች ሪፖርቶችን ይገምግሙና ምን እንደሚሆን ይወስኑ።",
-      "safeguarding": "የትምህርት ቤቶች የጥበቃ ክስተቶች፣ ለመድረኩ የጥበቃ ሃላፊዎች።"
+      "safeguarding": "የትምህርት ቤቶች የጥበቃ ክስተቶች፣ ለመድረኩ የጥበቃ ሃላፊዎች።",
+      "users": "አንድን መለያ በትክክለኛ ስልክ ቁጥሩ፣ በኢሜይል አድራሻው ወይም በመታወቂያው ያግኙ፤ ይቆልፉት ወይም ይክፈቱት።",
+      "support": "አንድን ችግር ለመርዳት የአንድ መለያ ጊዜ ገደብ ያለው የንባብ-ብቻ እይታ ይክፈቱ። እያንዳንዱ መክፈት ይመዘገባል።",
+      "health": "መድረኩ ዝግጁ መሆኑን፣ የታቀዱ ሥራዎች እንዴት እንደሄዱ እና የተጣበቀ ወይም የወደቀ ነገር ካለ።"
     },
     "filters": {
       "status": "ሁኔታ",
@@ -3021,7 +3028,236 @@
       "details": "ዝርዝር",
       "filterActor": "በዚህ አድራጊ የተደረጉትን ብቻ አሳይ",
       "filterSchool": "የዚህን ትምህርት ቤት መዝገቦች ብቻ አሳይ",
-      "filterTarget": "ስለዚህ ዒላማ ያሉትን ብቻ አሳይ"
+      "filterTarget": "ስለዚህ ዒላማ ያሉትን ብቻ አሳይ",
+      "counts": {
+        "title": "በድርጊት የተቆጠሩ",
+        "hintDefault": "ያለፉት 30 ቀናት። ሌላ ጊዜ ለመቁጠር ከላይ ክልል ይምረጡ (ቢበዛ አንድ ዓመት)።",
+        "hintRange": "ከላይ የተመረጠው ክልል (ቢበዛ አንድ ዓመት)።",
+        "empty": "በዚህ ጊዜ ምንም አልተመዘገበም።",
+        "success": "የተሳካ",
+        "denied": "የተከለከለ",
+        "failure": "የወደቀ",
+        "total": "ጠቅላላ"
+      }
+    },
+    "users": {
+      "title": "ተጠቃሚዎች",
+      "subtitle": "አንድን መለያ በትክክለኛ ስልክ ቁጥሩ፣ በኢሜይል አድራሻው ወይም በመታወቂያው ያግኙ። ዝርዝርም ሆነ ከፊል ፍለጋ የለም።",
+      "searchBy": "የሚፈለግበት",
+      "kind": {
+        "phone": "ስልክ ቁጥር",
+        "email": "ኢሜይል አድራሻ",
+        "id": "የተጠቃሚ መታወቂያ"
+      },
+      "hint": {
+        "phone": "ሙሉውን ቁጥር፣ ከአገር ኮድ ጋር ወይም ያለ እሱ።",
+        "email": "ሙሉውን አድራሻ።",
+        "id": "ሙሉውን መታወቂያ (36 ቁምፊዎች)።"
+      },
+      "problem": {
+        "required": "የሚፈልጉትን ያስገቡ።",
+        "phone": "ይህ ትክክለኛ ስልክ ቁጥር አይደለም።",
+        "email": "ይህ ትክክለኛ ኢሜይል አድራሻ አይደለም።",
+        "id": "ይህ ትክክለኛ መታወቂያ አይደለም (36 ቁምፊዎች)።"
+      },
+      "search": "ፈልግ",
+      "searching": "በመፈለግ ላይ…",
+      "noMatch": "የሚስማማ መለያ የለም።",
+      "card": {
+        "phone": "ስልክ",
+        "email": "ኢሜይል",
+        "type": "የመለያ ዓይነት",
+        "created": "የተፈጠረው",
+        "roles": "የመድረክ ሚናዎች፦"
+      },
+      "accountType": {
+        "STANDARD": "መደበኛ",
+        "MANAGED": "በትምህርት ቤት የሚተዳደር"
+      },
+      "status": {
+        "PENDING": "በመጠበቅ ላይ",
+        "ACTIVE": "ንቁ",
+        "LOCKED": "የተቆለፈ",
+        "SUSPENDED": "የታገደ",
+        "DEACTIVATED": "የተቋረጠ"
+      },
+      "lock": "መለያውን ቆልፍ",
+      "unlock": "መለያውን ክፈት",
+      "openSupport": "የድጋፍ እይታ ክፈት",
+      "reason": "ምክንያት",
+      "reasonChoose": "ምክንያት ይምረጡ",
+      "reasonCode": {
+        "SAFEGUARDING": "ጥበቃ",
+        "ABUSE": "በደል",
+        "COMPROMISED": "መለያው ተጥሷል",
+        "SCHOOL_REQUEST": "የትምህርት ቤት ጥያቄ",
+        "LEGAL": "ሕጋዊ",
+        "OTHER": "ሌላ",
+        "MODERATION_CASE": "የቁጥጥር ጉዳይ"
+      },
+      "note": "ማስታወሻ (አማራጭ)",
+      "noteHint": "ግልጽ ጽሑፍ፣ በመቆለፊያ ታሪክ ውስጥ ብቻ ይቀመጣል። {count} ከ{max} ቁምፊዎች።",
+      "noteTooLong": "ማስታወሻ ቢበዛ {max} ቁምፊዎች ሊኖሩት ይችላል።",
+      "lockTitle": "የ{name}ን መለያ ይቆለፍ?",
+      "lockBody": "የገቡበት ክፍለ ጊዜዎች ሁሉ ወዲያውኑ ይቋረጣሉ፤ መለያው እስኪከፈት ድረስ ሰውየው መግባት አይችልም። ስምዎ፣ ምክንያቱ እና ሰዓቱ ይመዘገባሉ።",
+      "lockConfirm": "መለያውን ቆልፍ",
+      "unlockTitle": "የ{name}ን መለያ ይከፈት?",
+      "unlockBody": "ሰውየው እንደገና መግባት ይችላል። ስምዎ፣ ምክንያቱ እና ሰዓቱ ይመዘገባሉ።",
+      "unlockConfirm": "መለያውን ክፈት",
+      "history": {
+        "show": "የመቆለፊያ ታሪክ አሳይ",
+        "hide": "የመቆለፊያ ታሪክ ደብቅ",
+        "title": "የመቆለፊያ ታሪክ",
+        "empty": "ይህ መለያ ተቆልፎ ወይም ተከፍቶ አያውቅም።",
+        "by": "በ{name}",
+        "case": "ጉዳይ {id}",
+        "action": {
+          "LOCK": "ተቆልፏል",
+          "UNLOCK": "ተከፍቷል"
+        }
+      }
+    },
+    "support": {
+      "title": "ድጋፍ",
+      "subtitle": "የድጋፍ እይታ የንባብ-ብቻ ነው፤ ከአጭር ጊዜ በኋላ ያበቃል። እያንዳንዱ መክፈትና ንባብ ይመዘገባል።",
+      "back": "ወደ ድጋፍ ተመለስ",
+      "ended": "ይህ የድጋፍ እይታ አብቅቷል።",
+      "endedOrNotYours": "ይህ የድጋፍ እይታ አብቅቷል ወይም የእርስዎ አይደለም።",
+      "reasonCode": {
+        "SIGN_IN_PROBLEM": "የመግቢያ ችግር",
+        "NOTIFICATIONS": "ማሳወቂያዎች",
+        "SCHOOL_REQUEST": "የትምህርት ቤት ጥያቄ",
+        "ACCOUNT_STATUS": "የመለያ ሁኔታ",
+        "OTHER": "ሌላ"
+      },
+      "state": {
+        "OPEN": "ክፍት",
+        "CLOSED": "ተዘግቷል",
+        "EXPIRED": "አብቅቷል"
+      },
+      "open": {
+        "title": "የ{name}ን የድጋፍ እይታ ክፈት",
+        "body": "የመለያውን ሁኔታ፣ አባልነቶች፣ መሣሪያዎች፣ የቅርብ ጊዜ እንቅስቃሴ እና የማሳወቂያ አቅርቦት ለተወሰነ ጊዜ ያያሉ። መልዕክቶችን፣ ልጥፎችን፣ ፖርትፎሊዮዎችን ወይም የልጆችን ዝርዝር አያዩም።",
+        "reasonCode": "ምክንያት",
+        "reason": "ለምን ማየት ያስፈልግዎታል?",
+        "reasonHint": "ከ{min} እስከ {max} ቁምፊዎች፣ በግልጽ ቃላት። የግል ዝርዝር አይጻፉ።",
+        "problem": {
+          "short": "ቢያንስ {min} ቁምፊዎች ይጻፉ።",
+          "long": "ቢበዛ {max} ቁምፊዎች ይጻፉ።"
+        },
+        "recorded": "ይህ መክፈት በስምዎና በምክንያትዎ ይመዘገባል፤ የመድረክ አስተዳዳሪዎችም ሊያዩት ይችላሉ።",
+        "confirm": "የድጋፍ እይታ ክፈት"
+      },
+      "mine": {
+        "title": "የእኔ ክፍት የድጋፍ እይታዎች",
+        "hint": "እርስዎ የከፈቱት እና ገና ያላበቁ እይታዎች።",
+        "empty": "ክፍት የድጋፍ እይታ የለዎትም።",
+        "until": "እስከ {when} ክፍት",
+        "resume": "ቀጥል"
+      },
+      "oversight": {
+        "title": "ሁሉም የድጋፍ እይታዎች",
+        "hint": "ማን የማንን የድጋፍ እይታ እንደከፈተ፣ ለምን እና ስንት ጊዜ እንደተነበበ።",
+        "agentId": "የወኪል መታወቂያ",
+        "targetId": "የመለያ መታወቂያ",
+        "empty": "ከእነዚህ ማጣሪያዎች ጋር የሚስማማ የድጋፍ እይታ የለም።",
+        "opened": "የተከፈተው",
+        "agent": "ወኪል",
+        "target": "መለያ",
+        "reason": "ምክንያት",
+        "state": "ሁኔታ",
+        "reads": "ንባቦች",
+        "lastRead": "መጨረሻ የተነበበው {when}"
+      },
+      "view": {
+        "timeLeft": "በዚህ እይታ የቀረ ጊዜ",
+        "readOnly": "የንባብ-ብቻ። መልዕክቶች፣ ልጥፎች ወይም የልጆች ዝርዝር አይታዩም።",
+        "refresh": "እንደገና አንብብ",
+        "close": "እይታውን ዝጋ",
+        "locked": "መለያው ተቆልፏል።",
+        "notLocked": "መለያው አልተቆለፈም።",
+        "latestLock": "የመጨረሻ ለውጥ፦ {action}፣ {reason}፣ {when}",
+        "lastSignIn": "መጨረሻ የገቡበት",
+        "language": "ቋንቋ",
+        "country": "የትውልድ አገር",
+        "memberships": "ትምህርት ቤቶችና ሚናዎች",
+        "noMemberships": "የትምህርት ቤት አባልነት ወይም ሌላ ሚና የለም።",
+        "otherRoles": "ሌሎች ሚናዎች",
+        "staff": "ሠራተኛ፦ {type}፣ {status}",
+        "student": "ተማሪ፦ {status}",
+        "guardianChildren": "አሳዳጊ፣ የተገናኙ ልጆች፦ {count}",
+        "linkStatus": {
+          "PENDING": "በመጠበቅ ላይ",
+          "ACTIVE": "ንቁ",
+          "REJECTED": "የተከለከለ",
+          "REVOKED": "የተሻረ"
+        },
+        "devices": "መሣሪያዎችና ክፍለ ጊዜዎች",
+        "noDevices": "መሣሪያ ወይም ክፍለ ጊዜ የለም።",
+        "platform": "መሣሪያ",
+        "signInMethod": "የገቡበት መንገድ",
+        "started": "የጀመረው",
+        "lastSeen": "መጨረሻ የታየው",
+        "session": "ክፍለ ጊዜ",
+        "sessionActive": "እስከ {until} ንቁ",
+        "sessionInactive": "አብቅቷል",
+        "push": "ፑሽ",
+        "activity": "የቅርብ ጊዜ እንቅስቃሴ (30 ቀናት)",
+        "noActivity": "የቅርብ ጊዜ እንቅስቃሴ የለም።",
+        "relation": "መለያው የነበረው",
+        "relationValue": {
+          "ACTOR": "አድራጊ",
+          "TARGET": "ዒላማ"
+        },
+        "deliveries": "የቅርብ ጊዜ የማሳወቂያ አቅርቦቶች",
+        "noDeliveries": "የቅርብ ጊዜ አቅርቦት የለም።",
+        "notificationType": "ዓይነት",
+        "channel": "መንገድ",
+        "deliveryStatus": "ሁኔታ",
+        "created": "የተፈጠረው",
+        "sent": "የተላከው",
+        "failure": "የውድቀት ኮድ"
+      }
+    },
+    "health": {
+      "title": "የሥርዓት ጤና",
+      "subtitle": "እዚህ ምንም የግል መረጃ አይታይም። ገጹ ክፍት ሲሆን በየደቂቃው ይታደሳል።",
+      "refresh": "አሁን አድስ",
+      "attention": "የሚታይ ነገር አለ።",
+      "allClear": "ሁሉም ነገር ደህና ነው።",
+      "generatedAt": "የተመረመረው {when}",
+      "readiness": "ዝግጁነት",
+      "component": {
+        "database": "የውሂብ ጎታ",
+        "redis": "Redis",
+        "objectStorage": "የነገር ማከማቻ"
+      },
+      "state": {
+        "UP": "ሥራ ላይ",
+        "DOWN": "ተቋርጧል"
+      },
+      "publications": "ያልተጠናቀቁ የክስተት ህትመቶች",
+      "oldest": "ከ{when} ጀምሮ ያለው አሮጌው",
+      "none": "የሚጠብቅ የለም።",
+      "importsFailed": "የወደቁ ማስገባቶች",
+      "last7Days": "ያለፉት 7 ቀናት",
+      "last24Hours": "ያለፉት 24 ሰዓታት",
+      "deliveries": "የወደቁ የማሳወቂያ አቅርቦቶች",
+      "jobs": "የታቀዱ ሥራዎች",
+      "job": "ሥራ",
+      "jobState": "ሁኔታ",
+      "jobStateValue": {
+        "never": "ገና አልሄደም",
+        "running": "በመሄድ ላይ",
+        "ok": "ተሳክቷል",
+        "failing": "ወድቋል"
+      },
+      "lastStarted": "መጨረሻ የጀመረው",
+      "lastFinished": "መጨረሻ ያበቃው",
+      "duration": "ቆይታ",
+      "exception": "የስህተት ክፍል",
+      "runs": "ሩጫዎች",
+      "failures": "ውድቀቶች"
     },
     "branding": {
       "title": "ምልክትና ገጽታ",

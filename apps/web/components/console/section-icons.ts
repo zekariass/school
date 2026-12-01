@@ -1,4 +1,4 @@
-import { BuildingIcon, FlagIcon, ScrollTextIcon, SchoolIcon, ShieldAlertIcon, ShieldCheckIcon, SlidersHorizontalIcon, type LucideIcon } from "lucide-react";
+import { ActivityIcon, BuildingIcon, FlagIcon, LifeBuoyIcon, ScrollTextIcon, SchoolIcon, ShieldAlertIcon, ShieldCheckIcon, SlidersHorizontalIcon, UserSearchIcon, type LucideIcon } from "lucide-react";
 import type { SectionId } from "@/lib/console/permissions";
 
 /** The icon of each console section, shared by the navigation, the overview and the page headers. */
@@ -10,6 +10,9 @@ export const SECTION_ICONS: Record<SectionId, LucideIcon> = {
   audit: ScrollTextIcon,
   moderation: ShieldAlertIcon,
   safeguarding: ShieldCheckIcon,
+  users: UserSearchIcon,
+  support: LifeBuoyIcon,
+  health: ActivityIcon,
 };
 
 /** Soft tile colours per section (theme palette, light and dark). */
@@ -21,4 +24,7 @@ export const SECTION_TONES: Record<SectionId, string> = {
   audit: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
   moderation: "bg-coral-100 text-coral-700 dark:bg-coral-900/60 dark:text-coral-200",
   safeguarding: "bg-coral-100 text-coral-700 dark:bg-coral-900/60 dark:text-coral-200",
+  users: "bg-sky-100 text-sky-700 dark:bg-sky-900/60 dark:text-sky-200",
+  support: "bg-meadow-100 text-meadow-800 dark:bg-meadow-900/60 dark:text-meadow-200",
+  health: "bg-grape-100 text-grape-700 dark:bg-grape-900/60 dark:text-grape-200",
 };
