@@ -142,7 +142,7 @@ PR numbers refer to `github.com/zekariass/school/pull/<n>`. The order in which t
 | M0.2 Monorepo structure | ✅ Done | #1, #2 | — |
 | M0.3 Backend skeleton | ✅ Done | #1, #2 | — |
 | M0.4 Web skeleton | ✅ Done | #3 | — |
-| M0.5 Design system & brand | 🟡 Partly done | `packages/design-tokens` | Brand identity, avatar system and illustrations need a **designer** (not an agent task) |
+| M0.5 Design system & brand | 🟡 Partly done | `packages/design-tokens`, landing page (D43) | Brand identity, avatar system and illustrations need a **designer** (not an agent task); the rest of the screens: U-36 |
 | M0.6 Mobile skeleton | ✅ Done | #12 | — |
 | M0.7 CI & container images | ✅ Done | #4, #10 | — |
 | **Phase 1 — School & family MVP** | | | |
@@ -269,6 +269,7 @@ Each item has an id, the milestone it comes from, what to change, and **when** i
 | U-07 | `subscriptions` (Java enums `SubscriberType`, `PlanAudience`; `TUTOR_PRO` plan) | **Keep.** Used by M27 (listing subscription). Only check that nothing else assumes tutor bookings | Before M27 |
 | U-31 | `media` (`V2_01`, `V13_02`, `MediaPurpose`, `PurposeRules`), `consent_records.scope_ref_type` (`V5_02`) | Remove the media purposes `COURSE`, `RECORDING` and `TRANSCRIPT` and the consent scope values `TUTORING_RELATIONSHIP`, `COURSE` and `VIDEO_ROOM` (same guarded pattern as `V14_01`: refuse if rows carry them). Found during the C1 cleanup; not in its original list | Later (with the next migration that touches media or consent) |
 | U-35 | Backend tests (found in CI of #55) | **Flaky tests** caused by background deliveries in the shared test context: `EventLifecycleTest.ordinaryEventsDoNotPushWhenCreatedUnlessTheSchoolAsksFor` deletes `notifications` while `NotificationFanout` is still inserting deliveries for them (deadlock, and FK errors that leave event publications incomplete forever). Fix: wait for the test's own publications before deleting, or delete by id after deliveries completed. `NoTextLeakTest` was fixed in #55 to wait only for its own publications; any other test that waits for *all* incomplete publications has the same weakness Second flake (seen in CI of #63, a docs-only PR; passed on re-run): `AuthorizationMatrixTest` row "POST import dry run" answered **429 for ORG_ADMIN** instead of 202, because the import dry-run rate-limit counter is shared with earlier tests of the same context: reset the limiter (or use a school of its own) in the matrix before that row. | Now (CI reliability) |
+| U-36 | Web and mobile look (M0.5, D43) | Carry the landing-page look into the rest of the product, screen by screen, using the owner's pictures and the ClassDojo benchmark: the **signed-in app shell** (top bar with nav pills for Home, Classes, Messages, Calendar and Progress, badges, bell and profile menu; the feed screens deliberately left the global top bar alone), the **sign-in, class-code and invitation pages**, the teacher class wall and award sheet, the school-admin screens; on the phone the **bottom tab bar** and screen headers. Each screen keeps its privacy rules. The designer of M0.5 replaces the provisional tokens, mark and illustrations | Next, after the owner has seen the landing page |
 
 ### C2. Pre-pilot items (block M15)
 
@@ -467,6 +468,15 @@ Goal: every app builds, runs and deploys an empty "hello" release through CI, on
    - attendance roll
    - school-admin dashboard
 4. Build a component library in web (shadcn-based) and mobile with matching names: Avatar, PointBubble, SkillTile, StoryCard, ChildSwitcher, EmptyState and RoleTabBar.
+
+**As built: landing page and brand colour (1 Dec 2026, web; the phone takes the colour from the same tokens).** Benchmark: ClassDojo's public site, studied for structure only (a role picker in the hero, alternating feature rows with a picture of the screen, a safety band, a closing call to action, a site-map footer); every word, shape and illustration is original.
+- **Brand colour (D43):** `primary` and `ring` are the `grape` palette in `tokens.ts` (light 600, dark 400); `npm run codegen` regenerated `theme.css`; the contrast tests pass. The mobile app and the web feed banner follow with no change.
+- **Brand mark:** `components/brand.tsx` (`BrandMark`): a rounded tile with an open book and a small sun, theme colours only. It replaces the graduation-cap icon in every header.
+- **Landing page** (`app/[locale]/(marketing)/page.tsx`, `components/marketing/*`): sticky header with section anchors and the shared controls; hero with a "Get started as a…" role picker (teacher, parent and school leader go to sign-in, students to their class code, a parent code to `/connect`) and a composed picture of the product; a strip of four true statements; five alternating feature rows (Class Story, Messages, Calendar, Points and portfolios, Attendance); a card for each audience; the safeguarding band; the closing call to action; a footer with the site map and the service status. The marketing layout is now full width (the status page brings its own container).
+- **Illustrations** are small mock-ups of the real screens built from theme colours and icons: no photos and no real people (people are coloured tiles), so nothing here needs consent. Each is `aria-hidden`; the headings and text carry the meaning.
+- **Copy** is in `marketing.*` of `en.json` and `am.json` (the Amharic is a draft). No statistics or customer claims; every statement matches a built feature.
+- **Tests:** `components/marketing/landing.test.tsx` (both languages: one `h1`, no missing translation, every anchor has a target, each role goes to the right sign-in, every section has a labelled heading, no images). Rendered with Playwright in light and dark, in English and Amharic, at 1440 and 390 px: no horizontal overflow, no console errors.
+- **Not done:** the signed-in app shell (top bar and navigation as in the owner's web picture: a nav of Home, Classes, Messages, Calendar and Progress with badges, the bell and the profile menu), the sign-in and invitation pages, the remaining family and school screens, and the phone's tab bar; real photography, an original mascot and illustrations (M0.5, designer). Tracked as **U-36**.
 
 ### M0.6 Mobile skeleton (`apps/mobile`, Expo SDK 58)
 
