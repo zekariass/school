@@ -164,6 +164,13 @@ public final class Permissions {
 	public static final String PLATFORM_HEALTH_READ = "platform.health.read";
 
 	/**
+	 * Read the release-gate analytics of any school or of the whole platform (M14a, D44): weekly counts and rates per school, no
+	 * personal data. Platform administrators only. (A school administrator reads their own school's numbers with
+	 * {@code school.settings.manage}.)
+	 */
+	public static final String PLATFORM_ANALYTICS_READ = "platform.analytics.read";
+
+	/**
 	 * Administrator oversight of student portfolios (M12a): review, comment on, archive and delete items of the school. Class
 	 * teachers review the items of their own classes through their class membership, without it.
 	 */
@@ -179,7 +186,8 @@ public final class Permissions {
 			SCHOOL_ANNOUNCEMENTS_MANAGE, SCHOOL_ANNOUNCEMENTS_URGENT, SCHOOL_MESSAGING_MODERATE, SCHOOL_MESSAGING_REVIEW, SCHOOL_CALENDAR_MANAGE,
 			SCHOOL_MODERATION_MANAGE, SCHOOL_SAFEGUARDING_READ, SCHOOL_SAFEGUARDING_MANAGE, PLATFORM_MODERATION_MANAGE,
 			PLATFORM_USERS_LOCK,
-			SCHOOL_PORTFOLIOS_REVIEW, PLATFORM_USERS_SEARCH, PLATFORM_SUPPORT_VIEW, PLATFORM_HEALTH_READ);
+			SCHOOL_PORTFOLIOS_REVIEW, PLATFORM_USERS_SEARCH, PLATFORM_SUPPORT_VIEW, PLATFORM_HEALTH_READ,
+			PLATFORM_ANALYTICS_READ);
 
 	private Permissions() {
 	}

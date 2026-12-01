@@ -3890,6 +3890,60 @@
         "tags" : [ "notifications" ]
       }
     },
+    "/api/v1/platform/analytics/release-gates" : {
+      "get" : {
+        "operationId" : "getReleaseGateAnalytics",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "schoolId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReleaseGateReport"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Weekly release-gate figures (adoption, family engagement, classroom operations, learning, safety) for the whole platform or one school: counts, sums and derived rates per ISO week over school-local dates. from and to default to the last eight weeks and are widened to whole weeks; at most 26 weeks (422 analytics.range_too_large, analytics.range_invalid). platform.analytics.read; school-level aggregates only, no personal data",
+        "tags" : [ "analytics" ]
+      }
+    },
     "/api/v1/platform/audit-logs" : {
       "get" : {
         "operationId" : "listAuditLogs",
@@ -7821,6 +7875,60 @@
         },
         "summary" : "Change a template (absent fields stay; items replace the list); its owner or a points manager",
         "tags" : [ "toolkit" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/analytics/summary" : {
+      "get" : {
+        "operationId" : "getSchoolAnalyticsSummary",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReleaseGateReport"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's own weekly figures (the same shape as the platform report, for this school only). school.settings.manage (school administrators); 404 for anybody who cannot see the school, 403 for members without the permission",
+        "tags" : [ "analytics" ]
       }
     },
     "/api/v1/schools/{schoolId}/announcements" : {
@@ -30467,6 +30575,108 @@
             "description" : "Days the new credential stays valid, 1 to 1095 (default 365)"
           }
         }
+      },
+      "ReleaseGateFigure" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "dimension" : {
+            "type" : "string",
+            "description" : "A code (a role, an import type, a sync operation type); absent when the metric has none"
+          },
+          "metric" : {
+            "type" : "string",
+            "description" : "A name from the metric catalogue, e.g. import.completed"
+          },
+          "sum" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Total seconds; only for the metrics that carry one"
+          }
+        },
+        "required" : [ "count", "metric" ]
+      },
+      "ReleaseGateRate" : {
+        "type" : "object",
+        "description" : "A derived figure; value is absent when the denominator is zero",
+        "properties" : {
+          "denominator" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "numerator" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "rate" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "RATIO", "MEAN_SECONDS" ]
+          },
+          "value" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "denominator", "numerator", "rate", "type" ]
+      },
+      "ReleaseGateReport" : {
+        "type" : "object",
+        "description" : "Weekly release-gate figures (ISO weeks over school-local dates). Metric names, dimension codes, dates and numbers only: no person, no child, no free text",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "weeks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReleaseGateWeek"
+            }
+          }
+        },
+        "required" : [ "from", "to", "weeks" ]
+      },
+      "ReleaseGateWeek" : {
+        "type" : "object",
+        "properties" : {
+          "metrics" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReleaseGateFigure"
+            }
+          },
+          "rates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReleaseGateRate"
+            }
+          },
+          "schoolsReporting" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Schools that stored figures in the week (1 for a single school)"
+          },
+          "weekEnd" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "weekStart" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "The Monday of the ISO week"
+          }
+        },
+        "required" : [ "metrics", "rates", "schoolsReporting", "weekEnd", "weekStart" ]
       },
       "RemoveConversationMemberRequest" : {
         "type" : "object",
