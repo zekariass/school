@@ -2674,7 +2674,12 @@
       "settings": "Settings",
       "audit": "Audit log",
       "moderation": "Moderation",
-      "safeguarding": "Safeguarding"
+      "safeguarding": "Safeguarding",
+      "groups": {
+        "configuration": "Schools and settings",
+        "safety": "Safety",
+        "operations": "Operations"
+      }
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -2732,8 +2737,16 @@
       },
       "archivedFinal": "Archived schools can't change status again.",
       "noStatusChange": "You can't change this school's status.",
-      "archiveTitle": "Archive this school?",
-      "archiveBody": "{name} will be archived and can't be reactivated. This can't be undone."
+      "confirm": {
+        "SUSPENDED": {
+          "title": "Suspend this school?",
+          "body": "{name} will be suspended. Parent invitations and student class-code sign-in stop working until the school is activated again."
+        },
+        "ARCHIVED": {
+          "title": "Archive this school?",
+          "body": "{name} will be archived and can't be reactivated. This can't be undone."
+        }
+      }
     },
     "schoolTabs": {
       "overview": "Overview",
@@ -2760,7 +2773,10 @@
       "statusTrialing": "Trial",
       "periodEnd": "Ends on (optional)",
       "periodEndHint": "Leave empty for no end date.",
-      "assigned": "Plan assigned."
+      "assigned": "Plan assigned.",
+      "includes": "Features this plan includes",
+      "includesNone": "This plan includes no features.",
+      "limit": "limit {limit}"
     },
     "configuration": {
       "features": "Features",
@@ -2860,19 +2876,35 @@
     "audit": {
       "title": "Audit log",
       "subtitle": "Every change and sign-in event, newest first.",
+      "noText": "Entries hold ids and codes only, never message, post or report text.",
+      "quick": "Quick filters",
+      "actorId": "Actor id",
       "action": "Action",
       "actionHint": "Starts with, e.g. school.",
+      "schoolId": "School id",
       "targetType": "Target type",
+      "targetId": "Target id",
       "from": "From",
       "to": "To",
+      "zoneNote": "Times are picked and shown in {zone}.",
+      "problems": {
+        "uuid": "Enter the full id (36 characters).",
+        "code": "Use letters, digits, dots, dashes and underscores only.",
+        "time": "This date and time does not exist in {zone}.",
+        "range": "The end must be after the start."
+      },
       "apply": "Apply filters",
       "reset": "Reset",
       "empty": "No entries match these filters.",
       "when": "When",
       "outcome": "Outcome",
       "actor": "By",
+      "school": "School",
       "target": "Target",
-      "details": "Details"
+      "details": "Details",
+      "filterActor": "Show only entries by this actor",
+      "filterSchool": "Show only entries of this school",
+      "filterTarget": "Show only entries about this target"
     },
     "branding": {
       "title": "Branding",

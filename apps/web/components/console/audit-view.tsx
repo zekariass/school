@@ -1,57 +1,204 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { EyeIcon } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useFormatInstant } from "@/components/calendar-preference";
+import { useDisplayPlace } from "@/components/display-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { usePathname, useRouter } from "@/i18n/navigation";
+import {
+  ACTION_CHIPS,
+  EMPTY_DRAFT,
+  auditFiltersToQuery,
+  draftFromFilters,
+  filtersFromDraft,
+  parseAuditFilters,
+  toggleActionPrefix,
+  type AuditDraft,
+  type AuditFilterValues,
+  type AuditProblems,
+} from "@/lib/console/audit-filters";
 import { errorMessage } from "@/lib/console/errors";
-import { fetchAudit, queryKeys, type AuditEntry, type AuditFilters } from "@/lib/console/queries";
+import { fetchAudit, queryKeys, type AuditEntry } from "@/lib/console/queries";
+import { cn } from "@/lib/utils";
 import { FormField } from "./form-field";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "./states";
 
-interface Draft {
-  actionPrefix: string;
-  targetType: string;
-  from: string;
-  to: string;
-}
+/** The time zone times are shown and picked in when the place is unknown (never the browser's). */
+const FALLBACK_ZONE = "UTC";
 
-const EMPTY: Draft = { actionPrefix: "", targetType: "", from: "", to: "" };
-
-/** A date input value ("2026-11-24") as the start (or end) of that day, UTC. */
-function toInstant(date: string, endOfDay: boolean): string | undefined {
-  if (!date) return undefined;
-  return `${date}T${endOfDay ? "23:59:59" : "00:00:00"}Z`;
-}
-
-function toFilters(draft: Draft): AuditFilters {
-  return {
-    ...(draft.actionPrefix.trim() ? { actionPrefix: draft.actionPrefix.trim() } : {}),
-    ...(draft.targetType.trim() ? { targetType: draft.targetType.trim() } : {}),
-    ...(draft.from ? { from: toInstant(draft.from, false) } : {}),
-    ...(draft.to ? { to: toInstant(draft.to, true) } : {}),
-  };
-}
-
+/** The audit-log viewer: filters live in the URL (ids, codes and instants only), the list is keyset-paginated. */
 export function AuditView() {
-  const t = useTranslations("console");
-  const formatInstant = useFormatInstant();
-  const [draft, setDraft] = useState<Draft>(EMPTY);
-  const [filters, setFilters] = useState<AuditFilters>({});
-  const [selected, setSelected] = useState<AuditEntry | null>(null);
+  const search = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const zone = useDisplayPlace()?.timeZone ?? FALLBACK_ZONE;
+  const filters = useMemo(() => parseAuditFilters(search), [search]);
 
+  function apply(next: AuditFilterValues) {
+    const query = auditFiltersToQuery(next);
+    router.replace(query ? `${pathname}?${query}` : pathname);
+  }
+
+  return <AuditScreen filters={filters} timeZone={zone} onApply={apply} />;
+}
+
+/** The screen without the URL wiring (the tests render this). */
+export function AuditScreen({
+  filters,
+  timeZone,
+  onApply,
+}: {
+  filters: AuditFilterValues;
+  timeZone: string;
+  onApply: (filters: AuditFilterValues) => void;
+}) {
+  const t = useTranslations("console");
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-bold">{t("audit.title")}</h1>
+        <p className="text-muted-foreground">{t("audit.subtitle")}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t("audit.noText")}</p>
+      </div>
+      <AuditFilterForm
+        // A change of the URL (a chip, "filter by this", reset) starts the form over from the new filters.
+        key={auditFiltersToQuery(filters)}
+        filters={filters}
+        timeZone={timeZone}
+        onApply={onApply}
+      />
+      <AuditList filters={filters} timeZone={timeZone} onApply={onApply} />
+    </div>
+  );
+}
+
+export function AuditFilterForm({
+  filters,
+  timeZone,
+  onApply,
+}: {
+  filters: AuditFilterValues;
+  timeZone: string;
+  onApply: (filters: AuditFilterValues) => void;
+}) {
+  const t = useTranslations("console");
+  const [draft, setDraft] = useState<AuditDraft>(() => draftFromFilters(filters, timeZone));
+  const [problems, setProblems] = useState<AuditProblems>({});
+
+  const set = (field: keyof AuditDraft) => (event: React.ChangeEvent<HTMLInputElement>) =>
+    setDraft((d) => ({ ...d, [field]: event.target.value }));
+  const problem = (field: keyof AuditDraft) => {
+    const code = problems[field];
+    return code ? t(`audit.problems.${code}`, { zone: timeZone }) : null;
+  };
+
+  return (
+    <form
+      className="flex flex-col gap-4"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        const result = filtersFromDraft(draft, timeZone);
+        if (result.ok) {
+          setProblems({});
+          onApply(result.filters);
+        } else {
+          setProblems(result.problems);
+        }
+      }}
+    >
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("audit.quick")}>
+        <span className="text-sm font-semibold text-muted-foreground">{t("audit.quick")}</span>
+        {ACTION_CHIPS.map((prefix) => {
+          const active = filters.actionPrefix === prefix;
+          return (
+            <Button
+              key={prefix}
+              type="button"
+              size="sm"
+              variant={active ? "default" : "outline"}
+              aria-pressed={active}
+              className="font-mono"
+              onClick={() => onApply(toggleActionPrefix(filters, prefix))}
+            >
+              {prefix}
+            </Button>
+          );
+        })}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <FormField label={t("audit.actorId")} error={problem("actorUserId")}>
+          {(props) => (
+            <Input {...props} className="font-mono" value={draft.actorUserId} spellCheck={false} autoComplete="off" onChange={set("actorUserId")} />
+          )}
+        </FormField>
+        <FormField label={t("audit.action")} hint={t("audit.actionHint")} error={problem("actionPrefix")}>
+          {(props) => (
+            <Input {...props} className="font-mono" value={draft.actionPrefix} spellCheck={false} autoComplete="off" onChange={set("actionPrefix")} />
+          )}
+        </FormField>
+        <FormField label={t("audit.schoolId")} error={problem("schoolId")}>
+          {(props) => (
+            <Input {...props} className="font-mono" value={draft.schoolId} spellCheck={false} autoComplete="off" onChange={set("schoolId")} />
+          )}
+        </FormField>
+        <FormField label={t("audit.targetType")} error={problem("targetType")}>
+          {(props) => (
+            <Input {...props} className="font-mono" value={draft.targetType} spellCheck={false} autoComplete="off" onChange={set("targetType")} />
+          )}
+        </FormField>
+        <FormField label={t("audit.targetId")} error={problem("targetId")}>
+          {(props) => (
+            <Input {...props} className="font-mono" value={draft.targetId} spellCheck={false} autoComplete="off" onChange={set("targetId")} />
+          )}
+        </FormField>
+        <div className="hidden lg:block" aria-hidden />
+        <FormField label={t("audit.from")} error={problem("fromLocal")}>
+          {(props) => <Input {...props} type="datetime-local" value={draft.fromLocal} onChange={set("fromLocal")} />}
+        </FormField>
+        <FormField label={t("audit.to")} error={problem("toLocal")}>
+          {(props) => <Input {...props} type="datetime-local" value={draft.toLocal} onChange={set("toLocal")} />}
+        </FormField>
+        <p className="text-sm text-muted-foreground sm:col-span-2 lg:col-span-1 lg:self-end">
+          {t("audit.zoneNote", { zone: timeZone })}
+        </p>
+      </div>
+
+      <div className="flex gap-2">
+        <Button type="submit">{t("audit.apply")}</Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            setDraft(EMPTY_DRAFT);
+            setProblems({});
+            onApply({});
+          }}
+        >
+          {t("audit.reset")}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function AuditList({
+  filters,
+  timeZone,
+  onApply,
+}: {
+  filters: AuditFilterValues;
+  timeZone: string;
+  onApply: (filters: AuditFilterValues) => void;
+}) {
+  const t = useTranslations("console");
   const audit = useInfiniteQuery({
     queryKey: queryKeys.audit(filters),
     queryFn: ({ pageParam }) => fetchAudit(filters, pageParam),
@@ -60,150 +207,147 @@ export function AuditView() {
   });
   const rows = audit.data?.pages.flatMap((p) => p.items) ?? [];
 
+  if (audit.isPending) return <LoadingRows />;
+  if (audit.isError) {
+    return <ErrorNotice message={errorMessage(audit.error, t("loadFailed"))} onRetry={() => void audit.refetch()} />;
+  }
+  if (rows.length === 0) return <EmptyNotice>{t("audit.empty")}</EmptyNotice>;
+
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">{t("audit.title")}</h1>
-        <p className="text-muted-foreground">{t("audit.subtitle")}</p>
+    <>
+      <div className="rounded-2xl border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("audit.when")}</TableHead>
+              <TableHead>{t("audit.action")}</TableHead>
+              <TableHead>{t("audit.outcome")}</TableHead>
+              <TableHead>{t("audit.actor")}</TableHead>
+              <TableHead>{t("audit.school")}</TableHead>
+              <TableHead>{t("audit.target")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((entry) => (
+              <AuditRow key={entry.id} entry={entry} filters={filters} timeZone={timeZone} onApply={onApply} />
+            ))}
+          </TableBody>
+        </Table>
       </div>
+      <LoadMore
+        hasMore={!!audit.hasNextPage}
+        loading={audit.isFetchingNextPage}
+        onClick={() => void audit.fetchNextPage()}
+      />
+    </>
+  );
+}
 
-      <form
-        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end"
-        onSubmit={(event) => {
-          event.preventDefault();
-          setFilters(toFilters(draft));
-        }}
-      >
-        <FormField label={t("audit.action")} hint={t("audit.actionHint")}>
-          {(props) => (
-            <Input
-              {...props}
-              value={draft.actionPrefix}
-              spellCheck={false}
-              onChange={(e) => setDraft({ ...draft, actionPrefix: e.target.value })}
-            />
-          )}
-        </FormField>
-        <FormField label={t("audit.targetType")}>
-          {(props) => (
-            <Input
-              {...props}
-              value={draft.targetType}
-              spellCheck={false}
-              onChange={(e) => setDraft({ ...draft, targetType: e.target.value })}
-            />
-          )}
-        </FormField>
-        <FormField label={t("audit.from")}>
-          {(props) => (
-            <Input {...props} type="date" value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} />
-          )}
-        </FormField>
-        <FormField label={t("audit.to")}>
-          {(props) => (
-            <Input {...props} type="date" value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} />
-          )}
-        </FormField>
-        <div className="flex gap-2">
-          <Button type="submit">{t("audit.apply")}</Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setDraft(EMPTY);
-              setFilters({});
-            }}
-          >
-            {t("audit.reset")}
-          </Button>
-        </div>
-      </form>
+/** The part of an entry that is shown as JSON: before/after of a change, metadata, the request id. No text is stored in audit rows. */
+export function entryDetails(entry: AuditEntry): Record<string, unknown> | null {
+  const details: Record<string, unknown> = {
+    ...(entry.changes != null ? { changes: entry.changes } : {}),
+    ...(entry.metadata != null ? { metadata: entry.metadata } : {}),
+    ...(entry.impersonatorUserId ? { impersonatorUserId: entry.impersonatorUserId } : {}),
+    ...(entry.requestId ? { requestId: entry.requestId } : {}),
+  };
+  return Object.keys(details).length ? details : null;
+}
 
-      {audit.isPending ? (
-        <LoadingRows />
-      ) : audit.isError ? (
-        <ErrorNotice message={errorMessage(audit.error, t("loadFailed"))} onRetry={() => void audit.refetch()} />
-      ) : rows.length === 0 ? (
-        <EmptyNotice>{t("audit.empty")}</EmptyNotice>
-      ) : (
-        <>
-          <div className="rounded-2xl border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("audit.when")}</TableHead>
-                  <TableHead>{t("audit.action")}</TableHead>
-                  <TableHead>{t("audit.outcome")}</TableHead>
-                  <TableHead>{t("audit.actor")}</TableHead>
-                  <TableHead>{t("audit.target")}</TableHead>
-                  <TableHead className="w-12" />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((entry) => (
-                  <TableRow key={entry.id}>
-                    <TableCell className="whitespace-nowrap">{formatInstant(entry.occurredAt)}</TableCell>
-                    <TableCell className="font-mono text-sm">{entry.action}</TableCell>
-                    <TableCell>
-                      <Badge variant={entry.outcome === "SUCCESS" ? "default" : "destructive"}>{entry.outcome}</Badge>
-                    </TableCell>
-                    <TableCell className="font-mono text-xs">{entry.actorUserId?.slice(0, 8) ?? "—"}</TableCell>
-                    <TableCell className="text-sm">
-                      {entry.targetType ?? "—"}
-                      {entry.targetId ? (
-                        <span className="ms-1 font-mono text-xs text-muted-foreground">{entry.targetId.slice(0, 8)}</span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        aria-label={t("audit.details")}
-                        onClick={() => setSelected(entry)}
-                      >
-                        <EyeIcon className="size-4" aria-hidden />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          <LoadMore
-            hasMore={!!audit.hasNextPage}
-            loading={audit.isFetchingNextPage}
-            onClick={() => void audit.fetchNextPage()}
-          />
-        </>
-      )}
+function AuditRow({
+  entry,
+  filters,
+  timeZone,
+  onApply,
+}: {
+  entry: AuditEntry;
+  filters: AuditFilterValues;
+  timeZone: string;
+  onApply: (filters: AuditFilterValues) => void;
+}) {
+  const t = useTranslations("console");
+  const formatInstant = useFormatInstant(timeZone);
+  const details = entryDetails(entry);
+  const { actorUserId, schoolId, targetId, targetType } = entry;
 
-      <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="font-mono text-base">{selected?.action}</DialogTitle>
-            <DialogDescription>{selected ? formatInstant(selected.occurredAt) : null}</DialogDescription>
-          </DialogHeader>
-          {selected ? (
-            <pre className="max-h-96 overflow-auto rounded-xl bg-muted p-4 text-xs" dir="ltr">
-              {JSON.stringify(
-                {
-                  actorUserId: selected.actorUserId,
-                  actorRoles: selected.actorRoles,
-                  schoolId: selected.schoolId,
-                  targetType: selected.targetType,
-                  targetId: selected.targetId,
-                  changes: selected.changes,
-                  metadata: selected.metadata,
-                  requestId: selected.requestId,
-                  ip: selected.ip,
-                },
-                null,
-                2,
-              )}
+  return (
+    <TableRow>
+      <TableCell className="whitespace-nowrap align-top">{formatInstant(entry.occurredAt)}</TableCell>
+      <TableCell className="align-top">
+        <div className="font-mono text-sm">{entry.action}</div>
+        {details ? (
+          <details className="mt-1">
+            <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">{t("audit.details")}</summary>
+            <pre className="mt-2 max-h-80 max-w-md overflow-auto rounded-xl bg-muted p-3 font-mono text-xs" dir="ltr">
+              {JSON.stringify(details, null, 2)}
             </pre>
-          ) : null}
-        </DialogContent>
-      </Dialog>
-    </div>
+          </details>
+        ) : null}
+      </TableCell>
+      <TableCell className="align-top">
+        <Badge variant={entry.outcome === "SUCCESS" ? "default" : "destructive"}>{entry.outcome}</Badge>
+      </TableCell>
+      <TableCell className="align-top">
+        {actorUserId ? (
+          <IdButton
+            id={actorUserId}
+            label={t("audit.filterActor")}
+            onClick={() => onApply({ ...filters, actorUserId })}
+          />
+        ) : (
+          "—"
+        )}
+        {entry.actorRoles?.length ? (
+          <div className="mt-1 flex flex-wrap gap-1">
+            {entry.actorRoles.map((role) => (
+              <Badge key={role} variant="outline" className="font-mono text-[0.7rem]">
+                {role}
+              </Badge>
+            ))}
+          </div>
+        ) : null}
+      </TableCell>
+      <TableCell className="align-top">
+        {schoolId ? (
+          <IdButton
+            id={schoolId}
+            label={t("audit.filterSchool")}
+            onClick={() => onApply({ ...filters, schoolId })}
+          />
+        ) : (
+          "—"
+        )}
+      </TableCell>
+      <TableCell className="align-top text-sm">
+        {targetType ?? "—"}
+        {targetId ? (
+          <div>
+            <IdButton
+              id={targetId}
+              label={t("audit.filterTarget")}
+              onClick={() => onApply({ ...filters, targetId, ...(targetType ? { targetType } : {}) })}
+            />
+          </div>
+        ) : null}
+      </TableCell>
+    </TableRow>
+  );
+}
+
+/** A shortened id; the whole id is in the tooltip and the accessible name. Pressing it filters by that id. */
+function IdButton({ id, label, onClick }: { id: string; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      title={id}
+      aria-label={`${label}: ${id}`}
+      onClick={onClick}
+      className={cn(
+        "rounded font-mono text-xs underline decoration-dotted underline-offset-2",
+        "hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring",
+      )}
+    >
+      {id.slice(0, 8)}
+    </button>
   );
 }

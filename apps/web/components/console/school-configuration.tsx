@@ -7,17 +7,28 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { summarizeValue } from "@/lib/console/definitions";
 import { errorMessage } from "@/lib/console/errors";
-import { fetchSchoolConfiguration, queryKeys, type School } from "@/lib/console/queries";
+import { P } from "@/lib/console/permissions";
+import { fetchFeatureOverrides, fetchSchoolConfiguration, queryKeys, type School, type ScopeRef } from "@/lib/console/queries";
+import { useCan } from "./console-context";
+import { FeatureOverrideSelect } from "./feature-override-select";
 import { ErrorNotice, LoadingRows } from "./states";
 import { SourceBadge } from "./source-badge";
 
 /** A school's effective features and settings, read-only, with the level each value comes from. */
 export function SchoolConfigurationView({ school }: { school: School }) {
   const t = useTranslations("console");
+  const canOverride = useCan(P.featuresManage);
+  const scope: ScopeRef = { type: "SCHOOL", schoolId: school.id };
   const query = useQuery({
     queryKey: queryKeys.configuration(school.id),
     queryFn: () => fetchSchoolConfiguration(school.id),
   });
+  const overrides = useQuery({
+    queryKey: queryKeys.featureOverrides(scope),
+    queryFn: () => fetchFeatureOverrides(scope),
+    enabled: canOverride,
+  });
+  const overrideByKey = new Map((overrides.data ?? []).map((o) => [o.featureKey, o.enabled]));
 
   if (query.isPending) return <LoadingRows />;
   if (query.isError) {
@@ -40,6 +51,7 @@ export function SchoolConfigurationView({ school }: { school: School }) {
                 <TableHead>{t("configuration.entitled")}</TableHead>
                 <TableHead>{t("configuration.limit")}</TableHead>
                 <TableHead>{t("configuration.source")}</TableHead>
+                {canOverride ? <TableHead className="w-44">{t("featureFlags.override")}</TableHead> : null}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -59,6 +71,22 @@ export function SchoolConfigurationView({ school }: { school: School }) {
                   <TableCell>
                     <SourceBadge source={f.flagSource} />
                   </TableCell>
+                  {canOverride ? (
+                    <TableCell>
+                      {overrides.isPending ? (
+                        <span className="text-sm text-muted-foreground">{t("loading")}</span>
+                      ) : overrides.isError ? (
+                        <span className="text-sm text-destructive">{t("loadFailed")}</span>
+                      ) : (
+                        <FeatureOverrideSelect
+                          scope={scope}
+                          featureKey={f.key}
+                          current={overrideByKey.get(f.key)}
+                          alsoInvalidate={[queryKeys.configuration(school.id)]}
+                        />
+                      )}
+                    </TableCell>
+                  ) : null}
                 </TableRow>
               ))}
             </TableBody>

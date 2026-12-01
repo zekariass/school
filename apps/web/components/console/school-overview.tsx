@@ -17,24 +17,17 @@ import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { P } from "@/lib/console/permissions";
 import { queryKeys, type School, type SchoolStatus } from "@/lib/console/queries";
+import { allowedStatusChanges, needsConfirmation, type ConfirmedStatus } from "@/lib/console/school-status";
 import { useCan } from "./console-context";
 import { SchoolBranding } from "./school-branding";
 import { StatusBadge } from "./status-badge";
 import { useSubmit } from "./use-submit";
 
-const ALL_STATUSES: SchoolStatus[] = ["ONBOARDING", "ACTIVE", "SUSPENDED", "ARCHIVED"];
-
-/** The API's rule: ARCHIVED is final and a school never returns to ONBOARDING. */
-export function allowedStatusChanges(current: SchoolStatus): SchoolStatus[] {
-  if (current === "ARCHIVED") return [];
-  return ALL_STATUSES.filter((s) => s !== current && s !== "ONBOARDING");
-}
-
 export function SchoolOverview({ school }: { school: School }) {
   const t = useTranslations("console");
   const formatInstant = useFormatInstant();
   const canManage = useCan(P.schoolsManage);
-  const [confirm, setConfirm] = useState<SchoolStatus | null>(null);
+  const [confirm, setConfirm] = useState<ConfirmedStatus | null>(null);
 
   const change = useSubmit({
     mutationFn: async (status: SchoolStatus) =>
@@ -93,7 +86,7 @@ export function SchoolOverview({ school }: { school: School }) {
               <Button
                 key={status}
                 variant={status === "ARCHIVED" || status === "SUSPENDED" ? "outline" : "default"}
-                onClick={() => (status === "ARCHIVED" ? setConfirm(status) : change.mutate(status))}
+                onClick={() => (needsConfirmation(status) ? setConfirm(status) : change.mutate(status))}
                 disabled={change.isPending}
               >
                 {t(`schools.moveTo.${status}`)}
@@ -112,8 +105,8 @@ export function SchoolOverview({ school }: { school: School }) {
       <Dialog open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("schools.archiveTitle")}</DialogTitle>
-            <DialogDescription>{t("schools.archiveBody", { name: school.name })}</DialogDescription>
+            <DialogTitle>{confirm ? t(`schools.confirm.${confirm}.title`) : null}</DialogTitle>
+            <DialogDescription>{confirm ? t(`schools.confirm.${confirm}.body`, { name: school.name }) : null}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirm(null)}>
@@ -124,7 +117,7 @@ export function SchoolOverview({ school }: { school: School }) {
               disabled={change.isPending}
               onClick={() => confirm && change.mutate(confirm)}
             >
-              {t("schools.moveTo.ARCHIVED")}
+              {confirm ? t(`schools.moveTo.${confirm}`) : null}
             </Button>
           </DialogFooter>
         </DialogContent>

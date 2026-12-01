@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { AuditView } from "@/components/console/audit-view";
+import { LoadingRows } from "@/components/console/states";
 
 export async function generateMetadata() {
   const t = await getTranslations("console.nav");
@@ -7,5 +9,10 @@ export async function generateMetadata() {
 }
 
 export default function AuditLogPage() {
-  return <AuditView />;
+  // The filters live in the query string, which is read on the client inside this boundary.
+  return (
+    <Suspense fallback={<LoadingRows />}>
+      <AuditView />
+    </Suspense>
+  );
 }
