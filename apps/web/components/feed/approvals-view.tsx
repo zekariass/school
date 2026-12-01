@@ -83,12 +83,12 @@ function PendingCard({ post }: { post: Post }) {
   const [dialog, setDialog] = useState<"approve" | "reject" | null>(null);
   const noTags = post.media.length > 0 && post.tags.length === 0;
   return (
-    <Card data-testid="pending-card" className="overflow-hidden border-s-4 border-s-warning">
-      <CardContent className="flex flex-col gap-3">
+    <Card data-testid="pending-card" className="gap-0 overflow-hidden border-s-4 border-s-warning py-5 shadow-sm">
+      <CardContent className="flex flex-col gap-4 px-5">
         <header className="flex items-center gap-3">
           <AuthorAvatar author={post.author} />
           <div className="min-w-0 flex-1">
-            <AuthorName author={post.author} className="block font-semibold" />
+            <AuthorName author={post.author} className="block truncate font-semibold" />
             <RelativeTime instant={post.createdAt} className="text-sm text-muted-foreground" />
           </div>
           <span className="inline-flex items-center gap-1 rounded-full bg-warning/20 px-2.5 py-1 text-xs font-bold">
@@ -99,17 +99,22 @@ function PendingCard({ post }: { post: Post }) {
         {post.body ? <p className="break-words whitespace-pre-wrap">{post.body}</p> : null}
         <MediaGrid items={post.media} />
         {post.tags.length > 0 ? (
-          <p className="text-sm text-muted-foreground">
-            <span className="font-medium">{t("tagged")}</span> {post.tags.map((tag) => tag.displayName).join(", ")}
-          </p>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-medium text-muted-foreground">{t("tagged")}</span>
+            {post.tags.map((tag) => (
+              <span key={tag.studentId} className="max-w-40 truncate rounded-full bg-primary/10 px-3 py-0.5 font-semibold text-primary">
+                {tag.displayName}
+              </span>
+            ))}
+          </div>
         ) : null}
         <ConsentStatus post={post} noTags={noTags} />
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={() => setDialog("approve")} data-testid="approve">
+        <div className="flex flex-wrap gap-2 border-t pt-4">
+          <Button type="button" className="min-h-11" onClick={() => setDialog("approve")} data-testid="approve">
             <CheckIcon aria-hidden />
             {t("approve")}
           </Button>
-          <Button type="button" variant="outline" onClick={() => setDialog("reject")} data-testid="reject">
+          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("reject")} data-testid="reject">
             <XIcon aria-hidden />
             {t("reject")}
           </Button>
