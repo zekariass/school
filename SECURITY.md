@@ -10,7 +10,7 @@ Report it privately to:
 
 > `<security contact: owner to fill>`
 
-Until the owner has filled in the contact above, this policy has no working reporting address; use GitHub's private vulnerability reporting for this repository ("Security" tab, "Report a vulnerability") if the owner has enabled it, and tell the owner how you could not reach them.
+Until the owner has filled in the contact above, this policy has no working reporting address; tell the owner through any channel you have that you could not reach the security contact (the repository is private, so GitHub's private vulnerability reporting is not available to outsiders).
 
 Please include:
 

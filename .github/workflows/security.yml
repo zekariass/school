@@ -16,6 +16,13 @@ name: Security
 # actions, and any first-party action without a moving major tag, are pinned to a full commit SHA with the version in a
 # comment; Dependabot (github-actions ecosystem) keeps both kinds current. The gitleaks image is pinned by digest.
 #
+# PRIVATE REPOSITORY (free plan): the repository is private, so GitHub Advanced Security is not available. Every job or step that
+# needs it (dependency review, CodeQL, uploading SARIF to code scanning) is gated with
+# `github.event.repository.private == false`: it is SKIPPED today and starts working by itself if the repository is made public or
+# Advanced Security is bought. Gitleaks, Trivy (its output goes to the job summary and an artifact, not to code scanning) and the
+# npm audit report work on a private repository. Minutes are limited (2,000 a month on the free plan): on pull requests only
+# gitleaks runs always; the dependency scans run when a dependency manifest changed; the full set runs on main and weekly.
+#
 # These workflows were written and checked for YAML syntax on a machine without GitHub: they have not run on GitHub yet.
 
 on:
@@ -34,9 +41,38 @@ permissions:
   contents: read
 
 jobs:
+  # Cheap guard for pull requests: did a dependency manifest change? (On every other event the dependency scans always run.)
+  changes:
+    name: Dependency manifests changed?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      deps: ${{ steps.diff.outputs.deps }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          deps=true
+          if [ "$EVENT" = "pull_request" ]; then
+            deps=false
+            if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -Eq '(^|/)(package\.json|package-lock\.json|pom\.xml)$|\.gitleaks\.toml$|\.github/workflows/security\.yml$'; then
+              deps=true
+            fi
+          fi
+          echo "deps=$deps" >> "$GITHUB_OUTPUT"
+
   dependency-review:
     name: Dependency review
-    if: github.event_name == 'pull_request'
+    # Needs GitHub Advanced Security on a private repository: skipped while the repository is private (see the top of this file).
+    if: github.event_name == 'pull_request' && github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -55,6 +91,8 @@ jobs:
 
   npm-audit:
     name: npm audit (report)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.deps == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -97,11 +135,13 @@ jobs:
 
   trivy-fs:
     name: Trivy (lockfiles and pom.xml)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.deps == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
-      security-events: write # to upload the SARIF report on main and on the weekly run
+      security-events: write # only used by the SARIF upload, which runs only when code scanning is available (public repository)
     env:
       # Report only on pull requests; red on main and on the weekly run (still not a required check).
       TRIVY_EXIT_CODE: ${{ github.event_name == 'pull_request' && '0' || '1' }}
@@ -112,8 +152,10 @@ jobs:
 
       # Looks at package-lock.json files and apps/backend/pom.xml for HIGH and CRITICAL vulnerabilities that already have a fix.
       # The Maven scan resolves transitive dependencies from Maven Central.
+      # SARIF goes to code scanning, which a private repository on the free plan does not have: skipped until it is public or has
+      # Advanced Security. The table below (job summary and artifact) is the report on a private repository.
       - name: Scan dependencies (SARIF)
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.event.repository.private == false
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
@@ -129,7 +171,7 @@ jobs:
           hide-progress: true
 
       - name: Upload the SARIF report
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.event.repository.private == false
         continue-on-error: true # code scanning may not be enabled on the repository
         uses: github/codeql-action/upload-sarif@v4
         with:
@@ -161,6 +203,14 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: trivy-fs
+          path: trivy-fs.txt
+          if-no-files-found: ignore
+          retention-days: 30
+
   gitleaks:
     name: gitleaks (secrets)
     runs-on: ubuntu-latest
@@ -191,7 +241,9 @@ jobs:
   codeql:
     name: CodeQL (${{ matrix.language }})
     # Not on pull requests: CodeQL takes minutes and the findings are the same a few minutes after the merge.
-    if: github.event_name != 'pull_request'
+    # Code scanning needs GitHub Advanced Security on a private repository: skipped while the repository is private; it starts
+    # working by itself if the repository is made public or Advanced Security is bought.
+    if: github.event_name != 'pull_request' && github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:

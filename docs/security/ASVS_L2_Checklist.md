@@ -18,7 +18,7 @@ Pointer abbreviations: `BE/` = `apps/backend/src/main/java/com/nemaz/school/`, `
 
 | Chapter | Met | Partly | Not met | Not applicable | To verify | Total |
 |---|---:|---:|---:|---:|---:|---:|
-| V1 Architecture, design and threat modelling | 18 | 18 | 1 | 0 | 2 | 39 |
+| V1 Architecture, design and threat modelling | 18 | 19 | 1 | 0 | 1 | 39 |
 | V2 Authentication | 17 | 7 | 9 | 18 | 1 | 52 |
 | V3 Session management | 13 | 3 | 1 | 1 | 0 | 18 |
 | V4 Access control | 5 | 3 | 1 | 0 | 0 | 9 |
@@ -32,7 +32,7 @@ Pointer abbreviations: `BE/` = `apps/backend/src/main/java/com/nemaz/school/`, `
 | V12 Files and resources | 9 | 4 | 0 | 1 | 1 | 15 |
 | V13 API and web service | 3 | 3 | 0 | 4 | 3 | 13 |
 | V14 Configuration | 11 | 6 | 3 | 2 | 2 | 24 |
-| **All** | **116** | **70** | **20** | **34** | **23** | **263** |
+| **All** | **116** | **71** | **20** | **34** | **22** | **263** |
 
 Of 229 applicable requirements, 116 are met (51 percent). The **Not met** rows are the ones to read first:
 
@@ -65,7 +65,7 @@ The three that matter most for a platform of children's data: **4.3.1** (adminis
 
 ## V1 Architecture, design and threat modelling
 
-Met 18, Partly 18, Not met 1, Not applicable 0, To verify 2.
+Met 18, Partly 19, Not met 1, Not applicable 0, To verify 1.
 
 | # | Requirement | Mark | Evidence, reason or gap |
 |---|---|---|---|
@@ -97,14 +97,14 @@ Met 18, Partly 18, Not met 1, Not applicable 0, To verify 2.
 | 1.8.2 | Each protection level has encryption, integrity and retention requirements | Partly | Threat model 5.1 lists what exists; retention and at-rest encryption have gaps (U-59, U-58) |
 | 1.9.1 | Communications between components are encrypted | Partly | Edge TLS at Cloudflare; storage over HTTPS (`DeploymentConfigValidator.storage`); inside the Docker network API to web, Redis, ClamAV and (unless the operator sets `sslmode`) PostgreSQL are plain (T-51, T-65) |
 | 1.9.2 | Each side of a link verifies the other | Partly | Public CAs are validated by default for Expo and storage (no trust-all code: a search of `apps/backend/src/main` finds none); internal links rely on the network |
-| 1.10.1 | Source control with change tickets and access control | To verify | GitHub with protected `main` and required checks is stated in `CLAUDE.md` and Runbook 4; the setting itself cannot be seen from the repository |
+| 1.10.1 | Source control with change tickets and access control | Partly | Git with pull requests and the owner approving every merge (`CLAUDE.md`, Runbook 4); the repository is private on the free plan, where branch protection and required checks are **not enforced** (U-60) |
 | 1.11.1 | All components documented by business or security function | Met | Plan A2 (repository map), module `package-info.java` files, threat model 2.1 |
 | 1.11.2 | High-value flows do not share unsynchronised state | Met | Row lock on refresh rotation (`TokenService.rotate`), `GETDEL` for tickets (`RealtimeTickets`), advisory lock plus unique index for point awards (`AwardService`), tested by `BT/realtime/RealtimeGatewayTest.java` (`ticketsAreSingleUseUnderRacingRedemptions`) and `BT/identity/TokenLifecycleTest.java` |
 | 1.12.1 | Uploads are stored outside the web root | Met | Object storage only (`BE/media/infrastructure/S3ObjectStorage.java`) |
 | 1.12.2 | Uploads served as downloads or from an unrelated domain with CSP | Partly | Signed links on the storage host, `attachment` for documents (`BE/media/application/MediaReads.java`), images only as re-encoded variants; no CSP (U-49) |
 | 1.14.1 | Components of different trust are segregated | Partly | Internal network, one loopback proxy port, header stripping (`INFRA/docker-compose.yml`, `Caddyfile`); never run on a real VM (Runbook 14) |
 | 1.14.2 | Binaries are deployed with signatures, trusted connections and verified endpoints | Partly | Production uses image digests and a pinned SSH host key (`.github/workflows/deploy.yml`); images are not signed or verified (U-57) |
-| 1.14.3 | The pipeline warns of out-of-date or insecure components | Partly | Dependabot (`.github/dependabot.yml`) and the **new** `.github/workflows/security.yml` and `image-scan.yml`; not yet run on GitHub |
+| 1.14.3 | The pipeline warns of out-of-date or insecure components | Partly | Dependabot (`.github/dependabot.yml`) and the **new** `.github/workflows/security.yml` and `image-scan.yml`; not yet run on GitHub; dependency review and CodeQL are skipped while the repository is private (U-60) |
 | 1.14.4 | The pipeline builds and verifies the secure deployment | Partly | `images.yml` builds on every PR, `deploy.sh` smoke tests and rolls back (Runbook 5); rehearsed locally only |
 | 1.14.5 | Deployments are sandboxed, containerised or isolated | Met | Read-only filesystems, `cap_drop: ALL`, `no-new-privileges`, resource limits, internal network (`INFRA/docker-compose.yml`) |
 | 1.14.6 | No unsupported or insecure client-side technology | Met | Next.js, React and Expo only; no plugins, Flash or applets (`apps/web/package.json`, `apps/mobile/package.json`) |
@@ -403,7 +403,7 @@ Met 11, Partly 6, Not met 3, Not applicable 2, To verify 2.
 | 14.1.2 | Compiler flags enable overflow protections | Not applicable | Managed languages |
 | 14.1.3 | Servers are hardened per vendor guidance | Partly | Container hardening and the startup validator (`DeploymentConfigValidator`); Tomcat and Caddy defaults otherwise; no benchmark run |
 | 14.1.4 | Everything can be redeployed or restored in reasonable time | Partly | Runbook 5 and 8; rehearsed locally, never on a real VM (Runbook 14) |
-| 14.2.1 | Components are up to date, checked by a dependency checker | Partly | Dependabot weekly; new scanners in `security.yml`; open findings from `npm audit` (U-56) |
+| 14.2.1 | Components are up to date, checked by a dependency checker | Partly | Dependabot weekly; new scanners in `security.yml` (Trivy and `npm audit` run on a private repository; dependency review and CodeQL need a public repository or Advanced Security); open findings from `npm audit` (U-56) |
 | 14.2.2 | Unneeded features, samples and default users are removed | Met | API docs and Prometheus off in `prod` (`DeploymentConfigValidator.exposure`), no default users, `API_DOCS_ENABLED: "false"` in the compose file |
 | 14.2.3 | Externally hosted assets use Subresource Integrity | Not applicable | No externally hosted scripts or styles |
 | 14.2.4 | Components come from trusted, maintained repositories | Met | Maven Central, npm, GHCR, official images |

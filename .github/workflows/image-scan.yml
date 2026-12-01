@@ -5,8 +5,8 @@ name: Image scan
 # from the same Dockerfiles, loads them into the runner's Docker and scans them for HIGH and CRITICAL vulnerabilities that
 # already have a fix (`ignore-unfixed`). It is not a required check.
 #
-#   pull_request  : report only (the run never fails because of a finding); runs when the apps, packages or Dockerfiles change.
-#   push to main  : fails the run on a finding (a red run on main is the signal; nothing is blocked).
+#   pull_request  : report only (the run never fails because of a finding); only when a Dockerfile or a dependency manifest changes.
+#   push to main  : the same files; fails the run on a finding (a red run on main is the signal; nothing is blocked).
 #   weekly (Mon)  : rebuilds WITHOUT cache and with fresh base images (`pull`), so a fix released upstream since the last
 #                   build is seen, and fails the run on a finding.
 #
@@ -16,18 +16,31 @@ name: Image scan
 # Third-party actions are pinned to a full commit SHA with the version in a comment (see security.yml); the Docker actions use
 # the same major tags as images.yml. Written and syntax-checked without GitHub: this workflow has not run on GitHub yet.
 
+# Minutes (the repository is private on the free plan: 2,000 a month): an image build takes several minutes, so on pull requests
+# and on main this runs ONLY when something that decides the content of an image changes (the Dockerfiles, the dependency
+# manifests, .dockerignore, this workflow); the weekly run is the regular check. Application code changes do not trigger it.
 on:
   pull_request:
     paths:
-      - "apps/**"
-      - "packages/**"
+      - "apps/backend/Dockerfile"
+      - "apps/web/Dockerfile"
+      - "apps/backend/pom.xml"
+      - "apps/*/package.json"
       - "package.json"
       - "package-lock.json"
-      - "turbo.json"
       - ".dockerignore"
       - ".github/workflows/image-scan.yml"
   push:
     branches: [main]
+    paths:
+      - "apps/backend/Dockerfile"
+      - "apps/web/Dockerfile"
+      - "apps/backend/pom.xml"
+      - "apps/*/package.json"
+      - "package.json"
+      - "package-lock.json"
+      - ".dockerignore"
+      - ".github/workflows/image-scan.yml"
   schedule:
     - cron: "43 4 * * 1" # Mondays 04:43 UTC
   workflow_dispatch:
@@ -99,8 +112,10 @@ jobs:
           no-cache: true
           tags: school-${{ matrix.image }}:scan
 
+      # SARIF goes to code scanning, which a private repository on the free plan does not have: skipped until the repository is
+      # public or has Advanced Security. The table (job summary and artifact) is the report on a private repository.
       - name: Scan the image (SARIF)
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.event.repository.private == false
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: image
@@ -115,7 +130,7 @@ jobs:
           hide-progress: true
 
       - name: Upload the SARIF report
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.event.repository.private == false
         continue-on-error: true # code scanning may not be enabled on the repository
         uses: github/codeql-action/upload-sarif@v4
         with:
@@ -147,3 +162,11 @@ jobs:
             cat "trivy-image-${IMAGE}.txt" 2>/dev/null || echo "(no report was written)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: trivy-image-${{ matrix.image }}
+          path: trivy-image-${{ matrix.image }}.txt
+          if-no-files-found: ignore
+          retention-days: 30
