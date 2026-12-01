@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { components } from "@school/api-client";
+import { DataSaverCard } from "@/components/account/data-saver-card";
 import { useSubmit } from "@/components/console/use-submit";
 import { MediaImage } from "@/components/media/media-image";
 import { ImageUploader } from "@/components/media/image-uploader";
@@ -74,7 +75,7 @@ export function AccountView({ initial }: { initial: Me }) {
         <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-start">
           <MediaImage
             mediaId={me.avatar?.id}
-            variant="SMALL"
+            variant="THUMB"
             width={128}
             height={128}
             alt={tm("avatar.alt", { name: me.displayName })}
@@ -94,6 +95,8 @@ export function AccountView({ initial }: { initial: Me }) {
           />
         </CardContent>
       </Card>
+
+      <DataSaverCard />
 
       <Card>
         <CardHeader>

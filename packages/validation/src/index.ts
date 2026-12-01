@@ -1,6 +1,8 @@
 import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js';
 import { z } from 'zod';
 
+import { NAME_MAX, OTP_LENGTH, PASSWORD_MAX, PASSWORD_MIN } from './constants';
+
 /**
  * Shared form schemas for web and mobile. The backend re-validates everything:
  * these schemas exist for fast, consistent client feedback, not for trust.
@@ -9,10 +11,7 @@ import { z } from 'zod';
  * render it in the user's language. Use `toFieldErrors` to get key + values.
  */
 
-export const OTP_LENGTH = 6;
-export const PASSWORD_MIN = 10;
-export const PASSWORD_MAX = 128;
-export const NAME_MAX = 100;
+export { NAME_MAX, OTP_LENGTH, PASSWORD_MAX, PASSWORD_MIN };
 
 export const emailSchema = z
   .string({ error: 'validation.required' })

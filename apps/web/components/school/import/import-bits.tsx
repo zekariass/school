@@ -3,7 +3,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { CheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useDataSaver } from "@/components/data-saver";
 import { Badge } from "@/components/ui/badge";
+import { scaleInterval } from "@/lib/data-saver";
 import { ApiRequestError } from "@/lib/api-error";
 import { fetchImport, fetchImportTypes, ik } from "@/lib/school/import/queries";
 import { isStepDone, pollDelayMs, STEPS, type ImportKind, type ImportStatus, type Step } from "@/lib/school/import/state";
@@ -13,6 +15,7 @@ import { useSchool } from "../school-context";
 /** One import, polled while it runs (every second at first) and left alone once it is not running any more. */
 export function useImportJob(jobId: string) {
   const { school } = useSchool();
+  const { saver } = useDataSaver();
   return useQuery({
     queryKey: ik.job(school.id, jobId),
     queryFn: () => fetchImport(school.id, jobId),
@@ -22,7 +25,7 @@ export function useImportJob(jobId: string) {
       if (error instanceof ApiRequestError && error.status !== undefined && error.status >= 400 && error.status < 500) {
         return false;
       }
-      return pollDelayMs(query.state.data?.status, query.state.dataUpdateCount);
+      return scaleInterval(pollDelayMs(query.state.data?.status, query.state.dataUpdateCount), saver);
     },
     // Counts and failure messages can change while the person is away.
     staleTime: 0,

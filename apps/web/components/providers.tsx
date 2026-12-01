@@ -1,6 +1,7 @@
 "use client";
 
 import { isServer, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DataSaverProvider } from "@/components/data-saver";
 import { PlatformPlaceProvider } from "@/components/display-place";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -30,11 +31,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        {/* Public pages show the platform default country's zone and calendars; signed-in layouts replace them. */}
-        <PlatformPlaceProvider>
-          {children}
-          <Toaster />
-        </PlatformPlaceProvider>
+        <DataSaverProvider>
+          {/* Public pages show the platform default country's zone and calendars; signed-in layouts replace them. */}
+          <PlatformPlaceProvider>
+            {children}
+            <Toaster />
+          </PlatformPlaceProvider>
+        </DataSaverProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );

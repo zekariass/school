@@ -12,10 +12,11 @@ import {
 } from "@school/classroom-toolkit";
 import { MaximizeIcon, MinimizeIcon, PauseIcon, PlayIcon, PlusIcon, RotateCcwIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { trapTab } from "@/lib/focus-trap";
 import { clockView, parseMinutes, TIMER_PRESETS } from "@/lib/points/timer";
 import { cn } from "@/lib/utils";
 import { usePointsFeedback } from "../points-provider";
@@ -46,6 +47,14 @@ export function TimerTool() {
   const [customError, setCustomError] = useState(false);
   const [chime, setChime] = useState(true);
   const [big, setBig] = useState(false);
+  const bigRoot = useRef<HTMLDivElement>(null);
+  // The big clock is a modal: focus moves into it, stays inside, and goes back to the button that opened it.
+  useEffect(() => {
+    if (!big) return;
+    const before = document.activeElement as HTMLElement | null;
+    bigRoot.current?.focus();
+    return () => before?.focus?.();
+  }, [big]);
   const [clockNow, setClockNow] = useState(() => Date.now());
   const ticking = isRunning(state);
   const polled = useNow(ticking);
@@ -124,7 +133,19 @@ export function TimerTool() {
 
   if (big) {
     return (
-      <div role="dialog" aria-modal="true" aria-label={t("bigClock")} className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-10 bg-background p-6" data-testid="big-clock">
+      <div
+        ref={bigRoot}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("bigClock")}
+        tabIndex={-1}
+        className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-10 bg-background p-6 outline-none"
+        data-testid="big-clock"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setBig(false);
+          else trapTab(event, bigRoot.current);
+        }}
+      >
         {clock}
         {view.finished ? <p className="text-3xl font-bold text-destructive">{t("finished")}</p> : null}
         {controls}

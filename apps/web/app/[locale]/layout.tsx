@@ -2,17 +2,21 @@ import type { Metadata } from "next";
 import { Nunito, Noto_Sans_Ethiopic } from "next/font/google";
 import { notFound } from "next/navigation";
 import { locale as getRootLocale } from "next/root-params";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations } from "next-intl/server";
-import { SUPPORTED_LOCALES } from "@school/i18n";
+import { hasLocale } from "next-intl";
+import { getMessages, getTimeZone, getTranslations } from "next-intl/server";
+import { SUPPORTED_LOCALES } from "@school/i18n/locales";
+import { IntlProvider } from "@/components/intl-provider";
 import { Providers } from "@/components/providers";
 import { routing } from "@/i18n/routing";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "../globals.css";
 
+// Low data: only the files a first paint needs are preloaded. Latin covers English, Afaan Oromo and Somali. The Ethiopic
+// file (about 200 KB) is not preloaded, so an English page never fetches it; Amharic text pulls it in through
+// `unicode-range` (font-display: swap, with Ethiopic system faces standing in meanwhile, see globals.css).
 const nunito = Nunito({
   variable: "--font-nunito",
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   display: "swap",
 });
 
@@ -20,6 +24,7 @@ const notoSansEthiopic = Noto_Sans_Ethiopic({
   variable: "--font-ethiopic",
   subsets: ["ethiopic"],
   display: "swap",
+  preload: false,
 });
 
 export function generateStaticParams() {
@@ -39,6 +44,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
   const locale = await getRootLocale();
   if (!hasLocale(routing.locales, locale)) notFound();
   const dir = SUPPORTED_LOCALES.find((l) => l.code === locale)?.dir ?? "ltr";
+  const messages = await getMessages();
+  const timeZone = await getTimeZone();
 
   return (
     <html
@@ -51,9 +58,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider>
+        <IntlProvider locale={locale} messages={messages} timeZone={timeZone}>
           <Providers>{children}</Providers>
-        </NextIntlClientProvider>
+        </IntlProvider>
       </body>
     </html>
   );

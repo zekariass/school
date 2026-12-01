@@ -341,7 +341,7 @@ function ReviewedMessageRow({ message: m, time }: { message: ReviewedMessage; ti
         <ul className="mt-2 flex flex-wrap gap-2">
           {m.attachmentMediaIds.map((id) => (
             <li key={id}>
-              <MediaImage mediaId={id} variant="MEDIUM" alt={t("photoAlt")} width={200} height={200} className="max-h-48 w-48 rounded-xl object-cover" />
+              <MediaImage mediaId={id} variant="SMALL" alt={t("photoAlt")} width={200} height={200} className="max-h-48 w-48 rounded-xl object-cover" />
             </li>
           ))}
         </ul>

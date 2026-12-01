@@ -6,11 +6,18 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function LoadingRows({ rows = 4 }: { rows?: number }) {
+  const t = useTranslations("common");
   return (
-    <div className="flex flex-col gap-2" aria-hidden>
-      {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} className="h-12 rounded-xl" />
-      ))}
+    <div className="flex flex-col gap-2">
+      {/* The skeleton is for the eyes; a screen reader hears that the list is loading. */}
+      <span role="status" className="sr-only">
+        {t("loading")}
+      </span>
+      <div className="flex flex-col gap-2" aria-hidden>
+        {Array.from({ length: rows }, (_, i) => (
+          <Skeleton key={i} className="h-12 rounded-xl" />
+        ))}
+      </div>
     </div>
   );
 }
@@ -30,7 +37,11 @@ export function ErrorNotice({ message, onRetry }: { message: string; onRetry?: (
 }
 
 export function EmptyNotice({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">{children}</p>;
+  return (
+    <p role="status" className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">
+      {children}
+    </p>
+  );
 }
 
 /** "Load more" for keyset-paginated lists. */

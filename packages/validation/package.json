@@ -6,7 +6,9 @@
   "description": "Shared zod form schemas; errors are @school/i18n message keys.",
   "exports": {
     ".": "./src/index.ts",
+    "./constants": "./src/constants.ts",
     "./guardians": "./src/guardians.ts",
+    "./guardians-core": "./src/guardians-core.ts",
     "./family": "./src/family.ts",
     "./login-code": "./src/login-code.ts",
     "./country": "./src/country.ts",

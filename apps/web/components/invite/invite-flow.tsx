@@ -4,17 +4,17 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { HeartHandshakeIcon, LinkIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
-import { SUPPORTED_LOCALES } from "@school/i18n";
-import { OTP_LENGTH, otpCodeSchema } from "@school/validation";
+import { SUPPORTED_LOCALES } from "@school/i18n/locales";
+import { OTP_LENGTH } from "@school/validation/constants";
+// The core has no schemas: zod and the phone-number library are loaded when the person submits (see `submit`, `accept`).
 import {
   RELATIONSHIP_TYPES,
   classifyInvitationFailure,
   isDeadInvitation,
   isRelationshipType,
-  parseDestinationInput,
   type ContactDestination,
   type RelationshipType,
-} from "@school/validation/guardians";
+} from "@school/validation/guardians-core";
 import { PhoneCountryPicker } from "@/components/phone-country-picker";
 import { SelectField } from "@/components/school/fields";
 import { usePhoneCountry } from "@/components/use-phone-country";
@@ -283,6 +283,7 @@ function ContactStep({
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFailure(null);
+    const { parseDestinationInput } = await import("@school/validation/guardians");
     const parsed = parseDestinationInput(value, phoneCountry.regionCode);
     if (!parsed.ok) {
       setFieldError(parsed.key.replace("validation.", "") as "required" | "phone" | "email");
@@ -391,6 +392,7 @@ function CodeStep({
   const blockedFor = useSecondsLeft(blockedUntil);
 
   async function accept() {
+    const { otpCodeSchema } = await import("@school/validation");
     const parsed = otpCodeSchema.safeParse(code);
     if (!parsed.success) {
       setFieldError(true);

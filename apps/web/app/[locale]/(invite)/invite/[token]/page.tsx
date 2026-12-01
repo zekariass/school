@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { looksLikeInviteToken } from "@school/validation/guardians";
+import { looksLikeInviteToken } from "@school/validation/guardians-core";
 import { DeadInvitation, InviteFlow } from "@/components/invite/invite-flow";
 import { Skeleton } from "@/components/ui/skeleton";
 

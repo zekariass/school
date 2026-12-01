@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import { languageLabel } from "@school/i18n";
+import { languageLabel } from "@school/i18n/locales";
 import { FormField } from "@/components/console/form-field";
 import { Input } from "@/components/ui/input";
 

@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { ActivityIcon, RefreshCwIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatInstant } from "@/components/calendar-preference";
+import { useDataSaver } from "@/components/data-saver";
+import { scaleInterval } from "@/lib/data-saver";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,11 +19,12 @@ import { PageHeader, pageContainerClass } from "@/components/school/page-header"
 /** System health: readiness, scheduled jobs and the counts of what is stuck or failing. Refreshes every minute while the tab is visible. */
 export function HealthView() {
   const t = useTranslations("console");
+  const { saver } = useDataSaver();
   const health = useQuery({
     queryKey: pak.health,
     queryFn: fetchHealth,
     // Polling pauses while the tab is hidden (the default for refetchInterval).
-    refetchInterval: HEALTH_POLL_MS,
+    refetchInterval: scaleInterval(HEALTH_POLL_MS, saver),
     refetchIntervalInBackground: false,
     gcTime: PLATFORM_GC_MS,
   });

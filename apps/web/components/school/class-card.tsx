@@ -12,11 +12,12 @@ import { cn } from "@/lib/utils";
 import { useSchool } from "./school-context";
 
 /** A friendly class card: icon on the class color, name, grade, who teaches it and how many students. */
-export function ClassCard({ cls }: { cls: ClassView }) {
+export function ClassCard({ cls, headingLevel = 3 }: { cls: ClassView; headingLevel?: 2 | 3 }) {
   const t = useTranslations("school.classes");
   const tRole = useTranslations("school.teacherRole");
   const { school } = useSchool();
   const card = toClassCard(cls);
+  const Heading = headingLevel === 2 ? "h2" : "h3";
 
   return (
     <Link
@@ -36,7 +37,7 @@ export function ClassCard({ cls }: { cls: ClassView }) {
           {card.icon}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-xl font-extrabold">{card.name}</h3>
+          <Heading className="truncate text-xl font-extrabold">{card.name}</Heading>
           <p className="truncate text-sm font-semibold opacity-80">{[card.grade, card.year].filter(Boolean).join(" · ") || t("noGrade")}</p>
         </div>
       </div>

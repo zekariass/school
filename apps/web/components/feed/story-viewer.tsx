@@ -10,6 +10,7 @@ import { ReportDialog } from "@/components/moderation/report-dialog";
 import { ConfirmDialog } from "@/components/school/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/console/errors";
+import { trapTab } from "@/lib/focus-trap";
 import { patchById } from "@/lib/feed/cache";
 import { deleteStory, fk, markStoryViewed, type Story } from "@/lib/feed/queries";
 import { inViewingOrder, progressOf, startIndex, stepBack, stepForward, storyDuration, timeLeft } from "@/lib/feed/story-timing";
@@ -155,6 +156,7 @@ export function StoryViewer({ stories, startAt, onClose }: { stories: readonly S
       data-testid="story-viewer"
       onKeyDown={(event) => {
         if (removing || reporting) return;
+        if (trapTab(event, root.current)) return;
         if (event.key === "Escape") onClose();
         else if (event.key === "ArrowRight") {
           if (document.dir === "rtl") go(stepBack(index));

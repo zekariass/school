@@ -126,6 +126,9 @@ export function ImageUploader({ purpose, context, hasImage, onUploaded, onRemove
           id={inputId}
           type="file"
           className="sr-only"
+          // The visible button opens the picker; the bare input stays out of the tab order and the reading order.
+          tabIndex={-1}
+          aria-hidden="true"
           accept={policy ? acceptAttribute(policy) : "image/jpeg,image/png,image/webp"}
           disabled={disabled || busy || !policy}
           onChange={(event) => {

@@ -94,7 +94,8 @@ export function MessageList({ conversationId, messages, hasOlder, loadingOlder, 
   function jumpToNewest() {
     const el = scroller.current;
     if (!el) return;
-    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ top: el.scrollHeight, behavior: reduced ? "auto" : "smooth" });
     stick.current = true;
     setHasNew(false);
   }

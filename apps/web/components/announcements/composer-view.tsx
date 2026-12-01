@@ -5,7 +5,7 @@ import { ArrowLeftIcon, Loader2Icon, MegaphoneIcon, SirenIcon } from "lucide-rea
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { languageLabel } from "@school/i18n";
+import { languageLabel } from "@school/i18n/locales";
 import { useFormatInstantIn } from "@/components/attendance/status";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { PageHeader } from "@/components/school/page-header";

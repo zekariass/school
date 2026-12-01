@@ -2,6 +2,8 @@
 
 import { useInfiniteQuery, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useSyncExternalStore } from "react";
+import { useDataSaver } from "@/components/data-saver";
+import { scaleInterval } from "@/lib/data-saver";
 import { pollInterval } from "@/lib/messaging/doorbell";
 import { mk, MESSAGING_GC_MS } from "@/lib/messaging/keys";
 import {
@@ -39,7 +41,9 @@ export function useDocumentHidden(): boolean {
 export function usePollInterval(): number | false {
   const socketUp = useSocketUp();
   const hidden = useDocumentHidden();
-  return pollInterval({ socketUp, hidden });
+  const { saver } = useDataSaver();
+  // Data saver: asked for news half as often.
+  return scaleInterval(pollInterval({ socketUp, hidden }), saver);
 }
 
 /** The header badge: unread messages over every conversation the caller may use now (the API computes it). */

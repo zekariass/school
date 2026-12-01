@@ -3,7 +3,7 @@
  * response of the issue call and in the memory of the page that asked for it (see
  * `IssuedCodesProvider`): never in a URL, storage or a query cache.
  */
-import { formatParentCode } from "@school/validation/guardians";
+import { formatParentCode } from "@school/validation/guardians-core";
 
 export interface ParentCodeEntry {
   studentId: string;

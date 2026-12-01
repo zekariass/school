@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useFormatInstant } from "@/components/calendar-preference";
+import { useDataSaver } from "@/components/data-saver";
+import { scaleInterval } from "@/lib/data-saver";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "@/components/console/states";
 import { ConfirmDialog } from "@/components/school/confirm-dialog";
 import { useSchool } from "@/components/school/school-context";
@@ -41,6 +43,7 @@ import { pageContainerClass } from "@/components/school/page-header";
 export function ReportView({ announcementId }: { announcementId: string }) {
   const t = useTranslations("school.announcements.report");
   const { school } = useSchool();
+  const { saver } = useDataSaver();
   const base = `/s/${encodeURIComponent(school.slug)}/announcements/${announcementId}`;
   const announcement = useQuery({
     queryKey: ank.one(school.id, announcementId),
@@ -52,7 +55,7 @@ export function ReportView({ announcementId }: { announcementId: string }) {
     queryFn: () => fetchReport(school.id, announcementId),
     retry: false,
     // While delivery is running the numbers move: look again until the API says it is complete.
-    refetchInterval: (query) => (query.state.data && !query.state.data.deliveryComplete ? 5_000 : false),
+    refetchInterval: (query) => scaleInterval(query.state.data && !query.state.data.deliveryComplete ? 5_000 : false, saver),
   });
 
   return (

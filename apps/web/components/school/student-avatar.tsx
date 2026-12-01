@@ -39,7 +39,7 @@ export function StudentAvatar({
   return (
     <MediaImage
       mediaId={mediaId}
-      variant={size > 96 ? "MEDIUM" : "THUMB"}
+      variant={size > 128 ? "SMALL" : "THUMB"}
       alt=""
       width={size}
       height={size}

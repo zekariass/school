@@ -126,7 +126,7 @@ export function ClassesView() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {rows.map((c) => (
-            <ClassCard key={c.id} cls={c} />
+            <ClassCard key={c.id} cls={c} headingLevel={2} />
           ))}
         </div>
       )}

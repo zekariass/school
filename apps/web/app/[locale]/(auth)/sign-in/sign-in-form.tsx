@@ -4,13 +4,8 @@ import { BackpackIcon, KeyRoundIcon } from "lucide-react";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import {
-  OTP_LENGTH,
-  otpCodeSchema,
-  phoneSchema,
-  toFieldErrors,
-  type FieldError,
-} from "@school/validation";
+import { OTP_LENGTH } from "@school/validation/constants";
+import type { FieldError } from "@school/validation";
 import { PhoneCountryPicker } from "@/components/phone-country-picker";
 import { usePhoneCountry } from "@/components/use-phone-country";
 import { Button } from "@/components/ui/button";
@@ -136,6 +131,8 @@ function PhoneStep({ onSent }: { onSent: (phone: string, expiresIn: number, coun
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFailure(null);
+    // The schemas (zod, the phone-number library) are loaded when the person submits, not with the page.
+    const { phoneSchema, toFieldErrors } = await import("@school/validation");
     const parsed = phoneSchema(phoneCountry.regionCode).safeParse(phone);
     if (!parsed.success) {
       setFieldError(toFieldErrors(parsed.error)[""] ?? { key: "validation.phone", values: {} });
@@ -271,6 +268,7 @@ function CodeStep({
   const blockedFor = useSecondsLeft(blockedUntil);
 
   async function verify(value: string) {
+    const { otpCodeSchema, toFieldErrors } = await import("@school/validation");
     const parsed = otpCodeSchema.safeParse(value);
     if (!parsed.success) {
       setFieldError(toFieldErrors(parsed.error)[""] ?? { key: "validation.otp", values: { length: OTP_LENGTH } });

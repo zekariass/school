@@ -3,7 +3,7 @@
 import { HeartHandshakeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { RELATIONSHIP_TYPES } from "@school/validation/guardians";
+import { RELATIONSHIP_TYPES } from "@school/validation/guardians-core";
 import { FormField } from "@/components/console/form-field";
 import { useSubmit } from "@/components/console/use-submit";
 import { Input } from "@/components/ui/input";
@@ -148,8 +148,8 @@ export function InviteGuardianDialog({
       submitLabel={t("submit")}
       pending={invite.isPending}
       error={invite.isError ? errorMessage(invite.error, t("failed")) : null}
-      onSubmit={() => {
-        const read = readContact(contact, school.country.code);
+      onSubmit={async () => {
+        const read = await readContact(contact, school.country.code);
         if (!read.ok) {
           setErrors({ [read.field]: read.key });
           return;
@@ -214,8 +214,8 @@ export function AddGuardianDialog({
       submitLabel={t("submit")}
       pending={add.isPending}
       error={add.isError ? errorMessage(add.error, t("failed")) : null}
-      onSubmit={() => {
-        const read = readContact(contact, school.country.code);
+      onSubmit={async () => {
+        const read = await readContact(contact, school.country.code);
         setNameError(!name.trim());
         if (!read.ok) {
           setErrors({ [read.field]: read.key });

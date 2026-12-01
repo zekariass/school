@@ -1,0 +1,57 @@
+{
+  "_comment": "Gzip KB of first-load JavaScript per route (apps/web/scripts/route-sizes.mjs, after `npm run build`): the baseline of M14b plus about 10 percent. `npm run sizes -- --check` fails a route over its budget. Raise a budget only with a reason in the PR.",
+  "/:locale/s/[school]/classes/[classId]": {
+    "gzipKB": 415
+  },
+  "/:locale/student-app": {
+    "gzipKB": 340
+  },
+  "/:locale/points": {
+    "gzipKB": 340
+  },
+  "/:locale/family": {
+    "gzipKB": 330
+  },
+  "/:locale/s/[school]/attendance": {
+    "gzipKB": 325
+  },
+  "/:locale/s/[school]/feed": {
+    "gzipKB": 325
+  },
+  "/:locale/s/[school]/calendar": {
+    "gzipKB": 315
+  },
+  "/:locale/calendar": {
+    "gzipKB": 305
+  },
+  "/:locale/s/[school]/points": {
+    "gzipKB": 300
+  },
+  "/:locale/portfolio": {
+    "gzipKB": 295
+  },
+  "/:locale/feed/posts/[schoolId]/[postId]": {
+    "gzipKB": 290
+  },
+  "/:locale/s/[school]/portfolio": {
+    "gzipKB": 280
+  },
+  "/:locale/s/[school]/messages": {
+    "gzipKB": 275
+  },
+  "/:locale/s/[school]/announcements": {
+    "gzipKB": 275
+  },
+  "/:locale/announcements": {
+    "gzipKB": 275
+  },
+  "/:locale/sign-in": {
+    "gzipKB": 275
+  },
+  "/:locale/messages": {
+    "gzipKB": 270
+  },
+  "/:locale": {
+    "gzipKB": 260
+  }
+}

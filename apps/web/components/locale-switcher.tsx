@@ -2,7 +2,7 @@
 
 import { LanguagesIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { SUPPORTED_LOCALES } from "@school/i18n";
+import { SUPPORTED_LOCALES } from "@school/i18n/locales";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

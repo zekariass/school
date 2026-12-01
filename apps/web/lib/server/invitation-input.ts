@@ -1,5 +1,5 @@
 import { parseCountryCode } from "./country-input";
-import { isCompleteParentCode, looksLikeInviteToken, normalizeParentCode } from "@school/validation/guardians";
+import { isCompleteParentCode, looksLikeInviteToken, normalizeParentCode } from "@school/validation/guardians-core";
 
 /** Exactly one of the token of an invitation link and the printed parent code. */
 export type InvitationKey = { token: string; code?: undefined } | { code: string; token?: undefined };
