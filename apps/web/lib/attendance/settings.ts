@@ -4,6 +4,9 @@ const ATTENDANCE_SETTING_IDS = {
   "attendance.assistants_can_take": "assistants",
   "attendance.lock_after_hours": "lockAfter",
   "attendance.notify_guardians.statuses": "notify",
+  "attendance.methods.enabled": "methods",
+  "attendance.qr.rotation_seconds": "qrRotation",
+  "attendance.staff.late_after_minutes": "staffLate",
 } as const;
 
 export type AttendanceSettingId = (typeof ATTENDANCE_SETTING_IDS)[keyof typeof ATTENDANCE_SETTING_IDS];

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { SchoolShell, SchoolShellSkeleton } from "@/components/app-shell/school-shell";
 import { placeForSchool } from "@school/validation/country";
 import { SchoolPlaceProvider } from "@/components/display-place";
+import { IssuedCardsProvider } from "@/components/attendance/qr/issued-cards-context";
 import { PointsProvider } from "@/components/points/points-provider";
 import { IssuedCodesProvider } from "@/components/school/issued-codes-context";
 import { SchoolProvider } from "@/components/school/school-context";
@@ -51,16 +52,18 @@ async function Workspace({
         isStaff={access.isStaff}
       >
         <IssuedCodesProvider>
-          <PointsProvider>
-            <SchoolShell
-              slug={school.slug}
-              schoolName={school.name}
-              items={navItems(access)}
-              user={{ name: me.displayName, detail: roles.join(", ") || undefined }}
-            >
-              {children}
-            </SchoolShell>
-          </PointsProvider>
+          <IssuedCardsProvider>
+            <PointsProvider>
+              <SchoolShell
+                slug={school.slug}
+                schoolName={school.name}
+                items={navItems(access)}
+                user={{ name: me.displayName, detail: roles.join(", ") || undefined }}
+              >
+                {children}
+              </SchoolShell>
+            </PointsProvider>
+          </IssuedCardsProvider>
         </IssuedCodesProvider>
       </SchoolProvider>
     </SchoolPlaceProvider>

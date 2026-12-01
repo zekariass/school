@@ -37,6 +37,7 @@ export interface RollRowProps {
  */
 export function RollRow({ student, mark, unsaved, disabled, expanded, conflicted, onToggle, onCycle, onStatus, onMinutes, onNote }: RollRowProps) {
   const t = useTranslations("school.attendance");
+  const tQr = useTranslations("school.attendanceQr");
   const formatDate = useFormatDate();
   const panelId = useId();
   const ui = STATUS_UI[mark.status];
@@ -58,6 +59,9 @@ export function RollRow({ student, mark, unsaved, disabled, expanded, conflicted
           <p className="font-semibold break-words">{student.displayName}</p>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
             {unsaved ? <span data-testid="unsaved-mark">{t("roll.notSaved")}</span> : null}
+            {student.record?.source === "QR_ROTATING" || student.record?.source === "QR_STATIC" ? (
+              <span data-testid="qr-source">{tQr(`source.${student.record.source}`)}</span>
+            ) : null}
             {suggested ? <span>{t("roll.suggested", { status: t(`status.${suggested}`) })}</span> : null}
             {hasNote ? (
               <span className="inline-flex items-center gap-1">

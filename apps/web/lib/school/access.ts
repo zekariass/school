@@ -19,6 +19,7 @@ export const SP = {
   pointsRead: "school.points.read",
   attendanceManage: "school.attendance.manage",
   attendanceRead: "school.attendance.read",
+  attendanceCredentials: "school.attendance.credentials.manage",
   staffAttendanceManage: "school.staff_attendance.manage",
   staffAttendanceRead: "school.staff_attendance.read",
   feedManage: "school.feed.manage",
