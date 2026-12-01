@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { PlusIcon, Trash2Icon, UsersRoundIcon } from "lucide-react";
+import { PlusIcon, Trash2Icon, UsersIcon, UsersRoundIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormField } from "@/components/console/form-field";
@@ -128,6 +128,7 @@ function GroupDialog({ cls, onClose }: { cls: ClassView; onClose: () => void }) 
   const server = fieldErrors(save.error);
   return (
     <FormDialog
+      icon={UsersIcon}
       title={t("title")}
       pending={save.isPending}
       error={save.isError && Object.keys(server).length === 0 ? errorMessage(save.error, t("failed")) : null}

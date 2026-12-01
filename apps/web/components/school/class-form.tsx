@@ -1,5 +1,6 @@
 "use client";
 
+import { BookOpenIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -110,6 +111,7 @@ export function ClassFormDialog({
 
   return (
     <FormDialog
+      icon={BookOpenIcon}
       title={editing ? t("editTitle") : t("createTitle")}
       description={editing ? undefined : t("createDescription")}
       submitLabel={editing ? undefined : t("create")}

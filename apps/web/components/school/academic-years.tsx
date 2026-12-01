@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDownIcon, ChevronRightIcon, PencilIcon, PlusIcon, StarIcon, Trash2Icon } from "lucide-react";
+import { CalendarRangeIcon, ChevronDownIcon, ChevronRightIcon, PencilIcon, PlusIcon, StarIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFormatDate } from "@/components/calendar-preference";
@@ -225,6 +225,7 @@ function YearDialog({ year, onClose }: { year: AcademicYear | null; onClose: () 
 
   return (
     <FormDialog
+      icon={CalendarRangeIcon}
       title={year ? t("editTitle") : t("add")}
       pending={save.isPending}
       error={save.isError && Object.keys(server).length === 0 ? errorMessage(save.error, t("saveFailed")) : null}
@@ -414,6 +415,7 @@ function PeriodDialog({
 
   return (
     <FormDialog
+      icon={CalendarRangeIcon}
       title={period ? t("editTitle") : t("add")}
       description={t("withinYear", { name: year.name, from: format(year.startsOn), to: format(year.endsOn) })}
       pending={save.isPending}

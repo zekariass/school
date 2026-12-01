@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleHelpIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,6 +9,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogIcon,
   DialogTitle,
 } from "@/components/ui/dialog";
 
@@ -35,12 +37,15 @@ export function ConfirmDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
       <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
+        <div className="mb-1 flex items-start gap-3">
+          <DialogIcon icon={destructive ? TriangleAlertIcon : CircleHelpIcon} tone={destructive ? "danger" : "brand"} />
+          <DialogHeader className="min-w-0 flex-1 justify-center self-stretch">
+            <DialogTitle>{title}</DialogTitle>
+            <DialogDescription>{description}</DialogDescription>
+          </DialogHeader>
+        </div>
         {error ? (
-          <p role="alert" className="text-sm font-medium text-destructive">
+          <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
             {error}
           </p>
         ) : null}

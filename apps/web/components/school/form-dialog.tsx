@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2Icon } from "lucide-react";
+import { AlertCircleIcon, Loader2Icon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,6 +9,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogIcon,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ import { cn } from "@/lib/utils";
 export function FormDialog({
   title,
   description,
+  icon,
   submitLabel,
   pending,
   error,
@@ -31,6 +33,8 @@ export function FormDialog({
 }: {
   title: string;
   description?: string;
+  /** The dialog's icon, in a soft tile beside the title. */
+  icon?: LucideIcon;
   submitLabel?: string;
   pending?: boolean;
   error?: string | null;
@@ -51,13 +55,17 @@ export function FormDialog({
             onSubmit();
           }}
         >
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            {description ? <DialogDescription>{description}</DialogDescription> : null}
-          </DialogHeader>
+          <div className="mb-1 flex items-start gap-3">
+            {icon ? <DialogIcon icon={icon} /> : null}
+            <DialogHeader className="min-w-0 flex-1 justify-center self-stretch">
+              <DialogTitle>{title}</DialogTitle>
+              {description ? <DialogDescription>{description}</DialogDescription> : null}
+            </DialogHeader>
+          </div>
           {children}
           {error ? (
-            <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+            <p role="alert" className="flex items-start gap-2 rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+              <AlertCircleIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
               {error}
             </p>
           ) : null}

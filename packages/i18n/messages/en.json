@@ -13,7 +13,8 @@
     "retry": "Try again",
     "loading": "Loading…",
     "offline": "You're offline. Changes will sync when you reconnect.",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "close": "Close"
   },
   "auth": {
     "signIn": "Sign in",

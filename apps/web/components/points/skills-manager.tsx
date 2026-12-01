@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { PencilIcon, PlusIcon, PowerIcon } from "lucide-react";
+import { PencilIcon, PlusIcon, PowerIcon, TrophyIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormField } from "@/components/console/form-field";
@@ -219,6 +219,7 @@ function CategoryForm({ scope, category, onClose }: { scope: SkillsScope; catego
 
   return (
     <FormDialog
+      icon={TrophyIcon}
       title={category ? t("editTitle") : t("addTitle")}
       pending={save.isPending}
       error={save.isError && Object.keys(server).length === 0 ? errorMessage(save.error, t("failed")) : null}

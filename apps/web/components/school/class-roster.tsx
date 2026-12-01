@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRightLeftIcon, UserMinusIcon, UserPlusIcon, UserRoundPlusIcon } from "lucide-react";
+import { ArrowRightLeftIcon, UserMinusIcon, UserPlusIcon, UserRoundPlusIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
@@ -125,6 +125,7 @@ function AddStudentsDialog({
   });
   return (
     <FormDialog
+      icon={UsersIcon}
       title={t("title", { name: cls.name })}
       description={t("description")}
       submitLabel={t("submit", { count: ids.length })}
@@ -271,6 +272,7 @@ function MoveDialog({
     .map((c) => ({ value: c.id, label: c.gradeLevelName ? `${c.name} · ${c.gradeLevelName}` : c.name }));
   return (
     <FormDialog
+      icon={UsersIcon}
       title={t("title", { name })}
       description={t("description", { class: cls.name })}
       submitLabel={t("submit")}

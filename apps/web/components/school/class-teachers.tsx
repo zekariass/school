@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { UserPlusIcon, UserMinusIcon } from "lucide-react";
+import { UserMinusIcon, UserPlusIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
@@ -160,6 +160,7 @@ function AddTeacherDialog({ cls, onClose }: { cls: ClassView; onClose: () => voi
 
   return (
     <FormDialog
+      icon={UsersIcon}
       title={t("title", { name: cls.name })}
       description={t("description")}
       submitLabel={t("submit")}
