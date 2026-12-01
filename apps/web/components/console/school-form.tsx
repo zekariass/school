@@ -1,5 +1,6 @@
 "use client";
 
+import { SchoolIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -20,6 +21,7 @@ import {
 import { isValidSlug, slugify, SLUG_MAX, SLUG_MIN } from "@/lib/console/slug";
 import { FormField } from "./form-field";
 import { useSubmit } from "./use-submit";
+import { PageHeader, pageContainerClass } from "@/components/school/page-header";
 
 const NONE = "NONE";
 
@@ -97,11 +99,8 @@ export function SchoolForm() {
     : t("schools.slugRule", { min: SLUG_MIN, max: SLUG_MAX });
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">{t("schools.create")}</h1>
-        <p className="text-muted-foreground">{t("schools.createSubtitle")}</p>
-      </div>
+    <div className={pageContainerClass("narrow", "max-w-2xl")}>
+      <PageHeader icon={SchoolIcon} title={t("schools.create")} description={t("schools.createSubtitle")} />
 
       <Card>
         <CardContent>

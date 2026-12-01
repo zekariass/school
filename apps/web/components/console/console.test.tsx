@@ -165,3 +165,21 @@ describe("the platform navigation", () => {
     expect(html).not.toContain("<h2");
   });
 });
+
+describe("the console look", () => {
+  it("styles the current page as the soft brand pill, like the school sidebar", () => {
+    const html = nav([P.auditRead]);
+    expect(html).toMatch(/<a[^>]*(aria-current="page"[^>]*class="[^"]*|class="[^"]*)bg-accent text-accent-foreground/);
+    expect(html).toContain("rounded-full");
+    expect(html).not.toContain("bg-primary text-primary-foreground");
+  });
+
+  it("has an icon and a tone for every section, so a new section cannot ship without one", async () => {
+    const { SECTIONS } = await import("@/lib/console/permissions");
+    const { SECTION_ICONS, SECTION_TONES } = await import("./section-icons");
+    for (const s of SECTIONS) {
+      expect(SECTION_ICONS[s.id], s.id).toBeDefined();
+      expect(SECTION_TONES[s.id], s.id).toBeTruthy();
+    }
+  });
+});

@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { PencilIcon, PlusIcon } from "lucide-react";
+import { BuildingIcon, PencilIcon, PlusIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,7 @@ import { FormField } from "./form-field";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "./states";
 import { StatusBadge } from "./status-badge";
 import { useSubmit } from "./use-submit";
+import { PageHeader, pageContainerClass } from "@/components/school/page-header";
 
 export function OrganizationsView() {
   const t = useTranslations("console");
@@ -47,19 +48,18 @@ export function OrganizationsView() {
   const rows = organizations.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">{t("organizations.title")}</h1>
-          <p className="text-muted-foreground">{t("organizations.subtitle")}</p>
-        </div>
-        {canManage ? (
+    <div className={pageContainerClass("wide")}>
+      <PageHeader
+        icon={BuildingIcon}
+        title={t("organizations.title")}
+        description={t("organizations.subtitle")}
+        actions={canManage ? (
           <Button size="lg" onClick={() => setEditing("new")}>
             <PlusIcon className="size-4" aria-hidden />
             {t("organizations.create")}
           </Button>
         ) : null}
-      </div>
+      />
 
       {organizations.isPending ? (
         <LoadingRows />

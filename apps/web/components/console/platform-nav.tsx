@@ -1,31 +1,12 @@
 "use client";
 
-import {
-  BuildingIcon,
-  FlagIcon,
-  LayoutDashboardIcon,
-  ScrollTextIcon,
-  SchoolIcon,
-  ShieldAlertIcon,
-  ShieldCheckIcon,
-  SlidersHorizontalIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { LayoutDashboardIcon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { visibleGroups, type SectionId } from "@/lib/console/permissions";
 import { cn } from "@/lib/utils";
 import { useConsole } from "./console-context";
-
-const ICONS: Record<SectionId, LucideIcon> = {
-  schools: SchoolIcon,
-  organizations: BuildingIcon,
-  featureFlags: FlagIcon,
-  settings: SlidersHorizontalIcon,
-  audit: ScrollTextIcon,
-  moderation: ShieldAlertIcon,
-  safeguarding: ShieldCheckIcon,
-};
+import { SECTION_ICONS } from "./section-icons";
 
 /** Left navigation of the platform console; sections depend on the user's permissions. */
 export function PlatformNav({ orientation }: { orientation: "vertical" | "horizontal" }) {
@@ -43,13 +24,11 @@ export function PlatformNav({ orientation }: { orientation: "vertical" | "horizo
           href={href}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "flex min-h-11 items-center gap-3 rounded-xl px-4 text-base font-semibold transition-colors",
-            active
-              ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+            "flex min-h-11 items-center gap-3 rounded-full px-4 text-base font-semibold transition-colors",
+            active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
         >
-          <Icon className="size-5" aria-hidden />
+          <Icon className={cn("size-5", active && "text-primary")} aria-hidden />
           {t(id)}
         </Link>
       </li>
@@ -71,7 +50,7 @@ export function PlatformNav({ orientation }: { orientation: "vertical" | "horizo
                 {t(`groups.${group.id}`)}
               </h2>
               <ul className="flex flex-col gap-1">
-                {group.sections.map((s) => entry(s.id, s.href, ICONS[s.id]))}
+                {group.sections.map((s) => entry(s.id, s.href, SECTION_ICONS[s.id]))}
               </ul>
             </section>
           ))}
@@ -79,7 +58,7 @@ export function PlatformNav({ orientation }: { orientation: "vertical" | "horizo
       ) : (
         <ul className="flex gap-1 overflow-x-auto px-3 py-2">
           {entry("overview", "/platform", LayoutDashboardIcon)}
-          {groups.flatMap((group) => group.sections.map((s) => entry(s.id, s.href, ICONS[s.id])))}
+          {groups.flatMap((group) => group.sections.map((s) => entry(s.id, s.href, SECTION_ICONS[s.id])))}
         </ul>
       )}
     </nav>

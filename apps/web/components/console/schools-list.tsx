@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, SchoolIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { useCan } from "./console-context";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "./states";
 import { StatusBadge } from "./status-badge";
+import { PageHeader, pageContainerClass } from "@/components/school/page-header";
 
 const ALL = "ALL";
 const STATUSES: SchoolStatus[] = ["ONBOARDING", "ACTIVE", "SUSPENDED", "ARCHIVED"];
@@ -56,13 +57,12 @@ export function SchoolsList() {
   const rows = schools.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">{t("schools.title")}</h1>
-          <p className="text-muted-foreground">{t("schools.subtitle")}</p>
-        </div>
-        {canCreate ? (
+    <div className={pageContainerClass("wide")}>
+      <PageHeader
+        icon={SchoolIcon}
+        title={t("schools.title")}
+        description={t("schools.subtitle")}
+        actions={canCreate ? (
           <Button asChild size="lg">
             <Link href="/platform/schools/new">
               <PlusIcon className="size-4" aria-hidden />
@@ -70,7 +70,7 @@ export function SchoolsList() {
             </Link>
           </Button>
         ) : null}
-      </div>
+      />
 
       <div className="flex flex-wrap gap-4">
         <div className="flex min-w-44 flex-col gap-1.5">
