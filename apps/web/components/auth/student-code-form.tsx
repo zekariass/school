@@ -4,14 +4,16 @@ import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, useSyncExternalStore } from "react";
 import { formatLoginTextCode, isCompleteLoginTextCode, loginCodeToSend } from "@school/validation/login-code";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { BackpackIcon } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
 import { getBrowserApi } from "@/lib/api-client";
 import { failureOf, type StudentCodeFailure } from "@/lib/auth/student-code";
 import { resolvePostSignInPath } from "@/lib/post-sign-in";
 import { readProblem, secondsUntil } from "@/lib/problem";
+import { AuthCardTitle } from "./auth-card-title";
+import { CodeSlots } from "./code-slots";
 import { QrScanner } from "./qr-scanner";
 
 function subscribeToClock(onTick: () => void) {
@@ -134,12 +136,7 @@ export function StudentCodeView({
 
   return (
     <Card className="w-full max-w-md shadow-md" data-testid="student-code">
-      <CardHeader>
-        <CardTitle role="heading" aria-level={1} className="text-2xl">
-          {t("title")}
-        </CardTitle>
-        <CardDescription>{t("subtitle")}</CardDescription>
-      </CardHeader>
+      <AuthCardTitle icon={BackpackIcon} title={t("title")} description={t("subtitle")} />
       <CardContent className="flex flex-col gap-6">
         <section aria-label={t("scan.title")} className="flex flex-col gap-3">
           <h2 className="text-lg font-bold">{t("scan.title")}</h2>
@@ -157,7 +154,9 @@ export function StudentCodeView({
           <h2 className="text-lg font-bold">{t("type.title")}</h2>
           <div className="flex flex-col gap-2">
             <Label htmlFor={inputId}>{t("type.label")}</Label>
-            <Input
+            <CodeSlots
+              groups={[5, 5]}
+              invalid={!!failureText}
               id={inputId}
               name="class-code"
               type="text"
@@ -170,9 +169,7 @@ export function StudentCodeView({
               spellCheck={false}
               maxLength={16}
               disabled={pending}
-              aria-invalid={failureText ? true : undefined}
               aria-describedby={failureText ? errorId : undefined}
-              className="h-14 text-center font-mono text-2xl tracking-widest"
               data-testid="student-code-input"
             />
             <p className="text-sm text-muted-foreground">{t("type.hint")}</p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { BackpackIcon, KeyRoundIcon } from "lucide-react";
+import { BackpackIcon, KeyRoundIcon, MessageSquareTextIcon, SmartphoneIcon } from "lucide-react";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
@@ -9,7 +9,9 @@ import type { FieldError } from "@school/validation";
 import { PhoneCountryPicker } from "@/components/phone-country-picker";
 import { usePhoneCountry } from "@/components/use-phone-country";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthCardTitle } from "@/components/auth/auth-card-title";
+import { CodeSlots } from "@/components/auth/code-slots";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
@@ -156,12 +158,7 @@ function PhoneStep({ onSent }: { onSent: (phone: string, expiresIn: number, coun
 
   return (
     <Card className="w-full max-w-md shadow-md">
-      <CardHeader>
-        <CardTitle role="heading" aria-level={1} className="text-2xl">
-          {t("auth.signInTitle")}
-        </CardTitle>
-        <CardDescription>{t("auth.signInSubtitle")}</CardDescription>
-      </CardHeader>
+      <AuthCardTitle icon={SmartphoneIcon} title={t("auth.signInTitle")} description={t("auth.signInSubtitle")} />
       <CardContent>
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
           {phoneCountry.showPicker ? (
@@ -333,14 +330,7 @@ function CodeStep({
 
   return (
     <Card className="w-full max-w-md shadow-md">
-      <CardHeader>
-        <CardTitle role="heading" aria-level={1} className="text-2xl">
-          {t("auth.codeTitle")}
-        </CardTitle>
-        <CardDescription>
-          {t("auth.enterCode", { length: OTP_LENGTH, destination: step.phone })}
-        </CardDescription>
-      </CardHeader>
+      <AuthCardTitle icon={MessageSquareTextIcon} title={t("auth.codeTitle")} description={t("auth.enterCode", { length: OTP_LENGTH, destination: step.phone })} />
       <CardContent>
         <form
           onSubmit={(event) => {
@@ -352,8 +342,10 @@ function CodeStep({
         >
           <div className="flex flex-col gap-2">
             <Label htmlFor={codeId}>{t("auth.codeLabel")}</Label>
-            <Input
+            <CodeSlots
               ref={inputRef}
+              groups={[OTP_LENGTH]}
+              invalid={!!fieldError}
               id={codeId}
               name="code"
               type="text"
@@ -368,8 +360,6 @@ function CodeStep({
                 setCode(digits);
                 if (digits.length === OTP_LENGTH && !pending) void verify(digits);
               }}
-              className="h-14 text-center font-mono text-2xl tracking-[0.5em]"
-              aria-invalid={fieldError ? true : undefined}
               aria-describedby={fieldError ? `${hintId} ${errorId}` : hintId}
               disabled={pending}
             />
