@@ -109,6 +109,11 @@ class NoTextLeakTest extends SafeguardingTestSupport {
 		assertThat(new com.nemaz.school.identity.api.PlatformUserController.LockRequest(
 				com.nemaz.school.identity.application.AccountLockService.LockReason.OTHER, "CANARY-NOTE").toString())
 			.doesNotContain("CANARY");
+		assertThat(new com.nemaz.school.identity.api.PlatformUserController.UserSearchRequest("CANARY-PHONE", "CANARY@MAIL",
+				"CANARY-ID", null).toString())
+			.doesNotContain("CANARY");
+		assertThat(new com.nemaz.school.identity.api.UserProvisioningController.UserLookupRequest("CANARY-PHONE", "CANARY@MAIL", null)
+			.toString()).doesNotContain("CANARY");
 		assertThat(new com.nemaz.school.safeguarding.application.SafeguardingModels.ConcernRequest("OTHER", "LOW", "CANARY-NARRATIVE", null, null).toString())
 			.doesNotContain("CANARY");
 		assertThat(new com.nemaz.school.safeguarding.application.SafeguardingModels.NoteRequest("CANARY-NOTE", null).toString()).doesNotContain("CANARY");

@@ -1861,10 +1861,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Find a user by an exact phone or email (no listing or search); 404 when there is none */
-        get: operations["lookupUser"];
+        get?: never;
         put?: never;
-        post?: never;
+        /** Find a user by an exact phone or email (no listing or search); 404 when there is none. The phone or email travels in the body, never in the URL; never cached (Cache-Control: no-store) */
+        post: operations["lookupUser"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1878,10 +1878,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Find one account by EXACTLY ONE of an exact phone (read in country, else the platform default), email or id (platform.users.search). No partial match, no listing: one masked summary or 404 user.not_found. Rate limited per caller (429 with Retry-After); every search is audited with the criterion kind and the result, never the value */
-        get: operations["searchPlatformUser"];
+        get?: never;
         put?: never;
-        post?: never;
+        /** Find one account by EXACTLY ONE of an exact phone (read in country, else the platform default), email or id (platform.users.search). The criterion travels in the body, never in the URL (proxies and access logs keep URLs). No partial match, no listing: one masked summary or 404 user.not_found; never cached (Cache-Control: no-store). Rate limited per caller (429 with Retry-After); every search is audited with the criterion kind and the result, never the value */
+        post: operations["searchPlatformUser"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9025,6 +9025,12 @@ export interface components {
             /** @enum {string} */
             redis: "UP" | "DOWN";
         };
+        PlatformUserSearchRequest: {
+            country?: string;
+            email?: string;
+            id?: string;
+            phone?: string;
+        };
         /** @description One account, masked: never the full phone or email */
         PlatformUserSummary: {
             /** @enum {string} */
@@ -11306,6 +11312,11 @@ export interface components {
             url: string;
             /** @enum {string} */
             variant: "ORIGINAL" | "THUMB" | "SMALL" | "MEDIUM" | "LARGE" | "POSTER" | "PDF_PREVIEW";
+        };
+        UserLookupRequest: {
+            country?: string;
+            email?: string;
+            phone?: string;
         };
         UserMatchResponse: {
             displayName: string;
@@ -15845,16 +15856,16 @@ export interface operations {
     };
     lookupUser: {
         parameters: {
-            query?: {
-                phone?: string;
-                email?: string;
-                country?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserLookupRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -15878,17 +15889,16 @@ export interface operations {
     };
     searchPlatformUser: {
         parameters: {
-            query?: {
-                phone?: string;
-                email?: string;
-                id?: string;
-                country?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformUserSearchRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

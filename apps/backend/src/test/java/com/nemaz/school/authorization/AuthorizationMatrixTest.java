@@ -280,13 +280,11 @@ class AuthorizationMatrixTest {
 		cases.add(new Case("POST user", HttpMethod.POST, (f) -> PLATFORM + "/users",
 				(f) -> Map.of("phone", Personas.newPhone(), "givenName", "Matrix", "familyName", "User"),
 				allow(201, roleManagers)));
-		// the national format keeps the '+' of E.164 out of the URL template
-		cases.add(new Case("GET user lookup", HttpMethod.GET,
-				(f) -> PLATFORM + "/users/lookup?phone=0" + this.jdbc
-					.queryForObject("select phone_e164 from users where id = ?", String.class,
-							this.personas.get(PLAIN_USER).userId())
-					.substring(4),
-				null, allow(200, roleManagers)));
+		// the phone number travels in the body, never in the URL
+		cases.add(new Case("POST user lookup", HttpMethod.POST, (f) -> PLATFORM + "/users/lookup",
+				(f) -> Map.of("phone", this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class,
+						this.personas.get(PLAIN_USER).userId())),
+				allow(200, roleManagers)));
 
 		cases.add(new Case("GET user by id", HttpMethod.GET,
 				(f) -> PLATFORM + "/users/" + this.personas.get(PLAIN_USER).userId(), null, allow(200, roleManagers)));
@@ -2624,8 +2622,8 @@ class AuthorizationMatrixTest {
 				m13(200, "LEAD_A", "PLATFORM_LEAD", "PLATFORM_ADMIN", "PLATFORM_MODERATOR"), 404));
 		// --- platform administration (M13d): exact search, locks, the support view, health and the audit counts
 		String[] lockers = { "PLATFORM_ADMIN", "PLATFORM_MODERATOR" };
-		cases.add(new M13Case("GET search one account", HttpMethod.GET,
-				(f) -> "/api/v1/platform/users/search?id=" + this.personas.createUser("m13d-search", "ACTIVE"), null,
+		cases.add(new M13Case("POST search one account", HttpMethod.POST, (f) -> "/api/v1/platform/users/search",
+				(f) -> Map.of("id", this.personas.createUser("m13d-search", "ACTIVE").toString()),
 				m13(200, "PLATFORM_ADMIN", "PLATFORM_MODERATOR", "SUPPORT_AGENT"), 403));
 		cases.add(new M13Case("POST lock an account", HttpMethod.POST, (f) -> "/api/v1/platform/users/" + this.personas.createUser("m13-lock", "ACTIVE") + "/lock",
 				(f) -> Map.of("reasonCode", "ABUSE", "note", "Locked by the matrix"), m13(200, lockers), 403));

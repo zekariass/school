@@ -6007,30 +6007,18 @@
       }
     },
     "/api/v1/platform/users/lookup" : {
-      "get" : {
+      "post" : {
         "operationId" : "lookupUser",
-        "parameters" : [ {
-          "in" : "query",
-          "name" : "phone",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "email",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "country",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UserLookupRequest"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
           "200" : {
             "content" : {
@@ -6053,43 +6041,23 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Find a user by an exact phone or email (no listing or search); 404 when there is none",
+        "summary" : "Find a user by an exact phone or email (no listing or search); 404 when there is none. The phone or email travels in the body, never in the URL; never cached (Cache-Control: no-store)",
         "tags" : [ "platform-users" ]
       }
     },
     "/api/v1/platform/users/search" : {
-      "get" : {
+      "post" : {
         "operationId" : "searchPlatformUser",
-        "parameters" : [ {
-          "in" : "query",
-          "name" : "phone",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "email",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "id",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "country",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "pattern" : "^[A-Z]{2}$"
-          }
-        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlatformUserSearchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
           "200" : {
             "content" : {
@@ -6112,7 +6080,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Find one account by EXACTLY ONE of an exact phone (read in country, else the platform default), email or id (platform.users.search). No partial match, no listing: one masked summary or 404 user.not_found. Rate limited per caller (429 with Retry-After); every search is audited with the criterion kind and the result, never the value",
+        "summary" : "Find one account by EXACTLY ONE of an exact phone (read in country, else the platform default), email or id (platform.users.search). The criterion travels in the body, never in the URL (proxies and access logs keep URLs). No partial match, no listing: one masked summary or 404 user.not_found; never cached (Cache-Control: no-store). Rate limited per caller (429 with Retry-After); every search is audited with the criterion kind and the result, never the value",
         "tags" : [ "platform-users" ]
       }
     },
@@ -28952,6 +28920,30 @@
         },
         "required" : [ "database", "objectStorage", "redis" ]
       },
+      "PlatformUserSearchRequest" : {
+        "type" : "object",
+        "properties" : {
+          "country" : {
+            "type" : "string",
+            "pattern" : "^[A-Z]{2}$"
+          },
+          "email" : {
+            "type" : "string",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "id" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 32,
+            "minLength" : 0
+          }
+        }
+      },
       "PlatformUserSummary" : {
         "type" : "object",
         "description" : "One account, masked: never the full phone or email",
@@ -34527,6 +34519,25 @@
           }
         },
         "required" : [ "expiresAt", "url", "variant" ]
+      },
+      "UserLookupRequest" : {
+        "type" : "object",
+        "properties" : {
+          "country" : {
+            "type" : "string",
+            "pattern" : "^[A-Za-z]{2}$"
+          },
+          "email" : {
+            "type" : "string",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 32,
+            "minLength" : 0
+          }
+        }
       },
       "UserMatchResponse" : {
         "type" : "object",
