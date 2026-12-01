@@ -108,7 +108,7 @@ public class MessageTranslations {
 		TranslationProvider provider = this.providers.stream().filter(TranslationProvider::available).findFirst()
 			.orElseThrow(() -> new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "messaging.translation_unavailable"));
 		this.limiter.consume("messaging-translate-user", user.userId().toString(), CALLS_PER_HOUR, Duration.ofHours(1),
-				"messaging.translation_rate_limited");
+				"messaging.translation_rate_limited", RateLimiter.FailureMode.OPEN);
 		Masked masked = mask(message.body(), namesOfStudents(conversationId));
 		String translated;
 		try {

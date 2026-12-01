@@ -207,7 +207,7 @@ public class ModerationService {
 			throw ApiException.conflict("messaging.message_unavailable");
 		}
 		this.limiter.consume("messaging-report", user.userId().toString(), REPORTS_PER_DAY, Duration.ofDays(1),
-				"messaging.report_rate_limited");
+				"messaging.report_rate_limited", RateLimiter.FailureMode.OPEN);
 		UUID reportId = Ids.newId();
 		int inserted = this.jdbc.sql("""
 				insert into message_reports (id, message_id, conversation_id, school_id, reporter_id, reason, note)

@@ -2,6 +2,7 @@ package com.nemaz.school.system.api;
 
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.common.error.ApiException;
+import com.nemaz.school.support.Personas;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -40,6 +42,9 @@ class ApiBehaviourTest {
 	@Autowired
 	MockMvc mvc;
 
+	@Autowired
+	Personas personas;
+
 	@Test
 	void metaIsPublicAndReportsServerTime() throws Exception {
 		this.mvc.perform(get("/api/v1/meta"))
@@ -49,6 +54,19 @@ class ApiBehaviourTest {
 			.andExpect(jsonPath("$.serverTime").isString())
 			.andExpect(jsonPath("$.supportedLocales[1]").value("am"))
 			.andExpect(header().string("X-Request-Id", matchesPattern(UUID_V7)));
+	}
+
+	@Test
+	void answersWithPersonalDataAreNeverStoredAndCarryTheHardeningHeaders() throws Exception {
+		this.mvc.perform(get("/api/v1/me").with(this.personas.get(Personas.Name.SCHOOL_ADMIN_A).bearer()))
+			.andExpect(status().isOk())
+			.andExpect(header().string("Cache-Control", containsString("no-store")))
+			.andExpect(header().string("X-Content-Type-Options", "nosniff"))
+			.andExpect(header().string("X-Frame-Options", "DENY"));
+		// errors too
+		this.mvc.perform(get("/api/v1/classes"))
+			.andExpect(status().isUnauthorized())
+			.andExpect(header().string("Cache-Control", containsString("no-store")));
 	}
 
 	@Test

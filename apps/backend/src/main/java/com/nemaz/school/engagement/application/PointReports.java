@@ -110,7 +110,8 @@ public class PointReports {
 	@Transactional
 	public ExportFile export(CurrentUser user, UUID schoolId, UUID classId, LocalDate from, LocalDate to, UUID categoryId) {
 		authorize(user, schoolId, classId);
-		this.limiter.consume("points-export", user.userId().toString(), 10, Duration.ofMinutes(10), EXPORT_LIMIT_CODE);
+		this.limiter.consume("points-export", user.userId().toString(), 10, Duration.ofMinutes(10), EXPORT_LIMIT_CODE,
+				RateLimiter.FailureMode.OPEN);
 		Window window = window(schoolId, from, to);
 		Locale locale = LocaleContextHolder.getLocale();
 		List<ReportRow> rows = this.jdbc.sql(REPORT_SELECT + REPORT_GROUP

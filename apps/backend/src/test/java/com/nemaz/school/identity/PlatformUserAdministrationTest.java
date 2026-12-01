@@ -15,7 +15,6 @@ import tools.jackson.databind.JsonNode;
 
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -34,10 +33,11 @@ class PlatformUserAdministrationTest extends AuthTestSupport {
 
 	private static final String USERS = "/api/v1/platform/users/";
 
-	private ResultActions search(Persona as, Map<String, String> params) throws Exception {
-		MockHttpServletRequestBuilder builder = get(USERS + "search").with(as.bearer());
-		params.forEach(builder::param);
-		return this.mvc.perform(builder);
+	/** The criterion goes in the body: a phone number or e-mail address never appears in a URL. */
+	private ResultActions search(Persona as, Map<String, String> criterion) throws Exception {
+		return this.mvc.perform(post(USERS + "search").with(as.bearer())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(this.json.writeValueAsString(criterion)));
 	}
 
 	private ResultActions lockCall(Persona as, UUID userId, String verb, Map<String, Object> body) throws Exception {
@@ -175,6 +175,7 @@ class PlatformUserAdministrationTest extends AuthTestSupport {
 		for (Map<String, String> params : List.of(Map.of("phone", user.phone()), Map.of("phone", national),
 				Map.of("email", email.toUpperCase()), Map.of("id", user.id().toString()))) {
 			String body = search(agent, params).andExpect(status().isOk())
+				.andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")))
 				.andExpect(jsonPath("$.id").value(user.id().toString()))
 				.andExpect(jsonPath("$.maskedPhone").value(masked))
 				.andExpect(jsonPath("$.maskedEmail").value(email.charAt(0) + "***@example.com"))
@@ -185,6 +186,10 @@ class PlatformUserAdministrationTest extends AuthTestSupport {
 				.getContentAsString();
 			assertThat(body).doesNotContain(user.phone()).doesNotContain(email);
 		}
+		// the criterion is never accepted in the URL
+		this.mvc.perform(get(USERS + "search").param("email", email).with(agent.bearer()))
+			.andExpect(status().is4xxClientError())
+			.andExpect(jsonPath("$.id").doesNotExist());
 		// platform staff are flagged as such
 		Persona moderator = this.personas.platformModerator("search-flagged");
 		search(agent, Map.of("id", moderator.userId().toString())).andExpect(status().isOk())

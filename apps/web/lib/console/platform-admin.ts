@@ -50,8 +50,9 @@ export type UserSearchQuery =
   | { email: string }
   | { id: string };
 
+/** POST: the phone number, e-mail address or id travels in the body, never in a URL (proxies and access logs keep URLs). */
 export async function searchUser(query: UserSearchQuery): Promise<UserSummary> {
-  return unwrap(await api().GET("/api/v1/platform/users/search", { params: { query } }));
+  return unwrap(await api().POST("/api/v1/platform/users/search", { body: query }));
 }
 
 export async function fetchLockHistory(userId: string, cursor?: string) {

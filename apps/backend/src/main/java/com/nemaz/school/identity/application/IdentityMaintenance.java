@@ -16,8 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Daily clean-up of sign-in data that is no longer needed: one-time code challenges older
- * than a week (they hold phone numbers and emails) and sessions expired for a month. The
- * audit log keeps the history.
+ * than a week (they hold phone numbers and emails), sessions expired for a month and the
+ * class-code failure counters of windows that ended more than a day ago. The audit log keeps
+ * the history.
  */
 @Component
 public class IdentityMaintenance {
@@ -28,9 +29,13 @@ public class IdentityMaintenance {
 
 	private final AuthSessionStore sessions;
 
+	private final LoginCodeGuard loginCodeGuard;
+
 	private final Clock clock;
 
-	IdentityMaintenance(OtpChallengeStore challenges, AuthSessionStore sessions, Clock clock) {
+	IdentityMaintenance(OtpChallengeStore challenges, AuthSessionStore sessions, LoginCodeGuard loginCodeGuard,
+			Clock clock) {
+		this.loginCodeGuard = loginCodeGuard;
 		this.challenges = challenges;
 		this.sessions = sessions;
 		this.clock = clock;
@@ -43,8 +48,10 @@ public class IdentityMaintenance {
 		Instant now = this.clock.instant();
 		int codes = this.challenges.purgeCreatedBefore(now.minus(Duration.ofDays(7)));
 		int expired = this.sessions.purgeExpiredBefore(now.minus(Duration.ofDays(30)));
-		if (codes + expired > 0) {
-			log.info("Purged {} old sign-in codes and {} expired sessions", codes, expired);
+		int counters = this.loginCodeGuard.purgeBefore(now.minus(Duration.ofDays(1)));
+		if (codes + expired + counters > 0) {
+			log.info("Purged {} old sign-in codes, {} expired sessions and {} class-code failure counters", codes, expired,
+					counters);
 		}
 	}
 

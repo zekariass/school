@@ -22,6 +22,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -50,16 +52,18 @@ public class PlatformUserController {
 		this.locks = locks;
 	}
 
-	@GetMapping("/search")
+	@PostMapping("/search")
 	@PreAuthorize("@authz.platform('" + Permissions.PLATFORM_USERS_SEARCH + "')")
 	@Operation(operationId = "searchPlatformUser", summary = """
 			Find one account by EXACTLY ONE of an exact phone (read in country, else the platform default), email or id \
-			(platform.users.search). No partial match, no listing: one masked summary or 404 user.not_found. Rate limited per \
-			caller (429 with Retry-After); every search is audited with the criterion kind and the result, never the value""")
-	public PlatformUserSummary search(@RequestParam(required = false) String phone,
-			@RequestParam(required = false) String email, @RequestParam(required = false) String id,
-			@RequestParam(required = false) @Pattern(regexp = "^[A-Z]{2}$", message = "validation.invalid") String country) {
-		return PlatformUserSummary.from(this.search.search(CurrentUser.require(), phone, email, id, country));
+			(platform.users.search). The criterion travels in the body, never in the URL (proxies and access logs keep URLs). \
+			No partial match, no listing: one masked summary or 404 user.not_found; never cached (Cache-Control: no-store). \
+			Rate limited per caller (429 with Retry-After); every search is audited with the criterion kind and the result, \
+			never the value""")
+	public ResponseEntity<PlatformUserSummary> search(@Valid @RequestBody UserSearchRequest request) {
+		PlatformUserSummary found = PlatformUserSummary.from(this.search.search(CurrentUser.require(), request.phone(),
+				request.email(), request.id(), request.country()));
+		return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(found);
 	}
 
 	@PostMapping("/{userId}/lock")
@@ -90,6 +94,25 @@ public class PlatformUserController {
 	public CursorPage<LockHistoryItem> history(@PathVariable UUID userId, @RequestParam(required = false) String cursor,
 			@RequestParam(required = false) Integer limit) {
 		return this.locks.history(userId, cursor, limit).map(LockHistoryItem::from);
+	}
+
+	/**
+	 * Exactly one of {@code phone}, {@code email} or {@code id} (checked by the search); {@code country} only reads a national
+	 * phone number. The values are personal data: never logged ({@link #toString()} names only which are present).
+	 */
+	@Schema(name = "PlatformUserSearchRequest")
+	public record UserSearchRequest(@Size(max = 32, message = "validation.tooLong") String phone,
+			@Size(max = 254, message = "validation.tooLong") String email,
+			@Size(max = 64, message = "validation.tooLong") String id,
+			@Pattern(regexp = "^[A-Z]{2}$", message = "validation.invalid") String country) {
+
+		@Override
+		public String toString() {
+			return "UserSearchRequest[phone=" + (this.phone != null ? "redacted" : "null") + ", email="
+					+ (this.email != null ? "redacted" : "null") + ", id=" + (this.id != null ? "redacted" : "null")
+					+ ", country=" + this.country + "]";
+		}
+
 	}
 
 	/** {@code note}: optional plain text of at most 500 characters, stored only in the lock history. */

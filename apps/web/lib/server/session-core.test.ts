@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  ACCESS_TOKEN_COOKIE,
+  REFRESH_TOKEN_COOKIE,
+  buildExpiredSessionCookieOptions,
   buildSessionCookieOptions,
   decideRefresh,
+  sessionCookieNames,
   readJwtExpiry,
   tokensFromResponse,
 } from "./session-core";
@@ -122,5 +126,25 @@ describe("tokensFromResponse", () => {
     { ...body, refreshTokenExpiresIn: undefined },
   ])("rejects %j", (value) => {
     expect(tokensFromResponse(value)).toBeNull();
+  });
+});
+
+describe("session cookie names", () => {
+  it("are __Host- cookies when Secure (production): Secure, Path=/ and no Domain are then enforced by the browser", () => {
+    expect(sessionCookieNames(true)).toEqual({ access: "__Host-sch_at", refresh: "__Host-sch_rt" });
+    const options = buildSessionCookieOptions(900, true);
+    expect(options).toMatchObject({ secure: true, path: "/", httpOnly: true, sameSite: "lax" });
+    expect(options).not.toHaveProperty("domain");
+  });
+
+  it("keep the bare names over plain http (development and tests)", () => {
+    expect(sessionCookieNames(false)).toEqual({ access: "sch_at", refresh: "sch_rt" });
+    expect([ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE]).toEqual(["sch_at", "sch_rt"]);
+  });
+
+  it("are expired with the same attributes they were set with (a __Host- cookie ignores anything less)", () => {
+    for (const secure of [true, false]) {
+      expect(buildExpiredSessionCookieOptions(secure)).toEqual({ ...buildSessionCookieOptions(1, secure), maxAge: 0 });
+    }
   });
 });

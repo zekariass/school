@@ -277,7 +277,7 @@ public class AnnouncementReports {
 	public ExportFile export(CurrentUser user, UUID schoolId, UUID id) {
 		reportable(user, schoolId, id);
 		this.limiter.consume("announcement-export", user.userId().toString(), 10, Duration.ofMinutes(10),
-				"announcement.export_rate_limited");
+				"announcement.export_rate_limited", RateLimiter.FailureMode.OPEN);
 		List<RecipientRow> rows = query(id, RecipientFilter.ALL, null, MAX_EXPORT_ROWS + 1, true);
 		if (rows.size() > MAX_EXPORT_ROWS) {
 			throw ApiException.unprocessable("announcement.export_too_large");
@@ -335,7 +335,7 @@ public class AnnouncementReports {
 			throw ApiException.conflict("announcement.ack_not_required");
 		}
 		this.limiter.consume("announcement-remind", user.userId().toString(), 10, Duration.ofHours(1),
-				"announcement.rate_limited");
+				"announcement.rate_limited", RateLimiter.FailureMode.OPEN);
 		Instant now = this.clock.instant();
 		record Last(int count, Instant at) {
 		}

@@ -33,6 +33,13 @@ class UserProvisioningApiTest extends AuthTestSupport {
 			.content(this.json.writeValueAsString(body)));
 	}
 
+	/** The phone or e-mail address goes in the body, never in a URL. */
+	private org.springframework.test.web.servlet.RequestBuilder lookup(Persona as, Map<String, String> criterion) throws Exception {
+		return post(URL + "/lookup").with(as.bearer())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(this.json.writeValueAsString(criterion));
+	}
+
 	@Test
 	void createsAnActiveUserWithAVerifiedPhoneWhoCanSignInWithACode() throws Exception {
 		Persona admin = this.personas.platformAdmin();
@@ -136,28 +143,28 @@ class UserProvisioningApiTest extends AuthTestSupport {
 		Persona target = this.personas.newUser("lookup-target");
 		String phone = this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class,
 				target.userId());
-		this.mvc.perform(get(URL + "/lookup").param("phone", phone).with(admin.bearer()))
+		this.mvc.perform(lookup(admin, Map.of("phone", phone)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.id").value(target.userId().toString()))
 			.andExpect(jsonPath("$.displayName").value("lookup-target"))
 			.andExpect(jsonPath("$.maskedDestination").value(phone.substring(0, 5) + "****" + phone.substring(phone.length() - 3)))
 			.andExpect(jsonPath("$.status").value("ACTIVE"));
 		// national format works too
-		this.mvc.perform(get(URL + "/lookup").param("phone", "0" + phone.substring(4)).with(admin.bearer()))
+		this.mvc.perform(lookup(admin, Map.of("phone", "0" + phone.substring(4))))
 			.andExpect(status().isOk());
 		// a prefix is not a match
-		this.mvc.perform(get(URL + "/lookup").param("phone", phone.substring(0, phone.length() - 1)).with(admin.bearer()))
+		this.mvc.perform(lookup(admin, Map.of("phone", phone.substring(0, phone.length() - 1))))
 			.andExpect(status().is4xxClientError());
-		this.mvc.perform(get(URL + "/lookup").param("phone", Personas.newPhone()).with(admin.bearer()))
+		this.mvc.perform(lookup(admin, Map.of("phone", Personas.newPhone())))
 			.andExpect(status().isNotFound())
 			.andExpect(jsonPath("$.code").value("user.not_found"));
-		this.mvc.perform(get(URL + "/lookup").with(admin.bearer())).andExpect(status().isBadRequest());
-		this.mvc.perform(get(URL + "/lookup").param("phone", phone).param("email", "a@b.co").with(admin.bearer()))
+		this.mvc.perform(lookup(admin, Map.of())).andExpect(status().isBadRequest());
+		this.mvc.perform(lookup(admin, Map.of("phone", phone, "email", "a@b.co")))
 			.andExpect(status().isBadRequest());
 		// by email
 		String email = "lookup-" + UUID.randomUUID() + "@example.com";
 		create(admin, Map.of("email", email, "givenName", "Mail")).andExpect(status().isCreated());
-		this.mvc.perform(get(URL + "/lookup").param("email", email.toUpperCase()).with(admin.bearer()))
+		this.mvc.perform(lookup(admin, Map.of("email", email.toUpperCase())))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.maskedDestination").value("l***" + email.substring(email.indexOf('@'))));
 	}
@@ -177,7 +184,7 @@ class UserProvisioningApiTest extends AuthTestSupport {
 	void aSchoolAdminWithoutRoleManagementCannotCreateOrLookUp() throws Exception {
 		Persona schoolAdmin = this.personas.get(Name.SCHOOL_ADMIN_A);
 		create(schoolAdmin, Map.of("phone", Personas.newPhone(), "givenName", "No")).andExpect(status().isForbidden());
-		this.mvc.perform(get(URL + "/lookup").param("phone", Personas.newPhone()).with(schoolAdmin.bearer()))
+		this.mvc.perform(lookup(schoolAdmin, Map.of("phone", Personas.newPhone())))
 			.andExpect(status().isForbidden());
 	}
 

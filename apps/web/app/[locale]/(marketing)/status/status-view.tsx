@@ -22,7 +22,8 @@ export function StatusView() {
   const t = useTranslations("status");
   const locale = useLocale();
   const formatInstant = useFormatInstant();
-  const query = useQuery({ queryKey: ["meta"], queryFn: fetchMeta, staleTime: 0 });
+  // Its own key: `["meta"]` holds the plain `/meta` answer (lib/meta-query.ts), this one adds the timing.
+  const query = useQuery({ queryKey: ["status", "meta"], queryFn: fetchMeta, staleTime: 0 });
 
   const seconds = (ms: number) =>
     new Intl.NumberFormat(locale, {

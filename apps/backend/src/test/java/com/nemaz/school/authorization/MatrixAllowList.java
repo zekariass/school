@@ -1,0 +1,48 @@
+package com.nemaz.school.authorization;
+
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * Endpoints that have no case in {@link AuthorizationMatrixTest}, each with the reason. The coverage guard
+ * ({@code AuthorizationMatrixTest#everyEndpointHasAMatrixCaseOrAJustifiedException}) fails for an endpoint that is neither covered
+ * nor listed here, and for a listed endpoint that does not exist or that has a case after all.
+ *
+ * <p>
+ * An entry is justified only when the endpoint is public by design ({@code SecurityConfig}: there is no persona to allow or deny)
+ * or acts only on the caller's own session, and is tested by its own class, which the reason names. Every other endpoint gets a
+ * case in the matrix. Keys are {@code METHOD path-pattern}.
+ */
+final class MatrixAllowList {
+
+	static final Map<String, String> ENTRIES = new TreeMap<>();
+
+	static {
+		String signIn = "public by design (SecurityConfig.PUBLIC_AUTH_ENDPOINTS): it is how a person gets a token, so there is no persona to deny; "
+				+ "refused input, lockout and rate limits are tested in ";
+		publicEndpoint("GET /api/v1/meta", "public by design (SecurityConfig): the platform's default country and enabled countries for the sign-in "
+				+ "screens before anyone has an account; tested in ApiBehaviourTest and CountryConfigTest");
+		publicEndpoint("POST /api/v1/auth/otp/request", signIn + "OtpSignInTest");
+		publicEndpoint("POST /api/v1/auth/otp/verify", signIn + "OtpSignInTest");
+		publicEndpoint("POST /api/v1/auth/password", signIn + "PasswordSignInTest");
+		publicEndpoint("POST /api/v1/auth/login-code", signIn + "LoginCodeSignInTest");
+		publicEndpoint("POST /api/v1/auth/refresh", signIn + "TokenLifecycleTest (the refresh token is the credential, not a bearer token)");
+		publicEndpoint("POST /api/v1/auth/logout", signIn + "TokenLifecycleTest (the refresh token is the credential, not a bearer token)");
+		publicEndpoint("POST /api/v1/invitations/otp", "public by design (SecurityConfig): a guardian invited by a school proves a phone or "
+				+ "e-mail before having an account; the invitation token is the credential; tested in GuardianInvitationFlowTest and "
+				+ "InvitationAccountSafetyTest");
+		publicEndpoint("POST /api/v1/invitations/accept", "public by design (SecurityConfig): accepts an invitation with its token and a "
+				+ "one-time code; tested in GuardianInvitationFlowTest and InvitationAccountSafetyTest");
+		publicEndpoint("POST /api/v1/auth/logout-all", "needs a sign-in but acts only on the caller's own sessions and revokes them, which "
+				+ "would invalidate the shared persona tokens for the other cases: tested separately by "
+				+ "AuthorizationMatrixTest#logoutAllNeedsASignInAndEndsOnlyTheCallersSessions and TokenLifecycleTest");
+	}
+
+	private MatrixAllowList() {
+	}
+
+	private static void publicEndpoint(String key, String reason) {
+		ENTRIES.put(key, reason);
+	}
+
+}

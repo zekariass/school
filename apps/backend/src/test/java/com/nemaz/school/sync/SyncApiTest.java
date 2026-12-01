@@ -506,6 +506,18 @@ class SyncApiTest extends AttendanceTestSupport {
 	}
 
 	@Test
+	void anOperationOfAnUnregisteredTypeIsRejectedAndKeepsNoPayload() throws Exception {
+		Setup s = setup("Sync unregistered type school");
+		UUID device = Ids.newId();
+		JsonNode result = sync(s.lead(), List.of(op(device, "TELEPORT", "THING", null, Map.of("secret", "a-note-about-a-child"), Instant.now()))).get(0);
+		assertThat(status(result)).isEqualTo("REJECTED");
+		assertThat(result.get("problem").get("code").asString()).isEqualTo("sync.unknown_operation");
+		String stored = this.jdbc.queryForObject(
+				"select payload::text from sync_operations where user_id = ? and operation_type = 'TELEPORT'", String.class, s.leadId());
+		assertThat(stored).isEqualTo("{}");
+	}
+
+	@Test
 	void theEndpointIsRateLimitedPerUser() throws Exception {
 		Persona user = this.personas.newUser("sync-rate");
 		int limited = 0;

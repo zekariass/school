@@ -69,8 +69,10 @@ school:
     forwarded-ip:
       # Shared with the web server (SCHOOL_WEB_FORWARDED_IP_SECRET there too). Blank = the web server's own address is used for
       # every web sign-in. A request that carries the secret in X-School-Web-Secret may name the real client address in
-      # X-School-Client-Ip (WebForwardedIpFilter). Deployed profiles: at least 32 characters when set.
+      # X-School-Client-Ip (WebForwardedIpFilter). Deployed profiles: required, at least 32 characters (production always;
+      # staging may leave it blank only with SCHOOL_WEB_FORWARDED_IP_ALLOW_UNSET=true).
       secret: ${SCHOOL_WEB_FORWARDED_IP_SECRET:}
+      allow-unset: ${SCHOOL_WEB_FORWARDED_IP_ALLOW_UNSET:false}
   auth:
     jwt:
       issuer: ${SCHOOL_AUTH_JWT_ISSUER:school-api}

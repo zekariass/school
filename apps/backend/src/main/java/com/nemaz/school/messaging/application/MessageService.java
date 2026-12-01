@@ -281,9 +281,9 @@ public class MessageService {
 	private void rateLimit(UUID userId, boolean student) {
 		String key = userId.toString();
 		this.limiter.consume("messaging-send-minute", key, student ? STUDENT_PER_MINUTE : ADULT_PER_MINUTE, Duration.ofMinutes(1),
-				"messaging.rate_limited");
+				"messaging.rate_limited", RateLimiter.FailureMode.OPEN);
 		this.limiter.consume("messaging-send-hour", key, student ? STUDENT_PER_HOUR : ADULT_PER_HOUR, Duration.ofHours(1),
-				"messaging.rate_limited");
+				"messaging.rate_limited", RateLimiter.FailureMode.OPEN);
 	}
 
 	// ---------------------------------------------------------------------------------------------------------------

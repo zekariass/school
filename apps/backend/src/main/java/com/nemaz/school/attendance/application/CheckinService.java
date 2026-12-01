@@ -131,7 +131,7 @@ public class CheckinService {
 	 */
 	public CheckinResult checkIn(CurrentUser user, UUID schoolId, UUID sessionId, QrCheckinRequest request) {
 		this.limiter.consume("attendance-checkin", user.userId().toString(), this.limits.studentAttemptsPerMinute(),
-				Duration.ofMinutes(1), "attendance.checkin_rate_limited");
+				Duration.ofMinutes(1), "attendance.checkin_rate_limited", RateLimiter.FailureMode.CLOSED);
 		this.access.gate().requireVisible(user, schoolId);
 		SessionRow session = this.sessions.load(schoolId, sessionId);
 		this.access.requireFeature(schoolId);
@@ -160,7 +160,7 @@ public class CheckinService {
 		}
 		// Only people who may check in to this code count against its class allowance: an outsider cannot use it up.
 		this.limiter.consume("attendance-checkin-session", session.id().toString(), this.limits.classAttemptsPerMinute(),
-				Duration.ofMinutes(1), "attendance.checkin_rate_limited");
+				Duration.ofMinutes(1), "attendance.checkin_rate_limited", RateLimiter.FailureMode.CLOSED);
 		if (!session.openAt(now) || !this.time.today(zone).equals(session.date())) {
 			return logged(attempt, CheckinResultCode.REJECTED_WINDOW, null, null, null, null);
 		}
@@ -191,7 +191,7 @@ public class CheckinService {
 			return logged(attempt, CheckinResultCode.REJECTED_NOT_ENROLLED, null, null, null, null);
 		}
 		this.limiter.consume("attendance-checkin-session", session.id().toString(), this.limits.classAttemptsPerMinute(),
-				Duration.ofMinutes(1), "attendance.checkin_rate_limited");
+				Duration.ofMinutes(1), "attendance.checkin_rate_limited", RateLimiter.FailureMode.CLOSED);
 		if (!session.openAt(now) || !this.time.today(zone).equals(session.date())) {
 			return logged(attempt, CheckinResultCode.REJECTED_WINDOW, null, null, null, null);
 		}
@@ -256,7 +256,7 @@ public class CheckinService {
 			throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "attendance.secrets_unavailable");
 		}
 		this.limiter.consume("attendance-scan", user.userId().toString(), this.limits.scansPerMinute(), Duration.ofMinutes(1),
-				"attendance.scan_rate_limited");
+				"attendance.scan_rate_limited", RateLimiter.FailureMode.CLOSED);
 		Optional<CheckinResult> replay = replay(user, schoolId, scan.clientOpId());
 		if (replay.isPresent()) {
 			return replay.get();
@@ -305,7 +305,7 @@ public class CheckinService {
 			throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "attendance.secrets_unavailable");
 		}
 		this.limiter.consume("attendance-scan", user.userId().toString(), this.limits.scansPerMinute(), Duration.ofMinutes(1),
-				"attendance.scan_rate_limited");
+				"attendance.scan_rate_limited", RateLimiter.FailureMode.CLOSED);
 		Optional<CheckinResult> replay = replay(user, schoolId, request.clientOpId());
 		if (replay.isPresent()) {
 			return replay.get();

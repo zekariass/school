@@ -85,6 +85,15 @@ describe("what the platform administration screens never do", () => {
     expect(users).not.toMatch(/queryKey: \[[^\]]*(phone|email|value)/);
     expect(users).not.toMatch(/useQuery\(\{[^}]*searchUser/);
   });
+
+  it("sends a searched phone number or e-mail address only in a request body, never in a URL", () => {
+    const admin = read(join(WEB, "lib", "console", "platform-admin.ts"));
+    expect(admin).toMatch(/POST\("\/api\/v1\/platform\/users\/search", \{ body: query \}\)/);
+    expect(admin).not.toMatch(/GET\("\/api\/v1\/platform\/users\/search"/);
+    const admins = read(join(WEB, "components", "console", "school-admins.tsx"));
+    expect(admins).toMatch(/POST\("\/api\/v1\/platform\/users\/lookup", \{ body: \{ phone: normalized \} \}\)/);
+    expect(admins).not.toMatch(/users\/lookup", \{ params/);
+  });
 });
 
 describe("what is read here is not kept", () => {

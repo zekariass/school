@@ -101,7 +101,7 @@ public class AbsenceReportService {
 			throw ApiException.badRequest("absence.invalid_dates");
 		}
 		this.limiter.consume("absence-report", user.userId().toString(), REPORTS_PER_DAY, Duration.ofDays(1),
-				"absence.rate_limited");
+				"absence.rate_limited", RateLimiter.FailureMode.OPEN);
 		UUID id = Ids.newId();
 		Timestamp now = Timestamp.from(this.time.now());
 		String note = (r.note() == null || r.note().isBlank()) ? null : r.note().strip();

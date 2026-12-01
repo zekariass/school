@@ -126,7 +126,7 @@ public class ReportService implements ReportIntake {
 		}
 		boolean student = this.people.isStudent(user.userId());
 		this.limiter.consume("moderation-report", user.userId().toString(), this.settings.dailyLimit(ref.schoolId(), student),
-				Duration.ofDays(1), "moderation.report_rate_limited");
+				Duration.ofDays(1), "moderation.report_rate_limited", RateLimiter.FailureMode.OPEN);
 		UUID reportId = Ids.newId();
 		Created created = create(reportId, user.userId(), ref, reason, details, null);
 		this.registry.accepted(reportId, user.userId(), ref, reason, details);

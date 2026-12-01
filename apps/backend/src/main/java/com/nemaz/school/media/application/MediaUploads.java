@@ -96,7 +96,7 @@ public class MediaUploads {
 			throw ApiException.forbidden("media.forbidden");
 		}
 		this.limiter.consume("media-upload-user", user.userId().toString(), UPLOADS_PER_HOUR, Duration.ofHours(1),
-				"media.rate_limited");
+				"media.rate_limited", RateLimiter.FailureMode.OPEN);
 
 		String mimeType = MimeCatalog.normalize(r.mimeType());
 		if (!rule.allows(mimeType)) {

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Nunito, Noto_Sans_Ethiopic } from "next/font/google";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { locale as getRootLocale } from "next/root-params";
 import { hasLocale } from "next-intl";
 import { getMessages, getTimeZone, getTranslations } from "next-intl/server";
 import { SUPPORTED_LOCALES } from "@school/i18n/locales";
 import { IntlProvider } from "@/components/intl-provider";
+import { PerRequest } from "@/components/per-request";
 import { Providers } from "@/components/providers";
 import { routing } from "@/i18n/routing";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -55,12 +57,17 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
       suppressHydrationWarning
     >
       <head>
+        {/* Allowed by its hash in the Content-Security-Policy (lib/server/csp.ts): keep the text in lib/theme.ts. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
         <IntlProvider locale={locale} messages={messages} timeZone={timeZone}>
           <Providers>{children}</Providers>
         </IntlProvider>
+        {/* Every page answers per request, so the scripts Next.js writes carry the CSP nonce (components/per-request.tsx). */}
+        <Suspense fallback={null}>
+          <PerRequest />
+        </Suspense>
       </body>
     </html>
   );

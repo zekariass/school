@@ -95,8 +95,10 @@ services:
       # Behind the proxy (and Cloudflare): rate limits and audit use the real client address.
       SERVER_FORWARD_HEADERS_STRATEGY: native
       # Shared with the web service (the same value there): lets the web server name the real client address of a browser, so web
-      # sign-ins do not all share one rate-limit bucket. Optional; when set, at least 32 characters (docs/ops/Runbook.md section 6).
+      # sign-ins do not all share one rate-limit bucket. Required, at least 32 characters: the API refuses to start without it in
+      # production and, in staging, unless SCHOOL_WEB_FORWARDED_IP_ALLOW_UNSET=true (docs/ops/Runbook.md section 6).
       SCHOOL_WEB_FORWARDED_IP_SECRET: ${SCHOOL_WEB_FORWARDED_IP_SECRET:-}
+      SCHOOL_WEB_FORWARDED_IP_ALLOW_UNSET: ${SCHOOL_WEB_FORWARDED_IP_ALLOW_UNSET:-false}
       API_DOCS_ENABLED: "false"
       TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.1}
       MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT:
@@ -147,6 +149,9 @@ services:
       SCHOOL_WEB_TRUST_PROXY: ${SCHOOL_WEB_TRUST_PROXY:-true}
       SCHOOL_WEB_CLIENT_IP_HEADER: ${SCHOOL_WEB_CLIENT_IP_HEADER:-x-forwarded-for}
       UPLOAD_PROXY_ORIGINS:
+      # The object store's public origin, which signed media links and direct uploads point at: the only foreign origin the
+      # web app's Content-Security-Policy lets pages load images from and send uploads to (apps/web/lib/server/csp.ts).
+      MEDIA_ORIGINS: ${SCHOOL_STORAGE_PUBLIC_ENDPOINT:-${SCHOOL_STORAGE_ENDPOINT}}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/en/sign-in',{redirect:'manual'}).then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
       interval: 15s
