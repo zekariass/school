@@ -11,9 +11,12 @@ import { routing } from "@/i18n/routing";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "../globals.css";
 
+// Low data: only the files a first paint needs are preloaded. Latin covers English, Afaan Oromo and Somali. The Ethiopic
+// file (about 200 KB) is not preloaded, so an English page never fetches it; Amharic text pulls it in through
+// `unicode-range` (font-display: swap, with Ethiopic system faces standing in meanwhile, see globals.css).
 const nunito = Nunito({
   variable: "--font-nunito",
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   display: "swap",
 });
 
@@ -21,6 +24,7 @@ const notoSansEthiopic = Noto_Sans_Ethiopic({
   variable: "--font-ethiopic",
   subsets: ["ethiopic"],
   display: "swap",
+  preload: false,
 });
 
 export function generateStaticParams() {

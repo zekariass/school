@@ -8,7 +8,8 @@
     "start": "next start --port 3100",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "sizes": "node scripts/route-sizes.mjs"
   },
   "dependencies": {
     "@school/api-client": "*",

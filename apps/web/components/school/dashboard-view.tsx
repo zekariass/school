@@ -230,7 +230,7 @@ function MyClasses() {
         </h2>
         <Link
           href={`/s/${encodeURIComponent(school.slug)}/classes`}
-          className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          className="inline-flex min-h-6 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
         >
           {t("allClasses")}
         </Link>

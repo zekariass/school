@@ -5,8 +5,7 @@
  *   npm run sizes -w school-web -- --check                                fail when a route is over its budget
  *   npm run sizes -w school-web -- --json                                 machine-readable
  *
- * "First load" = the scripts the browser needs to start a route: the framework files of the root (`rootMainFiles`,
- * polyfills) plus every chunk of the layouts and the page on the route's own segment chain, compressed with gzip
+ * "First load" = the scripts the browser needs to start a route: the framework files of the root (`rootMainFiles`) plus every chunk of the layouts and the page on the route's own segment chain, compressed with gzip
  * (what a CDN sends when brotli is not negotiated; brotli is shown too). Chunks loaded later (dynamic imports) are
  * not counted: that is the point of lazy-loading them. Budgets live in `payload-budget.json`.
  */
@@ -44,7 +43,8 @@ function* walk(dir) {
 }
 
 const build = JSON.parse(readFileSync(join(next, "build-manifest.json"), "utf8"));
-const shared = [...(build.polyfillFiles ?? []), ...(build.rootMainFiles ?? [])];
+// `polyfillFiles` are loaded with `nomodule` (old browsers only), so they are not part of a modern first load.
+const shared = [...(build.rootMainFiles ?? [])];
 
 /** Only the first (en) page of a route counts: `/en/x` and `/am/x` use the same chunks. */
 const rows = [];

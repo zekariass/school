@@ -129,7 +129,7 @@ export function DailyDashboard() {
                     <TableCell className="font-medium">
                       <Link
                         href={`${base}/${row.classId}?${rollQuery}`}
-                        className="inline-flex min-h-11 items-center text-primary hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                        className="inline-flex min-h-11 min-w-6 items-center text-primary hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
                         aria-label={`${row.className}: ${t("dashboard.open")}`}
                       >
                         {row.className}

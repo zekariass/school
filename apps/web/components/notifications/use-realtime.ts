@@ -1,6 +1,6 @@
 "use client";
 
-import { Client } from "@stomp/stompjs";
+import type { Client } from "@stomp/stompjs";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
@@ -86,7 +86,10 @@ export function useRealtime() {
           return;
         }
         if (stopped) return;
-        const next = new Client({
+        // The socket library is loaded when the first connection is made, not with the page.
+        const { Client: StompClient } = await import("@stomp/stompjs");
+        if (stopped) return;
+        const next = new StompClient({
           brokerURL: url,
           connectHeaders: { ticket },
           reconnectDelay: 0,

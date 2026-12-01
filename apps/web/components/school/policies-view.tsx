@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FilePlus2Icon, FileTextIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { SUPPORTED_LOCALES } from "@school/i18n/locales";
+import { languageLabel } from "@school/i18n/locales";
 import { useFormatInstant } from "@/components/calendar-preference";
 import { FormField } from "@/components/console/form-field";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
@@ -19,6 +19,7 @@ import { ApiRequestError, unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { errorMessage } from "@/lib/console/errors";
 import { newIdempotencyKey } from "@/lib/console/idempotency";
+import { composerLanguages } from "@/lib/announcements/composer";
 import { SP } from "@/lib/school/access";
 import {
   SCHOOL_POLICY_TYPES,
@@ -306,7 +307,7 @@ function PublishDialog({
         label={tf("language")}
         value={draft.language}
         onChange={(v) => setDraft({ ...draft, language: v })}
-        options={SUPPORTED_LOCALES.map((l) => ({ value: l.code, label: l.nativeName }))}
+        options={composerLanguages(school.country.languageCodes, draft.language).map((code) => ({ value: code, label: languageLabel(code, locale) }))}
       />
       <FormField label={tf("content")} error={errors.content ? tv(errors.content.replace("validation.", "") as "required") : null}>
         {(props) => (
