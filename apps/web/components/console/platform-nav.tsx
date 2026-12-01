@@ -1,9 +1,12 @@
 "use client";
 
 import {
+  ActivityIcon,
   BuildingIcon,
   FlagIcon,
   LayoutDashboardIcon,
+  LifeBuoyIcon,
+  UserSearchIcon,
   ScrollTextIcon,
   SchoolIcon,
   ShieldAlertIcon,
@@ -25,6 +28,9 @@ const ICONS: Record<SectionId, LucideIcon> = {
   audit: ScrollTextIcon,
   moderation: ShieldAlertIcon,
   safeguarding: ShieldCheckIcon,
+  users: UserSearchIcon,
+  support: LifeBuoyIcon,
+  health: ActivityIcon,
 };
 
 /** Left navigation of the platform console; sections depend on the user's permissions. */

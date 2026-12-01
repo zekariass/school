@@ -10,7 +10,7 @@ describe("visibleSections", () => {
 
   it("maps permissions to sections", () => {
     expect(ids([P.schoolRead])).toEqual(["schools"]);
-    expect(ids([P.schoolRead, P.organizationsManage, P.auditRead])).toEqual(["schools", "organizations", "audit"]);
+    expect(ids([P.schoolRead, P.organizationsManage, P.auditRead])).toEqual(["schools", "organizations", "audit", "support"]);
     expect(ids([P.featuresManage])).toEqual(["featureFlags"]);
   });
 
@@ -22,23 +22,44 @@ describe("visibleSections", () => {
   it("shows the audit log only with audit.read, and the safety sections only with their own permissions", () => {
     expect(ids([P.moderationManage])).toEqual(["moderation"]);
     expect(ids([P.safeguardingRead])).toEqual(["safeguarding"]);
-    expect(ids([P.auditRead])).toEqual(["audit"]);
-    // Permissions of later sections open nothing yet, and managing schools does not open the audit log.
-    expect(ids([P.usersLock, P.supportView, P.schoolsManage, P.subscriptionsManage])).toEqual([]);
+    expect(ids([P.auditRead])).toEqual(["audit", "support"]);
+    // Managing schools or plans does not open the audit log, and locking alone does not open the search.
+    expect(ids([P.usersLock, P.schoolsManage, P.subscriptionsManage])).toEqual([]);
+  });
+
+  it("opens the M13d sections with their own permissions", () => {
+    expect(ids([P.usersSearch])).toEqual(["users"]);
+    expect(ids([P.supportView])).toEqual(["support"]);
+    // The oversight list of support views needs only audit.read: the support section opens next to the audit log.
+    expect(ids([P.auditRead])).toEqual(["audit", "support"]);
+    expect(ids([P.healthRead])).toEqual(["health"]);
+    expect(ids([P.supportView, P.auditRead])).toEqual(["audit", "support"]);
   });
 
   it("groups the visible sections and leaves out empty groups", () => {
     const groups = (permissions: string[]) => visibleGroups(new Set(permissions)).map((g) => [g.id, g.sections.map((s) => s.id)]);
     expect(groups([])).toEqual([]);
-    expect(groups([P.auditRead])).toEqual([["operations", ["audit"]]]);
+    expect(groups([P.auditRead])).toEqual([["operations", ["audit", "support"]]]);
+    expect(groups([P.usersSearch])).toEqual([["safety", ["users"]]]);
     expect(groups(Object.values(P))).toEqual([
       ["configuration", ["schools", "organizations", "featureFlags", "settings"]],
-      ["safety", ["moderation", "safeguarding"]],
-      ["operations", ["audit"]],
+      ["safety", ["moderation", "safeguarding", "users"]],
+      ["operations", ["audit", "support", "health"]],
     ]);
   });
 
   it("keeps the section order", () => {
-    expect(ids(Object.values(P))).toEqual(["schools", "organizations", "featureFlags", "settings", "audit", "moderation", "safeguarding"]);
+    expect(ids(Object.values(P))).toEqual([
+      "schools",
+      "organizations",
+      "featureFlags",
+      "settings",
+      "audit",
+      "moderation",
+      "safeguarding",
+      "users",
+      "support",
+      "health",
+    ]);
   });
 });

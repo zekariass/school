@@ -36,6 +36,6 @@ describe("the platform console", () => {
     expect(ids([P.moderationManage])).toEqual(["moderation"]);
     expect(ids([P.safeguardingRead])).toEqual(["safeguarding"]);
     // An administrator holds everything except the safeguarding permissions and is not shown the incidents.
-    expect(ids([P.schoolRead, P.auditRead, P.moderationManage])).toEqual(["schools", "audit", "moderation"]);
+    expect(ids([P.schoolRead, P.auditRead, P.moderationManage])).toEqual(["schools", "audit", "moderation", "support"]);
   });
 });
