@@ -5,8 +5,9 @@ import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { formatParentCode, isCompleteParentCode, normalizeParentCode } from "@school/validation/guardians-core";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { AuthCardTitle } from "@/components/auth/auth-card-title";
+import { CodeSlots } from "@/components/auth/code-slots";
+import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { InviteFlow } from "./invite-flow";
 
@@ -27,13 +28,7 @@ export function CodeEntry() {
 
   return (
     <Card className="w-full max-w-md shadow-md">
-      <CardHeader>
-        <CardTitle role="heading" aria-level={1} className="flex items-center gap-2 text-2xl">
-          <KeyRoundIcon className="size-6" aria-hidden />
-          {t("title")}
-        </CardTitle>
-        <CardDescription>{t("body")}</CardDescription>
-      </CardHeader>
+      <AuthCardTitle icon={KeyRoundIcon} title={t("title")} description={t("body")} />
       <CardContent>
         <form
           noValidate
@@ -47,7 +42,9 @@ export function CodeEntry() {
         >
           <div className="flex flex-col gap-2">
             <Label htmlFor={`${id}-code`}>{t("codeLabel")}</Label>
-            <Input
+            <CodeSlots
+              groups={[5, 5]}
+              invalid={incomplete}
               id={`${id}-code`}
               name="parent-code"
               autoFocus
@@ -55,10 +52,8 @@ export function CodeEntry() {
               autoCapitalize="characters"
               spellCheck={false}
               maxLength={12}
-              className="h-14 text-center font-mono text-2xl tracking-widest"
               value={value}
               onChange={(e) => setValue(formatParentCode(e.target.value))}
-              aria-invalid={incomplete ? true : undefined}
               aria-describedby={`${id}-hint`}
             />
             <p id={`${id}-hint`} className={incomplete ? "text-sm font-medium text-destructive" : "text-sm text-muted-foreground"} role={incomplete ? "alert" : undefined}>
