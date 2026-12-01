@@ -597,6 +597,12 @@ Goal: every app builds, runs and deploys an empty "hello" release through CI, on
 - **Checked** in a browser with a real parent code from the seeded school (code entry, preview, contact step and code step) at 1440 and 390 px, light and dark; no overflow.
 - **Not done:** the signed-in connect branch was not opened (needs a signed-in guardian session with a pending invitation).
 
+### Feed approval items look (U-44, 1 December 2026)
+
+- **Built:** each waiting contribution is a card with a warning stripe and a "Waiting for approval" chip, the consent status as an icon note (shield for consent given or missing, info for photos without tags, a text icon for text only), and a count line ("n contributions are waiting", shown once the whole queue is loaded); the approve and reject dialogs carry icons; the empty queue shows a tick tile. Tests render the queue from a seeded cache (new `approvals-view.test.tsx`).
+- **Checked:** the empty state on the seeded school in a browser at 1440 and 390 px; the card states through the render tests only (the seeded school has parent and student contributions switched off, so there is no real pending contribution to open).
+- **Not done:** the photo grid inside a card is unchanged.
+
 ### M0.6 Mobile skeleton (`apps/mobile`, Expo SDK 58)
 
 **Status:** ✅ Done (#12)

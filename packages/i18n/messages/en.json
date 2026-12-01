@@ -6143,7 +6143,9 @@
         "rejectBody": "The photos are deleted. The contributor sees your reason.",
         "reason": "Reason",
         "reasonHelp": "Be kind and clear: families see this.",
-        "rejected": "Declined."
+        "rejected": "Declined.",
+        "waiting": "Waiting for approval",
+        "waitingCount": "{count, plural, one {# contribution is waiting} other {# contributions are waiting}}"
       },
       "linked": {
         "home": "Home",
