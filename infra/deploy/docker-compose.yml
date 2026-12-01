@@ -224,7 +224,7 @@ services:
 
   tunnel:
     <<: *hardened
-    image: cloudflare/cloudflared:2026.3.0
+    image: cloudflare/cloudflared:2026.11.2
     profiles: ["tunnel"]
     command: ["tunnel", "--no-autoupdate", "run"]
     environment:
