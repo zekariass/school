@@ -28,7 +28,7 @@ consent come first.
 ## P1 Creating
 
 1. A student creates items about their **own** work only if the `portfolio` feature is on for the school, the school
-   setting `portfolio.student_create.enabled` is on (default **true**) and they are an ACTIVE student of the school. Managed
+   setting `portfolio.student_create.enabled` is on (default **false**, decision of 1 December 2026: like every student-facing feature it is off until a school turns it on) and they are an ACTIVE student of the school. Managed
    accounts sign in by class code and call the API as the student. A person who is not a member of the school gets 404
    (`school.not_found`); a member who may not create gets 403.
 2. Item types now: **TEXT, PHOTO, DRAWING, SCAN, DOCUMENT**. TEXT carries text and no file; PHOTO and DRAWING carry images;
@@ -241,7 +241,7 @@ Tests: `PortfolioListsTest.studentPortfolioForStudentGuardianAndReviewers`, `.mi
 
 ## P8 Settings, permission, flag
 
-Settings (school scope, repeatable seed `R__20`): `portfolio.student_create.enabled` true, `portfolio.max_visibility` GUARDIANS,
+Settings (school scope, repeatable seed `R__20`): `portfolio.student_create.enabled` false, `portfolio.max_visibility` GUARDIANS,
 `portfolio.assistants_can_capture` false, `portfolio.notify_guardians` true, `portfolio.share_to_story.enabled` false (reserved),
 `portfolio.comments.guardians_enabled` true. Permission `school.portfolios.review` (`R__40`, `Permissions`; PLATFORM, COUNTRY,
 ORGANIZATION and SCHOOL administrators). Feature flag **`portfolio`** (the existing key; 403 `portfolio.feature_disabled`).

@@ -75,6 +75,8 @@ public abstract class PortfolioTestSupport extends MediaTestSupport {
 
 	protected Pf pf(String label) {
 		UUID school = basicSchool(label);
+		// students may add items only where a school turned it on (the seed default is off): the fixture school has
+		setting(school, "portfolio.student_create.enabled", true);
 		Persona admin = this.personas.schoolAdmin(school, label + "-admin");
 		UUID lead = this.personas.newTeacher(school, label + "-lead");
 		UUID co = this.personas.newTeacher(school, label + "-co");

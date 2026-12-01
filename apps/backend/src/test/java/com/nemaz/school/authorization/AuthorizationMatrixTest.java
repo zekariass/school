@@ -1633,8 +1633,12 @@ class AuthorizationMatrixTest {
 			this.jdbc.update("insert into subscriptions (plan_id, subscriber_type, school_id, status) "
 					+ "select id, 'SCHOOL', ?, 'ACTIVE' from subscription_plans where code = 'SCHOOL_BASIC'", f.schoolA());
 			this.portfolioPlanAdded = true;
-			this.caches.getCache("school-configuration").clear();
 		}
+		// students add items only where a school turned it on (the seed default is off); removed with every setting after the run
+		this.jdbc.update("insert into settings (key, scope_type, school_id, value) select 'portfolio.student_create.enabled', 'SCHOOL', ?, 'true'::jsonb "
+				+ "where not exists (select 1 from settings where key = 'portfolio.student_create.enabled' and scope_type = 'SCHOOL' and school_id = ?)",
+				f.schoolA(), f.schoolA());
+		this.caches.getCache("school-configuration").clear();
 	}
 
 	/** A fresh item of student A1 in class 8A (subject Mathematics, which the subject teacher reviews). */
