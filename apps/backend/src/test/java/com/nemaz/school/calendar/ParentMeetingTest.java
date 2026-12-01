@@ -11,6 +11,7 @@ import java.util.UUID;
 
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.common.id.Ids;
+import com.nemaz.school.support.NotificationFanoutSupport;
 import com.nemaz.school.support.Persona;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -279,7 +280,7 @@ class ParentMeetingTest extends CalendarTestSupport {
 		UUID id = abelMeeting(c);
 		call(HttpMethod.PUT, event(id) + "/rsvp", c.gA1(), Map.of("status", "YES"), 200);
 		call(HttpMethod.PUT, event(id) + "/rsvp", c.gSib(), Map.of("status", "NO"), 200);
-		this.jdbc.update("delete from notifications where school_id = ?", c.schoolId());
+		NotificationFanoutSupport.deleteNotifications(this.jdbc, c.schoolId());
 		Instant moved = now().plus(Duration.ofDays(3));
 		JsonNode view = call(HttpMethod.PATCH, event(id), c.lead1A(),
 				Map.of("startAt", moved.toString(), "endAt", moved.plusSeconds(1800).toString(), "location", "Room 12"), 200);
@@ -308,7 +309,7 @@ class ParentMeetingTest extends CalendarTestSupport {
 	void cancellingKeepsTheMeetingAsCancelledAndTellsTheGuardians() throws Exception {
 		Cal c = cal("meet-cancel");
 		UUID id = abelMeeting(c);
-		this.jdbc.update("delete from notifications where school_id = ?", c.schoolId());
+		NotificationFanoutSupport.deleteNotifications(this.jdbc, c.schoolId());
 		JsonNode cancelled = call(HttpMethod.POST, event(id) + "/cancel", c.lead1A(), Map.of("reason", "Sick"), 200);
 		assertThat(cancelled.get("status").asString()).isEqualTo("CANCELLED");
 		assertThat(cancelled.get("cancellationReason").asString()).isEqualTo("Sick");
@@ -332,7 +333,7 @@ class ParentMeetingTest extends CalendarTestSupport {
 	@Test
 	void theInvitationTellsTheGuardiansWithoutTheTitleTheChildOrThePlace() throws Exception {
 		Cal c = cal("meet-invite");
-		this.jdbc.update("delete from notifications where school_id = ?", c.schoolId());
+		NotificationFanoutSupport.deleteNotifications(this.jdbc, c.schoolId());
 		UUID id = create(c, c.lead1A(), with(meetingBody(TITLE, c.a1(), now().plus(Duration.ofDays(2))), "location", "Room 3",
 				"description", "Abel cannot read"));
 		assertThat(count(c.gA1().userId(), "EVENT_INVITATION")).isEqualTo(1);

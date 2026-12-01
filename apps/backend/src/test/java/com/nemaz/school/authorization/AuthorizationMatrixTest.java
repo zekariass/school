@@ -12,6 +12,7 @@ import java.util.stream.Stream;
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.common.security.AccessScope;
+import com.nemaz.school.support.NotificationFanoutSupport;
 import com.nemaz.school.support.Persona;
 import com.nemaz.school.support.Personas;
 import com.nemaz.school.support.Personas.Fixture;
@@ -590,7 +591,12 @@ class AuthorizationMatrixTest {
 				(f) -> Map.of("columnMapping", Map.of("given_name", 0, "father_name", 1, "date_of_birth", 2)), 200, importers,
 				SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
 		cases.add(school("POST import dry run", HttpMethod.POST,
-				(f) -> SCHOOLS + f.schoolA() + imports + "/" + importJob(f, "PREVIEWED") + "/dry-run", null, 202, importers,
+				(f) -> {
+					// every allowed call leaves a dry run VALIDATING until its listener ends it (the file is a fake), and a school
+					// runs at most `school.imports.running-per-school` at once: start each call from none running (429 otherwise)
+					awaitNoRunningImports(f);
+					return SCHOOLS + f.schoolA() + imports + "/" + importJob(f, "PREVIEWED") + "/dry-run";
+				}, null, 202, importers,
 				SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
 		cases.add(school("GET import rows", HttpMethod.GET,
 				(f) -> SCHOOLS + f.schoolA() + imports + "/" + importJob(f, "VALIDATED") + "/rows", null, 200, importers,
@@ -896,6 +902,15 @@ class AuthorizationMatrixTest {
 				values (?, ?, ?, 'IMPORT_FILE', 'SCHOOL', ?, 'school-media-test', ?, 'text/csv', 'OTHER', ?, 'READY', 'matrix.csv')""",
 				id, this.personas.get(SCHOOL_ADMIN_A).userId(), f.schoolA(), f.schoolA(), key, IMPORT_CSV.length());
 		return id.toString();
+	}
+
+	/** Waits until no import of school A is VALIDATING or COMMITTING, so the per-school limit of running imports cannot answer 429. */
+	private void awaitNoRunningImports(Fixture f) {
+		org.awaitility.Awaitility.await("running imports of school A")
+			.atMost(java.time.Duration.ofSeconds(30))
+			.until(() -> this.jdbc.queryForObject(
+					"select count(*) from import_jobs where school_id = ? and status in ('VALIDATING', 'COMMITTING')", Integer.class,
+					f.schoolA()) == 0);
 	}
 
 	/** An import job of school A in the given state (a VALIDATED one has a row that is a possible duplicate). */
@@ -2020,7 +2035,7 @@ class AuthorizationMatrixTest {
 		this.jdbc.update("delete from user_blocks where school_id = ?", f.schoolA());
 		this.jdbc.update("delete from conversation_members where school_id = ?", f.schoolA());
 		this.jdbc.update("delete from conversations where school_id = ?", f.schoolA());
-		this.jdbc.update("delete from notifications where school_id = ? and type_code like '%MESSAGE%'", f.schoolA());
+		NotificationFanoutSupport.deleteNotifications(this.jdbc, f.schoolA(), "%MESSAGE%");
 	}
 
 	private UUID msgConversation(Fixture f, String type, String directKind, String groupKind, UUID classId, UUID student,

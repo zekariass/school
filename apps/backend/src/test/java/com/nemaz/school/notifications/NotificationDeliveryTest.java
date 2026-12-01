@@ -114,6 +114,12 @@ class NotificationDeliveryTest extends NotificationTestSupport {
 		assertThat(rows).isNotEmpty();
 	}
 
+	/** True once the notification has delivery rows and every one of them is SENT (never vacuously true before the fan-out ran). */
+	private boolean sentAll(UUID notificationId) {
+		List<Map<String, Object>> rows = deliveries(notificationId);
+		return !rows.isEmpty() && rows.stream().allMatch((r) -> "SENT".equals(r.get("status")));
+	}
+
 	@Test
 	void aPushNamesTheSchoolOfTheNotificationAndANotificationWithoutOneDoesNot() {
 		UUID user = user("en", null);
@@ -122,8 +128,8 @@ class NotificationDeliveryTest extends NotificationTestSupport {
 		UUID withSchool = this.notifications.notify(NotificationRequest.to("NEW_POST", user).args("Sara", "Teacher")
 			.path("/messages/2").school(school).build()).getFirst();
 		UUID without = notifyOne("NEW_POST", user, "Sara");
-		await().atMost(Duration.ofSeconds(10)).until(() -> deliveries(withSchool).stream().allMatch((r) -> "SENT".equals(r.get("status")))
-				&& deliveries(without).stream().allMatch((r) -> "SENT".equals(r.get("status"))));
+		// allMatch on an empty list is true: wait for the delivery rows to exist (the fan-out is asynchronous) AND be sent
+		await().atMost(Duration.ofSeconds(10)).until(() -> sentAll(withSchool) && sentAll(without));
 		assertThat(this.pushes.sentTo(device)).anySatisfy((m) -> {
 			assertThat(m.data()).containsEntry("notificationId", withSchool.toString()).containsEntry("schoolId", school.toString());
 		}).anySatisfy((m) -> {

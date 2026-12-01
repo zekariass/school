@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.nemaz.school.IntegrationTest;
+import com.nemaz.school.support.NotificationFanoutSupport;
 import com.nemaz.school.support.Persona;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -91,7 +92,7 @@ class EventLifecycleTest extends CalendarTestSupport {
 	void cancellingAndMovingTellTheAudienceButAQuietEditDoesNot() throws Exception {
 		Cal c = cal("life-notify");
 		UUID id = classEventBy(c, c.admin());
-		this.jdbc.update("delete from notifications where school_id = ?", c.schoolId());
+		NotificationFanoutSupport.deleteNotifications(this.jdbc, c.schoolId());
 		call(HttpMethod.PATCH, event(id), c.admin(), Map.of("title", "Quiz renamed", "description", "More"), 200);
 		assertThat(this.jdbc.queryForObject("select count(*) from notifications where source_id = ?", Integer.class, id)).isZero();
 		call(HttpMethod.PATCH, event(id), c.admin(), Map.of("startAt", "2027-02-10T07:00:00Z", "endAt", "2027-02-10T08:00:00Z"), 200);
@@ -124,13 +125,13 @@ class EventLifecycleTest extends CalendarTestSupport {
 		Cal c = cal("life-quiet");
 		setting(c.schoolId(), "calendar.notify.changes", false);
 		UUID id = schoolEvent(c, "Fair", WHEN);
-		this.jdbc.update("delete from notifications where school_id = ?", c.schoolId());
+		NotificationFanoutSupport.deleteNotifications(this.jdbc, c.schoolId());
 		call(HttpMethod.PATCH, event(id), c.admin(), Map.of("startAt", "2027-02-10T07:00:00Z", "endAt", "2027-02-10T08:00:00Z"), 200);
 		call(HttpMethod.POST, event(id) + "/cancel", c.admin(), null, 200);
 		assertThat(this.jdbc.queryForObject("select count(*) from notifications where source_id = ?", Integer.class, id)).isZero();
 		// but a parent meeting always tells its people
 		UUID meeting = meeting(c, c.lead1A(), c.a1());
-		this.jdbc.update("delete from notifications where school_id = ?", c.schoolId());
+		NotificationFanoutSupport.deleteNotifications(this.jdbc, c.schoolId());
 		call(HttpMethod.POST, event(meeting) + "/cancel", c.lead1A(), null, 200);
 		assertThat(count(c.gA1().userId(), "EVENT_CANCELLED")).isEqualTo(1);
 	}
@@ -138,7 +139,7 @@ class EventLifecycleTest extends CalendarTestSupport {
 	@Test
 	void ordinaryEventsDoNotPushWhenCreatedUnlessTheSchoolAsksFor() throws Exception {
 		Cal c = cal("life-new");
-		this.jdbc.update("delete from notifications where school_id = ?", c.schoolId());
+		NotificationFanoutSupport.deleteNotifications(this.jdbc, c.schoolId());
 		UUID quiet = classEventBy(c, c.lead1A());
 		assertThat(this.jdbc.queryForObject("select count(*) from notifications where source_id = ?", Integer.class, quiet)).isZero();
 		setting(c.schoolId(), "calendar.notify.new_events", true);
@@ -155,13 +156,13 @@ class EventLifecycleTest extends CalendarTestSupport {
 		assertThat(text.get("body").toString()).doesNotContain("Room 1").doesNotContain("Chapter 3");
 		assertThat(text.get("data").toString()).contains("/calendar/events/" + loud);
 		// a school-wide event reaches every guardian and member of staff of the school; a campus event those of the campus
-		this.jdbc.update("delete from notifications where school_id = ?", c.schoolId());
+		NotificationFanoutSupport.deleteNotifications(this.jdbc, c.schoolId());
 		schoolEvent(c, "Founders day", WHEN);
 		for (Persona told : new Persona[] { c.gA1(), c.gB1(), c.gX(), c.lead1A(), c.lead1B(), c.lead2A(), c.staff() }) {
 			assertThat(count(told.userId(), "EVENT_INVITATION")).as(told.name()).isEqualTo(1);
 		}
 		assertThat(count(c.gRevoked().userId(), "EVENT_INVITATION")).isZero();
-		this.jdbc.update("delete from notifications where school_id = ?", c.schoolId());
+		NotificationFanoutSupport.deleteNotifications(this.jdbc, c.schoolId());
 		create(c, c.admin(), with(timed("Campus 2 fair", "CAMPUS", WHEN), "campusId", c.campus2().toString()));
 		for (Persona told : new Persona[] { c.gX(), c.lead2A(), c.staff() }) {
 			assertThat(count(told.userId(), "EVENT_INVITATION")).as(told.name()).isEqualTo(1);
@@ -169,7 +170,7 @@ class EventLifecycleTest extends CalendarTestSupport {
 		for (Persona not : new Persona[] { c.gA1(), c.gB1(), c.lead1A(), c.lead1B() }) {
 			assertThat(count(not.userId(), "EVENT_INVITATION")).as(not.name()).isZero();
 		}
-		this.jdbc.update("delete from notifications where school_id = ?", c.schoolId());
+		NotificationFanoutSupport.deleteNotifications(this.jdbc, c.schoolId());
 		create(c, c.admin(), with(timed("Grade trip", "GRADE_LEVEL", WHEN), "gradeLevelId", c.grade().toString()));
 		for (Persona told : new Persona[] { c.gA1(), c.gB1(), c.lead1A(), c.lead1B() }) {
 			assertThat(count(told.userId(), "EVENT_INVITATION")).as(told.name()).isEqualTo(1);
@@ -178,7 +179,7 @@ class EventLifecycleTest extends CalendarTestSupport {
 			assertThat(count(not.userId(), "EVENT_INVITATION")).as(not.name()).isZero();
 		}
 		// personal events notify nobody
-		this.jdbc.update("delete from notifications where school_id = ?", c.schoolId());
+		NotificationFanoutSupport.deleteNotifications(this.jdbc, c.schoolId());
 		call(HttpMethod.POST, "/api/v1/me/events", c.gA1(), timed("Mine", null, WHEN), 201);
 		assertThat(count(c.gA1().userId(), "EVENT_INVITATION") + count(c.gSib().userId(), "EVENT_INVITATION")).isZero();
 	}
