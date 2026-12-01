@@ -3776,6 +3776,29 @@ create table assistant_feedback (
 - **Limits and cost:** per-user and per-school rate limits and daily budgets (`ai_usage_quotas`), a kill switch, and answers in the user's language (am, en and others once benchmarked, §130: an unbenchmarked language is not offered).
 - **Audiences:** guardians (their own children only), teachers (their classes and own timetable; no individual guardian data), administrators (school-level aggregates and documents; a student-level question follows `school.*` permissions). **Students are not an audience** of this assistant (the Student AI Tutor covers learning; D31).
 
+
+### 4.38 Release-gate analytics (P1, M14a, D44)
+
+First-party, in the platform's own database: **daily per-school aggregates and nothing else**. No user, student, child, guardian, name, note, free text, device, session or address is stored, and no third-party analytics service or client SDK exists (`docs/Spec_Review.md` D44).
+
+```sql
+create table analytics_daily (
+  day        date   not null,                          -- the school-local calendar date the figures are about
+  school_id  uuid   not null references schools,
+  metric     text   not null check (metric ~ '^[a-z][a-z0-9_.]{0,63}$'),
+  dimension  text   not null default '' check (dimension ~ '^[A-Z0-9_]{0,40}$'),   -- '' = none
+  count      bigint not null check (count >= 0),
+  sum        bigint check (sum is null or sum >= 0),   -- only for metrics that carry a total (seconds)
+  primary key (day, school_id, metric, dimension)
+);
+-- indexes: (school_id, day), (metric, day)
+```
+
+- **Dimension** is a closed vocabulary of upper-case codes (a recipient role, an import type, a guardian-link channel, a sync operation type, an announcement type); the CHECK makes it impossible to store a UUID, an e-mail address or a sentence.
+- **Written** by the nightly job `analytics.daily` (`analytics.application.AnalyticsJob`): for every school and each of the newest `school.analytics.recompute-days` (8) complete school-local days it deletes the day's rows of the windowed metrics and inserts the recomputed ones in one transaction, so a re-run never double-counts (no event ledger, no event key). A COUNTER with no events has no row; a GAUGE is always stored; a snapshot (`teachers.enrolled`, `students.enrolled`, `report.backlog`) only for the newest day of a run. The catalogue of metrics, their meaning and their dimensions is `analytics.domain.AnalyticsMetrics` (and `docs/Implementation_Plan.md`, "As built: M14a").
+- **Read** by `GET /platform/analytics/release-gates` (`platform.analytics.read`) and `GET /schools/{id}/analytics/summary` (`school.settings.manage`): weekly sums (COUNTER) or last-day values (GAUGE) over ISO weeks of the stored school-local dates, plus derived rates.
+- **Retention:** 25 months (`analytics.purge`). No personal data, so erasure (M21) needs nothing from it.
+- **Guard:** `AnalyticsSchemaTest` allows exactly these six columns on exactly this one table.
 ---
 
 ## 5. Authorization paths (server-side, §82, §99–§103)

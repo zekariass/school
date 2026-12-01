@@ -58,7 +58,7 @@ function AddTile({ onPress }: { onPress: () => void }) {
         <Tint color={colors.primary} opacity={0.14} />
         <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} size={28} tintColor={colors.primary} />
       </View>
-      <Text variant="caption" numberOfLines={1}>
+      <Text dense variant="caption" numberOfLines={1}>
         {t('mobile.feed.story.addShort')}
       </Text>
     </Pressable>
@@ -90,7 +90,7 @@ function StoryTile({ story, now, onPress }: { story: StoryView; now: number; onP
           </View>
         )}
       </View>
-      <Text variant="caption" numberOfLines={1} style={{ maxWidth: SIZE + 8 }}>
+      <Text dense variant="caption" numberOfLines={1} style={{ maxWidth: SIZE + 8 }}>
         {author}
       </Text>
     </Pressable>

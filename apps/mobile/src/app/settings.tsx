@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 
 import { CommunicationChannelsCard } from '@/components/announcements/channels-card';
 import { AvatarSection } from '@/components/avatar-section';
+import { DataSaverCard } from '@/components/data-saver-card';
 import { NotificationSettings } from '@/components/notification-settings';
 import { Button, Card, Screen, SegmentedControl, Text } from '@/components/ui';
 import { SUPPORTED_LOCALES, isSupportedLocale } from '@school/i18n';
@@ -60,6 +61,8 @@ export default function SettingsScreen() {
           options={THEME_PREFERENCES.map((value) => ({ value, label: t(`theme.${value}`) }))}
         />
       </Section>
+
+      <DataSaverCard />
 
       {/* Nothing to choose where the country has only the Gregorian calendar (D42). */}
       {calendars.length > 1 ? (

@@ -2483,6 +2483,14 @@ class AuthorizationMatrixTest {
 				m13(200, "PLATFORM_ADMIN"), 403));
 		cases.add(new M13Case("GET audit counts per action", HttpMethod.GET, (f) -> "/api/v1/platform/audit-logs/counts?actionPrefix=safeguarding.", null,
 				m13(200, "PLATFORM_ADMIN"), 403));
+		// --- release-gate analytics (M14a): the platform report is for platform administrators; a school's own numbers for the
+		// holders of school.settings.manage there (members without it get 403, strangers 404)
+		cases.add(new M13Case("GET the platform release-gate analytics", HttpMethod.GET, (f) -> "/api/v1/platform/analytics/release-gates", null,
+				m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("GET the platform release-gate analytics of one school", HttpMethod.GET,
+				(f) -> "/api/v1/platform/analytics/release-gates?schoolId=" + f.schoolA(), null, m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("GET a school's analytics summary", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + "/analytics/summary", null,
+				m13(m13(200, M13_ADMINS), m13(403, M13_SEE_SCHOOL_A_AND_LEADS)), 404));
 
 		// --- leads and the capability the settings screens need
 		cases.add(new M13Case("GET safeguarding capability", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + "/safeguarding/capability", null, adminsWithSchoolRead, 404));

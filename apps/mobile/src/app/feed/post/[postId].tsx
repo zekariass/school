@@ -12,6 +12,7 @@ import { usePostMenu } from '@/components/feed/post-menu';
 import { ReportSheet } from '@/components/moderation/report-sheet';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, EmptyState, Text } from '@/components/ui';
+import { INPUT_FONT_SCALE_CAP } from '@/lib/a11y/font-scale';
 import { ApiRequestError, problemOf } from '@/lib/api-error';
 import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { commentsKey } from '@/lib/feed/keys';
@@ -96,7 +97,7 @@ function CommentsList({
   onMenu: ReturnType<typeof usePostMenu>['onMenu'];
 }) {
   const t = useTranslations();
-  const { colors, minTouchTarget, radii, spacing } = useAppTheme();
+  const { colors, minTouchTarget, radii, spacing, text: textStyle } = useAppTheme();
   const { locale } = usePreferences();
   const queryClient = useQueryClient();
   const { query, comments } = useComments(post.schoolId, post.id);
@@ -169,6 +170,7 @@ function CommentsList({
                 placeholder={t('mobile.feed.comments.placeholder')}
                 placeholderTextColor={colors.mutedForeground}
                 selectionColor={colors.primary}
+                maxFontSizeMultiplier={INPUT_FONT_SCALE_CAP}
                 value={draft}
                 onChangeText={setDraft}
                 multiline
@@ -187,6 +189,7 @@ function CommentsList({
                   paddingTop: 12,
                   paddingBottom: 12,
                   fontSize: 16,
+                  fontFamily: textStyle('body').fontFamily,
                 }}
               />
               <Pressable

@@ -54,7 +54,7 @@ export function FeedTabs({ value, onChange }: { value: FeedTab; onChange: (tab: 
               backgroundColor: selected ? colors.primary : 'transparent',
             }}>
             <SymbolView name={{ ios: TAB_ICON[tab].ios, android: TAB_ICON[tab].android, web: TAB_ICON[tab].android } as never} size={20} tintColor={tint} />
-            <Text variant="caption" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ color: tint, fontSize: 12, lineHeight: 16 }}>
+            <Text dense variant="caption" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ color: tint, fontSize: 12, lineHeight: 16 }}>
               {label}
             </Text>
           </Pressable>

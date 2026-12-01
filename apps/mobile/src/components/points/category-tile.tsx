@@ -72,10 +72,10 @@ export function CategoryTile({ category, pointsOverride, onPress, disabled, acce
         transform: [{ scale: pressed ? 0.97 : 1 }],
       })}>
       <CategoryIcon category={category} size={52} />
-      <Text variant="label" numberOfLines={2} style={{ textAlign: 'center' }}>
+      <Text dense variant="label" numberOfLines={2} style={{ textAlign: 'center' }}>
         {category.name}
       </Text>
-      <Text variant="caption" style={{ color: needsWork ? colors.pointsNeedsWork : colors.success }}>
+      <Text dense variant="caption" style={{ color: needsWork ? colors.pointsNeedsWork : colors.success }}>
         {formatSigned(points)}
       </Text>
     </Pressable>

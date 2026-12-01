@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native'
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
+import { useListWindow } from '@/lib/data-saver/use-data-saver';
 import { listState } from '@/lib/portfolio/model';
 import type { PortfolioItem } from '@/lib/portfolio/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -40,6 +41,7 @@ export interface ItemListProps {
 export function ItemList({ query, items, header, empty, showStudent = false, edges = [], onRefresh }: ItemListProps) {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
+  const listWindow = useListWindow({ windowSize: 7, maxToRenderPerBatch: 6 });
   const state = listState({ isPending: query.isPending, isError: query.isError, error: query.error, fetchStatus: query.fetchStatus, hasItems: items.length > 0 });
 
   async function refresh() {
@@ -60,8 +62,8 @@ export function ItemList({ query, items, header, empty, showStudent = false, edg
           if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
         }}
         initialNumToRender={6}
-        maxToRenderPerBatch={6}
-        windowSize={7}
+        maxToRenderPerBatch={listWindow.maxToRenderPerBatch}
+        windowSize={listWindow.windowSize}
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
           state === 'loading' ? (

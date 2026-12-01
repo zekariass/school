@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ApiRequestError, parseRetryAfter, problemOf, request, shouldRetry, unwrap } from './api-error';
+import { ApiRequestError, isTransportFailure, parseRetryAfter, problemOf, request, shouldRetry, unwrap } from './api-error';
 
 const response = (status: number) => ({ status }) as Response;
 
@@ -81,5 +81,23 @@ describe('parseRetryAfter', () => {
     } catch (error) {
       expect((error as ApiRequestError).retryAfterSeconds).toBe(17);
     }
+  });
+});
+
+describe('isTransportFailure', () => {
+  it('is true only for a call that never got an answer', () => {
+    expect(isTransportFailure(new ApiRequestError(undefined))).toBe(true);
+    expect(isTransportFailure(new ApiRequestError(undefined, undefined, { cause: new TypeError('Network request failed') }))).toBe(true);
+    expect(isTransportFailure(new ApiRequestError(503))).toBe(false);
+    expect(isTransportFailure(new ApiRequestError(404, { title: 'Not found', status: 404, code: 'common.not_found' } as never))).toBe(false);
+    expect(isTransportFailure(new Error('boom'))).toBe(false);
+    expect(isTransportFailure(undefined)).toBe(false);
+  });
+
+  it('a transport failure is retried (twice), a 4xx is not', () => {
+    expect(shouldRetry(0, new ApiRequestError(undefined))).toBe(true);
+    expect(shouldRetry(1, new ApiRequestError(undefined))).toBe(true);
+    expect(shouldRetry(2, new ApiRequestError(undefined))).toBe(false);
+    expect(shouldRetry(0, new ApiRequestError(422))).toBe(false);
   });
 });

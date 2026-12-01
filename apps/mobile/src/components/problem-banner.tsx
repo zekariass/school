@@ -1,14 +1,15 @@
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { problemOf } from '@/lib/api-error';
+import { useAnnounce } from '@/lib/a11y/use-announce';
+import { isTransportFailure, problemOf } from '@/lib/api-error';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Button, Text } from './ui';
 
 export interface ProblemBannerProps {
   error: unknown;
-  /** Shown when the failure has no server-provided problem (offline, timeout, 5xx without a body). */
+  /** Shown when the failure has no server-provided problem (offline, timeout, 5xx without a body); the body is replaced by the shared "no connection or too slow" sentence when the call never got an answer. */
   fallbackTitle: string;
   fallbackBody: string;
   onRetry?: () => void;
@@ -22,6 +23,9 @@ export function ProblemBanner({ error, fallbackTitle, fallbackBody, onRetry }: P
   const t = useTranslations();
   const { colors, radii, spacing } = useAppTheme();
   const problem = problemOf(error);
+  const title = problem?.title ?? fallbackTitle;
+  const body = problem?.detail ?? (isTransportFailure(error) ? t('mobile.network.noConnection') : fallbackBody);
+  useAnnounce(`${title}. ${body}`);
 
   return (
     <View
@@ -36,9 +40,9 @@ export function ProblemBanner({ error, fallbackTitle, fallbackBody, onRetry }: P
         backgroundColor: colors.muted,
       }}>
       <Text variant="heading" tone="destructive">
-        {problem?.title ?? fallbackTitle}
+        {title}
       </Text>
-      <Text>{problem?.detail ?? fallbackBody}</Text>
+      <Text>{body}</Text>
       {problem?.code ? (
         <Text variant="caption" selectable>
           {t('status.errorCode', { code: problem.code })}

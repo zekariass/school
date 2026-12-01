@@ -3,6 +3,8 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 import { useMe } from '@/lib/auth/use-me';
+import { scaledInterval } from '@/lib/data-saver/rules';
+import { getDataSaver } from '@/lib/data-saver/state';
 import { flattenPages, type Pages } from '@/lib/feed/pages';
 import { useSession } from '@/lib/session/session-provider';
 
@@ -66,7 +68,7 @@ export function useUnreadCount() {
     staleTime: 20_000,
     gcTime: MESSAGING_GC_MS,
     retry: false,
-    refetchInterval: pollIntervalMs(live, 'badge'),
+    refetchInterval: () => scaledInterval(pollIntervalMs(live, 'badge'), getDataSaver()),
   });
 }
 
@@ -82,7 +84,7 @@ export function useInbox(schoolId: string | null, studentId: string | null) {
     queryFn: ({ pageParam }) => fetchInbox(schoolId, studentId, pageParam),
     gcTime: MESSAGING_GC_MS,
     staleTime: 15_000,
-    refetchInterval: pollIntervalMs(live, 'inbox'),
+    refetchInterval: () => scaledInterval(pollIntervalMs(live, 'inbox'), getDataSaver()),
   });
   const items: ConversationSummary[] = flattenPages(query.data as Pages<ConversationSummary> | undefined);
   return { query, items };
@@ -97,7 +99,7 @@ export function useConversation(conversationId: string | undefined) {
     gcTime: MESSAGING_GC_MS,
     staleTime: 15_000,
     retry: false,
-    refetchInterval: pollIntervalMs(live, 'conversation'),
+    refetchInterval: () => scaledInterval(pollIntervalMs(live, 'conversation'), getDataSaver()),
   });
 }
 
@@ -144,7 +146,7 @@ export function useConversationPolling(conversationId: string | undefined): void
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void refreshLatest(client, conversationId);
     });
-    const interval = pollIntervalMs(live, 'conversation');
+    const interval = scaledInterval(pollIntervalMs(live, 'conversation'), getDataSaver());
     const timer = interval === false ? null : setInterval(() => void refreshLatest(client, conversationId), interval);
     return () => {
       subscription.remove();

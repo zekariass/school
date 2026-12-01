@@ -2761,6 +2761,15 @@
     "safety": {
       "title": "If you or someone you know is in danger",
       "fallback": "If a child is in danger, contact the local authorities."
+    },
+    "dataSaver": {
+      "title": "Data saver",
+      "hint": "Uses less mobile data. Lists show small pictures, a picture opens in a smaller size until you ask for full quality, nothing plays or loads ahead of time, and the app checks for news less often.",
+      "loadFull": "Load full quality",
+      "loadFullHint": "Loads this picture in its largest size. This uses more data."
+    },
+    "network": {
+      "noConnection": "There is no connection, or it is too slow. Check your connection and try again."
     }
   },
   "schoolPicker": {
