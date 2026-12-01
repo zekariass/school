@@ -164,10 +164,10 @@ last run saw a load average of 60 to 70). Data: the `pilot` tenant (35,711 users
 | School morning, pilot rates (30 s ramp, 120 s hold, 14,599 requests) | Checks 99.99 % (a single failure), **budgets exceeded for 12 of 13 operations** (p95 1.0 to 4.4 s), 99 dropped iterations, 164 virtual users, API CPU 125 to 138 %, RSS 625 MB: the laptop is saturated at the pilot rate; this says nothing about production hardware |
 | Same, repeated after the two index migrations | Not usable: the machine's load average was 60 to 70 from other work; the API's connection pool (10) was exhausted with 200 requests waiting and some requests timed out. Not a measurement of the change |
 
-What the run did show, with evidence (the indexes are in V22_01 and V22_02, described in `Database_Design.md`):
+What the run did show, with evidence (the indexes are in V23_01 and V23_02, described in `Database_Design.md`):
 
-- **Sign-in by e-mail or username scanned the `users` table**: `pg_stat_user_tables` showed 1,215 sequential scans of 36,000 rows in one run; `auto_explain` on the live statement showed `Filter: ((email)::text = $1)` against a `citext` column; 8.5 ms per sign-in against 0.145 ms with a text index. Fixed by V22_02.
-- **The outbox's resubmission read scanned the whole `event_publication` table every minute**: 5,351 buffers and 12 ms on 62,000 rows (48 to 72 ms in the slow-statement log under load). Fixed by V22_01 (one buffer, 0.01 ms).
+- **Sign-in by e-mail or username scanned the `users` table**: `pg_stat_user_tables` showed 1,215 sequential scans of 36,000 rows in one run; `auto_explain` on the live statement showed `Filter: ((email)::text = $1)` against a `citext` column; 8.5 ms per sign-in against 0.145 ms with a text index. Fixed by V23_02.
+- **The outbox's resubmission read scanned the whole `event_publication` table every minute**: 5,351 buffers and 12 ms on 62,000 rows (48 to 72 ms in the slow-statement log under load). Fixed by V23_01 (one buffer, 0.01 ms).
 - The messaging eligibility statement (live policy SQL on every conversation list) averaged 6.6 ms per call with one conversation per guardian (329 calls in an 11-second smoke); it grows with conversations per user, so measure it again with realistic counts.
 - `GET /me` runs 13 separate `select ... from users where id = ?` for one request (all primary-key lookups; about 3 ms in total).
 - A half-rate, two-minute run wrote 28,000 `event_publication` rows (about 8,400 notifications): the attendance sync flow flips marks to ABSENT and LATE on purpose, and every change notifies the guardians. Check the outbox purge and the notification volume against real pilot rolls before sizing.

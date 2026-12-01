@@ -12,7 +12,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * V22_01: the outbox's once-a-minute resubmission read (Spring Modulith's incomplete-publications query) is served by the partial
+ * V23_01: the outbox's once-a-minute resubmission read (Spring Modulith's incomplete-publications query) is served by the partial
  * index {@code event_publication_incomplete_idx}. The migration applying is proven by the context starting; this checks the index is
  * the one meant and that the planner can serve the exact predicate from it (sequential scans are switched off for the check, because
  * on the near-empty table of a test the planner prefers one).

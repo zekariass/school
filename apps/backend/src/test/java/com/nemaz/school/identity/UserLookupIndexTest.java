@@ -12,8 +12,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * V22_02: users.email and users.username are citext and the JPA lookups bind the value as text, so the predicate is
- * {@code (email)::text = $1}; the partial expression indexes of V22_02 are on that expression and the planner uses them for it. The
+ * V23_02: users.email and users.username are citext and the JPA lookups bind the value as text, so the predicate is
+ * {@code (email)::text = $1}; the partial expression indexes of V23_02 are on that expression and the planner uses them for it. The
  * planner is told not to scan sequentially because on the near-empty table of a test it would.
  */
 @IntegrationTest
