@@ -68,3 +68,5 @@ Mobile apps: only the version currently in the stores is supported once the apps
 
 - Automated scanning (dependency review, `npm audit`, Trivy, gitleaks, CodeQL, image scans) is described in `docs/ops/Runbook.md`, section 15, together with how to handle a finding.
 - A suspected exposure of children's data follows the incident process in `docs/ops/Runbook.md`, section 12.
+
+- The threat model, the ASVS level 2 checklist and the penetration test brief are in `docs/security/`.
