@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { StudentScanEntry } from '@/components/attendance-qr/entries';
 import { ClassCard } from '@/components/class-card';
 import { PlaceholderScreen } from '@/components/placeholder-screen';
 import { ProblemBanner } from '@/components/problem-banner';
@@ -56,6 +57,7 @@ function StudentHome() {
       <TabHeader />
       <PushPromptCard />
       <Text variant="title">{name ? t('mobile.student.greeting', { name }) : t('mobile.student.greetingNoName')}</Text>
+      <StudentScanEntry />
       <CalendarEntry />
       <PortfolioEntry />
 

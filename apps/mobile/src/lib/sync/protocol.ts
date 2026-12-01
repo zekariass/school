@@ -47,6 +47,22 @@ export function toRequestOperation(op: QueuedOperation, deviceId: string): Reque
       },
     };
   }
+  if (op.type === 'ATTENDANCE_CHECKIN') {
+    return {
+      ...base,
+      payload: {
+        schoolId: op.schoolId,
+        classId: op.classId,
+        date: op.payload.date,
+        slot: op.payload.slot,
+        ...(op.payload.subjectId !== undefined ? { subjectId: op.payload.subjectId } : {}),
+        // The card's token travels in this request only: it is read from memory here and never stored in the row.
+        token: op.volatile?.token ?? '',
+        status: op.payload.status,
+        ...(op.payload.minutesLate !== undefined ? { minutesLate: op.payload.minutesLate } : {}),
+      },
+    };
+  }
   return {
     ...base,
     payload: {

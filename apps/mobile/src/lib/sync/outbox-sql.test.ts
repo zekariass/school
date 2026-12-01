@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { MIGRATIONS, runMigrations, type MigrationDatabase } from '@/lib/db/migrations';
 
 import { SyncEngine } from './engine';
-import { sqlOutboxStorage, type OutboxDatabase } from './outbox-sql';
-import { APPLIED, all, award, conflictState, mark, results, roll, u } from './test-support';
+import { sqlOutboxStorage, type OutboxDatabase, type TokenSealer } from './outbox-sql';
+import { APPLIED, all, award, checkin, conflictState, mark, results, roll, tokenOf, u } from './test-support';
 import type { QueuedOperation } from './types';
 
 /** The app's SQL against a real SQLite (Node's built-in), through the same narrow interfaces the app uses. */
@@ -51,7 +51,7 @@ const op = (type: 'ATTENDANCE_MARK' | 'POINT_AWARD', n: number, overrides: Parti
   }) as QueuedOperation;
 
 describe('outbox table', () => {
-  it('is migration 3 and holds ids, statuses, numbers and times only', async () => {
+  it('is migration 3 (plus the sealed token of migration 5) and holds ids, statuses, numbers and times only', async () => {
     expect(MIGRATIONS[2]?.name).toBe('create_outbox_operations');
     const { raw, db } = memoryDatabase();
     await runMigrations(db);
@@ -74,8 +74,10 @@ describe('outbox table', () => {
       'attempts',
       'next_attempt_at',
       'settled_at',
+      // Migration 5 (M7e): the sealed token of a queued card scan (ciphertext only).
+      'sealed_token',
     ]);
-    // No place for a note, a name or a token, and the old tables are gone.
+    // No place for a note, a name or a token in the clear, and the old tables are gone.
     const tables = (raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map((t) => t.name);
     expect(tables).toContain('outbox_operations');
     expect(tables).not.toContain('points_award_queue');
@@ -199,6 +201,131 @@ describe('sqlOutboxStorage', () => {
     const second = make();
     await second.init();
     expect(second.attention()[0]).toMatchObject({ opId: u(1), status: 'CONFLICT', conflict: { entries: [{ studentId: u(101) }] } });
+  });
+});
+
+/** A sealer that is not the identity (so a test can see plaintext never reaches the table) and can fail or lose its key. */
+function fakeSealer() {
+  const state = { keyLost: false, failSeal: false };
+  const sealer: TokenSealer = {
+    async seal(token, opId) {
+      if (state.failSeal) throw new Error('keystore unavailable');
+      return `ct:${opId}:${[...token].reverse().join('')}`;
+    },
+    async open(sealed, opId) {
+      if (state.keyLost || !sealed.startsWith(`ct:${opId}:`)) return null;
+      return [...sealed.slice(`ct:${opId}:`.length)].reverse().join('');
+    },
+  };
+  return { sealer, state };
+}
+
+const scan = (n: number, overrides: Partial<QueuedOperation> = {}, token = tokenOf(n)): QueuedOperation =>
+  ({ ...checkin(n), createdAt: 100, attempts: 0, nextAttemptAt: 0, status: 'PENDING', volatile: { token }, ...overrides }) as QueuedOperation;
+
+describe('the sealed token of a queued card scan', () => {
+  async function sealedStorage() {
+    const { raw, db } = memoryDatabase();
+    await runMigrations(db);
+    const { sealer, state } = fakeSealer();
+    return { raw, db, state, store: sqlOutboxStorage(async () => db, sealer) };
+  }
+  const everything = (raw: DatabaseSync) => JSON.stringify(raw.prepare('SELECT * FROM outbox_operations').all());
+
+  it('writes the token sealed and nowhere in the clear, and reads it back for a pending scan after a restart', async () => {
+    const { raw, store } = await sealedStorage();
+    await store.insert(scan(1));
+    expect(everything(raw)).not.toContain(tokenOf(1));
+    expect(everything(raw)).toContain('ct:');
+    const [row] = await store.load();
+    expect(row).toMatchObject({ type: 'ATTENDANCE_CHECKIN', opId: u(1), status: 'PENDING', payload: { date: '2026-12-01', slot: 'DAY', status: 'PRESENT' }, volatile: { token: tokenOf(1) } });
+  });
+
+  it('keeps only the known fields of a scan payload (no token, name or location can sneak onto the disk)', async () => {
+    const { raw, store } = await sealedStorage();
+    const sneaky = scan(1);
+    Object.assign(sneaky.payload, { token: tokenOf(1), name: 'Abel', latitude: 9.03, longitude: 38.7 });
+    await store.insert(sneaky);
+    const payload = JSON.parse((raw.prepare('SELECT payload FROM outbox_operations').get() as { payload: string }).payload) as Record<string, unknown>;
+    expect(Object.keys(payload).sort()).toEqual(['date', 'slot', 'status']);
+    expect(everything(raw)).not.toMatch(/Abel|latitude|longitude/);
+  });
+
+  it('a settled scan loses its sealed token at once (rejected, conflicted, expired), and a removed one is gone with its row', async () => {
+    const { raw, store } = await sealedStorage();
+    await store.insert(scan(1));
+    await store.insert(scan(2));
+    await store.settle(u(1), { status: 'REJECTED', problem: { status: 409, code: 'attendance.credential_revoked', detail: '' }, conflict: null, settledAt: 5 });
+    const rows = raw.prepare('SELECT op_id, sealed_token FROM outbox_operations ORDER BY seq').all() as { op_id: string; sealed_token: string | null }[];
+    expect(rows).toEqual([
+      { op_id: u(1), sealed_token: null },
+      { op_id: u(2), sealed_token: expect.stringContaining('ct:') },
+    ]);
+    // The settled row comes back without a token; it is only an attention row.
+    expect((await store.load())[0]).not.toHaveProperty('volatile');
+    await store.remove(u(2));
+    expect(everything(raw)).not.toContain('ct:');
+    await store.insert(scan(3));
+    await store.clear();
+    expect(raw.prepare('SELECT COUNT(*) AS n FROM outbox_operations').get()).toEqual({ n: 0 });
+  });
+
+  it('a token that cannot be opened (the key was deleted at sign-out, or another row\'s ciphertext) is not guessed: the engine reports the scan as lost', async () => {
+    const { db, state } = await sealedStorage();
+    const { sealer } = fakeSealer();
+    const store = sqlOutboxStorage(async () => db, sealer);
+    await store.insert(scan(1));
+    state.keyLost = true;
+    // (the sealer of the store above is a different instance; lose the key on a store that shares the state)
+    const lossy = sqlOutboxStorage(async () => db, { seal: sealer.seal, open: async () => null });
+    const rows = await lossy.load();
+    expect(rows[0]).not.toHaveProperty('volatile');
+    const engine = new SyncEngine({ storage: lossy, now: () => 1_000, getOwnerId: () => 'teacher-1', transport: async (batch) => all(batch, APPLIED) });
+    await engine.flush(true);
+    expect(engine.attention()[0]).toMatchObject({ opId: u(1), status: 'REJECTED', problem: { code: 'sync.scan_lost' } });
+  });
+
+  it('without a sealer (or when sealing fails) the token is never written: a failing keystore refuses the scan instead', async () => {
+    const { raw, db } = memoryDatabase();
+    await runMigrations(db);
+    const plain = sqlOutboxStorage(async () => db);
+    await plain.insert(scan(1));
+    expect(everything(raw)).not.toContain(tokenOf(1));
+    expect(raw.prepare('SELECT sealed_token FROM outbox_operations').get()).toEqual({ sealed_token: null });
+
+    const failing = fakeSealer();
+    failing.state.failSeal = true;
+    const store = sqlOutboxStorage(async () => db, failing.sealer);
+    await expect(store.insert(scan(2))).rejects.toThrow();
+    expect(raw.prepare('SELECT COUNT(*) AS n FROM outbox_operations').get()).toEqual({ n: 1 });
+  });
+
+  it('a restarted engine over SQLite resends a scan taken offline once, with its token, then leaves nothing', async () => {
+    const { raw, db } = memoryDatabase();
+    await runMigrations(db);
+    const { sealer } = fakeSealer();
+    const store = sqlOutboxStorage(async () => db, sealer);
+    const clock = { now: 1_000 };
+    const sent: (string | undefined)[] = [];
+    const make = (offline: boolean) =>
+      new SyncEngine({
+        storage: store,
+        now: () => clock.now,
+        getOwnerId: () => 'teacher-1',
+        transport: async (batch) => {
+          sent.push(...batch.map((item) => item.volatile?.token));
+          return offline ? { kind: 'retry', reason: 'network' } : all(batch, APPLIED);
+        },
+      });
+    const first = make(true);
+    await first.enqueue(checkin(1), { volatile: { token: tokenOf(1) } });
+    await first.flush(true);
+    expect(everything(raw)).not.toContain(tokenOf(1));
+    const second = make(false);
+    clock.now += 60_000;
+    await second.flush(true);
+    expect(sent).toEqual([tokenOf(1), tokenOf(1)]);
+    expect(raw.prepare('SELECT COUNT(*) AS n FROM outbox_operations').get()).toEqual({ n: 0 });
   });
 });
 

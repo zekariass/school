@@ -15,6 +15,8 @@ import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { errorMessage, fieldErrors } from "@/lib/console/errors";
 import { fetchCampuses, sk, type StaffView } from "@/lib/school/queries";
+import { AttendanceCardPanel } from "@/components/attendance/qr/card-panel";
+import { canManageStaffCredentials } from "@/lib/attendance/access";
 import { ConfirmDialog } from "./confirm-dialog";
 import { SelectField } from "./fields";
 import { useSchool } from "./school-context";
@@ -64,7 +66,7 @@ function StaffForm({ staff, onClose }: { staff: StaffView; onClose: () => void }
   const t = useTranslations("school.teachers.detail");
   const tType = useTranslations("school.teachers.type");
   const tStatus = useTranslations("school.teachers.status");
-  const { school } = useSchool();
+  const { school, permissions } = useSchool();
   const format = useFormatDate();
   const [jobTitle, setJobTitle] = useState(staff.jobTitle ?? "");
   const [employeeNumber, setEmployeeNumber] = useState(staff.employeeNumber ?? "");
@@ -112,6 +114,7 @@ function StaffForm({ staff, onClose }: { staff: StaffView; onClose: () => void }
   const former = staff.status === "FORMER";
 
   return (
+    <div className="flex flex-col gap-4">
     <form
       noValidate
       className="flex flex-col gap-4"
@@ -210,5 +213,9 @@ function StaffForm({ staff, onClose }: { staff: StaffView; onClose: () => void }
         />
       ) : null}
     </form>
+    {canManageStaffCredentials(permissions) ? (
+      <AttendanceCardPanel subject={{ kind: "STAFF", id: staff.id }} name={staff.displayName} backPath={`/s/${encodeURIComponent(school.slug)}/teachers`} inactive={former} />
+    ) : null}
+    </div>
   );
 }

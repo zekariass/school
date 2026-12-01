@@ -9,6 +9,7 @@ import { attendancePageAccess } from "@/lib/attendance/access";
 import { AttendanceReport } from "./attendance-report";
 import { DailyDashboard } from "./daily-dashboard";
 import { PeriodReport } from "./period-report";
+import { CardsTab, useSuspectedCount } from "./qr/cards-tab";
 import { StaffAttendanceTab } from "./staff-tab";
 
 /**
@@ -18,13 +19,15 @@ import { StaffAttendanceTab } from "./staff-tab";
  */
 export function AttendanceView() {
   const t = useTranslations("school.attendance");
+  const tQr = useTranslations("school.attendanceQr");
   const { permissions, isTeacher } = useSchool();
   const access = attendancePageAccess(permissions, isTeacher);
+  const suspected = useSuspectedCount(access.canManageCredentials);
   if (!access.canSee) return <RequirePermission anyOf={[]}>{null}</RequirePermission>;
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <PageHeader title={t("page.title")} description={t("page.subtitle")} />
-      <Tabs defaultValue={access.canSeeStudents ? "today" : "staff"}>
+      <Tabs defaultValue={access.canSeeStudents ? "today" : access.canSeeStaff ? "staff" : "cards"}>
         <TabsList className="w-full justify-start overflow-x-auto group-data-[orientation=horizontal]/tabs:h-11">
           {access.canSeeStudents ? (
             <>
@@ -44,6 +47,14 @@ export function AttendanceView() {
               {t("page.tabs.staff")}
             </TabsTrigger>
           ) : null}
+          {access.canManageCredentials ? (
+            <TabsTrigger value="cards" className="min-h-10 flex-none px-4" data-testid="tab-cards">
+              {t("page.tabs.cards")}
+              {suspected > 0 ? (
+                <span role="img" aria-label={tQr("cardsTab.tabBadge")} className="ms-2 size-2.5 rounded-full bg-warning" data-testid="cards-alert-dot" />
+              ) : null}
+            </TabsTrigger>
+          ) : null}
         </TabsList>
         {access.canSeeStudents ? (
           <>
@@ -61,6 +72,11 @@ export function AttendanceView() {
         {access.canSeeStaff ? (
           <TabsContent value="staff" className="pt-4">
             <StaffAttendanceTab />
+          </TabsContent>
+        ) : null}
+        {access.canManageCredentials ? (
+          <TabsContent value="cards" className="pt-4">
+            <CardsTab />
           </TabsContent>
         ) : null}
       </Tabs>
