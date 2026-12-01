@@ -124,12 +124,14 @@ async function main() {
   await call('POST', `/schools/${sid}/classes/${classes['5B'].id}/teachers`, { teacherId: staff.second.userId, role: 'LEAD' });
   await call('POST', `/schools/${sid}/classes/${classes['5A'].id}/teachers`, { teacherId: staff.second.userId, role: 'SUBJECT_TEACHER', subjectId: subjects[0].id });
 
+  // Usernames are unique across the platform, so each school gets its own short tag.
+  const tag = [...SLUG].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7).toString(36).slice(0, 5);
   const students = { '5A': [], '5B': [] };
   for (const [className, offset] of [['5A', 0], ['5B', 3]]) {
     for (let i = 0; i < 12; i++) {
       const given = FIRST_NAMES[i % FIRST_NAMES.length];
       const family = FAMILY_NAMES[(i + offset) % FAMILY_NAMES.length];
-      students[className].push((await call('POST', `/schools/${sid}/students`, { givenName: given, familyName: family, classId: classes[className].id, username: `${given}${family}${className}`.toLowerCase() })).body);
+      students[className].push((await call('POST', `/schools/${sid}/students`, { givenName: given, familyName: family, classId: classes[className].id, username: `${given}${family}${className}.${tag}`.toLowerCase() })).body);
     }
   }
 
@@ -140,9 +142,48 @@ async function main() {
   await call('POST', `/schools/${sid}/students/${students['5A'][1].id}/guardians`, { name: 'Bekele Girma', phone: phone(5), country: country.code, relationshipType: 'FATHER' });
 
   const codes = (await call('POST', `/schools/${sid}/classes/${classes['5A'].id}/login-codes`, { type: 'TEXT' })).body;
+  await seedContent(sid, classes, students);
 
   console.log(`Created school "${SLUG}" (${sid}) with classes 5A and 5B.`);
   printSummary(SLUG, phone, codes, students['5A']);
+}
+
+/**
+ * Something to look at on the feed, points and announcement screens: a few point awards in 5A, two published
+ * announcements (one asks for a confirmation) and a draft, and two class posts. Best effort: a part that fails is reported
+ * and skipped, the rest of the demo school is already there.
+ */
+async function seedContent(sid, classes, students) {
+  const attempt = async (what, fn) => {
+    try {
+      await fn();
+    } catch (e) {
+      console.warn(`  (skipped ${what}: ${e.message.slice(0, 160)})`);
+    }
+  };
+  const classA = classes['5A'];
+  await attempt('point awards', async () => {
+    const cats = (await call('GET', `/schools/${sid}/point-categories`)).body;
+    const list = Array.isArray(cats) ? cats : (cats.items ?? []);
+    const positive = list.filter((c) => c.active !== false && c.polarity === 'POSITIVE');
+    if (positive.length === 0) throw new Error('no positive point category');
+    const ids = students['5A'].map((st) => st.id);
+    await call('POST', `/schools/${sid}/classes/${classA.id}/points/awards`, { categoryId: positive[0].id, wholeClass: true, clientOpId: crypto.randomUUID() });
+    for (let i = 0; i < 8; i++) {
+      const cat = positive[i % positive.length];
+      await call('POST', `/schools/${sid}/classes/${classA.id}/points/awards`, { categoryId: cat.id, studentIds: [ids[i % ids.length]], clientOpId: crypto.randomUUID() });
+    }
+  });
+  const audience = [{ type: 'SCHOOL', roles: ['GUARDIAN'] }];
+  await attempt('announcements', async () => {
+    await call('POST', `/schools/${sid}/announcements`, { title: 'Welcome to the new term', body: 'Classes start on Monday. Please check the timetable in the app.', type: 'NORMAL', mode: 'PUBLISH', audiences: audience });
+    await call('POST', `/schools/${sid}/announcements`, { title: 'Parents meeting on Friday', body: 'We would like to meet every family. Please confirm that you have read this.', type: 'IMPORTANT', requiresAcknowledgement: true, mode: 'PUBLISH', audiences: audience });
+    await call('POST', `/schools/${sid}/announcements`, { title: 'Sports day (draft)', body: 'Details to follow.', type: 'NORMAL', mode: 'DRAFT', audiences: [{ type: 'CLASS', classId: classA.id, roles: ['GUARDIAN'] }] });
+  });
+  await attempt('class posts', async () => {
+    await call('POST', `/schools/${sid}/classes/${classA.id}/posts`, { body: 'Our scientists planted seeds today. We will watch them grow for two weeks.', postType: 'ACTIVITY', mode: 'PUBLISH', commentsEnabled: true });
+    await call('POST', `/schools/${sid}/classes/${classA.id}/posts`, { body: 'Well done to everyone for the reading challenge!', postType: 'ACHIEVEMENT', mode: 'PUBLISH', commentsEnabled: true });
+  });
 }
 
 function printSummary(slug, phone, codes, students) {

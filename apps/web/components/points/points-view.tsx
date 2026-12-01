@@ -1,6 +1,6 @@
 "use client";
 
-import { TrophyIcon } from "lucide-react";
+import { BarChart3Icon, MedalIcon, StarIcon, TrophyIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/school/page-header";
 import { RequirePermission } from "@/components/school/require-permission";
@@ -29,17 +29,20 @@ export function PointsView() {
       <Tabs defaultValue={access.canSeeReport ? "report" : "skills"}>
         <TabsList className="w-full justify-start overflow-x-auto group-data-[orientation=horizontal]/tabs:h-11">
           {access.canSeeReport ? (
-            <TabsTrigger value="report" className="min-h-10 flex-none px-4" data-testid="tab-report">
+            <TabsTrigger value="report" className="min-h-10 flex-none gap-2 px-4" data-testid="tab-report">
+              <BarChart3Icon aria-hidden className="size-4" />
               {t("page.tabs.report")}
             </TabsTrigger>
           ) : null}
           {access.canManage ? (
-            <TabsTrigger value="skills" className="min-h-10 flex-none px-4" data-testid="tab-skills">
+            <TabsTrigger value="skills" className="min-h-10 flex-none gap-2 px-4" data-testid="tab-skills">
+              <StarIcon aria-hidden className="size-4" />
               {t("page.tabs.skills")}
             </TabsTrigger>
           ) : null}
           {access.canManage ? (
-            <TabsTrigger value="badges" className="min-h-10 flex-none px-4" data-testid="tab-badges">
+            <TabsTrigger value="badges" className="min-h-10 flex-none gap-2 px-4" data-testid="tab-badges">
+              <MedalIcon aria-hidden className="size-4" />
               {t("page.tabs.badges")}
             </TabsTrigger>
           ) : null}

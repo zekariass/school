@@ -41,3 +41,36 @@ export function csvFileName(filters: ReportFilters): string {
 
 /** Net points of the rows on screen. */
 export const sumPoints = (rows: readonly { points?: number }[]): number => rows.reduce((n, r) => n + (r.points ?? 0), 0);
+
+export interface ReportRowLike {
+  studentId: string;
+  categoryId: string;
+  categoryName: string;
+  points?: number;
+  awards?: number;
+}
+
+export interface ReportSummary {
+  points: number;
+  awards: number;
+  students: number;
+  /** The skill with the most net points among the rows, or null when there are none. */
+  topSkill: { name: string; points: number } | null;
+}
+
+/** The numbers above the report's table, from the rows on screen (the rows are what the filters selected). */
+export function summarizeReport(rows: readonly ReportRowLike[]): ReportSummary {
+  const bySkill = new Map<string, { name: string; points: number }>();
+  for (const row of rows) {
+    const entry = bySkill.get(row.categoryId) ?? { name: row.categoryName, points: 0 };
+    entry.points += row.points ?? 0;
+    bySkill.set(row.categoryId, entry);
+  }
+  const top = [...bySkill.values()].sort((a, b) => b.points - a.points || a.name.localeCompare(b.name))[0] ?? null;
+  return {
+    points: rows.reduce((n, r) => n + (r.points ?? 0), 0),
+    awards: rows.reduce((n, r) => n + (r.awards ?? 0), 0),
+    students: new Set(rows.map((r) => r.studentId)).size,
+    topSkill: top && top.points > 0 ? top : null,
+  };
+}

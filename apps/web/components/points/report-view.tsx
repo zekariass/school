@@ -1,12 +1,13 @@
 "use client";
 
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
-import { DownloadIcon, Loader2Icon } from "lucide-react";
+import { AwardIcon, DownloadIcon, Loader2Icon, SmileIcon, StarIcon, TrophyIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "@/components/console/states";
 import { SelectField } from "@/components/school/fields";
+import { StatTile } from "@/components/school/stat-tile";
 import { useSchool } from "@/components/school/school-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { errorMessage } from "@/lib/console/errors";
 import { pointsPageAccess } from "@/lib/points/access";
 import { downloadReportCsv, fetchCategories, fetchReport, pk, saveBlob } from "@/lib/points/queries";
-import { csvFileName, isValidRange, sumPoints, type ReportFilters } from "@/lib/points/report";
+import { csvFileName, isValidRange, sumPoints, summarizeReport, type ReportFilters } from "@/lib/points/report";
 import { fetchClasses, sk } from "@/lib/school/queries";
 
 /**
@@ -121,7 +122,8 @@ export function PointsReport() {
         <EmptyNotice>{t("empty")}</EmptyNotice>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border">
+          <ReportSummary rows={rows} />
+          <div className="overflow-x-auto rounded-2xl border bg-card">
             <Table data-testid="report-table">
               <caption className="sr-only">{t("caption")}</caption>
               <TableHeader>
@@ -161,6 +163,19 @@ export function PointsReport() {
           <LoadMore hasMore={!!report.hasNextPage} loading={report.isFetchingNextPage} onClick={() => void report.fetchNextPage()} />
         </>
       )}
+    </div>
+  );
+}
+
+function ReportSummary({ rows }: { rows: Parameters<typeof summarizeReport>[0] }) {
+  const t = useTranslations("school.points.report");
+  const summary = summarizeReport(rows);
+  return (
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="report-summary">
+      <StatTile icon={StarIcon} tone="sunshine" value={summary.points} label={t("summary.points")} testId="summary-points" />
+      <StatTile icon={AwardIcon} tone="meadow" value={summary.awards} label={t("summary.awards")} testId="summary-awards" />
+      <StatTile icon={SmileIcon} tone="sky" value={summary.students} label={t("summary.students")} testId="summary-students" />
+      <StatTile icon={TrophyIcon} tone="grape" value={summary.topSkill ? summary.topSkill.name : "–"} label={t("summary.topSkill")} testId="summary-top" />
     </div>
   );
 }

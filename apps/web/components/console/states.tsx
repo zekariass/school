@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2Icon } from "lucide-react";
+import { InboxIcon, Loader2Icon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,11 +36,16 @@ export function ErrorNotice({ message, onRetry }: { message: string; onRetry?: (
   );
 }
 
-export function EmptyNotice({ children }: { children: React.ReactNode }) {
+/** An empty list or a state with nothing to show: a soft icon tile, the sentence and, optionally, the one thing to do next. */
+export function EmptyNotice({ children, icon: Icon = InboxIcon, action }: { children: React.ReactNode; icon?: LucideIcon; action?: React.ReactNode }) {
   return (
-    <p role="status" className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">
-      {children}
-    </p>
+    <div role="status" className="flex flex-col items-center gap-3 rounded-3xl border border-dashed bg-card/50 px-6 py-10 text-center">
+      <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent">
+        <Icon className="size-7 text-primary" />
+      </span>
+      <p className="max-w-md text-muted-foreground">{children}</p>
+      {action ? <div className="pt-1">{action}</div> : null}
+    </div>
   );
 }
 

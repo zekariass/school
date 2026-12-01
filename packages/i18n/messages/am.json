@@ -5220,7 +5220,13 @@
         "awards": "የተሰጡ",
         "reversals": "የተሰረዙ",
         "needsWork": "መሻሻል ያስፈልገዋል",
-        "sum": "{rows, plural, one {# ረድፍ} other {# ረድፎች}} ታይተዋል · የተጣራ {points, plural, one {# ነጥብ} other {# ነጥቦች}}"
+        "sum": "{rows, plural, one {# ረድፍ} other {# ረድፎች}} ታይተዋል · የተጣራ {points, plural, one {# ነጥብ} other {# ነጥቦች}}",
+        "summary": {
+          "points": "የተጣራ ነጥብ",
+          "awards": "ሽልማቶች",
+          "students": "ተማሪዎች",
+          "topSkill": "ከፍተኛ ክህሎት"
+        }
       },
       "page": {
         "title": "ነጥቦች እና ባጆች",
@@ -6455,7 +6461,10 @@
         "published": "ማስታወቂያው ታትሟል።",
         "scheduledDone": "ማስታወቂያው ተቀጥሯል።",
         "failed": "ማስታወቂያውን ማስቀመጥ አልተቻለም። ጽሑፍዎ አሁንም እዚህ አለ።",
-        "leaveWarning": "ያልተቀመጠ ጽሑፍ አለ። ሳያስቀምጡ ይውጡ?"
+        "leaveWarning": "ያልተቀመጠ ጽሑፍ አለ። ሳያስቀምጡ ይውጡ?",
+        "steps": {
+          "write": "መልዕክቱን ይጻፉ"
+        }
       },
       "publish": {
         "title": "ለመላክ ዝግጁ ነዎት?",
