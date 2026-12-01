@@ -554,6 +554,13 @@ Goal: every app builds, runs and deploys an empty "hello" release through CI, on
 - **Not checked:** light theme and Android on the phone; the staff attendance page (the seeded teacher is not a staff-attendance manager); the guardian band with a long Amharic name (it wraps to two lines).
 - **Not done:** the profile photo card in settings, the data saver, notification and channel cards keep their plain headings; the feed, messaging, calendar-event and announcement stack screens keep only the native header (U-44).
 
+### Feed, points and announcement admin pages look (U-44, 1 December 2026)
+
+- **Seed with content:** `npm run seed:local` now also creates something to look at: point awards in 5A (the whole class once, then single students), two published announcements (one asks for a confirmation) and a draft, and two class posts. Usernames carry a short per-school tag so a second demo school can be seeded.
+- **Built:** `EmptyNotice` is a soft icon tile, the sentence and an optional action (all 100+ empty states follow); `StatTile` (`components/school/stat-tile.tsx`) is the number-with-icon chip; the points report opens with four tiles (net points, awards, students, top skill; `summarizeReport` in `lib/points/report.ts`, tested) and its table sits in a card; the points tabs carry icons; the announcement composer is four numbered cards (write, who, channels, when) instead of one long form.
+- **Checked and left as they were:** the skills and badges managers (already icon cards), the announcement list cards and the school feed banner.
+- **Not done:** the feed approvals items and announcement detail bodies have only the new empty states; mobile (none of these are phone screens).
+
 ### M0.6 Mobile skeleton (`apps/mobile`, Expo SDK 58)
 
 **Status:** ✅ Done (#12)

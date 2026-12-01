@@ -5196,7 +5196,13 @@
         "awards": "Awards",
         "reversals": "Undone",
         "needsWork": "Needs work",
-        "sum": "{rows, plural, one {# row} other {# rows}} shown · {points, plural, one {# point} other {# points}} net"
+        "sum": "{rows, plural, one {# row} other {# rows}} shown · {points, plural, one {# point} other {# points}} net",
+        "summary": {
+          "points": "Net points",
+          "awards": "Awards",
+          "students": "Students",
+          "topSkill": "Top skill"
+        }
       },
       "page": {
         "title": "Points & badges",
@@ -6431,7 +6437,10 @@
         "published": "Announcement published.",
         "scheduledDone": "Announcement scheduled.",
         "failed": "We couldn't save the announcement. Your text is still here.",
-        "leaveWarning": "You have unsaved text. Leave without saving?"
+        "leaveWarning": "You have unsaved text. Leave without saving?",
+        "steps": {
+          "write": "Write the message"
+        }
       },
       "publish": {
         "title": "Ready to send?",
