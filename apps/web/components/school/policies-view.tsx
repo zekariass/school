@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FilePlus2Icon, FileTextIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { SUPPORTED_LOCALES } from "@school/i18n";
+import { SUPPORTED_LOCALES } from "@school/i18n/locales";
 import { useFormatInstant } from "@/components/calendar-preference";
 import { FormField } from "@/components/console/form-field";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";

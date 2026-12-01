@@ -5,6 +5,8 @@ import { BanIcon, FileUpIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFormatInstant } from "@/components/calendar-preference";
+import { useDataSaver } from "@/components/data-saver";
+import { scaleInterval } from "@/lib/data-saver";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "@/components/console/states";
 import { useSubmit } from "@/components/console/use-submit";
 import { Button } from "@/components/ui/button";
@@ -27,6 +29,7 @@ const STATUSES: readonly ImportStatus[] = ["UPLOADED", "PREVIEWED", "VALIDATING"
 export function ImportHistory() {
   const t = useTranslations("school.import");
   const { school } = useSchool();
+  const { saver } = useDataSaver();
   const [status, setStatus] = useState("");
   const base = `/s/${encodeURIComponent(school.slug)}/import`;
   const filters: ImportFilters = status ? { status: status as ImportStatus } : {};
@@ -36,7 +39,7 @@ export function ImportHistory() {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.nextCursor ?? undefined,
     // A check or import started elsewhere shows its progress here too.
-    refetchInterval: (query) => (query.state.data?.pages.some((p) => p.items.some((j) => isRunning(j.status))) ? 3000 : false),
+    refetchInterval: (query) => scaleInterval(query.state.data?.pages.some((p) => p.items.some((j) => isRunning(j.status))) ? 3000 : false, saver),
     staleTime: 0,
   });
   const jobs = list.data?.pages.flatMap((p) => p.items) ?? [];

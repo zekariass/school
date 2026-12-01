@@ -3,7 +3,8 @@
 import { ArrowLeftIcon, PrinterIcon, RefreshCwIcon, TriangleAlertIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { messages, SUPPORTED_LOCALES, type Locale } from "@school/i18n";
+import { SUPPORTED_LOCALES, type Locale } from "@school/i18n/locales";
+import { usePrintMessages } from "@/lib/school/print-messages";
 import { useFormatInstant } from "@/components/calendar-preference";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,6 +28,7 @@ export function ParentCodePrintView({ classId }: { classId: string }) {
   const { parentSheet, clearParent } = useIssuedCodes();
   const locale = useLocale() as Locale;
   const [language, setLanguage] = useState<Locale>(locale);
+  const messages = usePrintMessages(language);
   const formatInstant = useFormatInstant();
   const sheet = parentSheetForClass(parentSheet, classId);
   const back = `/s/${encodeURIComponent(school.slug)}/classes/${classId}`;
@@ -50,8 +52,8 @@ export function ParentCodePrintView({ classId }: { classId: string }) {
 
   const cards = sortedForPrint(sheet.codes);
   const pages = paginate(cards, CARDS_PER_PAGE);
-  const copy = messages[language].school.families.code;
-  const copyPrint = messages[language].school.print;
+  const copy = messages.school.families.code;
+  const copyPrint = messages.school.print;
 
   return (
     <div className="mx-auto flex max-w-[210mm] flex-col gap-4 print:max-w-none print:gap-0">

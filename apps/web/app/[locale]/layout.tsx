@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { Nunito, Noto_Sans_Ethiopic } from "next/font/google";
 import { notFound } from "next/navigation";
 import { locale as getRootLocale } from "next/root-params";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations } from "next-intl/server";
-import { SUPPORTED_LOCALES } from "@school/i18n";
+import { hasLocale } from "next-intl";
+import { getMessages, getTimeZone, getTranslations } from "next-intl/server";
+import { SUPPORTED_LOCALES } from "@school/i18n/locales";
+import { IntlProvider } from "@/components/intl-provider";
 import { Providers } from "@/components/providers";
 import { routing } from "@/i18n/routing";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -39,6 +40,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
   const locale = await getRootLocale();
   if (!hasLocale(routing.locales, locale)) notFound();
   const dir = SUPPORTED_LOCALES.find((l) => l.code === locale)?.dir ?? "ltr";
+  const messages = await getMessages();
+  const timeZone = await getTimeZone();
 
   return (
     <html
@@ -51,9 +54,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider>
+        <IntlProvider locale={locale} messages={messages} timeZone={timeZone}>
           <Providers>{children}</Providers>
-        </NextIntlClientProvider>
+        </IntlProvider>
       </body>
     </html>
   );

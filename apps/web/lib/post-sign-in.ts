@@ -1,4 +1,4 @@
-import { LOCALE_CODES } from "@school/i18n";
+import { LOCALE_CODES } from "@school/i18n/locales";
 import { sanitizeNextPath } from "./safe-redirect";
 
 /** The part of `GET /me` that decides where a user lands. */

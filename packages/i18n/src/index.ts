@@ -1,7 +1,9 @@
 import am from '../messages/am.json';
 import en from '../messages/en.json';
+import { overlayMessages, type MessageTree } from './fallback';
 import type { Locale } from './locales';
 
+export * from './fallback';
 export * from './locales';
 
 /**
@@ -15,6 +17,24 @@ export * from './locales';
 export type Messages = typeof en;
 
 export const messages: Record<Locale, Messages> = { en, am };
+
+const withFallback = new Map<Locale, Messages>();
+
+/**
+ * The catalog of a UI language with English laid under it: a message the language lacks reads in English, never as a
+ * key (Implementation Plan M14). Built once per language.
+ */
+export function catalogFor(locale: Locale): Messages {
+  let catalog = withFallback.get(locale);
+  if (!catalog) {
+    catalog =
+      locale === 'en'
+        ? en
+        : (overlayMessages(en as unknown as MessageTree, messages[locale] as unknown as MessageTree) as unknown as Messages);
+    withFallback.set(locale, catalog);
+  }
+  return catalog;
+}
 
 /** Dot-separated key of every leaf message, e.g. "auth.signIn". */
 export type MessageKey = LeafKeys<Messages>;

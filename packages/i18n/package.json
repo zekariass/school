@@ -6,6 +6,8 @@
   "description": "UI message catalogs (ICU) and locale metadata shared by web and mobile.",
   "exports": {
     ".": "./src/index.ts",
+    "./locales": "./src/locales.ts",
+    "./fallback": "./src/fallback.ts",
     "./messages/*.json": "./messages/*.json"
   },
   "scripts": {

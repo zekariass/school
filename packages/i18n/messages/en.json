@@ -3322,6 +3322,9 @@
       "timeout": "This is taking longer than expected. Please try again in a moment.",
       "policies": "We couldn't load the upload rules. Please try again.",
       "unavailable": "Image unavailable"
+    },
+    "dataSaver": {
+      "loadFull": "Load full quality"
     }
   },
   "account": {
@@ -3336,7 +3339,13 @@
     "save": "Save",
     "saveFailed": "We couldn't save your changes. Please try again.",
     "notificationsLink": "Notification settings",
-    "notificationsHint": "Choose which notifications reach your phone and when not to be disturbed."
+    "notificationsHint": "Choose which notifications reach your phone and when not to be disturbed.",
+    "dataSaver": {
+      "title": "Data saver",
+      "description": "Uses small pictures, does not preload other pages and checks for news less often. Good for slow or expensive connections. Saved on this device only.",
+      "label": "Use data saver",
+      "browserAsks": "Your browser asks to save data, so this starts on. Your choice here overrides it."
+    }
   },
   "notifications": {
     "title": "Notifications",

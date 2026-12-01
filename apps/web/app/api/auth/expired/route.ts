@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isSupportedLocale } from "@school/i18n";
+import { isSupportedLocale } from "@school/i18n/locales";
 import { sanitizeNextPath } from "@/lib/safe-redirect";
 import { clearSessionCookies } from "@/lib/server/session";
 

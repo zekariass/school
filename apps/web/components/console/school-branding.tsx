@@ -68,7 +68,7 @@ export function SchoolBranding({ school }: { school: School }) {
           </div>
           <MediaImage
             mediaId={school.logo?.id}
-            variant="SMALL"
+            variant="THUMB"
             width={112}
             height={112}
             alt={`${t("logo")}: ${school.name}`}
@@ -100,7 +100,7 @@ export function SchoolBranding({ school }: { school: School }) {
           </div>
           <MediaImage
             mediaId={school.cover?.id}
-            variant="MEDIUM"
+            variant="SMALL"
             width={448}
             height={160}
             alt={`${t("cover")}: ${school.name}`}

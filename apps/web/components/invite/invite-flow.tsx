@@ -4,7 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { HeartHandshakeIcon, LinkIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
-import { SUPPORTED_LOCALES } from "@school/i18n";
+import { SUPPORTED_LOCALES } from "@school/i18n/locales";
 import { OTP_LENGTH, otpCodeSchema } from "@school/validation";
 import {
   RELATIONSHIP_TYPES,

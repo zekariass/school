@@ -121,7 +121,7 @@ export function MessageBubble({ conversationId, message, replyTarget, showSender
                 <ul className={cn("flex flex-wrap gap-2", segments.length > 0 && "mt-2")} aria-label={t("message.photos")}>
                   {message.attachments.map((a) => (
                     <li key={a.mediaId}>
-                      <MediaImage mediaId={a.mediaId} variant="MEDIUM" alt={t("message.photoAlt")} width={240} height={240} className="max-h-60 w-60 max-w-full rounded-xl object-cover" />
+                      <MediaImage mediaId={a.mediaId} variant="SMALL" alt={t("message.photoAlt")} width={240} height={240} className="max-h-60 w-60 max-w-full rounded-xl object-cover" />
                     </li>
                   ))}
                 </ul>
