@@ -9,6 +9,7 @@ import { StaffSheet } from '@/components/attendance/staff-sheet';
 import { staffStatusStyle } from '@/components/attendance/staff-status';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, EmptyState, Screen, SegmentedControl, Text } from '@/components/ui';
+import { ScreenBand } from '@/components/band';
 import { localDateIn } from '@/lib/attendance/dates';
 import { staffAttendanceSchools, staffRefusal, type StaffRefusal } from '@/lib/attendance/staff/access';
 import { canGoEarlierStaff, canGoLaterStaff, countStaff, dayRequest, isStaffDate, type StaffEntry } from '@/lib/attendance/staff/model';
@@ -135,11 +136,11 @@ function StaffRoll({ schoolId, schoolName, membershipZone, canManage }: { school
       edges={['bottom']}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[3] }}>
+      <ScreenBand title={t('mobile.attendance.staff.title')} subtitle={schoolName || null} icon={{ ios: 'person.2.fill', android: 'badge' }} />
       {today && date ? (
         <DateSwitcher date={date} today={today} onDate={(next) => setPicked(next === today ? null : next)} window={{ canGoEarlier: canGoEarlierStaff, canGoLater: canGoLaterStaff }} />
       ) : null}
 
-      {schoolName ? <Text variant="caption" style={{ textAlign: 'center' }}>{schoolName}</Text> : null}
       {!canManage ? <Text tone="muted">{t('mobile.attendance.staff.readOnly')}</Text> : null}
       {message ? (
         <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ padding: spacing[3], borderRadius: radii.lg, borderWidth: 1, borderColor: colors.success, backgroundColor: colors.muted }}>

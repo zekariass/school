@@ -15,6 +15,7 @@ import { styleOf } from '@/components/attendance/status-style';
 import { ProblemBanner } from '@/components/problem-banner';
 import { QueueIndicator } from '@/components/sync/queue-indicator';
 import { Button, Card, EmptyState, Sheet, Text, TextField } from '@/components/ui';
+import { ScreenBand } from '@/components/band';
 import { localDateIn } from '@/lib/attendance/dates';
 import {
   countStatuses,
@@ -209,6 +210,7 @@ export default function ClassAttendance() {
         contentInsetAdjustmentBehavior="automatic"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
         contentContainerStyle={{ paddingHorizontal: spacing[5], paddingTop: spacing[2], paddingBottom: (bottomBar ? 112 : spacing[6]) + insets.bottom, gap: spacing[3] }}>
+        <ScreenBand title={t('mobile.attendance.title')} subtitle={cls.name} icon={{ ios: 'checklist', android: 'checklist' }} />
         {roll && today ? (
           <DateSwitcher
             date={roll.date}

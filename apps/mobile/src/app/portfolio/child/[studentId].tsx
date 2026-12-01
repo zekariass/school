@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ItemList } from '@/components/portfolio/item-list';
-import { Text } from '@/components/ui';
+import { ScreenBand } from '@/components/band';
 import { useMyChildren } from '@/lib/family/queries';
 import { useChildrenItems } from '@/lib/portfolio/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -30,7 +30,11 @@ export default function ChildPortfolio() {
         edges={['bottom']}
         header={
           <View style={{ paddingBottom: spacing[2] }}>
-            <Text variant="caption">{t('mobile.portfolio.child.hint')}</Text>
+            <ScreenBand
+              title={child ? t('mobile.portfolio.child.titleFor', { name: child.givenName }) : t('mobile.portfolio.child.title')}
+              subtitle={t('mobile.portfolio.child.hint')}
+              icon={{ ios: 'photo.on.rectangle.angled', android: 'photo_library' }}
+            />
           </View>
         }
         empty={{ icon: { ios: 'photo.on.rectangle.angled', android: 'photo_library' }, title: t('mobile.portfolio.child.emptyTitle'), body: t('mobile.portfolio.child.emptyBody') }}

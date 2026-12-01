@@ -9,6 +9,7 @@ import { AbsenceReportSheet } from '@/components/absence/report-form';
 import { styleOf } from '@/components/attendance/status-style';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
+import { ScreenBand } from '@/components/band';
 import { canCancel } from '@/lib/absence/form';
 import { useAttendanceHistory, useCancelAbsence, useMyAbsenceReports, type AttendanceHistoryItem } from '@/lib/absence/queries';
 import { isAttendanceStatus } from '@/lib/sync/types';
@@ -56,6 +57,7 @@ export default function ChildAttendance() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void children.refetch().finally(() => setRefreshing(false)); }} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[5] }}>
       <Stack.Screen options={{ title: t('mobile.attendance.guardian.titleFor', { name: firstName }) }} />
+      <ScreenBand title={t('mobile.attendance.guardian.titleFor', { name: firstName })} icon={{ ios: 'checklist', android: 'checklist' }} />
       {sent ? (
         <Card accessibilityRole="alert" accessibilityLiveRegion="polite">
           <Text variant="label" tone="primary">

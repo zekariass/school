@@ -1,4 +1,5 @@
 import type { SymbolViewProps } from 'expo-symbols';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { useSession } from '@/lib/session/session-provider';
@@ -12,7 +13,7 @@ import { NotificationBell } from './notification-bell';
  * line of help, and the announcements button and notification bell at its end); without, just the two buttons. The buttons
  * are hidden in the developer preview, which has no account behind it.
  */
-export function TabHeader(props: { title?: string; subtitle?: string | null; icon?: SymbolViewProps['name'] } = {}) {
+export function TabHeader(props: { title?: string; subtitle?: string | null; icon?: SymbolViewProps['name']; leading?: ReactNode } = {}) {
   const { preview } = useSession();
   if (props.title) {
     return (
@@ -20,6 +21,7 @@ export function TabHeader(props: { title?: string; subtitle?: string | null; ico
         title={props.title}
         subtitle={props.subtitle}
         icon={props.icon}
+        leading={props.leading}
         trailing={
           preview ? null : (
             <>

@@ -43,20 +43,19 @@ export function ProfileScreen({ role }: { role: Role }) {
 
   return (
     <Screen scroll contentStyle={{ gap: spacing[5] }}>
-      <TabHeader />
-      <View style={{ alignItems: 'center', gap: spacing[3] }}>
-        <Avatar
-          mediaId={profile.avatar?.id}
-          name={profile.displayName}
-          seed={profile.id}
-          size={132}
-          accessibilityLabel={t('media.avatar.alt', { name: profile.displayName })}
-        />
-        <Text variant="title" style={{ textAlign: 'center' }}>
-          {profile.displayName}
-        </Text>
-        <Text tone="muted">{t(ROLE_LABEL_KEY[role])}</Text>
-      </View>
+      <TabHeader
+        title={profile.displayName}
+        subtitle={t(ROLE_LABEL_KEY[role])}
+        leading={
+          <Avatar
+            mediaId={profile.avatar?.id}
+            name={profile.displayName}
+            seed={profile.id}
+            size={56}
+            accessibilityLabel={t('media.avatar.alt', { name: profile.displayName })}
+          />
+        }
+      />
 
       {schools.length > 0 ? (
         <Card>

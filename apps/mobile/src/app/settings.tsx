@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { Link, router } from 'expo-router';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { CommunicationChannelsCard } from '@/components/announcements/channels-card';
 import { AvatarSection } from '@/components/avatar-section';
 import { DataSaverCard } from '@/components/data-saver-card';
+import { Tint } from '@/components/feed/tint';
 import { NotificationSettings } from '@/components/notification-settings';
 import { Button, Card, Screen, SegmentedControl, Text } from '@/components/ui';
 import { SUPPORTED_LOCALES, isSupportedLocale } from '@school/i18n';
@@ -44,7 +46,7 @@ export default function SettingsScreen() {
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[5] }}>
       {status === 'signedIn' && !preview ? <AvatarSection /> : null}
 
-      <Section title={t('locale.label')}>
+      <Section title={t('locale.label')} icon={{ ios: 'globe', android: 'language' }}>
         <SegmentedControl
           accessibilityLabel={t('locale.label')}
           value={locale}
@@ -53,7 +55,7 @@ export default function SettingsScreen() {
         />
       </Section>
 
-      <Section title={t('theme.label')}>
+      <Section title={t('theme.label')} icon={{ ios: 'circle.lefthalf.filled', android: 'contrast' }}>
         <SegmentedControl
           accessibilityLabel={t('theme.label')}
           value={themePreference}
@@ -66,7 +68,7 @@ export default function SettingsScreen() {
 
       {/* Nothing to choose where the country has only the Gregorian calendar (D42). */}
       {calendars.length > 1 ? (
-        <Section title={t('calendar.label')}>
+        <Section title={t('calendar.label')} icon={{ ios: 'calendar', android: 'calendar_month' }}>
           <SegmentedControl
             accessibilityLabel={t('calendar.label')}
             value={calendar}
@@ -80,7 +82,7 @@ export default function SettingsScreen() {
       {status === 'signedIn' && !preview ? <CommunicationChannelsCard /> : null}
 
       {status === 'signedIn' && roles.length > 1 ? (
-        <Section title={t('mobile.settings.switchRole')} hint={t('mobile.settings.switchRoleHint')}>
+        <Section title={t('mobile.settings.switchRole')} hint={t('mobile.settings.switchRoleHint')} icon={{ ios: 'arrow.left.arrow.right', android: 'swap_horiz' }}>
           <SegmentedControl
             accessibilityLabel={t('mobile.settings.switchRole')}
             value={activeRole ?? roles[0]!}
@@ -90,7 +92,7 @@ export default function SettingsScreen() {
         </Section>
       ) : null}
 
-      <Section title={t('mobile.settings.about')}>
+      <Section title={t('mobile.settings.about')} icon={{ ios: 'info.circle', android: 'info' }}>
         <Row label={t('mobile.settings.appVersion')} value={Constants.expoConfig?.version ?? '-'} />
         <Row label={t('status.apiVersion')} value={meta.data?.meta.apiVersion ?? t('mobile.settings.unknown')} />
         <Link href="/status" accessibilityRole="link" style={{ paddingVertical: spacing[2] }}>
@@ -110,11 +112,25 @@ export default function SettingsScreen() {
   );
 }
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+function Section({ title, hint, icon, children }: { title: string; hint?: string; icon?: SymbolViewProps['name']; children: React.ReactNode }) {
+  const { colors, radii, spacing } = useAppTheme();
   return (
     <Card>
-      <Text variant="heading">{title}</Text>
-      {hint ? <Text variant="caption">{hint}</Text> : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
+        {icon ? (
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{ width: 40, height: 40, borderRadius: radii.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+            <Tint color={colors.primary} opacity={0.14} />
+            <SymbolView name={icon} size={22} tintColor={colors.primary} />
+          </View>
+        ) : null}
+        <View style={{ flex: 1 }}>
+          <Text variant="heading">{title}</Text>
+          {hint ? <Text variant="caption">{hint}</Text> : null}
+        </View>
+      </View>
       {children}
     </Card>
   );
