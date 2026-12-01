@@ -1,6 +1,6 @@
 "use client";
 
-import { SettingsIcon } from "lucide-react";
+import { ClipboardCheckIcon, ImagesIcon, MegaphoneIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, TrophyIcon, CalendarDaysIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -10,7 +10,8 @@ import { ValueEditor } from "@/components/console/settings-view";
 import { useSubmit } from "@/components/console/use-submit";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
 import { ensureOk, unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { editorKindFor, parseEditorText, summarizeValue, toEditorText } from "@/lib/console/definitions";
@@ -21,7 +22,8 @@ import { ENGAGEMENT_MODULE, engagementSettingId } from "@/lib/points/settings";
 import { FEED_MODULE, feedSettingId } from "@/lib/feed/settings";
 import { ANNOUNCEMENTS_MODULE, announcementSettingId } from "@/lib/announcements/settings";
 import { CALENDAR_MODULE, calendarSettingId } from "@/lib/calendar/settings";
-import { groupSettings, type SettingGroup } from "@/lib/school/settings";
+import { filterGroups, groupSettings, moduleAnchor, ownCount, type SchoolSetting, type SettingGroup } from "@/lib/school/settings";
+import { cn } from "@/lib/utils";
 import { definitionsKey, fetchConfiguration, fetchDefinitions, sk } from "@/lib/school/queries";
 import { LimitsNotice } from "@/components/attendance/qr/limits-notice";
 import { METHODS_SETTING_KEY, MethodsEditor } from "@/components/attendance/qr/methods-editor";
@@ -30,10 +32,65 @@ import { RequirePermission } from "./require-permission";
 import { useSchool } from "./school-context";
 import { pageContainerClass } from "@/components/school/page-header";
 
-/** The school's own settings: every setting a school may change, its effective value and where that comes from. */
+/** The icon of each module's section (a module without one gets the generic sliders). Decoration only. */
+function ModuleIcon({ module, className }: { module: string; className?: string }) {
+  switch (module) {
+    case ANNOUNCEMENTS_MODULE:
+      return <MegaphoneIcon aria-hidden className={className} />;
+    case ATTENDANCE_MODULE:
+      return <ClipboardCheckIcon aria-hidden className={className} />;
+    case FEED_MODULE:
+      return <ImagesIcon aria-hidden className={className} />;
+    case ENGAGEMENT_MODULE:
+      return <TrophyIcon aria-hidden className={className} />;
+    case CALENDAR_MODULE:
+      return <CalendarDaysIcon aria-hidden className={className} />;
+    default:
+      return <SlidersHorizontalIcon aria-hidden className={className} />;
+  }
+}
+
+/** The title and description of a setting, in the person's language where the module has texts for it. */
+function useSettingTexts() {
+  const tp = useTranslations("school.points.settings");
+  const ta = useTranslations("school.attendance.settings");
+  const tf = useTranslations("school.feed.settings");
+  const tn = useTranslations("school.announcements.settings");
+  const tcal = useTranslations("school.calendar.settings");
+  return (setting: Pick<SchoolSetting, "key" | "description">) => {
+    const engagementId = engagementSettingId(setting.key);
+    const attendanceId = attendanceSettingId(setting.key);
+    const feedId = feedSettingId(setting.key);
+    const announcementId = announcementSettingId(setting.key);
+    const calendarId = calendarSettingId(setting.key);
+    const title = engagementId ? tp(`${engagementId}.title`) : attendanceId ? ta(`${attendanceId}.title`) : feedId ? tf(`${feedId}.title`) : announcementId ? tn(`${announcementId}.title`) : calendarId ? tcal(`${calendarId}.title`) : null;
+    const description = engagementId ? tp(`${engagementId}.description`) : attendanceId ? ta(`${attendanceId}.description`) : feedId ? tf(`${feedId}.description`) : announcementId ? tn(`${announcementId}.description`) : calendarId ? tcal(`${calendarId}.description`) : (setting.description ?? null);
+    return { title, description };
+  };
+}
+
+/** The name of a module's section: the module's own words where it has them, otherwise the module's identifier. */
+function useModuleLabel() {
+  const tp = useTranslations("school.points.settings");
+  const ta = useTranslations("school.attendance.settings");
+  const tf = useTranslations("school.feed.settings");
+  const tn = useTranslations("school.announcements.settings");
+  const tcal = useTranslations("school.calendar.settings");
+  return (module: string) =>
+    module === ENGAGEMENT_MODULE ? tp("module") : module === ATTENDANCE_MODULE ? ta("module") : module === FEED_MODULE ? tf("module") : module === ANNOUNCEMENTS_MODULE ? tn("module") : module === CALENDAR_MODULE ? tcal("module") : module;
+}
+
+/**
+ * The school's own settings: every setting a school may change, its effective value and where that comes from. A search
+ * and a "set for my school" filter narrow the list; on a wide screen the sections are listed beside it, on a phone as a
+ * scrolling row of chips.
+ */
 export function SchoolSettingsView() {
   const t = useTranslations("school.settings");
   const { school } = useSchool();
+  const textsOf = useSettingTexts();
+  const [query, setQuery] = useState("");
+  const [ownOnly, setOwnOnly] = useState(false);
   const definitions = useQuery({ queryKey: definitionsKey, queryFn: fetchDefinitions, staleTime: 600_000 });
   const configuration = useQuery({
     queryKey: sk.configuration(school.id),
@@ -54,19 +111,49 @@ export function SchoolSettingsView() {
       />
     );
   } else {
-    const groups = groupSettings(definitions.data.settings, configuration.data.settings);
+    const all = groupSettings(definitions.data.settings, configuration.data.settings);
+    const groups = filterGroups(all, { query, ownOnly }, textsOf);
     body = (
-      <div className="flex flex-col gap-6">
-        {groups.map((group) => (
-          <ModuleCard key={group.module} group={group} />
-        ))}
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-56 flex-1">
+            <SearchIcon aria-hidden className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("searchPlaceholder")}
+              aria-label={t("searchLabel")}
+              className="ps-10"
+              data-testid="settings-search"
+            />
+          </div>
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" checked={ownOnly} onChange={(e) => setOwnOnly(e.target.checked)} className="size-5 accent-primary" data-testid="settings-own-only" />
+            {t("ownOnly")}
+          </label>
+        </div>
+        {groups.length === 0 ? (
+          <p role="status" className="rounded-2xl bg-muted p-4 text-sm font-medium" data-testid="settings-no-matches">
+            {t("noMatches")}
+          </p>
+        ) : (
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+            <SectionNav groups={groups} />
+            <div className="flex flex-col gap-6">
+              {groups.map((group) => (
+                <ModuleCard key={group.module} group={group} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     );
   }
 
   return (
     <RequirePermission anyOf={[SP.settings]}>
-      <div className={pageContainerClass("narrow")}>
+      <div className={pageContainerClass("wide")}>
         <PageHeader icon={SettingsIcon} title={t("title")} description={t("subtitle")} />
         {body}
       </div>
@@ -74,44 +161,73 @@ export function SchoolSettingsView() {
   );
 }
 
-function ModuleCard({ group }: { group: SettingGroup }) {
-  const tp = useTranslations("school.points.settings");
-  const ta = useTranslations("school.attendance.settings");
-  const tf = useTranslations("school.feed.settings");
-  const tn = useTranslations("school.announcements.settings");
-  const tcal = useTranslations("school.calendar.settings");
-  const localized = group.module === ENGAGEMENT_MODULE || group.module === ATTENDANCE_MODULE || group.module === FEED_MODULE || group.module === ANNOUNCEMENTS_MODULE || group.module === CALENDAR_MODULE;
+/** Jump links to the sections: a sticky list beside the cards on a wide screen, a scrolling row of chips on a phone. */
+function SectionNav({ groups }: { groups: readonly SettingGroup[] }) {
+  const t = useTranslations("school.settings");
+  const label = useModuleLabel();
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className={localized ? "text-lg" : "text-lg capitalize"}>
-          {group.module === ENGAGEMENT_MODULE ? tp("module") : group.module === ATTENDANCE_MODULE ? ta("module") : group.module === FEED_MODULE ? tf("module") : group.module === ANNOUNCEMENTS_MODULE ? tn("module") : group.module === CALENDAR_MODULE ? tcal("module") : group.module}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {group.settings.map((setting) => (
-          // Remount when the stored value changes so a saved draft shows the new effective value.
-          <SettingRow key={`${setting.key}:${JSON.stringify(setting.value)}:${setting.source}`} setting={setting} />
-        ))}
-      </CardContent>
-    </Card>
+    <nav aria-label={t("sectionsLabel")} className="lg:sticky lg:top-24 lg:self-start">
+      <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0">
+        {groups.map((group) => {
+          const own = ownCount(group);
+          return (
+            <li key={group.module} className="shrink-0">
+              <a
+                href={`#${moduleAnchor(group.module)}`}
+                className="flex min-h-11 items-center gap-2.5 rounded-full border bg-card px-4 text-sm font-semibold transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:border-transparent lg:bg-transparent"
+              >
+                <ModuleIcon module={group.module} className="size-4 text-primary" />
+                <span className={cn("min-w-0 flex-1", !isLocalizedModule(group.module) && "capitalize")}>{label(group.module)}</span>
+                {own > 0 ? (
+                  <span className="grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs leading-5 font-bold text-primary-foreground" aria-label={t("ownCount", { count: own })}>
+                    {own}
+                  </span>
+                ) : null}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+const LOCALIZED_MODULES = new Set([ENGAGEMENT_MODULE, ATTENDANCE_MODULE, FEED_MODULE, ANNOUNCEMENTS_MODULE, CALENDAR_MODULE]);
+const isLocalizedModule = (module: string) => LOCALIZED_MODULES.has(module);
+
+function ModuleCard({ group }: { group: SettingGroup }) {
+  const t = useTranslations("school.settings");
+  const label = useModuleLabel();
+  const own = ownCount(group);
+  return (
+    <section id={moduleAnchor(group.module)} aria-labelledby={`${moduleAnchor(group.module)}-title`} className="scroll-mt-24">
+      <Card className="gap-0 py-0">
+        <header className="flex items-center gap-3 border-b px-5 py-4">
+          <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent">
+            <ModuleIcon module={group.module} className="size-5 text-primary" />
+          </span>
+          <div className="min-w-0">
+            <h2 id={`${moduleAnchor(group.module)}-title`} className={cn("text-lg font-extrabold", !isLocalizedModule(group.module) && "capitalize")}>
+              {label(group.module)}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t("groupCount", { count: group.settings.length, own })}</p>
+          </div>
+        </header>
+        <CardContent className="flex flex-col divide-y px-0">
+          {group.settings.map((setting) => (
+            // Remount when the stored value changes so a saved draft shows the new effective value.
+            <SettingRow key={`${setting.key}:${JSON.stringify(setting.value)}:${setting.source}`} setting={setting} />
+          ))}
+        </CardContent>
+      </Card>
+    </section>
   );
 }
 
 function SettingRow({ setting }: { setting: SettingGroup["settings"][number] }) {
   const t = useTranslations("school.settings");
-  const tp = useTranslations("school.points.settings");
-  const ta = useTranslations("school.attendance.settings");
-  const tf = useTranslations("school.feed.settings");
-  const tn = useTranslations("school.announcements.settings");
-  const tcal = useTranslations("school.calendar.settings");
-  const engagementId = engagementSettingId(setting.key);
-  const attendanceId = attendanceSettingId(setting.key);
-  const feedId = feedSettingId(setting.key);
-  const announcementId = announcementSettingId(setting.key);
-  const calendarId = calendarSettingId(setting.key);
-  const localizedTitle = engagementId ? tp(`${engagementId}.title`) : attendanceId ? ta(`${attendanceId}.title`) : feedId ? tf(`${feedId}.title`) : announcementId ? tn(`${announcementId}.title`) : calendarId ? tcal(`${calendarId}.title`) : null;
-  const localizedDescription = engagementId ? tp(`${engagementId}.description`) : attendanceId ? ta(`${attendanceId}.description`) : feedId ? tf(`${feedId}.description`) : announcementId ? tn(`${announcementId}.description`) : calendarId ? tcal(`${calendarId}.description`) : null;
+  const textsOf = useSettingTexts();
+  const { title: localizedTitle, description: localizedDescription } = textsOf(setting);
   const { school } = useSchool();
   const kind = editorKindFor(setting.valueSchema);
   const stored = toEditorText(kind, setting.value);
@@ -158,27 +274,28 @@ function SettingRow({ setting }: { setting: SettingGroup["settings"][number] }) 
       ? errorMessage(reset.error, t("saveFailed"))
       : null;
 
+  const showActions = dirty || save.isPending;
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border p-4" data-testid={`setting-${setting.key}`}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          {localizedTitle ? <p className="font-semibold">{localizedTitle}</p> : null}
-          <label htmlFor={inputId} className={localizedTitle ? "font-mono text-xs text-muted-foreground break-all" : "font-mono text-sm font-semibold break-all"}>
+    <div
+      className={cn("flex flex-col gap-3 border-s-4 px-5 py-4", own ? "border-s-primary" : "border-s-transparent")}
+      data-testid={`setting-${setting.key}`}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 flex-1 basis-64">
+          {localizedTitle ? <p className="font-bold">{localizedTitle}</p> : null}
+          <label htmlFor={inputId} className={localizedTitle ? "block font-mono text-xs break-all text-muted-foreground" : "block font-mono text-sm font-semibold break-all"}>
             {setting.key}
           </label>
-          {localizedDescription ? (
-            <p className="text-sm text-muted-foreground">{localizedDescription}</p>
-          ) : setting.description ? (
-            <p className="text-sm text-muted-foreground">{setting.description}</p>
-          ) : null}
+          {localizedDescription ? <p className="pt-1 text-sm text-muted-foreground">{localizedDescription}</p> : null}
+          <p className="flex flex-wrap items-center gap-2 pt-2 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              {t("effectiveFrom")}
+              <SourceBadge source={setting.source} />
+            </span>
+            <Badge variant="outline">{t("default", { value: summarizeValue(setting.defaultValue, 60) })}</Badge>
+          </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">{t("effectiveFrom")}</span>
-          <SourceBadge source={setting.source} />
-        </div>
-      </div>
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-64 flex-1">
+        <div className={cn("flex min-w-0 flex-col gap-2", kind.kind === "boolean" ? "items-end" : "w-full sm:w-72")}>
           {setting.key === METHODS_SETTING_KEY ? (
             <MethodsEditor
               text={text}
@@ -198,30 +315,31 @@ function SettingRow({ setting }: { setting: SettingGroup["settings"][number] }) 
               }}
             />
           )}
-        </div>
-        <div className="flex gap-2">
-          <Button
-            disabled={save.isPending || !dirty}
-            onClick={() => {
-              const parsed = parseEditorText(kind, text);
-              setParseError(!parsed.ok);
-              if (parsed.ok) save.mutate(text);
-            }}
-          >
-            {save.isPending ? t("saving") : t("save")}
-          </Button>
-          {own ? (
-            <Button variant="outline" onClick={() => reset.mutate()} disabled={reset.isPending}>
-              {t("reset")}
-            </Button>
+          {showActions || own ? (
+            <div className="flex flex-wrap gap-2">
+              {showActions ? (
+                <Button
+                  size="sm"
+                  disabled={save.isPending || !dirty}
+                  onClick={() => {
+                    const parsed = parseEditorText(kind, text);
+                    setParseError(!parsed.ok);
+                    if (parsed.ok) save.mutate(text);
+                  }}
+                >
+                  {save.isPending ? t("saving") : t("save")}
+                </Button>
+              ) : null}
+              {own ? (
+                <Button size="sm" variant="outline" onClick={() => reset.mutate()} disabled={reset.isPending}>
+                  {t("reset")}
+                </Button>
+              ) : null}
+            </div>
           ) : null}
         </div>
       </div>
       {setting.key === METHODS_SETTING_KEY ? <LimitsNotice context="settings" /> : null}
-      <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <Badge variant="outline">{t("default", { value: summarizeValue(setting.defaultValue, 60) })}</Badge>
-        {own ? t("ownNote") : t("inheritedNote")}
-      </p>
       {parseError ? (
         <p role="alert" className="text-sm font-medium text-destructive">
           {t("invalidValue")}
