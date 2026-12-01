@@ -1,25 +1,20 @@
-import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { Audience } from "@/components/marketing/audience";
+import { CtaBand } from "@/components/marketing/cta-band";
+import { Features } from "@/components/marketing/features";
+import { Hero } from "@/components/marketing/hero";
+import { SafetyBand } from "@/components/marketing/safety-band";
+import { TrustStrip } from "@/components/marketing/trust-strip";
 
+/** The public landing page. Every section is static content from the message catalogs; nothing here reads a session. */
 export default function LandingPage() {
-  const t = useTranslations();
   return (
-    <section className="m-auto flex max-w-2xl flex-col items-center gap-6 py-12 text-center">
-      <h1 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
-        {t("marketing.headline")}
-      </h1>
-      <p className="text-lg text-muted-foreground text-balance">
-        {t("marketing.valueProposition")}
-      </p>
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button asChild size="lg">
-          <Link href="/sign-in">{t("auth.signIn")}</Link>
-        </Button>
-        <Button asChild size="lg" variant="ghost">
-          <Link href="/status">{t("marketing.statusLink")}</Link>
-        </Button>
-      </div>
-    </section>
+    <>
+      <Hero />
+      <TrustStrip />
+      <Features />
+      <Audience />
+      <SafetyBand />
+      <CtaBand />
+    </>
   );
 }

@@ -4,7 +4,9 @@
  *
  * PROVISIONAL: an original, friendly, high-contrast palette in the spirit of the
  * ClassDojo benchmark (rounded, bright, playful) without copying its brand.
- * The designer replaces these values in Implementation Plan step M0.5.
+ * The brand colour (`primary`) is purple (grape), as in the owner's design pictures;
+ * success and the points bubbles stay green. The designer replaces these values in
+ * Implementation Plan step M0.5, and a brand change is this one block.
  *
  * Keep this file free of imports and non-erasable TypeScript syntax: it is also
  * executed directly by Node's type stripping in the build script.
@@ -76,7 +78,7 @@ export const colors: { light: SemanticColors; dark: SemanticColors } = {
     cardForeground: palette.slate[900],
     popover: palette.white,
     popoverForeground: palette.slate[900],
-    primary: palette.meadow[600],
+    primary: palette.grape[600],
     primaryForeground: palette.white,
     secondary: palette.sunshine[300],
     secondaryForeground: palette.slate[900],
@@ -91,7 +93,7 @@ export const colors: { light: SemanticColors; dark: SemanticColors } = {
     info: palette.sky[600],
     border: palette.slate[200],
     input: palette.slate[300],
-    ring: palette.meadow[500],
+    ring: palette.grape[500],
     pointsPositive: palette.meadow[500],
     pointsNeedsWork: palette.coral[500],
   },
@@ -102,7 +104,7 @@ export const colors: { light: SemanticColors; dark: SemanticColors } = {
     cardForeground: palette.slate[50],
     popover: palette.slate[900],
     popoverForeground: palette.slate[50],
-    primary: palette.meadow[400],
+    primary: palette.grape[400],
     primaryForeground: palette.slate[950],
     secondary: palette.sunshine[400],
     secondaryForeground: palette.slate[950],
@@ -117,7 +119,7 @@ export const colors: { light: SemanticColors; dark: SemanticColors } = {
     info: palette.sky[400],
     border: palette.slate[800],
     input: palette.slate[700],
-    ring: palette.meadow[400],
+    ring: palette.grape[400],
     pointsPositive: palette.meadow[400],
     pointsNeedsWork: palette.coral[400],
   },

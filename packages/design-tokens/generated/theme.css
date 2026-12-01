@@ -110,7 +110,7 @@
   --card-foreground: #0F172A;
   --popover: #FFFFFF;
   --popover-foreground: #0F172A;
-  --primary: #059673;
+  --primary: #7C3AED;
   --primary-foreground: #FFFFFF;
   --secondary: #FCD34D;
   --secondary-foreground: #0F172A;
@@ -125,7 +125,7 @@
   --info: #0284C7;
   --border: #E2E8F0;
   --input: #CBD5E1;
-  --ring: #10B98A;
+  --ring: #8B5CF6;
   --points-positive: #10B98A;
   --points-needs-work: #F4634E;
 }
@@ -137,7 +137,7 @@
   --card-foreground: #F8FAFC;
   --popover: #0F172A;
   --popover-foreground: #F8FAFC;
-  --primary: #34D3A4;
+  --primary: #A78BFA;
   --primary-foreground: #020617;
   --secondary: #FBBF24;
   --secondary-foreground: #020617;
@@ -152,7 +152,7 @@
   --info: #38BDF8;
   --border: #1E293B;
   --input: #334155;
-  --ring: #34D3A4;
+  --ring: #A78BFA;
   --points-positive: #34D3A4;
   --points-needs-work: #FC8370;
 }

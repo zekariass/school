@@ -108,7 +108,121 @@
   "marketing": {
     "headline": "A friendly home for your whole school",
     "valueProposition": "Classes, teachers, students and parents, together in one place, in English and Amharic.",
-    "statusLink": "Service status"
+    "statusLink": "Service status",
+    "nav": {
+      "features": "Features",
+      "roles": "Who it is for",
+      "safety": "Safety",
+      "label": "Main"
+    },
+    "hero": {
+      "eyebrow": "For schools, teachers and families",
+      "pickerTitle": "Get started as a…",
+      "parentCode": "Have a parent code?",
+      "parentCodeLink": "Connect with a code"
+    },
+    "roles": {
+      "teacher": "Teacher",
+      "teacherHint": "Run your class",
+      "parent": "Parent",
+      "parentHint": "Follow your child",
+      "student": "Student",
+      "studentHint": "Use your class code",
+      "leader": "School leader",
+      "leaderHint": "Set up your school"
+    },
+    "trust": {
+      "languages": "English and Amharic",
+      "offline": "Attendance that works offline",
+      "consent": "Photos shared only with consent",
+      "family": "Parents see only their own child"
+    },
+    "features": {
+      "story": {
+        "tag": "Class Story",
+        "title": "Share the day with families",
+        "body": "Post photos and updates from the classroom. Families see what is happening, and every photo respects consent."
+      },
+      "messages": {
+        "tag": "Messages",
+        "title": "Talk with the right people, safely",
+        "body": "Parents and teachers message each other inside the school, with safeguarding rules that cannot be switched off."
+      },
+      "calendar": {
+        "tag": "Calendar",
+        "title": "One calendar everyone can read",
+        "body": "Events, meetings and deadlines in the Gregorian or the Ethiopian calendar, in the school's own time zone."
+      },
+      "points": {
+        "tag": "Points and portfolios",
+        "title": "Celebrate what children do well",
+        "body": "Give points in one tap, award badges and collect each child's best work in a portfolio."
+      },
+      "attendance": {
+        "tag": "Attendance",
+        "title": "Take attendance in seconds",
+        "body": "Mark the class from the phone, even without a connection. Parents are told about absences, and reports are one click away."
+      }
+    },
+    "audience": {
+      "title": "Made for everyone at school",
+      "subtitle": "One app, with the right view for each person.",
+      "teachers": {
+        "title": "Teachers",
+        "a": "A class wall with one-tap points",
+        "b": "Attendance, even offline",
+        "c": "Messages and announcements"
+      },
+      "families": {
+        "title": "Families",
+        "a": "Your child's day in one feed",
+        "b": "Messages with teachers",
+        "c": "Consent and privacy in your hands"
+      },
+      "leaders": {
+        "title": "School leaders",
+        "a": "Set up classes and import rosters",
+        "b": "Announcements to the whole school",
+        "c": "Reports and safeguarding tools"
+      }
+    },
+    "safety": {
+      "title": "Built for children's safety",
+      "subtitle": "Children's data needs more care. These rules are built in, not added later.",
+      "a": "Photos of children need consent before they are shared.",
+      "b": "Only a child's own guardians see their records.",
+      "c": "Safeguarding concerns reach trained leads, not the whole staff.",
+      "d": "Every access to sensitive records is logged."
+    },
+    "cta": {
+      "title": "Ready to bring your school together?",
+      "body": "Sign in to get started, or connect with a code from your school."
+    },
+    "footer": {
+      "product": "Features",
+      "start": "Get started",
+      "service": "Service",
+      "studentCode": "Student class code",
+      "rights": "All rights reserved."
+    },
+    "mock": {
+      "teacherName": "Ms. Alem",
+      "storyTitle": "Our scientists in action!",
+      "storyBody": "Today we planted seeds and will watch them grow for two weeks.",
+      "eventTitle": "Parent-teacher meeting",
+      "eventWhen": "Mon, Dec 1 · 3:00 PM",
+      "pointLabel": "Helping others",
+      "messageText": "Thank you for letting me know!",
+      "presentLabel": "Present",
+      "absentLabel": "Absent",
+      "classLabel": "Grade 5A",
+      "event2Title": "Science project review",
+      "event2When": "Fri, Dec 5",
+      "event3Title": "End of term assembly",
+      "event3When": "Fri, Dec 12 · 10:00 AM",
+      "monthLabel": "December",
+      "reactionReply": "Happy to help!"
+    }
   },
   "nav": {
     "primary": "Main navigation",
