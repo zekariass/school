@@ -191,7 +191,8 @@ function AddAdminDialog({ school, onClose }: { school: School; onClose: () => vo
     mutationFn: async (normalized: string) => {
       try {
         return unwrap(
-          await getBrowserApi().GET("/api/v1/platform/users/lookup", { params: { query: { phone: normalized } } }),
+          // POST: the phone number travels in the body, never in a URL.
+          await getBrowserApi().POST("/api/v1/platform/users/lookup", { body: { phone: normalized } }),
         );
       } catch (error) {
         if (error instanceof ApiRequestError && error.status === 404) return null;

@@ -18,14 +18,15 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -59,13 +60,15 @@ public class UserProvisioningController {
 				r.givenName(), r.familyName(), r.displayName(), r.preferredLanguage())));
 	}
 
-	@GetMapping("/lookup")
+	@PostMapping("/lookup")
 	@PreAuthorize(CAN_MANAGE_ROLES)
-	@Operation(operationId = "lookupUser",
-			summary = "Find a user by an exact phone or email (no listing or search); 404 when there is none")
-	public UserMatchResponse lookup(@RequestParam(required = false) String phone,
-			@RequestParam(required = false) String email, @RequestParam(required = false) String country) {
-		return UserMatchResponse.from(this.service.lookup(CurrentUser.require(), phone, email, country));
+	@Operation(operationId = "lookupUser", summary = """
+			Find a user by an exact phone or email (no listing or search); 404 when there is none. The phone or email travels \
+			in the body, never in the URL; never cached (Cache-Control: no-store)""")
+	public ResponseEntity<UserMatchResponse> lookup(@Valid @RequestBody UserLookupRequest r) {
+		UserMatchResponse match = UserMatchResponse.from(this.service.lookup(CurrentUser.require(), r.phone(), r.email(),
+				r.country()));
+		return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(match);
 	}
 
 	@GetMapping("/{id}")
@@ -82,6 +85,19 @@ public class UserProvisioningController {
 			@Size(max = 100, message = "validation.tooLong") String familyName,
 			@Size(max = 100, message = "validation.tooLong") String displayName,
 			@Pattern(regexp = "^[a-z]{2,3}$", message = "validation.invalid") String preferredLanguage) {
+	}
+
+	/** One of {@code phone} or {@code email}; personal data, so {@link #toString()} never shows the values. */
+	public record UserLookupRequest(@Size(max = 32, message = "validation.tooLong") String phone,
+			@Size(max = 254, message = "validation.tooLong") String email,
+			@Pattern(regexp = "^[A-Za-z]{2}$", message = "validation.invalid") String country) {
+
+		@Override
+		public String toString() {
+			return "UserLookupRequest[phone=" + (this.phone != null ? "redacted" : "null") + ", email="
+					+ (this.email != null ? "redacted" : "null") + ", country=" + this.country + "]";
+		}
+
 	}
 
 	public record CreatedUserResponse(@NotNull UUID id, @NotNull String displayName, String maskedPhone,

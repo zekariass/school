@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import {
   ACCESS_TOKEN_COOKIE,
   REFRESH_TOKEN_COOKIE,
+  buildExpiredSessionCookieOptions,
   buildSessionCookieOptions,
   isSecureEnvironment,
   type SessionTokens,
@@ -39,6 +40,7 @@ export async function setSessionCookies(tokens: SessionTokens): Promise<void> {
 /** Server Actions and Route Handlers only. */
 export async function clearSessionCookies(): Promise<void> {
   const store = await cookies();
-  store.delete(ACCESS_TOKEN_COOKIE);
-  store.delete(REFRESH_TOKEN_COOKIE);
+  const expired = buildExpiredSessionCookieOptions(isSecureEnvironment());
+  store.set(ACCESS_TOKEN_COOKIE, "", expired);
+  store.set(REFRESH_TOKEN_COOKIE, "", expired);
 }
