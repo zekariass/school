@@ -221,7 +221,8 @@ The most restrictive choice was taken wherever S7 was silent; each has a test (n
 
 1. **Platform staff** are accounts with an ACTIVE role at PLATFORM **or COUNTRY** scope. Only a platform administrator locks or
    unlocks them (also through a moderation case); no support view is opened on them, on oneself, or on an account that became
-   platform staff after the view was opened.
+   platform staff after the view was opened. The last ACTIVE platform administrator is never locked (409
+   `user.last_platform_admin`, audited), and two administrators locking each other at the same time cannot both succeed.
 2. **Lock reasons** are codes (SAFEGUARDING, ABUSE, COMPROMISED, SCHOOL_REQUEST, LEGAL, OTHER; MODERATION_CASE for case decisions);
    the optional note (at most 500 characters) is kept only in the append-only lock history, never in the audit log. A platform
    unlock may lift a lock that a case applied; the case history is not rewritten.

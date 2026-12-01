@@ -23,13 +23,18 @@ import com.nemaz.school.identity.AccountLocks;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Platform locks of accounts (M13d, docs/Safeguarding_Rules.md S7.1): the one place that turns an account LOCKED or ACTIVE again,
  * for the platform endpoints and for moderation cases ({@link AccountLocks}).
  * <ul>
- * <li>The account row is locked ({@code for update}) before it is judged, so two concurrent locks cannot both succeed.</li>
+ * <li>The account row is locked ({@code for no key update}) before it is judged, so two concurrent locks cannot both succeed.
+ * The last ACTIVE platform administrator is never locked (409 {@code user.last_platform_admin}, audited DENIED); locks of
+ * administrators are serialized by a transaction-scoped advisory lock taken before the row lock.</li>
  * <li>Nobody locks themself (409 {@code user.cannot_lock_self}); only a PLATFORM_ADMIN acts on "platform staff" (an ACTIVE role
  * at PLATFORM or COUNTRY scope, {@link RoleAssignments#platformStaffRoles}), everybody else gets 403
  * {@code user.lock_not_allowed}; a LOCKED account is not locked again (409 {@code user.already_locked}), a not LOCKED one not
@@ -58,8 +63,19 @@ public class AccountLockService implements AccountLocks {
 
 	private final Clock clock;
 
+	/** Writes the DENIED audit row of a refused lock in its own transaction (the caller's rolls back with the refusal). */
+	private final TransactionTemplate independent;
+
+	/**
+	 * Key of the transaction-scoped advisory lock that serializes every lock of a platform administrator, so that two
+	 * administrators locking each other at the same time cannot both succeed.
+	 */
+	static final long LAST_ADMIN_LOCK_KEY = 0x13D0A01A57L;
+
 	AccountLockService(JdbcClient jdbc, TokenService tokens, UserSnapshotCache snapshots, RoleAssignments roles,
-			AuditLog audit, Clock clock) {
+			AuditLog audit, Clock clock, PlatformTransactionManager transactions) {
+		this.independent = new TransactionTemplate(transactions);
+		this.independent.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 		this.jdbc = jdbc;
 		this.tokens = tokens;
 		this.snapshots = snapshots;
@@ -124,6 +140,7 @@ public class AccountLockService implements AccountLocks {
 		if (!"ACTIVE".equals(account.status())) {
 			throw ApiException.conflict("user.not_lockable");
 		}
+		requireNotLastPlatformAdmin(userId, reason.name(), "PLATFORM", null);
 		applyLock(userId);
 		record(userId, actor.userId(), LockAction.LOCK, reason.name(), note, null);
 		this.audit.record(AuditEntry.of("user.lock", AuditOutcome.SUCCESS)
@@ -219,6 +236,7 @@ public class AccountLockService implements AccountLocks {
 		if (!"ACTIVE".equals(account.status())) {
 			return Result.NOT_APPLICABLE;
 		}
+		requireNotLastPlatformAdmin(userId, LockReasonCode.MODERATION_CASE.name(), "MODERATION_CASE", caseId);
 		applyLock(userId);
 		record(userId, actor.userId(), LockAction.LOCK, LockReasonCode.MODERATION_CASE.name(), null, caseId);
 		this.audit.record(AuditEntry.of("user.lock", AuditOutcome.SUCCESS)
@@ -259,14 +277,78 @@ public class AccountLockService implements AccountLocks {
 			.anyMatch((g) -> RoleCodes.PLATFORM_ADMIN.equals(g.roleCode()) && g.scope().level() == ScopeLevel.PLATFORM);
 	}
 
+	/**
+	 * A lock never leaves the platform without an administrator: when the target holds an ACTIVE PLATFORM_ADMIN role and no
+	 * other ACTIVE, not deleted account holds one, the lock is refused with 409 {@code user.last_platform_admin} and a DENIED
+	 * audit row (written in its own transaction, since the caller's rolls back with the refusal). Decided under a
+	 * transaction-scoped advisory lock that every lock of a platform administrator takes after the target's row lock, so such
+	 * locks are serialized and the count reads the committed state of the others.
+	 */
+	private void requireNotLastPlatformAdmin(UUID userId, String reasonCode, String source, UUID caseId) {
+		boolean admin = this.jdbc.sql("""
+				select exists (select 1 from role_assignments where user_id = :u and role_code = 'PLATFORM_ADMIN'
+				               and scope_type = 'PLATFORM' and status = 'ACTIVE')""")
+			.param("u", userId)
+			.query(Boolean.class)
+			.single();
+		if (!admin) {
+			return;
+		}
+		serializeAdminLocks(); // already held since lockRow: re-entrant within the transaction
+		long others = this.jdbc.sql("""
+				select count(distinct ra.user_id) from role_assignments ra join users u on u.id = ra.user_id
+				where ra.role_code = 'PLATFORM_ADMIN' and ra.scope_type = 'PLATFORM' and ra.status = 'ACTIVE'
+				  and u.status = 'ACTIVE' and u.deleted_at is null and ra.user_id <> :u""")
+			.param("u", userId)
+			.query(Long.class)
+			.single();
+		if (others > 0) {
+			return;
+		}
+		this.independent.executeWithoutResult((status) -> {
+			AuditEntry entry = AuditEntry.of("user.lock", AuditOutcome.DENIED)
+				.target("user", userId)
+				.metadata("reasonCode", reasonCode)
+				.metadata("source", source)
+				.metadata("refusal", "user.last_platform_admin");
+			if (caseId != null) {
+				entry.metadata("caseId", caseId.toString());
+			}
+			this.audit.record(entry);
+		});
+		throw ApiException.conflict("user.last_platform_admin");
+	}
+
+	private void serializeAdminLocks() {
+		this.jdbc.sql("select 1 from (select pg_advisory_xact_lock(:key)) as locked")
+			.param("key", LAST_ADMIN_LOCK_KEY)
+			.query(Integer.class)
+			.single();
+	}
+
 	private void requireMayActOn(CurrentUser actor, UUID userId) {
 		if (!this.roles.platformStaffRoles(userId).isEmpty() && !isPlatformAdmin(actor)) {
 			throw ApiException.forbidden("user.lock_not_allowed");
 		}
 	}
 
+	/**
+	 * Locks the account row. When the account holds an ACTIVE PLATFORM_ADMIN assignment, the advisory lock of
+	 * {@link #requireNotLastPlatformAdmin} is taken FIRST, so concurrent changes of administrators queue on it before any row
+	 * lock (no lock-order deadlock). {@code for no key update} keeps foreign-key checks of other transactions (an actor id in
+	 * {@code account_lock_actions}) from waiting on the row.
+	 */
 	private java.util.Optional<Account> lockRow(UUID userId) {
-		return this.jdbc.sql("select status, deleted_at is not null as deleted from users where id = :id for update")
+		boolean admin = this.jdbc.sql("""
+				select exists (select 1 from role_assignments where user_id = :u and role_code = 'PLATFORM_ADMIN'
+				               and scope_type = 'PLATFORM' and status = 'ACTIVE')""")
+			.param("u", userId)
+			.query(Boolean.class)
+			.single();
+		if (admin) {
+			serializeAdminLocks();
+		}
+		return this.jdbc.sql("select status, deleted_at is not null as deleted from users where id = :id for no key update")
 			.param("id", userId)
 			.query((rs, i) -> new Account(rs.getString("status"), rs.getBoolean("deleted")))
 			.optional();

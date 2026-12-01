@@ -46,6 +46,119 @@ class PlatformUserAdministrationTest extends AuthTestSupport {
 			.content(this.json.writeValueAsString(body)));
 	}
 
+	@org.springframework.beans.factory.annotation.Autowired
+	com.nemaz.school.identity.application.AccountLockService locks;
+
+	/** An actor whose request grants say PLATFORM_ADMIN (the grants a token carries), whatever the database says now. */
+	private static com.nemaz.school.common.security.CurrentUser adminActor(UUID id) {
+		return new com.nemaz.school.common.security.CurrentUser(id, null, null,
+				List.of(new com.nemaz.school.common.security.RoleGrant("PLATFORM_ADMIN",
+						com.nemaz.school.common.security.AccessScope.platform(), java.util.Set.of())));
+	}
+
+	/**
+	 * Runs {@code body} while the given users are the only ACTIVE platform administrators: every other ACTIVE PLATFORM_ADMIN
+	 * assignment is set REVOKED in the database and restored afterwards (tests run one at a time; grants are read here from the
+	 * database, never from the cache).
+	 */
+	private void withOnlyAdmins(List<UUID> admins, org.junit.jupiter.api.function.Executable body) throws Throwable {
+		List<UUID> revoked = this.jdbc.queryForList("""
+				update role_assignments set status = 'REVOKED', revoked_at = now()
+				where role_code = 'PLATFORM_ADMIN' and status = 'ACTIVE' and not (user_id = any (?))
+				returning id""", UUID.class, (Object) admins.toArray(UUID[]::new));
+		try {
+			body.execute();
+		}
+		finally {
+			for (UUID id : revoked) {
+				this.jdbc.update("update role_assignments set status = 'ACTIVE', revoked_at = null where id = ?", id);
+			}
+		}
+	}
+
+	@Test
+	void theLastActivePlatformAdministratorIsNeverLocked() throws Throwable {
+		UUID last = this.personas.withRole("last-admin", "PLATFORM_ADMIN", com.nemaz.school.common.security.AccessScope.platform())
+			.userId();
+		// the actor's own assignment no longer counts (revoked since its token was issued): nobody else would be left
+		UUID formerAdmin = this.personas.createUser("last-admin-actor", "ACTIVE");
+		UUID caseId = UUID.randomUUID();
+		withOnlyAdmins(List.of(last), () -> {
+			assertThat(org.assertj.core.api.Assertions.catchThrowableOfType(com.nemaz.school.common.error.ApiException.class,
+					() -> this.locks.lock(adminActor(formerAdmin), last,
+							com.nemaz.school.identity.application.AccountLockService.LockReason.ABUSE, "CANARY-LAST-NOTE"))
+				.code()).isEqualTo("user.last_platform_admin");
+			// the moderation-case path is refused the same way
+			assertThat(org.assertj.core.api.Assertions.catchThrowableOfType(com.nemaz.school.common.error.ApiException.class,
+					() -> this.locks.lockForCase(adminActor(formerAdmin), last, caseId))
+				.code()).isEqualTo("user.last_platform_admin");
+		});
+		assertThat(this.jdbc.queryForObject("select status from users where id = ?", String.class, last)).isEqualTo("ACTIVE");
+		assertThat(this.jdbc.queryForObject("select count(*) from account_lock_actions where user_id = ?", Integer.class, last)).isZero();
+		// both refusals are audited DENIED (they outlive the rolled-back transaction), without the note
+		assertThat(this.jdbc.queryForList("""
+				select metadata->>'source' from audit_logs where action = 'user.lock' and outcome = 'DENIED' and target_id = ?
+				  and metadata->>'refusal' = 'user.last_platform_admin' order by id""", String.class, last))
+			.containsExactly("PLATFORM", "MODERATION_CASE");
+		assertThat(this.jdbc.queryForList("select row_to_json(a)::text from audit_logs a where target_id = ?", String.class, last))
+			.allSatisfy((row) -> assertThat(row).doesNotContain("CANARY"));
+	}
+
+	@Test
+	void withTwoAdministratorsOneLocksTheOtherButNotBothAtOnce() throws Throwable {
+		Persona first = this.personas.withRole("two-admins-a", "PLATFORM_ADMIN", com.nemaz.school.common.security.AccessScope.platform());
+		Persona second = this.personas.withRole("two-admins-b", "PLATFORM_ADMIN", com.nemaz.school.common.security.AccessScope.platform());
+		withOnlyAdmins(List.of(first.userId(), second.userId()), () -> {
+			// sequentially: the first lock succeeds, the reverse one would leave nobody and is refused
+			this.locks.lock(adminActor(first.userId()), second.userId(),
+					com.nemaz.school.identity.application.AccountLockService.LockReason.COMPROMISED, null);
+			assertThat(org.assertj.core.api.Assertions.catchThrowableOfType(com.nemaz.school.common.error.ApiException.class,
+					() -> this.locks.lock(adminActor(second.userId()), first.userId(),
+							com.nemaz.school.identity.application.AccountLockService.LockReason.COMPROMISED, null))
+				.code()).isEqualTo("user.last_platform_admin");
+			this.locks.unlock(adminActor(first.userId()), second.userId(),
+					com.nemaz.school.identity.application.AccountLockService.LockReason.OTHER, null);
+
+			// concurrently: two administrators lock each other at the same moment; exactly one succeeds
+			for (int round = 0; round < 5; round++) {
+				java.util.concurrent.CyclicBarrier start = new java.util.concurrent.CyclicBarrier(2);
+				java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+				try {
+					List<java.util.concurrent.Future<String>> results = pool.invokeAll(List.of(
+							() -> attempt(start, first.userId(), second.userId()),
+							() -> attempt(start, second.userId(), first.userId())));
+					List<String> outcomes = new java.util.ArrayList<>();
+					for (java.util.concurrent.Future<String> result : results) {
+						outcomes.add(result.get());
+					}
+					assertThat(outcomes).as("round " + round).containsExactlyInAnyOrder("LOCKED", "user.last_platform_admin");
+					assertThat(this.jdbc.queryForObject("select count(*) from users where id in (?, ?) and status = 'ACTIVE'",
+							Integer.class, first.userId(), second.userId())).isEqualTo(1);
+				}
+				finally {
+					pool.shutdownNow();
+				}
+				// unlock whoever was locked, for the next round
+				UUID locked = this.jdbc.queryForObject("select id from users where id in (?, ?) and status = 'LOCKED'", UUID.class,
+						first.userId(), second.userId());
+				UUID other = locked.equals(first.userId()) ? second.userId() : first.userId();
+				this.locks.unlock(adminActor(other), locked, com.nemaz.school.identity.application.AccountLockService.LockReason.OTHER,
+						null);
+			}
+		});
+	}
+
+	private String attempt(java.util.concurrent.CyclicBarrier start, UUID actor, UUID target) throws Exception {
+		start.await();
+		try {
+			return this.locks.lock(adminActor(actor), target, com.nemaz.school.identity.application.AccountLockService.LockReason.ABUSE,
+					null).status();
+		}
+		catch (com.nemaz.school.common.error.ApiException ex) {
+			return ex.code();
+		}
+	}
+
 	private TestUser emailUser(String email) {
 		return user(Personas.newPhone(), email, "ACTIVE", true);
 	}
