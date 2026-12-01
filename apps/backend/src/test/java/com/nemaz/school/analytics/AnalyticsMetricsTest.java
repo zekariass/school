@@ -223,17 +223,23 @@ class AnalyticsMetricsTest extends AnalyticsTestBase {
 		classCreatedAt(school, "today", Timestamp.from(this.clock.instant()));
 		// seven days on, the school-local day on which the class was created is complete and inside the eight-day window
 		this.clock.advance(Duration.ofDays(3));
-		Integer written = this.job.run();
-		assertThat(written).isNotNull();
-		LocalDate created = LocalDate.ofInstant(this.clock.instant().minus(Duration.ofDays(3)), ZONE);
-		assertThat(rows(school).get(key(created, "classes.created"))).isNotNull();
-		assertThat(rows(school).get(key(created, "classes.created"))[0]).isEqualTo(1);
-		// running the whole job again leaves the school's rows exactly as they were
-		Map<String, long[]> before = rows(school);
-		this.job.run();
-		Map<String, long[]> after = rows(school);
-		assertThat(after.keySet()).isEqualTo(before.keySet());
-		before.forEach((k, v) -> assertThat(after.get(k)).as(k).isEqualTo(v));
+		try {
+			Integer written = this.job.run();
+			assertThat(written).isNotNull();
+			LocalDate created = LocalDate.ofInstant(this.clock.instant().minus(Duration.ofDays(3)), ZONE);
+			assertThat(rows(school).get(key(created, "classes.created"))).isNotNull();
+			assertThat(rows(school).get(key(created, "classes.created"))[0]).isEqualTo(1);
+			// running the whole job again leaves the school's rows exactly as they were
+			Map<String, long[]> before = rows(school);
+			this.job.run();
+			Map<String, long[]> after = rows(school);
+			assertThat(after.keySet()).isEqualTo(before.keySet());
+			before.forEach((k, v) -> assertThat(after.get(k)).as(k).isEqualTo(v));
+		}
+		finally {
+			// the job wrote figures for every school of the shared database: leave none behind
+			this.jdbc.update("delete from analytics_daily where day >= current_date - 30");
+		}
 	}
 
 	@Test
@@ -252,9 +258,9 @@ class AnalyticsMetricsTest extends AnalyticsTestBase {
 	@Test
 	void nothingButMetricNamesCodesAndNumbersIsStored() {
 		UUID school = school("analytics-privacy");
-		UUID teacher = this.personas.newTeacher(school, CANARY + "teacher");
-		UUID student = this.personas.newStudent(school, CANARY + "student");
-		classCreatedAt(school, CANARY + "class", at(D, 9, 0));
+		UUID teacher = this.personas.newTeacher(school, MARKER + "teacher");
+		UUID student = this.personas.newStudent(school, MARKER + "student");
+		classCreatedAt(school, MARKER + "class", at(D, 9, 0));
 		importJob(school, "STUDENTS", "COMPLETED", at(D, 10, 0));
 		guardianLink(school, at(D, 9, 0), at(D, 10, 0));
 		announcement(school, at(D, 9, 0));
@@ -274,7 +280,7 @@ class AnalyticsMetricsTest extends AnalyticsTestBase {
 				if (rs.getMetaData().getColumnName(i).equals("school_id")) {
 					continue;
 				}
-				assertThat(cell).as(rs.getMetaData().getColumnName(i)).doesNotContain(CANARY).doesNotContain("@");
+				assertThat(cell).as(rs.getMetaData().getColumnName(i)).doesNotContain(MARKER).doesNotContain("@");
 				assertThat(UUID_SHAPE.matcher(cell).find()).as(rs.getMetaData().getColumnName(i) + " holds no id").isFalse();
 			}
 			assertThat(rs.getString("dimension")).matches(AnalyticsMetrics.DIMENSION);

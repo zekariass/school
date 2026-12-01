@@ -137,7 +137,7 @@ class AnalyticsApiTest extends AnalyticsTestBase {
 			.getResponse()
 			.getContentAsString();
 		assertThat(UUID_SHAPE.matcher(body).find()).as("no id in the answer").isFalse();
-		assertThat(body).doesNotContain(CANARY).doesNotContain("@");
+		assertThat(body).doesNotContain(MARKER).doesNotContain("@");
 		Set<String> fields = new HashSet<>();
 		collectFields(this.json.readTree(body), fields);
 		assertThat(fields).isNotEmpty().isSubsetOf(FIELDS);

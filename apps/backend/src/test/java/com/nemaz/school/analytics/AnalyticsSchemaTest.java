@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * The privacy canary of the analytics store (M14a, D44): it holds a day, a school, a metric name, a dimension code and two
+ * The privacy marker of the analytics store (M14a, D44): it holds a day, a school, a metric name, a dimension code and two
  * numbers, and nothing else. A new column, or any column that could hold a person, a child, a name, text, a device or an
  * address, fails the build; the decision (docs/Spec_Review.md D44) has to be revisited before this test is changed.
  */
@@ -80,8 +80,13 @@ class AnalyticsSchemaTest {
 			assertThatThrownBy(() -> insert(school, "classes.created", bad)).as(bad).isInstanceOf(DataIntegrityViolationException.class);
 		}
 		assertThatThrownBy(() -> insert(school, "Not A Metric", "")).isInstanceOf(DataIntegrityViolationException.class);
-		insert(school, "import.completed", "STUDENTS");
-		insert(school, "classes.created", "");
+		try {
+			insert(school, "import.completed", "STUDENTS");
+			insert(school, "classes.created", "");
+		}
+		finally {
+			this.jdbc.update("delete from analytics_daily where school_id = ?", school);
+		}
 	}
 
 	private void insert(UUID school, String metric, String dimension) {
