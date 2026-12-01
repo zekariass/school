@@ -5,6 +5,7 @@ import { ActivityIndicator, RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ClassAnnouncementButton } from '@/components/announcements/school-entry';
+import { ClassQrButtons } from '@/components/attendance-qr/entries';
 import { ClassBadge } from '@/components/class-card';
 import { ClassPortfolioButtons } from '@/components/portfolio/class-actions';
 import { ProblemBanner } from '@/components/problem-banner';
@@ -15,7 +16,7 @@ import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
 import { canEditRoster, teacherNames } from '@/lib/people/classes';
 import { useClassDetail, useClassTeachers, useMyClass, useRoster } from '@/lib/people/queries';
 import { useAttentionOperations } from '@/lib/sync/runtime';
-import { isAttendanceOp } from '@/lib/sync/types';
+import { isRollOp } from '@/lib/sync/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 /** A class: its details, the roster as an avatar wall and the roster actions. */
@@ -30,7 +31,7 @@ export default function ClassDetail() {
   const roster = useRoster(schoolId, classId);
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
-  const attentionCount = useAttentionOperations().filter((op) => isAttendanceOp(op) && op.classId === classId).length;
+  const attentionCount = useAttentionOperations().filter((op) => isRollOp(op) && op.classId === classId).length;
 
   async function refresh() {
     setRefreshing(true);
@@ -104,6 +105,7 @@ export default function ClassDetail() {
                 label={t('mobile.attendance.open')}
                 onPress={() => router.push({ pathname: '/class/[classId]/attendance', params: { classId: cls.id } })}
               />
+              <ClassQrButtons schoolId={cls.schoolId} classId={cls.id} />
               <Button
                 variant="secondary"
                 label={t('mobile.feed.openClassFeed')}

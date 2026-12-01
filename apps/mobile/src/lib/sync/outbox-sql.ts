@@ -4,6 +4,7 @@ import {
   type AttendanceMark,
   type AttendancePayload,
   type AwardPayload,
+  type CheckinPayload,
   type ConflictEntry,
   type ConflictState,
   type OperationProblem,
@@ -64,6 +65,25 @@ export const OUTBOX_STATEMENTS: readonly string[] = [
   'DROP TABLE sync_outbox',
 ];
 
+/**
+ * Migration 5 of the local database (M7e): one nullable column for the sealed token of a queued card scan. It holds
+ * AES-GCM ciphertext (see {@link TokenSealer}) and nothing else; it is cleared when the operation settles and the row
+ * disappears with the operation. A scan's payload (`payload`) never holds the token.
+ */
+export const OUTBOX_SEALED_TOKEN_STATEMENTS: readonly string[] = ['ALTER TABLE outbox_operations ADD COLUMN sealed_token TEXT'];
+
+/**
+ * Seals a card's token for the disk. The implementation (`token-seal.ts`) uses AES-GCM with a key that lives only in the
+ * keychain/keystore (`expo-secure-store`), bound to the operation id; deleting the key (`wipeOfflineData`) makes every
+ * sealed token that is still anywhere on the disk (free SQLite pages, a backup) unreadable. A test double stands in for it
+ * in tests.
+ */
+export interface TokenSealer {
+  seal(token: string, opId: string): Promise<string>;
+  /** Null when it cannot be opened (another key, another row, damaged): the scan is then reported as lost. */
+  open(sealed: string, opId: string): Promise<string | null>;
+}
+
 interface Row {
   op_id: string;
   owner_id: string;
@@ -81,6 +101,7 @@ interface Row {
   attempts: number;
   next_attempt_at: number;
   settled_at: number | null;
+  sealed_token?: string | null;
 }
 
 function parseJson(text: string | null): unknown {
@@ -155,10 +176,24 @@ function readConflict(value: unknown): ConflictState | undefined {
   return { sessionVersion: typeof raw.sessionVersion === 'number' ? raw.sessionVersion : null, entries };
 }
 
+const SLOT_LIMIT = 10;
+
+function readCheckin(value: unknown): CheckinPayload {
+  const raw = asRecord(value);
+  return {
+    date: typeof raw.date === 'string' ? raw.date : '',
+    slot: typeof raw.slot === 'string' ? raw.slot.slice(0, SLOT_LIMIT) : '',
+    ...(typeof raw.subjectId === 'string' ? { subjectId: raw.subjectId } : {}),
+    status: raw.status === 'LATE' ? 'LATE' : 'PRESENT',
+    ...(typeof raw.minutesLate === 'number' ? { minutesLate: raw.minutesLate } : {}),
+  };
+}
+
 const STATUSES: readonly OperationStatus[] = ['PENDING', 'CONFLICT', 'REJECTED', 'EXPIRED'];
 
 function toItem(row: Row): QueuedOperation {
-  const type: OperationType = row.op_type === 'ATTENDANCE_MARK' ? 'ATTENDANCE_MARK' : 'POINT_AWARD';
+  const type: OperationType =
+    row.op_type === 'ATTENDANCE_MARK' ? 'ATTENDANCE_MARK' : row.op_type === 'ATTENDANCE_CHECKIN' ? 'ATTENDANCE_CHECKIN' : 'POINT_AWARD';
   const status = STATUSES.find((candidate) => candidate === row.status) ?? 'PENDING';
   const problem: OperationProblem | undefined =
     row.problem_code !== null
@@ -180,30 +215,53 @@ function toItem(row: Row): QueuedOperation {
     ...(row.settled_at !== null ? { settledAt: row.settled_at } : {}),
   };
   const payload = parseJson(row.payload);
-  return type === 'ATTENDANCE_MARK'
-    ? { ...base, type, payload: readAttendance(payload) }
-    : { ...base, type, payload: readAward(payload) };
+  if (type === 'ATTENDANCE_MARK') return { ...base, type, payload: readAttendance(payload) };
+  if (type === 'ATTENDANCE_CHECKIN') return { ...base, type, payload: readCheckin(payload) };
+  return { ...base, type, payload: readAward(payload) };
 }
 
 /** What goes to the disk for a payload: the known fields only, so a note can never be written by accident. */
 function payloadText(item: Pick<QueuedOperation, 'type' | 'payload'>): string {
   if (item.type === 'ATTENDANCE_MARK') return JSON.stringify(readAttendance(item.payload));
+  if (item.type === 'ATTENDANCE_CHECKIN') return JSON.stringify(readCheckin(item.payload));
   return JSON.stringify(readAward(item.payload));
 }
 
-export function sqlOutboxStorage(db: () => Promise<OutboxDatabase>): OutboxStorage {
+/**
+ * `sealer` is what keeps a queued card scan's token off the disk in the clear. Without one (or when sealing fails) the
+ * token is simply not stored: the scan is reported as lost after a restart, never written unprotected.
+ */
+export function sqlOutboxStorage(db: () => Promise<OutboxDatabase>, sealer?: TokenSealer): OutboxStorage {
   return {
     async load() {
       const rows = await (await db()).getAllAsync<Row>('SELECT * FROM outbox_operations ORDER BY seq', []);
-      return rows.map(toItem);
+      const items: QueuedOperation[] = [];
+      for (const row of rows) {
+        const item = toItem(row);
+        if (item.type === 'ATTENDANCE_CHECKIN' && item.status === 'PENDING' && row.sealed_token && sealer) {
+          let token: string | null = null;
+          try {
+            token = await sealer.open(row.sealed_token, row.op_id);
+          } catch {
+            token = null;
+          }
+          items.push(token ? { ...item, volatile: { token } } : item);
+        } else {
+          items.push(item);
+        }
+      }
+      return items;
     },
     async insert(item) {
+      // Sealed first: when the sealer fails the row is never written (the caller is told), so no scan is half stored.
+      const token = item.type === 'ATTENDANCE_CHECKIN' ? item.volatile?.token : undefined;
+      const sealed = token && sealer ? await sealer.seal(token, item.opId) : null;
       await (
         await db()
       ).runAsync(
         `INSERT OR IGNORE INTO outbox_operations
-          (op_id, owner_id, op_type, school_id, class_id, base_version, payload, status, created_at, attempts, next_attempt_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          (op_id, owner_id, op_type, school_id, class_id, base_version, payload, status, created_at, attempts, next_attempt_at, sealed_token)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           item.opId,
           item.ownerId,
@@ -216,6 +274,7 @@ export function sqlOutboxStorage(db: () => Promise<OutboxDatabase>): OutboxStora
           item.createdAt,
           item.attempts,
           item.nextAttemptAt,
+          sealed,
         ],
       );
     },
@@ -238,7 +297,7 @@ export function sqlOutboxStorage(db: () => Promise<OutboxDatabase>): OutboxStora
         await db()
       ).runAsync(
         `UPDATE outbox_operations
-            SET status = ?, problem_status = ?, problem_code = ?, problem_detail = ?, conflict = ?, settled_at = ?
+            SET status = ?, problem_status = ?, problem_code = ?, problem_detail = ?, conflict = ?, settled_at = ?, sealed_token = NULL
           WHERE op_id = ?`,
         [
           patch.status,

@@ -9,6 +9,7 @@ import { useTranslations } from 'use-intl';
 import { DateSwitcher } from '@/components/attendance/date-switcher';
 import { PeriodPicker } from '@/components/attendance/period-picker';
 import { RollRow } from '@/components/attendance/roll-row';
+import { ClassQrButtons } from '@/components/attendance-qr/entries';
 import { StudentSheet } from '@/components/attendance/student-sheet';
 import { styleOf } from '@/components/attendance/status-style';
 import { ProblemBanner } from '@/components/problem-banner';
@@ -35,7 +36,7 @@ import { useAgeText } from '@/lib/sync/age-text';
 import { isCivilDate } from '@/lib/sync/operations';
 import { isUuid } from '@/lib/sync/types';
 import { syncEngine, useAttentionOperations, usePendingOperations } from '@/lib/sync/runtime';
-import { isAttendanceOp, type AttendanceStatus } from '@/lib/sync/types';
+import { isRollOp, type AttendanceStatus } from '@/lib/sync/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 /**
@@ -95,7 +96,7 @@ export default function ClassAttendance() {
   const editor = useRollEditor({ roll, ownerId: me.data?.id, editability: mode, subjectId: subject.subjectId, groupId });
   const readOnly = mode.kind === 'locked' || mode.kind === 'stale';
 
-  const issues = attention.filter((op) => isAttendanceOp(op) && op.classId === classId).length;
+  const issues = attention.filter((op) => isRollOp(op) && op.classId === classId).length;
   const sheetStudent = students.find((student) => student.studentId === sheetFor) ?? null;
   const today = roll ? localDateIn(roll.timeZone, now) : null;
   const offline = network.isConnected === false;
@@ -240,6 +241,12 @@ export default function ClassAttendance() {
           classId={classId!}
           loading={query.isFetching && !query.isPending}
         />
+
+        {roll && today && roll.date === today && !archived ? (
+          <View style={{ gap: spacing[2] }}>
+            <ClassQrButtons schoolId={roll.schoolId} classId={classId!} slot={roll.slot} subject={subject.subjectId} />
+          </View>
+        ) : null}
 
         {issues > 0 ? (
           <Pressable

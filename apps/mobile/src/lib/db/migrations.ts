@@ -1,5 +1,5 @@
 import { OFFLINE_CACHE_STATEMENTS } from '@/lib/offline/cache-sql';
-import { OUTBOX_STATEMENTS } from '@/lib/sync/outbox-sql';
+import { OUTBOX_SEALED_TOKEN_STATEMENTS, OUTBOX_STATEMENTS } from '@/lib/sync/outbox-sql';
 
 /** Migration 2 as shipped with M6c (frozen: a later migration copies its rows and drops the table). */
 const M6C_AWARD_QUEUE_STATEMENTS: readonly string[] = [
@@ -74,6 +74,12 @@ export const MIGRATIONS: readonly Migration[] = [
     version: 4,
     name: 'create_offline_cache',
     statements: OFFLINE_CACHE_STATEMENTS,
+  },
+  {
+    // QR check-in (M7e): the sealed token of a queued card scan (ciphertext only, cleared when the scan is settled).
+    version: 5,
+    name: 'add_outbox_sealed_token',
+    statements: OUTBOX_SEALED_TOKEN_STATEMENTS,
   },
 ];
 

@@ -4,6 +4,7 @@ import {
   isUuid,
   type AttendanceMark,
   type AttendancePayload,
+  type CheckinPayload,
   type ConflictEntry,
   type ConflictState,
   type NewOperation,
@@ -27,6 +28,14 @@ export function isCivilDate(value: unknown): value is string {
   const date = new Date(Date.UTC(year, month - 1, day));
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
+
+/**
+ * A card's token as the API issues it: 22 URL-safe base64 characters (128 random bits). Anything of a plausible shape is
+ * accepted (the server decides what is valid: it answers every unknown card the same way); the limits only keep junk, and
+ * anything that is not plain ASCII, out of the outbox. The server's own limit is 64.
+ */
+export const CARD_TOKEN_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
+export const isCardToken = (value: unknown): value is string => typeof value === 'string' && CARD_TOKEN_PATTERN.test(value);
 
 const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 0;
 
@@ -52,6 +61,13 @@ export function isValidOperation(op: NewOperation | QueuedOperation): boolean {
     if (new Set(records.map((record) => record.studentId)).size !== records.length) return false;
     if (!records.every(isValidMark)) return false;
     if (overrideReason !== undefined && (overrideReason.length === 0 || overrideReason.length > 500)) return false;
+  } else if (op.type === 'ATTENDANCE_CHECKIN') {
+    const { date, slot, subjectId, status, minutesLate } = op.payload;
+    if (!isCivilDate(date) || !slot || slot.length > 10) return false;
+    if (subjectId !== undefined && !(isUuid(subjectId) && isPeriodSlot(slot))) return false;
+    // A scan never marks absent (the API refuses it: `attendance.checkin_status_invalid`).
+    if (status !== 'PRESENT' && status !== 'LATE') return false;
+    if (minutesLate !== undefined && !(status === 'LATE' && Number.isInteger(minutesLate) && minutesLate >= 1 && minutesLate <= 600)) return false;
   } else {
     const { categoryId, studentIds, wholeClass, points } = op.payload;
     if (!isUuid(categoryId)) return false;
@@ -81,6 +97,16 @@ export function cleanPayload<T extends NewOperation | QueuedOperation>(op: T): T
       ...(op.payload.groupId !== undefined ? { groupId: op.payload.groupId } : {}),
       records,
       ...(op.payload.overrideReason !== undefined ? { overrideReason: op.payload.overrideReason } : {}),
+    };
+    return { ...op, payload };
+  }
+  if (op.type === 'ATTENDANCE_CHECKIN') {
+    const payload: CheckinPayload = {
+      date: op.payload.date,
+      slot: op.payload.slot,
+      ...(op.payload.subjectId !== undefined ? { subjectId: op.payload.subjectId } : {}),
+      status: op.payload.status,
+      ...(op.payload.minutesLate !== undefined ? { minutesLate: op.payload.minutesLate } : {}),
     };
     return { ...op, payload };
   }
@@ -202,6 +228,34 @@ export function conflictFromState(state: unknown): ConflictState | null {
       submitted: outcome.submitted!,
     }));
   return entries.length > 0 ? { sessionVersion, entries } : null;
+}
+
+/**
+ * The clash of a card scan (REJECTED_CONFLICT of the check-in: the roll holds another mark, nothing was overwritten) as
+ * the same entry the roll's conflicts use, so the teacher settles it on the same screen ("keep theirs" / "use mine").
+ * The state is the API's `CheckinResult`: `person.personId` (only for a student on the roll) and `current`, the stored
+ * mark. Null when the state does not name both.
+ */
+export function conflictFromCheckinState(state: unknown, submitted: Pick<CheckinPayload, 'status' | 'minutesLate'>): ConflictState | null {
+  const root = asRecord(state);
+  const person = asRecord(root?.person);
+  const current = asRecord(root?.current);
+  if (!person || !current || !isUuid(person.personId) || !isAttendanceStatus(current.status)) return null;
+  return {
+    sessionVersion: null,
+    entries: [
+      {
+        studentId: person.personId,
+        stored: {
+          status: current.status,
+          minutesLate: numberOrNull(current.minutesLate),
+          version: numberOrNull(current.version),
+          recordedBy: typeof current.recordedBy === 'string' ? current.recordedBy : null,
+        },
+        submitted: { status: submitted.status, minutesLate: submitted.minutesLate ?? null },
+      },
+    ],
+  };
 }
 
 export { isAttendanceOp };

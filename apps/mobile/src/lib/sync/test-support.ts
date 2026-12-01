@@ -48,6 +48,67 @@ export class MemoryStorage implements OutboxStorage {
   }
 }
 
+/**
+ * A storage that keeps a queued card scan's token the way the SQL storage does: sealed (here: reversed text, so a test can
+ * look at what "the disk" holds and see that it is never the token), handed back by `load()` while the scan is pending, and
+ * gone the moment the scan settles, is removed or the outbox is cleared.
+ */
+export class SealingMemoryStorage extends MemoryStorage {
+  sealed = new Map<string, string>();
+  private static seal = (token: string) => `sealed:${[...token].reverse().join('')}`;
+  private static open = (sealed: string) => [...sealed.slice('sealed:'.length)].reverse().join('');
+
+  override async load() {
+    return this.rows.map((row) => {
+      const sealed = this.sealed.get(row.opId);
+      return row.status === 'PENDING' && sealed ? ({ ...row, volatile: { token: SealingMemoryStorage.open(sealed) } } as QueuedOperation) : { ...row };
+    });
+  }
+  override async insert(item: QueuedOperation) {
+    if (item.type === 'ATTENDANCE_CHECKIN' && item.volatile?.token) this.sealed.set(item.opId, SealingMemoryStorage.seal(item.volatile.token));
+    await super.insert(item);
+  }
+  override async settle(opId: string, patch: Parameters<MemoryStorage['settle']>[1]) {
+    this.sealed.delete(opId);
+    await super.settle(opId, patch);
+  }
+  override async remove(opId: string) {
+    this.sealed.delete(opId);
+    await super.remove(opId);
+  }
+  override async clear() {
+    this.sealed.clear();
+    await super.clear();
+  }
+}
+
+/** A valid card token (22 URL-safe characters) for scan number `n`. */
+export const tokenOf = (n: number): string => `Zm9vYmFyYmF6cXV4${String(n).padStart(6, '0')}`;
+
+export function checkin(
+  n: number,
+  overrides: { classId?: string; date?: string; slot?: string; subjectId?: string; status?: 'PRESENT' | 'LATE'; minutesLate?: number } = {},
+): NewOperation {
+  return {
+    type: 'ATTENDANCE_CHECKIN',
+    opId: u(n),
+    ownerId: owner,
+    schoolId: SCHOOL,
+    classId: overrides.classId ?? CLASS,
+    baseVersion: null,
+    payload: {
+      date: overrides.date ?? '2026-12-01',
+      slot: overrides.slot ?? 'DAY',
+      ...(overrides.subjectId ? { subjectId: overrides.subjectId } : {}),
+      status: overrides.status ?? 'PRESENT',
+      ...(overrides.minutesLate !== undefined ? { minutesLate: overrides.minutesLate } : {}),
+    },
+  };
+}
+
+/** The API's `CheckinResult` as the state of a sync result. */
+export const checkinState = (result: string, extra: Record<string, unknown> = {}): unknown => ({ result, ...extra });
+
 export const owner = 'teacher-1';
 export const SCHOOL = u(900);
 export const CLASS = u(901);

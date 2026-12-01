@@ -6,12 +6,13 @@
  * free-text note about a child (see `QueuedOperation.volatile` for the one memory-only exception).
  */
 
-export type OperationType = 'ATTENDANCE_MARK' | 'POINT_AWARD';
+export type OperationType = 'ATTENDANCE_MARK' | 'POINT_AWARD' | 'ATTENDANCE_CHECKIN';
 
 /** The API's `entityType` for each operation type. */
 export const ENTITY_TYPE: Readonly<Record<OperationType, string>> = {
   ATTENDANCE_MARK: 'ATTENDANCE_SESSION',
   POINT_AWARD: 'POINT_TRANSACTION',
+  ATTENDANCE_CHECKIN: 'ATTENDANCE_CHECKIN',
 };
 
 export const ATTENDANCE_STATUSES = ['PRESENT', 'ABSENT', 'LATE', 'EXCUSED', 'LEFT_EARLY'] as const;
@@ -54,6 +55,24 @@ export interface AwardPayload {
   readonly wholeClass: boolean;
   /** Null: the skill's default points. */
   readonly points: number | null;
+}
+
+/**
+ * A student's card scanned by a teacher (M7e): which roll it is for and the mark a scan may write. The card's token is
+ * NOT part of this payload: it is a credential, it lives in `volatile.token` while the operation is pending and the
+ * storage keeps it only sealed (see `outbox-sql.ts`). Who the card belongs to is unknown on the phone until the server
+ * answers, so nothing about a person is stored.
+ */
+export interface CheckinPayload {
+  /** School-local calendar date (`YYYY-MM-DD`) of the roll the scan is for: never the device's date. */
+  readonly date: string;
+  readonly slot: string;
+  /** Period rolls (P1..P8) only: the subject the scan creates the roll with. */
+  readonly subjectId?: string;
+  /** A scan never marks absent. */
+  readonly status: 'PRESENT' | 'LATE';
+  /** 1 to 600, only with LATE. */
+  readonly minutesLate?: number;
 }
 
 /** `PENDING` is sent next; the others wait for the teacher (they are never sent again). */
@@ -107,23 +126,29 @@ interface OperationBase {
   /** Epoch ms when it left PENDING (attention rows are purged after a week). */
   readonly settledAt?: number;
   /**
-   * Memory only, never given to the storage: data that must not be written to disk (an attendance note about a
-   * child). It is lost when the app closes before the operation was sent; the operation itself is not.
+   * Memory only as far as the engine is concerned: data that must not be written to disk as it is. An attendance note
+   * about a child is lost when the app closes before the operation was sent (the operation itself is not). A card
+   * `token` is the one thing that must survive a restart to be sent: the storage seals it (AES-GCM, key in the
+   * keychain/keystore) and hands it back in `load()`; the engine drops it the moment the operation settles.
    */
-  readonly volatile?: { readonly notes?: Readonly<Record<string, string>> };
+  readonly volatile?: { readonly notes?: Readonly<Record<string, string>>; readonly token?: string };
 }
 
 export type QueuedAttendance = OperationBase & { readonly type: 'ATTENDANCE_MARK'; readonly payload: AttendancePayload };
 export type QueuedAward = OperationBase & { readonly type: 'POINT_AWARD'; readonly payload: AwardPayload };
-export type QueuedOperation = QueuedAttendance | QueuedAward;
+export type QueuedCheckin = OperationBase & { readonly type: 'ATTENDANCE_CHECKIN'; readonly payload: CheckinPayload };
+export type QueuedOperation = QueuedAttendance | QueuedAward | QueuedCheckin;
 
 export const isAttendanceOp = (op: QueuedOperation): op is QueuedAttendance => op.type === 'ATTENDANCE_MARK';
 export const isAwardOp = (op: QueuedOperation): op is QueuedAward => op.type === 'POINT_AWARD';
+export const isCheckinOp = (op: QueuedOperation): op is QueuedCheckin => op.type === 'ATTENDANCE_CHECKIN';
+/** Roll-related operations: what the attendance screens count and settle (marks and card scans). */
+export const isRollOp = (op: QueuedOperation): op is QueuedAttendance | QueuedCheckin => op.type !== 'POINT_AWARD';
 
 type Bookkeeping = 'createdAt' | 'attempts' | 'nextAttemptAt' | 'status' | 'problem' | 'conflict' | 'settledAt';
 
 /** What a caller gives `enqueue`; the engine adds the bookkeeping. */
-export type NewOperation = Omit<QueuedAttendance, Bookkeeping> | Omit<QueuedAward, Bookkeeping>;
+export type NewOperation = Omit<QueuedAttendance, Bookkeeping> | Omit<QueuedAward, Bookkeeping> | Omit<QueuedCheckin, Bookkeeping>;
 
 /** What the server answered for one operation (already read from the API's result). */
 export type OperationResult =
@@ -166,7 +191,8 @@ const HOUR = 60 * 60 * 1000;
 
 export const DEFAULT_LIMITS: SyncLimits = {
   maxItems: 300,
-  maxAgeMs: { ATTENDANCE_MARK: 7 * 24 * HOUR, POINT_AWARD: 24 * HOUR },
+  // A card scan is the shortest-lived: it holds a credential until it is sent (M7e), so it is given up after a day.
+  maxAgeMs: { ATTENDANCE_MARK: 7 * 24 * HOUR, POINT_AWARD: 24 * HOUR, ATTENDANCE_CHECKIN: 24 * HOUR },
   maxBatch: 100,
   maxBatchBytes: 900_000,
   attentionRetentionMs: 7 * 24 * HOUR,
