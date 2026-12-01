@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
+import { ScreenBand } from '@/components/band';
 import { Banner } from '@/components/messaging/banner';
 import { useParticipantText } from '@/components/messaging/use-participant-text';
 import { Chips } from '@/components/feed/chips';
@@ -120,7 +121,7 @@ function GuardianStart() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }}>
-      <Text tone="muted">{t('mobile.messaging.start.guardianIntro')}</Text>
+      <ScreenBand title={t('mobile.messaging.start.title')} subtitle={t('mobile.messaging.start.guardianIntro')} icon={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum' }} />
       {kids.length > 1 ? (
         <Chips accessibilityLabel={t('mobile.messaging.start.pickChild')} value={child.studentId} onChange={(value) => { setChildId(value); setSchoolPick(null); }} chips={kids.map((kid) => ({ value: kid.studentId, label: kid.givenName }))} />
       ) : null}
@@ -210,7 +211,7 @@ function TeacherStart() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }}>
-      <Text tone="muted">{t('mobile.messaging.start.teacherIntro')}</Text>
+      <ScreenBand title={t('mobile.messaging.start.title')} subtitle={t('mobile.messaging.start.teacherIntro')} icon={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum' }} />
       {mine.length > 1 ? <Chips accessibilityLabel={t('mobile.messaging.start.pickClass')} value={cls.id} onChange={(value) => { setClassId(value); setStudentId(null); }} chips={mine.map((item) => ({ value: item.id, label: item.name }))} /> : null}
       <Text variant="heading" accessibilityRole="header">{student ? t('mobile.messaging.start.whoAbout', { child: student.firstName }) : t('mobile.messaging.start.pickStudent')}</Text>
       {roster.isPending ? <Loading /> : null}
