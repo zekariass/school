@@ -62,3 +62,45 @@ export function groupSettings(
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([module, settings]) => ({ module, settings: settings.sort((x, y) => x.key.localeCompare(y.key)) }));
 }
+
+export interface SettingFilter {
+  /** Free text: matches the title, the key and the description (case-insensitive). */
+  query: string;
+  /** Only the settings the school has set itself. */
+  ownOnly: boolean;
+}
+
+/** The text of a setting as the page shows it (localized where the module has texts). */
+export interface SettingTexts {
+  title: string | null;
+  description: string | null;
+}
+
+/** True when a setting passes the page's search and "set for my school" filters. */
+export function matchesSetting(setting: SchoolSetting, texts: SettingTexts, filter: SettingFilter): boolean {
+  if (filter.ownOnly && setting.source !== "SCHOOL") return false;
+  const q = filter.query.trim().toLowerCase();
+  if (!q) return true;
+  return [setting.key, texts.title, texts.description ?? setting.description].some((part) => part?.toLowerCase().includes(q));
+}
+
+/** The groups with only the settings that pass the filter; a group left empty is dropped. */
+export function filterGroups(
+  groups: readonly SettingGroup[],
+  filter: SettingFilter,
+  textsOf: (setting: SchoolSetting) => SettingTexts,
+): SettingGroup[] {
+  return groups
+    .map((group) => ({ module: group.module, settings: group.settings.filter((s) => matchesSetting(s, textsOf(s), filter)) }))
+    .filter((group) => group.settings.length > 0);
+}
+
+/** How many of a group's settings the school has set itself. */
+export function ownCount(group: SettingGroup): number {
+  return group.settings.filter((s) => s.source === "SCHOOL").length;
+}
+
+/** The id of a module's anchor on the page (the module name is a plain identifier). */
+export function moduleAnchor(module: string): string {
+  return `settings-${module.replace(/[^a-z0-9_-]/gi, "-")}`;
+}

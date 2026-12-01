@@ -4472,7 +4472,14 @@
       "default": "ነባሪ፦ {value}",
       "ownNote": "ለትምህርት ቤትዎ ተቀምጧል።",
       "inheritedNote": "የተወረሰ፦ የራስዎን ዋጋ ለማስቀመጥ ይቀይሩት።",
-      "invalidValue": "ይህ ዋጋ ለዚህ ቅንብር ትክክል አይደለም።"
+      "invalidValue": "ይህ ዋጋ ለዚህ ቅንብር ትክክል አይደለም።",
+      "searchLabel": "ቅንብሮችን ፈልግ",
+      "searchPlaceholder": "በስም ወይም በመግለጫ ፈልግ",
+      "ownOnly": "እኔ ያዘጋጀሁትን ብቻ",
+      "noMatches": "የሚዛመድ ቅንብር የለም። ፍለጋውን ወይም ማጣሪያውን ያጽዱ።",
+      "sectionsLabel": "ክፍሎች",
+      "groupCount": "{count, plural, one {# ቅንብር} other {# ቅንብሮች}}፣ {own} ለትምህርት ቤትዎ የተዘጋጀ",
+      "ownCount": "{count} ለትምህርት ቤትዎ የተዘጋጀ"
     },
     "features": {
       "title": "ባህሪያት",
