@@ -188,7 +188,7 @@ services:
 
   proxy:
     <<: *hardened
-    image: caddy:2.10-alpine
+    image: caddy:2.11-alpine
     read_only: true
     tmpfs:
       - /tmp:size=16m
