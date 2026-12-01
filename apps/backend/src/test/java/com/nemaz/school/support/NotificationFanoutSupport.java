@@ -32,6 +32,17 @@ public final class NotificationFanoutSupport {
 					typeCodeLike) == 0);
 	}
 
+	/** Waits until the fan-out (real-time event and push) of this one notification is complete. */
+	public static void awaitFanoutOf(JdbcTemplate jdbc, UUID notificationId) {
+		Awaitility.await("fan-out of notification " + notificationId)
+			.atMost(Duration.ofSeconds(30))
+			.pollInterval(Duration.ofMillis(50))
+			.until(() -> jdbc.queryForObject("""
+					select count(*) from event_publication
+					where completion_date is null and event_type like '%NotificationsCreated'
+					  and position(?::text in serialized_event::text) > 0""", Integer.class, notificationId.toString()) == 0);
+	}
+
 	/** Deletes every notification of the school once its own fan-out is through. */
 	public static int deleteNotifications(JdbcTemplate jdbc, UUID schoolId) {
 		return deleteNotifications(jdbc, schoolId, "%");
