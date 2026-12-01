@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClockIcon, ChevronDownIcon, LifeBuoyIcon, LogOutIcon, UserRoundIcon, UserRoundPenIcon } from "lucide-react";
+import { CalendarClockIcon, ChevronDownIcon, LifeBuoyIcon, LogOutIcon, UserRoundPenIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -12,10 +12,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { PreferenceMenu } from "@/components/preference-menu";
 import { Link } from "@/i18n/navigation";
 import { signOut } from "@/lib/sign-out";
 
-/** The signed-in user's name with a sign-out action, for every top bar. */
+/** The first letter of a name, for the round avatar (works for any script; an empty name gives a neutral dot). */
+function initialOf(name: string): string {
+  return Array.from(name.trim())[0]?.toUpperCase() ?? "•";
+}
+
+/** The signed-in user: a round avatar with the name and role, and the account menu with sign-out, for every top bar. */
 export function UserMenu({ name, detail }: { name: string; detail?: string }) {
   const t = useTranslations("auth");
   const tAccount = useTranslations("account");
@@ -26,10 +32,15 @@ export function UserMenu({ name, detail }: { name: string; detail?: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-11 max-w-48 gap-2 rounded-xl px-2.5 sm:px-3" aria-label={t("accountMenu")}>
-          <UserRoundIcon className="size-5 shrink-0" aria-hidden />
-          <span className="hidden truncate sm:inline">{name}</span>
-          <ChevronDownIcon className="hidden size-4 shrink-0 opacity-60 sm:block" aria-hidden />
+        <Button variant="ghost" className="h-12 max-w-60 gap-2.5 rounded-full px-1.5 sm:ps-1.5 sm:pe-3" aria-label={t("accountMenu")}>
+          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-sm font-extrabold text-accent-foreground ring-2 ring-primary/20">
+            {initialOf(name)}
+          </span>
+          <span className="hidden min-w-0 flex-col items-start text-start leading-tight md:flex">
+            <span className="max-w-36 truncate text-sm font-bold">{name}</span>
+            {detail ? <span className="max-w-36 truncate text-xs font-normal text-muted-foreground">{detail}</span> : null}
+          </span>
+          <ChevronDownIcon className="hidden size-4 shrink-0 opacity-60 md:block" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56 rounded-xl p-1.5">
@@ -56,6 +67,9 @@ export function UserMenu({ name, detail }: { name: string; detail?: string }) {
             {tNav("safety")}
           </Link>
         </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <PreferenceMenu />
+        <DropdownMenuSeparator />
         <DropdownMenuItem
           className="min-h-10 gap-2 rounded-lg"
           disabled={pending}

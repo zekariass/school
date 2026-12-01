@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarDaysIcon, HomeIcon, ImagesIcon, MegaphoneIcon, MessageCircleIcon, ShieldCheckIcon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAnnouncementSummary } from "@/components/announcements/use-announcements";
 import { useUnreadCount } from "@/components/messaging/use-messaging";
@@ -8,16 +9,19 @@ import { badgeCount, badgeText } from "@/lib/announcements/view";
 import { unreadBadge } from "@/lib/messaging/inbox";
 import { cn } from "@/lib/utils";
 
-const TABS = [
-  { href: "/family", key: "family" },
-  { href: "/family/portfolio", key: "portfolio" },
-  { href: "/announcements", key: "announcements" },
-  { href: "/messages", key: "messages" },
-  { href: "/calendar", key: "calendar" },
-  { href: "/family/consent", key: "consent" },
-] as const;
+const TABS: readonly { href: string; key: "family" | "portfolio" | "announcements" | "messages" | "calendar" | "consent"; icon: LucideIcon }[] = [
+  { href: "/family", key: "family", icon: HomeIcon },
+  { href: "/family/portfolio", key: "portfolio", icon: ImagesIcon },
+  { href: "/announcements", key: "announcements", icon: MegaphoneIcon },
+  { href: "/messages", key: "messages", icon: MessageCircleIcon },
+  { href: "/calendar", key: "calendar", icon: CalendarDaysIcon },
+  { href: "/family/consent", key: "consent", icon: ShieldCheckIcon },
+];
 
-/** Six tabs: my children, the portfolio, announcements and messages (each with the number still unread), the calendar and consent. */
+/**
+ * Six pills: my children, the portfolio, announcements and messages (each with the number still unread), the calendar and
+ * consent. It sits in the top bar (a row that scrolls sideways on a phone); the active pill is the soft brand colour.
+ */
 export function FamilyNav() {
   const t = useTranslations();
   const pathname = usePathname();
@@ -28,19 +32,20 @@ export function FamilyNav() {
   const messagesBadge = unreadBadge(unreadMessages);
   return (
     <nav aria-label={t("nav.primary")}>
-      <ul className="flex flex-wrap gap-2">
+      <ul className="flex flex-nowrap gap-1">
         {TABS.map((tab) => {
           const active = tab.href === "/family" ? pathname === tab.href : pathname.startsWith(tab.href);
           return (
-            <li key={tab.href}>
+            <li key={tab.href} className="shrink-0">
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center gap-2 rounded-xl px-4 text-base font-semibold transition-colors",
-                  active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                  "flex min-h-11 items-center gap-2 rounded-full px-3.5 text-[0.95rem] font-semibold transition-colors",
+                  active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
+                <tab.icon className={cn("size-5", active && "text-primary")} aria-hidden />
                 {tab.key === "family" ? t("nav.family") : tab.key === "portfolio" ? t("nav.portfolio") : tab.key === "announcements" ? t("nav.announcements") : tab.key === "messages" ? t("nav.messaging") : tab.key === "calendar" ? t("nav.calendar") : t("consent.title")}
                 {tab.key === "announcements" && unread > 0 ? (
                   <span className="grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-xs leading-5 font-bold text-white" data-testid="family-announcements-badge">
