@@ -217,8 +217,16 @@ class PlatformUserAdministrationTest extends AuthTestSupport {
 		search(agent, Map.of("email", "partial-" + email.substring(8, 14) + "@example.com")).andExpect(status().isNotFound())
 			.andExpect(jsonPath("$.code").value("user.not_found"));
 		search(agent, Map.of("email", "%@example.com")).andExpect(status().is4xxClientError());
-		String otherPhone = user.phone().substring(0, user.phone().length() - 1)
-				+ ((user.phone().charAt(user.phone().length() - 1) == '9') ? "8" : "9");
+		// A phone one digit away from the user's own is not a match: pick one nobody in the shared database has (another
+		// test's random user can hold a neighbouring number, which made this assertion flaky).
+		String prefix = user.phone().substring(0, user.phone().length() - 1);
+		String otherPhone = null;
+		for (char digit = '0'; digit <= '9' && otherPhone == null; digit++) {
+			String candidate = prefix + digit;
+			Integer taken = this.jdbc.queryForObject("select count(*) from users where phone_e164 = ?", Integer.class, candidate);
+			if (digit != user.phone().charAt(user.phone().length() - 1) && taken != null && taken == 0) otherPhone = candidate;
+		}
+		assertThat(otherPhone).as("a free neighbouring phone number").isNotNull();
 		search(agent, Map.of("phone", otherPhone)).andExpect(status().isNotFound());
 		// not-found searches are audited too
 		assertThat(this.jdbc.queryForObject("""
