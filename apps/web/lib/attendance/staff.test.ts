@@ -55,7 +55,7 @@ describe("who sees the staff tab", () => {
 
   it("gives an administrator of another school nothing here (their grants do not name this school)", () => {
     // `schoolAccess` filters the grants to this school before this runs: no permissions arrive.
-    expect(attendancePageAccess(perms(), false)).toEqual({ canSee: false, canSeeStudents: false, canSeeSchoolWide: false, canSeeStaff: false, canManageStaff: false });
+    expect(attendancePageAccess(perms(), false)).toEqual({ canSee: false, canSeeStudents: false, canSeeSchoolWide: false, canSeeStaff: false, canManageStaff: false, canManageCredentials: false });
   });
 });
 

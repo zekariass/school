@@ -10,7 +10,8 @@ import { ConfirmDialog } from "@/components/school/confirm-dialog";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { classAttendanceAbilities, type ClassAttendanceAbilities } from "@/lib/attendance/access";
+import { canOpenClassCode, classAttendanceAbilities, type ClassAttendanceAbilities } from "@/lib/attendance/access";
+import { ShowClassCodeButton } from "./qr/show-code-buttons";
 import { isIsoDate } from "@/lib/attendance/dates";
 import { ak, fetchRoll, putRoll } from "@/lib/attendance/queries";
 import { periodRefusal, periodScope, refusalNeedsReload, withCreatedSubject } from "@/lib/attendance/periods";
@@ -258,6 +259,7 @@ function Roll({ cls, abilities, initialDate, initialSlot }: { cls: ClassView; ab
 
       <div className="flex flex-wrap items-center gap-2">
         <p className="me-auto text-sm text-muted-foreground">{readOnly ? "" : t("roll.hint")}</p>
+        <ShowClassCodeButton cls={cls} canOpen={canOpenClassCode(abilities)} />
         <Button variant="outline" size="sm" onClick={refresh} disabled={busy} data-testid="roll-refresh">
           <RefreshCwIcon className={cn("size-4", roll.isFetching && "animate-spin")} aria-hidden />
           {t("roll.refresh")}
