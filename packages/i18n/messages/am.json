@@ -6143,7 +6143,9 @@
         "rejectBody": "ፎቶዎቹ ይሰረዛሉ። አስተዋጽኦ አድራጊው ምክንያትዎን ያያል።",
         "reason": "ምክንያት",
         "reasonHelp": "ደግና ግልጽ ይሁኑ፤ ቤተሰቦች ያዩታል።",
-        "rejected": "አልተፈቀደም።"
+        "rejected": "አልተፈቀደም።",
+        "waiting": "ማረጋገጫ በመጠበቅ ላይ",
+        "waitingCount": "{count, plural, one {# አስተዋጽኦ በመጠባበቅ ላይ ነው} other {# አስተዋጽኦዎች በመጠባበቅ ላይ ናቸው}}"
       },
       "linked": {
         "home": "መነሻ",

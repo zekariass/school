@@ -188,7 +188,7 @@ services:
 
   proxy:
     <<: *hardened
-    image: caddy:2.10-alpine
+    image: caddy:2.11-alpine
     read_only: true
     tmpfs:
       - /tmp:size=16m
@@ -224,7 +224,7 @@ services:
 
   tunnel:
     <<: *hardened
-    image: cloudflare/cloudflared:2026.3.0
+    image: cloudflare/cloudflared:2026.11.2
     profiles: ["tunnel"]
     command: ["tunnel", "--no-autoupdate", "run"]
     environment:
@@ -241,7 +241,7 @@ services:
       proxy: {condition: service_healthy}
 
   postgres:
-    image: postgres:18
+    image: postgres:19
     profiles: ["local-db"]
     restart: unless-stopped
     security_opt:
