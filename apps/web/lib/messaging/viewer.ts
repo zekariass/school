@@ -45,3 +45,12 @@ export function messagingViewer(me: ViewerMe): MessagingViewer {
     showGroups: !isStudent && schools.size > 0,
   };
 }
+
+/**
+ * A student's way to messages (the header link) is hidden only when it is known that student messaging is off in every school they
+ * study at (`capabilities.studentMessagingEnabled`: off by default until a school has a safeguarding lead). Unknown (loading, failed)
+ * keeps the link: the inbox shows its own states. Only a student view can be hidden; everybody else keeps messages.
+ */
+export function studentMessagingHidden(isStudent: boolean, capabilities: readonly ({ studentMessagingEnabled: boolean } | undefined)[]): boolean {
+  return isStudent && capabilities.length > 0 && capabilities.every((caps) => caps !== undefined && !caps.studentMessagingEnabled);
+}

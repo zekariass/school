@@ -2,11 +2,14 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { useTranslations } from 'use-intl';
 
 import { useMessagesBadge } from '@/components/messaging/use-messages-badge';
+import { useStudentMessagingHidden } from '@/lib/messaging/queries';
 import { useTabBarProps } from '@/components/tab-bar';
 
 export default function StudentTabs() {
   const t = useTranslations();
   const badge = useMessagesBadge();
+  // Student messaging is off until the school has a safeguarding lead: then the student's app has no Messages tab.
+  const noMessages = useStudentMessagingHidden();
   return (
     <NativeTabs {...useTabBarProps()}>
       <NativeTabs.Trigger name="home">
@@ -23,7 +26,7 @@ export default function StudentTabs() {
       </NativeTabs.Trigger>
       {/* Five tabs at most (the Android bar allows no more): the portfolio is not a tab but a card on the home screen that opens the
           `portfolio` stack (the calendar does the same). */}
-      <NativeTabs.Trigger name="messages">
+      <NativeTabs.Trigger name="messages" hidden={noMessages}>
         <NativeTabs.Trigger.Label>{t('nav.messages')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: 'bubble.left.and.bubble.right', selected: 'bubble.left.and.bubble.right.fill' }}

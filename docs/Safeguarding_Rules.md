@@ -315,9 +315,12 @@ test. Please confirm or relax each one.
     `.group_create` = STUDENTS_WITH_APPROVAL and `feed.student_contributions.enabled`, when the **effective value goes from off to on**
     (also by clearing an override that hid a higher "on"). Switching on **above the school** (organization, country, platform) is
     refused (`safeguarding.lead_required_scope`) because it would apply to schools that may have no lead.
-    **OPEN QUESTION (child safety): `messaging.student.enabled` is ON by default**, so a school that never touched it has student
-    class messaging without a lead; the rule only blocks the switch-on. Making the default OFF is a one-line seed change plus test
-    updates, recommended before any pilot. The capability endpoint reports `studentFeaturesOnWithoutLead` so the screens can warn.
+    **Resolved (1 December 2026): `messaging.student.enabled` is OFF by default** (`R__20_definitions.sql`), so a school gets student
+    class messaging only by switching it on, which the guard allows only once a safeguarding lead exists. The other student-facing
+    switches were already off (`teacher_direct`, `student_direct`, `media_enabled`, `feed.student_contributions.enabled`,
+    `announcements.students_enabled`); `portfolio.student_create.enabled` is on by default and is not guarded (a student's own work
+    goes to a teacher's review before anybody else sees it). The capability endpoint still reports
+    `studentFeaturesOnWithoutLead` for schools that switched something on before the rule (existing overrides are untouched).
 
 ### Retention and platform data
 

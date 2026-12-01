@@ -8322,6 +8322,8 @@ export interface components {
             maxMessageLength: number;
             officeHours?: components["schemas"]["OfficeHoursView"];
             studentMediaEnabled: boolean;
+            /** @description Students of the school may use messaging at all (messaging.student.enabled, off by default until the school has a safeguarding lead) and the feature is on: a student's app shows no messaging when this is false */
+            studentMessagingEnabled: boolean;
             /** @description The school's time zone (IANA id): scheduled messages are picked and shown in it, never in the device's */
             timeZone: string;
             translationEnabled: boolean;

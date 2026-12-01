@@ -2031,6 +2031,11 @@ class AuthorizationMatrixTest {
 
 	/** Removes every messaging row of school A: each call of the matrix starts from nothing. */
 	private void resetMessaging(Fixture f) {
+		// Student messaging is off in a new school until it has a safeguarding lead and switches it on: the rows below are about who may
+		// do what once it is on (rows about the setting being off are in the messaging tests).
+		this.personas.ensureSafeguardingLead(f.schoolA());
+		this.messagingSettings.set("messaging.student.enabled", com.nemaz.school.tenancy.SettingScope.school(f.schoolA()),
+				this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
 		this.jdbc.update("delete from messages where school_id = ?", f.schoolA());
 		this.jdbc.update("delete from user_blocks where school_id = ?", f.schoolA());
 		this.jdbc.update("delete from conversation_members where school_id = ?", f.schoolA());

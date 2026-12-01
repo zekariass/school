@@ -209,7 +209,8 @@ public class ContactService {
 		OfficeHoursView hours = this.settings.officeHours(schoolId)
 			.map((h) -> new OfficeHoursView(h.days(), h.start().toString(), h.end().toString(), this.settings.zone(schoolId).getId()))
 			.orElse(null);
-		return new MessagingCapabilitiesView(this.settings.featureEnabled(schoolId),
+		boolean featureEnabled = this.settings.featureEnabled(schoolId);
+		return new MessagingCapabilitiesView(featureEnabled, featureEnabled && school.studentsEnabled(),
 				!student && school.parentTeacher() && (teacher || guardian), student && school.studentDirect(),
 				!student && teacher && school.studentsEnabled() && school.teacherDirect(), !student && guardian && school.parentParent(), groups, student && this.settings.studentsMayProposeGroups(schoolId), moderate, review,
 				this.settings.editWindowMinutes(schoolId), MessageText.MAX_LENGTH, this.settings.studentMedia(schoolId),
