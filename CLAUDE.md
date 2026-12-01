@@ -7,7 +7,7 @@ Guidance for AI agents and developers working in this repository.
 - Product spec: `docs/Education_Platform.md`
 - Resolved inconsistencies and confirmed decisions (D1–D44): `docs/Spec_Review.md`. Where they conflict, these override the spec.
 - Schema: `docs/Database_Design.md`. Migrations must match it; update the doc in the same change if the schema must differ.
-- Delivery order: `docs/Implementation_Plan.md`. Part A is the implementer's guide (workflow, migration numbering, definition of done, as-built template), part B the status of every milestone, part C the updates needed in built code. Work milestone by milestone, keep the definition of done, and update the status, the as-built note and part C in the same PR.
+- Delivery order: `docs/Implementation_Plan.md`. Part A is the implementer's guide (workflow, migration numbering, definition of done, as-built template), part B the status of every milestone, part C the updates needed in built code. Work milestone by milestone, keep the definition of done, and update the status, the as-built note and part C in the same PR. **When several agents work in parallel (Part B2a, decision D45) do not edit part B of the plan or this file: write the as-built note in `docs/as-built/M<n><slice>.md` and the conventions in the module's README; the coordinator folds them in.** Independent milestones are built at the same time in separate worktrees, ports, databases and migration numbers in merge order, and what they build ships switched off.
 
 ## Framework versions are newer than most training data
 

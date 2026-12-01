@@ -51,7 +51,7 @@ If two documents disagree, follow the "wins over" column and **report the confli
 
 1. **Pick the milestone and check its status** in part B. Implement only what is marked ⬜, 🟡 or 🔧. If it depends on a milestone that is not done, stop and say so.
 2. **Read:** `CLAUDE.md`; the milestone section; every DB section, spec section, decision and rule book it cites; the as-built notes of the milestones it builds on (they describe the real APIs, which sometimes differ from the original design).
-3. **Branch** from an up-to-date `main`: `m<number>/<short-name>` for features (e.g. `m7d/staff-attendance`), `docs/<topic>` for documentation, `fix/<topic>` for fixes. Work in your own git worktree when several agents work at once.
+3. **Branch** from an up-to-date `main`: `m<number>/<short-name>` for features (e.g. `m7d/staff-attendance`), `docs/<topic>` for documentation, `fix/<topic>` for fixes. Work in your own git worktree when several agents work at once. The rules for parallel agents (worktrees, ports, migrations, shared files, merging) are in **B2a**; read them first.
 4. **Ports and databases when several agents run in parallel:** Postgres (:5442) and Redis (:6390) are shared; give each agent its own database `school_<tag>`, an API port from 8180 upwards, a web port from 3100 upwards and a Metro port from 8081 upwards. Check which are taken before you start.
 5. **Backend first** (when the milestone has one):
    - **Migration.** Use the **next free major version after the highest existing `V` file** (today the highest is `V13_02`; the next new milestone uses `V14_01`, and so on in delivery order). **Do not name a migration after the milestone number**: Flyway refuses a version lower than one already applied, and milestones are not delivered in numeric order. Seeds (features, settings, permissions, roles, notification types, policies) go into the matching `R__` file. School-owned tables carry `school_id` with composite foreign keys (DB §1).
@@ -62,6 +62,7 @@ If two documents disagree, follow the "wins over" column and **report the confli
 7. **Web and mobile** from the generated client. Follow the per-feature privacy rules in `CLAUDE.md` (what may be stored, logged or put in URLs). Every string is an i18n key in `en.json` **and** `am.json`; mobile `mobile.*` messages are **plural-free** (Hermes has no `Intl.PluralRules`).
 8. **Run the checks** and make them pass: `npm run lint typecheck test` (or the filtered equivalents) and, for the backend, the full `npm run test -w school-backend` (or at least the module's tests plus `ModularityTest`, `MessagesTest`, `NotificationTypesSeedTest`, `RolesAndPermissionsSeedTest`, `OpenApiSpecTest`, `AuthorizationMatrixTest`). Web changes that touch layouts must also pass `npm run build -w school-web` (`cacheComponents` violations only show there).
 9. **Update the documents in the same PR:**
+   - **While tracks run in parallel (B2a) do not edit part B of this plan or `CLAUDE.md`:** write the as-built note in `docs/as-built/M<n><slice>.md` and the conventions in the module README; the coordinator folds them in. Otherwise:
    - In this plan: add an **"As built"** note under the milestone (template in A5), change its status mark in part B and on its heading, and add new follow-ups to part C.
    - In `Database_Design.md`: an "As built" note with every deviation from the DDL.
    - In `CLAUDE.md`: a short conventions paragraph if the milestone adds a module or a cross-cutting rule (look at the existing ones for messaging, feed or attendance).
@@ -200,7 +201,7 @@ PR numbers refer to `github.com/zekariass/school/pull/<n>`. The order in which t
 
 ## B2. Recommended order of the remaining work
 
-Work through the steps in order. A step may start when its **"Starts when"** condition holds, and the next step depends on its **"Done when"**. Steps marked **‖** run in parallel with the step above them, given a separate agent or engineer and, for backend work, a separate database and ports (A3 step 4). Owner decisions are listed in B3; start them now, because they take longer than the code.
+Work through the steps in order. A step may start when its **"Starts when"** condition holds, and the next step depends on its **"Done when"**. Steps marked **‖** run in parallel with the step above them, given a separate agent or engineer and, for backend work, a separate database and ports (A3 step 4). Owner decisions are listed in B3; start them now, because they take longer than the code. **Since D45 (1 December 2026) the "Starts when: Step 10" conditions of steps 11–18 are replaced by the dependency conditions and tracks of B2a: independent milestones are built in parallel, and what they build ships switched off.**
 
 | # | Step | Why here | Starts when | Done when | Model |
 |---|---|---|---|---|---|
@@ -236,6 +237,70 @@ Work through the steps in order. A step may start when its **"Starts when"** con
 **If only one agent or engineer is available,** follow the numbers and skip the ‖ markers: 0, 1, 2, 3, 4, 5, 6, 7, 9 (with step 8 done by the owner meanwhile), 10, then 11 onwards.
 
 **If the owner wants fees before Phase 2,** move steps 15–16 to right after step 10. Only M22 needs the payment-provider decision, and M31a needs nothing.
+
+## B2a. Running independent tracks in parallel (owner decision D45, 1 December 2026)
+
+**Read this before starting any milestone of Phase 2 or later.** The owner decided (D45, `docs/Spec_Review.md`) that the milestones that do not depend on each other are built **at the same time, each track by its own agent in its own worktree**, now, without waiting for the pilot. This replaces the "Starts when: Step 10" condition of steps 11–18 in B2 with the dependency conditions below. The order of B2 still holds *inside* a track.
+
+**Two things do not change.** (1) What is built ahead **ships switched off**: every new product area has its own feature flag, entitlement and permissions, defaults to off, and shows no menu item, notification or API behaviour to a school that has not been given it, so the pilot schools see exactly what they see today. (2) Pilot evaluation (B2 step 10, §112) still decides **what is switched on for real schools**, and in which order.
+
+### The tracks
+
+Each track is one agent working through its milestones in order, one slice at a time (backend, then web, then mobile; each its own PR). At most **four tracks run at once**: the owner reviews and merges every PR, and CI is shared; more lanes only grow the review queue.
+
+| Track | Milestones, in order | May start | Waits for (sync points) | Ports and databases | Model |
+|---|---|---|---|---|---|
+| **T1 Learning core** | M16 curriculum, then M17 assignments, then M18 assessment and quizzes; later M40, M41, M42, M20, M21 | **Now** (M16) | M17 needs M16's tagging contract merged (see below); M40, M42 need M18; M41 also needs the PDF-engine decision and the Ministry of Education format (B3); M20 needs M16 and M18; M21 needs M16 and M18 | API 8300–8309, web 3300–3309, Metro 8110–8114, databases `school_t1_*` | Sonnet high; M21 **Opus** |
+| **T2 School operations** | M35 student numbers and ID cards, M37 timetable and annual plan; later M39 lesson planning | **Now** (M35, M37 need only finished work: M7e, M7d) | M39 needs M37 **and** M16 merged, and the Ministry format (B3) | API 8310–8319, web 3310–3319, Metro 8115–8119, `school_t2_*` | Sonnet high |
+| **T3 Fees** | M31a fee structures and invoicing; later M22, M31b, M31c, M31d | **Now** (M31a needs no payment provider) | M22 needs the payment-provider decision (B3) and a deployed staging for webhooks; M31b needs M22 and M31a; M31c needs the Veritas terms (B3); all of M22, M31b, M31c are **Opus** | API 8320–8329, web 3320–3329, Metro 8120–8124, `school_t3_*` | Sonnet high for M31a, M31d; **Opus** for M22, M31b, M31c |
+| **T4 Tutor directory** | M25 onboarding and verification, M26 directory and search; later M27 | **Now** (M25, M26 need no payments) | M27 needs M22 (T3) merged, the listing price and the legal view (B3); **Opus** | API 8330–8339, web 3330–3339, Metro 8125–8129, `school_t4_*` | Sonnet high; M27 **Opus** |
+| **T5 Library and the rest** | M19 digital library; later M29 reconciliation and M31 school subscription billing | M19 once M16's tagging contract is merged | M29 and M31 need M22 merged and payments in use | API 8340–8349, web 3340–3349, Metro 8130–8134, `school_t5_*` | Sonnet high |
+
+The coordinator (the owner, or the lead model) keeps web port 3200 and Metro port 8081 for its own checks. Before you start, check that your ports are free (`lsof -iTCP:<port> -sTCP:LISTEN`) and that your database does not exist.
+
+**Starting set today:** T1 (M16), T2 (M37 first: it is the larger; M35 after it, or by a second agent when a lane is free), T3 (M31a), T4 (M25). T5 waits for M16.
+
+### The one dependency that blocks others: M16's contract
+
+M17, M19 and M39 tag their objects with curriculum objectives. So **M16 is delivered in two slices**: **M16a (contract)** first and quickly: the tables, `curriculum_mappings`, the tagging port other modules call (`curriculum.CurriculumTagging`), the objective-picker endpoints and the permissions, all behind the flag; then **M16b**: the platform editor, the CSV import, adoption and mastery. Merge M16a before M17, M19 or M39 start their tagging steps. Until it is merged they build everything that does not tag, and leave tagging for a follow-up slice. **Never depend on another track's unmerged branch**; if you need something it has not delivered, build against a port interface in your own module and say so in your PR.
+
+### Isolation rules (so that agents never step on each other)
+
+1. **One worktree per track and slice**, created from an up-to-date `main`: `git worktree add .claude/worktrees/<track>-<slice> -b m<n>/<short-name> origin/main`. Never switch branches in a checkout someone else is using (the main checkout is the coordinator's). Never `git add -A` or `git add <directory>`: stage the files you changed by name, and run `git branch --show-current` and `git status --short` right before every commit.
+2. **Ports and databases come from your track's range** in the table above; databases are named `school_<track>_<slice>` (for example `school_t1_m16a`). Redis and Postgres are shared (A3 step 4); never touch another database.
+3. **Backend**: `./mvnw` works from a worktree. **Web dev server from a worktree** needs the worktree under the repository's `.claude/worktrees/` and a local, **uncommitted** `turbopack.root` and `outputFileTracingRoot` in `apps/web/next.config.ts` that point at the repository root, plus `node_modules/@school/<package>` links to the worktree's own `packages/*` (otherwise TypeScript and the dev server read the main checkout's copies). Revert `next.config.ts` before committing. **The phone app (Metro)** needs its own `npm ci` in the worktree, or the coordinator checks it on the main checkout.
+4. **Test data**: `npm run seed:local` creates a demo school (re-run it with `SEED_SCHOOL_SLUG=<new slug>` for each worktree's database; see `README.md`).
+
+### Migrations in parallel
+
+CI (`scripts/ci/check-migrations-immutable.sh`) accepts a new migration only if its version is **strictly greater than the highest version on `main`**, and a merged migration is immutable. So migration numbers are given **in merge order, not per track**:
+
+1. Develop with the next free major version after the highest on `main` **today**, and give the file a descriptive name (`V<major>_01__curriculum_contract.sql`).
+2. **A PR that carries a migration is merged alone**: the coordinator merges one such PR at a time, and every other open PR with a migration then **renumbers before it is merged**: `git fetch`, `git merge origin/main`, `git mv` the file to the next free major, re-run the migration tests (a fresh database and an upgrade). The PR description says "carries a migration" so the coordinator can order them.
+3. Never put two milestones' changes in one migration, never edit a merged migration, never reference a migration by number in a document or a comment (use its name), and never rely on another track's table before its PR is merged.
+4. The seeds `R__20_definitions.sql`, `R__40_roles_permissions.sql` (with `Permissions.java`), `R__50_notification_types.sql` and the `messages*.properties` bundles are shared files: add your lines in **your own labelled block** (a `-- t1 curriculum` comment and your rows together), never reorder or reformat existing lines, so that two tracks' additions merge cleanly.
+
+### Shared files and who edits them
+
+| File | Rule while tracks run in parallel |
+|---|---|
+| `packages/api-client/openapi/openapi.json` and the generated client | **Never merge by hand.** After `git merge origin/main`, take `main`'s version and **regenerate**: `npm run openapi:export -w school-backend`, then `npm run codegen` |
+| `packages/i18n/messages/en.json` and `am.json` | Add keys only under **your own namespace** (for example `school.curriculum.*`); on a conflict keep both sides' keys (the catalog test checks that both languages match) |
+| `docs/Implementation_Plan.md` (status rows, part B, part C) and `CLAUDE.md` | **Agents do not edit part B or `CLAUDE.md`.** Write the milestone's **as-built note in a new file `docs/as-built/M<n><slice>.md`** (template A5) and the module's conventions in its **module README** (A4.8). The coordinator folds both into this plan and `CLAUDE.md` in one docs PR after each merge. New follow-ups go in the as-built note under "Not done" and the coordinator adds them to part C |
+| `docs/Database_Design.md`, `docs/Spec_Review.md` | Add an "As built" block at the end of **your milestone's own section**; a new owner decision goes to the coordinator |
+| `AuthorizationMatrixTest`, `support.Personas`, `support.Fixture` | Append your cases at the end of the file; on a conflict keep both sides. Prefer a new test class for your module's own scenarios |
+| A file owned by another module | Do not edit it beyond adding to a registry (a permission, a setting, a notification type, a purpose policy bean). A needed change to another module's behaviour goes through that module's port, in its own small PR |
+
+### Merge protocol
+
+1. Open the PR when the slice is complete and CI is green on your branch (the three required checks `js`, `backend`, `migrations`). Say in the description: the track and milestone, **"carries a migration"** or not, whether it **touches a shared file** (table above), and how it was verified.
+2. **Before it is merged**, bring the branch up to date: `git fetch && git merge origin/main`, resolve conflicts per the table, regenerate the API contract, rerun your checks. A PR that conflicts with `main` does not start CI at all, so conflicts show up as "no checks".
+3. The owner (or the coordinator on the owner's go-ahead) merges. **Never merge your own PR**, never push to `main`, never force-push a branch someone else uses.
+4. A required check that fails on code you did not touch is a flaky test: say so in the PR, re-run the failed job once, and report the test name to the coordinator (flakes are fixed in their own small PR).
+
+### Brief for an agent starting a track (copy it into the prompt)
+
+> You are the agent of track **T<n> <name>**. Read `CLAUDE.md` fully, then `docs/Implementation_Plan.md` parts A and **B2a**, then your milestone's section in part D and the as-built notes it builds on. Work in your own worktree and ports (B2a), on one slice at a time, in the order of your track. Everything you build ships **off** (feature flag, entitlement, permissions). Number your migration in merge order and keep it descriptive. Do not edit part B of the plan or `CLAUDE.md`: write `docs/as-built/M<n><slice>.md` and the module README. Run `npm run lint typecheck test` (or the filtered commands) and the backend checks of A3 step 8 before the PR, and describe in the PR what you built, what you did not, the decisions you made and how you verified it. If a dependency has not merged, stop that step and say so instead of working around it.
 
 ## B3. Owner decisions needed, and by when
 
