@@ -31,7 +31,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * password, locked credential and inactive account all answer the same 400
  * {@code auth.invalid_credentials}, and an unknown account still runs one argon2 hash, so
  * neither the body nor the timing reveals which. Five consecutive failures lock the password
- * for 15 minutes (a correct password is refused while locked).
+ * for 15 minutes (a correct password is refused while locked). A successful sign-in re-hashes a password
+ * whose stored hash uses weaker argon2 parameters than the current encoder. The rate limits fail closed
+ * (503 without Redis).
  */
 @Service
 public class PasswordSignInService {
@@ -128,6 +130,10 @@ public class PasswordSignInService {
 			return fail(identifier, user, AuditOutcome.DENIED, "inactive_account");
 		}
 		credential.recordSuccess();
+		if (this.encoder.upgradeEncoding(credential.getPasswordHash())) {
+			// A hash made with weaker parameters than today's: replace it while the plain password is at hand.
+			credential.rehash(this.encoder.encode(password));
+		}
 		this.credentials.save(credential);
 		user.signedIn(now);
 		this.users.save(user);

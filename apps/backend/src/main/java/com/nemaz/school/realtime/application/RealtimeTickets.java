@@ -51,7 +51,7 @@ public class RealtimeTickets {
 
 	public String issue(CurrentUser user) {
 		this.limiter.consume("rt-ticket", user.userId().toString(), ISSUES_PER_MINUTE, Duration.ofMinutes(1),
-				"realtime.rate_limited");
+				"realtime.rate_limited", RateLimiter.FailureMode.OPEN);
 		byte[] bytes = new byte[32];
 		this.random.nextBytes(bytes);
 		String ticket = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);

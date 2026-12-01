@@ -135,7 +135,7 @@ public class AwardService {
 		requireHomeAwarder(user, schoolId, studentId);
 		this.access.requireFeature(schoolId);
 		this.limiter.consume("points-home-award", user.userId().toString(), HOME_AWARDS_PER_DAY, Duration.ofDays(1),
-				"points.rate_limited");
+				"points.rate_limited", RateLimiter.FailureMode.OPEN);
 		return once(user.userId(), cmd.clientOpId(), PointTransactionType.AWARD, () -> {
 			Category category = usableCategory(schoolId, cmd.categoryId(), PointContext.HOME, null);
 			UUID year = this.access.currentYear(schoolId).orElseThrow(() -> ApiException.conflict("points.no_academic_year"));

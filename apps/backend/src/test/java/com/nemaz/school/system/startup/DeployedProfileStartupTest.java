@@ -243,6 +243,7 @@ class DeployedProfileStartupTest {
 					"--spring.data.redis.url=" + redisUrl,
 					"--school.cors.allowed-origins=https://app.example.org",
 					"--school.auth.jwt.keys=" + jwkSet(), "--school.auth.otp.pepper=Zm9vYmFyYmF6cXV4MTIzNDU2Nzg5MGFiY2RlZg",
+					"--school.web.forwarded-ip.secret=Vq3mT8zLp1Xc6RbN0wKe5HyD2gJs9FuA",
 					"--school.safeguarding.encryption.active-key-id=k1",
 					"--school.safeguarding.encryption.keys.k1=UTd4IW1QMiN2TDkka1I0JnRXNip6Tjhe" + "YkgzQGNGNSU=",
 					"--school.attendance.secrets.active-key-id=k1",

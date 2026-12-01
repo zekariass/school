@@ -48,7 +48,7 @@ public class EmergencyInfoService {
 	public EmergencyInfoView forCountry(String country) {
 		String address = ClientRequests.ip();
 		this.limiter.consume("safety-emergency-info", (address != null) ? address : "unknown", this.settings.emergencyInfoPerMinute(),
-				Duration.ofMinutes(1), "safety.emergency_info_rate_limited");
+				Duration.ofMinutes(1), "safety.emergency_info_rate_limited", RateLimiter.FailureMode.OPEN);
 		if (country == null || country.length() != 2) {
 			throw ApiException.badRequest("safety.country_invalid");
 		}

@@ -113,7 +113,7 @@ public class AttendanceReports {
 	public ExportFile export(CurrentUser user, UUID schoolId, UUID classId, UUID studentId, LocalDate from, LocalDate to) {
 		authorize(user, schoolId, classId);
 		this.limiter.consume("attendance-export", user.userId().toString(), 10, Duration.ofMinutes(10),
-				"attendance.export_rate_limited");
+				"attendance.export_rate_limited", RateLimiter.FailureMode.OPEN);
 		Range range = range(schoolId, from, to);
 		Locale locale = LocaleContextHolder.getLocale();
 		List<Sorted> rows = this.jdbc.sql("select * from (" + REPORT_SELECT + ") x order by x.sort_name, x.student_id, x.class_id limit :as_n")
@@ -199,7 +199,7 @@ public class AttendanceReports {
 			LocalDate from, LocalDate to) {
 		authorize(user, schoolId, classId);
 		this.limiter.consume("attendance-export", user.userId().toString(), 10, Duration.ofMinutes(10),
-				"attendance.export_rate_limited");
+				"attendance.export_rate_limited", RateLimiter.FailureMode.OPEN);
 		checkSlot(slot);
 		Range range = range(schoolId, from, to);
 		Locale locale = LocaleContextHolder.getLocale();

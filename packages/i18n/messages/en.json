@@ -4194,7 +4194,7 @@
         "body": "For older students who sign in with a username. They have to change it the first time they sign in.",
         "confirm": "Set password",
         "label": "New password",
-        "hint": "At least 8 characters. Tell the student in person.",
+        "hint": "At least 12 characters, not a common password and not the student's name. Tell the student in person.",
         "done": "Password set.",
         "failed": "We couldn't set the password."
       },

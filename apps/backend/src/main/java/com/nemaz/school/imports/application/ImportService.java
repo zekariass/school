@@ -155,7 +155,7 @@ public class ImportService {
 	public ImportPreview create(CurrentUser user, UUID schoolId, CreateImport r) {
 		this.gate.require(user, schoolId, Permissions.SCHOOL_IMPORT_MANAGE);
 		this.limiter.consume("import-create", user.userId().toString(), this.properties.createsPerHour(), Duration.ofHours(1),
-				"import.rate_limited");
+				"import.rate_limited", RateLimiter.FailureMode.OPEN);
 		this.media.requireAttachable(r.mediaId(), MediaPurpose.IMPORT_FILE, MediaContext.school(schoolId), user);
 		ImportOptions options = ((r.options() != null) ? r.options() : ImportOptions.DEFAULT).forReading();
 		requireDateSystem(schoolId, options);

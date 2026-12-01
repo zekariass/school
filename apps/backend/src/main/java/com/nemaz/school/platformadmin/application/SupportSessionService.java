@@ -94,8 +94,8 @@ public class SupportSessionService {
 		if (PlainText.length(reason) > MAX_REASON) {
 			throw ApiException.badRequest("support.reason_too_long", MAX_REASON);
 		}
-		this.limiter.consumeStrict("support-open-agent", agent.userId().toString(), this.properties.opensPerHour(),
-				Duration.ofHours(1), RATE_CODE);
+		this.limiter.consume("support-open-agent", agent.userId().toString(), this.properties.opensPerHour(),
+				Duration.ofHours(1), RATE_CODE, RateLimiter.FailureMode.CLOSED);
 		UUID target = request.userId();
 		boolean exists = this.jdbc.sql("select exists (select 1 from users where id = :id and deleted_at is null)")
 			.param("id", target)
@@ -133,8 +133,8 @@ public class SupportSessionService {
 
 	@Transactional(noRollbackFor = ApiException.class)
 	public SupportAccountView read(CurrentUser agent, UUID sessionId) {
-		this.limiter.consumeStrict("support-read-agent", agent.userId().toString(), this.properties.readsPerHour(),
-				Duration.ofHours(1), RATE_CODE);
+		this.limiter.consume("support-read-agent", agent.userId().toString(), this.properties.readsPerHour(),
+				Duration.ofHours(1), RATE_CODE, RateLimiter.FailureMode.CLOSED);
 		Instant now = this.clock.instant();
 		Open session = openSession(agent, sessionId, now).orElse(null);
 		if (session == null) {

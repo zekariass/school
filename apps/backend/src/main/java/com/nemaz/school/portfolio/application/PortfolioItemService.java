@@ -107,7 +107,7 @@ public class PortfolioItemService {
 	public PortfolioItemView create(CurrentUser user, UUID schoolId, PortfolioItemRequest req) {
 		this.access.requireStudentWriter(user, schoolId);
 		requireSupported(req.itemType());
-		this.limiter.consume("portfolio-create", user.userId().toString(), ITEMS_PER_DAY, Duration.ofDays(1), "portfolio.rate_limited");
+		this.limiter.consume("portfolio-create", user.userId().toString(), ITEMS_PER_DAY, Duration.ofDays(1), "portfolio.rate_limited", RateLimiter.FailureMode.OPEN);
 		UUID studentId = user.userId();
 		Fields fields = fields(schoolId, req.itemType(), req.title(), req.description(), req.reflection(), req.textContent(),
 				req.workDate());
@@ -169,7 +169,7 @@ public class PortfolioItemService {
 			throw ApiException.notFound("student.not_found");
 		}
 		requireSupported(req.itemType());
-		this.limiter.consume("portfolio-create", user.userId().toString(), ITEMS_PER_DAY, Duration.ofDays(1), "portfolio.rate_limited");
+		this.limiter.consume("portfolio-create", user.userId().toString(), ITEMS_PER_DAY, Duration.ofDays(1), "portfolio.rate_limited", RateLimiter.FailureMode.OPEN);
 		UUID studentId = req.studentId();
 		Fields fields = fields(schoolId, req.itemType(), req.title(), req.description(), req.reflection(), req.textContent(),
 				req.workDate());

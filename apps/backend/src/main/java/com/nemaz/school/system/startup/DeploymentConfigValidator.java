@@ -292,17 +292,29 @@ public final class DeploymentConfigValidator {
 
 	/**
 	 * The secret the web server proves itself to the API with, to name the real client address of a browser (U-40,
-	 * {@code WebForwardedIpFilter}). Optional: without it every web sign-in shares the web server's rate-limit bucket. When set, it
-	 * must be long enough to be unguessable and not a sample value; the value is never echoed.
+	 * {@code WebForwardedIpFilter}), so per-address limits count each browser rather than the web server. Required: in
+	 * production always, in staging unless {@code SCHOOL_WEB_FORWARDED_IP_ALLOW_UNSET=true} (a staging without real users).
+	 * It must be long enough to be unguessable and not a sample value; the value is never echoed.
 	 */
 	private void webForwardedIpSecret() {
 		String secret = text("school.web.forwarded-ip.secret");
 		if (secret == null) {
+			if (production()) {
+				problem("SCHOOL_WEB_FORWARDED_IP_SECRET", "is not set: every web sign-in would share the web server's "
+						+ "rate-limit bucket; set the same random value (at least " + MIN_FORWARDED_IP_SECRET_LENGTH
+						+ " characters) in the backend and the web service");
+			}
+			else if (!bool("school.web.forwarded-ip.allow-unset")) {
+				problem("SCHOOL_WEB_FORWARDED_IP_SECRET", "is not set: every web sign-in would share the web server's "
+						+ "rate-limit bucket; set it (at least " + MIN_FORWARDED_IP_SECRET_LENGTH + " characters, the same "
+						+ "value in the web service), or for a staging without real users "
+						+ "SCHOOL_WEB_FORWARDED_IP_ALLOW_UNSET=true");
+			}
 			return;
 		}
 		if (secret.length() < MIN_FORWARDED_IP_SECRET_LENGTH) {
 			problem("SCHOOL_WEB_FORWARDED_IP_SECRET", "is too short (minimum " + MIN_FORWARDED_IP_SECRET_LENGTH
-					+ " characters; leave it unset to switch the forwarded client address off)");
+					+ " characters)");
 		}
 		else if (containsMarker(secret)) {
 			problem("SCHOOL_WEB_FORWARDED_IP_SECRET", "is a documented sample or development value; generate a random one");
