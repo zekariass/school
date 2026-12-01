@@ -1,0 +1,4 @@
+# fixtures hold the throw-away password of a seeded tenant: they are written outside the repository, never here
+*.fixture.json
+*fixture*.json
+*.summary.json

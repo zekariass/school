@@ -229,8 +229,9 @@ public class SyncService {
 			stored.put("timeAdjusted", true);
 		}
 		SyncHandler handler = this.handlers.get(op.operationType());
-		JsonNode payload = (size(op.payload()) > this.props.maxOperationBytes()) ? this.json.createObjectNode()
-				: (handler != null) ? handler.storedPayload(op.payload()) : op.payload();
+		// a rejected operation keeps only what its registered handler allows to be stored; an unregistered type keeps nothing
+		JsonNode payload = (size(op.payload()) > this.props.maxOperationBytes() || handler == null) ? this.json.createObjectNode()
+				: handler.storedPayload(op.payload());
 		insert(user, op, null, null, SyncStatus.REJECTED, ex.code(), stored, payload, recorded, received);
 		return new SyncOperationResult(op.deviceId(), op.clientOperationId(), SyncStatus.REJECTED, null,
 				op.operationType(), op.entityType(), null, null, null, problem(ex.code(), ex.status().value(), ex.args()),
