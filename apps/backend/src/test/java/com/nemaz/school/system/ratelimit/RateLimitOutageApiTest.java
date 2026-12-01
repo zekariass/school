@@ -135,7 +135,9 @@ class RateLimitOutageApiTest extends SchoolApiTestSupport {
 	void privilegedReadsFailClosed() throws Exception {
 		Persona agent = this.personas.supportAgent("outage-agent");
 		this.store.set(State.DOWN);
-		assertUnavailable(this.mvc.perform(MockMvcRequestBuilders.get("/api/v1/platform/users/search").param("email", "nobody@example.org")
+		assertUnavailable(this.mvc.perform(MockMvcRequestBuilders.post("/api/v1/platform/users/search")
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(this.json.writeValueAsString(Map.of("email", "nobody@example.org")))
 			.with(agent.bearer())));
 	}
 

@@ -523,7 +523,7 @@ with the transaction-local setting `school.retention_purge = 'on'`, like `modera
 `audit_logs`, events or logs. Every change of `users.status` between ACTIVE and LOCKED goes through `identity.AccountLockService`
 (the platform endpoints and `identity.AccountLocks` for moderation cases) and writes a row.
 
-*As built (M15d, `V22_01__security_hardening.sql`): class-code failure counters.* New table **`login_code_failure_counters`**
+*As built (M15d, `V24_01__security_hardening.sql`): class-code failure counters.* New table **`login_code_failure_counters`**
 (identity): the database-side limit of student class-code sign-in, checked and written in the transaction that looks the code up
 (`identity.application.LoginCodeGuard`). One row per (`key_kind` ADDRESS | PREFIX, `key_hash`, `window_start`) with `failures`
 (CHECK `>= 0`); primary key on the three, index on `window_start`. `key_hash` is `HMAC-SHA256(pepper, purpose:value)` in lower-case
@@ -1000,7 +1000,7 @@ Badge, leaderboard and public-ranking toggles are `settings`: `engagement.badges
 - **Settings:** the four `engagement.*` toggles of this section exist since M1 (badges on, leaderboard off, public rankings off, needs-work on); M6a adds `engagement.points.undo_window_seconds` (default 120). `engagement.public_rankings.enabled` is reserved: no endpoint shows school-wide rankings yet.
 - **Permissions:** `school.points.manage` (categories, badges, school-wide awards, reversing any point, school-wide activity templates) and `school.points.read` (school-wide reports and any student's points), both held by every administrator who may grant SCHOOL_ADMIN.
 
-*As built (M15d, `V22_01__security_hardening.sql`):* **`point_transactions` is append-only in the database**: a row trigger
+*As built (M15d, `V24_01__security_hardening.sql`):* **`point_transactions` is append-only in the database**: a row trigger
 (`tr_point_transactions_append_only`) refuses UPDATE and DELETE, and a statement trigger refuses TRUNCATE. A DELETE passes only in a
 transaction that set `school.retention_purge = 'on'` locally (no job does today); an UPDATE never does. An undo stays a REVERSAL row.
 
@@ -1891,7 +1891,7 @@ create table data_subject_requests (             -- export / deletion (§131)
 
 *As built (M5a, `V5_02`, `R__60_policies`):* `policy_documents` has exactly one of `country_code`/`school_id` and one document per (type, country) and (type, school); `policy_versions` gains `created_at` and the named unique constraint `ux_policy_versions_label`, versions are immutable once published (code). `consent_records.granted_by_user_id` is nullable with `granted_by_name` for paper consent from a guardian without an account (one is required), `student_guardian_id` names the guardian link of a decision, the table is append-only (a trigger refuses UPDATE, and since M15d DELETE too). Seeded ET texts are draft placeholders pending legal review.
 
-*As built (M15d, `V22_01__security_hardening.sql`):* `tr_consent_records_append_only` now fires `before update or delete`: an UPDATE is always refused, a DELETE only passes in a transaction that set `school.retention_purge = 'on'` locally (the escape hatch of the other append-only tables, for a future erasure job; no code sets it for this table today). A statement trigger refuses TRUNCATE.
+*As built (M15d, `V24_01__security_hardening.sql`):* `tr_consent_records_append_only` now fires `before update or delete`: an UPDATE is always refused, a DELETE only passes in a transaction that set `school.retention_purge = 'on'` locally (the escape hatch of the other append-only tables, for a future erasure job; no code sets it for this table today). A statement trigger refuses TRUNCATE.
 
 ### 4.19 Audit & platform infrastructure (P1)
 
@@ -1957,7 +1957,7 @@ create table report_jobs (                       -- async report generation (§9
 
 *As built (M1b, `V1_07`):* `audit_logs` has monthly partitions `audit_logs_yYYYYmMM` (current month and three ahead, kept by a daily ShedLock job) plus a default partition `audit_logs_default` so a row outside every month never fails a business transaction; it should stay empty. `outcome` has a CHECK. No code path updates or deletes rows, and since M15d the database refuses it (below).
 
-*As built (M15d, `V22_01__security_hardening.sql`):* **`audit_logs` is append-only in the database.** `tr_audit_logs_append_only` is a `before update or delete ... for each row` trigger created on the partitioned table: PostgreSQL clones a row trigger of a partitioned table to every partition, existing ones (the monthly ones and `audit_logs_default`) and any created or attached later (the maintenance job needs no change). An UPDATE is always refused; a DELETE passes only in a transaction that set `school.retention_purge = 'on'` locally (no job does today). Statement triggers are not cloned, so the TRUNCATE guard (`tr_audit_logs_no_truncate`) covers a TRUNCATE of `audit_logs` itself. The owner of the tables and superusers can still drop a trigger or a partition (DDL); the separate migration and runtime roles that close this are a deployment step (`docs/ops/Runbook.md` section 6.1, `docs/ops/db-roles.sql`).
+*As built (M15d, `V24_01__security_hardening.sql`):* **`audit_logs` is append-only in the database.** `tr_audit_logs_append_only` is a `before update or delete ... for each row` trigger created on the partitioned table: PostgreSQL clones a row trigger of a partitioned table to every partition, existing ones (the monthly ones and `audit_logs_default`) and any created or attached later (the maintenance job needs no change). An UPDATE is always refused; a DELETE passes only in a transaction that set `school.retention_purge = 'on'` locally (no job does today). Statement triggers are not cloned, so the TRUNCATE guard (`tr_audit_logs_no_truncate`) covers a TRUNCATE of `audit_logs` itself. The owner of the tables and superusers can still drop a trigger or a partition (DDL); the separate migration and runtime roles that close this are a deployment step (`docs/ops/Runbook.md` section 6.1, `docs/ops/db-roles.sql`).
 
 *As built (M15b, `V23_01__event_publication_incomplete_index.sql`):* the outbox's resubmission job (`EventPublicationMaintenance.resubmitIncomplete`, every minute) reads the publications that are incomplete or PROCESSING; the partial index `event_publication_incomplete_idx (publication_date) where completion_date is null or status = 'PROCESSING'` holds exactly those rows, so the read stays a one-buffer index lookup while completed rows wait for the 03:30 purge (retention `P7D`). Load test on 62,000 rows: 5,351 buffers and 12 ms without the index, one buffer and 0.01 ms with it. It follows Spring Modulith's query text (JDBC repository, v2 layout): re-check it when Spring Modulith is upgraded (`EventPublicationIndexTest` checks the planner can serve the query from it).
 
