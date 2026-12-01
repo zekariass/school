@@ -1,9 +1,12 @@
 import { Image } from 'expo-image';
 import { View } from 'react-native';
 
+import { effectiveVariant } from '@/lib/data-saver/rules';
+import { useDataSaver } from '@/lib/data-saver/use-data-saver';
 import { useMediaUrl } from '@/lib/media/use-media';
 import { avatarColor, initialsOf } from '@/lib/people/avatar';
 import { useAppTheme } from '@/lib/theme/theme-provider';
+import { useReduceMotion } from '@/lib/use-reduce-motion';
 
 import { Text } from './ui';
 
@@ -29,7 +32,10 @@ export interface AvatarProps {
  */
 export function Avatar({ mediaId, name, size = 96, accessibilityLabel, seed, config, maxInitials = 2, memoryOnly = false }: AvatarProps) {
   const { colors } = useAppTheme();
-  const url = useMediaUrl(mediaId, size > 160 ? 'MEDIUM' : 'SMALL');
+  const reduceMotion = useReduceMotion();
+  // A big avatar (a profile page) is a viewer: SMALL with the data saver. Every smaller one is a list cell: THUMB.
+  const dataSaver = useDataSaver();
+  const url = useMediaUrl(mediaId, effectiveVariant(size > 160 ? 'MEDIUM' : 'SMALL', { dataSaver }));
   const frame = { width: size, height: size, borderRadius: size / 2 };
 
   if (mediaId && url.data) {
@@ -41,7 +47,7 @@ export function Avatar({ mediaId, name, size = 96, accessibilityLabel, seed, con
         accessibilityLabel={accessibilityLabel ?? name}
         accessible
         contentFit="cover"
-        transition={150}
+        transition={reduceMotion ? 0 : 150}
         style={[frame, { backgroundColor: colors.muted }]}
       />
     );

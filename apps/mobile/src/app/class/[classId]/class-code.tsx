@@ -6,7 +6,7 @@ import { useTranslations } from 'use-intl';
 
 import { useSlotLabel } from '@/components/attendance/date-switcher';
 import { ChoiceChips } from '@/components/attendance-qr/choice-chips';
-import { CodeDisplay } from '@/components/attendance-qr/code-display';
+import { CodeDisplay } from '@/components/attendance-qr/lazy';
 import { LiveList } from '@/components/attendance-qr/live-list';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';

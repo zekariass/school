@@ -3,6 +3,8 @@ import { useCallback } from 'react';
 
 import { fetchClasses } from '@/lib/announcements/requests';
 import { useMe } from '@/lib/auth/use-me';
+import { prefetchAllowed } from '@/lib/data-saver/rules';
+import { getDataSaver } from '@/lib/data-saver/state';
 import { useSession } from '@/lib/session/session-provider';
 
 import type { DateRange } from './grid';
@@ -53,11 +55,12 @@ export function useCalendarRange(filter: CalendarFilter, range: DateRange) {
   });
 }
 
-/** Asks for the neighbouring ranges ahead of time so a swipe to the next month finds its data. */
+/** Asks for the neighbouring ranges ahead of time so a swipe to the next month finds its data (not with the data saver: only what is on screen is fetched). */
 export function usePrefetchRanges() {
   const queryClient = useQueryClient();
   return useCallback(
     (filter: CalendarFilter, ranges: readonly DateRange[]) => {
+      if (!prefetchAllowed(getDataSaver())) return;
       for (const range of ranges) void queryClient.prefetchQuery(rangeQuery(filter, range)).catch(() => undefined);
     },
     [queryClient],

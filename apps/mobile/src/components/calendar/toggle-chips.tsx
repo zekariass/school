@@ -62,7 +62,7 @@ export function ToggleChips<T extends string>({
                 tintColor={foreground}
               />
             </View>
-            <Text variant="label" style={{ color: foreground }}>
+            <Text dense variant="label" style={{ color: foreground }}>
               {chip.label}
             </Text>
           </Pressable>

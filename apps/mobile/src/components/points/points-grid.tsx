@@ -218,7 +218,7 @@ const StudentCell = memo(function StudentCell({
           </Animated.View>
         ) : null}
       </Animated.View>
-      <Text variant="label" numberOfLines={2} style={{ textAlign: 'center' }}>
+      <Text dense variant="label" numberOfLines={2} style={{ textAlign: 'center' }}>
         {student.firstName}
       </Text>
     </Pressable>

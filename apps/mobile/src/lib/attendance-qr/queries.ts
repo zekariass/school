@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { ApiRequestError } from '@/lib/api-error';
+import { scaledInterval } from '@/lib/data-saver/rules';
+import { getDataSaver } from '@/lib/data-saver/state';
 
 import { ATTENDANCE_QR_GC_MS, methodsKey, sessionKey } from './keys';
 import { NO_QR_METHODS, UNKNOWN_QR_METHODS, qrMethodsOf, type QrMethods } from './methods';
@@ -36,7 +38,7 @@ export function useQrSession(schoolId: string | undefined, sessionId: string | u
     enabled: !!schoolId && !!sessionId,
     gcTime: ATTENDANCE_QR_GC_MS,
     staleTime: 0,
-    refetchInterval: active ? LIVE_LIST_POLL_MS : false,
+    refetchInterval: () => scaledInterval(active ? LIVE_LIST_POLL_MS : false, getDataSaver()),
     // A list that cannot be fetched (offline) is a gap, not a failure: the code keeps showing, the list catches up later.
     retry: false,
     networkMode: 'online',

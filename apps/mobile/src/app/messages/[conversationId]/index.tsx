@@ -16,6 +16,7 @@ import { useParticipantText } from '@/components/messaging/use-participant-text'
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, EmptyState, Text } from '@/components/ui';
 import { formatInstant } from '@/lib/calendar/format-instant';
+import { useListWindow } from '@/lib/data-saver/use-data-saver';
 import { useClock } from '@/lib/feed/use-clock';
 import { messageActions } from '@/lib/messaging/actions';
 import { ApiRequestError } from '@/lib/api-error';
@@ -71,6 +72,7 @@ function Conversation({ detail, conversationId }: { detail: ConversationDetail; 
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
   const { locale, calendar } = usePreferences();
+  const listWindow = useListWindow({ windowSize: 9 });
   const client = useQueryClient();
   const personText = useParticipantText();
   const now = useClock(30_000);
@@ -279,7 +281,7 @@ function Conversation({ detail, conversationId }: { detail: ConversationDetail; 
             if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
           }}
           initialNumToRender={14}
-          windowSize={9}
+          windowSize={listWindow.windowSize}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
           contentContainerStyle={{ paddingVertical: spacing[3], flexGrow: 1 }}

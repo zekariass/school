@@ -83,6 +83,14 @@ export function isClientError(error: unknown): boolean {
   );
 }
 
+/**
+ * True when the call never got an answer (offline, DNS, timeout on a slow network): an `ApiRequestError` with no status and no
+ * server problem. The screens say the same thing about it ("no connection or too slow"), whatever they were loading.
+ */
+export function isTransportFailure(error: unknown): boolean {
+  return error instanceof ApiRequestError && error.status === undefined && error.problem === undefined;
+}
+
 /** React Query retry policy: never retry 4xx problems, retry others twice. */
 export function shouldRetry(failureCount: number, error: unknown): boolean {
   if (isClientError(error)) return false;

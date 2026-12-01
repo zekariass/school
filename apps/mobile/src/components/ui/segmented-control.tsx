@@ -49,6 +49,7 @@ export function SegmentedControl<T extends string>({
             }}>
             <Text
               variant="label"
+              dense
               numberOfLines={1}
               style={{ color: selected ? colors.primaryForeground : colors.foreground }}>
               {option.label}

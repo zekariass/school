@@ -5,8 +5,11 @@ import { FlatList, Modal, Pressable, ScrollView, View, useWindowDimensions } fro
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
+import { useFullQuality } from '@/lib/data-saver/use-data-saver';
 import type { FeedMediaItem } from '@/lib/feed/types';
+import { useReduceMotion } from '@/lib/use-reduce-motion';
 
+import { LoadFullQuality } from '../media/load-full-quality';
 import { Text } from '../ui';
 
 import { FeedImage } from './feed-image';
@@ -21,13 +24,16 @@ const dark = tokens.dark;
 export function PhotoViewer({ media, startIndex, onClose }: { media: readonly FeedMediaItem[]; startIndex: number; onClose: () => void }) {
   const t = useTranslations();
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReduceMotion();
   const { width, height } = useWindowDimensions();
   const [index, setIndex] = useState(startIndex);
   const list = useRef<FlatList<FeedMediaItem>>(null);
   const current = media[index];
+  // With the data saver on the viewer opens SMALL; "Load full quality" lets it ask for MEDIUM.
+  const quality = useFullQuality();
 
   return (
-    <Modal visible animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
+    <Modal visible animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <View style={{ flex: 1, backgroundColor: dark.background }} accessibilityViewIsModal>
         <FlatList
           ref={list}
@@ -53,6 +59,7 @@ export function PhotoViewer({ media, startIndex, onClose }: { media: readonly Fe
                 mediaId={item.mediaId}
                 available={item.variants}
                 variant="MEDIUM"
+                fullQuality={quality.fullQuality}
                 contentFit="contain"
                 label={item.caption?.trim() || t('mobile.feed.photoLabel', { n: i + 1, total: media.length })}
                 style={{ width, height: height * 0.8, backgroundColor: 'transparent' }}
@@ -68,6 +75,11 @@ export function PhotoViewer({ media, startIndex, onClose }: { media: readonly Fe
           style={{ position: 'absolute', top: insets.top + 8, end: 16, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: dark.card }}>
           <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} size={20} tintColor={dark.foreground} />
         </Pressable>
+        {quality.offer ? (
+          <View style={{ position: 'absolute', top: insets.top + 8, start: 16 }}>
+            <LoadFullQuality dark onPress={quality.load} />
+          </View>
+        ) : null}
         <View pointerEvents="none" style={{ position: 'absolute', bottom: insets.bottom + 16, left: 16, right: 16, gap: 4, alignItems: 'center' }}>
           {current?.caption ? (
             <Text style={{ color: dark.foreground, textAlign: 'center' }} accessibilityLiveRegion="polite">
