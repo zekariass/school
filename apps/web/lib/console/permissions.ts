@@ -12,12 +12,24 @@ export const P = {
   auditRead: "audit.read",
   moderationManage: "platform.moderation.manage",
   safeguardingRead: "school.safeguarding.read",
-  // M13d (Safeguarding_Rules, "Settings, permissions, roles"): the sections that use them arrive with their screens.
+  // M13d (Safeguarding_Rules S7): all held at PLATFORM scope.
+  usersSearch: "platform.users.search",
   usersLock: "platform.users.lock",
   supportView: "platform.support.view",
+  healthRead: "platform.health.read",
 } as const;
 
-export type SectionId = "schools" | "organizations" | "featureFlags" | "settings" | "audit" | "moderation" | "safeguarding";
+export type SectionId =
+  | "schools"
+  | "organizations"
+  | "featureFlags"
+  | "settings"
+  | "audit"
+  | "moderation"
+  | "safeguarding"
+  | "users"
+  | "support"
+  | "health";
 
 /** The navigation groups, in the order they are shown. A group without a visible section is not shown. */
 export const NAV_GROUPS = ["configuration", "safety", "operations"] as const;
@@ -42,6 +54,11 @@ export const SECTIONS: readonly Section[] = [
   { id: "moderation", group: "safety", href: "/platform/moderation", anyOf: [P.moderationManage] },
   // Platform safeguarding leads only: administrators do not hold this permission and are not told the area exists.
   { id: "safeguarding", group: "safety", href: "/platform/safeguarding", anyOf: [P.safeguardingRead] },
+  // Account search and locks (platform administrators and moderators, support agents search only).
+  { id: "users", group: "safety", href: "/platform/users", anyOf: [P.usersSearch] },
+  // The support view (agents and administrators) and, with `audit.read`, the oversight list of every support view.
+  { id: "support", group: "operations", href: "/platform/support", anyOf: [P.supportView, P.auditRead] },
+  { id: "health", group: "operations", href: "/platform/health", anyOf: [P.healthRead] },
 ];
 
 /** The sections a user with these permissions (held at any scope) sees. The API still checks every call. */
