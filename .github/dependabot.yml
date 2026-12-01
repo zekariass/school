@@ -69,3 +69,19 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 3
+
+  # Images named in the Docker Compose files (the local stack and the deployment kit: Caddy, PostgreSQL, Redis, cloudflared,
+  # ClamAV, SeaweedFS, Mailpit). The Dockerfiles of the backend and web images are covered by the two `docker` entries above.
+  - package-ecosystem: docker-compose
+    directory: /infra
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: docker-compose
+    directory: /infra/deploy
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3

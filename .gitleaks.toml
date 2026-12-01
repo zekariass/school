@@ -1,0 +1,50 @@
+# Secret scanning configuration (gitleaks, run by .github/workflows/security.yml).
+#
+# It extends gitleaks' own rules and ONLY allows what is listed below. Every allowance names an exact file, is limited to the
+# one rule that fires there (`generic-api-key`: a high-entropy string next to a word like "key" or "secret"), and has a reason.
+# A real credential in any of these files is still found by every other rule (cloud keys, private keys, tokens ...).
+#
+# Rules for changing this file:
+#   - never allow a directory or a file pattern such as `*.test.ts`; list the file;
+#   - never allow a value that works anywhere outside a developer machine or a test (the deployed profiles refuse the
+#     documented development values: DeploymentConfigValidator, KNOWN_* sets, with tests);
+#   - a finding in a new place is first treated as real: rotate it, then remove it from history if it ever was one.
+#
+# infra/docker-compose.yml, infra/deploy/.env.example and infra/seaweedfs hold development credentials too ("school" / "school"
+# and similar), but gitleaks' default rules do not flag them, so they need no allowance. If a rule update starts to flag them,
+# add the exact file here with the reason "development credential of the local Docker Compose stack, loopback only".
+
+title = "school gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Development-only keys of the local profile: AES/HMAC keys for safeguarding incidents and attendance QR check-in, bound to localhost. The deployed profiles refuse them (DeploymentConfigValidator KNOWN_SAFEGUARDING_KEYS / KNOWN_ATTENDANCE_KEYS)."
+targetRules = ["generic-api-key"]
+paths = ['''(^|/)apps/backend/src/main/resources/application-local\.yaml$''']
+
+[[allowlists]]
+description = "Test-only keys of the backend integration tests (same values as QrTestSupport); never valid in a deployed profile."
+targetRules = ["generic-api-key"]
+paths = [
+  '''(^|/)apps/backend/src/test/resources/application-test\.yaml$''',
+  '''(^|/)apps/backend/src/test/java/com/nemaz/school/attendance/QrTestSupport\.java$''',
+]
+
+[[allowlists]]
+description = "Sample secrets that the configuration-validator tests feed to the validator to prove that a well-formed value is accepted and a development value refused."
+targetRules = ["generic-api-key"]
+paths = [
+  '''(^|/)apps/backend/src/test/java/com/nemaz/school/system/startup/DeploymentConfigValidatorTest\.java$''',
+  '''(^|/)apps/backend/src/test/java/com/nemaz/school/system/startup/DeployedProfileStartupTest\.java$''',
+]
+
+[[allowlists]]
+description = "Made-up 22-character QR tokens and class codes in phone unit tests (they only exercise parsing and the outbox; no server ever knew them)."
+targetRules = ["generic-api-key"]
+paths = [
+  '''(^|/)apps/mobile/src/lib/attendance-qr/scan-input\.test\.ts$''',
+  '''(^|/)apps/mobile/src/lib/attendance-qr/e2e\.test\.ts$''',
+  '''(^|/)apps/mobile/src/lib/auth/login-code\.test\.ts$''',
+]
