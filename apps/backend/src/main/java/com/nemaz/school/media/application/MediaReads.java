@@ -74,6 +74,19 @@ public class MediaReads {
 		this.clock = clock;
 	}
 
+	/**
+	 * Why a file that is not READY cannot be read or attached (409): still being checked for malware ({@code media.scan_pending}),
+	 * quarantined ({@code media.quarantined}, for good) or just not finished ({@code media.not_ready}). Never says what the scanner
+	 * found.
+	 */
+	static ApiException notReady(MediaStatus status) {
+		return switch (status) {
+			case SCANNING -> ApiException.conflict("media.scan_pending");
+			case QUARANTINED -> ApiException.conflict("media.quarantined");
+			default -> ApiException.conflict("media.not_ready");
+		};
+	}
+
 	public MediaDetails get(CurrentUser user, UUID mediaId) {
 		Media m = visible(user, mediaId);
 		return new MediaDetails(m, this.variants.findByMediaIdOrderByVariant(m.getId()));
@@ -88,7 +101,7 @@ public class MediaReads {
 	public SignedUrl url(CurrentUser user, UUID mediaId, RequestedVariant requested) {
 		Media m = visible(user, mediaId);
 		if (m.getStatus() != MediaStatus.READY) {
-			throw ApiException.conflict("media.not_ready");
+			throw notReady(m.getStatus());
 		}
 		String key;
 		String mimeType;

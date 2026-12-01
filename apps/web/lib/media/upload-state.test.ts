@@ -5,6 +5,7 @@ import {
   isBusy,
   percentOf,
   pollDelay,
+  stageMessageKey,
   uploadReducer,
   type UploadState,
 } from "./upload-state";
@@ -60,6 +61,24 @@ describe("percentOf", () => {
   });
 });
 
+describe("stage messages", () => {
+  it("says 'checking the file' while the type check and the malware scan run", () => {
+    expect(stageMessageKey("requesting")).toBe("preparing");
+    expect(stageMessageKey("completing")).toBe("checking");
+    expect(stageMessageKey("scanning")).toBe("checking");
+    expect(stageMessageKey("processing")).toBe("processing");
+  });
+
+  it("moves from processing to scanning and on to ready", () => {
+    let state = uploadReducer(IDLE, { type: "start" });
+    state = uploadReducer(state, { type: "stage", stage: "processing" });
+    state = uploadReducer(state, { type: "stage", stage: "scanning" });
+    expect(state).toEqual({ phase: "running", stage: "scanning", percent: 0 });
+    expect(isBusy(state)).toBe(true);
+    expect(uploadReducer(state, { type: "failed", reason: "quarantined" })).toEqual({ phase: "failed", reason: "quarantined" });
+  });
+});
+
 describe("waiting for processing", () => {
   it("polls quickly at first, then every 2 seconds", () => {
     expect([0, 1, 2, 3, 4, 5, 50].map(pollDelay)).toEqual([400, 600, 1000, 1500, 2000, 2000, 2000]);
@@ -71,7 +90,9 @@ describe("waiting for processing", () => {
     expect(afterStatus("UPLOADED")).toBe("wait");
     expect(afterStatus("PROCESSING")).toBe("wait");
     expect(afterStatus("PENDING_UPLOAD")).toBe("wait");
-    expect(afterStatus("QUARANTINED")).toBe("rejected");
+    // a document waits while the malware scan runs (it may take several tries), and is never described by the scanner's finding
+    expect(afterStatus("SCANNING")).toBe("wait");
+    expect(afterStatus("QUARANTINED")).toBe("quarantined");
     expect(afterStatus("FAILED")).toBe("processing");
     expect(afterStatus("DELETED")).toBe("processing");
   });

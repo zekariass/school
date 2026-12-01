@@ -50,6 +50,14 @@ school:
       keys:
         dev: Hf9wPtZqZ8P5OV7B9Mok7tIpN72WnK1OVDcjtLwgMRA=
       qr-key: 6hFNRriTkGy3V2iYiHYqwAjOttPd7WiG+Iymfduxxlg=
+  media:
+    scanner:
+      # "none" (default): every document is clean, nothing to start. To scan locally: npm run infra:up:scan (starts the optional
+      # clamav service of infra/docker-compose.yml, loopback port 3350, the first start downloads the signatures) and run the backend
+      # with SCHOOL_MEDIA_SCANNER_PROVIDER=clamav.
+      clamav:
+        host: localhost
+        port: ${SCHOOL_MEDIA_SCANNER_CLAMAV_PORT:3350}
   sms:
     provider: console             # one-time codes are printed in the backend log
   guardians:

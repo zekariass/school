@@ -143,6 +143,7 @@ public final class DeploymentConfigValidator {
 				providers();
 				invitations();
 				storage();
+				malwareScanner();
 				bootstrapAdmin();
 				exposure();
 			}
@@ -534,6 +535,47 @@ public final class DeploymentConfigValidator {
 		if (bool("school.storage.create-bucket")) {
 			problem("SCHOOL_STORAGE_CREATE_BUCKET", "must be false; buckets, CORS and lifecycle rules are "
 					+ "provisioned with the platform (docs/research/R2_Compatibility.md)");
+		}
+	}
+
+	/**
+	 * Malware scanning of uploaded documents (U-11). Portfolios accept PDFs (and later purposes accept more documents), and a
+	 * document that was not scanned must never be served, so a deployed profile needs a real scanner: {@code clamav} with a host
+	 * that is not localhost. {@code none} calls every file clean: refused in production, and in staging unless
+	 * {@code SCHOOL_MEDIA_SCANNER_ALLOW_NONE=true} (fake data only). This rule is unconditional because the validator runs before
+	 * the {@code media} module exists and cannot read its per-purpose type table; {@code PurposeRulesScannerTest} fails when no
+	 * purpose accepts a document any more, which is the day this rule can be relaxed.
+	 */
+	private void malwareScanner() {
+		String provider = lower(text("school.media.scanner.provider"));
+		if (provider == null || "none".equals(provider)) {
+			if (production()) {
+				problem("SCHOOL_MEDIA_SCANNER_PROVIDER", "is 'none' or not set: uploaded documents would not be scanned for malware "
+						+ "and this is not allowed in production; set clamav and run the clamav service (docs/ops/Runbook.md)");
+			}
+			else if (!bool("school.media.scanner.allow-none")) {
+				problem("SCHOOL_MEDIA_SCANNER_PROVIDER", "is 'none' or not set: uploaded documents would not be scanned for malware; "
+						+ "set clamav, or for a staging with fake data only SCHOOL_MEDIA_SCANNER_ALLOW_NONE=true");
+			}
+			return;
+		}
+		if (!"clamav".equals(provider)) {
+			problem("SCHOOL_MEDIA_SCANNER_PROVIDER", "must be 'clamav' or 'none'");
+			return;
+		}
+		String host = text("school.media.scanner.clamav.host");
+		if (host == null) {
+			problem("SCHOOL_MEDIA_SCANNER_CLAMAV_HOST", "is not set (the host of the clamd service, e.g. clamav)");
+		}
+		else if (isLoopback(host)) {
+			problem("SCHOOL_MEDIA_SCANNER_CLAMAV_HOST", "points at localhost; use the scanner host reachable from the container");
+		}
+		String port = text("school.media.scanner.clamav.port");
+		if (port != null && !port.matches("\\d{1,5}")) {
+			problem("SCHOOL_MEDIA_SCANNER_CLAMAV_PORT", "must be a port number");
+		}
+		else if (port != null && (Integer.parseInt(port) < 1 || Integer.parseInt(port) > 65535)) {
+			problem("SCHOOL_MEDIA_SCANNER_CLAMAV_PORT", "must be a port number between 1 and 65535");
 		}
 	}
 

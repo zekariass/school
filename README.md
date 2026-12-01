@@ -251,6 +251,13 @@ links that expire in 5 minutes. Locally the backend (`local` profile) creates th
 `school-media-dev` in SeaweedFS and a CORS rule for `http://localhost:3100`, so the web
 app uploads directly from the browser (`NEXT_PUBLIC_UPLOAD_MODE=direct`, the default).
 
+**Malware scan.** Documents (anything that is not an image) are scanned before they can be read:
+`SCANNING`, then `READY` or `QUARANTINED` (fail closed). Locally `school.media.scanner.provider` is `none`
+(every file is clean). To scan for real: `npm run infra:up:scan` (ClamAV on `127.0.0.1:3350`; linux/amd64 only, so
+emulated on Apple Silicon, and the first start takes minutes), then
+`SCHOOL_MEDIA_SCANNER_PROVIDER=clamav npm run dev -- --filter=school-backend`, then upload a CSV (the roster import)
+that contains only the EICAR test string: it ends `QUARANTINED`. Deployed profiles refuse to start without a scanner (`docs/ops/Runbook.md`, section 7.1).
+
 **Uploading from a phone or the Android emulator.** Presigned URLs carry the host from
 `SCHOOL_STORAGE_PUBLIC_ENDPOINT`, so a phone on Wi-Fi cannot use `localhost`. Expose the
 store on the LAN and name that address:

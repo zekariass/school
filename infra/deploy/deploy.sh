@@ -130,6 +130,14 @@ if [ -n "$data_services" ]; then
   render up -d --wait --no-recreate $data_services || die "the database or Redis container did not become healthy"
 fi
 
+# The malware scanner (profile "scan", U-11) is started without waiting for it: a first start loads the virus signatures for a few
+# minutes, the backend retries scans meanwhile (documents stay unreadable until it answers), and a scanner problem must not roll the
+# application back. It is not recreated by a deploy (update the image deliberately, docs/ops/Runbook.md section 7).
+if printf '%s\n' "$enabled_services" | grep -qx clamav; then
+  log "starting the malware scanner (it keeps loading signatures in the background)"
+  render up -d --no-recreate clamav || log "warning: the malware scanner did not start; uploaded documents stay unreadable until it does"
+fi
+
 # ---------------------------------------------------------------- 3. migrate (once, before traffic)
 log "running the migrate job (Flyway) with the new backend image"
 if ! render run --rm migrate; then

@@ -11,6 +11,8 @@
 #   s3          8343             SeaweedFS S3 API: local stand-in for Cloudflare R2 (bucket school-media-dev is
 #                                created by the backend's local profile, with CORS for the web app)
 #   mailpit     1035 / 8035      SMTP sink / web UI for dev emails
+#   clamav      3350 (profile    ClamAV scanner for uploaded documents, only with "npm run infra:up:scan"; loopback only
+#               "scan", optional)
 #
 # Dev-only credentials. Never reuse them outside local development.
 
@@ -64,7 +66,41 @@ services:
       - "127.0.0.1:1035:1025"
       - "127.0.0.1:8035:8025"
 
+  # Malware scanner for uploaded documents (U-11). OPTIONAL: only started with the "scan" profile, so a plain
+  # "npm run infra:up" is unchanged and the backend's local profile keeps school.media.scanner.provider=none (every file clean).
+  #   npm run infra:up:scan        then run the backend with SCHOOL_MEDIA_SCANNER_PROVIDER=clamav
+  # The first start downloads the virus signatures (about 300 MB, a few minutes; "healthy" comes after that) and uses 1.5-2 GB of
+  # RAM. Loopback only: the backend runs on the host here, so it reaches clamd on 127.0.0.1:3350 (the deployed kit publishes no port).
+  # The image is published for linux/amd64 only: on Apple Silicon it runs emulated (slow, fine for a test file).
+  clamav:
+    image: clamav/clamav:1.4
+    platform: linux/amd64
+    profiles: ["scan"]
+    environment:
+      # clamd must accept the largest file the backend sends (100 MB, school.media.scanner.clamav.max-size) and must REPORT a file it
+      # cannot scan instead of calling it clean (AlertExceedsMax); one database in memory (no concurrent reload) keeps RAM near 1.5 GB
+      CLAMD_CONF_StreamMaxLength: 110M
+      CLAMD_CONF_MaxFileSize: 110M
+      CLAMD_CONF_MaxScanSize: 400M
+      CLAMD_CONF_AlertExceedsMax: "yes"
+      CLAMD_CONF_ConcurrentDatabaseReload: "no"
+    ports:
+      - "127.0.0.1:3350:3310"
+    volumes:
+      - clamavdata:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 6m
+    deploy:
+      resources:
+        limits:
+          memory: 3g
+
 volumes:
   pgdata:
   redisdata:
   s3data:
+  clamavdata:

@@ -48,6 +48,8 @@ class MediaEvents {
 		List<MediaVariantRow> rows = this.variants.findByMediaIdOrderByVariant(m.getId());
 		rows.forEach((v) -> this.storage.delete(v.getObjectKey()));
 		this.storage.delete(m.getObjectKey());
+		// a document's upload (the key the client wrote to) when it was deleted before the scan copied it
+		this.storage.delete(MediaKeys.clientKey(m.getMediaKind(), m.getObjectKey()));
 	}
 
 }

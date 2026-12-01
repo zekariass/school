@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
@@ -33,9 +35,17 @@ import org.springframework.transaction.support.TransactionTemplate;
  * transcoded yet (the ffmpeg worker arrives with stories, M8): they are READY as uploaded.
  *
  * <p>
- * Runs outside a transaction while it works (images take a while), with short transactions
- * around the state changes. Idempotent: the event is delivered at least once, so it accepts
- * media that is UPLOADED or still PROCESSING (a crashed earlier attempt), ignores everything
+ * Everything that is not an image is scanned for malware first (U-11, {@link MediaScans}): UPLOADED becomes SCANNING, and only a
+ * CLEAN verdict moves it on to PROCESSING. Images are re-encoded from pixels, which is their defence, and skip the scan. A file in
+ * SCANNING is claimed again only when its lease or back-off has passed ({@link MediaScanSweep} does that for retries and for
+ * workers that died), so a redelivered event cannot scan the same file twice at once.
+ *
+ * <p>
+ * Called by the sweep (no transaction of its own: short transactions around the state changes, so a lease is visible to
+ * everyone while the file is scanned) and by the {@code MediaUploaded} listener ({@code @ApplicationModuleListener} runs it in
+ * one transaction: the row lock taken at the claim is held until the end, which also keeps the sweep from touching the file, and a
+ * crash rolls everything back so the outbox delivers the event again). Idempotent: the event is delivered at least once, so it accepts
+ * media that is UPLOADED, SCANNING and due, or still PROCESSING (a crashed earlier attempt), ignores everything
  * else, and rewrites variants with fixed keys. A permanent problem with the content ends in
  * FAILED; a storage error propagates so the outbox redelivers the event.
  */
@@ -54,20 +64,30 @@ class MediaProcessor {
 
 	private final AuditLog audit;
 
+	private final MediaScans scans;
+
+	private final Clock clock;
+
 	private final TransactionTemplate tx;
 
 	MediaProcessor(MediaRepository media, MediaVariantRepository variants, ObjectStorage storage, AuditLog audit,
-			PlatformTransactionManager transactions) {
+			MediaScans scans, Clock clock, PlatformTransactionManager transactions) {
 		this.media = media;
 		this.variants = variants;
 		this.storage = storage;
 		this.audit = audit;
+		this.scans = scans;
+		this.clock = clock;
 		this.tx = new TransactionTemplate(transactions);
 	}
 
 	void process(UUID mediaId) {
 		Work work = this.tx.execute((status) -> claim(mediaId));
 		if (work == null) {
+			return;
+		}
+		if (work.scan() && !this.scans.scan(work.id(), work.objectKey(), work.mimeType(), work.sizeBytes(), work.lease())) {
+			// still SCANNING (retry later), QUARANTINED or gone: unreadable, nothing more to do now
 			return;
 		}
 		Outcome outcome;
@@ -82,16 +102,52 @@ class MediaProcessor {
 		this.tx.executeWithoutResult((status) -> finish(mediaId, outcome));
 	}
 
-	/** UPLOADED or PROCESSING becomes PROCESSING; anything else is nothing to do. */
+	/**
+	 * Takes a file for work. An image goes UPLOADED to PROCESSING. A document goes to SCANNING with a lease (UPLOADED, a SCANNING
+	 * file whose lease or back-off has passed, or a PROCESSING file that was never scanned) and must be scanned before anything
+	 * else; a document that has waited longer than the maximum age is quarantined instead. Anything else is nothing to do.
+	 */
 	private Work claim(UUID mediaId) {
 		Media m = this.media.lockById(mediaId).orElse(null);
-		if (m == null || (m.getStatus() != MediaStatus.UPLOADED && m.getStatus() != MediaStatus.PROCESSING)) {
+		if (m == null) {
 			return null;
 		}
-		m.processing();
+		Instant now = this.clock.instant();
+		switch (m.getStatus()) {
+			case UPLOADED -> {
+				if (m.needsScan()) {
+					m.scanning(now, this.scans.leaseUntil(now));
+				}
+				else {
+					m.processing();
+				}
+			}
+			case SCANNING -> {
+				if (m.getScanNextAt() != null && m.getScanNextAt().isAfter(now)) {
+					return null;
+				}
+				if (this.scans.expired(m, now)) {
+					this.scans.quarantineExpired(m, now);
+					return null;
+				}
+				m.scanning(now, this.scans.leaseUntil(now));
+			}
+			case PROCESSING -> {
+				if (m.needsScan() && m.getScannedAt() == null) {
+					// fail closed: a document in PROCESSING that no scanner ever passed goes back to the scan
+					m.scanning(now, this.scans.leaseUntil(now));
+				}
+				else {
+					m.processing();
+				}
+			}
+			default -> {
+				return null;
+			}
+		}
 		this.media.saveAndFlush(m);
 		return new Work(m.getId(), m.getObjectKey(), m.getMimeType(), m.getMediaKind(), m.getSizeBytes(),
-				m.getChecksumSha256());
+				m.getChecksumSha256(), m.getStatus() == MediaStatus.SCANNING, m.getScanNextAt());
 	}
 
 	private Outcome run(Work work) throws UnprocessableMediaException {
@@ -187,7 +243,8 @@ class MediaProcessor {
 			.metadata("reason", reason));
 	}
 
-	private record Work(UUID id, String objectKey, String mimeType, MediaKind kind, long sizeBytes, String sha256) {
+	private record Work(UUID id, String objectKey, String mimeType, MediaKind kind, long sizeBytes, String sha256,
+			boolean scan, Instant lease) {
 	}
 
 	private record Stored(MediaVariant variant, String key, String mimeType, int width, int height, long size) {

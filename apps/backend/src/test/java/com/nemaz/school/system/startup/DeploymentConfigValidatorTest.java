@@ -59,6 +59,8 @@ class DeploymentConfigValidatorTest {
 		env.setProperty("school.storage.bucket", "school-staging-media");
 		env.setProperty("school.storage.access-key", "AKIAEXAMPLEKEYID0001");
 		env.setProperty("school.storage.secret-key", "k3y-secret-value-0987654321");
+		env.setProperty("school.media.scanner.provider", "clamav");
+		env.setProperty("school.media.scanner.clamav.host", "clamav");
 		return env;
 	}
 
@@ -131,7 +133,8 @@ class DeploymentConfigValidatorTest {
 			.anyMatch((p) -> p.startsWith("SCHOOL_STORAGE_ENDPOINT"))
 			.anyMatch((p) -> p.startsWith("SCHOOL_STORAGE_BUCKET"))
 			.anyMatch((p) -> p.startsWith("SCHOOL_STORAGE_ACCESS_KEY"))
-			.anyMatch((p) -> p.startsWith("SCHOOL_STORAGE_SECRET_KEY"));
+			.anyMatch((p) -> p.startsWith("SCHOOL_STORAGE_SECRET_KEY"))
+			.anyMatch((p) -> p.startsWith("SCHOOL_MEDIA_SCANNER_PROVIDER"));
 	}
 
 	@Test
@@ -322,6 +325,39 @@ class DeploymentConfigValidatorTest {
 		assertThat(problems("staging", (env) -> env.setProperty("school.sms.allow-console", "true"))).isEmpty();
 		assertSingleProblem(problems("staging", (env) -> env.setProperty("school.sms.provider", "")),
 				"SCHOOL_SMS_PROVIDER is not set");
+	}
+
+	@Test
+	void aDeployedProfileNeedsARealMalwareScanner() {
+		// production never runs without a scanner (not set means "none": the default of application.yaml)
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.media.scanner.provider", "none")),
+				"SCHOOL_MEDIA_SCANNER_PROVIDER is 'none' or not set");
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.media.scanner.provider", "")),
+				"SCHOOL_MEDIA_SCANNER_PROVIDER is 'none' or not set");
+		assertSingleProblem(problems("prod", (env) -> {
+			env.setProperty("school.media.scanner.provider", "none");
+			env.setProperty("school.media.scanner.allow-none", "true");
+		}), "SCHOOL_MEDIA_SCANNER_PROVIDER is 'none' or not set");
+		// staging needs the explicit flag (fake data only)
+		assertSingleProblem(problems("staging", (env) -> env.setProperty("school.media.scanner.provider", "none")),
+				"SCHOOL_MEDIA_SCANNER_PROVIDER is 'none' or not set");
+		assertThat(problems("staging", (env) -> {
+			env.setProperty("school.media.scanner.provider", "none");
+			env.setProperty("school.media.scanner.allow-none", "true");
+		})).isEmpty();
+		// clamav needs a host that is not this container
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.media.scanner.clamav.host", "")),
+				"SCHOOL_MEDIA_SCANNER_CLAMAV_HOST is not set");
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.media.scanner.clamav.host", "localhost")),
+				"SCHOOL_MEDIA_SCANNER_CLAMAV_HOST points at localhost");
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.media.scanner.clamav.port", "99999")),
+				"SCHOOL_MEDIA_SCANNER_CLAMAV_PORT");
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.media.scanner.clamav.port", "abc")),
+				"SCHOOL_MEDIA_SCANNER_CLAMAV_PORT");
+		assertThat(problems("prod", (env) -> env.setProperty("school.media.scanner.clamav.port", "3310"))).isEmpty();
+		// a typo must not leave documents unscanned
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.media.scanner.provider", "clamva")),
+				"SCHOOL_MEDIA_SCANNER_PROVIDER must be");
 	}
 
 	@Test
