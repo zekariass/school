@@ -1,5 +1,6 @@
 "use client";
 
+import { ClipboardCheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/school/page-header";
 import { RequirePermission } from "@/components/school/require-permission";
@@ -11,6 +12,7 @@ import { DailyDashboard } from "./daily-dashboard";
 import { PeriodReport } from "./period-report";
 import { CardsTab, useSuspectedCount } from "./qr/cards-tab";
 import { StaffAttendanceTab } from "./staff-tab";
+import { pageContainerClass } from "@/components/school/page-header";
 
 /**
  * Attendance of the school: today's dashboard (which classes took their roll, per roll call and subject), the summary
@@ -25,8 +27,8 @@ export function AttendanceView() {
   const suspected = useSuspectedCount(access.canManageCredentials);
   if (!access.canSee) return <RequirePermission anyOf={[]}>{null}</RequirePermission>;
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <PageHeader title={t("page.title")} description={t("page.subtitle")} />
+    <div className={pageContainerClass("wide")}>
+      <PageHeader icon={ClipboardCheckIcon} title={t("page.title")} description={t("page.subtitle")} />
       <Tabs defaultValue={access.canSeeStudents ? "today" : access.canSeeStaff ? "staff" : "cards"}>
         <TabsList className="w-full justify-start overflow-x-auto group-data-[orientation=horizontal]/tabs:h-11">
           {access.canSeeStudents ? (

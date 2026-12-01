@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { PlusIcon, SearchIcon } from "lucide-react";
+import { BookOpenIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "@/components/console/states";
@@ -19,6 +19,7 @@ import { SelectField } from "./fields";
 import { PageHeader } from "./page-header";
 import { useSchool } from "./school-context";
 import { SP } from "@/lib/school/access";
+import { pageContainerClass } from "@/components/school/page-header";
 
 /** Every class the caller may see, as friendly cards ("My classes" for teachers). */
 export function ClassesView() {
@@ -54,8 +55,8 @@ export function ClassesView() {
   const filtered = !!(q || yearId || gradeId || mine || status !== "ACTIVE");
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <PageHeader
+    <div className={pageContainerClass("wide")}>
+      <PageHeader icon={BookOpenIcon}
         title={teacherOnly ? t("titleMine") : t("title")}
         description={teacherOnly ? t("subtitleMine") : t("subtitle")}
         actions={

@@ -1,10 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { DashboardView } from "@/components/school/dashboard-view";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { roleNamesForSchool } from "@/lib/roles";
 import { getWorkspaceSchool, requireSession } from "@/lib/server/dal";
+import { pageContainerClass } from "@/components/school/page-header";
 
 export async function generateMetadata() {
   const t = await getTranslations("nav");
@@ -15,8 +15,8 @@ export default function SchoolDashboardPage({ params }: PageProps<"/[locale]/s/[
   // `school` is runtime data, so the greeting streams in behind a skeleton
   // while the rest of the dashboard loads its numbers in the browser.
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <Suspense fallback={<Skeleton className="h-32 rounded-2xl" />}>
+    <div className={pageContainerClass("wide")}>
+      <Suspense fallback={<Skeleton className="h-36 rounded-3xl" />}>
         <Welcome params={params} />
       </Suspense>
       <DashboardView />
@@ -30,19 +30,23 @@ async function Welcome({ params }: { params: PageProps<"/[locale]/s/[school]">["
   // Both are memoized per request: the layout already asked for them.
   const [me, school] = await Promise.all([requireSession(), getWorkspaceSchool(slug)]);
   const roles = roleNamesForSchool(me.roleAssignments, school.slug);
+  const name = me.givenName ?? me.displayName;
   return (
-    <Card className="bg-primary/10 shadow-none">
-      <CardHeader>
-        <CardTitle role="heading" aria-level={1} className="text-2xl">
-          {t("welcomeTitle")}
-        </CardTitle>
-        <CardDescription className="text-base">{t("welcomeBody", { school: school.name })}</CardDescription>
-        {roles.length ? (
-          <p className="text-sm font-semibold text-muted-foreground">
-            {t("yourRole", { roles: roles.join(", ") })}
-          </p>
-        ) : null}
-      </CardHeader>
-    </Card>
+    <section className="relative isolate overflow-hidden rounded-3xl bg-primary px-6 py-7 text-primary-foreground sm:px-8">
+      <span aria-hidden className="pointer-events-none absolute -end-10 -top-16 -z-10 size-52 rounded-full bg-current opacity-10" />
+      <span aria-hidden className="pointer-events-none absolute -bottom-20 end-44 -z-10 size-40 rounded-full bg-current opacity-10" />
+      <span aria-hidden className="pointer-events-none absolute end-1/3 top-6 -z-10 size-5 rounded-full bg-current opacity-20" />
+      <h1 className="text-2xl font-extrabold sm:text-3xl">{t("welcomeBack", { name })}</h1>
+      <p className="mt-1 text-base opacity-90">{t("welcomeBody", { school: school.name })}</p>
+      {roles.length ? (
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label={t("yourRole", { roles: roles.join(", ") })}>
+          {roles.map((r) => (
+            <li key={r} className="rounded-full bg-primary-foreground/20 px-3 py-1 text-sm font-semibold">
+              {r}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftIcon, BanIcon, Loader2Icon, Trash2Icon } from "lucide-react";
+import { ArrowLeftIcon, BanIcon, FileUpIcon, Loader2Icon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFormatInstant } from "@/components/calendar-preference";
@@ -24,6 +24,7 @@ import { DoneStage } from "./import-done";
 import { ImportStatusBadge, ImportSteps, useImportJob } from "./import-bits";
 import { CheckFailed, ProgressPanel } from "./import-progress";
 import { ReviewStage } from "./import-review";
+import { pageContainerClass } from "@/components/school/page-header";
 
 /**
  * One import, at the step its state says (this is where a notification link lands, so any state resumes
@@ -37,7 +38,7 @@ export function ImportJobScreen({ jobId }: { jobId: string }) {
 
   return (
     <RequirePermission anyOf={[SP.importManage]}>
-      <div className="mx-auto flex max-w-4xl flex-col gap-6">
+      <div className={pageContainerClass("narrow")}>
         <Link href={base} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary hover:underline">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("backToList")}
@@ -84,7 +85,7 @@ function JobPage({ job }: { job: ImportJob }) {
 
   return (
     <>
-      <PageHeader
+      <PageHeader icon={FileUpIcon}
         title={job.filename}
         description={`${t(`kind.${job.importType}.name`)} · ${t("startedAt", { date: formatInstant(job.createdAt) })}`}
         actions={

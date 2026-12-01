@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardCheckIcon, PlusIcon } from "lucide-react";
+import { ClipboardCheckIcon, ImagesIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { EmptyNotice, ErrorNotice } from "@/components/console/states";
@@ -24,6 +24,7 @@ import { PinnedAnnouncement } from "./pinned-announcement";
 import { RecentAchievementsCard, UpcomingCard } from "./rail";
 import { StoryStrip } from "./story-strip";
 import { useCapabilities } from "./use-feed";
+import { pageContainerClass } from "@/components/school/page-header";
 
 /**
  * `/s/{slug}/feed`: the school-wide posts and stories for members (tabs Feed | Photos | Activities | Achievements, each a
@@ -43,8 +44,8 @@ export function SchoolFeedView() {
   if (caps.isError) {
     const disabled = caps.error instanceof ApiRequestError && caps.error.problem?.code === "feed.feature_disabled";
     return (
-      <div className="mx-auto flex max-w-3xl flex-col gap-6">
-        <PageHeader title={t("title")} description={t("subtitle")} />
+      <div className={pageContainerClass("narrow")}>
+        <PageHeader icon={ImagesIcon} title={t("title")} description={t("subtitle")} />
         {disabled ? <EmptyNotice>{errorMessage(caps.error, t("disabled"))}</EmptyNotice> : <ErrorNotice message={errorMessage(caps.error, t("loadFailed"))} onRetry={() => void caps.refetch()} />}
       </div>
     );

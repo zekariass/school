@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { CheckCircle2Icon, SettingsIcon, TriangleAlertIcon } from "lucide-react";
+import { CheckCircle2Icon, HeartHandshakeIcon, SettingsIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFormatInstant } from "@/components/calendar-preference";
@@ -19,6 +19,7 @@ import { DecisionDialog } from "./guardian-dialogs";
 import { PageHeader } from "./page-header";
 import { RequirePermission } from "./require-permission";
 import { useSchool } from "./school-context";
+import { pageContainerClass } from "@/components/school/page-header";
 
 /**
  * The verification queue: links waiting for the school, with the invited contact set against the
@@ -48,8 +49,8 @@ export function FamiliesView() {
 
   return (
     <>
-      <div className="mx-auto flex max-w-4xl flex-col gap-6">
-        <PageHeader
+      <div className={pageContainerClass("wide")}>
+        <PageHeader icon={HeartHandshakeIcon}
           title={t("title")}
           description={t("subtitle")}
           actions={

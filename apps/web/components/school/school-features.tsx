@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CheckIcon, MinusIcon } from "lucide-react";
+import { CheckIcon, MinusIcon, SlidersHorizontalIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
 import { SourceBadge } from "@/components/console/source-badge";
@@ -13,6 +13,7 @@ import { fetchConfiguration, sk } from "@/lib/school/queries";
 import { PageHeader } from "./page-header";
 import { RequirePermission } from "./require-permission";
 import { useSchool } from "./school-context";
+import { pageContainerClass } from "@/components/school/page-header";
 
 /** Read-only: which features this school has, from the feature flag and the plan. Overrides are platform-only. */
 export function SchoolFeaturesView() {
@@ -25,8 +26,8 @@ export function SchoolFeaturesView() {
 
   return (
     <RequirePermission anyOf={[SP.read]}>
-      <div className="mx-auto flex max-w-4xl flex-col gap-6">
-        <PageHeader title={t("title")} description={t("subtitle")} />
+      <div className={pageContainerClass("narrow")}>
+        <PageHeader icon={SlidersHorizontalIcon} title={t("title")} description={t("subtitle")} />
         {configuration.isPending ? (
           <LoadingRows rows={5} />
         ) : configuration.isError ? (

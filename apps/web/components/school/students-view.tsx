@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { PlusIcon, SearchIcon } from "lucide-react";
+import { ChevronRightIcon, PlusIcon, SearchIcon, SmileIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "@/components/console/states";
@@ -26,6 +26,7 @@ import { RequirePermission } from "./require-permission";
 import { useSchool } from "./school-context";
 import { StudentAvatar } from "./student-avatar";
 import { StudentFormDialog } from "./student-form";
+import { pageContainerClass } from "@/components/school/page-header";
 
 const STATUSES = ["ACTIVE", "PENDING", "TRANSFERRED", "GRADUATED", "WITHDRAWN"] as const;
 
@@ -63,8 +64,8 @@ export function StudentsView() {
 
   return (
     <RequirePermission anyOf={[SP.students]}>
-      <div className="mx-auto flex max-w-5xl flex-col gap-6">
-        <PageHeader
+      <div className={pageContainerClass("wide")}>
+        <PageHeader icon={SmileIcon}
           title={t("title")}
           description={t("subtitle")}
           actions={
@@ -122,7 +123,7 @@ export function StudentsView() {
               <li key={student.id}>
                 <Link
                   href={`${base}/students/${student.id}`}
-                  className="flex min-h-16 items-center gap-3 rounded-2xl border bg-card p-3 transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="flex min-h-16 items-center gap-3 rounded-2xl border bg-card p-3 shadow-xs transition-all outline-none hover:border-primary/40 hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
                   <StudentAvatar
                     id={student.id}
@@ -147,6 +148,7 @@ export function StudentsView() {
                       ) : null}
                     </span>
                   </span>
+                  <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
                 </Link>
               </li>
             ))}

@@ -19,6 +19,7 @@ import { PageHeader } from "../page-header";
 import { RequirePermission } from "../require-permission";
 import { useSchool } from "../school-context";
 import { ImportStatusBadge } from "./import-bits";
+import { pageContainerClass } from "@/components/school/page-header";
 
 const STATUSES: readonly ImportStatus[] = ["UPLOADED", "PREVIEWED", "VALIDATING", "VALIDATED", "COMMITTING", "COMPLETED", "FAILED", "CANCELLED"];
 
@@ -42,8 +43,8 @@ export function ImportHistory() {
 
   return (
     <RequirePermission anyOf={[SP.importManage]}>
-      <div className="mx-auto flex max-w-4xl flex-col gap-6">
-        <PageHeader
+      <div className={pageContainerClass("narrow")}>
+        <PageHeader icon={FileUpIcon}
           title={t("title")}
           description={t("subtitle")}
           actions={

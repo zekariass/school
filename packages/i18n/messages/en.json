@@ -275,7 +275,8 @@
     "welcomeBody": "You're viewing {school}. This is where your day at school will come together.",
     "emptyTitle": "Nothing here yet",
     "emptyBody": "Classes, students and announcements will show up here once they've been set up.",
-    "yourRole": "Your role: {roles}"
+    "yourRole": "Your role: {roles}",
+    "welcomeBack": "Welcome back, {name}"
   },
   "platform": {
     "title": "Platform administration",
@@ -3605,7 +3606,15 @@
       },
       "myClasses": "My classes",
       "allClasses": "See all classes",
-      "noClasses": "You aren't teaching any class yet. Create one, or ask an administrator to add you to a class."
+      "noClasses": "You aren't teaching any class yet. Create one, or ask an administrator to add you to a class.",
+      "quickTitle": "Quick actions",
+      "setupComplete": "Your school is set up. Everything on the checklist is done.",
+      "quick": {
+        "attendance": "Attendance",
+        "announce": "Announce",
+        "addStudent": "Add a student",
+        "import": "Import people"
+      }
     },
     "academic": {
       "title": "Academic year",

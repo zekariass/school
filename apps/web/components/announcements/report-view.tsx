@@ -30,6 +30,7 @@ import { saveBlob } from "@/lib/points/queries";
 import { cn } from "@/lib/utils";
 import { TypeBadge } from "./type-badge";
 import { useAnnouncementCapabilities, useRefreshAnnouncements } from "./use-announcements";
+import { pageContainerClass } from "@/components/school/page-header";
 
 /**
  * `/s/{slug}/announcements/{id}/report`: for the author and school managers. Delivered, read and acknowledged are
@@ -55,7 +56,7 @@ export function ReportView({ announcementId }: { announcementId: string }) {
   });
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className={pageContainerClass("wide")}>
       <Link href={base} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}

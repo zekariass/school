@@ -1,5 +1,6 @@
 "use client";
 
+import { SettingsIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -27,6 +28,7 @@ import { METHODS_SETTING_KEY, MethodsEditor } from "@/components/attendance/qr/m
 import { PageHeader } from "./page-header";
 import { RequirePermission } from "./require-permission";
 import { useSchool } from "./school-context";
+import { pageContainerClass } from "@/components/school/page-header";
 
 /** The school's own settings: every setting a school may change, its effective value and where that comes from. */
 export function SchoolSettingsView() {
@@ -64,8 +66,8 @@ export function SchoolSettingsView() {
 
   return (
     <RequirePermission anyOf={[SP.settings]}>
-      <div className="mx-auto flex max-w-4xl flex-col gap-6">
-        <PageHeader title={t("title")} description={t("subtitle")} />
+      <div className={pageContainerClass("narrow")}>
+        <PageHeader icon={SettingsIcon} title={t("title")} description={t("subtitle")} />
         {body}
       </div>
     </RequirePermission>

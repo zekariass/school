@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { FilePlus2Icon } from "lucide-react";
+import { FilePlus2Icon, FileTextIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { SUPPORTED_LOCALES } from "@school/i18n";
@@ -40,6 +40,7 @@ import { FormDialog } from "./form-dialog";
 import { PageHeader } from "./page-header";
 import { RequirePermission } from "./require-permission";
 import { useSchool } from "./school-context";
+import { pageContainerClass } from "@/components/school/page-header";
 
 /** The policy texts guardians agree to: the one in effect, the school's own versions and publishing a new one. */
 export function PoliciesView() {
@@ -50,8 +51,8 @@ export function PoliciesView() {
 
   return (
     <RequirePermission anyOf={[SP.policies]}>
-      <div className="mx-auto flex max-w-4xl flex-col gap-6">
-        <PageHeader title={t("title")} description={t("subtitle")} />
+      <div className={pageContainerClass("narrow")}>
+        <PageHeader icon={FileTextIcon} title={t("title")} description={t("subtitle")} />
         {policies.isPending ? (
           <LoadingRows rows={4} />
         ) : policies.isError ? (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon, Loader2Icon, SirenIcon } from "lucide-react";
+import { ArrowLeftIcon, Loader2Icon, MegaphoneIcon, SirenIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -51,6 +51,7 @@ import { cn } from "@/lib/utils";
 import { AudienceBuilder } from "./audience-builder";
 import { PublishDialog, type PublishMode } from "./publish-dialog";
 import { useAnnouncementCapabilities, useRefreshAnnouncements } from "./use-announcements";
+import { pageContainerClass } from "@/components/school/page-header";
 
 /**
  * `/s/{slug}/announcements/new` and `.../{id}/edit`: loads what the caller may write (`capabilities`) and, when editing,
@@ -94,12 +95,12 @@ export function ComposerView({ announcementId }: { announcementId?: string }) {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className={pageContainerClass("narrow")}>
       <Link href={base} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline">
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("cancel")}
       </Link>
-      <PageHeader title={title} description={t("subtitle")} />
+      <PageHeader icon={MegaphoneIcon} title={title} description={t("subtitle")} />
       {body}
     </div>
   );
