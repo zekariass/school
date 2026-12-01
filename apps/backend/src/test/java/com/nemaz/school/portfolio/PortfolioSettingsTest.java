@@ -18,7 +18,7 @@ class PortfolioSettingsTest extends PortfolioTestSupport {
 	void settingsFlagAndPermissionAreSeeded() {
 		record Setting(String key, String defaultValue) {
 		}
-		List<Setting> expected = List.of(new Setting("portfolio.student_create.enabled", "true"), new Setting("portfolio.max_visibility", "\"GUARDIANS\""),
+		List<Setting> expected = List.of(new Setting("portfolio.student_create.enabled", "false"), new Setting("portfolio.max_visibility", "\"GUARDIANS\""),
 				new Setting("portfolio.assistants_can_capture", "false"), new Setting("portfolio.notify_guardians", "true"),
 				new Setting("portfolio.share_to_story.enabled", "false"), new Setting("portfolio.comments.guardians_enabled", "true"));
 		for (Setting s : expected) {
