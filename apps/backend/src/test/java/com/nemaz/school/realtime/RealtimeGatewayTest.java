@@ -14,6 +14,7 @@ import com.nemaz.school.realtime.application.RealtimeConnections;
 import com.nemaz.school.realtime.application.RealtimeTickets;
 import com.nemaz.school.realtime.application.RealtimeWatchdog;
 import com.nemaz.school.support.AuthTestSupport;
+import com.nemaz.school.support.NotificationFanoutSupport;
 import com.nemaz.school.support.Persona;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -132,6 +133,9 @@ class RealtimeGatewayTest extends AuthTestSupport {
 	void readingOnOneDeviceUpdatesTheBadgeOnTheOthers() throws Exception {
 		Persona user = this.personas.newUser("ws-read-sync");
 		UUID id = this.notifications.notify(NotificationRequest.to("NEW_POST", user.userId()).args("Sara", "Teacher").build()).getFirst();
+		// the "created" event of this notification is sent by the asynchronous fan-out: let it pass before subscribing, or it
+		// can arrive after the subscription and be taken for the "read" event
+		NotificationFanoutSupport.awaitFanoutOf(this.jdbc, id);
 		try (StompTestClient client = withBearer(user.accessToken())) {
 			client.subscribe(QUEUE, user.userId(), this.publisher);
 			this.mvc.perform(post("/api/v1/notifications/" + id + "/read").with(user.bearer())).andExpect(status().isNoContent());
