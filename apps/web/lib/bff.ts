@@ -14,11 +14,15 @@ const REQUEST_HEADER_ALLOWLIST = [
   "x-request-id",
 ] as const;
 
+/** Headers only the web server may send to the API (the shared secret and the client address it vouches for). */
+const IDENTITY_HEADERS = ["x-school-web-secret", "x-school-client-ip"] as const;
+
 const RESPONSE_HEADER_ALLOWLIST = [
   "content-type",
   "x-request-id",
   "cache-control",
   "retry-after",
+  "vary",
   "idempotent-replayed",
 ] as const;
 
@@ -64,12 +68,17 @@ export function buildUpstreamUrl(
 export function buildUpstreamHeaders(
   incoming: Headers,
   accessToken?: string | null,
+  forwarded: Readonly<Record<string, string>> = {},
 ): Headers {
   const out = new Headers();
   for (const name of REQUEST_HEADER_ALLOWLIST) {
     const value = incoming.get(name);
     if (value) out.set(name, value);
   }
+  // Whatever a browser sent as the web server's identity or "client address" is discarded, even if the allowlist ever grows:
+  // only the web server itself (`forwarded`, from lib/server/client-ip.ts) may name the client to the API.
+  for (const name of IDENTITY_HEADERS) out.delete(name);
+  for (const [name, value] of Object.entries(forwarded)) out.set(name, value);
   if (accessToken) out.set("authorization", `Bearer ${accessToken}`);
   return out;
 }

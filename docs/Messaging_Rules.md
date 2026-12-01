@@ -29,6 +29,11 @@ safety-critical part of the product.
 
 1. Both people must be Active users of the **same school** and the school must be ACTIVE (not onboarding, suspended or archived). The only exception is the tutor inquiry of R14.
 2. A **student** takes part only if they are an ACTIVE student of the school and `messaging.student.enabled` is on.
+   **It is off in every new school** (default `false`, changed on 1 December 2026): a school switches it on after designating a
+   safeguarding lead, and the settings change is refused (409 `safeguarding.lead_required`) until one exists
+   (Safeguarding_Rules decision 3, `SafeguardingSettingsGuard`). `GET /schools/{id}/messaging/capabilities` tells the apps through
+   `studentMessagingEnabled` (the setting and the `messaging` feature): a student's phone then has no Messages tab and the web has
+   no messages link for a student whose schools all have it off (a student of several schools keeps it while one has it on).
    If `messaging.student.min_age` is set, the server computes the age from the student's date of birth itself. The
    date of birth is never sent to a client. **(added by the implementer)** A student whose date of birth is unknown
    does not pass an age limit.
@@ -51,7 +56,7 @@ safety-critical part of the product.
 Tests: `MessagingAccessTest.restrictedGuardianLosesAccessImmediately`, `.revokedGuardianLosesAccessImmediately`,
 `.guardianWithoutMessageFlagHasNoAccess`, `.studentWhoLeftTheSchoolLosesAccess`, `.studentWhoLeftTheClassLosesTheClassConversation`,
 `.removedTeacherLosesAccess`, `.suspendedSchoolBlocksEverything`, `.deactivatedAccountLosesAccess`,
-`.staleMembershipRowNeverGrantsAccess`, `.studentMessagingSwitchedOffBlocksStudents`,
+`.staleMembershipRowNeverGrantsAccess`, `.studentMessagingSwitchedOffBlocksStudents`, `LeadRequirementTest.studentMessagingIsOffInAFreshSchoolAndSwitchingItOnNeedsALead`,
 `.studentMinimumAgeIsComputedFromTheDateOfBirth`, `.featureFlagOffAnswers403`, `.deadDirectConversationIsUnusableForBothSides`,
 `.assistantTeacherIsNotAParticipant`, `.refusalsDoNotRevealTheReason`; `MessagingPolicyMatrixTest.everyCombinationFollowsTheRules`
 (15 sender roles x 15 recipient roles x 11 settings combinations) and `.everyLinkAndMembershipStateEndsAccess` (15 changes of
@@ -364,7 +369,7 @@ Tests (a promise, like the rest of this document): `TutorInquiryTest.onlyGuardia
 ## Settings of this milestone
 
 Existing (DB 4.11): `messaging.parent_teacher.enabled` (true), `messaging.parent_parent.enabled` (false),
-`messaging.student.enabled` (true), `messaging.student.min_age` (null), `messaging.student.teacher_direct.enabled` (false),
+`messaging.student.enabled` (**false**: a school switches it on after designating a safeguarding lead), `messaging.student.min_age` (null), `messaging.student.teacher_direct.enabled` (false),
 `messaging.student.teacher_direct.initiator` (TEACHER_ONLY), `messaging.student.student_direct.enabled` (false),
 `messaging.student.group_create` (TEACHER_ONLY), `messaging.group_create.roles` ([TEACHER, SCHOOL_ADMIN]),
 `messaging.teacher_hours` (null). Added: `messaging.edit_window_minutes` (15), `messaging.student.media_enabled` (false,

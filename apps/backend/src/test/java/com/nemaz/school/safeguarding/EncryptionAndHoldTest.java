@@ -94,7 +94,7 @@ class EncryptionAndHoldTest extends SafeguardingTestSupport {
 		assertThat(body).contains("ሕፃን").doesNotContain("child is in danger");
 		assertThat(statusOf(HttpMethod.GET, "/api/v1/safety/emergency-info?country=KE", m.student1(), null)).isEqualTo(404);
 		assertThat(statusOf(HttpMethod.GET, "/api/v1/safety/emergency-info?country=XYZ", m.student1(), null)).isEqualTo(400);
-		assertThat(statusOf(HttpMethod.GET, "/api/v1/safety/emergency-info?country=ET", null, null)).isEqualTo(401);
+		assertThat(statusOf(HttpMethod.GET, "/api/v1/safety/emergency-info?country=ET", null, null)).isEqualTo(200); // public since the sign-in screens show it
 		// the seed is flagged in the data
 		assertThat(this.jdbc.queryForObject("select reviewed from emergency_information where country_code = 'ET'", Boolean.class)).isFalse();
 	}

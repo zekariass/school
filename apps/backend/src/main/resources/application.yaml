@@ -65,6 +65,12 @@ school:
     # that the schema is fully migrated and fails otherwise; staging/prod use it and run `--migrate` once per
     # deploy before the new version starts (system.startup.DatabaseMigrator, docs/ops/Runbook.md).
     mode: migrate
+  web:
+    forwarded-ip:
+      # Shared with the web server (SCHOOL_WEB_FORWARDED_IP_SECRET there too). Blank = the web server's own address is used for
+      # every web sign-in. A request that carries the secret in X-School-Web-Secret may name the real client address in
+      # X-School-Client-Ip (WebForwardedIpFilter). Deployed profiles: at least 32 characters when set.
+      secret: ${SCHOOL_WEB_FORWARDED_IP_SECRET:}
   auth:
     jwt:
       issuer: ${SCHOOL_AUTH_JWT_ISSUER:school-api}

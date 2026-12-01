@@ -30,6 +30,11 @@ class ModerationSettings {
 		return this.settings.getInt("safeguarding.case.priority_threshold", scope(schoolId)).orElse(3);
 	}
 
+	/** Reads of the public emergency information one client address may make a minute (platform setting). */
+	int emergencyInfoPerMinute() {
+		return this.settings.getInt("safeguarding.emergency_info.per_minute", SettingScope.platform()).orElse(60);
+	}
+
 	int caseRetentionYears(UUID schoolId) {
 		return this.settings.getInt("safeguarding.retention.case_years", scope(schoolId)).orElse(2);
 	}

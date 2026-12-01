@@ -157,7 +157,7 @@ class SeedDataTest {
 			.containsEntry("feed.parent_contributions.approval_required", "true")
 			.containsEntry("messaging.parent_teacher.enabled", "true")
 			.containsEntry("messaging.parent_parent.enabled", "false")
-			.containsEntry("messaging.student.enabled", "true")
+			.containsEntry("messaging.student.enabled", "false")
 			.containsEntry("messaging.student.min_age", "null")
 			.containsEntry("messaging.student.teacher_direct.enabled", "false")
 			.containsEntry("messaging.student.teacher_direct.initiator", "\"TEACHER_ONLY\"")

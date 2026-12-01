@@ -1,10 +1,12 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
+import { useMe } from '@/lib/auth/use-me';
 import { flattenPages, type Pages } from '@/lib/feed/pages';
 import { useSession } from '@/lib/session/session-provider';
 
+import { studentMessagingHidden } from './derive';
 import { pollIntervalMs } from './doorbell';
 import {
   MESSAGING_GC_MS,
@@ -161,6 +163,27 @@ export function useMessagingCapabilities(schoolId: string | undefined) {
     gcTime: MESSAGING_GC_MS,
     retry: false,
   });
+}
+
+/**
+ * True when the signed-in student's schools all have student messaging switched off (it is off in a new school until a safeguarding
+ * lead is designated), so the student's app shows no Messages tab. Capabilities are memory only like all messaging data.
+ */
+export function useStudentMessagingHidden(): boolean {
+  const enabled = useMessagingEnabled();
+  const me = useMe();
+  const schoolIds = [...new Set((me.data?.memberships ?? []).filter((m) => m.type === 'STUDENT').map((m) => m.schoolId))];
+  const results = useQueries({
+    queries: schoolIds.map((schoolId) => ({
+      queryKey: capabilitiesKey(schoolId),
+      enabled,
+      queryFn: () => fetchCapabilities(schoolId),
+      staleTime: 2 * 60_000,
+      gcTime: MESSAGING_GC_MS,
+      retry: false,
+    })),
+  });
+  return studentMessagingHidden(results.map((result) => result.data));
 }
 
 export function useContacts(schoolId: string | undefined, studentId: string | undefined, audience: 'PARENTS' | null = null, enabled = true) {

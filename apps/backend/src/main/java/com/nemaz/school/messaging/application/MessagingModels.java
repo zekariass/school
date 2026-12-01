@@ -103,7 +103,9 @@ public final class MessagingModels {
 	public record MemberListView(@NotNull List<ParticipantView> members, @NotNull int observerCount) {
 	}
 
-	public record MessagingCapabilitiesView(@NotNull boolean featureEnabled, @NotNull boolean canStartParentTeacher,
+	public record MessagingCapabilitiesView(@NotNull boolean featureEnabled,
+			@Schema(description = "Students of the school may use messaging at all (messaging.student.enabled, off by default until the school has a safeguarding lead) and the feature is on: a student's app shows no messaging when this is false")
+			@NotNull boolean studentMessagingEnabled, @NotNull boolean canStartParentTeacher,
 			@NotNull boolean canStartStudentDirect,
 			@Schema(description = "A teacher may start a DIRECT conversation with a student of their class (messaging.student.teacher_direct.enabled): the student's guardians then observe it, or the conversation is admin-visible")
 			@NotNull boolean canStartTeacherStudent,

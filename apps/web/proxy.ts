@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import createIntlProxy from "next-intl/middleware";
 import { routing } from "@/i18n/routing";
 import { sanitizeNextPath } from "@/lib/safe-redirect";
+import { forwardedIdentityHeaders } from "@/lib/server/client-ip";
 import { getApiOrigin } from "@/lib/server/env";
 import { refreshSession } from "@/lib/server/refresh";
 import {
@@ -54,7 +55,10 @@ export default async function proxy(request: NextRequest) {
   });
   let refreshed: Awaited<ReturnType<typeof refreshSession>> | null = null;
   if (decision === "refresh") {
-    refreshed = await refreshSession(getApiOrigin(), refreshToken, { locale });
+    refreshed = await refreshSession(getApiOrigin(), refreshToken, {
+      locale,
+      headers: forwardedIdentityHeaders(request.headers),
+    });
     if (refreshed.status === "rejected") {
       // The session is over (expired, revoked or reused): forget it and sign in again.
       const response = signInRedirect(request, locale);

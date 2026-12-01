@@ -42,6 +42,20 @@ describe('createApiClient', () => {
     expect(requests[0]?.headers.get('Accept-Language')).toBe('am');
   });
 
+  it('adds the extra headers a server-side caller asks for, on every request', async () => {
+    const { fetch, requests } = recordingFetch(META);
+    const api = createApiClient({
+      baseUrl: 'http://api.test',
+      fetch,
+      getHeaders: async () => ({ 'X-School-Client-Ip': '203.0.113.7' }),
+    });
+
+    await api.GET('/api/v1/meta');
+    await api.GET('/api/v1/meta');
+
+    expect(requests.map((request) => request.headers.get('X-School-Client-Ip'))).toEqual(['203.0.113.7', '203.0.113.7']);
+  });
+
   it('omits Authorization when signed out', async () => {
     const { fetch, requests } = recordingFetch(META);
     const api = createApiClient({ baseUrl: 'http://api.test', fetch, getAccessToken: () => null });

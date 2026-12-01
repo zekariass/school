@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { messagingViewer } from "./viewer";
+import { messagingViewer, studentMessagingHidden } from "./viewer";
 
 const school = { schoolId: "s1", schoolName: "Sunrise" };
 
@@ -28,5 +28,24 @@ describe("messagingViewer", () => {
     const v = messagingViewer({ memberships: [], scopes: [{ scope: { type: "SCHOOL", schoolId: "s2" }, schoolName: "Other", permissions: ["school.messaging.moderate"] }] });
     expect(v.schools).toEqual([{ id: "s2", name: "Other" }]);
     expect(v.showGroups).toBe(true);
+  });
+});
+
+describe("studentMessagingHidden", () => {
+  const off = { studentMessagingEnabled: false };
+  const on = { studentMessagingEnabled: true };
+
+  it("hides messages from a student only when every school is known to have student messaging off", () => {
+    expect(studentMessagingHidden(true, [off])).toBe(true);
+    expect(studentMessagingHidden(true, [off, off])).toBe(true);
+    expect(studentMessagingHidden(true, [off, on])).toBe(false);
+    expect(studentMessagingHidden(true, [on])).toBe(false);
+  });
+
+  it("keeps messages while unknown, for a student without a school and for everybody who is not a student", () => {
+    expect(studentMessagingHidden(true, [])).toBe(false);
+    expect(studentMessagingHidden(true, [undefined])).toBe(false);
+    expect(studentMessagingHidden(true, [off, undefined])).toBe(false);
+    expect(studentMessagingHidden(false, [off])).toBe(false);
   });
 });
