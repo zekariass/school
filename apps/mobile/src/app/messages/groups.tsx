@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
+import { ScreenBand } from '@/components/band';
 import { goToConversation } from '@/components/messaging/conversation-row';
 import { Chips } from '@/components/feed/chips';
 import { ProblemBanner } from '@/components/problem-banner';
@@ -60,6 +61,7 @@ export default function GroupsScreen() {
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }}>
+        <ScreenBand title={t('mobile.messaging.groups.title')} icon={{ ios: 'person.3.fill', android: 'groups' }} />
         <Button label={t('mobile.messaging.newGroup.title')} onPress={() => router.push('/messages/new-group')} />
         {schools.length > 1 ? <Chips accessibilityLabel={t('mobile.messaging.start.pickSchool')} value={schoolId ?? ''} onChange={setSchoolPick} chips={schools.map(([id, name]) => ({ value: id, label: name }))} /> : null}
         <Chips
