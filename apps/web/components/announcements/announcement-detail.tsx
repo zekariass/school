@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { PlainText } from "./announcement-text";
 import { AuthorPanel } from "./author-panel";
 import { RevisionsPanel } from "./revisions-panel";
-import { TypeBadge } from "./type-badge";
+import { TypeBadge, TypeTile } from "./type-badge";
 import { useRefreshAnnouncements } from "./use-announcements";
 
 /**
@@ -129,8 +129,10 @@ function DetailBody({
   }, [a.id, a.mine.read, a.status, reviewing, queryClient, refresh, schoolId]);
 
   return (
-    <article className={cn("flex flex-col gap-4 rounded-2xl border bg-card p-5", urgent && "border-destructive border-s-4")} data-testid="announcement-detail" data-status={a.status}>
-      <header className="flex flex-col gap-2">
+    <article className={cn("flex flex-col gap-5 rounded-3xl border bg-card p-5 shadow-xs sm:p-6", urgent && "border-destructive border-s-4")} data-testid="announcement-detail" data-status={a.status}>
+      <header className="flex items-start gap-4">
+        <TypeTile type={a.type} size="lg" className={cn(tombstone && "opacity-50 grayscale")} />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <TypeBadge type={a.type} showNormal={false} />
           {wasNew && !tombstone ? <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">{t("detail.new")}</span> : null}
@@ -146,6 +148,7 @@ function DetailBody({
           {a.editedAt && !tombstone ? <span>{t("detail.editedAt", { when: format(a.editedAt) })}</span> : null}
           {a.revision > 1 ? <span>{t("detail.version", { revision: a.revision })}</span> : null}
         </p>
+        </div>
       </header>
 
       {tombstone ? (

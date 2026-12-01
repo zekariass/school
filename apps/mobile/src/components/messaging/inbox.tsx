@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl, SectionList, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { useMyChildren } from '@/lib/family/queries';
@@ -32,6 +33,8 @@ export function MessagesInbox({ role }: { role: Role }) {
 function Inbox({ role }: { role: Role }) {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
+  // The list scrolls under the status bar, so its header starts below it (the tab screens built on `Screen` get this from the safe area).
+  const insets = useSafeAreaInsets();
   const children = useMyChildren(role === 'guardian');
   const [child, setChild] = useState('all');
   const [menu, setMenu] = useState(false);
@@ -86,7 +89,7 @@ function Inbox({ role }: { role: Role }) {
           ) : null
         }
         stickySectionHeadersEnabled={false}
-        ListHeaderComponent={<View style={{ paddingHorizontal: spacing[5], paddingTop: spacing[4] }}>{header}</View>}
+        ListHeaderComponent={<View style={{ paddingHorizontal: spacing[5], paddingTop: insets.top + spacing[4] }}>{header}</View>}
         contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing[6] }}
         refreshControl={
           <RefreshControl
