@@ -4,6 +4,7 @@ import { ActivityIndicator, Alert, FlatList, RefreshControl, View } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
+import { ScreenBand } from '@/components/band';
 import { useParticipantText } from '@/components/messaging/use-participant-text';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, Card, EmptyState, Text } from '@/components/ui';
@@ -50,7 +51,7 @@ export default function BlockedScreen() {
         refreshControl={<RefreshControl refreshing={blocks.isRefetching} onRefresh={() => void blocks.refetch()} tintColor={colors.primary} />}
         ListHeaderComponent={
           <View style={{ gap: spacing[2], paddingBottom: spacing[2] }}>
-            <Text tone="muted">{t('mobile.messaging.blocked.intro')}</Text>
+            <ScreenBand title={t('mobile.messaging.blocked.title')} subtitle={t('mobile.messaging.blocked.intro')} icon={{ ios: 'hand.raised.fill', android: 'block' }} />
             {problem ? <Text tone="destructive" accessibilityLiveRegion="polite">{problem}</Text> : null}
           </View>
         }

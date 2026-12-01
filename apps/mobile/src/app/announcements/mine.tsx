@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { ScreenBand } from '@/components/band';
 import { AnnouncementList } from '@/components/announcements/announcement-list';
 import { Chips } from '@/components/feed/chips';
 import { Button } from '@/components/ui';
@@ -27,6 +28,7 @@ export default function MyAnnouncements() {
 
   const header = (
     <View style={{ gap: spacing[3], marginBottom: spacing[2] }}>
+      <ScreenBand title={t('mobile.announcements.mine.title')} icon={{ ios: 'square.and.pencil', android: 'edit_note' }} />
       {caps.data?.canCompose ? <Button label={t('mobile.announcements.mine.new')} onPress={() => router.push({ pathname: '/announcements/compose', params: { schoolId } })} /> : null}
       {caps.data?.schoolWide ? (
         <Chips

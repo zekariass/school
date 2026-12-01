@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { ScreenBand } from '@/components/band';
 import { AnnouncementList } from '@/components/announcements/announcement-list';
 import { Chips } from '@/components/feed/chips';
 import { SegmentedControl } from '@/components/ui';
@@ -25,6 +26,7 @@ export default function AnnouncementsInbox() {
 
   const header = (
     <View style={{ gap: spacing[3], marginBottom: spacing[2] }}>
+      <ScreenBand title={t('mobile.announcements.title')} icon={{ ios: 'megaphone.fill', android: 'campaign' }} />
       <Chips
         accessibilityLabel={t('mobile.announcements.filter.label')}
         value={filter}
