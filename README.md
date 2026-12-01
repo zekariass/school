@@ -193,6 +193,8 @@ log. To try a school administrator: in the console create a school, open its
 **Administrators** tab, look up a new phone number, create the user and assign
 them, then sign in with that number (the code is in the backend log again).
 
+**Demo data.** With the API running, `npm run seed:local` creates one ACTIVE demo school (admin, two teachers, two classes with 12 students each, two guardians, student class codes) through the public API and prints the phone numbers to sign in with. It asks for the Dev Admin sign-in code (printed in the API log), or reads it itself when `SEED_BACKEND_LOG` points at the log file. It refuses a non-local API, and a second run reports the existing school and changes nothing (`SEED_SCHOOL_SLUG` picks another school).
+
 Local endpoints (`npm run dev -- --filter=school-backend`):
 
 | URL | What |

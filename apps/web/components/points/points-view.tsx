@@ -1,5 +1,6 @@
 "use client";
 
+import { TrophyIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/school/page-header";
 import { RequirePermission } from "@/components/school/require-permission";
@@ -9,6 +10,7 @@ import { pointsPageAccess } from "@/lib/points/access";
 import { BadgesManager } from "./badges-manager";
 import { PointsReport } from "./report-view";
 import { SkillsPanel } from "./skills-manager";
+import { pageContainerClass } from "@/components/school/page-header";
 
 /**
  * Points and badges of the school: the report (teachers for their classes, points readers for everything) and,
@@ -22,8 +24,8 @@ export function PointsView() {
     return <RequirePermission anyOf={[]}>{null}</RequirePermission>;
   }
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <PageHeader title={t("page.title")} description={t("page.subtitle")} />
+    <div className={pageContainerClass("wide")}>
+      <PageHeader icon={TrophyIcon} title={t("page.title")} description={t("page.subtitle")} />
       <Tabs defaultValue={access.canSeeReport ? "report" : "skills"}>
         <TabsList className="w-full justify-start overflow-x-auto group-data-[orientation=horizontal]/tabs:h-11">
           {access.canSeeReport ? (

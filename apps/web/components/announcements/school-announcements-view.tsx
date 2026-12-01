@@ -1,6 +1,6 @@
 "use client";
 
-import { InboxIcon, PlusIcon } from "lucide-react";
+import { InboxIcon, MegaphoneIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { PageHeader } from "@/components/school/page-header";
@@ -13,6 +13,7 @@ import { canManageAnnouncements } from "@/lib/school/access";
 import { cn } from "@/lib/utils";
 import { AnnouncementList } from "./announcement-list";
 import { useAnnouncementCapabilities } from "./use-announcements";
+import { pageContainerClass } from "@/components/school/page-header";
 
 /**
  * `/s/{slug}/announcements`: the school's announcements the caller may read, the ones they wrote ("Mine", by status) and,
@@ -31,8 +32,8 @@ export function SchoolAnnouncementsView() {
   const hrefFor = (card: AnnouncementCard) => `${base}/${card.id}`;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <PageHeader
+    <div className={pageContainerClass("narrow")}>
+      <PageHeader icon={MegaphoneIcon}
         title={t("title")}
         description={t("subtitle")}
         actions={

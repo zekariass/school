@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { PlusIcon, SearchIcon } from "lucide-react";
+import { ChevronRightIcon, PlusIcon, SearchIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormField } from "@/components/console/form-field";
@@ -24,6 +24,7 @@ import { RequirePermission } from "./require-permission";
 import { useSchool } from "./school-context";
 import { StaffDetailDialog } from "./staff-detail";
 import { StudentAvatar } from "./student-avatar";
+import { pageContainerClass } from "@/components/school/page-header";
 
 const TYPES = ["TEACHER", "ADMINISTRATOR", "SUPPORT_STAFF"] as const;
 const STATUSES = ["ACTIVE", "INVITED", "SUSPENDED", "FORMER"] as const;
@@ -54,8 +55,8 @@ export function TeachersView() {
 
   return (
     <RequirePermission anyOf={[SP.staff]}>
-      <div className="mx-auto flex max-w-5xl flex-col gap-6">
-        <PageHeader
+      <div className={pageContainerClass("wide")}>
+        <PageHeader icon={UsersIcon}
           title={t("title")}
           description={t("subtitle")}
           actions={
@@ -107,7 +108,7 @@ export function TeachersView() {
                 <button
                   type="button"
                   onClick={() => setOpenId(staff.id)}
-                  className="flex min-h-16 w-full items-center gap-3 rounded-2xl border bg-card p-3 text-start transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="flex min-h-16 w-full items-center gap-3 rounded-2xl border bg-card p-3 text-start shadow-xs transition-all outline-none hover:border-primary/40 hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
                   <StudentAvatar id={staff.userId} name={staff.displayName} mediaId={staff.avatar?.id} size={44} />
                   <span className="min-w-0 flex-1">
@@ -118,6 +119,7 @@ export function TeachersView() {
                   </span>
                   <Badge variant="secondary">{t(`type.${staff.staffType}`)}</Badge>
                   {staff.status !== "ACTIVE" ? <Badge variant="outline">{t(`status.${staff.status}`)}</Badge> : null}
+                  <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
                 </button>
               </li>
             ))}

@@ -63,7 +63,7 @@ export function DateSlotBar({
           <ChevronRightIcon className="size-5 rtl:rotate-180" aria-hidden />
         </Button>
       </div>
-      <Button variant={atToday ? "secondary" : "outline"} className="h-11" disabled={busy || atToday} onClick={onToday} data-testid="go-today">
+      <Button variant="outline" className="h-11" disabled={busy || atToday} onClick={onToday} data-testid="go-today">
         {t("date.today")}
       </Button>
       {slots.length > 1 ? (

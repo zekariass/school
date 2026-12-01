@@ -156,13 +156,14 @@ class ConversationReadsTest extends MessagingTestSupport {
 		String everything = get(conv(classThread) + "/members", m.student1()).toString() + get(conv(classThread), m.student1())
 			+ messagesOf(m.student1(), classThread) + inbox(m.student1()) + get(conv(thread) + "/members", m.student1())
 			+ get(conv(thread), m.student1()) + messagesOf(m.student1(), thread) + get(conv(thread) + "/members", m.lead()) + get(m.api() + "/capabilities", m.student1());
-		assertThat(everything).doesNotContain("2013").doesNotContain("dateOfBirth").doesNotContain("birth").doesNotContain("gender")
+		// The date itself, not the bare year: a random UUID or timestamp can contain "2013" by chance (this failed CI once).
+		assertThat(everything).doesNotContain("2013-04-17").doesNotContain("dateOfBirth").doesNotContain("birth").doesNotContain("gender")
 			.doesNotContain("username").doesNotContain("userId").doesNotContain("phone").doesNotContain("email");
 		assertThat(everything).doesNotContain("userF").doesNotContain("reads-student-guardian");
 		// reviewers see names of students and teachers, still no personal fields
 		allowTeacherStudentDirect(m.schoolId(), "TEACHER_ONLY");
 		UUID alone = conversationId(startDirect(m.lead(), m, m.s2(), null, 201));
-		assertThat(get(m.api() + "/review/conversations", m.admin()).toString()).doesNotContain("2013").doesNotContain("birth").doesNotContain("gender");
+		assertThat(get(m.api() + "/review/conversations", m.admin()).toString()).doesNotContain("2013-04-17").doesNotContain("birth").doesNotContain("gender");
 		assertThat(alone).isNotNull();
 	}
 

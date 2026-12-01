@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarRangeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SP } from "@/lib/school/access";
@@ -7,13 +8,14 @@ import { GradesTab, SubjectsTab } from "./academic-grades";
 import { YearsTab } from "./academic-years";
 import { PageHeader } from "./page-header";
 import { RequirePermission } from "./require-permission";
+import { pageContainerClass } from "@/components/school/page-header";
 
 export function AcademicView() {
   const t = useTranslations("school.academic");
   return (
     <RequirePermission anyOf={[SP.academic]}>
-      <div className="mx-auto flex max-w-4xl flex-col gap-6">
-        <PageHeader title={t("title")} description={t("subtitle")} />
+      <div className={pageContainerClass("narrow")}>
+        <PageHeader icon={CalendarRangeIcon} title={t("title")} description={t("subtitle")} />
         <Tabs defaultValue="years">
           <TabsList className="h-auto flex-wrap">
             <TabsTrigger value="years" className="min-h-10 px-4">

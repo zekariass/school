@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftIcon, DownloadIcon, FileSpreadsheetIcon, Loader2Icon } from "lucide-react";
+import { ArrowLeftIcon, DownloadIcon, FileSpreadsheetIcon, FileUpIcon, Loader2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useReducer, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -23,6 +23,7 @@ import { PageHeader } from "../page-header";
 import { RequirePermission } from "../require-permission";
 import { useSchool } from "../school-context";
 import { ImportSteps } from "./import-bits";
+import { pageContainerClass } from "@/components/school/page-header";
 
 const ACCEPT = `.csv,.xlsx,${CSV_MIME},${XLSX_MIME}`;
 const MB = 1024 * 1024;
@@ -37,12 +38,12 @@ export function ImportNew() {
 
   return (
     <RequirePermission anyOf={[SP.importManage]}>
-      <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <div className={pageContainerClass("narrow")}>
         <Link href={base} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary hover:underline">
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("backToList")}
         </Link>
-        <PageHeader title={t("new.title")} description={t("new.subtitle")} />
+        <PageHeader icon={FileUpIcon} title={t("new.title")} description={t("new.subtitle")} />
         <ImportSteps current="file" />
 
         <KindPicker kind={kind} onChange={setKind} />

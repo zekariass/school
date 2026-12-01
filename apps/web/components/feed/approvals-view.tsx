@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon, CheckIcon, XIcon } from "lucide-react";
+import { ArrowLeftIcon, CheckIcon, ImagesIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -26,6 +26,7 @@ import { MediaGrid } from "./media-grid";
 import { RelativeTime } from "./relative-time";
 import { StudentTags } from "./student-tags";
 import { useFeedPages, useRefreshFeed } from "./use-feed";
+import { pageContainerClass } from "@/components/school/page-header";
 
 /**
  * The approval queue of family and student contributions: the class's lead teachers and managers see what is waiting,
@@ -39,7 +40,7 @@ export function ApprovalsView() {
   const { query, posts } = useFeedPages(fk.pending(school.id), (cursor) => fetchPending(school.id, undefined, cursor), allowed);
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className={pageContainerClass("narrow")}>
         <Link
           href={`/s/${encodeURIComponent(school.slug)}/feed`}
           className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline"
@@ -47,7 +48,7 @@ export function ApprovalsView() {
           <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
         </Link>
-        <PageHeader title={t("title")} description={t("subtitle")} />
+        <PageHeader icon={ImagesIcon} title={t("title")} description={t("subtitle")} />
         {!allowed ? (
           <EmptyNotice>{t("notForYou")}</EmptyNotice>
         ) : query.isPending ? (
