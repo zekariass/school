@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { AwardIcon, HeartIcon, SchoolIcon, SparklesIcon } from "lucide-react";
+import { AwardIcon, HeartIcon, SchoolIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatInstant } from "@/components/calendar-preference";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "@/components/console/states";
@@ -19,6 +19,8 @@ import { PointsDonut } from "./donut-chart";
 import { HomeAwardButton } from "./home-award-sheet";
 import { AttendanceHistory } from "@/components/attendance/attendance-history";
 import { StudentFeed } from "@/components/feed/family-feed";
+import { FeedBanner } from "@/components/feed/feed-banner";
+import { StudentTiles } from "@/components/student/student-tiles";
 
 /**
  * A child's points: School points and Home points as two separate sections, never added together. Used by the
@@ -301,30 +303,41 @@ function BadgesEarned({ badges }: { badges: StudentPoints["badges"] }) {
   );
 }
 
-/** The student's own page: one points view per school the student belongs to. */
+/** The student's own page: a welcome banner and tiles on top of the class feed, then one points view per school the student belongs to. */
 export function StudentHome({ schools, name }: { schools: { schoolId: string; schoolName: string; studentId: string }[]; name: string }) {
   const t = useTranslations("family.points");
+  const hero = (
+    <>
+      <FeedBanner as="h1" titleId="student-feed-title" icon="👋" title={t("studentHello", { name })} subtitle={t("studentLead")} />
+      <StudentTiles showPortfolio={schools.length > 0} />
+    </>
+  );
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <header className="mx-auto flex w-full max-w-3xl items-center gap-3">
-        <SparklesIcon className="size-8 text-primary" aria-hidden />
-        <div>
-          <h1 className="text-3xl font-bold">{t("studentTitle")}</h1>
-          <p className="text-muted-foreground">{t("studentSubtitle", { name })}</p>
+      {schools.length === 0 ? (
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+          {hero}
+          <EmptyNotice>{t("noSchool")}</EmptyNotice>
         </div>
-      </header>
-      {schools.length === 0 ? <EmptyNotice>{t("noSchool")}</EmptyNotice> : <StudentFeed />}
-      {schools.map((school) => (
-        <div key={school.studentId} className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-          <StudentPointsView
-            schoolId={school.schoolId}
-            studentId={school.studentId}
-            audience="student"
-            heading={schools.length > 1 ? school.schoolName : undefined}
-          />
-          <AttendanceHistory schoolId={school.schoolId} studentId={school.studentId} audience="student" heading={schools.length > 1 ? school.schoolName : undefined} />
+      ) : (
+        <StudentFeed intro={hero} />
+      )}
+      {/* the same left edge and width as the feed above */}
+      <div className="grid gap-x-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {schools.map((school) => (
+            <div key={school.studentId} className="flex flex-col gap-6">
+              <StudentPointsView
+                schoolId={school.schoolId}
+                studentId={school.studentId}
+                audience="student"
+                heading={schools.length > 1 ? school.schoolName : undefined}
+              />
+              <AttendanceHistory schoolId={school.schoolId} studentId={school.studentId} audience="student" heading={schools.length > 1 ? school.schoolName : undefined} />
+            </div>
+          ))}
         </div>
-      ))}
+      </div>
     </div>
   );
 }
