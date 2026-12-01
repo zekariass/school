@@ -121,7 +121,7 @@ class SupportViewTest extends ModerationTestSupport {
 		Persona agent = this.personas.supportAgent("support-audit");
 		UUID target = this.personas.createUser("support-audit-target", "ACTIVE");
 		UUID session = UUID.fromString(call(HttpMethod.POST, SESSIONS, agent,
-				body("userId", target, "reasonCode", "NOTIFICATIONS", "reason", "CANARY-REASON the parent gets no notifications"), 201)
+				body("userId", target, "reasonCode", "NOTIFICATIONS", "reason", "PLANTED-REASON the parent gets no notifications"), 201)
 			.get("id")
 			.asString());
 		call(HttpMethod.GET, SESSIONS + "/" + session + "/account", agent, null, 200);
@@ -130,13 +130,13 @@ class SupportViewTest extends ModerationTestSupport {
 				agent.userId(), target);
 		assertThat(actions).containsExactly("support.session.opened", "support.account.read", "support.account.read");
 		assertThat(this.jdbc.queryForList("select row_to_json(a)::text from audit_logs a where actor_user_id = ?", String.class, agent.userId()))
-			.allSatisfy((row) -> assertThat(row).doesNotContain("CANARY").contains(session.toString()));
+			.allSatisfy((row) -> assertThat(row).doesNotContain("PLANTED").contains(session.toString()));
 		// platform administrators see every window with its reason text and read count; the agent cannot list them
 		Persona admin = this.personas.platformAdmin();
 		JsonNode list = get(SESSIONS + "?agentId=" + agent.userId(), admin);
 		assertThat(list.get("items")).hasSize(1);
 		JsonNode row = list.get("items").get(0);
-		assertThat(row.get("reason").asString()).isEqualTo("CANARY-REASON the parent gets no notifications");
+		assertThat(row.get("reason").asString()).isEqualTo("PLANTED-REASON the parent gets no notifications");
 		assertThat(row.get("readCount").asInt()).isEqualTo(2);
 		assertThat(row.get("state").asString()).isEqualTo("OPEN");
 		assertThat(row.get("targetUserId").asString()).isEqualTo(target.toString());
@@ -152,29 +152,29 @@ class SupportViewTest extends ModerationTestSupport {
 		Msg m = school("support-content");
 		// content around the people: a message, a post, a notification with a title and body, an audit row with metadata
 		UUID thread = parentTeacherThread(m);
-		send(m.g1(), thread, "CANARY-MESSAGE-BODY about my child");
-		post(m, m.lead().userId(), "TEACHER", "CANARY-POST-BODY with photos of Abel");
+		send(m.g1(), thread, "PLANTED-MESSAGE-BODY about my child");
+		post(m, m.lead().userId(), "TEACHER", "PLANTED-POST-BODY with photos of Abel");
 		for (Persona who : List.of(m.g1(), m.lead(), m.student1())) {
 			UUID notification = Ids.newId();
 			this.jdbc.update("""
 					insert into notifications (id, user_id, type_code, school_id, title, body, data)
-					values (?, ?, 'TEST_NOTIFICATION', ?, 'CANARY-NOTIFICATION-TITLE Abel', 'CANARY-NOTIFICATION-BODY', '{"path": "/CANARY-DATA"}'::jsonb)""",
+					values (?, ?, 'TEST_NOTIFICATION', ?, 'PLANTED-NOTIFICATION-TITLE Abel', 'PLANTED-NOTIFICATION-BODY', '{"path": "/PLANTED-DATA"}'::jsonb)""",
 					notification, who.userId(), m.schoolId());
 			this.jdbc.update("""
 					insert into notification_deliveries (notification_id, channel, destination, provider, status, last_error, last_attempt_at)
-					values (?, 'PUSH', 'CANARY-DESTINATION', 'EXPO', 'FAILED', 'CANARY provider said something about the number 0911', now())""",
+					values (?, 'PUSH', 'PLANTED-DESTINATION', 'EXPO', 'FAILED', 'PLANTED provider said something about the number 0911', now())""",
 					notification);
 			this.jdbc.update("""
 					insert into audit_logs (actor_user_id, action, target_type, target_id, outcome, ip, user_agent, metadata, changes)
-					values (?, 'test.canary', 'user', ?, 'SUCCESS', '10.9.8.7', 'CANARY-AGENT', '{"x": "CANARY-META"}'::jsonb,
-					        '{"before": "CANARY-CHANGES"}'::jsonb)""", who.userId(), who.userId());
+					values (?, 'test.canary', 'user', ?, 'SUCCESS', '10.9.8.7', 'PLANTED-AGENT', '{"x": "PLANTED-META"}'::jsonb,
+					        '{"before": "PLANTED-CHANGES"}'::jsonb)""", who.userId(), who.userId());
 			this.jdbc.update("""
 					insert into audit_logs (actor_user_id, action, target_type, target_id, outcome)
 					values (?, 'safeguarding.incident.open', 'safeguarding_incident', ?, 'SUCCESS')""", who.userId(), UUID.randomUUID());
 			device(who);
 		}
 		Persona pm = this.personas.platformModerator("support-content-pm");
-		call(HttpMethod.POST, "/api/v1/platform/users/" + m.g1().userId() + "/lock", pm, body("reasonCode", "ABUSE", "note", "CANARY-LOCK-NOTE"), 200);
+		call(HttpMethod.POST, "/api/v1/platform/users/" + m.g1().userId() + "/lock", pm, body("reasonCode", "ABUSE", "note", "PLANTED-LOCK-NOTE"), 200);
 		Persona agent = this.personas.supportAgent("support-content-agent");
 
 		// the guardian: memberships as counts only, never the child's name or id
@@ -208,7 +208,7 @@ class SupportViewTest extends ModerationTestSupport {
 	}
 
 	private static void assertNoContent(String view, Msg m) {
-		assertThat(view).doesNotContain("CANARY")
+		assertThat(view).doesNotContain("PLANTED")
 			.doesNotContain("10.9.8.7")
 			.doesNotContain("ExponentPushToken")
 			.doesNotContain("refresh")
