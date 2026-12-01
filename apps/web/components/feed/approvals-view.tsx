@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon, CheckIcon, ImagesIcon, XIcon } from "lucide-react";
+import { ArrowLeftIcon, CheckIcon, ClockIcon, ImagesIcon, InfoIcon, ShieldAlertIcon, ShieldCheckIcon, TypeIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -56,8 +56,14 @@ export function ApprovalsView() {
         ) : query.isError ? (
           <ErrorNotice message={errorMessage(query.error, t("loadFailed"))} onRetry={() => void query.refetch()} />
         ) : posts.length === 0 ? (
-          <EmptyNotice>{t("empty")}</EmptyNotice>
+          <EmptyNotice icon={CheckIcon}>{t("empty")}</EmptyNotice>
         ) : (
+          <>
+          {!query.hasNextPage ? (
+            <p className="-mt-3 text-sm font-semibold text-muted-foreground" data-testid="waiting-count">
+              {t("waitingCount", { count: posts.length })}
+            </p>
+          ) : null}
           <ul className="flex flex-col gap-4" data-testid="pending-list" aria-live="polite">
             {posts.map((post) => (
               <li key={post.id}>
@@ -65,6 +71,7 @@ export function ApprovalsView() {
               </li>
             ))}
           </ul>
+          </>
         )}
         <LoadMore hasMore={!!query.hasNextPage} loading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} />
     </div>
@@ -76,7 +83,7 @@ function PendingCard({ post }: { post: Post }) {
   const [dialog, setDialog] = useState<"approve" | "reject" | null>(null);
   const noTags = post.media.length > 0 && post.tags.length === 0;
   return (
-    <Card data-testid="pending-card">
+    <Card data-testid="pending-card" className="overflow-hidden border-s-4 border-s-warning">
       <CardContent className="flex flex-col gap-3">
         <header className="flex items-center gap-3">
           <AuthorAvatar author={post.author} />
@@ -84,6 +91,10 @@ function PendingCard({ post }: { post: Post }) {
             <AuthorName author={post.author} className="block font-semibold" />
             <RelativeTime instant={post.createdAt} className="text-sm text-muted-foreground" />
           </div>
+          <span className="inline-flex items-center gap-1 rounded-full bg-warning/20 px-2.5 py-1 text-xs font-bold">
+            <ClockIcon aria-hidden className="size-3.5" />
+            {t("waiting")}
+          </span>
         </header>
         {post.body ? <p className="break-words whitespace-pre-wrap">{post.body}</p> : null}
         <MediaGrid items={post.media} />
@@ -112,23 +123,34 @@ function PendingCard({ post }: { post: Post }) {
 
 function ConsentStatus({ post, noTags }: { post: Post; noTags: boolean }) {
   const t = useTranslations("school.feed.approvals");
-  if (post.media.length === 0) return <p className="text-sm text-muted-foreground">{t("textOnly")}</p>;
+  const note = "flex items-start gap-2 rounded-2xl p-3 text-sm";
+  if (post.media.length === 0) {
+    return (
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <TypeIcon aria-hidden className="size-4 shrink-0" />
+        {t("textOnly")}
+      </p>
+    );
+  }
   if (isWithheldWarning(post)) {
     return (
-      <p role="note" className="rounded-xl bg-warning/10 p-3 text-sm font-medium" data-testid="consent-status">
+      <p role="note" className={`${note} bg-warning/10 font-medium`} data-testid="consent-status">
+        <ShieldAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
         {t("consentMissing")}
       </p>
     );
   }
   if (noTags) {
     return (
-      <p role="note" className="rounded-xl bg-muted/60 p-3 text-sm" data-testid="consent-status">
+      <p role="note" className={`${note} bg-muted/60`} data-testid="consent-status">
+        <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
         {t("noTags")}
       </p>
     );
   }
   return (
-    <p role="note" className="rounded-xl bg-success/10 p-3 text-sm" data-testid="consent-status">
+    <p role="note" className={`${note} bg-success/10`} data-testid="consent-status">
+      <ShieldCheckIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
       {t("consentOk")}
     </p>
   );
@@ -176,6 +198,7 @@ function ApproveDialog({ post, onClose }: { post: Post; onClose: () => void }) {
 
   return (
     <FormDialog
+      icon={CheckIcon}
       title={t("approveTitle")}
       description={t("approveBody")}
       submitLabel={t("approve")}
@@ -255,6 +278,7 @@ function RejectDialog({ post, onClose }: { post: Post; onClose: () => void }) {
   });
   return (
     <FormDialog
+      icon={XIcon}
       title={t("rejectTitle")}
       description={t("rejectBody")}
       submitLabel={t("reject")}
