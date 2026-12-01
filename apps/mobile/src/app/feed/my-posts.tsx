@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { ScreenBand } from '@/components/band';
 import { Chips } from '@/components/feed/chips';
 import { FeedList } from '@/components/feed/feed-list';
 import { Button } from '@/components/ui';
@@ -27,6 +28,7 @@ export default function MyPostsScreen() {
 
   const header = (
     <View style={{ gap: spacing[3] }}>
+      <ScreenBand title={t('mobile.feed.myPosts.title')} icon={{ ios: 'square.and.pencil', android: 'edit_note' }} />
       <Chips
         accessibilityLabel={t('mobile.feed.myPosts.filter')}
         value={filter}

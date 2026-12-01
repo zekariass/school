@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { ScreenBand } from '@/components/band';
 import { Chips } from '@/components/feed/chips';
 import { FeedList } from '@/components/feed/feed-list';
 import { PostCard } from '@/components/feed/post-card';
@@ -58,6 +59,7 @@ function Queue({ schoolId, classId }: { schoolId: string; classId: string | null
         query={feed.query}
         posts={feed.posts}
         edges={['bottom']}
+        header={<ScreenBand title={t('mobile.feed.approvals.title')} icon={{ ios: 'checkmark.seal.fill', android: 'verified' }} />}
         timeZone={caps.data?.timeZone}
         renderPost={(post) => (
           <View style={{ gap: 8 }}>

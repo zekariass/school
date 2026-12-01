@@ -4,6 +4,7 @@ import { ActivityIndicator, Alert, FlatList, RefreshControl, View } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
+import { ScreenBand } from '@/components/band';
 import { goToConversation } from '@/components/messaging/conversation-row';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, Card, EmptyState, Text } from '@/components/ui';
@@ -52,7 +53,7 @@ export default function ScheduledScreen() {
         refreshControl={<RefreshControl refreshing={scheduled.isRefetching} onRefresh={() => void scheduled.refetch()} tintColor={colors.primary} />}
         ListHeaderComponent={
           <View style={{ gap: spacing[2], paddingBottom: spacing[2] }}>
-            <Text tone="muted">{t('mobile.messaging.scheduled.intro')}</Text>
+            <ScreenBand title={t('mobile.messaging.scheduled.title')} subtitle={t('mobile.messaging.scheduled.intro')} icon={{ ios: 'clock.fill', android: 'schedule' }} />
             {problem ? <Text tone="destructive" accessibilityLiveRegion="polite">{problem}</Text> : null}
           </View>
         }

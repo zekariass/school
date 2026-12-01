@@ -566,7 +566,13 @@ Goal: every app builds, runs and deploys an empty "hello" release through CI, on
 - **Built:** `ScreenBand` takes a `leading` picture; the guardian's child page opens with a band holding the child's avatar, name and school, and its doors (portfolio, attendance) are `ActionTiles`; the profile tab is a band with the person's avatar and role; settings sections carry an icon tile; the portfolio lists (mine, a child's, a class's review queue), the class roll, the parent's attendance page and the staff attendance page open with a band. Native stack headers stay (they carry the back button).
 - **Validated on the iOS simulator** against the seeded school, dark theme, as the seeded guardian (child, attendance, portfolio, settings, profile) and teacher (class roll, review queue). The review queue showed a real state worth knowing: the seeded school has the portfolio feature off ("Portfolios are not switched on for this school", 403 `portfolio.feature_disabled`), so the seed script does not yet exercise portfolios.
 - **Not checked:** light theme and Android on the phone; the staff attendance page (the seeded teacher is not a staff-attendance manager); the guardian band with a long Amharic name (it wraps to two lines).
-- **Not done:** the profile photo card in settings, the data saver, notification and channel cards keep their plain headings; the feed, messaging, calendar-event and announcement stack screens keep only the native header (U-44).
+- **Not done:** the profile photo card in settings, the data saver, notification and channel cards keep their plain headings; the conversation, composer, viewer and detail screens keep only the native header (U-44).
+
+### Phone stack list screens look (U-44, 1 December 2026)
+
+- **Built:** the list-type stack screens open with a `ScreenBand` (title, section icon, and the screen's intro line where it had one): announcements inbox and "my announcements", feed approvals and "my posts", messaging groups, scheduled and blocked. Native stack headers stay (back button).
+- **Not checked:** on a simulator or device; light theme; Amharic title lengths (a band wraps to two lines).
+- **Not done:** conversation, composers (feed, announcement, event), post and story viewers, event detail and the new-conversation pickers keep the native header (U-44).
 
 ### Feed, points and announcement admin pages look (U-44, 1 December 2026)
 
