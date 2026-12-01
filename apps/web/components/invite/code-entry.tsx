@@ -3,7 +3,7 @@
 import { KeyRoundIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import { formatParentCode, isCompleteParentCode, normalizeParentCode } from "@school/validation/guardians";
+import { formatParentCode, isCompleteParentCode, normalizeParentCode } from "@school/validation/guardians-core";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";

@@ -1,4 +1,4 @@
-import { classifyInvitationFailure, type InvitationProblem } from "@school/validation/guardians";
+import { classifyInvitationFailure, type InvitationProblem } from "@school/validation/guardians-core";
 import { readProblem, retryAfterSeconds } from "@/lib/problem";
 
 export interface CallFailure {

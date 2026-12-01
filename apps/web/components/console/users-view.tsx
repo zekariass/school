@@ -63,7 +63,7 @@ export function UsersView() {
   const search = useMutation({
     gcTime: 0,
     mutationFn: async (input: { kind: SearchKind; value: string }) => {
-      const parsed = parseUserSearch(input.kind, input.value, {
+      const parsed = await parseUserSearch(input.kind, input.value, {
         region: phoneCountry.regionCode,
         country: phoneCountry.country?.code,
       });

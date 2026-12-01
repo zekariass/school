@@ -4,7 +4,6 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { phoneSchema, toFieldErrors, z } from "@school/validation";
 import { asCountryCode } from "@school/validation/country";
 import { useFormatInstant } from "@/components/calendar-preference";
 import { Button } from "@/components/ui/button";
@@ -244,11 +243,13 @@ function AddAdminDialog({ school, onClose }: { school: School; onClose: () => vo
     onSuccess: onClose,
   });
 
-  function onLookup(event: React.FormEvent<HTMLFormElement>) {
+  async function onLookup(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // The schemas are loaded when the form is submitted, not with the screen.
+    const { phoneSchema, toFieldErrors } = await import("@school/validation");
     const parsed = phoneSchema(asCountryCode(school.countryCode)).safeParse(phoneText);
     if (!parsed.success) {
-      const error = toFieldErrors(parsed.error as z.ZodError)[""];
+      const error = toFieldErrors(parsed.error)[""];
       setPhoneError(translate(error?.key ?? "validation.phone", error?.values));
       return;
     }

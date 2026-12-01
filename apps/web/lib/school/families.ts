@@ -3,7 +3,6 @@
  * the API checks every call, answers 404 to people who may not see a link and 403 to those who
  * may not change it.
  */
-import { emailSchema, phoneSchema } from "@school/validation";
 import { asCountryCode } from "@school/validation/country";
 import { SP, type SchoolAccess } from "./access";
 
@@ -142,7 +141,9 @@ export type ContactFormResult =
  * The one phone (E.164) or email of an invitation or a new guardian, as the API wants it. `country` is the
  * school's country code (D42): the national number is read in it, a number with "+" keeps its own.
  */
-export function readContact(values: ContactFormValues, country: string): ContactFormResult {
+export async function readContact(values: ContactFormValues, country: string): Promise<ContactFormResult> {
+  // Loaded when a form is submitted, not with the screen (zod and the phone-number library are most of its weight).
+  const { emailSchema, phoneSchema } = await import("@school/validation");
   if (values.via === "SMS") {
     if (!values.phone.trim()) return { ok: false, field: "phone", key: "validation.required" };
     const parsed = phoneSchema(asCountryCode(country)).safeParse(values.phone);

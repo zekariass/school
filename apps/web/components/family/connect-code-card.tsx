@@ -10,7 +10,7 @@ import {
   isCompleteParentCode,
   normalizeParentCode,
   type RelationshipType,
-} from "@school/validation/guardians";
+} from "@school/validation/guardians-core";
 import { FormField } from "@/components/console/form-field";
 import { SelectField } from "@/components/school/fields";
 import { Button } from "@/components/ui/button";

@@ -14,7 +14,8 @@
     "loading": "Loading…",
     "offline": "You're offline. Changes will sync when you reconnect.",
     "error": "Something went wrong. Please try again.",
-    "close": "Close"
+    "close": "Close",
+    "toastRegion": "Notifications"
   },
   "auth": {
     "signIn": "Sign in",

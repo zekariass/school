@@ -10,7 +10,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-nunito), var(--font-ethiopic), system-ui, sans-serif;
+  /* Ethiopic system faces stand in while Noto Sans Ethiopic (font-display: swap) loads, so Amharic never shows blanks or boxes. */
+  --font-sans: var(--font-nunito), var(--font-ethiopic), "Nyala", "Kefa", "Abyssinica SIL", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -42,5 +43,25 @@
 @media (prefers-reduced-motion: no-preference) {
   .points-pop {
     animation: points-pop 0.5s ease-out;
+  }
+}
+
+/*
+ * Reduced motion (WCAG 2.3.3, M14b): whatever a component animates or transitions (dialogs and menus from
+ * tw-animate-css, hover and focus transitions, skeleton pulses) happens at once when the person asks for it. A spinner
+ * is progress information, not decoration, so it keeps turning, slowly.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin {
+    animation-duration: 1.5s !important;
+    animation-iteration-count: infinite !important;
   }
 }
