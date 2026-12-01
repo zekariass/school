@@ -1,5 +1,6 @@
 "use client";
 
+import { FlagIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -15,6 +16,7 @@ import {
 import { ErrorNotice, LoadingRows } from "./states";
 import { FeatureOverrideSelect } from "./feature-override-select";
 import { ScopePicker } from "./scope-picker";
+import { PageHeader, pageContainerClass } from "@/components/school/page-header";
 
 /** A change at some level can alter the effective configuration of the schools below it. */
 function schoolConfigKeys(scope: ScopeRef): ReadonlyArray<readonly unknown[]> {
@@ -26,11 +28,8 @@ export function FeatureFlagsView() {
   const [scope, setScope] = useState<ScopeRef | null>({ type: "PLATFORM" });
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">{t("featureFlags.title")}</h1>
-        <p className="text-muted-foreground">{t("featureFlags.subtitle")}</p>
-      </div>
+    <div className={pageContainerClass("wide")}>
+      <PageHeader icon={FlagIcon} title={t("featureFlags.title")} description={t("featureFlags.subtitle")} />
       <ScopePicker allowed={["PLATFORM", "COUNTRY", "ORGANIZATION", "SCHOOL"]} onChange={setScope} />
       {scope ? <FeatureTable scope={scope} /> : <p className="text-muted-foreground">{t("scope.pickPrompt")}</p>}
     </div>

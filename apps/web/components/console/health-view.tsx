@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { RefreshCwIcon } from "lucide-react";
+import { ActivityIcon, RefreshCwIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatInstant } from "@/components/calendar-preference";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,7 @@ import { HEALTH_POLL_MS, formatDuration, jobHealth, needsAttention, sortJobs } f
 import { PLATFORM_GC_MS, fetchHealth, pak, type HealthOverview } from "@/lib/console/platform-admin";
 import { ProblemNotice } from "./problem-notice";
 import { LoadingRows } from "./states";
+import { PageHeader, pageContainerClass } from "@/components/school/page-header";
 
 /** System health: readiness, scheduled jobs and the counts of what is stuck or failing. Refreshes every minute while the tab is visible. */
 export function HealthView() {
@@ -26,17 +27,18 @@ export function HealthView() {
   });
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">{t("health.title")}</h1>
-          <p className="text-muted-foreground">{t("health.subtitle")}</p>
-        </div>
-        <Button variant="outline" onClick={() => void health.refetch()} disabled={health.isFetching}>
-          <RefreshCwIcon className={`size-4 ${health.isFetching ? "animate-spin" : ""}`} aria-hidden />
-          {t("health.refresh")}
-        </Button>
-      </div>
+    <div className={pageContainerClass("wide")}>
+      <PageHeader
+        icon={ActivityIcon}
+        title={t("health.title")}
+        description={t("health.subtitle")}
+        actions={
+          <Button variant="outline" onClick={() => void health.refetch()} disabled={health.isFetching}>
+            <RefreshCwIcon className={`size-4 ${health.isFetching ? "animate-spin" : ""}`} aria-hidden />
+            {t("health.refresh")}
+          </Button>
+        }
+      />
       {health.isPending ? <LoadingRows /> : null}
       {health.isError ? <ProblemNotice error={health.error} fallback={t("loadFailed")} /> : null}
       {health.data ? <HealthPanel health={health.data} /> : null}

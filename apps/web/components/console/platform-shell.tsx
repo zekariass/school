@@ -1,3 +1,5 @@
+import { ShieldCheckIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Brand } from "@/components/brand";
 import { HeaderControls } from "@/components/header-controls";
 import { RealtimeMount } from "@/components/notifications/realtime-mount";
@@ -29,6 +31,7 @@ export function PlatformShell({
         </a>
         <aside className="hidden w-64 shrink-0 flex-col gap-6 border-e bg-card p-4 md:flex">
           <Brand />
+          <ConsoleBadge />
           <PlatformNav orientation="vertical" />
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
@@ -44,12 +47,25 @@ export function PlatformShell({
               <PlatformNav orientation="horizontal" />
             </div>
           </header>
-          <main id="main" className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-8">
+          <main id="main" className="flex-1 p-4 md:p-8">
             {children}
           </main>
         </div>
       </div>
     </ConsoleProvider>
+  );
+}
+
+/** Says where you are, like the school's name tile in a school workspace. */
+function ConsoleBadge() {
+  const t = useTranslations("console.nav");
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-accent/60 p-3">
+      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+        <ShieldCheckIcon className="size-5" />
+      </span>
+      <p className="min-w-0 text-sm leading-tight font-bold break-words text-accent-foreground">{t("badge")}</p>
+    </div>
   );
 }
 

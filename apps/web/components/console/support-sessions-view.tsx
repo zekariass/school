@@ -1,5 +1,6 @@
 "use client";
 
+import { LifeBuoyIcon } from "lucide-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -25,6 +26,7 @@ import { EMPTY_OVERSIGHT, oversightFromDraft, type OversightDraft, type Oversigh
 import { useCan } from "./console-context";
 import { FormField } from "./form-field";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "./states";
+import { PageHeader, pageContainerClass } from "@/components/school/page-header";
 
 const FALLBACK_ZONE = "UTC";
 
@@ -34,11 +36,8 @@ export function SupportSessionsView() {
   const canOpen = useCan(P.supportView);
   const canOversee = useCan(P.auditRead);
   return (
-    <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="text-2xl font-bold">{t("support.title")}</h1>
-        <p className="text-muted-foreground">{t("support.subtitle")}</p>
-      </div>
+    <div className={pageContainerClass("wide", "gap-8")}>
+      <PageHeader icon={LifeBuoyIcon} title={t("support.title")} description={t("support.subtitle")} />
       {canOpen ? <MySessions /> : null}
       {canOversee ? <Oversight /> : null}
     </div>

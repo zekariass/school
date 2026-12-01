@@ -2799,7 +2799,8 @@
         "configuration": "Schools and settings",
         "safety": "Safety",
         "operations": "Operations"
-      }
+      },
+      "badge": "Platform console"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",

@@ -1,13 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, SchoolIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { P } from "@/lib/console/permissions";
 import { fetchSchool, queryKeys } from "@/lib/console/queries";
+import { pageContainerClass } from "@/components/school/page-header";
 import { useCan } from "./console-context";
 import { SchoolAdmins } from "./school-admins";
 import { SchoolCampuses } from "./school-campuses";
@@ -23,7 +24,7 @@ export function SchoolDetail({ schoolId }: { schoolId: string }) {
   const school = useQuery({ queryKey: queryKeys.school(schoolId), queryFn: () => fetchSchool(schoolId) });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className={pageContainerClass("wide")}>
       <Link
         href="/platform/schools"
         className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"
@@ -39,6 +40,9 @@ export function SchoolDetail({ schoolId }: { schoolId: string }) {
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-3">
+            <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent">
+              <SchoolIcon className="size-5 text-primary" />
+            </span>
             <h1 className="text-2xl font-bold">{school.data.name}</h1>
             <StatusBadge status={school.data.status} />
             <span className="font-mono text-sm text-muted-foreground">{school.data.slug}</span>

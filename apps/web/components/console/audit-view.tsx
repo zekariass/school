@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollTextIcon } from "lucide-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -31,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { FormField } from "./form-field";
 import { ProblemNotice } from "./problem-notice";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "./states";
+import { PageHeader, pageContainerClass } from "@/components/school/page-header";
 
 /** The time zone times are shown and picked in when the place is unknown (never the browser's). */
 const FALLBACK_ZONE = "UTC";
@@ -63,12 +65,9 @@ export function AuditScreen({
 }) {
   const t = useTranslations("console");
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">{t("audit.title")}</h1>
-        <p className="text-muted-foreground">{t("audit.subtitle")}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{t("audit.noText")}</p>
-      </div>
+    <div className={pageContainerClass("wide")}>
+      <PageHeader icon={ScrollTextIcon} title={t("audit.title")} description={t("audit.subtitle")} />
+      <p className="-mt-3 text-sm text-muted-foreground">{t("audit.noText")}</p>
       <AuditFilterForm
         // A change of the URL (a chip, "filter by this", reset) starts the form over from the new filters.
         key={auditFiltersToQuery(filters)}

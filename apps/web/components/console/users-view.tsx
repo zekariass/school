@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { LockIcon, LockOpenIcon, LifeBuoyIcon } from "lucide-react";
+import { LifeBuoyIcon, LockIcon, LockOpenIcon, UserSearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { useFormatInstant } from "@/components/calendar-preference";
@@ -45,6 +45,7 @@ import { FormField } from "./form-field";
 import { ProblemNotice } from "./problem-notice";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "./states";
 import { useSubmit } from "./use-submit";
+import { PageHeader, pageContainerClass } from "@/components/school/page-header";
 
 /**
  * Find one account by exactly one exact criterion. What is typed stays in this component's state: it is never put in the
@@ -82,11 +83,8 @@ export function UsersView() {
   const failed = search.isError && !(search.error instanceof SearchInputError) && !notFound;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">{t("users.title")}</h1>
-        <p className="text-muted-foreground">{t("users.subtitle")}</p>
-      </div>
+    <div className={pageContainerClass("wide")}>
+      <PageHeader icon={UserSearchIcon} title={t("users.title")} description={t("users.subtitle")} />
 
       <form
         noValidate

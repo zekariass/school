@@ -1,5 +1,6 @@
 "use client";
 
+import { SlidersHorizontalIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -32,6 +33,7 @@ import { useCan } from "./console-context";
 import { ErrorNotice, LoadingRows } from "./states";
 import { ScopePicker, type ScopeType } from "./scope-picker";
 import { useSubmit } from "./use-submit";
+import { PageHeader, pageContainerClass } from "@/components/school/page-header";
 
 type Definition = Definitions["settings"][number];
 
@@ -43,11 +45,8 @@ export function SettingsView() {
   const [scope, setScope] = useState<ScopeRef | null>(canPlatform ? { type: "PLATFORM" } : null);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">{t("settings.title")}</h1>
-        <p className="text-muted-foreground">{t("settings.subtitle")}</p>
-      </div>
+    <div className={pageContainerClass("wide")}>
+      <PageHeader icon={SlidersHorizontalIcon} title={t("settings.title")} description={t("settings.subtitle")} />
       <ScopePicker allowed={allowed} onChange={setScope} />
       {scope ? <SettingsTable scope={scope} /> : <p className="text-muted-foreground">{t("scope.pickPrompt")}</p>}
     </div>
@@ -166,7 +165,7 @@ function SettingRow({
       <CardContent className="flex flex-col gap-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <label htmlFor={inputId} className="font-mono text-sm font-semibold">
+            <label htmlFor={inputId} className="font-mono text-sm font-semibold break-all">
               {label}
             </label>
             {definition.description ? <p className="text-sm text-muted-foreground">{definition.description}</p> : null}
