@@ -102,21 +102,6 @@ public final class ModerationModels {
 	public record HoldView(UUID id, boolean legalHold) {
 	}
 
-	@Schema(name = "ModerationLockRequest", description = "A reason of 10 to 500 characters")
-	public record LockRequest(@NotBlank String reason) {
-
-		/** Text people wrote never reaches a log. */
-		@Override
-		public String toString() {
-			return "LockRequest[redacted]";
-		}
-
-	}
-
-	@Schema(name = "ModerationLockView")
-	public record LockView(UUID userId, boolean locked) {
-	}
-
 	@Schema(name = "SafetyEmergencyInfo", description = """
 			The per-country text the reporting screens show ('if a child is in danger contact ...'). reviewed false means the \
 			wording is a placeholder the owner has not approved yet.""")

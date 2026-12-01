@@ -18,7 +18,7 @@ import com.nemaz.school.common.security.AccessScope;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
 import com.nemaz.school.common.text.PlainText;
-import com.nemaz.school.identity.UserAccounts;
+import com.nemaz.school.identity.AccountLocks;
 import com.nemaz.school.moderation.CaseDecided;
 import com.nemaz.school.moderation.ModerationTarget;
 import com.nemaz.school.moderation.ReasonCodes;
@@ -64,7 +64,7 @@ public class CaseService {
 
 	private final ObjectProvider<SchoolSuspension> suspensions;
 
-	private final UserAccounts accounts;
+	private final AccountLocks accounts;
 
 	private final IncidentIntake incidents;
 
@@ -81,7 +81,7 @@ public class CaseService {
 	private final Clock clock;
 
 	CaseService(JdbcClient jdbc, CaseAccess access, AccessControl accessControl, TargetRegistry registry,
-			ObjectProvider<SchoolSuspension> suspensions, UserAccounts accounts, IncidentIntake incidents,
+			ObjectProvider<SchoolSuspension> suspensions, AccountLocks accounts, IncidentIntake incidents,
 			ModerationNotifier notifier, CaseQueries queries, AuditLog audit, RateLimiter limiter,
 			ApplicationEventPublisher events, Clock clock) {
 		this.jdbc = jdbc;
@@ -259,7 +259,8 @@ public class CaseService {
 			if (!this.accessControl.can(user, Permissions.PLATFORM_USERS_LOCK, AccessScope.platform())) {
 				throw ApiException.forbidden("moderation.platform_lock_not_allowed");
 			}
-			if (!this.accounts.lock(row.subjectUserId()) && !isLocked(row.subjectUserId())) {
+			// identity applies the platform-staff rule (403 user.lock_not_allowed) and records the lock history
+			if (this.accounts.lockForCase(user, row.subjectUserId(), row.id()) == AccountLocks.Result.NOT_APPLICABLE) {
 				throw ApiException.conflict("moderation.user_not_lockable");
 			}
 			this.audit.record(AuditEntry.of("moderation.user.lock", AuditOutcome.SUCCESS)
@@ -308,10 +309,6 @@ public class CaseService {
 			.school(row.schoolId())
 			.metadata("caseId", row.id().toString()));
 		return "SCHOOL";
-	}
-
-	private boolean isLocked(UUID userId) {
-		return this.jdbc.sql("select status = 'LOCKED' from users where id = :id").param("id", userId).query(Boolean.class).optional().orElse(false);
 	}
 
 	private void escalate(CurrentUser user, CaseRow row, DecisionRequest request, String reason) {
@@ -453,7 +450,9 @@ public class CaseService {
 			if (!this.accessControl.can(user, Permissions.PLATFORM_USERS_LOCK, AccessScope.platform())) {
 				throw ApiException.forbidden("moderation.platform_lock_not_allowed");
 			}
-			this.accounts.unlock(row.subjectUserId());
+			// UNCHANGED when the account was unlocked meanwhile (e.g. from the platform account screen): the case history still
+			// records the lift
+			this.accounts.unlockForCase(user, row.subjectUserId(), caseId);
 			this.audit.record(AuditEntry.of("moderation.user.unlock", AuditOutcome.SUCCESS)
 				.target("user", row.subjectUserId())
 				.school(row.schoolId())

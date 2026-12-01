@@ -124,6 +124,19 @@ public class RoleAssignmentService implements RoleAssignments {
 
 	@Override
 	@Transactional(readOnly = true)
+	public List<String> platformStaffRoles(UUID userId) {
+		return this.assignments.findByUserIdAndStatusOrderByGrantedAtAsc(userId, AssignmentStatus.ACTIVE)
+			.stream()
+			.filter((a) -> a.scope().level() == com.nemaz.school.common.security.ScopeLevel.PLATFORM
+					|| a.scope().level() == com.nemaz.school.common.security.ScopeLevel.COUNTRY)
+			.map(RoleAssignment::getRoleCode)
+			.distinct()
+			.sorted()
+			.toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public boolean anyActive(String roleCode) {
 		return this.assignments.existsByRoleCodeAndStatus(roleCode, AssignmentStatus.ACTIVE);
 	}

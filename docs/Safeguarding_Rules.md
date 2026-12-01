@@ -214,6 +214,27 @@ will add one. M13 connects them.
     owner supplies the wording and numbers per country.
 11. **Amharic wording** of every reporting and safety screen needs a native-speaker and, ideally, a child-protection reviewer.
 
+## Added by the implementer (M13d-a, 1 December 2026: platform administration)
+
+The most restrictive choice was taken wherever S7 was silent; each has a test (named in the M13d-a as-built note of
+`docs/Implementation_Plan.md`).
+
+1. **Platform staff** are accounts with an ACTIVE role at PLATFORM **or COUNTRY** scope. Only a platform administrator locks or
+   unlocks them (also through a moderation case); no support view is opened on them, on oneself, or on an account that became
+   platform staff after the view was opened.
+2. **Lock reasons** are codes (SAFEGUARDING, ABUSE, COMPROMISED, SCHOOL_REQUEST, LEGAL, OTHER; MODERATION_CASE for case decisions);
+   the optional note (at most 500 characters) is kept only in the append-only lock history, never in the audit log. A platform
+   unlock may lift a lock that a case applied; the case history is not rewritten.
+3. **Search** answers one masked account for exactly one exact criterion, is rate limited per caller (failing closed when the
+   limiter is down) and every search is audited with the kind of criterion and the result, never the value.
+4. **Support view:** 30 minutes, never extended, only the opener reads it, a platform administrator cannot read another agent's
+   window (404 like an unknown one), every open, read, refusal and close is audited without the reason text; administrators read
+   the reasons in the oversight list. The view leaves out the account's **safeguarding** and **support** audit actions, a
+   guardian's children (counts per link status only), class names, and provider error messages (only a code or OTHER).
+5. **Health** shows the exception class of a failed job, never its message.
+6. **S7.3:** safeguarding reads are listed by the audit viewer with `actionPrefix=safeguarding.` (ids) and counted per action by
+   `GET /platform/audit-logs/counts`.
+
 ## Tests required of the implementation (one per rule, named after it)
 
 Report visibility (a report about something the reporter cannot see is a 404; a restricted guardian cannot report), duplicate

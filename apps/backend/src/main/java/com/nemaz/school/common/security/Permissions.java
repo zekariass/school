@@ -149,6 +149,21 @@ public final class Permissions {
 	public static final String PLATFORM_USERS_LOCK = "platform.users.lock";
 
 	/**
+	 * Find one account by an exact phone, email or id (M13d): masked summary, no listing, no partial match, rate limited per
+	 * actor, every search audited without its value. Platform administrators, platform moderators and support agents.
+	 */
+	public static final String PLATFORM_USERS_SEARCH = "platform.users.search";
+
+	/**
+	 * Open a time-boxed, audited, read-only support view of one account with a mandatory reason (M13d,
+	 * docs/Safeguarding_Rules.md S7.4). Platform administrators and support agents.
+	 */
+	public static final String PLATFORM_SUPPORT_VIEW = "platform.support.view";
+
+	/** Read the system health overview (readiness, scheduled jobs, outbox, failed deliveries and imports; no personal data). */
+	public static final String PLATFORM_HEALTH_READ = "platform.health.read";
+
+	/**
 	 * Administrator oversight of student portfolios (M12a): review, comment on, archive and delete items of the school. Class
 	 * teachers review the items of their own classes through their class membership, without it.
 	 */
@@ -164,7 +179,7 @@ public final class Permissions {
 			SCHOOL_ANNOUNCEMENTS_MANAGE, SCHOOL_ANNOUNCEMENTS_URGENT, SCHOOL_MESSAGING_MODERATE, SCHOOL_MESSAGING_REVIEW, SCHOOL_CALENDAR_MANAGE,
 			SCHOOL_MODERATION_MANAGE, SCHOOL_SAFEGUARDING_READ, SCHOOL_SAFEGUARDING_MANAGE, PLATFORM_MODERATION_MANAGE,
 			PLATFORM_USERS_LOCK,
-			SCHOOL_PORTFOLIOS_REVIEW);
+			SCHOOL_PORTFOLIOS_REVIEW, PLATFORM_USERS_SEARCH, PLATFORM_SUPPORT_VIEW, PLATFORM_HEALTH_READ);
 
 	private Permissions() {
 	}

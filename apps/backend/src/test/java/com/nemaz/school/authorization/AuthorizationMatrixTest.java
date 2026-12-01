@@ -2344,8 +2344,22 @@ class AuthorizationMatrixTest {
 		personas.put("LEAD_B", this.personas.safeguardingLead(f.schoolB(), "matrix-lead-b"));
 		personas.put("PLATFORM_MODERATOR", this.personas.platformModerator("matrix-platform-moderator"));
 		personas.put("SUPPORT_AGENT", this.personas.supportAgent("matrix-support-agent"));
+		this.m13dAgent = personas.get("SUPPORT_AGENT").userId();
 		personas.put("PLATFORM_LEAD", this.personas.platformLead("matrix-platform-lead"));
 		return personas;
+	}
+
+	/** The matrix's support agent (set when the M13 personas are made): the owner of {@link #m13dSession()}. */
+	private UUID m13dAgent;
+
+	/** A fresh open support session of the matrix's support agent on a fresh account. */
+	private UUID m13dSession() {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into support_access_sessions (id, agent_id, target_user_id, reason_code, reason, opened_at, expires_at)
+				values (?, ?, ?, 'OTHER', 'A matrix support session', now(), now() + interval '30 minutes')""", id, this.m13dAgent,
+				this.personas.createUser("m13d-session-target", "ACTIVE"));
+		return id;
 	}
 
 	private UUID m13Post(Fixture f) {
@@ -2437,10 +2451,34 @@ class AuthorizationMatrixTest {
 				m13(m13(200, M13_LEADS), m13(403, M13_ADMINS)), 404));
 		cases.add(new M13Case("PUT case legal hold", HttpMethod.PUT, (f) -> m13CaseUrl(f, "/legal-hold"), (f) -> Map.of("held", true),
 				m13(200, "LEAD_A", "PLATFORM_LEAD", "PLATFORM_ADMIN", "PLATFORM_MODERATOR"), 404));
+		// --- platform administration (M13d): exact search, locks, the support view, health and the audit counts
+		String[] lockers = { "PLATFORM_ADMIN", "PLATFORM_MODERATOR" };
+		cases.add(new M13Case("GET search one account", HttpMethod.GET,
+				(f) -> "/api/v1/platform/users/search?id=" + this.personas.createUser("m13d-search", "ACTIVE"), null,
+				m13(200, "PLATFORM_ADMIN", "PLATFORM_MODERATOR", "SUPPORT_AGENT"), 403));
 		cases.add(new M13Case("POST lock an account", HttpMethod.POST, (f) -> "/api/v1/platform/users/" + this.personas.createUser("m13-lock", "ACTIVE") + "/lock",
-				(f) -> Map.of("reason", "Locked by the matrix for ten seconds"), m13(200, "PLATFORM_ADMIN", "PLATFORM_MODERATOR"), 403));
-		cases.add(new M13Case("POST unlock an account", HttpMethod.POST, (f) -> "/api/v1/platform/users/" + this.personas.createUser("m13-unlock", "ACTIVE") + "/unlock",
-				(f) -> Map.of("reason", "Unlocked by the matrix after review"), m13(200, "PLATFORM_ADMIN", "PLATFORM_MODERATOR"), 403));
+				(f) -> Map.of("reasonCode", "ABUSE", "note", "Locked by the matrix"), m13(200, lockers), 403));
+		cases.add(new M13Case("POST unlock an account", HttpMethod.POST, (f) -> "/api/v1/platform/users/" + this.personas.createUser("m13-unlock", "LOCKED") + "/unlock",
+				(f) -> Map.of("reasonCode", "OTHER"), m13(200, lockers), 403));
+		cases.add(new M13Case("GET an account's lock history", HttpMethod.GET,
+				(f) -> "/api/v1/platform/users/" + this.personas.createUser("m13d-history", "ACTIVE") + "/lock-history", null, m13(200, lockers), 403));
+		cases.add(new M13Case("POST open a support session", HttpMethod.POST, (f) -> "/api/v1/platform/support/sessions",
+				(f) -> Map.of("userId", this.personas.createUser("m13d-support-target", "ACTIVE"), "reasonCode", "SIGN_IN_PROBLEM",
+						"reason", "The matrix checks who may open a support view"),
+				m13(201, "PLATFORM_ADMIN", "SUPPORT_AGENT"), 403));
+		cases.add(new M13Case("GET my open support sessions", HttpMethod.GET, (f) -> "/api/v1/platform/support/sessions/mine", null,
+				m13(200, "PLATFORM_ADMIN", "SUPPORT_AGENT"), 403));
+		// the session belongs to the matrix support agent: a platform administrator may use the endpoint but not this session (404)
+		cases.add(new M13Case("GET the support view of a session", HttpMethod.GET, (f) -> "/api/v1/platform/support/sessions/" + m13dSession() + "/account",
+				null, m13(m13(200, "SUPPORT_AGENT"), m13(404, "PLATFORM_ADMIN")), 403));
+		cases.add(new M13Case("POST close a support session", HttpMethod.POST, (f) -> "/api/v1/platform/support/sessions/" + m13dSession() + "/close",
+				null, m13(m13(204, "SUPPORT_AGENT"), m13(404, "PLATFORM_ADMIN")), 403));
+		cases.add(new M13Case("GET the support session oversight list", HttpMethod.GET, (f) -> "/api/v1/platform/support/sessions", null,
+				m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("GET the system health overview", HttpMethod.GET, (f) -> "/api/v1/platform/health/overview", null,
+				m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("GET audit counts per action", HttpMethod.GET, (f) -> "/api/v1/platform/audit-logs/counts?actionPrefix=safeguarding.", null,
+				m13(200, "PLATFORM_ADMIN"), 403));
 
 		// --- leads and the capability the settings screens need
 		cases.add(new M13Case("GET safeguarding capability", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + "/safeguarding/capability", null, adminsWithSchoolRead, 404));
