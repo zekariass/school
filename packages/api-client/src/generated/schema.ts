@@ -1331,6 +1331,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/analytics/release-gates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Weekly release-gate figures (adoption, family engagement, classroom operations, learning, safety) for the whole platform or one school: counts, sums and derived rates per ISO week over school-local dates. from and to default to the last eight weeks and are widened to whole weeks; at most 26 weeks (422 analytics.range_too_large, analytics.range_invalid). platform.analytics.read; school-level aggregates only, no personal data */
+        get: operations["getReleaseGateAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/audit-logs": {
         parameters: {
             query?: never;
@@ -2370,6 +2387,23 @@ export interface paths {
         head?: never;
         /** Change a template (absent fields stay; items replace the list); its owner or a points manager */
         patch: operations["updateActivityTemplate"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/analytics/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's own weekly figures (the same shape as the platform report, for this school only). school.settings.manage (school administrators); 404 for anybody who cannot see the school, 403 for members without the permission */
+        get: operations["getSchoolAnalyticsSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/schools/{schoolId}/announcements": {
@@ -9619,6 +9653,55 @@ export interface components {
              */
             ttlDays?: number;
         };
+        ReleaseGateFigure: {
+            /** Format: int64 */
+            count: number;
+            /** @description A code (a role, an import type, a sync operation type); absent when the metric has none */
+            dimension?: string;
+            /** @description A name from the metric catalogue, e.g. import.completed */
+            metric: string;
+            /**
+             * Format: int64
+             * @description Total seconds; only for the metrics that carry one
+             */
+            sum?: number;
+        };
+        /** @description A derived figure; value is absent when the denominator is zero */
+        ReleaseGateRate: {
+            /** Format: int64 */
+            denominator: number;
+            /** Format: int64 */
+            numerator: number;
+            rate: string;
+            /** @enum {string} */
+            type: "RATIO" | "MEAN_SECONDS";
+            /** Format: double */
+            value?: number;
+        };
+        /** @description Weekly release-gate figures (ISO weeks over school-local dates). Metric names, dimension codes, dates and numbers only: no person, no child, no free text */
+        ReleaseGateReport: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            weeks: components["schemas"]["ReleaseGateWeek"][];
+        };
+        ReleaseGateWeek: {
+            metrics: components["schemas"]["ReleaseGateFigure"][];
+            rates: components["schemas"]["ReleaseGateRate"][];
+            /**
+             * Format: int64
+             * @description Schools that stored figures in the week (1 for a single school)
+             */
+            schoolsReporting: number;
+            /** Format: date */
+            weekEnd: string;
+            /**
+             * Format: date
+             * @description The Monday of the ISO week
+             */
+            weekStart: string;
+        };
         RemoveConversationMemberRequest: {
             reason: string;
         };
@@ -14326,6 +14409,39 @@ export interface operations {
             };
         };
     };
+    getReleaseGateAnalytics: {
+        parameters: {
+            query?: {
+                schoolId?: string;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReleaseGateReport"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listAuditLogs: {
         parameters: {
             query?: {
@@ -17016,6 +17132,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemplateView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSchoolAnalyticsSummary: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReleaseGateReport"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

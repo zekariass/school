@@ -43,7 +43,8 @@ insert into permissions (code, module, description) values
   ('school.portfolios.review',      'portfolio',     'Review, comment on, archive and delete student portfolio items of the school (administrator oversight; class teachers review through their class)'),
   ('platform.users.search',         'identity',      'Find one account by an exact phone, email or id (masked summary; no listing or partial match; rate limited; every search audited)'),
   ('platform.support.view',         'platformadmin', 'Open a time-boxed, audited, read-only support view of one account with a mandatory reason (never content, children''s names or secrets)'),
-  ('platform.health.read',          'platformadmin', 'Read the system health overview: readiness, scheduled jobs, the event outbox, failed notification deliveries and failed imports (no personal data)')
+  ('platform.health.read',          'platformadmin', 'Read the system health overview: readiness, scheduled jobs, the event outbox, failed notification deliveries and failed imports (no personal data)'),
+  ('platform.analytics.read',        'analytics',     'Read the release-gate analytics of any school or of the whole platform: weekly counts and rates per school, never a person, a child or text')
 on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
@@ -106,6 +107,7 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('PLATFORM_ADMIN', 'platform.users.search'),
   ('PLATFORM_ADMIN', 'platform.support.view'),
   ('PLATFORM_ADMIN', 'platform.health.read'),
+  ('PLATFORM_ADMIN', 'platform.analytics.read'),
   -- Country: organizations, schools and settings within the country; no plans or feature flags.
   ('COUNTRY_ADMIN', 'platform.organizations.manage'),
   ('COUNTRY_ADMIN', 'platform.schools.manage'),
