@@ -4472,7 +4472,14 @@
       "default": "Default: {value}",
       "ownNote": "Set for your school.",
       "inheritedNote": "Inherited: change it to set your own value.",
-      "invalidValue": "This value isn't valid for this setting."
+      "invalidValue": "This value isn't valid for this setting.",
+      "searchLabel": "Search settings",
+      "searchPlaceholder": "Search by name or description",
+      "ownOnly": "Only what I set",
+      "noMatches": "No setting matches. Clear the search or the filter.",
+      "sectionsLabel": "Sections",
+      "groupCount": "{count, plural, one {# setting} other {# settings}}, {own} set for your school",
+      "ownCount": "{count} set for your school"
     },
     "features": {
       "title": "Features",
