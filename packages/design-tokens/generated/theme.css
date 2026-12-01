@@ -120,11 +120,11 @@
   --accent-foreground: #5B21B6;
   --destructive: #B83A28;
   --destructive-foreground: #FFFFFF;
-  --success: #059673;
-  --warning: #D97706;
-  --info: #0284C7;
+  --success: #047860;
+  --warning: #B45309;
+  --info: #0369A1;
   --border: #E2E8F0;
-  --input: #CBD5E1;
+  --input: #64748B;
   --ring: #8B5CF6;
   --points-positive: #10B98A;
   --points-needs-work: #F4634E;
@@ -151,7 +151,7 @@
   --warning: #FBBF24;
   --info: #38BDF8;
   --border: #1E293B;
-  --input: #334155;
+  --input: #64748B;
   --ring: #A78BFA;
   --points-positive: #34D3A4;
   --points-needs-work: #FC8370;
