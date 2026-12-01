@@ -1,5 +1,7 @@
 # Threat model
 
+> **Status note (1 December 2026):** this document was written in M15a, before M15c (web and edge hardening) and M15d (backend hardening) were merged. Findings about the Content-Security-Policy and security headers (T-01, T-09, U-49) and about rate limits failing open without Redis (T-50, U-50) were mitigated by those slices; re-check every row marked *Not met* or *Partly* against `main` before relying on it.
+
 *Version 1, 1 December 2026 (M15a, security groundwork). Written against the code on `main` at commit `cb46c0a`. Companion documents: `docs/security/ASVS_L2_Checklist.md`, `docs/security/Pentest_Brief.md`, `SECURITY.md`, `docs/ops/Runbook.md` (section 15, security scanning).*
 
 This is a written threat model of the platform **as built**, not as specified. It was produced by reading the code, the tests, the deployment kit and the CI, and every control named below was found by opening the file (or the test) given as its pointer. Where a control is described in `CLAUDE.md`, a rule book or the Runbook but could not be found in the code, or is weaker in the code than described, it is listed in section 8 and marked in the tables as **GAP**.

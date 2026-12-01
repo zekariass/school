@@ -1,5 +1,7 @@
 # OWASP ASVS 4.0.3, level 2 checklist
 
+> **Status note (1 December 2026):** this document was written in M15a, before M15c (web and edge hardening) and M15d (backend hardening) were merged. Findings about the Content-Security-Policy and security headers (T-01, T-09, U-49) and about rate limits failing open without Redis (T-50, U-50) were mitigated by those slices; re-check every row marked *Not met* or *Partly* against `main` before relying on it.
+
 *Version 1, 1 December 2026 (M15a). Standard: OWASP Application Security Verification Standard 4.0.3, requirements of level 1 and level 2. Level 3 only requirements are left out. Companion documents: `docs/security/Threat_Model.md`, `docs/security/Pentest_Brief.md`.*
 
 This is a **self-assessment from the code and the tests**, made conservatively. A requirement is marked **Met** only when the control (or the test) was opened and found as described; the pointer is in the last column. Requirement texts are short paraphrases: chapter and number identify the original. Nothing here replaces the external penetration test (M15 step 1), which must confirm every **Met** that depends on authorization and every item marked **To verify**.
