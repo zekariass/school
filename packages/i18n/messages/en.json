@@ -76,7 +76,8 @@
         "rateLimited": "Too many tries. Wait {seconds} s, then try again.",
         "unavailable": "We can't reach School right now. Check the internet and try again."
       }
-    }
+    },
+    "otherWays": "Other ways to sign in"
   },
   "roles": {
     "teacher": "Teacher",

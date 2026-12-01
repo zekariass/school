@@ -1,3 +1,4 @@
+import { SchoolIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Brand } from "@/components/brand";
 import { HeaderControls } from "@/components/header-controls";
@@ -28,17 +29,21 @@ export function SchoolShell({
       </a>
       <aside className="hidden w-64 shrink-0 flex-col gap-6 border-e bg-card p-4 md:flex print:hidden">
         <Brand />
+        <div className="flex items-center gap-3 rounded-2xl bg-accent/60 p-3">
+          <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+            <SchoolIcon className="size-5" />
+          </span>
+          <p className="min-w-0 text-sm leading-tight font-bold break-words text-accent-foreground">{schoolName}</p>
+        </div>
         <SidebarNav school={slug} items={items} orientation="vertical" />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur print:hidden">
+        <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur print:hidden">
           <div className="flex h-16 items-center justify-between gap-3 px-4">
             <div className="md:hidden">
               <Brand />
             </div>
-            <p className="hidden truncate text-sm font-semibold text-muted-foreground md:block">
-              {schoolName}
-            </p>
+            <span className="hidden md:block" aria-hidden />
             <HeaderControls user={user} />
           </div>
           <div className="border-t md:hidden">

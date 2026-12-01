@@ -41,7 +41,7 @@ function PhotoTile({ tone, children, className }: { tone: string; children: Reac
 export function StoryMock({ className }: { className?: string }) {
   const t = useTranslations("marketing");
   return (
-    <div aria-hidden className={cn("rounded-3xl border bg-card p-4 text-start shadow-xl sm:p-5", className)}>
+    <div aria-hidden className={cn("rounded-3xl border bg-card p-4 text-start text-card-foreground shadow-xl sm:p-5", className)}>
       <div className="flex items-center gap-3">
         <MockAvatar index={0} />
         <div className="min-w-0">
@@ -79,7 +79,7 @@ export function StoryMock({ className }: { className?: string }) {
 export function EventMock({ className }: { className?: string }) {
   const t = useTranslations("marketing");
   return (
-    <div aria-hidden className={cn("flex items-center gap-3 rounded-2xl border bg-card p-3 text-start shadow-lg", className)}>
+    <div aria-hidden className={cn("flex items-center gap-3 rounded-2xl border bg-card p-3 text-start text-card-foreground shadow-lg", className)}>
       <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
         <CalendarDaysIcon className="size-6" />
       </span>
@@ -94,7 +94,7 @@ export function EventMock({ className }: { className?: string }) {
 export function PointsBubble({ className }: { className?: string }) {
   const t = useTranslations("marketing");
   return (
-    <div aria-hidden className={cn("flex items-center gap-2 rounded-full border bg-card py-1.5 pe-4 ps-1.5 shadow-lg", className)}>
+    <div aria-hidden className={cn("flex items-center gap-2 rounded-full border bg-card py-1.5 pe-4 ps-1.5 text-card-foreground shadow-lg", className)}>
       <span className="grid size-9 place-items-center rounded-full bg-meadow-500 text-sm font-extrabold text-white">+1</span>
       <span className="text-sm font-bold">{t("mock.pointLabel")}</span>
     </div>
@@ -104,7 +104,7 @@ export function PointsBubble({ className }: { className?: string }) {
 export function MessageBubbles({ className, compact = false }: { className?: string; compact?: boolean }) {
   const t = useTranslations("marketing");
   return (
-    <div aria-hidden className={cn("space-y-3 rounded-3xl border bg-card p-4 text-start shadow-xl", compact && "space-y-2 p-3", className)}>
+    <div aria-hidden className={cn("space-y-3 rounded-3xl border bg-card p-4 text-start text-card-foreground shadow-xl", compact && "space-y-2 p-3", className)}>
       {compact ? null : (
         <div className="flex items-center gap-3 border-b pb-3">
           <MockAvatar index={0} className="size-9" />
@@ -133,7 +133,7 @@ export function CalendarMock({ className }: { className?: string }) {
     { day: "12", title: t("mock.event3Title"), when: t("mock.event3When"), tone: "bg-sunshine-100 text-sunshine-800" },
   ];
   return (
-    <div aria-hidden className={cn("rounded-3xl border bg-card p-4 text-start shadow-xl sm:p-5", className)}>
+    <div aria-hidden className={cn("rounded-3xl border bg-card p-4 text-start text-card-foreground shadow-xl sm:p-5", className)}>
       <div className="mb-3 flex items-center gap-2 font-bold">
         <CalendarDaysIcon className="size-5 text-primary" />
         {t("mock.monthLabel")}
@@ -157,7 +157,7 @@ export function PointsMock({ className }: { className?: string }) {
   const t = useTranslations("marketing");
   const points = [3, 5, 2, 4, 1, 6];
   return (
-    <div aria-hidden className={cn("rounded-3xl border bg-card p-4 shadow-xl sm:p-5", className)}>
+    <div aria-hidden className={cn("rounded-3xl border bg-card p-4 text-card-foreground shadow-xl sm:p-5", className)}>
       <div className="mb-4 flex items-center justify-between">
         <span className="rounded-full bg-accent px-3 py-1 text-sm font-bold text-accent-foreground">{t("mock.classLabel")}</span>
         <PointsBubble className="shadow-sm" />
@@ -181,7 +181,7 @@ export function AttendanceMock({ className }: { className?: string }) {
   const t = useTranslations("marketing");
   const rows = [true, true, false, true, true];
   return (
-    <div aria-hidden className={cn("rounded-3xl border bg-card p-4 shadow-xl sm:p-5", className)}>
+    <div aria-hidden className={cn("rounded-3xl border bg-card p-4 text-card-foreground shadow-xl sm:p-5", className)}>
       <div className="mb-3 flex items-center justify-between">
         <span className="rounded-full bg-accent px-3 py-1 text-sm font-bold text-accent-foreground">{t("mock.classLabel")}</span>
         <span className="text-sm font-semibold text-muted-foreground">4 / 5</span>

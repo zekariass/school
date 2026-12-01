@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AuthStage } from "@/components/auth/auth-stage";
 import { SiteHeader } from "@/components/site-header";
 
 /**
@@ -10,11 +11,9 @@ export default function InviteLayout({ children }: LayoutProps<"/[locale]">) {
   return (
     <>
       <Suspense fallback={<div className="h-16 border-b" aria-hidden />}>
-        <SiteHeader />
+        <SiteHeader fluid />
       </Suspense>
-      <main id="main" className="flex flex-1 items-center justify-center px-4 py-10">
-        {children}
-      </main>
+      <AuthStage>{children}</AuthStage>
     </>
   );
 }
