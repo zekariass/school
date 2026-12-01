@@ -127,7 +127,7 @@ public class MediaUploads {
 		row.relocate(objectKey(context, r.purpose(), row.getId()));
 		this.media.saveAndFlush(row);
 
-		PresignedUpload upload = this.storage.presignPut(row.getObjectKey(), mimeType, r.sizeBytes(),
+		PresignedUpload upload = this.storage.presignPut(MediaKeys.clientKey(kind, row.getObjectKey()), mimeType, r.sizeBytes(),
 				this.storageProperties.uploadUrlTtl());
 		return new Ticket(row.getId(), upload);
 	}
@@ -143,14 +143,16 @@ public class MediaUploads {
 			.filter((x) -> x.getOwnerId().equals(user.userId()) && x.getStatus() != MediaStatus.DELETED)
 			.orElseThrow(() -> ApiException.notFound("media.not_found"));
 		switch (m.getStatus()) {
-			case UPLOADED, PROCESSING, READY -> {
+			case UPLOADED, SCANNING, PROCESSING, READY -> {
 				return details(m);
 			}
 			case PENDING_UPLOAD -> {
 			}
 			default -> throw ApiException.conflict("media.invalid_state");
 		}
-		ObjectHead head = this.storage.head(m.getObjectKey())
+		// where the client wrote: documents go to a key the scan copies from (MediaKeys)
+		String uploadedKey = MediaKeys.clientKey(m.getMediaKind(), m.getObjectKey());
+		ObjectHead head = this.storage.head(uploadedKey)
 			.orElseThrow(() -> ApiException.conflict("media.not_uploaded"));
 		if (head.size() != m.getSizeBytes()) {
 			throw quarantine(m, "size_mismatch", "media.size_mismatch", "declared", m.getSizeBytes(), "actual",
@@ -160,7 +162,7 @@ public class MediaUploads {
 			throw quarantine(m, "content_type_mismatch", "media.type_mismatch", "declared", m.getMimeType(), "actual",
 					MimeCatalog.normalize(head.contentType()));
 		}
-		Set<String> detected = MagicBytes.detect(this.storage.getRange(m.getObjectKey(), 0, MagicBytes.SNIFF_LENGTH));
+		Set<String> detected = MagicBytes.detect(this.storage.getRange(uploadedKey, 0, MagicBytes.SNIFF_LENGTH));
 		if (!detected.contains(m.getMimeType())) {
 			throw quarantine(m, "content_mismatch", "media.type_mismatch", "declared", m.getMimeType(), "detected",
 					String.join(",", detected));
@@ -175,7 +177,7 @@ public class MediaUploads {
 			String otherKey, Object other) {
 		m.quarantined(reason);
 		this.media.saveAndFlush(m);
-		this.storage.delete(m.getObjectKey());
+		this.storage.delete(MediaKeys.clientKey(m.getMediaKind(), m.getObjectKey()));
 		this.audit.record(AuditEntry.of("media.quarantine", AuditOutcome.FAILURE)
 			.target("media", m.getId())
 			.school(m.getSchoolId())

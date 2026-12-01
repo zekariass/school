@@ -3322,6 +3322,7 @@
       "network": "The upload didn't finish. Check your connection and try again.",
       "processing": "We couldn't use this file. Please try a different one.",
       "rejected": "This file isn't the type it claims to be. Please choose a different file.",
+      "quarantined": "This file could not be accepted. Please choose a different file.",
       "timeout": "This is taking longer than expected. Please try again in a moment.",
       "policies": "We couldn't load the upload rules. Please try again.",
       "unavailable": "Image unavailable"

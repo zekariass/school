@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { afterStatus, IDLE, isBusy, percentOf, pollDelay, uploadReducer, type UploadState } from './upload-state';
+import {
+  afterStatus,
+  IDLE,
+  isBusy,
+  percentOf,
+  pollDelay,
+  stageMessageKey,
+  uploadReducer,
+  type UploadState,
+} from './upload-state';
 
 describe('uploadReducer', () => {
   it('walks through the stages to ready', () => {
@@ -48,7 +57,18 @@ describe('helpers', () => {
     expect(afterStatus('READY')).toBe('ready');
     expect(afterStatus('PROCESSING')).toBe('wait');
     expect(afterStatus('UPLOADED')).toBe('wait');
-    expect(afterStatus('QUARANTINED')).toBe('rejected');
+    expect(afterStatus('SCANNING')).toBe('wait');
+    expect(afterStatus('QUARANTINED')).toBe('quarantined');
     expect(afterStatus('FAILED')).toBe('processing');
+  });
+});
+
+describe('stage messages', () => {
+  it('says "checking the file" for the type check and the malware scan', () => {
+    expect(stageMessageKey('preparing')).toBe('preparing');
+    expect(stageMessageKey('requesting')).toBe('preparing');
+    expect(stageMessageKey('completing')).toBe('checking');
+    expect(stageMessageKey('scanning')).toBe('checking');
+    expect(stageMessageKey('processing')).toBe('processing');
   });
 });

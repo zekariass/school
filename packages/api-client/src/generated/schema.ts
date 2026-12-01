@@ -8464,7 +8464,7 @@ export interface components {
             /** Format: int64 */
             sizeBytes?: number;
             /** @enum {string} */
-            status: "PENDING_UPLOAD" | "UPLOADED" | "PROCESSING" | "READY" | "FAILED" | "QUARANTINED" | "DELETED";
+            status: "PENDING_UPLOAD" | "UPLOADED" | "SCANNING" | "PROCESSING" | "READY" | "FAILED" | "QUARANTINED" | "DELETED";
             variants: ("THUMB" | "SMALL" | "MEDIUM" | "LARGE" | "HLS_MASTER" | "POSTER" | "PDF_PREVIEW")[];
             /** Format: int32 */
             width?: number;

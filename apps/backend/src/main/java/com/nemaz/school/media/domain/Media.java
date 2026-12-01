@@ -69,6 +69,22 @@ public class Media extends BaseEntity {
 
 	private Instant deletedAt;
 
+	private int scanAttempts;
+
+	private Instant scanStartedAt;
+
+	private Instant scanNextAt;
+
+	private Instant scannedAt;
+
+	private String scannedBy;
+
+	private String scanSignature;
+
+	private Instant quarantinedAt;
+
+	private Instant originalPurgedAt;
+
 	protected Media() {
 	}
 
@@ -108,7 +124,56 @@ public class Media extends BaseEntity {
 		this.status = MediaStatus.PROCESSING;
 	}
 
+	/**
+	 * Waiting for or in the malware scan. {@code leaseUntil} is when another worker may take over (the current one crashed) and,
+	 * after an error, when the next attempt is due.
+	 */
+	public void scanning(Instant now, Instant leaseUntil) {
+		this.status = MediaStatus.SCANNING;
+		if (this.scanStartedAt == null) {
+			this.scanStartedAt = now;
+		}
+		this.scanNextAt = leaseUntil;
+	}
+
+	/** An attempt failed with a retryable error: count it and say when the next one is due. */
+	public void scanFailedAttempt(Instant nextAttempt) {
+		this.scanAttempts++;
+		this.scanNextAt = nextAttempt;
+	}
+
+	/** The scanner said CLEAN: the file may now be processed (and only now). */
+	public void scanClean(String scanner, Instant at) {
+		this.status = MediaStatus.PROCESSING;
+		this.scannedAt = at;
+		this.scannedBy = scanner;
+		this.scanNextAt = null;
+	}
+
+	/** Infected or not scannable: never deliverable. {@code signature} is a short code and only set for infected files. */
+	public void quarantinedByScan(String reason, String signature, Instant at) {
+		this.status = MediaStatus.QUARANTINED;
+		this.failureReason = reason;
+		this.scanSignature = signature;
+		this.scanNextAt = null;
+		this.quarantinedAt = at;
+	}
+
+	/** The quarantined object was deleted after the retention period. */
+	public void originalPurged(Instant at) {
+		this.originalPurgedAt = at;
+	}
+
+	/** Whether the file must pass the malware scan before it can be READY: everything that is not an image (images are re-encoded). */
+	public boolean needsScan() {
+		return this.mediaKind != MediaKind.IMAGE;
+	}
+
 	public void ready(Integer width, Integer height, Integer pageCount, Integer durationMs) {
+		if (needsScan() && this.scannedAt == null) {
+			// fail closed: no code path may make an unscanned document readable
+			throw new IllegalStateException("Media " + getId() + " has not been scanned");
+		}
 		this.status = MediaStatus.READY;
 		this.width = width;
 		this.height = height;
@@ -211,6 +276,38 @@ public class Media extends BaseEntity {
 
 	public Instant getDeletedAt() {
 		return this.deletedAt;
+	}
+
+	public int getScanAttempts() {
+		return this.scanAttempts;
+	}
+
+	public Instant getScanStartedAt() {
+		return this.scanStartedAt;
+	}
+
+	public Instant getScanNextAt() {
+		return this.scanNextAt;
+	}
+
+	public Instant getScannedAt() {
+		return this.scannedAt;
+	}
+
+	public String getScannedBy() {
+		return this.scannedBy;
+	}
+
+	public String getScanSignature() {
+		return this.scanSignature;
+	}
+
+	public Instant getQuarantinedAt() {
+		return this.quarantinedAt;
+	}
+
+	public Instant getOriginalPurgedAt() {
+		return this.originalPurgedAt;
 	}
 
 }

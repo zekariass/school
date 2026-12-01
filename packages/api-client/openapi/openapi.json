@@ -27619,7 +27619,7 @@
           },
           "status" : {
             "type" : "string",
-            "enum" : [ "PENDING_UPLOAD", "UPLOADED", "PROCESSING", "READY", "FAILED", "QUARANTINED", "DELETED" ]
+            "enum" : [ "PENDING_UPLOAD", "UPLOADED", "SCANNING", "PROCESSING", "READY", "FAILED", "QUARANTINED", "DELETED" ]
           },
           "variants" : {
             "type" : "array",

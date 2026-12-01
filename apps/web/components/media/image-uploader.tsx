@@ -8,7 +8,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { acceptAttribute, maxMegabytes, policyFor, restrictPolicy, typeLabels, validateFile, type FileProblem, type MediaPurpose, type MediaView } from "@/lib/media/policies";
 import { useMediaPolicies } from "@/lib/media/queries";
 import { UploadError, uploadMedia } from "@/lib/media/upload";
-import { IDLE, isBusy, uploadReducer, type UploadFailure } from "@/lib/media/upload-state";
+import { IDLE, isBusy, stageMessageKey, uploadReducer, type UploadFailure } from "@/lib/media/upload-state";
 
 interface ImageUploaderProps {
   purpose: MediaPurpose;
@@ -115,7 +115,7 @@ export function ImageUploader({ purpose, context, hasImage, onUploaded, onRemove
     state.phase === "running"
       ? state.stage === "uploading"
         ? t("upload.uploading", { percent: state.percent })
-        : t(`upload.${state.stage === "requesting" ? "preparing" : state.stage === "completing" ? "checking" : "processing"}`)
+        : t(`upload.${stageMessageKey(state.stage)}`)
       : null;
 
   return (

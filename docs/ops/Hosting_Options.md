@@ -21,6 +21,7 @@ Workloads to host:
 - Next.js 16 web container (Node 26): about 512 MB.
 - PostgreSQL 18 (we build against 18 images). A managed Postgres 17 would probably work, but that is **unverified compatibility**; run the test suite against it before relying on it.
 - Redis 7.4: cache, rate limits, pub/sub fan-out. Small and non-critical, but needed. Valkey is wire-compatible but compatibility with our usage is **unverified**.
+- ClamAV malware scanner (U-11, `clamav/clamav`, linux/amd64 only): clamd keeps its signature database in RAM, about 1.2-1.6 GB, plus freshclam; budget 2 GB for the container and **6 GB for the whole single-VM stack** (API 1.5, web 0.5, Postgres 2, Redis 0.4, ClamAV 2). It needs outbound HTTPS to the ClamAV mirrors for signature updates, and an amd64 host (an arm64 VM would run it emulated: avoid). The deployed profiles refuse to start without a scanner, so this is not optional for the pilot; a managed scanner would replace the container (one adapter of the `MalwareScanner` SPI) and is **not priced here**.
 - Flyway migrations run once per deploy, before traffic.
 - Cloudflare R2 (decided) and Cloudflare in front (DNS, TLS, CDN, WAF) are listed separately in section 5 and are the same in every option.
 
@@ -105,6 +106,8 @@ Interaction with API hosting: clients download media with presigned URLs directl
 | Backups | R2 dumps, under 1 | Hetzner backups 20% = 7.2; R2 dumps, included in section 5 |
 | Bandwidth | included | included (20 TB) |
 | Total (excl. R2/Cloudflare) | **about 20** | **about 45** (about 50 with IPv4 and rounding) |
+
+Malware scanner (U-11): the staging VM above (CPX22, 4 GB) is too small for the whole stack with ClamAV (6 GB budget): staging takes CPX32 (8 GB, EUR 30.49 HEL = about USD 36, **about +16 per month**), or runs with `SCHOOL_MEDIA_SCANNER_PROVIDER=none` and `SCHOOL_MEDIA_SCANNER_ALLOW_NONE=true` (fake data only; documents are then not scanned). The pilot-prod line already assumes CPX32 (8 GB), which holds the stack with the scanner; its total does not change, but there is little headroom left: watch memory (`docker stats`).
 
 Risks: single point of failure (a VM reboot or host fault means downtime; fits the 99.5% pilot target only with a tested restore path); Hetzner capacity and price volatility in 2026; no Africa region.
 

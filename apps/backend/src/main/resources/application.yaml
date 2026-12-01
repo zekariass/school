@@ -132,6 +132,22 @@ school:
     bucket: ${SCHOOL_STORAGE_BUCKET}
     access-key: ${SCHOOL_STORAGE_ACCESS_KEY}
     secret-key: ${SCHOOL_STORAGE_SECRET_KEY}
+  media:
+    scanner:
+      # Malware scan of every uploaded document (anything that is not an image; U-11, docs/ops/Runbook.md). clamav | none.
+      # "none" calls every file clean: local development and tests only. The deployed profiles refuse it (staging may allow it with
+      # SCHOOL_MEDIA_SCANNER_ALLOW_NONE=true, production never). Fail closed: while SCANNING, on a scanner error and after the
+      # retries a file is unreadable, then quarantined.
+      provider: ${SCHOOL_MEDIA_SCANNER_PROVIDER:none}
+      allow-none: ${SCHOOL_MEDIA_SCANNER_ALLOW_NONE:false}
+      clamav:
+        host: ${SCHOOL_MEDIA_SCANNER_CLAMAV_HOST:}   # required with clamav (the compose service name "clamav" in infra/deploy)
+        port: ${SCHOOL_MEDIA_SCANNER_CLAMAV_PORT:3310}
+        timeout: ${SCHOOL_MEDIA_SCANNER_CLAMAV_TIMEOUT:PT10S}     # connect and every wait for an answer
+        max-size: ${SCHOOL_MEDIA_SCANNER_CLAMAV_MAX_SIZE:100MB}   # largest file sent; clamd StreamMaxLength must be at least this
+      max-attempts: ${SCHOOL_MEDIA_SCANNER_MAX_ATTEMPTS:8}
+      max-age: ${SCHOOL_MEDIA_SCANNER_MAX_AGE:PT1H}               # an unscanned file is quarantined after this long
+      quarantine-retention: ${SCHOOL_MEDIA_SCANNER_QUARANTINE_RETENTION:P7D}   # the object of a quarantined file is deleted after this
   security:
     public-api-docs: false
     public-metrics: false

@@ -1,8 +1,8 @@
 /** The upload as a small state machine (pure, unit-tested); the same stages as the web app. */
 
-export type UploadStage = 'preparing' | 'requesting' | 'uploading' | 'completing' | 'processing';
+export type UploadStage = 'preparing' | 'requesting' | 'uploading' | 'completing' | 'scanning' | 'processing';
 
-export type UploadFailure = 'network' | 'rejected' | 'processing' | 'timeout' | 'other';
+export type UploadFailure = 'network' | 'rejected' | 'quarantined' | 'processing' | 'timeout' | 'other';
 
 export type UploadState =
   | { phase: 'idle' }
@@ -56,18 +56,32 @@ export function pollDelay(attempt: number): number {
 
 export const PROCESSING_TIMEOUT_MS = 60_000;
 
-export type MediaStatus = 'PENDING_UPLOAD' | 'UPLOADED' | 'PROCESSING' | 'READY' | 'FAILED' | 'QUARANTINED' | 'DELETED';
+export type MediaStatus = 'PENDING_UPLOAD' | 'UPLOADED' | 'SCANNING' | 'PROCESSING' | 'READY' | 'FAILED' | 'QUARANTINED' | 'DELETED';
 
 export function afterStatus(status: MediaStatus): 'wait' | 'ready' | UploadFailure {
   switch (status) {
     case 'READY':
       return 'ready';
     case 'QUARANTINED':
-      return 'rejected';
+      return 'quarantined';
     case 'FAILED':
     case 'DELETED':
       return 'processing';
     default:
       return 'wait';
+  }
+}
+
+/** The `media.upload.*` message of a running stage; the malware scan of a document says "Checking the file…" like the type check. */
+export function stageMessageKey(stage: UploadStage): 'preparing' | 'checking' | 'processing' {
+  switch (stage) {
+    case 'preparing':
+    case 'requesting':
+      return 'preparing';
+    case 'completing':
+    case 'scanning':
+      return 'checking';
+    default:
+      return 'processing';
   }
 }

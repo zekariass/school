@@ -16,7 +16,8 @@
     "start": "turbo run start",
     "seed:local": "node scripts/dev/seed-local.mjs",
     "infra:up": "docker compose -f infra/docker-compose.yml up -d",
-    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "infra:up:scan": "docker compose -f infra/docker-compose.yml --profile scan up -d",
+    "infra:down": "docker compose -f infra/docker-compose.yml --profile scan down",
     "infra:ps": "docker compose -f infra/docker-compose.yml ps"
   },
   "devDependencies": {

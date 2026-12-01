@@ -253,6 +253,7 @@ class DeployedProfileStartupTest {
 					"--school.storage.endpoint=https://acct.r2.cloudflarestorage.com",
 					"--school.storage.bucket=school-staging-media", "--school.storage.access-key=AKIA0000TESTKEY",
 					"--school.storage.secret-key=k3y-secret-value-0987654321", "--school.scheduling.enabled=false",
+					"--school.media.scanner.provider=clamav", "--school.media.scanner.clamav.host=clamav.internal",
 					"--management.endpoint.health.probes.enabled=true"));
 		args.addAll(List.of(extra));
 		return new SpringApplicationBuilder(SchoolBackendApplication.class).profiles("staging")
