@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 
 import { SchoolAnnouncementsButton } from '@/components/announcements/school-entry';
 import { StaffAttendanceButton } from '@/components/attendance/staff-entry';
+import { StaffQrButtons } from '@/components/attendance-qr/entries';
 import { ClassCard } from '@/components/class-card';
 import { PlaceholderScreen } from '@/components/placeholder-screen';
 import { ProblemBanner } from '@/components/problem-banner';
@@ -106,6 +107,8 @@ function TeacherClasses() {
       )}
       {/* Only for a teacher who is also a staff-attendance manager or reader (from /me): never for teachers as such. */}
       <StaffAttendanceButton />
+      {/* QR check-in of staff: scanning the staff code, and for managers showing it and scanning staff cards (each follows /me and the school's methods). */}
+      <StaffQrButtons />
     </Screen>
   );
 }

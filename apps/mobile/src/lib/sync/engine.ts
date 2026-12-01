@@ -1,6 +1,8 @@
 import {
   cleanPayload,
+  conflictFromCheckinState,
   conflictFromState,
+  isCardToken,
   isValidOperation,
   canMerge,
   mergeAttendance,
@@ -153,6 +155,8 @@ export class SyncEngine {
       await this.init();
       const clean = cleanPayload(operation);
       if (!isValidOperation(clean)) return 'invalid';
+      // A card scan cannot be sent without the card's token, and a token is only ever accepted in this shape.
+      if (clean.type === 'ATTENDANCE_CHECKIN' && !isCardToken(options.volatile?.token)) return 'invalid';
       if (this.items.some((item) => item.opId === clean.opId)) return 'duplicate';
 
       const merged = await this.tryMerge(clean, options);
@@ -323,6 +327,11 @@ export class SyncEngine {
         if (now - item.createdAt > this.limits.maxAgeMs[item.type]) {
           await this.settle(item, 'EXPIRED', { status: 0, code: 'sync.expired', detail: '' }, null, { type: 'expired', item });
           total.expired++;
+        } else if (item.type === 'ATTENDANCE_CHECKIN' && !isCardToken(item.volatile?.token)) {
+          // The token did not survive (a restart that could not unseal it, a lost key): there is nothing to send.
+          const problem = { status: 0, code: 'sync.scan_lost', detail: '' };
+          await this.settle(item, 'REJECTED', problem, null, { type: 'rejected', item, problem });
+          total.rejected++;
         } else if (!isValidOperation(item)) {
           // Rows from an older build or a damaged database: never sent, the teacher is told.
           const problem = { status: 0, code: 'sync.invalid_operation', detail: '' };
@@ -399,7 +408,7 @@ export class SyncEngine {
           total.applied++;
           break;
         case 'conflict': {
-          const conflict = conflictFromState(result.state);
+          const conflict = item.type === 'ATTENDANCE_CHECKIN' ? conflictFromCheckinState(result.state, item.payload) : conflictFromState(result.state);
           if (conflict) {
             await this.settle(item, 'CONFLICT', null, conflict, { type: 'conflict', item, conflict, state: result.state });
             total.conflicts++;

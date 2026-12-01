@@ -22,6 +22,8 @@ import { ANNOUNCEMENTS_MODULE, announcementSettingId } from "@/lib/announcements
 import { CALENDAR_MODULE, calendarSettingId } from "@/lib/calendar/settings";
 import { groupSettings, type SettingGroup } from "@/lib/school/settings";
 import { definitionsKey, fetchConfiguration, fetchDefinitions, sk } from "@/lib/school/queries";
+import { LimitsNotice } from "@/components/attendance/qr/limits-notice";
+import { METHODS_SETTING_KEY, MethodsEditor } from "@/components/attendance/qr/methods-editor";
 import { PageHeader } from "./page-header";
 import { RequirePermission } from "./require-permission";
 import { useSchool } from "./school-context";
@@ -175,15 +177,25 @@ function SettingRow({ setting }: { setting: SettingGroup["settings"][number] }) 
       </div>
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-64 flex-1">
-          <ValueEditor
-            id={inputId}
-            kind={kind}
-            text={text}
-            onText={(next) => {
-              setDraft(next);
-              setParseError(false);
-            }}
-          />
+          {setting.key === METHODS_SETTING_KEY ? (
+            <MethodsEditor
+              text={text}
+              onText={(next) => {
+                setDraft(next);
+                setParseError(false);
+              }}
+            />
+          ) : (
+            <ValueEditor
+              id={inputId}
+              kind={kind}
+              text={text}
+              onText={(next) => {
+                setDraft(next);
+                setParseError(false);
+              }}
+            />
+          )}
         </div>
         <div className="flex gap-2">
           <Button
@@ -203,6 +215,7 @@ function SettingRow({ setting }: { setting: SettingGroup["settings"][number] }) 
           ) : null}
         </div>
       </div>
+      {setting.key === METHODS_SETTING_KEY ? <LimitsNotice context="settings" /> : null}
       <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <Badge variant="outline">{t("default", { value: summarizeValue(setting.defaultValue, 60) })}</Badge>
         {own ? t("ownNote") : t("inheritedNote")}

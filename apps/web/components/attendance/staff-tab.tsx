@@ -40,6 +40,7 @@ import {
 import { parseMinutes, minutesTextValid } from "@/lib/attendance/status";
 import { errorMessage } from "@/lib/console/errors";
 import { cn } from "@/lib/utils";
+import { ShowStaffCodeButton } from "./qr/show-code-buttons";
 import { StaffCorrectionDialog } from "./staff-correction-dialog";
 import { StaffReports } from "./staff-reports";
 import { STAFF_STATUS_UI, StaffStatusPill, useStaffTypeLabel } from "./staff-status";
@@ -156,6 +157,11 @@ function StaffDay({ canManage }: { canManage: boolean }) {
         <Button variant={date >= today ? "secondary" : "outline"} className="h-11" disabled={busy || date >= today} onClick={() => pick(null)}>
           {t("date.today")}
         </Button>
+        {canManage ? (
+          <div className="ms-auto">
+            <ShowStaffCodeButton />
+          </div>
+        ) : null}
         <p className="basis-full text-sm text-muted-foreground">
           {formatDate(first.date)} · {t("date.zone", { zone })}
         </p>
@@ -272,6 +278,7 @@ function StaffRow({
   onClear: () => void;
 }) {
   const t = useTranslations("school.attendance.staff");
+  const tQr = useTranslations("school.attendanceQr");
   const typeLabel = useStaffTypeLabel();
   const record = entry.record;
   const marking = canManage && canMark(entry);
@@ -285,6 +292,11 @@ function StaffRow({
         {record ? (
           <>
             <StaffStatusPill status={record.status} minutesLate={record.minutesLate} />
+            {record.method === "QR_ROTATING" || record.method === "QR_STATIC" ? (
+              <span className="rounded-full border px-2 py-0.5 text-xs font-medium text-muted-foreground" data-testid={`staff-source-${entry.staffId}`}>
+                {tQr(`source.${record.method}`)}
+              </span>
+            ) : null}
             <Button variant="ghost" size="sm" className="min-h-11" onClick={onHistory} aria-expanded={historyOpen} data-testid={`staff-history-${entry.staffId}`}>
               <HistoryIcon className="size-4" aria-hidden />
               {t("history.button")}

@@ -4,15 +4,18 @@ import { AppState } from 'react-native';
 
 import { api } from '@/lib/api';
 import { parseRetryAfter } from '@/lib/api-error';
+import { classRollsKey } from '@/lib/attendance/keys';
 import { patchRollFromResult } from '@/lib/attendance/roll-sync';
 import { getDatabase } from '@/lib/db/database';
 import { getDeviceId } from '@/lib/db/device-id';
 import { offlineCache, setOfflineOwner } from '@/lib/offline/runtime';
+import { queryClient } from '@/lib/query/query-client';
 import { OFFLINE_IDENTITY_KEY } from '@/lib/session/offline-identity';
 import { kv } from '@/lib/storage';
 
 import { SyncEngine } from './engine';
 import { sqlOutboxStorage } from './outbox-sql';
+import { shredSealKey, tokenSealer } from './token-seal';
 import { classifyRequestFailure, readBatchResponse, toRequestOperation } from './protocol';
 import type { BatchOutcome, QueuedAttendance, QueuedOperation, SyncEvent } from './types';
 
@@ -54,7 +57,7 @@ async function send(batch: readonly QueuedOperation[]): Promise<BatchOutcome> {
 }
 
 export const syncEngine = new SyncEngine({
-  storage: sqlOutboxStorage(getDatabase),
+  storage: sqlOutboxStorage(getDatabase, tokenSealer),
   transport: send,
   now: () => Date.now(),
   getOwnerId: () => ownerId,
@@ -64,6 +67,14 @@ export const syncEngine = new SyncEngine({
 syncEngine.onEvent((event: SyncEvent) => {
   if ((event.type === 'applied' || event.type === 'conflict') && event.item.type === 'ATTENDANCE_MARK') {
     void patchRollFromResult(event.item as QueuedAttendance, event.state);
+  }
+});
+
+// A card scan the server applied (or clashed on) changes the roll: the roll on screen is asked again. The scan's answer
+// itself (a first name and avatar) reaches only the scanner screen, through `useSyncEvents`.
+syncEngine.onEvent((event: SyncEvent) => {
+  if ((event.type === 'applied' || event.type === 'conflict') && event.item.type === 'ATTENDANCE_CHECKIN') {
+    void queryClient.invalidateQueries({ queryKey: classRollsKey(event.item.classId) });
   }
 });
 
@@ -91,7 +102,8 @@ export async function wipeOfflineData(): Promise<void> {
   if (flushTimer) clearTimeout(flushTimer);
   flushTimer = null;
   setOfflineOwner(null);
-  const results = await Promise.allSettled([syncEngine.clear(), offlineCache.clear(), kv.removeItem(OFFLINE_IDENTITY_KEY)]);
+  // The key goes with the rows: sealed card tokens that linger on the disk (free pages, a backup) become unreadable.
+  const results = await Promise.allSettled([syncEngine.clear(), offlineCache.clear(), kv.removeItem(OFFLINE_IDENTITY_KEY), shredSealKey()]);
   for (const result of results) {
     // Nothing is sent without an owner and another user's rows are discarded unsent, so a failed wipe cannot
     // act under another account; it is retried at the next sign-out.

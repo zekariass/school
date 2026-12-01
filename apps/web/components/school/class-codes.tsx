@@ -11,6 +11,7 @@ import { useRouter } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { sheetForClass, type CodeKind } from "@/lib/school/codes";
 import type { ClassView } from "@/lib/school/queries";
+import { ClassCards } from "@/components/attendance/qr/class-cards";
 import { ClassParentCodes } from "./class-parent-codes";
 import { ConfirmDialog } from "./confirm-dialog";
 import { SelectField } from "./fields";
@@ -139,6 +140,7 @@ export function ClassCodesTab({ cls }: { cls: ClassView }) {
         />
       ) : null}
 
+      <ClassCards cls={cls} />
       <ClassParentCodes cls={cls} />
     </div>
   );

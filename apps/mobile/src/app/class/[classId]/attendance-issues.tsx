@@ -7,12 +7,16 @@ import { styleOf } from '@/components/attendance/status-style';
 import { useSlotLabel } from '@/components/attendance/date-switcher';
 import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
 import { resolveConflict } from '@/lib/attendance/conflicts';
+import { checkinAsAttendance } from '@/lib/attendance-qr/conflict';
+import type { ScanKey } from '@/lib/attendance-qr/labels';
+import { describeCardScan, resultOfProblem } from '@/lib/attendance-qr/results';
+import { qrText } from '@/lib/attendance-qr/text';
 import { useFormatCivilDate } from '@/lib/calendar/use-format-instant';
 import { useClassTeachers, useMyClass, useRoster } from '@/lib/people/queries';
 import { newOpId } from '@/lib/points/op-id';
 import { requestFlush, syncEngine, useAttentionOperations } from '@/lib/sync/runtime';
-import type { ConflictEntry, QueuedAttendance } from '@/lib/sync/types';
-import { isAttendanceOp } from '@/lib/sync/types';
+import type { ConflictEntry, QueuedAttendance, QueuedCheckin } from '@/lib/sync/types';
+import { isCheckinOp, isRollOp } from '@/lib/sync/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 /**
@@ -29,7 +33,7 @@ export default function AttendanceIssues() {
   const teachers = useClassTeachers(cls?.schoolId, classId);
   const attention = useAttentionOperations();
 
-  const operations = useMemo(() => attention.filter((op): op is QueuedAttendance => isAttendanceOp(op) && op.classId === classId), [attention, classId]);
+  const operations = useMemo(() => attention.filter((op): op is QueuedAttendance | QueuedCheckin => isRollOp(op) && op.classId === classId), [attention, classId]);
   const studentNames = useMemo(() => new Map((roster.data ?? []).map((student) => [student.id, student.firstName || student.name])), [roster.data]);
   const teacherNames = useMemo(() => new Map((teachers.data ?? []).map((teacher) => [teacher.teacherId, teacher.displayName])), [teachers.data]);
 
@@ -41,9 +45,44 @@ export default function AttendanceIssues() {
           <Button label={t('common.back')} onPress={() => router.back()} />
         </EmptyState>
       ) : (
-        operations.map((op) => <IssueCard key={op.opId} op={op} studentNames={studentNames} teacherNames={teacherNames} className={cls?.name ?? ''} />)
+        operations.map((op) => <OperationCard key={op.opId} op={op} studentNames={studentNames} teacherNames={teacherNames} className={cls?.name ?? ''} />)
       )}
     </Screen>
+  );
+}
+
+/**
+ * A roll edit reads as before. A card scan that clashed with a colleague's mark is settled exactly like a clash of the roll
+ * (keep theirs / use mine, "use mine" being a new roll edit that names the version just seen); one the school refused for good
+ * or that waited too long is told in a sentence, with no detail the API did not give.
+ */
+function OperationCard({ op, studentNames, teacherNames, className }: { op: QueuedAttendance | QueuedCheckin; studentNames: Map<string, string>; teacherNames: Map<string, string>; className: string }) {
+  if (!isCheckinOp(op)) return <IssueCard op={op} studentNames={studentNames} teacherNames={teacherNames} className={className} />;
+  const asRoll = op.status === 'CONFLICT' ? checkinAsAttendance(op) : null;
+  if (asRoll) return <IssueCard op={asRoll} studentNames={studentNames} teacherNames={teacherNames} className={className} />;
+  return <ScanIssueCard op={op} className={className} />;
+}
+
+function ScanIssueCard({ op, className }: { op: QueuedCheckin; className: string }) {
+  const t = useTranslations();
+  const { spacing } = useAppTheme();
+  const format = useFormatCivilDate();
+  const slotLabel = useSlotLabel();
+  const code = op.problem?.code;
+  const result = resultOfProblem(code);
+  const view: { key: ScanKey } | null = op.status === 'EXPIRED' ? { key: 'scan.expired' } : code === 'sync.scan_lost' ? { key: 'scan.lost' } : result ? describeCardScan({ result, status: null, minutesLate: null, person: null, code: null, detail: null }) : null;
+  return (
+    <Card accessibilityRole="alert">
+      <Text variant="heading" tone="destructive">
+        {t('mobile.attendanceQr.issues.title')}
+      </Text>
+      <Text variant="caption">{`${className} · ${format(op.payload.date)} · ${slotLabel(op.payload.slot)}`}</Text>
+      <Text>{view ? qrText(t, view.key, { name: '' }) : op.problem?.detail || t('mobile.attendance.issues.rejectedBody')}</Text>
+      <Text variant="caption">{t('mobile.attendanceQr.issues.markByHand')}</Text>
+      <View style={{ gap: spacing[2] }}>
+        <Button variant="ghost" label={t('mobile.attendance.issues.dismiss')} onPress={() => void syncEngine.dismiss(op.opId)} />
+      </View>
+    </Card>
   );
 }
 

@@ -10,6 +10,7 @@ import { refreshTokens, sessionEnded } from '@/lib/auth/session-auth';
 import { ME_KEY } from '@/lib/auth/use-me';
 import { unregisterStoredPushDevice } from '@/lib/notifications/device';
 import { endReasonFor } from '@/lib/auth/session-events';
+import { clearAttendanceQrMemory } from '@/lib/attendance-qr/memory';
 import { clearMessagingMemory } from '@/lib/messaging/runtime';
 import { clearModerationMemory } from '@/lib/moderation/memory';
 import { clearQueryCache } from '@/lib/query/query-client';
@@ -173,6 +174,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (previewRef.current) return;
         dispatch({ type: 'signedOut', reason });
         clearMessagingMemory();
+        clearAttendanceQrMemory();
         clearModerationMemory(queryClient);
         void clearQueryCache();
         void wipeOfflineData();
@@ -235,6 +237,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // The outbox and the offline cache hold children's ids and marks: nothing of them outlives the session.
     // Unsent messages and everything of the messaging are memory only: they go first and synchronously.
     clearMessagingMemory();
+    clearAttendanceQrMemory();
     clearModerationMemory(queryClient);
     await Promise.allSettled([clearTokens(), clearQueryCache(), wipeOfflineData()]);
   }, [invalidateRestore, queryClient]);

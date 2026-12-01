@@ -968,6 +968,193 @@
         "noAccess": "The school has not given you access to this child's attendance."
       }
     },
+    "attendanceQr": {
+      "minutes": "{minutes} min",
+      "display": {
+        "qrLabel": "Rotating class code. Students scan it with their phones. It changes every few seconds.",
+        "countdown": "New code in {seconds} s",
+        "countdownLabel": "The code changes in {seconds} seconds",
+        "closedTitle": "This code is closed",
+        "closedBody": "It was closed or its time ran out. Nobody can check in with it any more.",
+        "forbiddenTitle": "You can't show this code",
+        "forbiddenBody": "Your account may not run this check-in. Go back and try again.",
+        "endedTitle": "The codes ran out",
+        "endedBody": "There is no connection, so no new codes could be fetched. Connect to the internet to keep showing the code.",
+        "noCodesTitle": "Getting the code",
+        "noCodesBody": "There is no connection yet. The code appears as soon as the phone is online.",
+        "runningLow": "The saved codes last about {minutes} more min. The phone asks for new ones by itself.",
+        "runningLowOffline": "No connection. The saved codes run out in about {minutes} min. Connect to the internet to keep showing the code.",
+        "offline": "No connection. The code keeps changing from the codes saved on this phone.",
+        "clockOff": "This phone's clock is not right. The code follows the school's clock, so it still works.",
+        "brightness": "Turn the screen brightness up so the code is easy to scan."
+      },
+      "live": {
+        "title": "Checked in: {count}",
+        "empty": "Nobody has checked in yet.",
+        "unavailable": "The list can't be loaded right now. The code keeps working.",
+        "removeTitle": "Take {name} off the roll?",
+        "removeBody": "Their check-in is removed and they cannot check in with this code again. Mark them by hand if they are here.",
+        "remove": "Remove",
+        "removeFor": "Remove {name} from the roll",
+        "removeFailed": "We couldn't remove that entry. Try again.",
+        "changed": "Somebody changed this mark after the check-in, so it was not removed.",
+        "gone": "That entry was already removed.",
+        "late": "late {minutes} min",
+        "present": "present",
+        "removed": "removed",
+        "lateBadge": "Late {minutes} min"
+      },
+      "classCode": {
+        "title": "Class code",
+        "open": "Show class code",
+        "offTitle": "The class code is switched off",
+        "offBody": "Your school has not turned on check-in with a rotating QR code. An administrator can switch it on in the school settings on the web. You can always take attendance by hand.",
+        "setupTitle": "Show a code for today's roll",
+        "setupBody": "Students scan it with the School app on their own phones. The code changes every few seconds.",
+        "duration": "How long the code works",
+        "durationHint": "After this time nobody can check in with it",
+        "lateAfter": "Mark late after",
+        "lateAfterHint": "Students who check in later than this are marked late",
+        "nobodyLate": "Nobody late",
+        "show": "Show the code",
+        "failure": {
+          "title": "We couldn't open the code",
+          "body": "Check your connection and try again.",
+          "locked": "This roll is locked, so a code can't be opened for it.",
+          "methodOff": "Check-in with a QR code is switched off at this school.",
+          "schoolNotActive": "The school is not active yet, so check-in with a code is not available.",
+          "forbidden": "You can't open a code for this class."
+        },
+        "shownFor": "{slot} · works until {until}",
+        "closeTitle": "Close this code?",
+        "closeBody": "Nobody can check in with it after this.",
+        "close": "Close the code",
+        "closeFailedTitle": "We couldn't close the code",
+        "closeFailedBody": "Check your connection and try again. It also stops by itself when its time runs out."
+      },
+      "scanner": {
+        "title": "Scan student cards",
+        "open": "Scan student cards",
+        "offTitle": "Scanning cards is switched off",
+        "offBody": "Your school has not turned on check-in with printed cards. An administrator can switch it on in the school settings on the web. You can always take attendance by hand.",
+        "mark": "Mark scanned students as",
+        "minutesLate": "Minutes late",
+        "cameraLabel": "Camera for scanning cards",
+        "permissionBody": "The camera is used only to read the QR code on a student's card. Nothing is recorded or saved.",
+        "hint": "Hold a card inside the frame. You can keep scanning.",
+        "listTitle": "Scanned in this session",
+        "tally": "Here {here}, late {late}, to check {problems}, waiting {waiting}",
+        "empty": "Scanned cards appear here."
+      },
+      "scan": {
+        "accepted": "Marked present.",
+        "acceptedNamed": "{name} is here.",
+        "acceptedLate": "Marked late.",
+        "acceptedLateNamed": "{name} is late.",
+        "duplicate": "Already marked.",
+        "duplicateNamed": "{name} was already marked.",
+        "conflict": "Somebody already marked this person differently. Nothing was changed.",
+        "conflictNamed": "{name} was already marked differently. Nothing was changed.",
+        "notEnrolled": "Not on this roll.",
+        "notEnrolledNamed": "{name} is not on this roll.",
+        "window": "Scanning is closed for this roll.",
+        "revoked": "This card is no longer valid. Send the person to the school office.",
+        "revokedNamed": "{name}'s card is no longer valid. Send them to the school office.",
+        "invalid": "This card could not be used.",
+        "queuedOffline": "Saved on this phone. It is sent when you are back online.",
+        "sending": "Sending…",
+        "expired": "This scan waited too long and was not sent. Mark the student by hand.",
+        "lost": "This scan could not be kept. Scan the card again.",
+        "refused": "This scan was not accepted.",
+        "notACard": "That is a class code, not a card.",
+        "unknown": "That is not a school card.",
+        "full": "Too many scans are waiting. Connect to the internet so they can be sent.",
+        "notSaved": "This scan could not be saved. Scan the card again."
+      },
+      "camera": {
+        "unavailable": "The camera isn't available on this device.",
+        "paused": "The camera is paused.",
+        "permissionTitle": "Allow the camera",
+        "allow": "Allow camera",
+        "denied": "Camera access is turned off. You can turn it on in Settings.",
+        "openSettings": "Open phone settings",
+        "torch": "Flashlight",
+        "torchOn": "Light on",
+        "torchOff": "Light off"
+      },
+      "own": {
+        "accepted": "You're checked in. Have a good day!",
+        "acceptedLate": "You're checked in. You were marked late.",
+        "duplicate": "You're already checked in.",
+        "expired": "That code has run out. Scan the code on the screen again.",
+        "notEnrolled": "You're not in this class.",
+        "window": "Check-in is closed right now.",
+        "conflict": "Your teacher has already marked you. Ask your teacher if that is wrong.",
+        "other": "That didn't work. Ask your teacher.",
+        "notAllowed": "This account can't check in here.",
+        "methodOff": "Check-in with a QR code is switched off at your school.",
+        "schoolNotActive": "Check-in is not available yet at your school.",
+        "notFound": "We couldn't use that code. Scan the code on the screen again.",
+        "failed": "Something went wrong. Please try again.",
+        "rateLimited": "Too many tries. Wait {seconds} s, then try again.",
+        "offline": "No connection. Connect to the internet and scan again.",
+        "notACode": "That isn't a check-in code. Scan the code on the screen."
+      },
+      "checkIn": {
+        "title": "Scan the class code",
+        "staffTitle": "Scan the staff code",
+        "subtitle": "Scan the code on your teacher's screen.",
+        "staffSubtitle": "Scan the code on the manager's screen.",
+        "permissionBody": "The camera is used only to read the QR code on your teacher's screen. Nothing is recorded or saved.",
+        "staffPermissionBody": "The camera is used only to read the QR code on the staff screen. Nothing is recorded or saved.",
+        "cameraLabel": "Camera for scanning the code",
+        "hint": "Hold the code inside the frame.",
+        "sending": "Checking in…",
+        "noSchoolTitle": "Nothing to scan here",
+        "noSchoolBody": "Your account is not a member of a school that can check in with a code.",
+        "entryTitle": "Scan the class code",
+        "entryBody": "Check in when your teacher shows the code.",
+        "staffEntry": "Scan the staff code",
+        "staffEntryNamed": "Scan the staff code: {school}"
+      },
+      "staffCode": {
+        "title": "Staff code",
+        "entry": "Show staff code",
+        "entryNamed": "Show staff code: {school}",
+        "offTitle": "The staff code is switched off",
+        "offBody": "This school has not turned on check-in with a rotating QR code, or staff attendance is off. An administrator can change it in the school settings on the web.",
+        "setupTitle": "Show a staff code for today: {school}",
+        "setupBody": "Staff scan it with the School app on their own phones. The code changes every few seconds.",
+        "campus": "Who can check in",
+        "campusHint": "The whole school or only your campus",
+        "wholeSchool": "Whole school",
+        "myCampus": "My campus",
+        "duration": "How long the code works",
+        "lateAfterHint": "Staff who check in later than this are marked late",
+        "schoolDefault": "School setting",
+        "show": "Show the code",
+        "failure": {
+          "methodOff": "Check-in with a QR code is switched off at this school.",
+          "schoolNotActive": "The school is not active yet, so check-in with a code is not available.",
+          "forbidden": "You can't open a staff code for this school."
+        },
+        "closeBody": "Staff can't check in with it after this.",
+        "shownUntil": "Works until {until}"
+      },
+      "staffCards": {
+        "title": "Staff cards",
+        "entry": "Scan staff cards",
+        "entryNamed": "Scan staff cards: {school}",
+        "offTitle": "Scanning staff cards is switched off",
+        "offBody": "This school has not turned on check-in with printed cards, or staff attendance is off. An administrator can change it in the school settings on the web.",
+        "onlineNote": "Staff cards need a connection. Nothing is saved on this phone.",
+        "permissionBody": "The camera is used only to read the QR code on a staff card. Nothing is recorded or saved."
+      },
+      "issues": {
+        "title": "A scanned card was not applied",
+        "markByHand": "Mark the student by hand on the roll."
+      }
+    },
     "absence": {
       "report": "Report an absence for {name}",
       "sent": "Report sent. {name}'s teachers have been told.",
@@ -4951,7 +5138,8 @@
           "today": "Daily dashboard",
           "reports": "Reports",
           "periods": "Periods",
-          "staff": "Staff"
+          "staff": "Staff",
+          "cards": "Cards"
         },
         "notForYou": "Attendance is for teachers and attendance managers."
       },
@@ -5134,6 +5322,18 @@
         "notify": {
           "title": "Tell parents about these marks",
           "description": "Parents with notifications on are told when their child gets one of these marks. An empty list turns the notifications off."
+        },
+        "methods": {
+          "title": "Ways to take attendance",
+          "description": "Besides taking the roll by hand (always available): students scan the teacher's rotating code with their own app, and/or teachers scan the student's printed card."
+        },
+        "qrRotation": {
+          "title": "Seconds a rotating code stays the same",
+          "description": "How long one code is shown before it changes. The current and the previous code are accepted, so a student who is a little slow still gets in."
+        },
+        "staffLate": {
+          "title": "Staff are late after (minutes)",
+          "description": "A staff member who checks in by the rotating code more than this many minutes after the manager opened it is marked late. 0 means nobody is marked late by a check-in."
         }
       },
       "periods": {
@@ -7087,6 +7287,275 @@
         "subtitle": "Approved work that the school lets everyone at the school see.",
         "empty": "No work has been shared with the school yet.",
         "failed": "We couldn't load the gallery."
+      }
+    },
+    "attendanceQr": {
+      "limits": {
+        "title": "Two limits to know about",
+        "switchOn": "Read this before you switch a method on.",
+        "rotating": {
+          "title": "A rotating code can be photographed and shared",
+          "body": "A student who is not in the room could be sent a picture of the screen and check in from outside. The code changes every few seconds, only students of the class are accepted and the teacher sees who checked in as it happens. Remove anyone who should not be there and take the roll by hand when in doubt."
+        },
+        "static": {
+          "title": "A printed card can be copied",
+          "body": "Anyone who holds a copy of a card can be scanned as that student. If a card is lost or may have been copied, revoke it and issue a new one. When two scanners read one card within a minute, the card is flagged as a possible copy."
+        }
+      },
+      "methodsEditor": {
+        "legend": "Ways to take attendance",
+        "MANUAL": "By hand (always available)",
+        "QR_ROTATING": "Students scan the teacher's rotating code with their own app",
+        "QR_STATIC": "Teachers scan the student's printed card"
+      },
+      "source": {
+        "QR_ROTATING": "Checked in with the code",
+        "QR_STATIC": "Card scanned"
+      },
+      "problems": {
+        "hint": {
+          "closed": "This code is closed. Open a new one to continue.",
+          "changed": "The mark was changed after the check-in, so it stays on the roll. Open the roll to change it.",
+          "notFound": "That entry is not on the list any more. The list was refreshed.",
+          "methodOff": "This way of taking attendance is not switched on at this school.",
+          "schoolInactive": "Codes and cards work once the school is active.",
+          "featureOff": "Attendance is not part of this school's plan.",
+          "locked": "The roll is locked. Open the roll to change it by hand.",
+          "credentialExists": "This person already has a live card. Replace it instead.",
+          "rateLimited": "Too many tries. Wait a minute and try again.",
+          "denied": "You are not allowed to do this.",
+          "other": "We couldn't complete this."
+        }
+      },
+      "results": {
+        "accepted": "Checked in.",
+        "expired": "That code is out of date.",
+        "notEnrolled": "This student is not in the class on this date.",
+        "window": "Check-in is not open for this roll.",
+        "duplicate": "Already checked in.",
+        "conflict": "The roll already has a different mark. Nothing was changed.",
+        "revoked": "This card was revoked. Send the student to the office.",
+        "invalid": "This code could not be read."
+      },
+      "card": {
+        "title": "Attendance card",
+        "intro": "A printed card with a QR code. A teacher scans it to mark the student present. It is not the login code.",
+        "loadFailed": "We couldn't load the card.",
+        "none": "No card has been issued.",
+        "state": {
+          "LIVE": "Valid",
+          "EXPIRED": "Expired",
+          "REVOKED": "Revoked"
+        },
+        "issuedOn": "Issued {date}",
+        "validUntil": "Valid until {date}",
+        "expiresSoon": "Ends soon",
+        "lastUsed": "Last scanned {date}",
+        "neverUsed": "Not scanned yet",
+        "revokedOn": "Revoked {date}: {reason}",
+        "reason": {
+          "LOST": "lost",
+          "REPLACED": "replaced",
+          "LEFT_SCHOOL": "left the school",
+          "SUSPECTED_COPY": "possible copy",
+          "OTHER": "other reason"
+        },
+        "suspected": {
+          "title": "Possible copy",
+          "body": "Two scanners read this card within a minute, so a copy may be in use. Nothing was blocked. If you think it was copied, replace the card."
+        },
+        "ttl": "Valid for (days)",
+        "ttlHint": "Leave empty for {days} days. You can enter 1 to 1095.",
+        "ttlInvalid": "Enter a whole number of days from 1 to 1095.",
+        "issue": "Issue card",
+        "replace": "Replace card",
+        "revoke": "Revoke card",
+        "reasonLabel": "Reason",
+        "revokeTitle": "Revoke the card of {name}?",
+        "revokeBody": "The next scan of this card is refused and logged, and the student is sent to the office. This cannot be undone: you can issue a new card afterwards.",
+        "revokeConfirm": "Revoke",
+        "revoked": "The card was revoked.",
+        "replaceTitle": "Replace the card of {name}?",
+        "replaceBody": "The current card stops working and a new one is made. The new QR code is shown once.",
+        "replaceConfirm": "Replace",
+        "failed": "We couldn't complete this.",
+        "needsActive": "Only students who are active in the school can have a card.",
+        "issued": {
+          "title": "New card for {name}",
+          "validUntil": "Valid until {date}.",
+          "warning": "This QR code is shown only now. Print the card before you close this window: nobody can see it again.",
+          "qrLabel": "QR code of the attendance card of {name}. A teacher scans it with the School app to mark the student present.",
+          "print": "Print this card",
+          "done": "Done"
+        }
+      },
+      "classCards": {
+        "title": "Attendance cards",
+        "intro": "Print a sheet of cards for the whole class: each card has the student's name and a QR code that a teacher scans to mark the student present.",
+        "generate": "Make cards",
+        "replaceLabel": "Also replace cards that were already issued",
+        "replaceHint": "Their old cards stop working at once.",
+        "ttl": "Valid for (days)",
+        "ttlHint": "Leave empty for {days} days. You can enter 1 to 1095.",
+        "ttlInvalid": "Enter a whole number of days from 1 to 1095.",
+        "noStudents": "This class has no students.",
+        "confirmTitle": "Make cards for {class}?",
+        "confirmBody": "Students without a card get one. The QR codes are shown once, on the page that opens next: print them there.",
+        "confirmReplaceBody": "Every student gets a new card, and the cards already issued stop working at once. The QR codes are shown once, on the page that opens next: print them there.",
+        "confirm": "Make cards",
+        "failed": "We couldn't make the cards.",
+        "nothingNew": "Every student already has a card, so there is nothing to print. To print new cards for everyone, tick \"Also replace cards that were already issued\".",
+        "openLast": "Open the sheet again ({count, plural, one {# card} other {# cards}})"
+      },
+      "print": {
+        "title": "Attendance cards",
+        "heading": "Attendance cards: {title}",
+        "back": "Back",
+        "summary": "{count, plural, one {# card} other {# cards}} on {pages, plural, one {# page} other {# pages}}",
+        "validUntil": "Valid until {date}",
+        "skipped": "{count, plural, one {# student already had a card and is not on this sheet.} other {# students already had a card and are not on this sheet.}}",
+        "print": "Print",
+        "done": "Done",
+        "page": "Page {number}",
+        "warning": "The QR codes are shown only on this page. Print the sheet now and keep it safe: anyone who holds a card can be scanned as that student. If you leave this page, the codes are gone.",
+        "lostTitle": "These cards are no longer here",
+        "lostBody": "The QR codes of a card are shown once and are never kept. To print a card again, replace it.",
+        "goBack": "Go back",
+        "school": "{school}",
+        "validUntilShort": "Valid until {date}",
+        "qrCaption": "Teacher: scan to mark present",
+        "qrLabel": "QR code of the attendance card of {name}"
+      },
+      "cardsTab": {
+        "title": "Attendance cards",
+        "intro": "Every attendance card of the school. To issue or replace a card, open the student's page or the class.",
+        "loadFailed": "We couldn't load the cards.",
+        "empty": "No cards match.",
+        "kindLabel": "Who",
+        "stateLabel": "State",
+        "kind": {
+          "ALL": "Everyone",
+          "STUDENT": "Students",
+          "STAFF": "Staff"
+        },
+        "state": {
+          "ALL": "Any state",
+          "LIVE": "Valid",
+          "EXPIRED": "Expired",
+          "REVOKED": "Revoked"
+        },
+        "staffTag": "Staff",
+        "openStudent": "Open the student",
+        "revokeFor": "Revoke the card of {name}",
+        "alerts": {
+          "title": "Possible copies",
+          "body": "Two scanners read each of these cards within a minute, so a copy may be in use. A scan is not refused because of this: you decide. Revoke the card and issue a new one if you think it was copied.",
+          "none": "No card is flagged as a possible copy.",
+          "count": "{count, plural, one {# card may have been copied} other {# cards may have been copied}}",
+          "since": "Flagged {date}"
+        },
+        "tabBadge": "Possible copies to review",
+        "revokedToast": "The card was revoked."
+      },
+      "open": {
+        "title": "Show the class code",
+        "intro": "Show a code that changes every few seconds. Students scan it with their own School app and are marked present. Nobody is ever marked absent by a code.",
+        "slot": "Roll call",
+        "subject": "Subject",
+        "noSubject": "No subject",
+        "subjectHint": "For a lesson roll. It cannot be changed later.",
+        "duration": "Minutes the code works",
+        "durationHint": "1 to {max}. Empty: {default}.",
+        "late": "Mark students late after (minutes)",
+        "lateHint": "Check-ins later than this are marked late. Empty: nobody is marked late.",
+        "durationRange": "Enter a whole number of minutes from 1 to {max}.",
+        "lateRange": "Enter a whole number of minutes from 0 to 600.",
+        "invalidNumber": "Enter a whole number.",
+        "submit": "Open the code",
+        "failed": "We couldn't open the code.",
+        "replacesNote": "Opening a code closes this class's other open codes for the same roll. People already marked keep their marks.",
+        "methodOffTitle": "Rotating codes are not switched on",
+        "methodOffBody": "Students cannot check in with a code at this school yet. You can take the roll by hand.",
+        "methodOffSettings": "Turn it on in Settings",
+        "manualRoll": "Take the roll by hand",
+        "lockedTitle": "This roll is locked",
+        "lockedBody": "A code only adds marks to a roll that is still open. Open the roll to change it.",
+        "loadFailed": "We couldn't load this class.",
+        "back": "Back to the class",
+        "cannotTake": "Only the teachers of this class and attendance managers can show the class code."
+      },
+      "staffOpen": {
+        "title": "Show the staff code",
+        "intro": "Show a code that changes every few seconds. Staff scan it with their own School app and are marked present for today.",
+        "campus": "Campus",
+        "wholeSchool": "The whole school",
+        "campusHint": "Only staff of that campus are accepted.",
+        "late": "Mark staff late after (minutes)",
+        "lateHint": "Check-ins later than this are marked late. Empty: the school's setting, {minutes, plural, =0 {nobody is late} one {# minute} other {# minutes}}.",
+        "lateHintUnknown": "Empty: the school's setting.",
+        "durationRange": "Enter a whole number of minutes from 1 to {max}.",
+        "offTitle": "Staff check-in is not available",
+        "offBody": "Staff attendance or rotating codes are not switched on at this school.",
+        "back": "Back to attendance",
+        "button": "Show the staff code"
+      },
+      "run": {
+        "classTitle": "{class}",
+        "staffTitle": "Staff check-in",
+        "slotLine": "{slot} · {date}",
+        "subjectLine": "{subject}",
+        "scanLine": "Open the School app and scan this code to check in.",
+        "staffScanLine": "Open the School app and scan this code to check in for today.",
+        "qrLabel": "QR code for check-in. It changes every {seconds, plural, one {# second} other {# seconds}}. Scan it with the School app.",
+        "changesIn": "Changes in {seconds, plural, one {# second} other {# seconds}}",
+        "timeLeft": "The code works for another {time}",
+        "leave": "Leave",
+        "leaveHint": "Esc",
+        "leaveNote": "Leaving does not close the code. Close it when everyone is in.",
+        "fullscreen": "Full screen",
+        "exitFullscreen": "Exit full screen",
+        "close": "Close the code",
+        "closeTitle": "Close the code?",
+        "closeBody": "Nobody can check in with it any more. People already checked in stay on the roll.",
+        "closeConfirm": "Close the code",
+        "closeFailed": "We couldn't close the code.",
+        "closedTitle": "The code is closed",
+        "closedBody": "Nobody can check in with it any more.",
+        "closedSummary": "{count, plural, =0 {Nobody checked in.} one {# person checked in.} other {# people checked in.}}",
+        "newCode": "Show a new code",
+        "openRoll": "Open the roll",
+        "openStaff": "Back to attendance",
+        "loadingCodes": "Getting the code…",
+        "waiting": "Waiting for the next code…",
+        "emptyTitle": "The code ran out",
+        "emptyBody": "Check the connection and try again. If the session ended, show a new code.",
+        "retry": "Try again",
+        "offlineTitle": "No connection",
+        "offlineBody": "The code keeps changing for about {minutes, plural, one {# more minute} other {# more minutes}}. Check the connection to keep it running.",
+        "endingTitle": "Connection lost",
+        "endingBody": "The code stops within a minute. Reconnect now.",
+        "sessionLoadFailed": "We couldn't load this code session.",
+        "wakeLockNote": "The screen is kept awake while the code is shown.",
+        "pollFailed": "The list could not be refreshed. Trying again."
+      },
+      "live": {
+        "title": "Checked in",
+        "countStudents": "{count, plural, =0 {Nobody yet} one {# student} other {# students}}",
+        "countStaff": "{count, plural, =0 {Nobody yet} one {# person} other {# people}}",
+        "late": "Late",
+        "lateMinutes": "Late, {minutes, plural, one {# minute} other {# minutes}}",
+        "onTime": "Present",
+        "at": "{time}",
+        "empty": "Nobody has checked in yet.",
+        "arrived": "{name} checked in.",
+        "arrivedLate": "{name} checked in late.",
+        "removeLabel": "Remove {name} from the roll",
+        "removeTitle": "Remove {name}?",
+        "removeBody": "{name} is taken off the roll. They cannot check in again with this code. If they are here, mark them by hand in the roll.",
+        "removeConfirm": "Remove",
+        "removed": "{name} was removed.",
+        "removeFailed": "We couldn't remove this entry.",
+        "removedBadge": "Removed"
       }
     }
   },
