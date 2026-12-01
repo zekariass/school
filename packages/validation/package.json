@@ -9,7 +9,8 @@
     "./guardians": "./src/guardians.ts",
     "./family": "./src/family.ts",
     "./login-code": "./src/login-code.ts",
-    "./country": "./src/country.ts"
+    "./country": "./src/country.ts",
+    "./safety": "./src/safety.ts"
   },
   "scripts": {
     "lint": "eslint .",

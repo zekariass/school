@@ -4,7 +4,7 @@ import { MessageCircleIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { unreadBadge } from "@/lib/messaging/inbox";
-import { useUnreadCount } from "./use-messaging";
+import { useStudentMessagingHidden, useUnreadCount } from "./use-messaging";
 
 /**
  * The header's door to messages, with the number of unread messages (the API's total over every conversation the caller may
@@ -14,8 +14,11 @@ import { useUnreadCount } from "./use-messaging";
 export function MessagesLink() {
   const t = useTranslations("school.messaging.link");
   const unread = useUnreadCount();
+  const noMessages = useStudentMessagingHidden();
   const count = unread.data?.unread ?? 0;
   const badge = unreadBadge(count);
+  // A student whose school has not switched student messaging on gets no door to it.
+  if (noMessages) return null;
   return (
     <Link
       href="/messages"

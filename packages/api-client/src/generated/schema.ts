@@ -2030,7 +2030,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The country's safety text for the reporting screens ('if a child is in danger contact ...'), in your language. reviewed false means the wording is a placeholder the owner has not approved. The country is required; a country with no text answers 404 safety.emergency_info_not_found (the text of another country is never served instead). */
+        /** The country's safety text ('if a child is in danger contact ...'), in the language of the Accept-Language header. PUBLIC: no sign-in is needed (a child on the sign-in screen sees it) and the caller is never looked at; the answer carries only the country, the text and the reviewed flag, and may be cached for five minutes. Limited per client address (429 safety.emergency_info_rate_limited). reviewed false means the wording is a placeholder the owner has not approved. The country is required; a country with no text answers 404 safety.emergency_info_not_found (the text of another country is never served instead). */
         get: operations["getEmergencyInfo"];
         put?: never;
         post?: never;
@@ -8322,6 +8322,8 @@ export interface components {
             maxMessageLength: number;
             officeHours?: components["schemas"]["OfficeHoursView"];
             studentMediaEnabled: boolean;
+            /** @description Students of the school may use messaging at all (messaging.student.enabled, off by default until the school has a safeguarding lead) and the feature is on: a student's app shows no messaging when this is false */
+            studentMessagingEnabled: boolean;
             /** @description The school's time zone (IANA id): scheduled messages are picked and shown in it, never in the device's */
             timeZone: string;
             translationEnabled: boolean;

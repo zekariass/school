@@ -29,6 +29,19 @@ describe("refreshSession", () => {
     expect((init.headers as Record<string, string>)["accept-language"]).toBe("am");
   });
 
+  it("passes on the forwarded client address headers it is given, and none otherwise", async () => {
+    const fetch = vi.fn(async () => respond(200));
+    await refreshSession("http://api.test", "rt-1", {
+      fetch: fetch as never,
+      headers: { "X-School-Web-Secret": "s", "X-School-Client-Ip": "203.0.113.7" },
+    });
+    const [, withHeaders] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect((withHeaders.headers as Record<string, string>)["X-School-Client-Ip"]).toBe("203.0.113.7");
+    await refreshSession("http://api.test", "rt-2", { fetch: fetch as never });
+    const [, without] = fetch.mock.calls[1] as unknown as [string, RequestInit];
+    expect(Object.keys(without.headers as Record<string, string>).some((name) => name.toLowerCase().startsWith("x-school"))).toBe(false);
+  });
+
   it("shares one request between parallel callers with the same token (no stampede)", async () => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => (release = resolve));

@@ -60,6 +60,8 @@ public final class DeploymentConfigValidator {
 
 	static final int MIN_DB_PASSWORD_LENGTH = 12;
 
+	static final int MIN_FORWARDED_IP_SECRET_LENGTH = 32;
+
 	/** Documented sample and development values that must never run in a deployed environment. */
 	private static final Set<String> KNOWN_PEPPERS = Set.of("local-development-pepper-not-a-secret-0123456789",
 			"test-pepper-not-a-secret-0123456789abcdef", "change-me-to-a-long-random-secret-0123456789");
@@ -135,6 +137,7 @@ public final class DeploymentConfigValidator {
 				cors();
 				jwt();
 				pepper();
+				webForwardedIpSecret();
 				safeguardingKeys();
 				attendanceSecrets();
 				providers();
@@ -283,6 +286,28 @@ public final class DeploymentConfigValidator {
 		}
 		else if (pepper.chars().distinct().count() < 8) {
 			problem("SCHOOL_AUTH_OTP_PEPPER", "has too little variety to be random; generate a random one");
+		}
+	}
+
+	/**
+	 * The secret the web server proves itself to the API with, to name the real client address of a browser (U-40,
+	 * {@code WebForwardedIpFilter}). Optional: without it every web sign-in shares the web server's rate-limit bucket. When set, it
+	 * must be long enough to be unguessable and not a sample value; the value is never echoed.
+	 */
+	private void webForwardedIpSecret() {
+		String secret = text("school.web.forwarded-ip.secret");
+		if (secret == null) {
+			return;
+		}
+		if (secret.length() < MIN_FORWARDED_IP_SECRET_LENGTH) {
+			problem("SCHOOL_WEB_FORWARDED_IP_SECRET", "is too short (minimum " + MIN_FORWARDED_IP_SECRET_LENGTH
+					+ " characters; leave it unset to switch the forwarded client address off)");
+		}
+		else if (containsMarker(secret)) {
+			problem("SCHOOL_WEB_FORWARDED_IP_SECRET", "is a documented sample or development value; generate a random one");
+		}
+		else if (secret.chars().distinct().count() < 8) {
+			problem("SCHOOL_WEB_FORWARDED_IP_SECRET", "has too little variety to be random; generate a random one");
 		}
 	}
 

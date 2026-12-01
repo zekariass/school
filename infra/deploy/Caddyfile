@@ -37,6 +37,9 @@ http://{$APP_HOST} {
 			refresh 3s
 		}
 		header_up X-Forwarded-For {client_ip}
+		# Only the web server may name a client address to the API (X-School-* headers with the shared secret): never the internet.
+		header_up -X-School-Web-Secret
+		header_up -X-School-Client-Ip
 		health_uri /en/sign-in
 		health_interval 30s
 	}
@@ -64,6 +67,9 @@ http://{$API_HOST} {
 			refresh 3s
 		}
 		header_up X-Forwarded-For {client_ip}
+		# Only the web server may name a client address to the API (X-School-* headers with the shared secret): never the internet.
+		header_up -X-School-Web-Secret
+		header_up -X-School-Client-Ip
 		header_up X-Forwarded-Proto https
 		# WebSocket connections idle for long periods; keep them open (heartbeat is 10 s).
 		stream_timeout 24h

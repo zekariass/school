@@ -25,6 +25,10 @@ school:
     checkin:
       # small, so that the per-class limit can be reached by a test class of a few dozen students (defaults: 10 and 120)
       class-attempts-per-minute: 25
+  web:
+    forwarded-ip:
+      # Test-only secret of the web server's forwarded client address (WebForwardedIpFilterTest): never used outside the test profile.
+      secret: test-web-forwarded-ip-secret-not-a-secret-0123456789
   sms:
     provider: console
   guardians:

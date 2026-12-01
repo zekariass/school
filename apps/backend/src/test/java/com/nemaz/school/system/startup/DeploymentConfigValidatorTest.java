@@ -272,6 +272,27 @@ class DeploymentConfigValidatorTest {
 	// ------------------------------------------------------------------ pepper
 
 	@Test
+	void theWebForwardedIpSecretIsOptionalButWhenSetNeedsLengthAndVariety() {
+		for (String profile : new String[] { "staging", "prod" }) {
+			// unset or blank: the scheme is off, nothing to check
+			assertThat(problems(profile, (env) -> env.setProperty("school.web.forwarded-ip.secret", ""))).isEmpty();
+			assertThat(problems(profile, (env) -> env.setProperty("school.web.forwarded-ip.secret", "${SCHOOL_WEB_FORWARDED_IP_SECRET}")))
+				.isEmpty();
+			assertThat(problems(profile, (env) -> env.setProperty("school.web.forwarded-ip.secret", SECRET_PEPPER + "Xy7"))).isEmpty();
+			assertSingleProblem(problems(profile, (env) -> env.setProperty("school.web.forwarded-ip.secret", "q9Zx7Lm2Vb8Nc4")),
+					"SCHOOL_WEB_FORWARDED_IP_SECRET is too short");
+			assertSingleProblem(problems(profile, (env) -> env.setProperty("school.web.forwarded-ip.secret", "a".repeat(40))),
+					"SCHOOL_WEB_FORWARDED_IP_SECRET has too little variety");
+			assertSingleProblem(problems(profile,
+					(env) -> env.setProperty("school.web.forwarded-ip.secret", "test-web-forwarded-ip-secret-not-a-secret-0123456789")),
+					"SCHOOL_WEB_FORWARDED_IP_SECRET is a documented sample");
+		}
+		// the message never repeats the value
+		assertThat(problems("prod", (env) -> env.setProperty("school.web.forwarded-ip.secret", "shortSecretValue1")).toString())
+			.doesNotContain("shortSecretValue1");
+	}
+
+	@Test
 	void pepperNeedsLengthAndMustNotBeASampleValue() {
 		assertSingleProblem(problems("staging", (env) -> env.setProperty("school.auth.otp.pepper", "")),
 				"SCHOOL_AUTH_OTP_PEPPER is not set");

@@ -4,6 +4,7 @@ import {
   buildUpstreamUrl,
   filterResponseHeaders,
 } from "@/lib/bff";
+import { forwardedIdentityHeaders } from "@/lib/server/client-ip";
 import { getApiOrigin } from "@/lib/server/env";
 import { refreshSession } from "@/lib/server/refresh";
 import { guardOrigin, localeFromRequest, problemResponse } from "@/lib/server/responses";
@@ -28,10 +29,12 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/bff/[...pat
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
   const body = hasBody ? await request.arrayBuffer() : undefined;
 
+  // The real client address (when the deployment is set up for it), so the API's rate limits count this browser and not the web server.
+  const forwarded = forwardedIdentityHeaders(request.headers);
   const send = (accessToken: string | null) =>
     fetch(url, {
       method: request.method,
-      headers: buildUpstreamHeaders(request.headers, accessToken),
+      headers: buildUpstreamHeaders(request.headers, accessToken, forwarded),
       body,
       redirect: "error",
       cache: "no-store",
@@ -48,6 +51,7 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/bff/[...pat
     refreshedAlready = true;
     const outcome = await refreshSession(getApiOrigin(), refreshToken, {
       locale: localeFromRequest(request),
+      headers: forwarded,
     });
     if (outcome.status === "refreshed") {
       await setSessionCookies(outcome.tokens);

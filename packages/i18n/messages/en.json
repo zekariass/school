@@ -77,7 +77,11 @@
         "unavailable": "We can't reach School right now. Check the internet and try again."
       }
     },
-    "otherWays": "Other ways to sign in"
+    "otherWays": "Other ways to sign in",
+    "emergency": {
+      "title": "If you or someone you know is in danger",
+      "fallback": "If a child is in danger, contact the local authorities."
+    }
   },
   "roles": {
     "teacher": "Teacher",
@@ -2751,6 +2755,10 @@
         "minutes": "Try again in {value} min.",
         "hours": "Try again in {value} h."
       }
+    },
+    "safety": {
+      "title": "If you or someone you know is in danger",
+      "fallback": "If a child is in danger, contact the local authorities."
     }
   },
   "schoolPicker": {

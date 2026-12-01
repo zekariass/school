@@ -53,7 +53,7 @@ export function AuthStage({ children }: { children: React.ReactNode }) {
         className="relative flex flex-1 items-center justify-center overflow-hidden bg-gradient-to-b from-accent/50 via-background to-background px-4 py-10 sm:px-8 lg:bg-none lg:py-14"
       >
         <span aria-hidden className="pointer-events-none absolute -end-16 -top-16 size-56 rounded-full bg-primary/10 lg:hidden" />
-        <div className="relative flex w-full justify-center">{children}</div>
+        <div className="relative flex w-full flex-col items-center gap-6">{children}</div>
       </main>
     </div>
   );

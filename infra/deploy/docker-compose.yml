@@ -86,6 +86,9 @@ services:
       SCHOOL_STORAGE_SECRET_KEY: ${SCHOOL_STORAGE_SECRET_KEY:?}
       # Behind the proxy (and Cloudflare): rate limits and audit use the real client address.
       SERVER_FORWARD_HEADERS_STRATEGY: native
+      # Shared with the web service (the same value there): lets the web server name the real client address of a browser, so web
+      # sign-ins do not all share one rate-limit bucket. Optional; when set, at least 32 characters (docs/ops/Runbook.md section 6).
+      SCHOOL_WEB_FORWARDED_IP_SECRET: ${SCHOOL_WEB_FORWARDED_IP_SECRET:-}
       API_DOCS_ENABLED: "false"
       TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-0.1}
       MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT:
@@ -127,6 +130,14 @@ services:
       API_ORIGIN: http://backend:8080
       # Public origin of the web app: mutating BFF requests must come from it (Origin check).
       APP_ORIGIN: ${APP_ORIGIN:?}
+      # The real client address of a browser, passed to the API (U-40). The SAME secret as the backend's. Without it every web
+      # sign-in counts as the web server's address. The address is read only from the header the proxy sets, and only while
+      # SCHOOL_WEB_TRUST_PROXY is true: this web container has no published port and is reached only through the proxy service,
+      # which overwrites X-Forwarded-For (Caddyfile), so true is right here. Behind Cloudflare alone you may use
+      # SCHOOL_WEB_CLIENT_IP_HEADER=cf-connecting-ip. Never set it true if the container can be reached without the proxy.
+      SCHOOL_WEB_FORWARDED_IP_SECRET: ${SCHOOL_WEB_FORWARDED_IP_SECRET:-}
+      SCHOOL_WEB_TRUST_PROXY: ${SCHOOL_WEB_TRUST_PROXY:-true}
+      SCHOOL_WEB_CLIENT_IP_HEADER: ${SCHOOL_WEB_CLIENT_IP_HEADER:-x-forwarded-for}
       UPLOAD_PROXY_ORIGINS:
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/en/sign-in',{redirect:'manual'}).then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]

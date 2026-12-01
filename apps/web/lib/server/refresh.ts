@@ -43,6 +43,8 @@ export interface RefreshDeps {
   now?: () => number;
   /** Accept-Language for the API; irrelevant to the result. */
   locale?: string;
+  /** The web server's forwarded client address headers (`forwardedIdentityHeaders`), so the API's limits see the browser. */
+  headers?: Readonly<Record<string, string>>;
 }
 
 export function refreshSession(
@@ -89,6 +91,7 @@ async function callRefresh(
         "content-type": "application/json",
         accept: "application/json",
         ...(deps.locale ? { "accept-language": deps.locale } : {}),
+        ...deps.headers,
       },
       body: JSON.stringify({ refreshToken }),
       cache: "no-store",

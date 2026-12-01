@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   // A key that cannot be one is as dead as an unknown one.
   if (!input) return problemResponse(request, "bff_not_found", 404);
 
-  const upstream = await postInvitation("preview", input.key, localeFromRequest(request));
+  const upstream = await postInvitation("preview", input.key, localeFromRequest(request), request);
   if (!upstream) return problemResponse(request, "bff_upstream_unavailable", 502);
   return relay(upstream);
 }

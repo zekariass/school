@@ -15,6 +15,11 @@ export interface ApiClientOptions {
   getAccessToken?: () => string | null | Promise<string | null>;
   /** UI locale sent as Accept-Language, so server messages come back translated. */
   getLocale?: () => string | undefined;
+  /**
+   * Extra headers for every request (server-side callers only: the web server's forwarded client address, U-40). Never headers a
+   * browser could have chosen.
+   */
+  getHeaders?: () => Readonly<Record<string, string>> | Promise<Readonly<Record<string, string>>>;
   fetch?: typeof globalThis.fetch;
 }
 
@@ -24,7 +29,7 @@ export interface ApiClientOptions {
  *   const api = createApiClient({ baseUrl, getAccessToken });
  *   const { data, error } = await api.GET('/api/v1/meta');
  */
-export function createApiClient({ baseUrl, getAccessToken, getLocale, fetch }: ApiClientOptions) {
+export function createApiClient({ baseUrl, getAccessToken, getLocale, getHeaders, fetch }: ApiClientOptions) {
   const client = createClient<paths>({ baseUrl, ...(fetch ? { fetch } : {}) });
 
   const headers: Middleware = {
@@ -33,6 +38,8 @@ export function createApiClient({ baseUrl, getAccessToken, getLocale, fetch }: A
       if (token) request.headers.set('Authorization', `Bearer ${token}`);
       const locale = getLocale?.();
       if (locale) request.headers.set('Accept-Language', locale);
+      const extra = await getHeaders?.();
+      if (extra) for (const [name, value] of Object.entries(extra)) request.headers.set(name, value);
       return request;
     },
   };

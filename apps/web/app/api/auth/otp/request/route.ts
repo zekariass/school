@@ -13,6 +13,7 @@ export async function POST(request: Request) {
     "otp/request",
     destination,
     localeFromRequest(request),
+    request,
   );
   if (!upstream) return problemResponse(request, "bff_upstream_unavailable", 502);
   return relay(upstream);

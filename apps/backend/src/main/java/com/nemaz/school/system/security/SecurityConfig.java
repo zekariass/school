@@ -56,8 +56,11 @@ public class SecurityConfig {
 			// Accepting a guardian invitation as a (possibly new) adult (M5): preview, one-time code, accept.
 			"/api/v1/invitations/preview", "/api/v1/invitations/otp", "/api/v1/invitations/accept" };
 
-	/** Unauthenticated reads: the current text of a policy (M5), shown before anyone has an account. */
-	public static final String[] PUBLIC_GET_ENDPOINTS = { "/api/v1/policies/{policyType}" };
+	/**
+	 * Unauthenticated reads: the current text of a policy (M5), shown before anyone has an account, and the country's emergency
+	 * information (a child on the sign-in screen must see it; it is rate limited per client address and never looks at the caller).
+	 */
+	public static final String[] PUBLIC_GET_ENDPOINTS = { "/api/v1/policies/{policyType}", "/api/v1/safety/emergency-info" };
 
 	@Bean
 	SecurityFilterChain apiSecurity(HttpSecurity http, ProblemSecurityHandlers handlers, SchoolProperties props,
@@ -94,13 +97,14 @@ public class SecurityConfig {
 		return http.build();
 	}
 
-	/** Reads {@code Authorization: Bearer}, except on the public sign-in, refresh and logout endpoints. */
+	/** Reads {@code Authorization: Bearer}, except on the public sign-in, refresh, logout and public read endpoints. */
 	static BearerTokenResolver bearerTokenResolver() {
 		DefaultBearerTokenResolver header = new DefaultBearerTokenResolver();
 		List<String> publicPaths = List.of(PUBLIC_AUTH_ENDPOINTS);
 		return (HttpServletRequest request) -> {
 			String path = request.getRequestURI().substring(request.getContextPath().length());
-			if (publicPaths.contains(path) || ("GET".equals(request.getMethod()) && path.startsWith("/api/v1/policies/"))) {
+			if (publicPaths.contains(path) || ("GET".equals(request.getMethod())
+					&& (path.startsWith("/api/v1/policies/") || path.equals("/api/v1/safety/emergency-info")))) {
 				return null;
 			}
 			return header.resolve(request);

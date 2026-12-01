@@ -23,6 +23,7 @@ export async function POST(request: Request) {
     "otp/verify",
     { ...destination, code: code.trim() },
     localeFromRequest(request),
+    request,
   );
   if (!upstream) return problemResponse(request, "bff_upstream_unavailable", 502);
   if (!upstream.ok) return relay(upstream);
