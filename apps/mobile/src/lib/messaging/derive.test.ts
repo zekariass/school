@@ -7,6 +7,7 @@ import {
   editMinutesLeft,
   editRemainingMs,
   groupByChild,
+  toListSections,
   incomingFromOthers,
   inboxTitle,
   isTombstone,
@@ -147,6 +148,13 @@ describe('the inbox', () => {
       ['kid-b', 'Bethel', ['b1']],
       ['none', null, ['n1']],
     ]);
+  });
+
+  it('gives SectionList its `data` (a list without it crashes on first render, which the Messages tab did)', () => {
+    const a1 = summary({ id: 'a1', onBehalfOfStudentId: 'kid-a' });
+    const list = toListSections(groupByChild([a1]));
+    expect(list[0]!.data.map((item) => item.id)).toEqual(['a1']);
+    expect(toListSections([{ key: 'all', childName: null, items: [a1] }])[0]!.data).toHaveLength(1);
   });
 
   it('formats badges', () => {

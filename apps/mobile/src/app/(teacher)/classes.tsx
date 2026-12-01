@@ -13,7 +13,7 @@ import { ProblemBanner } from '@/components/problem-banner';
 import { PushPromptCard } from '@/components/push-prompt-card';
 import { OfflineNote } from '@/components/sync/offline-note';
 import { TabHeader } from '@/components/tab-header';
-import { Button, EmptyState, Screen, Text } from '@/components/ui';
+import { Button, EmptyState, Screen } from '@/components/ui';
 import { useMyClasses } from '@/lib/people/queries';
 import { useSession } from '@/lib/session/session-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -51,9 +51,8 @@ function TeacherClasses() {
       scroll
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[4] }}>
-      <TabHeader />
+      <TabHeader title={t('mobile.classes.title')} icon={{ ios: 'books.vertical.fill', android: 'menu_book' }} />
       <PushPromptCard />
-      <Text variant="title">{t('mobile.classes.title')}</Text>
       <OfflineNote fromCache={classes.fromCache} fetchedAt={classes.fetchedAt} />
 
       {classes.isPending ? (

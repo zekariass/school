@@ -110,7 +110,7 @@ export function CalendarScreen({ standalone = false }: { standalone?: boolean })
       edges={standalone ? ['bottom'] : ['top']}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[3] }}>
-      {standalone ? null : <TabHeader />}
+      {standalone ? null : <TabHeader title={t('nav.calendar')} icon={{ ios: 'calendar', android: 'calendar_month' }} />}
       <View {...swipe} style={{ gap: spacing[3] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
           <ArrowButton direction="previous" label={view === 'month' ? t('mobile.calendar.previousMonth') : view === 'week' ? t('mobile.calendar.previousWeek') : t('mobile.calendar.previousPage')} onPress={() => go(-1)} />

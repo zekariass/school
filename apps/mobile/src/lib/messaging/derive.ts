@@ -176,6 +176,16 @@ export function groupByChild(items: readonly ConversationSummary[]): InboxSectio
   return [...all.filter((section) => section.key !== 'none'), ...all.filter((section) => section.key === 'none')];
 }
 
+export interface InboxListSection extends InboxSection {
+  /** What React Native's SectionList reads: without `data` the list throws on first render. */
+  data: ConversationSummary[];
+}
+
+/** The sections in the shape of `SectionList` (`data` is the conversations of the section). */
+export function toListSections(sections: readonly InboxSection[]): InboxListSection[] {
+  return sections.map((section) => ({ ...section, data: section.items }));
+}
+
 /**
  * A student's Messages tab is hidden only when it is known that student messaging is off in every school they study at
  * (`capabilities.studentMessagingEnabled`, off by default until a school has a safeguarding lead). Unknown (still loading or

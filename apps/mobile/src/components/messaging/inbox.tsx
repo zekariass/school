@@ -4,7 +4,7 @@ import { ActivityIndicator, RefreshControl, SectionList, View } from 'react-nati
 import { useTranslations } from 'use-intl';
 
 import { useMyChildren } from '@/lib/family/queries';
-import { groupByChild } from '@/lib/messaging/derive';
+import { groupByChild, toListSections } from '@/lib/messaging/derive';
 import { useClock } from '@/lib/feed/use-clock';
 import { useInbox, useUnreadCount } from '@/lib/messaging/queries';
 import type { Role } from '@/lib/session/roles';
@@ -42,7 +42,7 @@ function Inbox({ role }: { role: Role }) {
   const kids = useMemo(() => children.data?.children ?? [], [children.data]);
   const grouped = role === 'guardian' && child === 'all';
   const sections = useMemo(
-    () => (grouped ? groupByChild(inbox.items) : [{ key: 'all', childName: null, items: inbox.items }]),
+    () => toListSections(grouped ? groupByChild(inbox.items) : [{ key: 'all', childName: null, items: inbox.items }]),
     [grouped, inbox.items],
   );
   const showHeaders = grouped && sections.length > 1;
@@ -50,8 +50,7 @@ function Inbox({ role }: { role: Role }) {
 
   const header = (
     <View style={{ gap: spacing[3], paddingBottom: spacing[2] }}>
-      <TabHeader />
-      <Text variant="title">{t('nav.messages')}</Text>
+      <TabHeader title={t('nav.messages')} icon={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum' }} />
       <View style={{ flexDirection: 'row', gap: spacing[2] }}>
         {canStart ? <Button fullWidth={false} label={t('mobile.messaging.inbox.new')} onPress={() => router.push('/messages/new')} /> : null}
         <Button fullWidth={false} variant="ghost" label={t('mobile.messaging.inbox.more')} onPress={() => setMenu(true)} />

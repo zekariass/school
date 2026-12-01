@@ -54,9 +54,8 @@ function StudentHome() {
       scroll
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[4] }}>
-      <TabHeader />
+      <TabHeader title={name ? t('mobile.student.greeting', { name }) : t('mobile.student.greetingNoName')} icon={{ ios: 'house.fill', android: 'home' }} />
       <PushPromptCard />
-      <Text variant="title">{name ? t('mobile.student.greeting', { name }) : t('mobile.student.greetingNoName')}</Text>
       <StudentScanEntry />
       <CalendarEntry />
       <PortfolioEntry />
