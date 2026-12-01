@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon, CheckIcon, ImagesIcon, XIcon } from "lucide-react";
+import { ArrowLeftIcon, CheckIcon, ImagesIcon, InfoIcon, ShieldCheckIcon, TriangleAlertIcon, TypeIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -76,29 +76,34 @@ function PendingCard({ post }: { post: Post }) {
   const [dialog, setDialog] = useState<"approve" | "reject" | null>(null);
   const noTags = post.media.length > 0 && post.tags.length === 0;
   return (
-    <Card data-testid="pending-card">
-      <CardContent className="flex flex-col gap-3">
+    <Card className="gap-0 py-5 shadow-sm" data-testid="pending-card">
+      <CardContent className="flex flex-col gap-4 px-5">
         <header className="flex items-center gap-3">
           <AuthorAvatar author={post.author} />
           <div className="min-w-0 flex-1">
-            <AuthorName author={post.author} className="block font-semibold" />
+            <AuthorName author={post.author} className="block truncate font-semibold" />
             <RelativeTime instant={post.createdAt} className="text-sm text-muted-foreground" />
           </div>
         </header>
         {post.body ? <p className="break-words whitespace-pre-wrap">{post.body}</p> : null}
         <MediaGrid items={post.media} />
         {post.tags.length > 0 ? (
-          <p className="text-sm text-muted-foreground">
-            <span className="font-medium">{t("tagged")}</span> {post.tags.map((tag) => tag.displayName).join(", ")}
-          </p>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-medium text-muted-foreground">{t("tagged")}</span>
+            {post.tags.map((tag) => (
+              <span key={tag.studentId} className="max-w-40 truncate rounded-full bg-primary/10 px-3 py-0.5 font-semibold text-primary">
+                {tag.displayName}
+              </span>
+            ))}
+          </div>
         ) : null}
         <ConsentStatus post={post} noTags={noTags} />
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={() => setDialog("approve")} data-testid="approve">
+        <div className="flex flex-wrap gap-2 border-t pt-4">
+          <Button type="button" className="min-h-11" onClick={() => setDialog("approve")} data-testid="approve">
             <CheckIcon aria-hidden />
             {t("approve")}
           </Button>
-          <Button type="button" variant="outline" onClick={() => setDialog("reject")} data-testid="reject">
+          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("reject")} data-testid="reject">
             <XIcon aria-hidden />
             {t("reject")}
           </Button>
@@ -112,23 +117,33 @@ function PendingCard({ post }: { post: Post }) {
 
 function ConsentStatus({ post, noTags }: { post: Post; noTags: boolean }) {
   const t = useTranslations("school.feed.approvals");
-  if (post.media.length === 0) return <p className="text-sm text-muted-foreground">{t("textOnly")}</p>;
+  if (post.media.length === 0) {
+    return (
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <TypeIcon className="size-4 shrink-0" aria-hidden />
+        {t("textOnly")}
+      </p>
+    );
+  }
   if (isWithheldWarning(post)) {
     return (
-      <p role="note" className="rounded-xl bg-warning/10 p-3 text-sm font-medium" data-testid="consent-status">
+      <p role="note" className="flex items-start gap-2 rounded-xl bg-warning/10 p-3 text-sm font-medium" data-testid="consent-status">
+        <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
         {t("consentMissing")}
       </p>
     );
   }
   if (noTags) {
     return (
-      <p role="note" className="rounded-xl bg-muted/60 p-3 text-sm" data-testid="consent-status">
+      <p role="note" className="flex items-start gap-2 rounded-xl bg-muted/60 p-3 text-sm" data-testid="consent-status">
+        <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
         {t("noTags")}
       </p>
     );
   }
   return (
-    <p role="note" className="rounded-xl bg-success/10 p-3 text-sm" data-testid="consent-status">
+    <p role="note" className="flex items-start gap-2 rounded-xl bg-success/10 p-3 text-sm" data-testid="consent-status">
+      <ShieldCheckIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
       {t("consentOk")}
     </p>
   );
@@ -176,6 +191,7 @@ function ApproveDialog({ post, onClose }: { post: Post; onClose: () => void }) {
 
   return (
     <FormDialog
+      icon={CheckIcon}
       title={t("approveTitle")}
       description={t("approveBody")}
       submitLabel={t("approve")}
@@ -255,6 +271,7 @@ function RejectDialog({ post, onClose }: { post: Post; onClose: () => void }) {
   });
   return (
     <FormDialog
+      icon={XIcon}
       title={t("rejectTitle")}
       description={t("rejectBody")}
       submitLabel={t("reject")}
