@@ -9,7 +9,7 @@ import type { AnnouncementCard } from "@/lib/announcements/queries";
 import { oneLine } from "@/lib/announcements/text";
 import { cardIsNew, cardNeedsAcknowledgement, isUrgentType } from "@/lib/announcements/view";
 import { cn } from "@/lib/utils";
-import { TypeBadge } from "./type-badge";
+import { TypeBadge, TypeTile } from "./type-badge";
 
 /**
  * One announcement in a list: the title and a first line as text, who wrote it and when, and what is waiting for the
@@ -43,12 +43,13 @@ export function AnnouncementListItem({
         data-announcement-id={card.id}
         data-new={isNew ? "true" : undefined}
         className={cn(
-          "flex min-h-16 items-center gap-3 rounded-2xl border bg-card p-4 transition-colors hover:bg-accent",
+          "flex min-h-16 items-center gap-3 rounded-2xl border bg-card p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:bg-accent hover:shadow-md",
           urgent && "border-destructive border-s-4",
           isNew && !urgent && "border-primary/50 bg-primary/5",
           withdrawn && "bg-muted/50 text-muted-foreground",
         )}
       >
+        <TypeTile type={card.type} className={cn(withdrawn && "opacity-50 grayscale")} />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <TypeBadge type={card.type} />
