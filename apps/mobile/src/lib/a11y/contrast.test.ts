@@ -52,16 +52,13 @@ TEXT_PAIRS.push(
 );
 
 /**
- * Token debt found by M14c and NOT fixed, because the fix changes how every input, bubble or caption looks (the owner decides,
- * U-46). Each entry is asserted to still fail, so fixing the token makes the test ask for the entry to be removed.
- *   input border (light #CBD5E1 on white 1.5:1, dark 1.7:1): fix `input` to slate 500 in both modes (4.8:1 light, 3.7:1 dark).
- *   success text (meadow 600, 3.7:1) and needs-work text (coral 500, 3.4:1) as small captions: use meadow 700 / coral 700 for text.
+ * Token debt found by M14c and still open (the owner decides, U-46). Each entry is asserted to still fail, so fixing the token
+ * makes the test ask for the entry to be removed. The input border and the success caption were fixed by M14b's token change
+ * (input slate 500, success meadow 700) and are no longer listed.
+ *   needs-work text (coral 500, 3.4:1) as a small caption: use coral 700 for text.
  *   points bubbles (meadow 500 on the page, 2.4:1) are fills that carry a white or dark number, so the number is what is read.
  */
 const KNOWN_DEBT = new Set([
-  'light:input:card:ui',
-  'dark:input:card:ui',
-  'light:success:card:text',
   'light:pointsNeedsWork:card:text',
   'light:pointsPositive:background:ui',
   'light:pointsNeedsWork:background:ui',
