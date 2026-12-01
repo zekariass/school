@@ -47,7 +47,7 @@ export function Chips<T extends string>({
               borderColor: selected ? colors.primary : colors.border,
               backgroundColor: selected ? colors.primary : colors.card,
             }}>
-            <Text variant="label" style={{ color: selected ? colors.primaryForeground : colors.foreground }}>
+            <Text dense variant="label" style={{ color: selected ? colors.primaryForeground : colors.foreground }}>
               {chip.label}
             </Text>
           </Pressable>

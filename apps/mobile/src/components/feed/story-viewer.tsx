@@ -8,6 +8,8 @@ import { useTranslations } from 'use-intl';
 
 import { problemOf } from '@/lib/api-error';
 import { useMe } from '@/lib/auth/use-me';
+import { autoplayAllowed } from '@/lib/data-saver/rules';
+import { useDataSaver } from '@/lib/data-saver/use-data-saver';
 import { FEED_ROOT } from '@/lib/feed/keys';
 import { authorLabel } from '@/lib/feed/post-model';
 import { deleteStory, markStoryViewed } from '@/lib/feed/requests';
@@ -29,6 +31,7 @@ import { useClock } from '@/lib/feed/use-clock';
 import { canReportStory } from '@/lib/moderation/visibility';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
 
+import { LoadFullQuality } from '../media/load-full-quality';
 import { ReportSheet } from '../moderation/report-sheet';
 import { Text } from '../ui';
 
@@ -45,7 +48,7 @@ const viewed = new Set<string>();
 /**
  * The full-screen story viewer. Tap the right side for the next story and the left side for the previous one, press and hold to
  * pause, swipe down to close. Photos advance by themselves after six seconds, except with "reduce motion" or a screen reader
- * on: then nothing moves until you tap, and the buttons below do the same. Each story is marked as seen once. A story that
+ * on, or with the data saver: then nothing moves until you tap, and the buttons below do the same. Each story is marked as seen once. A story that
  * expires while the viewer is open is skipped. Photos ask for the MEDIUM variant here and nowhere else.
  */
 export function StoryViewer({ stories: all, startIndex, onClose }: { stories: readonly StoryView[]; startIndex: number; onClose: () => void }) {
@@ -54,6 +57,9 @@ export function StoryViewer({ stories: all, startIndex, onClose }: { stories: re
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
+  const dataSaver = useDataSaver();
+  // The story whose full quality was asked for (MEDIUM); the data saver opens every story as SMALL.
+  const [fullQualityFor, setFullQualityFor] = useState<string | null>(null);
   const clock = useClock();
   const [screenReader, setScreenReader] = useState(false);
   const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
@@ -78,7 +84,7 @@ export function StoryViewer({ stories: all, startIndex, onClose }: { stories: re
   }, []);
 
   const story = stories[Math.min(player.index, stories.length - 1)];
-  const automatic = !reduceMotion && !screenReader;
+  const automatic = !reduceMotion && !screenReader && autoplayAllowed(dataSaver);
 
   // Time passes (only for people who want it to).
   const latest = useRef(player);
@@ -183,6 +189,7 @@ export function StoryViewer({ stories: all, startIndex, onClose }: { stories: re
               mediaId={story.media.mediaId}
               available={story.media.variants}
               variant="MEDIUM"
+              fullQuality={fullQualityFor === story.id}
               contentFit="contain"
               label={story.caption?.trim() || t('mobile.feed.story.photoLabel', { author })}
               style={{ width: '100%', height: '100%', backgroundColor: 'transparent' }}
@@ -243,6 +250,11 @@ export function StoryViewer({ stories: all, startIndex, onClose }: { stories: re
           {story.media && story.caption ? (
             <View style={{ backgroundColor: dark.background, opacity: 0.85, padding: 12, borderRadius: 12 }} pointerEvents="none">
               <Text style={{ color: dark.foreground }}>{story.caption}</Text>
+            </View>
+          ) : null}
+          {dataSaver && story.media && fullQualityFor !== story.id ? (
+            <View style={{ alignItems: 'center' }}>
+              <LoadFullQuality dark onPress={() => setFullQualityFor(story.id)} />
             </View>
           ) : null}
           {story.tags.length > 0 ? (

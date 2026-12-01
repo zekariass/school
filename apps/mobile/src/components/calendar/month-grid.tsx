@@ -39,7 +39,7 @@ export function MonthGrid({
       <View style={{ flexDirection: 'row' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {weekdays.map((weekday) => (
           <View key={weekday} style={{ flex: 1, alignItems: 'center', paddingVertical: spacing[1] }}>
-            <Text variant="caption" accessibilityLabel={weekdayName(weekday, context.locale)}>
+            <Text dense variant="caption" accessibilityLabel={weekdayName(weekday, context.locale)}>
               {weekdayShort(weekday, context.locale)}
             </Text>
           </View>
@@ -97,7 +97,7 @@ const DayButton = memo(function DayButton({
         borderColor: colors.primary,
         opacity: dim && !selected ? 0.5 : 1,
       }}>
-      <Text variant="label" style={{ color: selected ? colors.primaryForeground : colors.foreground }}>
+      <Text dense variant="label" style={{ color: selected ? colors.primaryForeground : colors.foreground }}>
         {cell.day}
       </Text>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', gap: 3, height: 7 }}>

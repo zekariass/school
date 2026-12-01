@@ -2,7 +2,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, View, useWindowDimensions } from 'react-native';
-import QRCode from 'react-native-qrcode-svg';
+import { LazyQRCode } from '@/components/qr-code';
 import { useTranslations } from 'use-intl';
 
 import { ProblemBanner } from '@/components/problem-banner';
@@ -143,7 +143,7 @@ export default function StudentLoginCode() {
               accessibilityLabel={t('mobile.classes.code.qrLabel', { name: phase.card.displayName })}
               style={{ backgroundColor: '#FFFFFF', padding: 20, borderRadius: radii['2xl'] }}>
               {/* Always black on white, whatever the theme: scanners need the contrast. */}
-              <QRCode value={phase.card.qrToken} size={qrSize} color="#000000" backgroundColor="#FFFFFF" ecl="M" quietZone={0} />
+              <LazyQRCode value={phase.card.qrToken} size={qrSize} color="#000000" backgroundColor="#FFFFFF" ecl="M" quietZone={0} />
             </View>
           ) : null}
 

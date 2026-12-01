@@ -2,11 +2,13 @@ import { SymbolView } from 'expo-symbols';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useFullQuality } from '@/lib/data-saver/use-data-saver';
 import { aspectOf, clampAspect } from '@/lib/feed/media-layout';
 import type { PortfolioMedia } from '@/lib/portfolio/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { FeedImage } from '../feed/feed-image';
+import { LoadFullQuality } from '../media/load-full-quality';
 import { Text } from '../ui';
 
 /**
@@ -16,10 +18,13 @@ import { Text } from '../ui';
 export function MediaGallery({ media, title }: { media: readonly PortfolioMedia[]; title: string }) {
   const t = useTranslations();
   const { colors, radii, spacing } = useAppTheme();
+  const quality = useFullQuality();
   const files = [...media].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
   if (files.length === 0) return null;
+  const hasImages = files.some((file) => file.kind === 'IMAGE');
   return (
     <View style={{ gap: spacing[3] }}>
+      {hasImages && quality.offer ? <LoadFullQuality onPress={quality.load} /> : null}
       {files.map((file, index) =>
         file.kind === 'IMAGE' ? (
           <FeedImage
@@ -27,6 +32,7 @@ export function MediaGallery({ media, title }: { media: readonly PortfolioMedia[
             mediaId={file.mediaId}
             available={file.variants}
             variant="MEDIUM"
+            fullQuality={quality.fullQuality}
             contentFit="contain"
             label={files.length > 1 ? `${title}, ${t('mobile.portfolio.file.label', { n: index + 1, total: files.length })}` : title}
             style={{ width: '100%', aspectRatio: clampAspect(aspectOf(file)), borderRadius: radii.xl }}

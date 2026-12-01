@@ -150,6 +150,7 @@ function Bubble({
                   accessibilityState={{ selected: reaction.mine }}
                   disabled={!canReact}
                   onPress={() => onToggleReaction(reaction.emoji, reaction.mine)}
+                  hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
                   style={{
                     minHeight: 32,
                     paddingHorizontal: 8,

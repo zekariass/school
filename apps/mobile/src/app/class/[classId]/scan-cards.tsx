@@ -7,7 +7,7 @@ import { useTranslations } from 'use-intl';
 import { useSlotLabel } from '@/components/attendance/date-switcher';
 import { ChoiceChips } from '@/components/attendance-qr/choice-chips';
 import { ResultBanner } from '@/components/attendance-qr/result-banner';
-import { ScannerCamera } from '@/components/attendance-qr/scanner-camera';
+import { ScannerCamera } from '@/components/attendance-qr/lazy';
 import { TONE_STYLE } from '@/components/attendance-qr/tone-style';
 import { QueueIndicator } from '@/components/sync/queue-indicator';
 import { Button, EmptyState, Screen, Text } from '@/components/ui';

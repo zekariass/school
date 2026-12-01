@@ -1,6 +1,8 @@
 import type { ComponentRef, Ref } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
 
+import { INPUT_FONT_SCALE_CAP } from '@/lib/a11y/font-scale';
+import { useAnnounce } from '@/lib/a11y/use-announce';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Text } from './text';
@@ -17,6 +19,7 @@ export interface TextFieldProps extends TextInputProps {
 export function TextField({ label, error, hint, style, ...props }: TextFieldProps) {
   const { colors, radii, spacing, minTouchTarget, text } = useAppTheme();
   const body = text('body');
+  useAnnounce(error);
 
   return (
     <View style={{ gap: spacing[2] }}>
@@ -29,6 +32,7 @@ export function TextField({ label, error, hint, style, ...props }: TextFieldProp
         accessibilityState={{ disabled: props.editable === false }}
         placeholderTextColor={colors.mutedForeground}
         selectionColor={colors.primary}
+        maxFontSizeMultiplier={INPUT_FONT_SCALE_CAP}
         {...props}
         style={[
           {

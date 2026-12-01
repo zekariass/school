@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ResultBanner } from '@/components/attendance-qr/result-banner';
-import { ScannerCamera } from '@/components/attendance-qr/scanner-camera';
+import { ScannerCamera } from '@/components/attendance-qr/lazy';
 import { TONE_STYLE } from '@/components/attendance-qr/tone-style';
 import { Button, EmptyState, Screen, Text } from '@/components/ui';
 import { ApiRequestError } from '@/lib/api-error';

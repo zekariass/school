@@ -51,7 +51,7 @@ export function ChoiceChips<T extends string | number | null>({
                 borderRadius: radii.full,
                 backgroundColor: on ? colors.primary : colors.muted,
               }}>
-              <Text variant="label" style={{ color: on ? colors.primaryForeground : colors.foreground }}>
+              <Text dense variant="label" style={{ color: on ? colors.primaryForeground : colors.foreground }}>
                 {option.label}
               </Text>
             </Pressable>

@@ -86,7 +86,8 @@ export const colors: { light: SemanticColors; dark: SemanticColors } = {
     mutedForeground: palette.slate[600],
     accent: palette.grape[100],
     accentForeground: palette.grape[800],
-    destructive: palette.coral[600],
+    // coral 700, not 600: error text and the unread badge need 4.5:1 on white and on the page (600 gave 3.9 to 4.1; M14c).
+    destructive: palette.coral[700],
     destructiveForeground: palette.white,
     success: palette.meadow[600],
     warning: palette.sunshine[600],

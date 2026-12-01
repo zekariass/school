@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { INPUT_FONT_SCALE_CAP } from '@/lib/a11y/font-scale';
 import { problemOf } from '@/lib/api-error';
 import { sendable } from '@/lib/messaging/derive';
 import { scheduleMessage } from '@/lib/messaging/requests';
@@ -40,7 +41,7 @@ export interface ComposerProps {
  */
 export function Composer({ conversationId, maxLength, canAttach, schedule, reply, onCancelReply, onSend, onScheduled }: ComposerProps) {
   const t = useTranslations();
-  const { colors, radii, spacing, minTouchTarget } = useAppTheme();
+  const { colors, radii, spacing, minTouchTarget, text: textStyle } = useAppTheme();
   const [text, setText] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [attachMenu, setAttachMenu] = useState(false);
@@ -71,7 +72,7 @@ export function Composer({ conversationId, maxLength, canAttach, schedule, reply
           <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>
             {t('mobile.messaging.composer.replyingTo', { name: reply.author })}
           </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={t('mobile.messaging.composer.cancelReply')} onPress={onCancelReply} style={{ width: minTouchTarget, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('mobile.messaging.composer.cancelReply')} onPress={onCancelReply} hitSlop={{ top: 4, bottom: 4 }} style={{ width: minTouchTarget, height: 36, alignItems: 'center', justifyContent: 'center' }}>
             <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} size={16} tintColor={colors.mutedForeground} />
           </Pressable>
         </View>
@@ -128,6 +129,7 @@ export function Composer({ conversationId, maxLength, canAttach, schedule, reply
           placeholder={t('mobile.messaging.composer.placeholder')}
           placeholderTextColor={colors.mutedForeground}
           selectionColor={colors.primary}
+          maxFontSizeMultiplier={INPUT_FONT_SCALE_CAP}
           value={text}
           onChangeText={setText}
           multiline
@@ -146,6 +148,7 @@ export function Composer({ conversationId, maxLength, canAttach, schedule, reply
             paddingTop: 12,
             paddingBottom: 12,
             fontSize: 16,
+            fontFamily: textStyle('body').fontFamily,
           }}
         />
         {schedule ? <RoundButton label={t('mobile.messaging.composer.schedule')} ios="clock" android="schedule" disabled={!sendable(text, photos.ready.length, maxLength) || photos.busy || failedPhoto} onPress={() => setScheduling(true)} /> : null}

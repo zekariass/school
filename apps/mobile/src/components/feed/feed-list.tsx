@@ -4,6 +4,7 @@ import { ActivityIndicator, FlatList, RefreshControl, View, type FlatListProps }
 import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
+import { useListWindow } from '@/lib/data-saver/use-data-saver';
 import { markPostSeen } from '@/lib/feed/requests';
 import type { PostView } from '@/lib/feed/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -53,6 +54,7 @@ export interface FeedListProps {
 export function FeedList({ query, posts, band, statusStrip, header, empty, translationEnabled, timeZone, edges = [], renderPost, onRefresh }: FeedListProps) {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
+  const listWindow = useListWindow({ windowSize: 7, maxToRenderPerBatch: 4 });
   const insets = useSafeAreaInsets();
   const { onMenu, element } = usePostMenu();
 
@@ -109,8 +111,8 @@ export function FeedList({ query, posts, band, statusStrip, header, empty, trans
         onViewableItemsChanged={onViewable}
         viewabilityConfig={VIEWABILITY}
         initialNumToRender={3}
-        maxToRenderPerBatch={4}
-        windowSize={7}
+        maxToRenderPerBatch={listWindow.maxToRenderPerBatch}
+        windowSize={listWindow.windowSize}
         removeClippedSubviews
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={

@@ -1,0 +1,35 @@
+/**
+ * Dynamic type (M14c). Text follows the system font size (iOS "Larger Text", Android "Font size"), but every text style stops
+ * growing at a cap, so a person at the largest accessibility size still sees a layout that works: reading text may grow to
+ * twice its size, headings less (they are large already), and text inside fixed-size cells (calendar days, roster tiles, chips,
+ * tab labels) at most about one and a third. Pure, tested; `ui/text.tsx` and `ui/text-field.tsx` apply it as
+ * `maxFontSizeMultiplier`.
+ */
+
+import type { TextVariant } from '@/lib/theme/typography';
+
+/** Largest multiplier of each text style when the text has room to wrap. */
+export const FONT_SCALE_CAP: Record<TextVariant, number> = {
+  title: 1.5,
+  heading: 1.8,
+  body: 2,
+  caption: 2,
+  label: 2,
+};
+
+/** Largest multiplier for text in a fixed-size cell or a single-line chip (the cell cannot grow with it). */
+export const DENSE_FONT_SCALE_CAP = 1.3;
+
+/** The cap for a text style (`dense`: the text sits in a fixed-size cell or a single-line chip). */
+export function fontScaleCap(variant: TextVariant, dense = false): number {
+  return dense ? Math.min(DENSE_FONT_SCALE_CAP, FONT_SCALE_CAP[variant]) : FONT_SCALE_CAP[variant];
+}
+
+/** The multiplier a text really gets for the system's `fontScale`: smaller settings are followed, larger ones stop at the cap. */
+export function effectiveFontScale(systemScale: number, cap: number): number {
+  if (!Number.isFinite(systemScale) || systemScale <= 0) return 1;
+  return Math.min(systemScale, cap);
+}
+
+/** Cap of a text input (it is one tall line the person types in): reading size, never more than twice. */
+export const INPUT_FONT_SCALE_CAP = 2;

@@ -2,6 +2,8 @@ import { Image } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { effectiveVariant } from '@/lib/data-saver/rules';
+import { useDataSaver } from '@/lib/data-saver/use-data-saver';
 import { useMediaUrl } from '@/lib/media/use-media';
 import { pickVariant, type Variant } from '@/lib/feed/media-layout';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
@@ -15,6 +17,8 @@ export interface FeedImageProps {
   /** Read by screen readers: the caption, or "Photo 2 of 4". */
   label: string;
   contentFit?: 'cover' | 'contain';
+  /** A viewer's "Load full quality" was tapped: with the data saver on, MEDIUM is then allowed (otherwise a viewer opens SMALL and a list THUMB). */
+  fullQuality?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -23,10 +27,12 @@ export interface FeedImageProps {
  * picture itself is cached in memory only (`cachePolicy="memory"`): a child's photo must not end up in a disk cache. While it
  * loads, or when the API says no (consent withdrawn: 404), a quiet placeholder takes its place.
  */
-export function FeedImage({ mediaId, available, variant, label, contentFit = 'cover', style }: FeedImageProps) {
+export function FeedImage({ mediaId, available, variant, label, contentFit = 'cover', fullQuality = false, style }: FeedImageProps) {
   const { colors } = useAppTheme();
   const reduceMotion = useReduceMotion();
-  const chosen = pickVariant(available, variant) ?? variant;
+  const dataSaver = useDataSaver();
+  const wanted = effectiveVariant(variant, { dataSaver, fullQuality });
+  const chosen = pickVariant(available, wanted) ?? wanted;
   const url = useMediaUrl(mediaId, chosen);
 
   return (
