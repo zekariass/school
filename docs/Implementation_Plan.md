@@ -572,7 +572,8 @@ Goal: every app builds, runs and deploys an empty "hello" release through CI, on
 
 - **Built:** the list-type stack screens open with a `ScreenBand` (title, section icon, and the screen's intro line where it had one): announcements inbox and "my announcements", feed approvals and "my posts", messaging groups, scheduled and blocked. Native stack headers stay (back button).
 - **Not checked:** on a simulator or device; light theme; Amharic title lengths (a band wraps to two lines).
-- **Not done:** conversation, composers (feed, announcement, event), post and story viewers, event detail and the new-conversation pickers keep the native header (U-44).
+- **Detail and picker screens (later the same day):** the announcement detail and its delivery report, the new-conversation pickers (guardian and teacher), new group and a conversation's people open with a `ScreenBand` too.
+- **Left on the native header on purpose:** the conversation (a chat needs the room), the composers of feed, announcements and events (modals with their own close and save), the post and story viewers (full-screen media) and the event detail (it opens with the event's own title).
 
 ### Feed, points and announcement admin pages look (U-44, 1 December 2026)
 

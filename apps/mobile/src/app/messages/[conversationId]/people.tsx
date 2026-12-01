@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
+import { ScreenBand } from '@/components/band';
 import { useParticipantText } from '@/components/messaging/use-participant-text';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, Card, Sheet, Text, TextField } from '@/components/ui';
@@ -86,6 +87,7 @@ function People({ conversationId, detail, list }: { conversationId: string; deta
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }}>
+        <ScreenBand title={t('mobile.messaging.people.title')} icon={{ ios: 'person.2.fill', android: 'group' }} />
         {problem ? (
           <Text tone="destructive" accessibilityLiveRegion="polite">
             {problem}
