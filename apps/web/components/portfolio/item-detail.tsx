@@ -1,12 +1,13 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftIcon, Loader2Icon, StarIcon } from "lucide-react";
+import { ArrowLeftIcon, FlagIcon, Loader2Icon, StarIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useFormatDate, useFormatInstant } from "@/components/calendar-preference";
 import { EmptyNotice, LoadingRows } from "@/components/console/states";
+import { ReportDialog } from "@/components/moderation/report-dialog";
 import { ConfirmDialog } from "@/components/school/confirm-dialog";
 import { StudentAvatar } from "@/components/school/student-avatar";
 import { Button } from "@/components/ui/button";
@@ -81,6 +82,7 @@ export function ItemDetail({
 
 function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?: string }) {
   const t = useTranslations("school.portfolio.item");
+  const tActions = useTranslations("school.portfolio.actions");
   const tt = useTranslations("school.portfolio.types");
   const tv = useTranslations("school.portfolio.visibility");
   const formatDate = useFormatDate();
@@ -90,6 +92,7 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
   const [editing, setEditing] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [confirm, setConfirm] = useState<"delete" | "archive" | null>(null);
+  const [reporting, setReporting] = useState(false);
   // Subjects are listed to the school's members; the student and the reviewers are the ones this page can name them for.
   const subjects = useQuery({ queryKey: sk.subjects(schoolId), queryFn: () => fetchSubjects(schoolId), staleTime: 5 * 60_000, enabled: !!item.subjectId && mayReadHistory(item) });
   const subject = item.subjectId ? subjects.data?.find((s) => s.id === item.subjectId)?.name : undefined;
@@ -153,6 +156,15 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
         onArchive={() => setConfirm("archive")}
       />
 
+      {actions.report ? (
+        <div>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setReporting(true)} data-testid="portfolio-action-report">
+            <FlagIcon aria-hidden />
+            {tActions("report")}
+          </Button>
+        </div>
+      ) : null}
+
       {item.textContent ? (
         <p className="rounded-xl bg-muted/40 p-4 text-base leading-relaxed break-words whitespace-pre-wrap" data-testid="portfolio-item-text">
           {item.textContent}
@@ -192,6 +204,7 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
       {editing ? <ItemFormDialog schoolId={schoolId} mode={{ kind: "edit", item, selfStudentId: selfStudentId ?? item.student.studentId }} onClose={() => setEditing(false)} /> : null}
       {reviewing ? <ReviewDialog schoolId={schoolId} item={item} onClose={() => setReviewing(false)} /> : null}
       {confirm ? <ConfirmItemDialog item={item} kind={confirm} onClose={() => setConfirm(null)} /> : null}
+      {reporting ? <ReportDialog target={{ type: "PORTFOLIO_ITEM", id: item.id }} onClose={() => setReporting(false)} /> : null}
     </>
   );
 }

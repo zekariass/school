@@ -116,8 +116,8 @@ public class AnnouncementDelivery {
 
 	private int deliverChunk(UUID announcementId) {
 		AnnRow ann = load(announcementId);
-		if (ann == null || ann.status() != AnnouncementStatus.PUBLISHED) {
-			return 0;
+		if (ann == null || ann.status() != AnnouncementStatus.PUBLISHED || ann.hidden()) {
+			return 0; // a moderation case took it down (U-27): nobody new is told about it
 		}
 		List<Target> chunk = this.jdbc.sql("""
 				select id, user_id from announcement_recipients where announcement_id = :a and notified_at is null
@@ -214,7 +214,7 @@ public class AnnouncementDelivery {
 			return new NoticeChunk(0, 0, null);
 		}
 		boolean withdrawn = ann.status() == AnnouncementStatus.WITHDRAWN;
-		if ((notice.kind() != NoticeKind.WITHDRAWN && withdrawn) || ann.status() == AnnouncementStatus.DRAFT) {
+		if ((notice.kind() != NoticeKind.WITHDRAWN && withdrawn) || ann.status() == AnnouncementStatus.DRAFT || ann.hidden()) {
 			return new NoticeChunk(0, 0, null);
 		}
 		String reminderFilter = (notice.kind() == NoticeKind.REMINDER) ? """

@@ -16,7 +16,7 @@ import { EMPTY_DECISION, checkConcern, checkDecision, checkNote, checkOptionalNo
 import { isNothingHere, outcomeOf } from "./outcome";
 import { charCount, checkReport, detailsRemaining, reasonsFor, showsEmergencyInfo } from "./report";
 import type { CaseAction, CaseDetail } from "./types";
-import { DETAILS_MAX } from "./types";
+import { DETAILS_MAX, QUEUE_TARGETS, REPORTABLE_TARGETS } from "./types";
 import { actionKey, isUrgentPriority, itemTypeKey, knownOr, reasonCounts, reasonKey, roleKey } from "./view";
 
 const ME = "u-me";
@@ -59,6 +59,24 @@ describe("report form checks", () => {
     expect(reasonsFor("USER")).not.toContain("COPYRIGHT");
     expect(reasonsFor("MESSAGE")).not.toContain("INACCURATE");
     expect(reasonsFor("MESSAGE")).toContain("SAFETY_CONCERN");
+  });
+
+  it("can report a portfolio item and an announcement, as content (every reason applies)", () => {
+    expect(REPORTABLE_TARGETS).toContain("PORTFOLIO_ITEM");
+    expect(REPORTABLE_TARGETS).toContain("ANNOUNCEMENT");
+    expect(QUEUE_TARGETS).toContain("PORTFOLIO_ITEM");
+    expect(QUEUE_TARGETS).toContain("ANNOUNCEMENT");
+    expect(reasonsFor("PORTFOLIO_ITEM")).toContain("PRIVACY");
+    expect(reasonsFor("ANNOUNCEMENT")).toContain("INAPPROPRIATE");
+    expect(checkReport({ type: "ANNOUNCEMENT", id: "a1" }, { reason: "OTHER", details: "" })).toEqual({
+      ok: true,
+      request: { targetType: "ANNOUNCEMENT", targetId: "a1", reasonCode: "OTHER" },
+    });
+  });
+
+  it("offers hide and remove for them (the owner keeps the original)", () => {
+    expect(isContentTarget("PORTFOLIO_ITEM")).toBe(true);
+    expect(isContentTarget("ANNOUNCEMENT")).toBe(true);
   });
 
   it("puts the emergency information in front of a reporter who says somebody may be unsafe", () => {

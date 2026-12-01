@@ -160,7 +160,8 @@ public final class AnnouncementModels {
 
 	/** What the caller may do with this announcement (menus and buttons; the API stays the authority). */
 	public record AnnouncementAbilities(@NotNull boolean edit, @NotNull boolean publish, @NotNull boolean schedule,
-			@NotNull boolean withdraw, @NotNull boolean delete, @NotNull boolean viewReport, @NotNull boolean remind) {
+			@NotNull boolean withdraw, @NotNull boolean delete, @NotNull boolean viewReport, @NotNull boolean remind,
+			@Schema(description = "The caller may report this announcement (POST /moderation/reports with targetType ANNOUNCEMENT): a published one that reached them or that they may open as an audience member, not their own, not one a moderation case took down") @NotNull boolean canReport) {
 	}
 
 	/**

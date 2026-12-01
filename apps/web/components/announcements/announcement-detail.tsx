@@ -1,12 +1,13 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftIcon, CheckCircle2Icon, Loader2Icon } from "lucide-react";
+import { ArrowLeftIcon, CheckCircle2Icon, FlagIcon, Loader2Icon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { languageLabel } from "@school/i18n/locales";
 import { useFormatInstant } from "@/components/calendar-preference";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
+import { ReportDialog } from "@/components/moderation/report-dialog";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { acknowledgeAnnouncement, ank, fetchAnnouncement, markAnnouncementRead, type Announcement } from "@/lib/announcements/queries";
@@ -107,6 +108,7 @@ function DetailBody({
   const shown = textIn(a, language);
   const languages = languagesOf(a);
   const [wasNew] = useState(() => isNewToViewer(a));
+  const [reporting, setReporting] = useState(false);
 
   // Opening a published announcement marks it read. Marking it read does not touch its notification: the notification
   // is marked read where it is opened from (the bell and the notifications page), which knows its id.
@@ -179,11 +181,21 @@ function DetailBody({
 
       <AckPanel announcement={a} schoolId={schoolId} viewerId={viewerId} onChanged={onChanged} />
 
+      {a.can.canReport ? (
+        <div>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setReporting(true)} data-testid="announcement-report">
+            <FlagIcon aria-hidden />
+            {t("detail.report")}
+          </Button>
+        </div>
+      ) : null}
+
       <AuthorPanel announcement={a} schoolId={schoolId} workspaceSlug={workspaceSlug} inWorkspace={inWorkspace} backHref={backHref} onChanged={onChanged} />
 
       {(a.can.edit || a.can.viewReport) && (a.status === "PUBLISHED" || a.status === "WITHDRAWN") && a.revision > 1 ? (
         <RevisionsPanel schoolId={schoolId} announcementId={a.id} revision={a.revision} />
       ) : null}
+      {reporting ? <ReportDialog target={{ type: "ANNOUNCEMENT", id: a.id }} onClose={() => setReporting(false)} /> : null}
     </article>
   );
 }

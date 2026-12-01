@@ -137,7 +137,8 @@ public final class PortfolioModels {
 
 	@Schema(description = "What the caller may do with the item now; the server decides, clients only show or hide controls")
 	public record PortfolioItemCapabilities(boolean canEdit, boolean canSubmit, boolean canDelete, boolean canReview,
-			boolean canArchive, boolean canUnarchive, boolean canFeature, boolean canComment, boolean canShareToStory) {
+			boolean canArchive, boolean canUnarchive, boolean canFeature, boolean canComment, boolean canShareToStory,
+			@Schema(description = "The caller may report this item (the moderation report: POST /moderation/reports with targetType PORTFOLIO_ITEM). False for its own creator and for an item a moderation case has taken down") boolean canReport) {
 	}
 
 	@Schema(description = "One portfolio item as the caller may see it. mediaWithheld: the item has files that are hidden from the caller because media consent is missing. reviewNote is for the student and reviewers only")
@@ -175,7 +176,7 @@ public final class PortfolioModels {
 			PortfolioItemType itemType, String title, String description, String reflection, String textContent,
 			LocalDate workDate, PortfolioStatus status, PortfolioVisibility visibility, boolean featured,
 			boolean showsOthers, Instant confirmedAt, UUID confirmedBy, Instant createdAt, Instant submittedAt,
-			Instant reviewedAt, Instant archivedAt) {
+			Instant reviewedAt, Instant archivedAt, boolean hidden, boolean held) {
 
 		public boolean hasConfirmation() {
 			return this.confirmedAt != null;

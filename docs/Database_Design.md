@@ -1704,7 +1704,7 @@ create table content_reports (                   -- R-18 step 1
   id              uuid primary key default uuidv7(),
   reporter_id     uuid not null references users,
   school_id       uuid references schools,
-  target_type     text not null,                 -- POST|POST_COMMENT|STORY|MESSAGE|USER|PORTFOLIO_ITEM|TUTOR_PROFILE|LIBRARY_RESOURCE|MEDIA
+  target_type     text not null,                 -- POST|POST_COMMENT|STORY|MESSAGE|USER|PORTFOLIO_ITEM|ANNOUNCEMENT|TUTOR_PROFILE|LIBRARY_RESOURCE|MEDIA
   target_id       uuid not null,
   reason_code     text not null,                 -- SPAM|HARASSMENT|INAPPROPRIATE|SAFETY_CONCERN|COPYRIGHT|PRIVACY|INACCURATE|OTHER
   details         text,
@@ -3896,5 +3896,7 @@ Historical access (§12): FORMER members keep read access to content from their 
 | D38 attendance: manual and QR only | §4.34 (no geofences, devices or NFC) |
 | D39 transfer is a status only | `school_students.status = TRANSFERRED` (§4.35) |
 | D40 timetable: manual builder, no generator | §4.30 |
+
+*As built: U-27 report hooks (1 December 2026, `V20_01__report_hooks.sql`).* `portfolio_items` and `announcements` each gain `moderation_case_id uuid` (some case concerns this content: an evidence hold, never cleared by moderation) and `moderation_hidden_at timestamptz` (a HIDE or REMOVE took it down: only the creator or author reads it, only the case shows it again), both nullable and without a foreign key, with a partial index on `moderation_case_id`, exactly like `posts` (V13_01). `moderation_cases.target_type` accepts `ANNOUNCEMENT` (`PORTFOLIO_ITEM` was already there); `content_reports.target_type` has no check. No other table changed: the status and the append-only history of a portfolio item are not touched by moderation, and the text of an announcement stays in `announcements`, its revisions and the recipient snapshot.
 
 *As built: scope-revision cleanup (27 November 2026, `V14_01__scope_cleanup.sql`).* The migration deletes the unused feature flags (`courses`, `marketplace`, `tutoring`, `ai_copilot`, `ai_student_tutor`) with their `plan_entitlements` and `feature_overrides` rows, and narrows these checks: `moderation_cases.target_type` loses `COURSE`, `TUTOR_REVIEW` and `AI_OUTPUT` (`content_reports.target_type` has no check and follows its case); `events.scope_type` loses `COURSE` and the column `events.course_id` is dropped; `policy_documents.policy_type` and `consent_records.consent_type` lose `RECORDING` and `TRANSCRIPTION` (`AI_PROCESSING` stays). Before narrowing, the migration raises an exception naming the table if any row still holds a removed value, so nothing is deleted silently. Not changed: the `media.purpose` values `COURSE`, `RECORDING` and `TRANSCRIPT`, and `consent_records.scope_ref_type` (`TUTORING_RELATIONSHIP`, `COURSE`, `VIDEO_ROOM`).

@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, RefreshControl, ScrollView, View } from 'reac
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
+import { ReportSheet } from '@/components/moderation/report-sheet';
 import { CommentsSection } from '@/components/portfolio/comments-section';
 import { ConsentPanel } from '@/components/portfolio/consent-panels';
 import { HistorySection } from '@/components/portfolio/history-section';
@@ -17,6 +18,7 @@ import { Button, Card, EmptyState, Text } from '@/components/ui';
 import { ApiRequestError } from '@/lib/api-error';
 import { useFormatCivilDate, useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { shouldLookUpSchools } from '@/lib/feed/notification-school';
+import { canReportPortfolioItem } from '@/lib/moderation/visibility';
 import { gateProblemOf, type GateProblem } from '@/lib/portfolio/gate';
 import { ITEM_TYPE_LABEL, STATUS_HINT, VISIBILITY_LABEL } from '@/lib/portfolio/labels';
 import { isLoweredByCap, needsConnection, withheldNotice } from '@/lib/portfolio/model';
@@ -72,6 +74,7 @@ function ItemView({ item }: { item: PortfolioItem }) {
   const formatDate = useFormatCivilDate();
   const formatInstant = useFormatInstant();
   const [reviewing, setReviewing] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<unknown>(null);
   const [gate, setGate] = useState<GateProblem | null>(null);
@@ -224,6 +227,7 @@ function ItemView({ item }: { item: PortfolioItem }) {
             />
           ) : null}
           {can.canUnarchive ? <Button variant="ghost" label={t('mobile.portfolio.item.unarchive')} loading={busy === 'unarchive'} onPress={() => void change('unarchive', () => unarchiveItem(item.schoolId, item.id))} /> : null}
+          {canReportPortfolioItem(item) ? <Button variant="ghost" label={t('mobile.moderation.action')} onPress={() => setReporting(true)} /> : null}
           {can.canDelete ? (
             <Button
               variant="destructive"
@@ -239,6 +243,7 @@ function ItemView({ item }: { item: PortfolioItem }) {
         <HistorySection schoolId={item.schoolId} itemId={item.id} />
       </ScrollView>
       <ReviewSheet item={reviewing ? item : null} onClose={() => setReviewing(false)} />
+      <ReportSheet target={reporting ? { type: 'PORTFOLIO_ITEM', id: item.id, schoolId: item.schoolId } : null} onClose={() => setReporting(false)} />
     </SafeAreaView>
   );
 }

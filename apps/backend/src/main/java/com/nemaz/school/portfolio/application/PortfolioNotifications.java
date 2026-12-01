@@ -134,6 +134,9 @@ class PortfolioNotifications {
 	}
 
 	private void notifyOnce(List<UUID> recipients, String type, String sourceType, UUID sourceId, ItemRow item) {
+		if (item.hidden()) {
+			return; // taken down by a moderation case (U-27): nobody is told about it, now or later
+		}
 		Set<UUID> fresh = new LinkedHashSet<>();
 		for (UUID user : recipients) {
 			if (!this.notifications.alreadyNotified(user, type, sourceType, sourceId)) {

@@ -16,6 +16,8 @@ export interface ItemActions {
   feature: boolean;
   unfeature: boolean;
   comment: boolean;
+  /** The Report button of the item page (`capabilities.canReport`: the API says whether this viewer may report it). */
+  report: boolean;
 }
 
 export function itemActions(item: PortfolioItem): ItemActions {
@@ -31,12 +33,14 @@ export function itemActions(item: PortfolioItem): ItemActions {
     feature: !!c.canFeature && !item.featured,
     unfeature: !!c.canFeature && !!item.featured,
     comment: !!c.canComment,
+    report: !!c.canReport,
   };
 }
 
-/** True when the item shows any control at all (a card hides its action row otherwise). */
+/** True when the item shows any control at all (a card hides its action row otherwise). Reporting is on the item page only. */
 export function hasAnyAction(item: PortfolioItem): boolean {
-  return Object.values(itemActions(item)).some(Boolean);
+  const actions = itemActions(item);
+  return Object.entries(actions).some(([name, on]) => name !== "report" && on);
 }
 
 export const DECISIONS: readonly PortfolioDecision[] = ["APPROVE", "REQUEST_CHANGES", "REJECT"];

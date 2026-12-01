@@ -151,4 +151,10 @@ class DefaultNotificationService implements NotificationService {
 		return this.deliveries.suppressHeldBack(sourceType, sourceId, this.clock.instant());
 	}
 
+	@Override
+	@Transactional
+	public int archiveForSource(String sourceType, UUID sourceId) {
+		return this.store.archiveBySource(sourceType, sourceId, this.clock.instant());
+	}
+
 }

@@ -246,6 +246,27 @@ Settings (school scope, repeatable seed `R__20`): `portfolio.student_create.enab
 `portfolio.comments.guardians_enabled` true. Permission `school.portfolios.review` (`R__40`, `Permissions`; PLATFORM, COUNTRY,
 ORGANIZATION and SCHOOL administrators). Feature flag **`portfolio`** (the existing key; 403 `portfolio.feature_disabled`).
 
+## P9 Reporting and moderation (U-27)
+
+A portfolio item is a reportable target (`docs/Safeguarding_Rules.md` rules 30 to 35; code `PortfolioModeration`, migration `V20_01`).
+
+1. **Who may report:** exactly the people who may read the item now, because the report is resolved through `PortfolioAudience.find`
+   (P4), not through a second rule. Everybody else, drafts included, gets the same 404 as the item. The item says whether the caller
+   may report it (`capabilities.canReport`: false for its creator and for an item a case took down).
+2. **The case is about the creator** (the student, or the teacher who captured the item), who cannot report their own item (409
+   `moderation.cannot_report_own`); the student and their guardians can report an item a teacher captured.
+3. **HIDE and REMOVE** set `moderation_hidden_at`: the item is then visible to its creator only, in the single read, every list and
+   gallery, the guardian's `GET /me/portfolio`, the comments and the media policy (the same predicate, so they cannot disagree);
+   reviewers, teachers, guardians, classmates and administrators get 404. The school's moderators read it and its files through the
+   case. The status and the history are not touched, so nothing but the case's restore can show it again (a REMOVE cannot be
+   restored by the case).
+4. **A taken-down item** can be read and deleted by its creator, not edited, submitted or discussed (409 `moderation.content_held`).
+   No notification is sent about it, now or later.
+5. **Evidence hold:** while a case concerns an item (`moderation_case_id`), a delete only takes it out of every read; its text, tags,
+   comments and files are kept, and a file cannot be taken off it by an edit. The hold is released by a retention job (M21, U-27).
+
+Tests: `PortfolioModerationTest`, `PortfolioModerationNoTextLeakTest`, `AuthorizationMatrixTest` (`POST report a portfolio item`).
+
 ## Never in logs, events, audit or notifications
 
 The title, description, reflection, text, notes and comments of a portfolio exist in the portfolio tables and nowhere else. Audit

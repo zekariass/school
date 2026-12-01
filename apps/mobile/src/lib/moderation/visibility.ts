@@ -1,4 +1,6 @@
+import type { AnnouncementView } from '@/lib/announcements/types';
 import type { CommentView, PostView, StoryView } from '@/lib/feed/types';
+import type { PortfolioItem } from '@/lib/portfolio/types';
 
 /**
  * Where the Report action is offered. These are menu rules built only from what the API sent about the item (its status, `rights`,
@@ -26,6 +28,19 @@ export function canReportComment(comment: Pick<CommentView, 'status' | 'mine'>):
 export function canReportStory(story: Pick<StoryView, 'status' | 'author'>, viewerId: string | null | undefined): boolean {
   if (story.status !== 'PUBLISHED') return false;
   return !(viewerId && story.author.userId === viewerId);
+}
+
+/**
+ * A portfolio item is reportable when the API says so for this viewer (`capabilities.canReport`): they can see it, did not create it
+ * and no case has taken it down. A missing flag (an older API answer) is "no": the button is never guessed.
+ */
+export function canReportPortfolioItem(item: { capabilities: Pick<PortfolioItem['capabilities'], 'canReport'> }): boolean {
+  return item.capabilities.canReport === true;
+}
+
+/** An announcement is reportable when the API says so for this viewer (`can.canReport`): it reached them, it is not theirs, it is live. */
+export function canReportAnnouncement(announcement: { can: Pick<AnnouncementView['can'], 'canReport'> }): boolean {
+  return announcement.can.canReport === true;
 }
 
 /** A person is reportable when they are somebody else; whether the two share a class, school or conversation is the API's call. */
