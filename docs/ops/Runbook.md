@@ -2,7 +2,7 @@
 
 How the School platform is deployed, configured, backed up and operated. Written for M1.5 before any hosting account exists: every hostname, account id and secret below is a placeholder (`example.org`, `<ACCOUNT_ID>`). What is **verified** and what is **not** is stated per section; the verification status is summarised in section 14.
 
-Related: [Hosting_Options.md](Hosting_Options.md) (where to run it, costs, what the owner must decide), [../research/R2_Compatibility.md](../research/R2_Compatibility.md) (R2 behaviour and the manual smoke test), [../Implementation_Plan.md](../Implementation_Plan.md) (M1.5), `infra/deploy/` (the deployment kit), `scripts/ops/` (backup, restore drill, R2 smoke test).
+Related: [Hosting_Options.md](Hosting_Options.md) (where to run it, costs, what the owner must decide), [../research/R2_Compatibility.md](../research/R2_Compatibility.md) (R2 behaviour and the manual smoke test), [../Implementation_Plan.md](../Implementation_Plan.md) (M1.5), `infra/deploy/` (the deployment kit), `scripts/ops/` (backup, restore drill, R2 smoke test). Load testing: [Load_Testing.md](Load_Testing.md) (k6 scripts in `loadtest/`, seed, budgets, what to watch).
 
 ## 1. Environments
 

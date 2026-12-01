@@ -1915,6 +1915,8 @@ create table event_publication (
 );
 create index event_publication_serialized_event_hash_idx on event_publication using hash (serialized_event);
 create index event_publication_by_completion_date_idx on event_publication (completion_date);
+create index event_publication_incomplete_idx on event_publication (publication_date)   -- V23_01
+  where completion_date is null or status = 'PROCESSING';
 
 create table shedlock (                          -- cluster-wide locks for @Scheduled jobs (V0_02)
   name       varchar(64) primary key,
@@ -1937,6 +1939,10 @@ create table report_jobs (                       -- async report generation (§9
 ```
 
 *As built (M1b, `V1_07`):* `audit_logs` has monthly partitions `audit_logs_yYYYYmMM` (current month and three ahead, kept by a daily ShedLock job) plus a default partition `audit_logs_default` so a row outside every month never fails a business transaction; it should stay empty. `outcome` has a CHECK. UPDATE/DELETE are not revoked yet (single database role); no code path updates or deletes rows.
+
+*As built (M15b, `V23_01__event_publication_incomplete_index.sql`):* the outbox's resubmission job (`EventPublicationMaintenance.resubmitIncomplete`, every minute) reads the publications that are incomplete or PROCESSING; the partial index `event_publication_incomplete_idx (publication_date) where completion_date is null or status = 'PROCESSING'` holds exactly those rows, so the read stays a one-buffer index lookup while completed rows wait for the 03:30 purge (retention `P7D`). Load test on 62,000 rows: 5,351 buffers and 12 ms without the index, one buffer and 0.01 ms with it. It follows Spring Modulith's query text (JDBC repository, v2 layout): re-check it when Spring Modulith is upgraded (`EventPublicationIndexTest` checks the planner can serve the query from it).
+
+*As built (M15b, `V23_02__users_email_username_text_indexes.sql`):* two partial expression indexes, `ix_users_email_text ((email::text)) where email is not null` and `ix_users_username_text ((username::text)) where username is not null`, serve the sign-in lookups (`UserRepository.findByEmail`, `findByUsername`, `findActiveByVerifiedEmail`: password sign-in with an e-mail or username, e-mail one-time codes, invitations, user provisioning). `users.email` and `users.username` are `citext` with unique indexes on the citext value; the JPA lookups bind the value as `text`, so the predicate the planner sees is `(email)::text = $1`, which these indexes match (load test on 36,000 users: 0.145 ms per lookup against 8.5 ms). The identifier is normalised before the lookup, so the comparison keeps its meaning. `UserLookupIndexTest` checks the planner uses them. Other `citext` columns (`schools.slug`, `organizations.slug`) are looked up in small tables and have no extra index.
 
 *As built (M13d-a, `V18_01__platform_administration.sql`): support sessions and scheduled job runs.*
 - **`support_access_sessions`** (module `platformadmin`): a support agent's read-only window on one account (`agent_id`,
