@@ -115,7 +115,7 @@ public class SyncService {
 			throw new ApiException(HttpStatus.CONTENT_TOO_LARGE, "sync.payload_too_large");
 		}
 		this.limiter.consume("sync", user.userId().toString(), this.props.requestsPerMinute(), Duration.ofMinutes(1),
-				"sync.rate_limited");
+				"sync.rate_limited", RateLimiter.FailureMode.OPEN);
 		List<SyncOperationResult> results = new ArrayList<>(operations.size());
 		for (SyncOperationRequest op : operations) {
 			results.add(processOne(user, op));

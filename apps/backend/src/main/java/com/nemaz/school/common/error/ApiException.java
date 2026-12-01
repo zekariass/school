@@ -42,6 +42,13 @@ public class ApiException extends RuntimeException {
 		return ex;
 	}
 
+	/** 503 with a {@code Retry-After} header (seconds, at least 1): a dependency the request needs is unavailable. */
+	public static ApiException serviceUnavailable(String code, long retryAfterSeconds) {
+		ApiException ex = new ApiException(HttpStatus.SERVICE_UNAVAILABLE, code);
+		ex.retryAfterSeconds = Math.max(1, retryAfterSeconds);
+		return ex;
+	}
+
 	public static ApiException badRequest(String code, Object... args) {
 		return new ApiException(HttpStatus.BAD_REQUEST, code, args);
 	}

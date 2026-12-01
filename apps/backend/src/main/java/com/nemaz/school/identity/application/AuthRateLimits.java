@@ -2,14 +2,19 @@ package com.nemaz.school.identity.application;
 
 import java.time.Duration;
 
+import com.nemaz.school.common.web.ClientRequests;
 import com.nemaz.school.system.RateLimiter;
+import com.nemaz.school.system.RateLimiter.FailureMode;
 
 import org.springframework.stereotype.Component;
 
 /**
  * The sign-in rate limits (fixed windows in Redis); exceeding one is 429
  * {@code auth.rate_limited} with {@code Retry-After}. Limits per destination or identifier
- * apply whether or not an account exists, so they do not reveal accounts either.
+ * apply whether or not an account exists, so they do not reveal accounts either. Per-address limits
+ * count an IPv6 client by its /64 network ({@link ClientRequests#addressBucket}). Every limit here
+ * fails closed: when Redis cannot be reached the attempt is refused with 503
+ * {@code rate_limit.unavailable} before anything is looked up, sent or counted.
  */
 @Component
 public class AuthRateLimits {
@@ -23,37 +28,39 @@ public class AuthRateLimits {
 	}
 
 	/** 5 per destination per hour; 30 per client address per hour. */
-	void otpRequest(String destination, String ip) {
-		this.limiter.consume("otp-request-destination", destination, 5, Duration.ofHours(1), CODE);
+	void otpRequest(String destination, String address) {
+		String ip = ClientRequests.addressBucket(address);
+		this.limiter.consume("otp-request-destination", destination, 5, Duration.ofHours(1), CODE, FailureMode.CLOSED);
 		if (ip != null) {
-			this.limiter.consume("otp-request-ip", ip, 30, Duration.ofHours(1), CODE);
+			this.limiter.consume("otp-request-ip", ip, 30, Duration.ofHours(1), CODE, FailureMode.CLOSED);
 		}
 	}
 
 	/** 10 per destination per 15 minutes. */
 	void otpVerify(String destination) {
-		this.limiter.consume("otp-verify-destination", destination, 10, Duration.ofMinutes(15), CODE);
+		this.limiter.consume("otp-verify-destination", destination, 10, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
 	}
 
 	/**
 	 * Invitation codes go to destinations that may have no account (the only place that happens): 3 per destination
 	 * and 20 per client address per hour.
 	 */
-	void inviteOtpRequest(String destination, String ip) {
-		this.limiter.consume("invite-otp-destination", destination, 3, Duration.ofHours(1), CODE);
+	void inviteOtpRequest(String destination, String address) {
+		String ip = ClientRequests.addressBucket(address);
+		this.limiter.consume("invite-otp-destination", destination, 3, Duration.ofHours(1), CODE, FailureMode.CLOSED);
 		if (ip != null) {
-			this.limiter.consume("invite-otp-ip", ip, 20, Duration.ofHours(1), CODE);
+			this.limiter.consume("invite-otp-ip", ip, 20, Duration.ofHours(1), CODE, FailureMode.CLOSED);
 		}
 	}
 
 	/** 10 invitation-code checks per destination per 15 minutes. */
 	void inviteOtpVerify(String destination) {
-		this.limiter.consume("invite-otp-verify-destination", destination, 10, Duration.ofMinutes(15), CODE);
+		this.limiter.consume("invite-otp-verify-destination", destination, 10, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
 	}
 
 	/** 30 per administrator per 15 minutes: user lookups must not become an enumeration tool. */
 	void userLookup(java.util.UUID actorId) {
-		this.limiter.consume("user-lookup-actor", actorId.toString(), 30, Duration.ofMinutes(15), CODE);
+		this.limiter.consume("user-lookup-actor", actorId.toString(), 30, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
 	}
 
 	/**
@@ -62,16 +69,18 @@ public class AuthRateLimits {
 	 * kind per address. The prefix key makes guessing the rest of a code that is almost known as slow as
 	 * guessing a whole one.
 	 */
-	void loginCodeAttempt(String ip, String prefix) {
+	void loginCodeAttempt(String address, String prefix) {
+		String ip = ClientRequests.addressBucket(address);
 		if (ip != null) {
-			this.limiter.consume("login-code-ip-total", ip, 300, Duration.ofMinutes(15), CODE);
-			this.limiter.check("login-code-ip-failed", ip, 20, Duration.ofMinutes(15), CODE);
+			this.limiter.consume("login-code-ip-total", ip, 300, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
+			this.limiter.check("login-code-ip-failed", ip, 20, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
 		}
-		this.limiter.check("login-code-prefix-failed", prefix, 10, Duration.ofMinutes(15), CODE);
+		this.limiter.check("login-code-prefix-failed", prefix, 10, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
 	}
 
 	/** Counts one failed login-code attempt against the address and the code prefix. */
-	void loginCodeFailed(String ip, String prefix) {
+	void loginCodeFailed(String address, String prefix) {
+		String ip = ClientRequests.addressBucket(address);
 		if (ip != null) {
 			countFailure("login-code-ip-failed", ip, 20);
 		}
@@ -80,18 +89,25 @@ public class AuthRateLimits {
 
 	private void countFailure(String bucket, String key, int limit) {
 		try {
-			this.limiter.consume(bucket, key, limit, Duration.ofMinutes(15), CODE);
+			this.limiter.consume(bucket, key, limit, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
 		}
 		catch (com.nemaz.school.common.error.ApiException ex) {
 			// Over the limit: the next attempt is refused by loginCodeAttempt; this one stays a plain 400.
 		}
 	}
 
+	/** 10 password changes (right or wrong current password) per account per 15 minutes. */
+	void passwordChange(java.util.UUID userId) {
+		this.limiter.consume("password-change-user", userId.toString(), 10, Duration.ofMinutes(15), CODE,
+				FailureMode.CLOSED);
+	}
+
 	/** 10 per identifier and 50 per client address per 15 minutes. */
-	void password(String identifier, String ip) {
-		this.limiter.consume("password-identifier", identifier, 10, Duration.ofMinutes(15), CODE);
+	void password(String identifier, String address) {
+		String ip = ClientRequests.addressBucket(address);
+		this.limiter.consume("password-identifier", identifier, 10, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
 		if (ip != null) {
-			this.limiter.consume("password-ip", ip, 50, Duration.ofMinutes(15), CODE);
+			this.limiter.consume("password-ip", ip, 50, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
 		}
 	}
 

@@ -1,0 +1,224 @@
+package com.nemaz.school.audit;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+import com.nemaz.school.IntegrationTest;
+import com.nemaz.school.common.id.Ids;
+import com.nemaz.school.support.Personas;
+import org.junit.jupiter.api.Test;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/**
+ * The append-only guards of {@code consent_records}, {@code audit_logs} (every partition, also ones created later) and
+ * {@code point_transactions}: UPDATE, DELETE and TRUNCATE are refused in any transaction of the application; an insert works;
+ * only a transaction that set the transaction-local {@code school.retention_purge} may delete (never update), and only the
+ * named retention jobs set it.
+ */
+@IntegrationTest
+class AppendOnlyTablesTest {
+
+	@Autowired
+	JdbcTemplate jdbc;
+
+	@Autowired
+	TransactionTemplate tx;
+
+	@Autowired
+	Personas personas;
+
+	/** Deletes through the retention escape hatch, as a retention job does. */
+	private int purge(String sql, Object... args) {
+		Integer deleted = this.tx.execute((status) -> {
+			this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
+			return this.jdbc.update(sql, args);
+		});
+		return (deleted != null) ? deleted : 0;
+	}
+
+	/** A statement in an ordinary application transaction (what any request path runs in). */
+	private void inRequestTransaction(String sql, Object... args) {
+		this.tx.executeWithoutResult((status) -> this.jdbc.update(sql, args));
+	}
+
+	private void assertRefused(String table, String sql, Object... args) {
+		assertThatThrownBy(() -> inRequestTransaction(sql, args)).as(sql).hasMessageContaining(table + " is append-only");
+		// outside a transaction too
+		assertThatThrownBy(() -> this.jdbc.update(sql, args)).as(sql).hasMessageContaining(table + " is append-only");
+	}
+
+	/** TRUNCATE is transactional: the attempt runs in a transaction that is rolled back whatever happens. */
+	private void assertTruncateRefused(String table) {
+		assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
+			status.setRollbackOnly();
+			this.jdbc.execute("truncate " + table);
+		})).hasMessageContaining(table + " is append-only");
+	}
+
+	private UUID newUser() {
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into users (id, given_name, display_name, phone_e164, status) values (?, 'Ledger', 'Ledger test', ?, 'ACTIVE')",
+				id, Personas.newPhone());
+		return id;
+	}
+
+	@Test
+	void consentRecordsRefuseUpdateDeleteAndTruncate() {
+		UUID subject = newUser();
+		UUID version = this.jdbc.queryForObject("select id from policy_versions order by id limit 1", UUID.class);
+		UUID id = Ids.newId();
+		this.tx.executeWithoutResult((status) -> this.jdbc.update("""
+				insert into consent_records (id, policy_version_id, consent_type, subject_user_id, granted_by_name, decision, method,
+				                             recorded_by)
+				values (?, ?, 'MEDIA_PUBLICATION', ?, 'Paper guardian', 'GRANTED', 'PAPER_RECORDED_BY_SCHOOL', ?)""", id, version,
+				subject, subject));
+		try {
+			assertRefused("consent_records", "update consent_records set decision = 'DENIED' where id = ?", id);
+			assertRefused("consent_records", "delete from consent_records where id = ?", id);
+			assertTruncateRefused("consent_records");
+			// the escape hatch lets a delete through, never an update
+			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
+				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
+				this.jdbc.update("update consent_records set decision = 'DENIED' where id = ?", id);
+			})).hasMessageContaining("consent_records is append-only");
+			assertThat(this.jdbc.queryForObject("select decision from consent_records where id = ?", String.class, id))
+				.isEqualTo("GRANTED");
+		}
+		finally {
+			assertThat(purge("delete from consent_records where id = ?", id)).isEqualTo(1);
+		}
+		// the setting is transaction-local: the next transaction is guarded again
+		UUID second = Ids.newId();
+		this.jdbc.update("""
+				insert into consent_records (id, policy_version_id, consent_type, subject_user_id, granted_by_name, decision, method,
+				                             recorded_by)
+				values (?, ?, 'MEDIA_PUBLICATION', ?, 'Paper guardian', 'DENIED', 'PAPER_RECORDED_BY_SCHOOL', ?)""", second, version,
+				subject, subject);
+		try {
+			assertRefused("consent_records", "delete from consent_records where id = ?", second);
+		}
+		finally {
+			assertThat(purge("delete from consent_records where id = ?", second)).isEqualTo(1);
+		}
+		this.jdbc.update("delete from users where id = ?", subject);
+	}
+
+	@Test
+	void auditLogsRefuseUpdateDeleteAndTruncateInEveryPartition() {
+		String marker = "test.append_only." + UUID.randomUUID();
+		this.jdbc.update("insert into audit_logs (action, outcome) values (?, 'SUCCESS')", marker);
+		try {
+			assertRefused("audit_logs", "update audit_logs set outcome = 'DENIED' where action = ?", marker);
+			assertRefused("audit_logs", "delete from audit_logs where action = ?", marker);
+			assertTruncateRefused("audit_logs");
+			// a partition addressed directly is guarded as well
+			String partition = this.jdbc.queryForObject("select tableoid::regclass::text from audit_logs where action = ?",
+					String.class, marker);
+			assertRefused("audit_logs", "delete from " + partition + " where action = ?", marker);
+		}
+		finally {
+			assertThat(purge("delete from audit_logs where action = ?", marker)).isEqualTo(1);
+		}
+
+		// every partition carries the row trigger, the default one included
+		List<String> unguarded = this.jdbc.queryForList("""
+				select c.relname from pg_inherits i join pg_class c on c.oid = i.inhrelid
+				where i.inhparent = 'audit_logs'::regclass
+				  and not exists (select 1 from pg_trigger t where t.tgrelid = c.oid and t.tgname = 'tr_audit_logs_append_only')""",
+				String.class);
+		assertThat(unguarded).isEmpty();
+
+		// a partition created later (as the monthly maintenance does) gets the trigger without any migration
+		String later = "audit_logs_y2099m01";
+		this.jdbc.execute("create table if not exists " + later + " partition of audit_logs for values from ('2099-01-01 00:00:00+00') "
+				+ "to ('2099-02-01 00:00:00+00')");
+		try {
+			this.jdbc.update("insert into audit_logs (occurred_at, action, outcome) values ('2099-01-15 00:00:00+00', ?, 'SUCCESS')",
+					marker);
+			assertRefused("audit_logs", "update audit_logs set outcome = 'DENIED' where action = ?", marker);
+			assertRefused("audit_logs", "delete from " + later + " where action = ?", marker);
+			assertThat(purge("delete from audit_logs where action = ?", marker)).isEqualTo(1);
+		}
+		finally {
+			this.jdbc.execute("drop table if exists " + later);
+		}
+	}
+
+	@Test
+	void pointTransactionsRefuseUpdateDeleteAndTruncate() {
+		UUID schoolId = this.personas.newSchool("Ledger school");
+		UUID student = this.personas.newStudent(schoolId, "Ledger Kid");
+		UUID category = Ids.newId();
+		this.jdbc.update("insert into point_categories (id, school_id, name_i18n) values (?, ?, '{\"en\": \"Ledger\"}')", category,
+				schoolId);
+		Map<String, Object> ctx = Map.of("school_id", schoolId, "student_id", student, "year_id",
+				this.personas.currentYear(schoolId), "category_id", category);
+		UUID id = Ids.newId();
+		this.tx.executeWithoutResult((status) -> this.jdbc.update("""
+				insert into point_transactions (id, school_id, student_id, context, academic_year_id, category_id, polarity, points,
+				                                awarder_role)
+				values (?, ?, ?, 'SCHOOL', ?, ?, 'POSITIVE', 1, 'SYSTEM')""", id, ctx.get("school_id"), ctx.get("student_id"),
+				ctx.get("year_id"), ctx.get("category_id")));
+		try {
+			assertRefused("point_transactions", "update point_transactions set points = 10 where id = ?", id);
+			assertRefused("point_transactions", "delete from point_transactions where id = ?", id);
+			assertTruncateRefused("point_transactions");
+			assertThat(this.jdbc.queryForObject("select points from point_transactions where id = ?", Integer.class, id)).isEqualTo(1);
+		}
+		finally {
+			assertThat(purge("delete from point_transactions where id = ?", id)).isEqualTo(1);
+			this.jdbc.update("delete from point_categories where id = ?", category);
+		}
+	}
+
+	/**
+	 * Only the named retention jobs open the escape hatch, and only for their own transaction ({@code set_config(..., true)},
+	 * never a session setting that would stay on a pooled connection); no request or user input reaches it.
+	 */
+	@Test
+	void onlyTheRetentionJobsSetTheEscapeHatchAndOnlyTransactionLocally() throws IOException {
+		Pattern setting = Pattern.compile("retention_purge");
+		Pattern local = Pattern.compile("set_config\\('school\\.retention_purge', 'on', true\\)");
+		List<String> users;
+		try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
+			users = files.filter((f) -> f.toString().endsWith(".java")).filter((f) -> {
+				try {
+					String source = Files.readString(f);
+					if (!setting.matcher(source).find()) {
+						return false;
+					}
+					Matcher any = setting.matcher(source);
+					int mentions = 0;
+					while (any.find()) {
+						mentions++;
+					}
+					Matcher ok = local.matcher(source);
+					int locals = 0;
+					while (ok.find()) {
+						locals++;
+					}
+					assertThat(locals).as("every use in %s is transaction-local", f).isEqualTo(mentions);
+					return true;
+				}
+				catch (IOException ex) {
+					throw new java.io.UncheckedIOException(ex);
+				}
+			}).map((f) -> f.getFileName().toString()).sorted().toList();
+		}
+		assertThat(users).containsExactly("ModerationRetention.java", "SafeguardingRetention.java");
+	}
+
+}

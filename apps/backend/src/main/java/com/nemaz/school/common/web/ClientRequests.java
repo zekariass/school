@@ -48,6 +48,28 @@ public final class ClientRequests {
 		return request.getRemoteAddr();
 	}
 
+	/**
+	 * The key per-address limits count under: an IPv4 address as is ({@code v4:a.b.c.d}), an IPv6 address by its /64 network
+	 * ({@code v6:} and 16 hex digits), because one home, phone or server usually holds a whole /64 and can rotate addresses
+	 * inside it. {@code null} stays {@code null}; a value that is not an IP literal is returned unchanged (no name lookup).
+	 */
+	public static String addressBucket(String ip) {
+		if (ip == null || ip.isBlank()) {
+			return null;
+		}
+		String literal = ip.trim();
+		try {
+			byte[] raw = java.net.InetAddress.ofLiteral(literal.replace("[", "").replace("]", "")).getAddress();
+			if (raw.length == 16) {
+				return "v6:" + java.util.HexFormat.of().formatHex(raw, 0, 8);
+			}
+			return "v4:" + java.net.InetAddress.getByAddress(raw).getHostAddress();
+		}
+		catch (IllegalArgumentException | java.net.UnknownHostException ex) {
+			return literal;
+		}
+	}
+
 	public static String userAgent() {
 		HttpServletRequest request = current();
 		if (request == null) {

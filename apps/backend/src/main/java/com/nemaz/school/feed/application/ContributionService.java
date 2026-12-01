@@ -133,7 +133,7 @@ public class ContributionService {
 			throw ApiException.conflict("class.archived");
 		}
 		this.limiter.consume("feed-contribution-user", user.userId().toString(), CONTRIBUTIONS_PER_DAY, Duration.ofDays(1),
-				"feed.rate_limited");
+				"feed.rate_limited", RateLimiter.FailureMode.OPEN);
 		boolean approval = student || this.access.settings().parentApprovalRequired(schoolId);
 		if (!approval && !cmd.media().isEmpty() && cmd.studentIds().isEmpty()) {
 			throw ApiException.badRequest("feed.contribution_needs_tag");
