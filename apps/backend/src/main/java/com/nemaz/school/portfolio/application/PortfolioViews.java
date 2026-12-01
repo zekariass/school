@@ -135,15 +135,18 @@ public class PortfolioViews {
 	PortfolioItemCapabilities capabilities(CurrentUser user, ItemRow item, Relation rel, PortfolioVisibility effective) {
 		PortfolioStatus s = item.status();
 		boolean studentWrites = rel.self() && item.createdBy().equals(item.studentId()) && this.settings.studentCreate(item.schoolId());
-		boolean editable = studentWrites && (s == PortfolioStatus.DRAFT || s == PortfolioStatus.CHANGES_REQUESTED);
+		// an item a moderation case took down (only its creator still reads it) can be deleted but not changed, sent or discussed
+		boolean editable = !item.hidden() && studentWrites && (s == PortfolioStatus.DRAFT || s == PortfolioStatus.CHANGES_REQUESTED);
 		boolean delete = (studentWrites && (s == PortfolioStatus.DRAFT || s == PortfolioStatus.SUBMITTED
 				|| s == PortfolioStatus.CHANGES_REQUESTED)) || (rel.reviewer() && s != PortfolioStatus.DRAFT);
 		boolean guardianVisible = effective.rank() >= PortfolioVisibility.GUARDIANS.rank();
-		boolean comment = s == PortfolioStatus.APPROVED && guardianVisible && (rel.self() || rel.reviewer()
+		boolean comment = !item.hidden() && s == PortfolioStatus.APPROVED && guardianVisible && (rel.self() || rel.reviewer()
 				|| (rel.ownGuardian() && this.settings.guardianComments(item.schoolId())));
+		// a person may report what they can see and did not create (the API refuses the rest: 404 for unseen, 409 for own content)
+		boolean report = !item.hidden() && s != PortfolioStatus.DRAFT && !item.createdBy().equals(user.userId());
 		return new PortfolioItemCapabilities(editable, editable, delete, rel.reviewer() && s == PortfolioStatus.SUBMITTED,
 				(rel.self() || rel.reviewer()) && s == PortfolioStatus.APPROVED, rel.reviewer() && s == PortfolioStatus.ARCHIVED,
-				rel.reviewer() && s == PortfolioStatus.APPROVED, comment, false);
+				rel.reviewer() && s == PortfolioStatus.APPROVED, comment, false, report);
 	}
 
 	private Map<UUID, String> latestNotes(Collection<UUID> ids) {

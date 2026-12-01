@@ -5944,6 +5944,8 @@ export interface components {
             parentId?: string;
         };
         AnnouncementAbilities: {
+            /** @description The caller may report this announcement (POST /moderation/reports with targetType ANNOUNCEMENT): a published one that reached them or that they may open as an audience member, not their own, not one a moderation case took down */
+            canReport: boolean;
             delete: boolean;
             edit: boolean;
             publish: boolean;
@@ -8462,7 +8464,7 @@ export interface components {
             /** Format: int64 */
             sizeBytes?: number;
             /** @enum {string} */
-            status: "PENDING_UPLOAD" | "UPLOADED" | "PROCESSING" | "READY" | "FAILED" | "QUARANTINED" | "DELETED";
+            status: "PENDING_UPLOAD" | "UPLOADED" | "SCANNING" | "PROCESSING" | "READY" | "FAILED" | "QUARANTINED" | "DELETED";
             variants: ("THUMB" | "SMALL" | "MEDIUM" | "LARGE" | "HLS_MASTER" | "POSTER" | "PDF_PREVIEW")[];
             /** Format: int32 */
             width?: number;
@@ -8680,7 +8682,7 @@ export interface components {
             /** Format: uuid */
             targetId: string;
             /** @enum {string} */
-            targetType: "POST" | "POST_COMMENT" | "STORY" | "MESSAGE" | "USER" | "PORTFOLIO_ITEM" | "TUTOR_PROFILE" | "LIBRARY_RESOURCE" | "MEDIA";
+            targetType: "POST" | "POST_COMMENT" | "STORY" | "MESSAGE" | "USER" | "PORTFOLIO_ITEM" | "ANNOUNCEMENT" | "TUTOR_PROFILE" | "LIBRARY_RESOURCE" | "MEDIA";
         };
         ModerationReviewContent: {
             items?: components["schemas"]["ModerationReviewItem"][];
@@ -9147,6 +9149,8 @@ export interface components {
             canDelete?: boolean;
             canEdit?: boolean;
             canFeature?: boolean;
+            /** @description The caller may report this item (the moderation report: POST /moderation/reports with targetType PORTFOLIO_ITEM). False for its own creator and for an item a moderation case has taken down */
+            canReport?: boolean;
             canReview?: boolean;
             canShareToStory?: boolean;
             canSubmit?: boolean;

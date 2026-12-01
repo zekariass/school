@@ -34,6 +34,9 @@ import org.springframework.transaction.annotation.Transactional;
  * that is not ACTIVE (safeguarding);</li>
  * <li>while the school is ACTIVE: the <b>student</b> (ACTIVE in the school), in every status; the item's <b>reviewers</b> (ACTIVE
  * LEAD or CO_TEACHER of the item's class, a SUBJECT_TEACHER whose subject is the item's, a class manager), any status except DRAFT;</li>
+ * <li>an item that a moderation case has taken down (<code>moderation_hidden_at</code>, U-27) is visible to its <b>creator</b> only
+ * (when the rules above give it to them), so that the lists, the single read and the media policy cannot disagree; moderators read it through the
+ * case-bound reader of {@code PortfolioModeration};</li>
  * <li>for APPROVED items only, by <em>effective</em> visibility (the lower of the item's and the school cap): GUARDIANS and up
  * the student's own guardians (ACTIVE link, not custody-restricted, {@code can_view_academics}, the student ACTIVE in the
  * school); CLASS and up the ACTIVE students and teachers of the item's class while the student is still ACTIVE in it; SCHOOL the
@@ -155,7 +158,9 @@ public class PortfolioAudience {
 		String inSchool = "(" + rank.sql() + " >= 3 and (exists (select 1 from school_students pa_ms where pa_ms.school_id = " + i
 				+ ".school_id and pa_ms.student_id = :pa_user and pa_ms.status = 'ACTIVE') or exists (select 1 from school_staff"
 				+ " pa_mt where pa_mt.school_id = " + i + ".school_id and pa_mt.user_id = :pa_user and pa_mt.status = 'ACTIVE')))";
-		String sql = i + ".deleted_at is null and ((" + i + ".status <> 'DRAFT' and " + oversight.sql() + ") or (" + schoolActive(i)
+		// an item taken down by a moderation case (U-27) is read by its creator only: the moderators read it through the case
+		String sql = i + ".deleted_at is null and (" + i + ".moderation_hidden_at is null or " + i + ".created_by = :pa_user) and (("
+				+ i + ".status <> 'DRAFT' and " + oversight.sql() + ") or (" + schoolActive(i)
 				+ " and (" + self + " or (" + i + ".status <> 'DRAFT' and " + teachers.sql() + ") or (" + i
 				+ ".status = 'APPROVED' and (" + guardian + " or " + inClass + " or " + inSchool + ")))))";
 		return new SqlFragment(sql, params);

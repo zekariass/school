@@ -99,7 +99,7 @@ class DefaultMediaService implements MediaService {
 			throw ApiException.forbidden("media.forbidden");
 		}
 		if (m.getStatus() != MediaStatus.READY) {
-			throw ApiException.conflict("media.not_ready");
+			throw MediaReads.notReady(m.getStatus());
 		}
 		return info;
 	}

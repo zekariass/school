@@ -1060,6 +1060,8 @@ There is no `media_access` ACL (R-30). Media is read only through its owning obj
 - `media_variants.variant` has a CHECK on the listed values; only `THUMB`, `SMALL`, `MEDIUM` and `PDF_PREVIEW` are produced so far. Variant keys are `.../{mediaId}/{variant}` with the variant lower-cased and no extension.
 - The deferred columns exist now: `users.avatar_media_id`, `schools.logo_media_id`, `schools.cover_media_id`, `organizations.logo_media_id` (FK to `media`, `ON DELETE SET NULL`, partial indexes). Media rows are soft-deleted (`status = DELETED`), so the FKs matter only for manual clean-up.
 
+**As built (U-11 malware scanning, `V21_01__media_malware_scan.sql`):** `media.status` gains `SCANNING` (CHECK `PENDING_UPLOAD|UPLOADED|SCANNING|PROCESSING|READY|FAILED|QUARANTINED|DELETED`). Every file that is not an image goes `UPLOADED`, `SCANNING`, `PROCESSING`, `READY` (or `QUARANTINED`); images keep their re-encode and skip the scan. New columns: `scan_attempts int` (attempts that ended in a retryable error), `scan_started_at` (when the file entered the scan: the maximum waiting time counts from it), `scan_next_at` (a lease while a worker scans, the back-off after an error; the sweep takes `SCANNING` rows whose `scan_next_at` has passed), `scanned_at` and `scanned_by` (set only by a CLEAN verdict; `Media.ready()` refuses a non-image without `scanned_at`), `scan_signature` (the scanner's signature as a short code, CHECK `^[A-Za-z0-9._-]{1,64}$`, only for infected files, never exposed by the API), `quarantined_at` and `original_purged_at` (the object of a quarantined file is deleted after `school.media.scanner.quarantine-retention`, the row stays). `failure_reason` is `scan_infected` or `scan_failed` for scan quarantines. Indexes `ix_media_scan_due` (partial on `SCANNING`) and `ix_media_quarantined`. The migration sends non-image rows that were `UPLOADED`, `PROCESSING` or `READY` back to `SCANNING` (they were never scanned). Documents are uploaded to `.../{mediaId}/upload` and copied by the scan to `object_key` (`.../original`), so the bytes scanned are the bytes served; `object_key` stays unique and never changes.
+
 ### 4.10 Social: feed & stories (P1)
 
 ```sql
@@ -1704,7 +1706,7 @@ create table content_reports (                   -- R-18 step 1
   id              uuid primary key default uuidv7(),
   reporter_id     uuid not null references users,
   school_id       uuid references schools,
-  target_type     text not null,                 -- POST|POST_COMMENT|STORY|MESSAGE|USER|PORTFOLIO_ITEM|TUTOR_PROFILE|LIBRARY_RESOURCE|MEDIA
+  target_type     text not null,                 -- POST|POST_COMMENT|STORY|MESSAGE|USER|PORTFOLIO_ITEM|ANNOUNCEMENT|TUTOR_PROFILE|LIBRARY_RESOURCE|MEDIA
   target_id       uuid not null,
   reason_code     text not null,                 -- SPAM|HARASSMENT|INAPPROPRIATE|SAFETY_CONCERN|COPYRIGHT|PRIVACY|INACCURATE|OTHER
   details         text,
@@ -3896,5 +3898,7 @@ Historical access (§12): FORMER members keep read access to content from their 
 | D38 attendance: manual and QR only | §4.34 (no geofences, devices or NFC) |
 | D39 transfer is a status only | `school_students.status = TRANSFERRED` (§4.35) |
 | D40 timetable: manual builder, no generator | §4.30 |
+
+*As built: U-27 report hooks (1 December 2026, `V20_01__report_hooks.sql`).* `portfolio_items` and `announcements` each gain `moderation_case_id uuid` (some case concerns this content: an evidence hold, never cleared by moderation) and `moderation_hidden_at timestamptz` (a HIDE or REMOVE took it down: only the creator or author reads it, only the case shows it again), both nullable and without a foreign key, with a partial index on `moderation_case_id`, exactly like `posts` (V13_01). `moderation_cases.target_type` accepts `ANNOUNCEMENT` (`PORTFOLIO_ITEM` was already there); `content_reports.target_type` has no check. No other table changed: the status and the append-only history of a portfolio item are not touched by moderation, and the text of an announcement stays in `announcements`, its revisions and the recipient snapshot.
 
 *As built: scope-revision cleanup (27 November 2026, `V14_01__scope_cleanup.sql`).* The migration deletes the unused feature flags (`courses`, `marketplace`, `tutoring`, `ai_copilot`, `ai_student_tutor`) with their `plan_entitlements` and `feature_overrides` rows, and narrows these checks: `moderation_cases.target_type` loses `COURSE`, `TUTOR_REVIEW` and `AI_OUTPUT` (`content_reports.target_type` has no check and follows its case); `events.scope_type` loses `COURSE` and the column `events.course_id` is dropped; `policy_documents.policy_type` and `consent_records.consent_type` lose `RECORDING` and `TRANSCRIPTION` (`AI_PROCESSING` stays). Before narrowing, the migration raises an exception naming the table if any row still holds a removed value, so nothing is deleted silently. Not changed: the `media.purpose` values `COURSE`, `RECORDING` and `TRANSCRIPT`, and `consent_records.scope_ref_type` (`TUTORING_RELATIONSHIP`, `COURSE`, `VIDEO_ROOM`).

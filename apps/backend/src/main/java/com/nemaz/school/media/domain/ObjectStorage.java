@@ -37,6 +37,12 @@ public interface ObjectStorage {
 
 	void put(String key, byte[] content, String contentType);
 
+	/**
+	 * Copies the object inside the store (content type and other metadata are kept), replacing {@code toKey}. The malware
+	 * scan uses it to move an upload from the key the client could write to into a key only the server writes, and scans the copy.
+	 */
+	void copy(String fromKey, String toKey);
+
 	/** Deletes the object; a missing object is not an error. */
 	void delete(String key);
 

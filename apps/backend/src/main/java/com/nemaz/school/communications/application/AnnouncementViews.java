@@ -67,6 +67,10 @@ public class AnnouncementViews {
 		if (!mayManage && !(live(row) && readable(user, profile, manager, row.id()))) {
 			throw ApiException.notFound("announcement.not_found");
 		}
+		if (row.hidden() && !row.authorId().equals(user.userId())) {
+			// taken down by a moderation case (U-27): the author reads it, nobody else (managers included); moderators use the case
+			throw ApiException.notFound("announcement.not_found");
+		}
 		return build(user, row, profile, mayManage);
 	}
 
@@ -78,6 +82,14 @@ public class AnnouncementViews {
 
 	/** The author and managers pass; a reader of a live announcement gets 403; everybody else 404. */
 	void requireMayManage(CurrentUser user, AnnRow row) {
+		if (row.hidden()) {
+			// taken down by a moderation case (U-27): it does not exist for anybody but its author, and the author cannot change,
+			// send, withdraw or report on it; only the case can show it again
+			if (!row.authorId().equals(user.userId())) {
+				throw ApiException.notFound("announcement.not_found");
+			}
+			throw ApiException.conflict("moderation.content_held");
+		}
 		if (row.authorId().equals(user.userId()) || this.access.manager(user, row.schoolId())) {
 			return;
 		}
@@ -133,10 +145,14 @@ public class AnnouncementViews {
 		AnnouncementMine mine = mine(user, row, profile);
 		boolean live = live(row);
 		boolean open = row.status() == AnnouncementStatus.DRAFT || row.status() == AnnouncementStatus.SCHEDULED;
-		AnnouncementAbilities can = new AnnouncementAbilities(mayManage && row.status() != AnnouncementStatus.WITHDRAWN,
-				mayManage && open, mayManage && open, mayManage && row.status() == AnnouncementStatus.PUBLISHED,
-				mayManage && open, mayManage && live,
-				mayManage && row.status() == AnnouncementStatus.PUBLISHED && row.requiresAcknowledgement());
+		boolean manage = mayManage && !row.hidden();
+		// reportable: published, reached the person as an audience member (managers only as such), not their own, not taken down
+		boolean report = row.status() == AnnouncementStatus.PUBLISHED && !row.hidden() && !row.authorId().equals(user.userId())
+				&& readable(user, profile, false, row.id());
+		AnnouncementAbilities can = new AnnouncementAbilities(manage && row.status() != AnnouncementStatus.WITHDRAWN,
+				manage && open, manage && open, manage && row.status() == AnnouncementStatus.PUBLISHED,
+				manage && open, manage && live,
+				manage && row.status() == AnnouncementStatus.PUBLISHED && row.requiresAcknowledgement(), report);
 		List<AnnouncementChannel> channels = mayManage ? row.channels() : null;
 		return new AnnouncementView(id, row.schoolId(), schoolName, row.authorId(),
 				(author != null) ? author.displayName() : null, row.type(), row.status(), row.title(),

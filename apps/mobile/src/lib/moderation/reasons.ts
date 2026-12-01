@@ -27,6 +27,8 @@ export const INTRO_LABEL = {
   STORY: 'mobile.moderation.intro.story',
   MESSAGE: 'mobile.moderation.intro.message',
   USER: 'mobile.moderation.intro.person',
+  PORTFOLIO_ITEM: 'mobile.moderation.intro.portfolioItem',
+  ANNOUNCEMENT: 'mobile.moderation.intro.announcement',
 } as const;
 
 export function isOfferedReason(value: unknown): value is OfferedReason {

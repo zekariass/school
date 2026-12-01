@@ -23,6 +23,13 @@ public class SecurityTestConfiguration {
 		return new RecordingPushSender();
 	}
 
+	/** Replaces the configured malware scanner: clean unless the content says otherwise or a test makes it fail. */
+	@Bean
+	@Primary
+	ControllableScanner controllableScanner() {
+		return new ControllableScanner();
+	}
+
 	@Bean
 	DomainEventRecorder domainEventRecorder() {
 		return new DomainEventRecorder();

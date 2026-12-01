@@ -107,7 +107,20 @@ export function ContentBody({ content }: { content: ReviewContent }) {
   );
 }
 
-const ITEM_STATUSES = ["PUBLISHED", "VISIBLE", "HIDDEN", "DELETED", "EXPIRED"] as const;
+const ITEM_STATUSES = [
+  "PUBLISHED",
+  "VISIBLE",
+  "HIDDEN",
+  "DELETED",
+  "EXPIRED",
+  "DRAFT",
+  "SUBMITTED",
+  "CHANGES_REQUESTED",
+  "APPROVED",
+  "REJECTED",
+  "ARCHIVED",
+  "WITHDRAWN",
+] as const;
 
 function ItemCard({ item }: { item: ReviewItem }) {
   const t = useTranslations("moderation.content");

@@ -13,7 +13,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { policyFor, type FileProblem } from "@/lib/media/policies";
 import { useMediaPolicies } from "@/lib/media/queries";
 import { UploadError, uploadMedia } from "@/lib/media/upload";
-import { IDLE, isBusy, uploadReducer, type UploadFailure } from "@/lib/media/upload-state";
+import { IDLE, isBusy, stageMessageKey, uploadReducer, type UploadFailure } from "@/lib/media/upload-state";
 import { SP } from "@/lib/school/access";
 import { asImportFile, checkImportFile, CSV_MIME, templateName, XLSX_MIME, type ImportFileProblem } from "@/lib/school/import/files";
 import { createImport, downloadFile, ik, templatePath } from "@/lib/school/import/queries";
@@ -208,7 +208,7 @@ function FileCard({
     state.phase === "running"
       ? state.stage === "uploading"
         ? tMedia("upload.uploading", { percent: state.percent })
-        : tMedia(`upload.${state.stage === "requesting" ? "preparing" : state.stage === "completing" ? "checking" : "processing"}`)
+        : tMedia(`upload.${stageMessageKey(state.stage)}`)
       : null;
   const maxMb = policy ? Math.floor(Math.max(...Object.values(policy.maxBytesByMimeType)) / MB) : 10;
 

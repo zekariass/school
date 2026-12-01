@@ -69,18 +69,28 @@ export async function uploadMedia(params: UploadParams): Promise<MediaView> {
   );
 
   params.onStage?.("processing");
-  return waitUntilReady(ticket.mediaId, signal);
+  return waitUntilReady(ticket.mediaId, signal, params.onStage);
 }
 
-async function waitUntilReady(mediaId: string, signal?: AbortSignal): Promise<MediaView> {
+async function waitUntilReady(
+  mediaId: string,
+  signal?: AbortSignal,
+  onStage?: (stage: UploadStage) => void,
+): Promise<MediaView> {
   const api = getBrowserApi();
   const startedAt = Date.now();
+  let scanning = false;
   for (let attempt = 0; ; attempt++) {
     const media = await apiCall("processing", async () =>
       unwrap(await api.GET("/api/v1/media/{id}", { params: { path: { id: mediaId } }, signal })),
     );
     const next = afterStatus(media.status as MediaStatus);
     if (next === "ready") return media;
+    // a document is checked for malware before it is processed: say so once, then keep waiting
+    if (media.status === "SCANNING" && !scanning) {
+      scanning = true;
+      onStage?.("scanning");
+    }
     if (next !== "wait") throw new UploadError(next, "processing");
     if (Date.now() - startedAt > PROCESSING_TIMEOUT_MS) throw new UploadError("timeout", "processing");
     await sleep(pollDelay(attempt), signal);

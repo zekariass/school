@@ -360,3 +360,63 @@ test. Please confirm or relax each one.
     never another country's text. The Ethiopian text is a placeholder, flagged `reviewed: false` in the table, the API and the seed.
 29. **Rate limits** (all fixed windows): reports 20/day (students 10), case-bound reads 60/hour, incident opens 60/hour, incident lists
     120/hour, concerns 30/day. Each answers 429 with its own stable code.
+
+### Report hooks of portfolio items and announcements (U-27, 1 December 2026)
+
+The two modules that still had no `ReportTarget` now register one (`portfolio.application.PortfolioModeration`,
+`communications.application.AnnouncementModeration`, target types `PORTFOLIO_ITEM` and `ANNOUNCEMENT`; migration `V20_01`). They are
+reported through `POST /moderation/reports` only: neither module has its own report endpoint or event, so there is no listener. The
+most restrictive choice was taken where this document was silent; each has a test (`PortfolioModerationTest`,
+`AnnouncementModerationTest`, the two `*NoTextLeakTest` classes and two rows in `AuthorizationMatrixTest`). Please confirm or relax.
+
+**Portfolio item**
+
+30. **Who may report: exactly who may read it.** The reporter is resolved through the one visibility predicate
+    `PortfolioAudience.find` (status, effective visibility, live guardian links, the school's status), plus the feature switch. A draft,
+    an item outside the person's audience, a custody-restricted, revoked or pending guardian, a former classmate, another school, an
+    item a case took down, a deleted item and an unknown id all answer the same generic 404 `moderation.target_not_found`. Test:
+    `aPersonMayReportExactlyWhatTheOnePredicateLetsThemRead` compares the report answer with the single read for twenty personas.
+31. **The subject of the case is the item's creator** (`created_by`: the student, or the teacher who captured it). A creator cannot report
+    their own item (409 `moderation.cannot_report_own`, like every target), so **a child cannot report their own work**; the student
+    and their guardians can report an item a teacher captured (that report is a student reporting an adult: HIGH priority). Open
+    question: should a child be able to report their own item (for example one a teacher made them submit)? Today a child with such a
+    worry uses the report of a classmate or tells an adult.
+32. **HIDE and REMOVE set `moderation_hidden_at` and `moderation_case_id` and nothing else** (status, history and text are untouched).
+    The one predicate then lets **only the item's creator** read it (single read, every list and gallery, `GET /me/portfolio`, comments
+    and the media policy, so they cannot disagree). A reviewer, class teacher, guardian, classmate or administrator gets 404; the school's
+    moderators (`school.moderation.manage`) read it through the case-bound reader and read its files through the media policy for as long
+    as a case concerns the item (`moderation_case_id`), also after it was deleted. Nobody is notified of the take-down (the author hears
+    only through WARN_USER); listeners skip an item that is taken down.
+33. **The creator of a taken-down item can read and delete it, not change it:** edit, submit and comment answer 409
+    `moderation.content_held`, the item's capabilities say so (`canEdit`, `canSubmit`, `canComment` and `canReport` are false). No
+    reviewer can move it through the workflow (they cannot see it), so nobody can un-hide it except the case. HIDE is restored by the
+    case; REMOVE is not (`moderation.removal_not_reversible`).
+34. **Evidence hold:** once a case concerns an item (`moderation_case_id`), a delete (by the student or a reviewer) only takes it out of
+    every read: its text, tags, comments and files are kept (not erased, not discarded), and removing a file by an edit is refused
+    (409 `moderation.content_held`). **Not frozen (open question, like feed posts):** the author may still change the text of a
+    reported item that is not taken down. The hold is not released when the case is closed; releasing it is a retention task (M21).
+35. **The reviewer path** returns the item (title, description, reflection and text as one text, the file ids, `STUDENT` or `TEACHER`
+    as the author's role, the status or `DELETED`) and its comments (at most 200), in any state; the read is audited with ids only.
+
+**Announcement**
+
+36. **Who may report:** only a person the announcement **reached or the audience rule lets read now**, as an audience member: the
+    recipient snapshot with its live role check (a revoked or custody-restricted guardian, a withdrawn student and a former employee
+    lose it) or a late joiner of the last 180 days, through `AnnouncementAccess.readable`, the same SQL as the inbox and the single
+    read. **School announcement managers read everything but report only as members of the audience** (a manager who is not in
+    the audience gets 404; managers use withdraw). A student can report an adult's announcement only when the school addresses students
+    and the announcement is addressed to them (HIGH priority). Only a PUBLISHED announcement is reportable (not a draft, a scheduled
+    or a withdrawn one). The subject is the author (409 `moderation.cannot_report_own`); a case about an announcement written by a
+    school administrator or moderator goes to the platform queue (S2.3).
+37. **HIDE and REMOVE** set `moderation_hidden_at` and `moderation_case_id`. The `readable` predicate adds "or the viewer is the
+    author" to "not hidden", so the **inbox, the school's list, the unread count, the single read, read marks and acknowledgements**
+    answer 404 to recipients, late joiners and managers alike, while the author still lists and reads it but can do nothing with it
+    (every `can.*` is false; edit, publish, withdraw, remind and the delivery report answer 409 `moderation.content_held`, and 404
+    to a manager who is not the author). The moderators read the original (title, body, translations) through the case.
+38. **Nothing is announced about the take-down, and what was cancelled stays cancelled:** delivery stops (nobody new is notified, notices
+    are dropped), held-back pushes are cancelled, pending email and SMS are skipped (reason `MODERATION`), and the inbox rows that carry
+    its title are archived (`NotificationService.archiveForSource`). A restore shows the announcement again but does not bring back
+    cancelled pushes, email, SMS or archived notification rows; recipients not yet notified at the time are notified by the resume job
+    after a restore. The author hears only through WARN_USER.
+39. **Not reportable yet:** a portfolio comment and a single translation of an announcement are not separate targets (a report names
+    the item or the announcement; a comment of a portfolio item is read with it in the case).

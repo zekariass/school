@@ -46,4 +46,11 @@ public interface NotificationService {
 	 */
 	int cancelHeldBackPushes(String sourceType, UUID sourceId);
 
+	/**
+	 * Takes the inbox rows of this source out of everybody's inbox (archives them): content that a moderation case took down
+	 * must not stay in a list as a title. Nothing is deleted and nobody is told; a later restore does not bring the rows back.
+	 * Returns how many were archived.
+	 */
+	int archiveForSource(String sourceType, UUID sourceId);
+
 }

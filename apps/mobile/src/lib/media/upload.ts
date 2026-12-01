@@ -145,12 +145,17 @@ export async function uploadImage({ purpose, context, image, onStage, onProgress
 
   onStage?.('processing');
   const startedAt = Date.now();
+  let scanning = false;
   for (let attempt = 0; ; attempt++) {
     const media = await apiCall('processing', async () =>
       unwrap(await api.GET('/api/v1/media/{id}', { params: { path: { id: ticket.mediaId } }, signal })),
     );
     const next = afterStatus(media.status as MediaStatus);
     if (next === 'ready') return media.id;
+    if (media.status === 'SCANNING' && !scanning) {
+      scanning = true;
+      onStage?.('scanning');
+    }
     if (next !== 'wait') throw new UploadError(next, 'processing');
     if (Date.now() - startedAt > PROCESSING_TIMEOUT_MS) throw new UploadError('timeout', 'processing');
     await new Promise((resolve) => setTimeout(resolve, pollDelay(attempt)));

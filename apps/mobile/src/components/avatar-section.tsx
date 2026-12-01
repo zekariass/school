@@ -8,7 +8,7 @@ import { ApiRequestError, request, unwrap } from '@/lib/api-error';
 import { loadMe } from '@/lib/auth/auth-requests';
 import { policyFor, validateFile, typeLabels, maxMegabytes, type FileProblem } from '@/lib/media/policies';
 import { UploadError, pickPhoto, prepareImage, uploadImage, type PickSource } from '@/lib/media/upload';
-import { IDLE, isBusy, uploadReducer, type UploadFailure } from '@/lib/media/upload-state';
+import { IDLE, isBusy, stageMessageKey, uploadReducer, type UploadFailure } from '@/lib/media/upload-state';
 import { useMediaPolicies } from '@/lib/media/use-media';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
@@ -100,13 +100,7 @@ export function AvatarSection() {
     state.phase === 'running'
       ? state.stage === 'uploading'
         ? t('media.upload.uploading', { percent: state.percent })
-        : t(
-            state.stage === 'completing'
-              ? 'media.upload.checking'
-              : state.stage === 'processing'
-                ? 'media.upload.processing'
-                : 'media.upload.preparing',
-          )
+        : t(`media.upload.${stageMessageKey(state.stage)}`)
       : null;
 
   const profile = me.data;

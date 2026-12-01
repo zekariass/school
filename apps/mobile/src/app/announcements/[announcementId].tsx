@@ -8,6 +8,7 @@ import { useTranslations } from 'use-intl';
 import { LinkedText } from '@/components/announcements/linked-text';
 import { TypeBadge } from '@/components/announcements/type-badge';
 import { WithdrawSheet } from '@/components/announcements/withdraw-sheet';
+import { ReportSheet } from '@/components/moderation/report-sheet';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
 import { ackState, canAcknowledge } from '@/lib/announcements/ack';
@@ -21,6 +22,7 @@ import { ApiRequestError } from '@/lib/api-error';
 import { formatInstant } from '@/lib/calendar/format-instant';
 import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { shouldLookUpSchools } from '@/lib/feed/notification-school';
+import { canReportAnnouncement } from '@/lib/moderation/visibility';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
@@ -93,6 +95,7 @@ function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Prom
   const [ackProblem, setAckProblem] = useState<unknown>(null);
   const [ackBusy, setAckBusy] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [manageProblem, setManageProblem] = useState<unknown>(null);
   const [manageBusy, setManageBusy] = useState(false);
 
@@ -297,7 +300,9 @@ function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Prom
           ) : null}
         </Card>
       ) : null}
+      {canReportAnnouncement(view) ? <Button variant="ghost" label={t('mobile.moderation.action')} onPress={() => setReporting(true)} /> : null}
       {view.can.withdraw ? <WithdrawSheet view={view} visible={withdrawing} onClose={() => setWithdrawing(false)} /> : null}
+      <ReportSheet target={reporting ? { type: 'ANNOUNCEMENT', id: view.id, schoolId: view.schoolId } : null} onClose={() => setReporting(false)} />
     </Screen>
   );
 }

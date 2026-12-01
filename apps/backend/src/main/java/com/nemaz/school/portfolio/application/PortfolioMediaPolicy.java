@@ -24,8 +24,9 @@ import org.springframework.transaction.annotation.Transactional;
  * <li><b>Create</b> (an upload for the school, before the item exists): an ACTIVE student while {@code portfolio.student_create.enabled},
  * or a teacher who may quick-capture in a class of the school; the feature must be on and the school ACTIVE.</li>
  * <li><b>Read</b> (signed URLs): the file must belong to an item that is not deleted, the caller must see the item now
- * ({@link PortfolioAudience}: status, effective visibility, live links), and the files must not be withheld from them for lack of
- * consent ({@link PortfolioConsent}). Until it is attached, a file is readable by its uploader alone; once attached the uploader is
+ * ({@link PortfolioAudience}: status, effective visibility, live links; an item a moderation case took down only to its creator),
+ * and the files must not be withheld from them for lack of consent ({@link PortfolioConsent}); the school's moderators also read
+ * the files of an item a case concerns (U-27). Until it is attached, a file is readable by its uploader alone; once attached the uploader is
  * not special any more.</li>
  * <li><b>Manage</b> (view in any state, delete through the media API): the uploader while the file is not attached; an attached file
  * is removed with its item.</li>
@@ -52,8 +53,11 @@ class PortfolioMediaPolicy implements MediaPurposePolicy {
 
 	private final PortfolioSettings settings;
 
+	private final PortfolioModeration moderation;
+
 	PortfolioMediaPolicy(JdbcClient jdbc, @Lazy PortfolioAudience audience, @Lazy PortfolioConsent consent, @Lazy PortfolioViews views,
-			@Lazy PortfolioAccess access, @Lazy PortfolioSettings settings) {
+			@Lazy PortfolioAccess access, @Lazy PortfolioSettings settings, @Lazy PortfolioModeration moderation) {
+		this.moderation = moderation;
 		this.jdbc = jdbc;
 		this.audience = audience;
 		this.consent = consent;
@@ -107,6 +111,9 @@ class PortfolioMediaPolicy implements MediaPurposePolicy {
 		UUID itemId = itemOf(media.id()).orElse(null);
 		if (itemId == null) {
 			return false;
+		}
+		if (this.moderation.readsHeld(user, itemId)) {
+			return true; // content a moderation case concerns stays readable by the school's moderators, taken down or deleted too
 		}
 		ItemRow item = this.audience.raw(itemId).orElse(null);
 		if (item == null || !this.settings.featureEnabled(item.schoolId())) {

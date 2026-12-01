@@ -2725,7 +2725,9 @@
         "comment": "You are reporting this comment.",
         "story": "You are reporting this story.",
         "message": "You are reporting this message.",
-        "person": "You are reporting this person."
+        "person": "You are reporting this person.",
+        "portfolioItem": "You are reporting this portfolio item.",
+        "announcement": "You are reporting this announcement."
       },
       "reasonLabel": "What is the problem?",
       "reason": {
@@ -3320,6 +3322,7 @@
       "network": "The upload didn't finish. Check your connection and try again.",
       "processing": "We couldn't use this file. Please try a different one.",
       "rejected": "This file isn't the type it claims to be. Please choose a different file.",
+      "quarantined": "This file could not be accepted. Please choose a different file.",
       "timeout": "This is taking longer than expected. Please try again in a moment.",
       "policies": "We couldn't load the upload rules. Please try again.",
       "unavailable": "Image unavailable"
@@ -3410,7 +3413,9 @@
         "POST_COMMENT": "Report this comment",
         "STORY": "Report this story",
         "MESSAGE": "Report this message",
-        "USER": "Report this person"
+        "USER": "Report this person",
+        "PORTFOLIO_ITEM": "Report this portfolio item",
+        "ANNOUNCEMENT": "Report this announcement"
       },
       "description": "Tell us what is wrong. The person you report is not told that you did.",
       "reasonLabel": "What is the problem?",
@@ -3479,7 +3484,9 @@
         "POST_COMMENT": "A comment",
         "STORY": "A story",
         "MESSAGE": "A message",
-        "USER": "A person"
+        "USER": "A person",
+        "PORTFOLIO_ITEM": "A portfolio item",
+        "ANNOUNCEMENT": "An announcement"
       },
       "reason": {
         "INAPPROPRIATE": "Not appropriate",
@@ -3506,7 +3513,9 @@
         "POST_COMMENT": "A reported comment",
         "STORY": "A reported story",
         "MESSAGE": "A reported message",
-        "USER": "A reported person"
+        "USER": "A reported person",
+        "PORTFOLIO_ITEM": "A reported portfolio item",
+        "ANNOUNCEMENT": "A reported announcement"
       },
       "platformQueue": "Platform queue",
       "assignedToYou": "Assigned to you",
@@ -3580,14 +3589,23 @@
       "type": {
         "POST": "Post",
         "COMMENT": "Comment",
-        "STORY": "Story"
+        "STORY": "Story",
+        "PORTFOLIO_ITEM": "Portfolio item",
+        "ANNOUNCEMENT": "Announcement"
       },
       "status": {
         "PUBLISHED": "Published",
         "VISIBLE": "Visible",
         "HIDDEN": "Hidden",
         "DELETED": "Deleted",
-        "EXPIRED": "Ended"
+        "EXPIRED": "Ended",
+        "DRAFT": "Draft",
+        "SUBMITTED": "Waiting for review",
+        "CHANGES_REQUESTED": "Changes asked for",
+        "APPROVED": "Approved",
+        "REJECTED": "Not accepted",
+        "ARCHIVED": "Archived",
+        "WITHDRAWN": "Withdrawn"
       },
       "reported": "Reported",
       "photos": "Photos",
@@ -4472,7 +4490,14 @@
       "default": "Default: {value}",
       "ownNote": "Set for your school.",
       "inheritedNote": "Inherited: change it to set your own value.",
-      "invalidValue": "This value isn't valid for this setting."
+      "invalidValue": "This value isn't valid for this setting.",
+      "searchLabel": "Search settings",
+      "searchPlaceholder": "Search by name or description",
+      "ownOnly": "Only what I set",
+      "noMatches": "No setting matches. Clear the search or the filter.",
+      "sectionsLabel": "Sections",
+      "groupCount": "{count, plural, one {# setting} other {# settings}}, {own} set for your school",
+      "ownCount": "{count} set for your school"
     },
     "features": {
       "title": "Features",
@@ -5196,7 +5221,13 @@
         "awards": "Awards",
         "reversals": "Undone",
         "needsWork": "Needs work",
-        "sum": "{rows, plural, one {# row} other {# rows}} shown · {points, plural, one {# point} other {# points}} net"
+        "sum": "{rows, plural, one {# row} other {# rows}} shown · {points, plural, one {# point} other {# points}} net",
+        "summary": {
+          "points": "Net points",
+          "awards": "Awards",
+          "students": "Students",
+          "topSkill": "Top skill"
+        }
       },
       "page": {
         "title": "Points & badges",
@@ -6431,7 +6462,10 @@
         "published": "Announcement published.",
         "scheduledDone": "Announcement scheduled.",
         "failed": "We couldn't save the announcement. Your text is still here.",
-        "leaveWarning": "You have unsaved text. Leave without saving?"
+        "leaveWarning": "You have unsaved text. Leave without saving?",
+        "steps": {
+          "write": "Write the message"
+        }
       },
       "publish": {
         "title": "Ready to send?",
@@ -6485,7 +6519,8 @@
         "manage": "Manage in the school workspace",
         "preview": "Who would receive it",
         "previewResult": "{recipients} people: {guardians} parents and guardians, {students} students, {staff} staff.",
-        "previewFailed": "We couldn't count the recipients."
+        "previewFailed": "We couldn't count the recipients.",
+        "report": "Report"
       },
       "ack": {
         "needs": "Please confirm that you have read this.",
@@ -7465,7 +7500,8 @@
             "title": "Archive this item?",
             "body": "It is hidden from everyone except the student and the teachers. A teacher can restore it."
           }
-        }
+        },
+        "report": "Report"
       },
       "review": {
         "title": "Review this work",

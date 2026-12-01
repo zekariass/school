@@ -24,4 +24,25 @@ public interface MediaRepository extends JpaRepository<Media, UUID> {
 	@Query("select m from Media m where m.status = com.nemaz.school.media.MediaStatus.PENDING_UPLOAD and m.createdAt < :before order by m.createdAt")
 	List<Media> findStalePending(@Param("before") Instant before, Pageable page);
 
+	/** Files whose scan is due: nobody holds the lease (it expired) or the back-off after an error has passed. Oldest first. */
+	@Query("""
+			select m.id from Media m
+			where m.status = com.nemaz.school.media.MediaStatus.SCANNING and (m.scanNextAt is null or m.scanNextAt <= :now)
+			order by m.scanStartedAt, m.id""")
+	List<UUID> findScanDue(@Param("now") Instant now, Pageable page);
+
+	/** Quarantined files whose object is still stored although the retention period has passed. */
+	@Query("""
+			select m from Media m
+			where m.status = com.nemaz.school.media.MediaStatus.QUARANTINED and m.quarantinedAt is not null
+			  and m.quarantinedAt <= :before and m.originalPurgedAt is null
+			order by m.quarantinedAt""")
+	List<Media> findQuarantinedToPurge(@Param("before") Instant before, Pageable page);
+
+	long countByStatus(com.nemaz.school.media.MediaStatus status);
+
+	/** When the oldest file still waiting for a scan entered it (for the backlog gauge). */
+	@Query("select min(m.scanStartedAt) from Media m where m.status = com.nemaz.school.media.MediaStatus.SCANNING")
+	Instant oldestScanStart();
+
 }

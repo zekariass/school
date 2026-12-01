@@ -105,6 +105,10 @@ class PortfolioMedia {
 				removed.add(id);
 			}
 		}
+		if (!removed.isEmpty() && held(itemId)) {
+			// evidence hold (U-27): a file of an item that a moderation case concerns is not taken away
+			throw ApiException.conflict("moderation.content_held");
+		}
 		boolean added = false;
 		int order = 0;
 		for (UUID id : mediaIds) {
@@ -126,6 +130,14 @@ class PortfolioMedia {
 			this.media.discard(id);
 		}
 		return added || !removed.isEmpty();
+	}
+
+	private boolean held(UUID itemId) {
+		return this.jdbc.sql("select moderation_case_id is not null from portfolio_items where id = :i")
+			.param("i", itemId)
+			.query(Boolean.class)
+			.optional()
+			.orElse(false);
 	}
 
 	private void insert(UUID itemId, UUID mediaId, int order) {

@@ -10,6 +10,9 @@
  * objects and to show a {@link com.nemaz.school.media.MediaSummary}.</li>
  * <li>Images are only ever served as re-encoded variants (metadata stripped); the original
  * stays private.</li>
+ * <li>Everything that is not an image is scanned for malware before it can be read or attached (U-11,
+ * {@link com.nemaz.school.media.MediaStatus#SCANNING}): fail closed, retried with a back-off, quarantined when
+ * infected or not scannable in time ({@link com.nemaz.school.media.MediaQuarantined}).</li>
  * </ul>
  */
 @ApplicationModule(displayName = "Media")

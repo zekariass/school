@@ -78,6 +78,8 @@ public class AnnouncementQueries {
 		if (!manager) {
 			where.append(" and an.author_id = :me");
 		}
+		// taken down by a moderation case (U-27): only its author still lists it
+		where.append(" and (an.moderation_hidden_at is null or an.author_id = :me)");
 		if (status != null) {
 			where.append(" and an.status = :status");
 			params.put("status", status.name());

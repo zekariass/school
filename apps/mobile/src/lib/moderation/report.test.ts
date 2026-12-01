@@ -30,6 +30,16 @@ describe('cleanDetails', () => {
   });
 });
 
+describe('buildReportRequest for the portfolio item and the announcement', () => {
+  it.each(['PORTFOLIO_ITEM', 'ANNOUNCEMENT'] as const)('sends ids and the reason for a %s', (type) => {
+    expect(buildReportRequest({ type, id: 'x1', schoolId: 's1' }, { reason: 'PRIVACY', details: '' })).toEqual({
+      targetType: type,
+      targetId: 'x1',
+      reasonCode: 'PRIVACY',
+    });
+  });
+});
+
 describe('buildReportRequest', () => {
   it('sends ids, the reason and the details', () => {
     expect(buildReportRequest(post, { reason: 'HARASSMENT', details: ' he keeps teasing me ' })).toEqual({

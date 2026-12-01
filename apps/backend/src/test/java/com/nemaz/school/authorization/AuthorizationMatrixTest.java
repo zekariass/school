@@ -298,6 +298,24 @@ class AuthorizationMatrixTest {
 		cases.add(new Case("GET pending branding media (uploader and managers only)", HttpMethod.GET,
 				(f) -> "/api/v1/media/" + brandingMedia(f, "PENDING_UPLOAD"), null,
 				allow(200, MANAGERS_OF_SCHOOL_A), 404));
+		// U-11: a document that is being scanned or was quarantined is never readable; who may see its state follows the purpose's policy
+		cases.add(new Case("GET import file being scanned (uploader and managers only)", HttpMethod.GET,
+				(f) -> "/api/v1/media/" + documentMedia(f, "SCANNING"), null, allow(200, MANAGERS_OF_SCHOOL_A), 404));
+		cases.add(new Case("GET url of an import file being scanned", HttpMethod.GET,
+				(f) -> "/api/v1/media/" + documentMedia(f, "SCANNING") + "/url", null, allow(409, MANAGERS_OF_SCHOOL_A), 404));
+		cases.add(new Case("GET preview url of an import file being scanned", HttpMethod.GET,
+				(f) -> "/api/v1/media/" + documentMedia(f, "SCANNING") + "/url?variant=PDF_PREVIEW", null,
+				allow(409, MANAGERS_OF_SCHOOL_A), 404));
+		cases.add(new Case("GET quarantined import file (uploader and managers only)", HttpMethod.GET,
+				(f) -> "/api/v1/media/" + documentMedia(f, "QUARANTINED"), null, allow(200, MANAGERS_OF_SCHOOL_A), 404));
+		cases.add(new Case("GET url of a quarantined import file", HttpMethod.GET,
+				(f) -> "/api/v1/media/" + documentMedia(f, "QUARANTINED") + "/url", null, allow(409, MANAGERS_OF_SCHOOL_A), 404));
+		cases.add(school("POST import from a file that is being scanned", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + "/imports", (f) -> Map.of("importType", "STUDENTS", "mediaId", documentMedia(f, "SCANNING")), 409,
+				SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("POST import from a quarantined file", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + "/imports", (f) -> Map.of("importType", "STUDENTS", "mediaId", documentMedia(f, "QUARANTINED")), 409,
+				SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
 		cases.add(new Case("POST complete for somebody else's media", HttpMethod.POST,
 				(f) -> "/api/v1/media/" + brandingMedia(f, "READY") + "/complete", null,
 				allow(200, SCHOOL_ADMIN_A), 404));
@@ -941,6 +959,22 @@ class AuthorizationMatrixTest {
 				insert into import_mapping_profiles (id, school_id, name, import_type, column_mapping, created_by)
 				values (?, ?, ?, 'STUDENTS', '{"given_name":"a","father_name":"b","date_of_birth":"c"}'::jsonb, ?)""", id,
 				f.schoolA(), "Matrix profile " + id, this.personas.get(SCHOOL_ADMIN_A).userId());
+		return id;
+	}
+
+	/** An import file (a document) of school A uploaded by its administrator, SCANNING or QUARANTINED (a fresh one per call). */
+	private UUID documentMedia(Fixture f, String status) {
+		UUID id = Ids.newId();
+		String key = "schools/" + f.schoolA() + "/import-file/" + id + "/original";
+		this.jdbc.update("""
+				insert into media (id, owner_id, school_id, purpose, context_type, context_id, bucket, object_key, mime_type,
+				                   media_kind, size_bytes, status, original_filename, scan_started_at, scan_next_at, quarantined_at,
+				                   failure_reason)
+				values (?, ?, ?, 'IMPORT_FILE', 'SCHOOL', ?, 'school-media-test', ?, 'text/csv', 'OTHER', ?, ?, 'matrix.csv', now(),
+				        case when ? = 'SCANNING' then now() + interval '1 day' end,
+				        case when ? = 'QUARANTINED' then now() end, case when ? = 'QUARANTINED' then 'scan_infected' end)""",
+				id, this.personas.get(SCHOOL_ADMIN_A).userId(), f.schoolA(), f.schoolA(), key, IMPORT_CSV.length(), status, status, status,
+				status);
 		return id;
 	}
 
@@ -2430,6 +2464,21 @@ class AuthorizationMatrixTest {
 				(f) -> Map.of("targetType", "POST", "targetId", m13Post(f), "reasonCode", "SPAM"),
 				m13(m13(201, "PLATFORM_ADMIN", "COUNTRY_ADMIN_ET", "ORG_ADMIN", "SCHOOL_ADMIN_A", "TEACHER_SUBJECT_A", "STUDENT_A1", "GUARDIAN_A1"),
 						m13(409, "TEACHER_LEAD_A")), 404));
+		// --- U-27: a portfolio item is reportable by exactly those who may read it (the one visibility predicate): an approved
+		// guardian-level item of student A1 reaches its reviewers (the lead, the Maths subject teacher and the administrators who hold
+		// school.portfolios.review) and the student's own guardian; its creator (the student) cannot report their own item; nobody
+		// else sees it, so they get the generic 404 (the other student, the former student, a restricted, pending or revoked
+		// guardian, the other school's people, the campus administrator, the safeguarding leads)
+		cases.add(new M13Case("POST report a portfolio item", HttpMethod.POST, (f) -> "/api/v1/moderation/reports",
+				(f) -> Map.of("targetType", "PORTFOLIO_ITEM", "targetId", pfItem(f, "APPROVED", "GUARDIANS"), "reasonCode", "SPAM"),
+				m13(m13(201, "PLATFORM_ADMIN", "COUNTRY_ADMIN_ET", "ORG_ADMIN", "SCHOOL_ADMIN_A", "TEACHER_LEAD_A", "TEACHER_SUBJECT_A", "GUARDIAN_A1"),
+						m13(409, "STUDENT_A1")), 404));
+		// --- U-27: an announcement is reportable by those it reached as an audience member (here: the guardians of class 8A, of whom
+		// only GUARDIAN_A1 is in the recipient snapshot); its author cannot report it; managers and the class's other people are not
+		// its audience, so they get the generic 404 (the pending, restricted and revoked guardians and the other school's people too)
+		cases.add(new M13Case("POST report an announcement", HttpMethod.POST, (f) -> "/api/v1/moderation/reports",
+				(f) -> Map.of("targetType", "ANNOUNCEMENT", "targetId", announcementRow(f, "PUBLISHED", false), "reasonCode", "SPAM"),
+				m13(m13(201, "GUARDIAN_A1"), m13(409, "TEACHER_LEAD_A")), 404));
 		// public (a child on the sign-in screen must see it): nobody is refused, a suspended account and an anonymous caller included
 		cases.add(new M13Case("GET emergency information (public)", HttpMethod.GET, (f) -> "/api/v1/safety/emergency-info?country=ET", null,
 				m13(200), 200, true));

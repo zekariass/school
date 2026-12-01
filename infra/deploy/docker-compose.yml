@@ -10,8 +10,9 @@
 #   tunnel    (profile "tunnel") cloudflared: outbound-only connection to Cloudflare, no inbound ports
 #   postgres  (profile "local-db")   PostgreSQL 18 on the same host, for single-VM staging/pilot
 #   redis     (profile "local-redis") Redis 7.4 on the same host
+#   clamav    (profile "scan")        ClamAV malware scanner for uploaded documents (U-11); required by the deployed profiles
 #
-# Typical single-VM profile set:  COMPOSE_PROFILES=local-db,local-redis,tunnel   (see .env.example)
+# Typical single-VM profile set:  COMPOSE_PROFILES=local-db,local-redis,tunnel,scan   (see .env.example)
 # With managed Postgres/Redis drop the local-* profiles and point DB_URL/REDIS_URL at them.
 #
 # Every setting comes from .env (secrets: see .env.example) and .deploy/images.env (written by deploy.sh).
@@ -84,6 +85,13 @@ services:
       SCHOOL_STORAGE_BUCKET: ${SCHOOL_STORAGE_BUCKET:?}
       SCHOOL_STORAGE_ACCESS_KEY: ${SCHOOL_STORAGE_ACCESS_KEY:?}
       SCHOOL_STORAGE_SECRET_KEY: ${SCHOOL_STORAGE_SECRET_KEY:?}
+      # Malware scan of every uploaded document (U-11): the deployed profiles refuse to start without a real scanner. The clamav
+      # service below (profile "scan") is the one this kit runs; the scan is fail closed (an unreachable scanner leaves documents
+      # unreadable, then quarantined), so the scanner being down is an alert, not a silent pass-through.
+      SCHOOL_MEDIA_SCANNER_PROVIDER: ${SCHOOL_MEDIA_SCANNER_PROVIDER:-clamav}
+      SCHOOL_MEDIA_SCANNER_ALLOW_NONE: ${SCHOOL_MEDIA_SCANNER_ALLOW_NONE:-false}
+      SCHOOL_MEDIA_SCANNER_CLAMAV_HOST: ${SCHOOL_MEDIA_SCANNER_CLAMAV_HOST:-clamav}
+      SCHOOL_MEDIA_SCANNER_CLAMAV_PORT: ${SCHOOL_MEDIA_SCANNER_CLAMAV_PORT:-3310}
       # Behind the proxy (and Cloudflare): rate limits and audit use the real client address.
       SERVER_FORWARD_HEADERS_STRATEGY: native
       # Shared with the web service (the same value there): lets the web server name the real client address of a browser, so web
@@ -285,6 +293,54 @@ services:
           memory: 384m
     networks: [internal]
 
+  # Malware scanner for uploaded documents (U-11). No published port: only the backend reaches it, on the internal network, by the
+  # service name (SCHOOL_MEDIA_SCANNER_CLAMAV_HOST=clamav). freshclam inside the container updates the signatures (FRESHCLAM_CHECKS
+  # times a day) into the clamav-db volume, which survives restarts and deploys. It is started by deploy.sh WITHOUT waiting for it
+  # (a first start loads the signatures for a few minutes) and is not part of the roll-out or its rollback: the backend retries
+  # scans, and documents stay unreadable until it answers. Memory: clamd keeps the whole signature database in RAM (about 1.2-1.6 GB
+  # with ConcurrentDatabaseReload off, which also keeps a signature update from doubling it); see docs/ops/Runbook.md section 7.
+  # The image is published for linux/amd64 only (on an arm64 host it would need emulation: use an amd64 VM). The container starts as
+  # root and drops to the clamav user itself, and writes its configuration at start, so the filesystem is not read-only; capabilities
+  # are limited to what that needs.
+  clamav:
+    image: clamav/clamav:1.4
+    profiles: ["scan"]
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+      - FOWNER
+    logging: *logging
+    environment:
+      # Accept the largest upload (100 MB; school.media.scanner.clamav.max-size) and REPORT a file that is too large or too deeply
+      # nested instead of calling it clean (AlertExceedsMax): the backend then quarantines it.
+      CLAMD_CONF_StreamMaxLength: ${CLAMAV_STREAM_MAX_LENGTH:-110M}
+      CLAMD_CONF_MaxFileSize: ${CLAMAV_STREAM_MAX_LENGTH:-110M}
+      CLAMD_CONF_MaxScanSize: 400M
+      CLAMD_CONF_AlertExceedsMax: "yes"
+      CLAMD_CONF_ConcurrentDatabaseReload: ${CLAMAV_CONCURRENT_RELOAD:-no}
+      FRESHCLAM_CHECKS: ${CLAMAV_UPDATE_CHECKS_PER_DAY:-12}
+    volumes:
+      - clamav-db:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 6m
+    deploy:
+      resources:
+        limits:
+          cpus: ${CLAMAV_CPUS:-1.0}
+          memory: ${CLAMAV_MEMORY:-2g}
+    networks: [internal]
+
 networks:
   internal:
     name: school-internal
@@ -294,3 +350,4 @@ volumes:
   caddy-config:
   pgdata:
   redisdata:
+  clamav-db:

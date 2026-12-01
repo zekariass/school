@@ -21301,6 +21301,10 @@
       "AnnouncementAbilities" : {
         "type" : "object",
         "properties" : {
+          "canReport" : {
+            "type" : "boolean",
+            "description" : "The caller may report this announcement (POST /moderation/reports with targetType ANNOUNCEMENT): a published one that reached them or that they may open as an audience member, not their own, not one a moderation case took down"
+          },
           "delete" : {
             "type" : "boolean"
           },
@@ -21323,7 +21327,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "delete", "edit", "publish", "remind", "schedule", "viewReport", "withdraw" ]
+        "required" : [ "canReport", "delete", "edit", "publish", "remind", "schedule", "viewReport", "withdraw" ]
       },
       "AnnouncementAudienceInput" : {
         "type" : "object",
@@ -27615,7 +27619,7 @@
           },
           "status" : {
             "type" : "string",
-            "enum" : [ "PENDING_UPLOAD", "UPLOADED", "PROCESSING", "READY", "FAILED", "QUARANTINED", "DELETED" ]
+            "enum" : [ "PENDING_UPLOAD", "UPLOADED", "SCANNING", "PROCESSING", "READY", "FAILED", "QUARANTINED", "DELETED" ]
           },
           "variants" : {
             "type" : "array",
@@ -28162,7 +28166,7 @@
           },
           "targetType" : {
             "type" : "string",
-            "enum" : [ "POST", "POST_COMMENT", "STORY", "MESSAGE", "USER", "PORTFOLIO_ITEM", "TUTOR_PROFILE", "LIBRARY_RESOURCE", "MEDIA" ],
+            "enum" : [ "POST", "POST_COMMENT", "STORY", "MESSAGE", "USER", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "TUTOR_PROFILE", "LIBRARY_RESOURCE", "MEDIA" ],
             "minLength" : 1
           }
         },
@@ -29264,6 +29268,10 @@
           },
           "canFeature" : {
             "type" : "boolean"
+          },
+          "canReport" : {
+            "type" : "boolean",
+            "description" : "The caller may report this item (the moderation report: POST /moderation/reports with targetType PORTFOLIO_ITEM). False for its own creator and for an item a moderation case has taken down"
           },
           "canReview" : {
             "type" : "boolean"

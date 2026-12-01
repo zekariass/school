@@ -367,6 +367,16 @@ public class PortfolioItemService {
 	/** The soft delete: tombstone row, text erased, files discarded, comments erased (also the hook for data-subject erasure). */
 	void erase(ItemRow item, UUID actor) {
 		this.ledger.append(item.id(), "DELETED", item.status(), null, actor, null);
+		if (item.held()) {
+			// evidence hold (U-27): a moderation case concerns this item, so the delete only takes it out of every read; its text,
+			// tags, comments and files stay for the investigation until the retention job releases them (M21)
+			this.jdbc.sql("update portfolio_items set deleted_at = :now, deleted_by = :actor, is_featured = false, updated_at = :now where id = :id")
+				.param("now", Timestamp.from(this.clock.instant()))
+				.param("actor", actor)
+				.param("id", item.id())
+				.update();
+			return;
+		}
 		this.jdbc.sql("""
 				update portfolio_items set deleted_at = :now, deleted_by = :actor, title = null, description = null, reflection = null,
 				  text_content = null, is_featured = false, updated_at = :now where id = :id""")
@@ -387,6 +397,10 @@ public class PortfolioItemService {
 		ItemRow item = this.audience.find(user, itemId).filter((i) -> i.schoolId().equals(schoolId)).orElseThrow(() -> ApiException.notFound("portfolio.item_not_found"));
 		if (!item.studentId().equals(user.userId()) || !item.createdBy().equals(item.studentId())) {
 			throw ApiException.forbidden("portfolio.access_denied");
+		}
+		if (item.hidden()) {
+			// taken down by a moderation case: its creator can still read and delete it, only the case can change it back
+			throw ApiException.conflict("moderation.content_held");
 		}
 		this.access.requireStudentWriter(user, schoolId);
 		return item;

@@ -224,6 +224,7 @@ function ComposerForm({
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-6" data-testid="composer-form" data-mode={mode}>
+      <FormCard step={1} title={t("steps.write")}>
       {mode !== "editPublished" ? (
         <fieldset className="flex flex-col gap-2" disabled={pending}>
           <legend className="mb-1 text-sm font-semibold">{t("type")}</legend>
@@ -290,6 +291,7 @@ function ComposerForm({
 
         <Translations state={state} setState={setState} languages={languages} disabled={pending} />
       </section>
+      </FormCard>
 
       {mode === "editPublished" ? (
         <>
@@ -298,13 +300,11 @@ function ComposerForm({
         </>
       ) : (
         <>
-          <section className="flex flex-col gap-3" aria-label={t("audience.title")}>
-            <h2 className="text-lg font-bold">{t("audience.title")}</h2>
+          <FormCard step={2} title={t("audience.title")}>
             <AudienceBuilder schoolId={schoolId} caps={caps} state={state} onChange={setState} disabled={pending} />
-          </section>
+          </FormCard>
 
-          <section className="flex flex-col gap-3" aria-label={t("channels.title")}>
-            <h2 className="text-lg font-bold">{t("channels.title")}</h2>
+          <FormCard step={3} title={t("channels.title")}>
             <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
               <input type="checkbox" className="size-5 accent-primary" checked disabled aria-describedby="in-app-note" />
               <span id="in-app-note">{t("channels.inApp")}</span>
@@ -356,11 +356,12 @@ function ComposerForm({
                 data-testid="ann-ack"
               />
             </div>
-          </section>
+          </FormCard>
 
           {mode === "create" ? (
+            <FormCard step={4} title={t("when.title")}>
             <fieldset className="flex flex-col gap-2" disabled={pending}>
-              <legend className="mb-1 text-lg font-bold">{t("when.title")}</legend>
+              <legend className="sr-only">{t("when.title")}</legend>
               <div className="flex flex-wrap gap-2">
                 {(["now", "schedule", "draft"] as Timing[]).map((timing) => (
                   <label
@@ -392,6 +393,7 @@ function ComposerForm({
               ) : null}
               {state.timing === "draft" ? <p className="text-sm text-muted-foreground">{t("when.draftHelp")}</p> : null}
             </fieldset>
+            </FormCard>
           ) : null}
         </>
       )}
@@ -431,6 +433,21 @@ function ComposerForm({
         />
       ) : null}
     </form>
+  );
+}
+
+/** One numbered step of the composer: a card with a round number and the step's title. */
+function FormCard({ step, title, children }: { step: number; title: string; children: React.ReactNode }) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-4 rounded-3xl border bg-card p-5 shadow-xs sm:p-6">
+      <h2 className="flex items-center gap-3 text-lg font-extrabold">
+        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+          {step}
+        </span>
+        {title}
+      </h2>
+      {children}
+    </section>
   );
 }
 

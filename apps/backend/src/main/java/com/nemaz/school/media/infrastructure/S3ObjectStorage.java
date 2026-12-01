@@ -17,6 +17,7 @@ import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.S3Configuration;
+import software.amazon.awssdk.services.s3.model.CopyObjectRequest;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
@@ -180,6 +181,21 @@ public class S3ObjectStorage implements ObjectStorage, AutoCloseable {
 		}
 		catch (RuntimeException ex) {
 			throw new StorageException("Could not write object", ex);
+		}
+	}
+
+	@Override
+	public void copy(String fromKey, String toKey) {
+		try {
+			this.client.copyObject(CopyObjectRequest.builder()
+				.sourceBucket(this.bucket)
+				.sourceKey(fromKey)
+				.destinationBucket(this.bucket)
+				.destinationKey(toKey)
+				.build());
+		}
+		catch (RuntimeException ex) {
+			throw new StorageException("Could not copy object", ex);
 		}
 	}
 

@@ -17,14 +17,16 @@ public final class TargetTypes {
 
 	public static final String PORTFOLIO_ITEM = "PORTFOLIO_ITEM";
 
+	public static final String ANNOUNCEMENT = "ANNOUNCEMENT";
+
 	public static final String TUTOR_PROFILE = "TUTOR_PROFILE";
 
 	public static final String LIBRARY_RESOURCE = "LIBRARY_RESOURCE";
 
 	public static final String MEDIA = "MEDIA";
 
-	public static final List<String> ALL = List.of(POST, POST_COMMENT, STORY, MESSAGE, USER, PORTFOLIO_ITEM, TUTOR_PROFILE,
-			LIBRARY_RESOURCE, MEDIA);
+	public static final List<String> ALL = List.of(POST, POST_COMMENT, STORY, MESSAGE, USER, PORTFOLIO_ITEM, ANNOUNCEMENT,
+			TUTOR_PROFILE, LIBRARY_RESOURCE, MEDIA);
 
 	private TargetTypes() {
 	}

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { overflowActions } from '@/lib/feed/post-model';
 import type { PostView } from '@/lib/feed/types';
 
-import { canReportComment, canReportPerson, canReportPost, canReportStory } from './visibility';
+import { canReportAnnouncement, canReportComment, canReportPerson, canReportPortfolioItem, canReportPost, canReportStory } from './visibility';
 
 // Each case is the answer the API gives to that person: the menu follows the item's own flags, never the viewer's role.
 const rights = (over: Partial<PostView['rights']> = {}): PostView['rights'] => ({ ...over });
@@ -60,5 +60,25 @@ describe('people', () => {
     expect(canReportPerson('me', 'me')).toBe(false);
     expect(canReportPerson(undefined, 'me')).toBe(false);
     expect(canReportPerson('other', undefined)).toBe(false);
+  });
+});
+
+describe('portfolio items', () => {
+  it("follow the item's own capability, the API decides for this viewer", () => {
+    expect(canReportPortfolioItem({ capabilities: { canReport: true } })).toBe(true);
+    expect(canReportPortfolioItem({ capabilities: { canReport: false } })).toBe(false);
+  });
+  it('are not offered when the answer has no flag (nothing is guessed from a role or a status)', () => {
+    expect(canReportPortfolioItem({ capabilities: {} as never })).toBe(false);
+  });
+});
+
+describe('announcements', () => {
+  it("follow the announcement's own flag, the API decides for this viewer", () => {
+    expect(canReportAnnouncement({ can: { canReport: true } })).toBe(true);
+    expect(canReportAnnouncement({ can: { canReport: false } })).toBe(false);
+  });
+  it('are not offered when the answer has no flag', () => {
+    expect(canReportAnnouncement({ can: {} as never })).toBe(false);
   });
 });

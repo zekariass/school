@@ -3,7 +3,7 @@
  * send the bytes, ask the API to verify them, then wait for processing to finish.
  */
 
-export type UploadStage = "requesting" | "uploading" | "completing" | "processing";
+export type UploadStage = "requesting" | "uploading" | "completing" | "scanning" | "processing";
 
 export type UploadState =
   | { phase: "idle" }
@@ -12,7 +12,7 @@ export type UploadState =
   | { phase: "failed"; reason: UploadFailure };
 
 /** What went wrong, for the message shown to the person (the API's own message is used when it sent one). */
-export type UploadFailure = "network" | "rejected" | "processing" | "timeout" | "other";
+export type UploadFailure = "network" | "rejected" | "quarantined" | "processing" | "timeout" | "other";
 
 export type UploadEvent =
   | { type: "start" }
@@ -68,6 +68,7 @@ export const PROCESSING_TIMEOUT_MS = 60_000;
 export type MediaStatus =
   | "PENDING_UPLOAD"
   | "UPLOADED"
+  | "SCANNING"
   | "PROCESSING"
   | "READY"
   | "FAILED"
@@ -80,11 +81,27 @@ export function afterStatus(status: MediaStatus): "wait" | "ready" | UploadFailu
     case "READY":
       return "ready";
     case "QUARANTINED":
-      return "rejected";
+      return "quarantined";
     case "FAILED":
     case "DELETED":
       return "processing";
     default:
       return "wait";
+  }
+}
+
+/**
+ * The `upload.*` message that describes a running stage. Documents are scanned for malware after the type check (status
+ * SCANNING): both stages say "Checking the file…".
+ */
+export function stageMessageKey(stage: UploadStage): "preparing" | "checking" | "processing" {
+  switch (stage) {
+    case "requesting":
+      return "preparing";
+    case "completing":
+    case "scanning":
+      return "checking";
+    default:
+      return "processing";
   }
 }
