@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { HeartHandshakeIcon, LinkIcon } from "lucide-react";
+import { HeartHandshakeIcon, LinkIcon, type LucideIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { SUPPORTED_LOCALES } from "@school/i18n/locales";
@@ -19,7 +19,9 @@ import { PhoneCountryPicker } from "@/components/phone-country-picker";
 import { SelectField } from "@/components/school/fields";
 import { usePhoneCountry } from "@/components/use-phone-country";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthCardTitle } from "@/components/auth/auth-card-title";
+import { CodeSlots } from "@/components/auth/code-slots";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -119,7 +121,7 @@ export function InviteFlow({ keyOf }: { keyOf: InvitationKey }) {
     // An unreachable server, a 5xx or a rate limit is not a dead invitation: let the visitor retry.
     if (failure && !isDeadInvitation(failure.problem)) {
       return (
-        <Shell title={t("pageTitle")}>
+        <Shell title={t("pageTitle")} icon={LinkIcon}>
           <div className="flex flex-col gap-4">
             <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
               {failure.problem.kind === "network" ? t("loadFailed") : failureText(failure)}
@@ -134,15 +136,10 @@ export function InviteFlow({ keyOf }: { keyOf: InvitationKey }) {
   return <Connect keyOf={keyOf} preview={preview.data} signedInAs={signedIn.data?.name ?? null} />;
 }
 
-function Shell({ title, description, children }: { title: string; description?: string; children?: React.ReactNode }) {
+function Shell({ title, description, icon = HeartHandshakeIcon, children }: { title: string; description?: string; icon?: LucideIcon; children?: React.ReactNode }) {
   return (
     <Card className="w-full max-w-md shadow-md">
-      <CardHeader>
-        <CardTitle role="heading" aria-level={1} className="text-2xl">
-          {title}
-        </CardTitle>
-        {description ? <CardDescription>{description}</CardDescription> : null}
-      </CardHeader>
+      <AuthCardTitle icon={icon} title={title} {...(description ? { description } : {})} />
       {children ? <CardContent>{children}</CardContent> : null}
     </Card>
   );
@@ -152,7 +149,7 @@ function Shell({ title, description, children }: { title: string; description?: 
 export function DeadInvitation() {
   const t = useTranslations("invite");
   return (
-    <Shell title={t("notFoundTitle")} description={t("notFoundBody")}>
+    <Shell title={t("notFoundTitle")} description={t("notFoundBody")} icon={LinkIcon}>
       <div className="flex items-center gap-3 rounded-xl bg-muted/60 p-4 text-muted-foreground">
         <LinkIcon className="size-5 shrink-0" aria-hidden />
         <span className="text-sm">{t("pageTitle")}</span>
@@ -208,9 +205,16 @@ function Connect({ keyOf, preview, signedInAs }: { keyOf: InvitationKey; preview
           <HeartHandshakeIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
           <span>{t("howItWorks")}</span>
         </p>
-        {relationship ? (
-          <p className="text-sm text-muted-foreground">{t("relationshipLine", { relationship: tRel(relationship) })}</p>
-        ) : null}
+        <div className="flex items-center gap-3 rounded-2xl bg-accent/60 p-3" data-testid="invite-child">
+          <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-xl font-extrabold text-primary-foreground">
+            {Array.from(preview.childFirstName)[0]?.toLocaleUpperCase(locale) ?? ""}
+          </span>
+          <div className="min-w-0">
+            <p className="font-bold">{preview.childFirstName}</p>
+            <p className="text-sm text-muted-foreground">{preview.schoolName}</p>
+            {relationship ? <p className="text-sm text-muted-foreground">{t("relationshipLine", { relationship: tRel(relationship) })}</p> : null}
+          </div>
+        </div>
         {step === "contact" || !destination ? (
           <ContactStep
             keyOf={keyOf}
@@ -465,8 +469,10 @@ function CodeStep({
       </p>
       <div className="flex flex-col gap-2">
         <Label htmlFor={codeId}>{t("codeLabel")}</Label>
-        <Input
+        <CodeSlots
           ref={inputRef}
+          groups={[OTP_LENGTH]}
+          invalid={!!fieldError}
           id={codeId}
           name="code"
           type="text"
@@ -477,8 +483,6 @@ function CodeStep({
           autoFocus
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, OTP_LENGTH))}
-          className="h-14 text-center font-mono text-2xl tracking-[0.5em]"
-          aria-invalid={fieldError ? true : undefined}
           aria-describedby={fieldError ? `${hintId} ${errorId}` : hintId}
           disabled={pending}
         />
