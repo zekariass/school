@@ -25,6 +25,8 @@ export interface ScreenBandProps {
   subtitle?: string | null | undefined;
   /** The section's icon, in a soft tile beside the title (decoration). */
   icon?: SymbolViewProps['name'] | undefined;
+  /** Instead of the icon tile: a picture (a child's avatar, the person's own). */
+  leading?: ReactNode;
   /** Controls at the end of the band (draw them `onBand`). */
   trailing?: ReactNode;
   /** The band's own colour and its readable text colour; the primary colour when omitted. */
@@ -36,7 +38,7 @@ export interface ScreenBandProps {
  * The header of a screen: the title (and one line of help) on the primary colour with soft round shapes, and the account
  * buttons at its end. Colours come from the theme, so it follows light and dark and a change of the brand colour.
  */
-export function ScreenBand({ title, subtitle, icon, trailing, background, foreground }: ScreenBandProps) {
+export function ScreenBand({ title, subtitle, icon, leading, trailing, background, foreground }: ScreenBandProps) {
   const { colors, radii, spacing } = useAppTheme();
   const bg = background ?? colors.primary;
   const ink = foreground ?? colors.primaryForeground;
@@ -54,7 +56,7 @@ export function ScreenBand({ title, subtitle, icon, trailing, background, foregr
         gap: spacing[3],
       }}>
       <BandShapes color={ink} />
-      {icon ? (
+      {leading ? <View>{leading}</View> : icon ? (
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"

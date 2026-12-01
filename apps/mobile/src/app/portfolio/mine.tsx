@@ -8,6 +8,7 @@ import { ItemList } from '@/components/portfolio/item-list';
 import { NeedsConnection } from '@/components/portfolio/needs-connection';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, EmptyState, Screen, Text } from '@/components/ui';
+import { ScreenBand } from '@/components/band';
 import { useMe } from '@/lib/auth/use-me';
 import { STATUS_LABEL } from '@/lib/portfolio/labels';
 import { STATUS_FILTERS, needsConnection, type StatusFilter } from '@/lib/portfolio/model';
@@ -58,6 +59,7 @@ function Items({ schoolId, schools, onSchool }: { schoolId: string; schools: { i
 
   const header = (
     <View style={{ gap: spacing[3] }}>
+      <ScreenBand title={t('nav.portfolio')} icon={{ ios: 'photo.on.rectangle.angled', android: 'photo_library' }} />
       {schools.length > 1 ? <Chips accessibilityLabel={t('mobile.portfolio.mine.school')} value={schoolId} onChange={onSchool} chips={schools.map((school) => ({ value: school.id, label: school.name }))} /> : null}
       {canCreate ? <Button label={t('mobile.portfolio.mine.add')} onPress={() => router.push({ pathname: '/portfolio/compose', params: { schoolId } })} /> : null}
       {caps.data && !canCreate ? <Text variant="caption">{t('mobile.portfolio.mine.createOff')}</Text> : null}

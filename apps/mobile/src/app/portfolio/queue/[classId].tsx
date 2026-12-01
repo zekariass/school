@@ -4,6 +4,7 @@ import { useTranslations } from 'use-intl';
 
 import { ItemList } from '@/components/portfolio/item-list';
 import { Text } from '@/components/ui';
+import { ScreenBand } from '@/components/band';
 import { useMyClass } from '@/lib/people/queries';
 import { useReviewQueue } from '@/lib/portfolio/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -37,9 +38,13 @@ export default function ReviewQueue() {
         showStudent
         edges={['bottom']}
         header={
-          <Text variant="caption" style={{ paddingBottom: spacing[2] }}>
-            {t('mobile.portfolio.queue.hint')}
-          </Text>
+          <View style={{ paddingBottom: spacing[2] }}>
+            <ScreenBand
+              title={cls?.name ? t('mobile.portfolio.queue.titleFor', { name: cls.name }) : t('mobile.portfolio.queue.title')}
+              subtitle={t('mobile.portfolio.queue.hint')}
+              icon={{ ios: 'checkmark.seal.fill', android: 'verified' }}
+            />
+          </View>
         }
         empty={{ icon: { ios: 'checkmark.seal', android: 'verified' }, title: t('mobile.portfolio.queue.emptyTitle'), body: t('mobile.portfolio.queue.emptyBody') }}
       />

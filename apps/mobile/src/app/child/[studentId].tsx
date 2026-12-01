@@ -7,6 +7,8 @@ import { useTranslations } from 'use-intl';
 import { Avatar } from '@/components/avatar';
 import { ChildPointsView } from '@/components/points/child-points-view';
 import { HomeAwardSheet } from '@/components/points/home-award-sheet';
+import { ActionTiles } from '@/components/action-tiles';
+import { ScreenBand } from '@/components/band';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
 import { useMyChildren } from '@/lib/family/queries';
@@ -73,12 +75,11 @@ export default function ChildPoints() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
       contentStyle={{ gap: spacing[4] }}>
       <Stack.Screen options={{ title: firstName }} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[4] }}>
-        <Avatar mediaId={child.avatar?.id} name={child.displayName} seed={child.studentId} config={child.avatarConfig} size={72} />
-        <Text variant="title" style={{ flex: 1 }} numberOfLines={2}>
-          {child.displayName}
-        </Text>
-      </View>
+      <ScreenBand
+        title={child.displayName}
+        subtitle={child.schools.map((school) => school.schoolName).join(' · ') || null}
+        leading={<Avatar mediaId={child.avatar?.id} name={child.displayName} seed={child.studentId} config={child.avatarConfig} size={56} />}
+      />
 
       {given ? (
         <Card accessibilityRole="alert" accessibilityLiveRegion="polite">
@@ -88,18 +89,27 @@ export default function ChildPoints() {
         </Card>
       ) : null}
 
-      {canView ? (
-        <Button
-          variant="secondary"
-          label={t('mobile.portfolio.child.open', { name: firstName })}
-          onPress={() => router.push({ pathname: '/portfolio/child/[studentId]', params: { studentId: child.studentId } })}
-        />
-      ) : null}
-
-      <Button
-        variant="ghost"
-        label={t('mobile.attendance.guardian.open', { name: firstName })}
-        onPress={() => router.push({ pathname: '/child/[studentId]/attendance', params: { studentId: child.studentId } })}
+      <ActionTiles
+        tiles={[
+          ...(canView
+            ? [
+                {
+                  key: 'portfolio',
+                  label: t('mobile.portfolio.child.open', { name: firstName }),
+                  icon: { ios: 'photo.on.rectangle.angled', android: 'photo_library' } as const,
+                  tone: 'primary' as const,
+                  onPress: () => router.push({ pathname: '/portfolio/child/[studentId]', params: { studentId: child.studentId } }),
+                },
+              ]
+            : []),
+          {
+            key: 'attendance',
+            label: t('mobile.attendance.guardian.open', { name: firstName }),
+            icon: { ios: 'checklist', android: 'checklist' } as const,
+            tone: 'success' as const,
+            onPress: () => router.push({ pathname: '/child/[studentId]/attendance', params: { studentId: child.studentId } }),
+          },
+        ]}
       />
 
       {child.schools.map((school) => {
