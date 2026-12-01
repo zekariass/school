@@ -147,6 +147,9 @@ services:
       SCHOOL_WEB_TRUST_PROXY: ${SCHOOL_WEB_TRUST_PROXY:-true}
       SCHOOL_WEB_CLIENT_IP_HEADER: ${SCHOOL_WEB_CLIENT_IP_HEADER:-x-forwarded-for}
       UPLOAD_PROXY_ORIGINS:
+      # The object store's public origin, which signed media links and direct uploads point at: the only foreign origin the
+      # web app's Content-Security-Policy lets pages load images from and send uploads to (apps/web/lib/server/csp.ts).
+      MEDIA_ORIGINS: ${SCHOOL_STORAGE_PUBLIC_ENDPOINT:-${SCHOOL_STORAGE_ENDPOINT}}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/en/sign-in',{redirect:'manual'}).then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
       interval: 15s
