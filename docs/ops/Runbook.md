@@ -283,7 +283,7 @@ Read [R2_Compatibility.md](../research/R2_Compatibility.md) first. **Decide EU j
 ## 12. Incidents
 
 1. **Triage (first 15 minutes):** is it down (uptime alert) or degraded? `./deploy.sh --status`; `docker compose ps`; `curl https://<api host>/actuator/health/readiness`. Check the last deploy (`/actuator/info`) and the status of Cloudflare, R2 and the host provider.
-2. **Bad deploy:** `./deploy.sh --rollback`. **Database down:** restart the container, check disk (`df -h`), then logs; do not delete WAL by hand. **Redis down:** the API is unready by design; restart Redis (data is a cache).
+2. **Bad deploy:** `./deploy.sh --rollback`. **Database down:** restart the container, check disk (`df -h`), then logs; do not delete WAL by hand. **Redis down:** the API is unready by design; restart Redis (data is a cache). Be aware that "unready" only flips the container health check: the proxy still sends traffic to the API and the rate limits (class-code sign-in, one-time codes, uploads, messages) **fail open** while Redis is away, so treat a Redis outage as a security event too and restore it quickly (`docs/security/Threat_Model.md` T-50, U-50).
 3. **Sign-in storms or abuse:** tighten the Cloudflare rate limit, check `audit_logs` (sign-in failures, lockouts), revoke sessions if accounts were taken over.
 4. **Suspected data exposure** (children's data): contain (rotate secrets, revoke sessions, block the path), preserve logs and the audit trail, tell the owner immediately; notification duties to the regulator and affected families are set by the data-protection law and counsel (Proclamation 1321/2024) and the school contracts: **have the contact list and the decision owner written down before launch**.
 5. After: a short written post-mortem (timeline, cause, fix, what detection was missing), actions tracked as issues.
@@ -310,3 +310,34 @@ Keep an on-call sheet outside the system (who, how to reach them, where the pass
 | Cloudflare, R2 bucket settings, EAS | documentation only |
 | Sentry | compiles, boots, scrubber unit-tested; **no event was ever sent to a Sentry server** |
 | Malware scanner (U-11, section 7.1) | client against a fake clamd and (optional test) a real `clamav/clamav:1.4` with EICAR; pipeline and fail-closed rules in integration tests; the compose service rendered; **not run on a real VM, memory figures unmeasured, freshclam mirrors not reached from the host network** |
+| Security scanning (M15a, section 15) | `.github/workflows/security.yml` and `image-scan.yml` pass actionlint and a YAML parse; the gitleaks configuration was run with the pinned image over the full history (clean) and the working tree; `npm audit` was run once by hand; **the workflows have never run on GitHub**: the Trivy, dependency-review, CodeQL and SARIF steps are unproven until their first run |
+
+## 15. Security scanning
+
+What the pipeline checks automatically (M15a), who reads it, and what to do with a finding. None of these checks is a required status check: a red run is a signal for a person, not a gate. The threat model, the ASVS checklist and the penetration test brief are in `docs/security/`; the reporting policy is `SECURITY.md`.
+
+| Check | Workflow and job | When | What it reports | Fails the run |
+|---|---|---|---|---|
+| Dependency review | `security.yml`, `dependency-review` | pull requests | New or bumped dependencies with a known **high or critical** vulnerability (needs the repository's dependency graph) | yes, on a finding |
+| `npm audit` | `security.yml`, `npm-audit` | pull requests, main, weekly | Production dependencies of the lockfile at level high and above; also a warning annotation | never (report only) |
+| Trivy, dependencies | `security.yml`, `trivy-fs` | pull requests (report only), main and weekly (red) | `package-lock.json` files and `apps/backend/pom.xml`: HIGH and CRITICAL vulnerabilities **that have a fix** | main and weekly only |
+| Secrets | `security.yml`, `gitleaks` | pull requests (the PR's commits), main and weekly (the whole history) | Secrets in commits; the allowlist is `.gitleaks.toml`, every entry with its reason | yes, on a finding |
+| CodeQL | `security.yml`, `codeql` | main and weekly only | Java/Kotlin and JavaScript/TypeScript static analysis (`security-extended`), in the repository's Security tab | no (alerts) |
+| Container images | `image-scan.yml`, `scan` (backend and web) | pull requests that touch the apps (report only), main and weekly (red) | Trivy on a rebuild of both images: HIGH and CRITICAL with a fix. The weekly run rebuilds without cache and with fresh base images | main and weekly only |
+| Dependabot | `.github/dependabot.yml` | weekly | Update pull requests for npm, Maven, GitHub Actions, Dockerfiles and the Compose files | n/a |
+
+**Who reads it.** The owner (or the person the owner names as the security contact in `SECURITY.md`) reads the **Monday run** of `Security` and `Image scan` every week (the cron times are 04:17 and 04:43 UTC, before the working week), and the Security tab (code scanning alerts) at the same time. A red run on `main` is read the same day. Dependabot pull requests are reviewed in the same weekly slot. Nobody is notified automatically: turn on GitHub's notification of failed workflow runs for the repository for the security contact, and enable Dependabot alerts and private vulnerability reporting (Settings, Code security).
+
+**Handling a finding.**
+
+1. **Triage within 3 working days**: is the vulnerable code reachable in our use, and is a fix available? The Trivy and audit output names the package, the installed and the fixed version. Note that the lockfile of the monorepo mixes build tooling and runtime packages (for example the Expo and ESLint tooling): a finding in a build-only package never reaches a server or a phone.
+2. **Fix** by the smallest update (`npm update <package>`, a Maven property or a Dependabot pull request); for an Expo-managed package only through `npx expo install --fix` (an SDK upgrade, see `CLAUDE.md`). Run the usual checks and open a pull request.
+3. **Severity targets**: critical or high with a reachable path and a fix: within 14 days (7 for anything reachable from the internet); medium: within 90 days; a finding in an image: rebuild (`images.yml` rebuilds on every push to `main`), then redeploy by the usual route (section 5).
+4. **No fix yet, or not reachable**: write it down in `docs/Implementation_Plan.md` part C with the reason, the advisory id and a date to look again. For Trivy, a documented exception goes into a `.trivyignore` file at the repository root (one advisory id per line, each with a comment giving the reason and an expiry date); for gitleaks, into `.gitleaks.toml` (an exact file and rule, with a reason); for `npm audit`, the same part C row. Never silence a finding without a written reason.
+5. **A secret found in the history** is treated as leaked: rotate it first (section 6), then decide on rewriting history. A development-only value that the deployed profiles already refuse (`DeploymentConfigValidator`) may be allowlisted by exact file.
+6. **A CodeQL alert**: open the alert, decide (fix, or dismiss with a reason: "false positive", "used in tests", "won't fix"); a dismissed alert needs the reason in the comment.
+7. **Record**: security-relevant changes go through a pull request like any other; a fixed vulnerability in children's data paths is also mentioned to the owner, who decides whether it is an incident (section 12).
+
+**What the checks do not do.** They do not scan the running deployment (the penetration test does), they do not scan the contents of uploaded files (ClamAV does, section 7.1), they do not find authorization mistakes (see `docs/security/Pentest_Brief.md` and U-53), and a green run is not a statement that the platform is secure.
+
+**First run.** Expect the first runs on GitHub to need small adjustments (the dependency graph switched on, an action version bumped, code scanning enabled for the SARIF upload, the Trivy database download rate-limited). Do not make any of these jobs a required check until it has run green for a few weeks.

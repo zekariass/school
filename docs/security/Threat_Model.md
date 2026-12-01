@@ -1,0 +1,491 @@
+# Threat model
+
+*Version 1, 1 December 2026 (M15a, security groundwork). Written against the code on `main` at commit `cb46c0a`. Companion documents: `docs/security/ASVS_L2_Checklist.md`, `docs/security/Pentest_Brief.md`, `SECURITY.md`, `docs/ops/Runbook.md` (section 15, security scanning).*
+
+This is a written threat model of the platform **as built**, not as specified. It was produced by reading the code, the tests, the deployment kit and the CI, and every control named below was found by opening the file (or the test) given as its pointer. Where a control is described in `CLAUDE.md`, a rule book or the Runbook but could not be found in the code, or is weaker in the code than described, it is listed in section 8 and marked in the tables as **GAP**.
+
+What this document is not: it is not a penetration test, and nothing in it was verified against a running deployment. No staging or production environment exists yet (U-24). Anything that depends on how the platform is deployed (Cloudflare, the VM, managed storage) is marked **to verify**.
+
+## Contents
+
+1. [Method and rating scale](#1-method-and-rating-scale)
+2. [System, data flows and trust boundaries](#2-system-data-flows-and-trust-boundaries)
+3. [Assets and actors](#3-assets-and-actors)
+4. [STRIDE per trust boundary](#4-stride-per-trust-boundary)
+5. [Children's data](#5-childrens-data)
+6. [Abuse cases](#6-abuse-cases)
+7. [Top risks, ranked](#7-top-risks-ranked)
+8. [Documented controls that are missing or weaker in the code](#8-documented-controls-that-are-missing-or-weaker-in-the-code)
+9. [Open questions for the owner](#9-open-questions-for-the-owner)
+10. [Recommended actions and where they are tracked](#10-recommended-actions-and-where-they-are-tracked)
+11. [How this document was verified, and its limits](#11-how-this-document-was-verified-and-its-limits)
+
+---
+
+## 1. Method and rating scale
+
+**Method.** STRIDE (Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege) applied to each **trust boundary** of the data-flow diagram in section 2. Each threat names its asset, actor and vector, the mitigation that exists **with a pointer to the code or test that provides it**, a residual-risk rating and a recommended action. Abuse cases (section 6) approach the same system from the attacker's side. The children's-data section (5) approaches it from the data's side.
+
+**Pointer conventions.** Paths are relative to the repository root. To keep the tables readable:
+
+| Short form | Means |
+|---|---|
+| `BE/` | `apps/backend/src/main/java/com/nemaz/school/` |
+| `BT/` | `apps/backend/src/test/java/com/nemaz/school/` |
+| `RES/` | `apps/backend/src/main/resources/` |
+| `WEB/` | `apps/web/` |
+| `MOB/` | `apps/mobile/src/` |
+| `INFRA/` | `infra/deploy/` |
+
+**Residual risk** is the risk that remains **after** the existing mitigations, for the platform at pilot scale (a few schools, children and families, one VM):
+
+| Rating | Meaning |
+|---|---|
+| **High** | A realistic attacker or mistake could expose or damage children's data, or take over a privileged account, with the controls as they are today. Fix before the pilot, or accept in writing. |
+| **Med** | Needs a more capable attacker, an unlikely failure, or limits the impact. Fix before the pilot where cheap; otherwise plan it. |
+| **Low** | A control exists and holds under the cases considered; the remaining risk is hygiene or depends on something outside the platform. |
+
+**Status marks** in the tables: **GAP** = a documented control is missing or weaker in the code (also in section 8); **to verify** = depends on a deployment, a third party or a penetration test.
+
+---
+
+## 2. System, data flows and trust boundaries
+
+### 2.1 Components
+
+| Component | What it is | Where |
+|---|---|---|
+| Browser | Parents, teachers, administrators and students with a phone or e-mail account or a class code | n/a |
+| Web server and BFF | Next.js 16 standalone server; pages, Server Components and the Route Handlers under `/api/auth`, `/api/invitations`, `/api/bff`; holds the session in httpOnly cookies | `WEB/` |
+| Phone app | Expo SDK 58 (iOS, Android); refresh token in the secure store, SQLite offline cache and outbox | `MOB/` |
+| API | Spring Boot 4.2 (Java 25); REST, a STOMP WebSocket gateway, scheduled jobs, the Modulith event outbox | `apps/backend` |
+| Proxy | Caddy: routes the web and API hostnames, strips internal headers, caps bodies | `INFRA/Caddyfile` |
+| PostgreSQL 18 | All durable data, one application role | `RES/db/migration` |
+| Redis | Rate limits, caches, deny-list, WebSocket tickets and fan-out | `BE/system/ratelimit`, `BE/identity/infrastructure` |
+| Object storage | S3-compatible (Cloudflare R2 in production): media originals and renditions | `BE/media` |
+| ClamAV | Malware scanner for non-image uploads, over the clamd protocol on the internal network | `BE/media/infrastructure/ClamAvScanner.java` |
+| Third parties | Cloudflare (TLS, tunnel, WAF), Expo push, an SMS provider (**not built**), a translation provider (**SPI only**), Sentry (optional, off) | see section 4.7 |
+| CI/CD | GitHub Actions, GHCR images, an SSH deploy to the VM | `.github/workflows` |
+
+### 2.2 Data-flow diagram
+
+```mermaid
+flowchart LR
+  subgraph NET["Untrusted: the internet and personal devices"]
+    BR["Browser (parent, teacher, admin, student)"]
+    PH["Phone app (Expo): SecureStore, SQLite outbox"]
+    AT["Attacker, scraper, bot"]
+  end
+
+  subgraph EDGE["Edge (to verify at deployment)"]
+    CF["Cloudflare: TLS, WAF, rate limit, tunnel"]
+  end
+
+  subgraph HOST["One VM, Docker network school-internal"]
+    PX["Caddy proxy"]
+    WEB["Web server + BFF (Next.js)"]
+    API["API (Spring Boot): REST, /ws, jobs, event outbox"]
+    CL["ClamAV"]
+    RD[("Redis")]
+    PG[("PostgreSQL")]
+  end
+
+  subgraph TP["Third parties and storage"]
+    S3[("Object storage (R2)")]
+    EX["Expo push, then APNs and FCM"]
+    SMS["SMS provider (not built)"]
+    TR["Translation provider (SPI only)"]
+    SE["Sentry (optional, off)"]
+  end
+
+  subgraph CICD["Build and deploy"]
+    GH["GitHub Actions and GHCR"]
+  end
+
+  BR -->|"TB1 HTTPS pages and /api/*"| CF
+  PH -->|"TB1 HTTPS REST and wss /ws, bearer token"| CF
+  AT -.->|"TB1 abuse"| CF
+  CF -->|"TB2 tunnel, plain HTTP inside"| PX
+  PX --> WEB
+  PX --> API
+  WEB -->|"TB3 server to server: bearer token plus shared-secret headers"| API
+  API -->|"TB4 SQL, one role"| PG
+  API -->|"TB5 cache, limits, tickets"| RD
+  API -->|"TB7 clamd stream"| CL
+  API -->|"TB6 S3 API, presigned URLs"| S3
+  BR -.->|"TB6 presigned PUT and GET"| S3
+  PH -.->|"TB6 presigned PUT and GET"| S3
+  API -->|"TB8 HTTPS, generic text"| EX
+  API -.->|"TB8 OTP and invitation text"| SMS
+  API -.->|"TB8 masked text, off by default"| TR
+  API -.->|"TB8 scrubbed errors"| SE
+  GH -->|"TB9 SSH deploy, images by digest"| HOST
+```
+
+### 2.3 Trust boundaries
+
+| Id | Boundary | What crosses it | Main controls |
+|---|---|---|---|
+| TB1 | Internet / devices to the edge and the apps | Pages, API calls, cookies, bearer tokens, uploads, WebSocket | Cloudflare, Origin check, rate limits, bearer-only API |
+| TB2 | Edge to the VM | Plain HTTP over the tunnel, `X-Forwarded-For` | Caddy trusted proxies, header stripping |
+| TB3 | Web server (BFF) to API | The user's bearer token, the forwarded client address, the shared secret | Allowlists in `WEB/lib/bff.ts`, `WebForwardedIpFilter` |
+| TB4 | API to PostgreSQL | All data; **one role** that can also change the schema | Parameterised SQL, composite foreign keys, triggers |
+| TB5 | API to Redis | Rate-limit counters, caches, deny-list, tickets | Password, hashed keys, fail-open/fail-closed per use |
+| TB6 | API, browser and phone to object storage | Media bytes, presigned URLs | Short-lived presigned URLs, purpose policies, scanning |
+| TB7 | API to the scanner | The bytes of every non-image upload | Fail closed, size and time limits |
+| TB8 | API to third parties | Push tokens and generic text, phone numbers and codes, masked text, error events | SPIs, generic texts, scrubbers, off by default |
+| TB9 | CI/CD to the host | Images, the deploy kit, SSH | Digest pinning in production, environment approval, host key pinning |
+| TB10 | Privilege boundary inside the API: platform staff and support | Account search, locks, support views | Permissions, reason codes, time boxes, audit |
+| TB11 | **Tenant boundary** (school A, school B, family) inside the API and the database | Every school-owned row | `school_id` on rows, `SchoolGate`, `ClassAccess`, `GuardianAccess`, live SQL predicates |
+| TB12 | **Adult-to-child boundary** (messaging, feed, support, reviewers) | Messages, posts, comments, reports | Messaging rule book, safeguarding floor, consent gates |
+
+---
+
+## 3. Assets and actors
+
+### 3.1 Assets (what an attacker wants, or what we must not lose)
+
+| Id | Asset | Why it matters |
+|---|---|---|
+| A1 | Children's personal data: names, class membership, attendance, points, photos, portfolio work, messages, health-related absence reasons | Legal duty (Proclamation 1321/2024, to confirm with counsel), safeguarding, trust |
+| A2 | Safeguarding incidents and moderation cases (narratives, notes, reporter identity) | Most sensitive text in the system; harm to a child or a reporter |
+| A3 | Guardian and staff contact data (phone numbers, e-mail addresses) | Phishing, harassment, identification of a child's family |
+| A4 | Privileged accounts: platform administrators, support agents, school administrators, safeguarding leads | One compromise reaches many schools |
+| A5 | Authentication secrets: refresh tokens, class codes (printed QR sheets), parent codes, attendance card tokens, JWT signing keys, peppers | Account takeover and impersonation |
+| A6 | Integrity of consent records, attendance, points, audit log, moderation history | Decisions about children rest on them |
+| A7 | Availability of sign-in, attendance and messaging during the school day | Teachers rely on it daily |
+| A8 | Media in object storage | Children's photos, documents |
+| A9 | Deployment secrets and the CI/CD path | Control of everything |
+
+### 3.2 Actors
+
+| Id | Actor | Capability assumed |
+|---|---|---|
+| X1 | Anonymous internet attacker, scraper, bot | Any public endpoint, large traffic, many IP addresses |
+| X2 | Registered adult with bad intent (a guardian, a parent of another child) | A valid account, a link to one child |
+| X3 | A student (child) | A class code or account, curiosity, shared devices |
+| X4 | Malicious or curious teacher or school staff | Valid access to their own classes |
+| X5 | Malicious or compromised school administrator | Administrative access within one school |
+| X6 | Platform staff: support agent, moderator, platform administrator (insider or compromised) | Cross-school reach, by design limited |
+| X7 | A person with a lost or stolen phone, or a shared school device | Physical access to a signed-in device |
+| X8 | Supply-chain attacker (npm, Maven, GitHub Actions, base images) | A poisoned dependency or build step |
+| X9 | A compromised third party (storage, push, SMS, Cloudflare) | Whatever that party can see |
+| X10 | An operator with host access (the owner, a contractor) | Reads `.env`, database, backups |
+
+---
+
+## 4. STRIDE per trust boundary
+
+Each table row is one threat. Columns: **ID**, **S/T/R/I/D/E** category, **Threat** (asset; actor; vector), **Existing mitigation and pointer**, **Residual**, **Recommended action** (`U-nn` ids are the Part C items of `docs/Implementation_Plan.md` created by this milestone, section 10).
+
+### 4.1 TB1 and TB3: browser, web server (BFF) and API
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual | Action |
+|---|---|---|---|---|---|
+| T-01 | S, E | **XSS runs script as the user.** A1, A4; X1, X2, X3; text a user controls (names, posts, messages, comments, announcements, incident text) rendered in the web app | Every user text is rendered as React text, never as HTML: the only `dangerouslySetInnerHTML` is the constant theme script (`WEB/app/[locale]/layout.tsx`); links only through `linkify`/`messageSegments` (http and https); privacy tests scan the sources (`WEB/components/moderation/privacy.test.ts`, `WEB/components/console/privacy.test.ts`); server side plain text (`BE/common/text/PlainText.java`, `BE/communications/application/BodyText.java`); tokens are in httpOnly cookies (`WEB/lib/server/session-core.ts`, `buildSessionCookieOptions`). **GAP: no Content-Security-Policy anywhere** (`WEB/next.config.ts` sets four headers, `INFRA/Caddyfile` two; a search of the repository for `Content-Security-Policy` finds nothing), so one escaping bug is not contained and script can call the BFF with the user's cookies | **Med** | U-49 |
+| T-02 | S | **CSRF on state-changing requests.** A1, A5; X1; a page on another origin posts to the BFF | The API reads no cookie and takes bearer tokens only (CSRF disabled on purpose, `BE/system/security/SecurityConfig.java`); the BFF checks `Origin`, else `Sec-Fetch-Site`, on POST, PUT, PATCH and DELETE (`WEB/lib/origin.ts`, `guardOrigin` in `WEB/lib/server/responses.ts`, called by all nine Route Handlers except the GET-only `auth/expired`), cookies are `SameSite=Lax`; test `WEB/lib/origin.test.ts`. Residual nuisance: `GET /api/auth/expired` clears the cookies (a forced sign-out, documented in the file) | Low | none |
+| T-03 | I | **Tokens reach browser JavaScript.** A5; X1 via XSS | Endpoints that return tokens are refused by the BFF (`isTokenIssuingPath`, `WEB/lib/bff.ts`) and have their own Route Handlers that set cookies and return `{ok:true}` (`WEB/app/api/auth/login-code/route.ts`, `otp/verify`, `invitations/accept`); request header allowlist drops `Cookie` and `Authorization`; response header allowlist; `WEB/lib/bff.test.ts` | Low | none |
+| T-04 | S, T | **The BFF becomes an open proxy or reaches internal paths** (actuator, docs). A9; X1 | `isAllowedUpstreamPath`: only `/api/v1/...` and only `[A-Za-z0-9._~-]` segments, `redirect: "error"` (`WEB/lib/bff.ts`, `WEB/app/api/bff/[...path]/route.ts`); Caddy answers 404 for `/actuator/*` except health and info (`INFRA/Caddyfile`); `WEB/lib/bff.test.ts` | Low | none |
+| T-05 | S, E | **SSRF through the upload proxy** (`PUT /api/bff/uploads/{mediaId}` streams to a URL the browser names). A9; X1, X2 | Only used in proxy mode; target must be on `UPLOAD_PROXY_ORIGINS` (empty by default in production), must end in `/{mediaId}/original`, must carry `X-Amz-Signature`, no credentials in the URL, `redirect: "error"`, requires a session cookie (`WEB/lib/upload-proxy.ts`, `WEB/lib/server/env.ts`, `WEB/app/api/bff/uploads/[mediaId]/route.ts`); `WEB/lib/upload-proxy.test.ts` | Low | none |
+| T-06 | S | **Open redirect after sign-in.** A5; X1 (phishing) | `sanitizeNextPath` rejects `//`, backslashes, control characters, absolute URLs (`WEB/lib/safe-redirect.ts`, used by `WEB/proxy.ts` and `auth/expired`); `WEB/lib/safe-redirect.test.ts` | Low | none |
+| T-07 | S, D | **Forged client address defeats or abuses per-address rate limits** (sign-in, class codes, reports). A5, A7; X1 | The API trusts `X-School-Client-Ip` only with `X-School-Web-Secret` equal to the shared secret (SHA-256 digests, `MessageDigest.isEqual`), exactly one valid IP literal, repeated headers refused (`BE/system/security/WebForwardedIpFilter.java`); `ClientRequests.ip()` never reads `X-Forwarded-For`; Caddy deletes both headers from inbound requests (`INFRA/Caddyfile`); the BFF discards browser-sent identity headers (`buildUpstreamHeaders`, `WEB/lib/bff.ts`); the web container has no published port; tests `BT/system/security/WebForwardedIpFilterTest.java`, `WebForwardedIpApiTest.java`, `WEB/lib/server/client-ip.test.ts`. **Weak point: the secret is optional** (`DeploymentConfigValidator` accepts none). Without it every web sign-in shares one bucket keyed by the web server's address, so one attacker can lock **all** web class-code sign-ins out with 20 bad tries per 15 minutes (`AuthRateLimits.loginCodeAttempt`) | Med until the secret is set | U-50 (make the secret mandatory in `prod`) |
+| T-08 | R | **Actions cannot be attributed.** A6; X4, X5, X6 | `AuditLog.record(...)` inside the mutation's transaction with actor, roles, school, target, outcome, request id, address, user agent (`BE/audit/AuditLog.java`, table `audit_logs`, `RES/db/migration/V1_07__audit.sql`); denied and failed sign-ins are audited (`TokenService`, `LoginCodeSignInService`); The audit viewer is `GET /platform/audit-logs` (in the matrix, platform only). The log itself can be altered by the application role (T-61) | Med | U-52 |
+| T-09 | I | **Technology and error disclosure.** A9; X1 | Problem-details errors without stack traces (`BE/common/error/ProblemDetailFactory.java`; `BT/system/api/ApiBehaviourTest.java`, `unexpectedErrorsDoNotLeakInternals`); health shows status only (`management.endpoint.health.show-details: never`); Prometheus and docs refused in `prod` (`DeploymentConfigValidator.exposure`). `X-Powered-By: Next.js` is still sent (`poweredByHeader` is not turned off in `WEB/next.config.ts`) | Low | U-49 |
+| T-10 | D | **Body floods and slow requests exhaust memory.** A7; X1 | Caddy caps bodies (64 MB web, 16 MB API, `INFRA/Caddyfile`); Cloudflare in front (to verify). The BFF reads the whole body with `request.arrayBuffer()` (`WEB/app/api/bff/[...path]/route.ts`) and the idempotency filter buffers request bodies (`BE/system/idempotency/IdempotencyFilter.java`); the API sets no JSON body limit of its own | Low | U-58 |
+| T-11 | E | **Client-side checks stand in for authorization.** A1; X2, X3 | Authorization is server-side; clients show or hide controls only from API flags (`CLAUDE.md`, per-feature rules); the server answers 404 or 403 itself (T-60 to T-64) | Low | pentest |
+| T-12 | S, I | **Stolen refresh cookie (`sch_rt`) or access cookie (`sch_at`).** A5; X1, X7 | Access token 15 minutes, refresh token 256 random bits stored only as SHA-256, rotation on every use, **reuse revokes the whole family** and is audited (`BE/identity/application/TokenService.java`); session family absolute 30 days, idle 14 days (class-code sessions 7 and 2 days, `IdentityProperties`); logout revokes; deny-list in Redis; tests `BT/identity/TokenLifecycleTest.java`. Cookies are `httpOnly`, `Secure` in production, `SameSite=Lax`, host-only; not `__Host-` prefixed | Low | none |
+| T-13 | E | **JWT forgery or algorithm confusion.** A4, A5; X1 | ES256 only, `typ at+jwt`, issuer, audience, `sub`, `sid`, expiry and `nbf` validated (`BE/identity/infrastructure/JwtConfig.java`); deployed profiles require valid P-256 keys with a private first key and refuse ephemeral keys (`DeploymentConfigValidator.jwt`); roles are **not** in the token, they are loaded per request and cached for at most 10 minutes with eviction after changes (`BE/authorization/application/GrantCache.java`, `GrantCacheConfig`); account status cached for at most 60 seconds (`UserSnapshotCacheConfig`) | Low | none |
+
+### 4.2 Authentication and account lifecycle (all clients)
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual | Action |
+|---|---|---|---|---|---|
+| T-20 | S | **Password guessing and credential stuffing.** A4, A5; X1 | Argon2id (`BE/identity/infrastructure/IdentityConfig.java`), 5 failures lock the credential for 15 minutes, 10 per identifier and 50 per address per 15 minutes, uniform 400 for unknown user, wrong password, locked and inactive (`BE/identity/application/PasswordSignInService.java`, `AuthRateLimits.password`); `BT/identity/PasswordSignInTest.java`. No client screen offers password sign-in today (API only); student password sign-in is off by default (`students.password_login.enabled`, `RES/db/migration/R__20_definitions.sql`). Minimum length is 10 and there is no breached-password check (`MeService.MIN_PASSWORD_LENGTH`) | Low | U-54 |
+| T-21 | S, E | **One-time-code interception or guessing, SIM swap.** A4, A5; X1, X2 | 6 random digits, stored as `HMAC-SHA256(pepper, challenge:code)`, constant-time compare (`BE/identity/application/OtpCodes.java`), 5 requests per destination and 30 per address per hour, 10 verifications per 15 minutes per destination (`AuthRateLimits`), attempts counted in the database as well (`OtpChallengeStore`); `BT/identity/OtpSignInTest.java`. **GAP: no second factor.** Platform administrators, support agents, school administrators and safeguarding leads sign in with an SMS or e-mail code or a password only; an SMS code is a "restricted" authenticator (ASVS 2.7.1). The real SMS provider does not exist yet (U-08), so this is untested at scale | **High** for privileged accounts | U-51 |
+| T-22 | I | **Account enumeration.** A3; X1 | Code requests answer the same whether or not an account exists, delivery happens after commit on another thread (`BE/identity/application/OtpSignInService.java`); password and class-code failures are one 400; administrator lookup is limited to 30 per 15 minutes (`AuthRateLimits.userLookup`); platform search needs an exact phone, e-mail or id and **fails closed** without Redis (`BE/identity/application/PlatformUserSearch.java`); invitation codes limited per destination and address; `BT/guardians/InvitationAccountSafetyTest.java` | Low | none |
+| T-23 | E | **Role-assignment escalation.** A4; X4, X5, X6 | Granting or revoking a role at a scope needs every permission of that role at that scope (`BE/authorization/application/RoleAssignmentService.java`, `AuthorizationService.canGrant`), the last platform administrator cannot be revoked; `BT/authorization/RoleAssignmentApiTest.java`, `AuthorizationMatrixTest.java` | Low | none |
+| T-24 | S | **Takeover through an invitation or a recycled phone number.** A1, A3; X2 | Accepting an invitation creates a **PENDING** link, the school confirms (D12); tokens single use, 14 days, stored as hashes, never logged; at most 10 live per student; `BT/guardians/GuardianInvitationFlowTest.java`, `InvitationAccountSafetyTest.java` | Low | none |
+| T-25 | E | **First administrator backdoor.** A4; X10 | Created only when no active platform administrator exists, from explicit configuration, idempotent under an advisory lock (`BE/identity/application/BootstrapAdmin.java`); the deployed profiles refuse the development administrator (`DeploymentConfigValidator.bootstrapAdmin`); `BT/identity/BootstrapAdminTest.java` | Low | none |
+| T-26 | R | **Credential changes go unnoticed by the owner of the account.** A4; X1 | Changing a password revokes the other sessions (`MeService.changePassword`) and is audited. **GAP: no notification** is sent to the user after a change of password or phone (ASVS 2.2.3); no "new sign-in" notice | Low | U-51 |
+| T-27 | D | **Revocation lag when Redis is down.** A5; X1 | The deny-list lives in Redis and fails open (`BE/identity/infrastructure/SessionDenyList.java`), so a revoked access token lives until it expires (15 minutes); refresh is checked in the database and is exact | Low | none |
+
+### 4.3 TB1: the phone app and its offline data
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual | Action |
+|---|---|---|---|---|---|
+| T-30 | I | **Refresh token stolen from the phone.** A5; X7 | Only the refresh token is persisted, in `expo-secure-store`; the access token stays in memory (`MOB/lib/session/tokens.ts`); rotation and reuse detection (T-12); sign-out revokes and wipes (`wipeOfflineData`, `MOB/lib/sync/runtime.ts`). No certificate pinning (a decision, not a bug: Cloudflare certificates rotate) | Low | U-55 (decide) |
+| T-31 | I | **Children's names and marks read from a lost or shared phone.** A1; X7 | The offline cache holds per class the roster (ids, display names, avatar media ids), the roll, points and templates, with a maximum age; the outbox holds ids, marks and numbers only, never notes or tokens in the clear; both are owner-scoped, removed at sign-out and when the session ends; a roll older than 3 days cannot be edited; offline identity (name and role codes, 7 days) is removed at sign-out (`MOB/lib/sync/outbox-sql.ts`, `MOB/lib/session/offline-identity.ts`; privacy tests `MOB/lib/attendance-qr/privacy.test.ts`, `MOB/lib/portfolio/privacy.test.ts`). **GAP: the SQLite file itself is not encrypted** by the app (only the sealed card tokens are), no app lock exists, and `app.json` does not set the Android backup flag, so the platform default applies (to verify in the prebuilt manifest) | **Med** | U-55 |
+| T-32 | I | **Sealed QR card tokens recovered from disk.** A5; X7 | AES-256-GCM through `expo-crypto`, random key per install in the keychain/keystore (`AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`), the operation id as additional authenticated data, key deleted at sign-out (`MOB/lib/sync/token-seal.ts`, `shredSealKey`); the token never enters the payload column (`MOB/lib/sync/outbox-sql.ts`); tests `MOB/lib/sync/outbox-sql.test.ts`, `MOB/lib/sync/checkin.test.ts` | Low | none |
+| T-33 | T | **Replay or tampering of queued operations.** A6; X7, X4 | Each operation has one client id and is idempotent on the server (APPLIED, DUPLICATE); every operation is authorised again by the same rules as the online endpoint; conflicts never overwrite; request size and per-user rate limit (`BE/sync/application/SyncService.java`, `SyncApiTest`) | Low | none |
+| T-34 | I | **Push notifications expose content.** A1; X9 | Titles and bodies come from `notification.<type>.*` templates, generic, no child names, no message text; `data.path` is a relative app path (`BE/notifications`, `CLAUDE.md` rules; `NotificationTypesSeedTest`; `BT/messaging/NoTextLeakTest.java`). Apple, Google and Expo see device tokens and the generic text | Low | DPAs (T-80) |
+| T-35 | S | **Deep-link or custom-scheme hijack of an invitation.** A1; X1 | The scheme `school://invite/{token}` can be registered by another app on Android; universal links need the `assetlinks.json` and `apple-app-site-association` files that are not served yet (U-15). A stolen token is single use and only creates a PENDING link that a school must approve | Low | U-15 |
+| T-36 | T | **A rooted or jailbroken device, a modified app.** A6; X7 | Not mitigated by design; the server never trusts the client (server-side authorization, device time never decides: `RollService`) | Low | none |
+
+### 4.4 TB6 and TB7: object storage and scanning
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual | Action |
+|---|---|---|---|---|---|
+| T-40 | I | **A child's photo or document is read by someone who may not.** A1, A8; X1, X2, X4 | Access follows the owning object: each purpose registers a `MediaPurposePolicy` (`canCreate`/`canRead`); images are served only as re-encoded variants, never the original; signed GET links live 5 minutes (`StorageProperties.readUrlTtl`); feed, portfolio and incident media are read only through their post, item or incident (`PostMediaPolicy`, `PortfolioMediaPolicy`, `IncidentMediaPolicy`), and consent is re-checked on every read; tests `BT/media/MediaAttachApiTest.java`, `BT/feed/FeedMediaAccessTest.java`, `BT/portfolio/PortfolioMediaAccessTest.java`, `BT/feed/ConsentGateTest.java`. A signed link is a bearer link for 5 minutes and can be forwarded | Low | none |
+| T-41 | T, E | **Malicious upload: malware, polyglot, type spoofing, oversized file, file swapped after the check.** A1, A8; X1, X2 | Type and size per purpose (`BE/media/application/PurposeRules.java`), magic-byte check at completion (`MagicBytes.java`), images re-encoded from pixels (`ImageProcessor`), every other kind scanned by ClamAV and **fail closed** (`SCANNING`, `QUARANTINED`, `Media.ready()` refuses unscanned documents), the scanned bytes are the served bytes (server-side copy to `.../original`), 7-day deletion of quarantined objects; tests `BT/media/MediaUploadApiTest.java`, `MediaMalwareScanApiTest.java`, `BT/media/infrastructure/ClamAvScannerTest`. Not yet deployed: the ClamAV service must run (U-24, Runbook 7.1). Signature-based scanning does not stop a zero-day. Downloads are `Content-Disposition: attachment` (`MediaReads`) | **Med** until ClamAV runs, then Low | U-24 |
+| T-42 | S | **Reuse of an upload URL.** A8; X1 | Presigned PUT lives 10 minutes and binds content type and length (`S3ObjectStorage.presignPut`, `StorageProperties.uploadUrlTtl`); the swap case is handled by the copy-then-scan design (T-41) | Low | none |
+| T-43 | D | **Storage cost or disk exhaustion by one user or school.** A7; X2, X5 | 120 upload tickets per user per hour (`MediaUploads.UPLOADS_PER_HOUR`), per-purpose size limits, 100 MB ceiling. No quota per school (`storage_bytes` entitlement is not enforced, U-12) | Low | U-12 |
+| T-44 | I | **Bucket exposed or mis-configured** (public listing, CORS `*`, no lifecycle rule). A1, A8; X9, X10 | `create-bucket` must be false in deployed profiles and the bucket is created by hand (`DeploymentConfigValidator.storage`, Runbook section 10). **To verify** against the real bucket: no public access, CORS limited to the web origin, versioning and lifecycle | **Med** (unverified) | U-58 |
+| T-45 | D | **Scanner down or slow blocks uploads.** A7; X1 | Fail closed by design: documents stay unreadable, are retried with back-off and are quarantined after 1 hour or 8 attempts; metrics `school.media.scan.*`; alerts are written in Runbook 7.1 and not yet wired | Low | U-24 |
+
+### 4.5 TB5: Redis
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual | Action |
+|---|---|---|---|---|---|
+| T-50 | D, E | **Redis outage turns off the rate limits.** A5, A7; X1 | `RedisRateLimiter.consume` **allows the request** when Redis cannot be reached (`BE/system/ratelimit/RedisRateLimiter.java`, documented in `BE/system/RateLimiter.java`); only `consumeStrict` fails closed, and it is used for platform account search and the two support-session limits (`PlatformUserSearch`, `SupportSessionService`). Class-code sign-in, OTP requests, password sign-in, uploads, reports and messages all fail open. The database holds counters only for the OTP verify attempts and the password lock. The Runbook says "Redis down: the API is unready by design" (`docs/ops/Runbook.md` section 12), but readiness only drives the container health check: the Caddy API block has no health check (`INFRA/Caddyfile`), so traffic still reaches an "unready" API. **No test exercises a Redis outage** | **Med** | U-50 |
+| T-51 | I | **Redis content is read or written by an intruder.** A5; X10, X8 | Password required by the compose file, no published port, rate-limit keys are SHA-256 of the identifier (never phone or e-mail in clear), tickets stored as hashes (`BE/realtime/application/RealtimeTickets.java`, `BT/realtime/RealtimeGatewayTest.java`), caches hold role grants and account status only (`BT/system/cache/RedisCacheWritesTest.java`). Inside the Docker network the connection is not TLS. The ticket value is `userId:sessionId`, so anybody who can write to Redis can mint a WebSocket ticket for any user (the doorbell carries ids only) | Low | U-58 |
+| T-52 | E | **Stale authorization after a revocation.** A4; X4, X5 | Grants evicted after commit; worst case 10 minutes if eviction fails (logged); account status 60 seconds (`GrantCache`, `UserSnapshotCache`); family links, class membership and messaging eligibility are read live in SQL on every request (`BE/messaging/infrastructure/Eligibility.java`, `GuardianAccess`) | Low | none |
+
+### 4.6 TB4 and TB11: PostgreSQL and tenant isolation
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual | Action |
+|---|---|---|---|---|---|
+| T-60 | I, E | **IDOR across tenants or families: read or change another school's or family's data.** A1, A2; X2, X3, X4, X5 | School-owned rows carry `school_id` with composite foreign keys (DB design 1). Access goes through shared checks: `SchoolGate` (404 for non-members, 403 for members without the permission), `ClassAccess` (including `canViewRoster`), `GuardianAccess`, `AccessControl.accessible`, the single-SQL visibility predicates of the feed, portfolio and messaging (`FeedVisibility`, `PortfolioAudience`, `Eligibility`), `IncidentAccess` (404 for everybody but leads). Tests: `BT/authorization/AuthorizationMatrixTest.java` (2,644 lines, 202 hand-written `Case` entries; platform, school-admin and module endpoints against every persona including another school's administrator and a student of another school), `BT/messaging/MessagingPolicyMatrixTest.java`, `BT/portfolio/PortfolioVisibilityMatrixTest.java`, `BT/safeguarding/IncidentVisibilityTest.java`, `BT/guardians/GuardianAccessTest.java`. **GAP: authorization is by convention, not by construction.** The API has 421 operations (12 public); only 53 `@PreAuthorize` annotations exist (service-level checks cover the rest) and **no test enumerates the handler methods** to fail when a new endpoint has no check or no matrix entry (a search of the tests for `RequestMappingHandlerMapping` finds nothing). There is no row-level security in PostgreSQL: one application role reads every school | **High** (impact) / Med (likelihood) | U-53, penetration test |
+| T-61 | T, R | **History is rewritten: audit log, consent, points, messages, moderation.** A6; X5, X6, X10, a compromised API | Database triggers refuse UPDATE and DELETE on eight tables: `moderation_actions`, `safeguarding_incident_notes`, `portfolio_approvals`, `account_lock_actions`, `support_access_sessions`, `staff_attendance_corrections`, `attendance_checkins`, `attendance_checkin_removals` (`RES/db/migration/V13_01`, `V13_02`, `V12_01`, `V18_01`, `V15_01`, `V17_01`; tests per table, for example `BT/moderation/CaseWorkflowTest.java`). **GAP:** (a) `consent_records` blocks UPDATE only, DELETE is allowed (`V5_02__consent.sql`: `before update`); (b) `audit_logs` (`V1_07__audit.sql` says so in its header), `point_transactions` and `messages` have no database protection and rely on the application; (c) there is a single database role (the owner of the tables), so a compromised API process or SQL injection can also drop a trigger or set the `school.retention_purge` setting that lets the purge path delete rows | **Med** | U-52 |
+| T-62 | I | **Data at rest is read from a disk, a snapshot or a backup.** A1, A2, A3; X10, X9 | Safeguarding narratives and notes: AES-256-GCM with a key id and the record as additional data, keys only in the environment, deployed profiles refuse the repository's development keys (`BE/safeguarding/infrastructure/IncidentCipher.java`, `BT/safeguarding/EncryptionAndHoldTest.java`); backups are age-encrypted, the private key is offline (`scripts/ops/backup-postgres.sh`, Runbook 8). **Everything else** (messages, names, posts, attendance, phone numbers) is plaintext in PostgreSQL and relies on the provider's volume encryption, which no document or code verifies (spec 131 says "encrypt at rest") | **Med** (to verify) | U-58 |
+| T-63 | T, E | **SQL injection.** A1; X1, X2 | All queries use bound parameters (Spring Data JPA, `JdbcClient` named parameters); dynamic SQL is assembled from constants and predicate fragments built by the access classes, and `limit` values are integers (reviewed in `BE/attendance/application/*`, `BE/imports/application/ImportStore.java`, `BE/calendar/application/CalendarAccess.java`); Bean Validation on request records; CodeQL (new, `.github/workflows/security.yml`) will scan for it | Low | pentest, CodeQL |
+| T-64 | D | **Expensive queries and lists.** A7; X1, X2, X4 | Keyset pagination with a maximum page of 100 (`BE/common/pagination/Cursors.java`), report endpoints are capped and rate limited and audited (for example `attendance/report.csv`), imports are asynchronous with batches. A load test has not been run (M15 step 3) | Low | M15 load test |
+| T-65 | I | **Database traffic read inside the network.** A1; X10 | The JDBC URL is operator-supplied; `sslmode=require` is advised for managed Postgres (`INFRA/.env.example`) but **not enforced** by the startup validator | Low | U-58 |
+| T-66 | T | **A malicious or mistaken migration.** A6; X8, X10 | Applied migrations are immutable and new ones must be in order (`scripts/ci/check-migrations-immutable.sh`, required check `migrations`); migrations run once as a separate job (`--migrate`), the running API validates only. The runtime role is the same as the migration role | Low | U-52 |
+
+### 4.7 TB8: third parties
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual | Action |
+|---|---|---|---|---|---|
+| T-80 | I | **Push provider sees device tokens and notification text.** A1, A3; X9 | The only outbound HTTP client in the backend is the Expo sender with a fixed base URL (`BE/notifications/infrastructure/ExpoPushSender.java`; a search for `RestClient`, `HttpClient` and `URL(` finds no other); texts are generic; the `log` provider is refused in `prod`. No data-processing agreement exists yet (M15 step 4) | Low | U-10 and M15 step 4 |
+| T-81 | I | **SMS provider sees phone numbers, one-time codes and invitation links.** A3, A5; X9 | The adapter does not exist; only the console provider (it writes codes to the log) which `prod` refuses and `staging` allows only with `SCHOOL_SMS_ALLOW_CONSOLE=true` (`DeploymentConfigValidator.providers`); announcement SMS is off by default, capped, opt-outs apply (`docs/ops/sms-provider-adapter.md`). Staging logs contain codes: never ship them (Runbook 7) | **Med** once the provider is chosen | U-08 |
+| T-82 | I | **Children's text sent to a translation provider.** A1; X9 | The SPI `TranslationProvider` has no production implementation (only a test double); translation is off by default, sends masked text of published content only (`BE/feed/application/TranslationService.java`, `BE/messaging/application/MessageTranslations.java`; `BT/feed/TranslationTest.java`, `BT/messaging/TranslationTest.java`) | Low now, **Med** if enabled | owner decision (section 9) |
+| T-83 | I | **The storage and edge providers see everything they carry.** A1, A8; X9 | Cloudflare terminates TLS, so it sees traffic in the clear; R2 stores media. Both are inherent to the hosting choice (`docs/ops/Hosting_Options.md`); media is stored with random keys and served through short links; region and data-processing terms are open (counsel, section 9) | **Med** (legal, not technical) | M15 step 4 |
+| T-84 | I | **Error tracking leaks personal data.** A1; X9 | Off unless `SENTRY_DSN` is set; request data, users, breadcrumbs and server name never leave (`BE/system/observability/SentryScrubber.java`, `PiiScrubber`; `BT/system/observability/SentryScrubberTest.java`, `ErrorTrackingDisabledTest.java`) | Low | none |
+| T-85 | D | **A provider outage.** A7; X9 | Push down: the in-app inbox and WebSocket doorbells remain; SMS down: staff cannot receive codes (students and passwords unaffected); storage down: media unavailable, everything else works | Low | none |
+
+### 4.8 Background work and events
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual | Action |
+|---|---|---|---|---|---|
+| T-70 | T, R | **Duplicate or lost events and job runs.** A6; internal | At-least-once outbox with idempotent listeners, ShedLock on every job and a test that no locked method returns a primitive (`BT/system/events/EventOutboxTest.java`, `BT/system/scheduling/SchedulerLockMethodsTest.java`, `BE/system/events/EventPublicationMaintenance.java`) | Low | none |
+| T-71 | I | **Children's text leaks into events, audit rows, logs or notifications.** A1, A2; internal | Rule and canaries: `BT/messaging/NoTextLeakTest.java`, `BT/safeguarding/NoTextLeakTest.java`, `BT/portfolio/PortfolioNoTextLeakTest.java`, `BT/portfolio/PortfolioModerationNoTextLeakTest.java`, `BT/communications/AnnouncementModerationNoTextLeakTest.java`, `BT/attendance/CheckinNoSecretLeakTest.java`; request records override `toString` | Low | none |
+| T-72 | D | **A failed job or a growing outbox goes unnoticed.** A7; internal | Last run and result of each job, incomplete publications and failed deliveries are shown in the platform console (`BE/platformadmin/application/PlatformHealthService.java`); **no alert** is wired (U-45 item 3) | Low | U-45 |
+
+### 4.9 TB10: the platform console, locks and support access
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual | Action |
+|---|---|---|---|---|---|
+| T-90 | I, E | **A support agent reads children's data they have no need for.** A1, A2; X6 | Support view is read-only, time-boxed, tied to a reason code and a reason of 10 to 500 characters, never on oneself or on platform staff, shows no messages, posts, portfolio, narratives or secrets, each read counted and audited, open and read limits fail closed, platform administrators see an oversight list (`BE/platformadmin/application/SupportSessionService.java`, `SupportAccountQueries`; table trigger `tr_support_access_sessions_guard`; `BT/platformadmin/SupportViewTest.java`). The reason is free text and there is no second person approving a session | Low | none |
+| T-91 | E | **A platform administrator account is taken over.** A4, A1, A2; X1, X6 | Role changes and locks are permission-checked, audited and reason-coded; the last administrator cannot be removed; nobody is notified automatically about an incident. **GAP: no multi-factor authentication** and no IP restriction in front of `/platform` (see T-21) | **High** | U-51 |
+| T-92 | D | **Account locks abused to shut a victim out.** A7; X6 | Platform permission, reason code and note, every session revoked, append-only history (`BE/identity/application/AccountLockService.java`, table `account_lock_actions`; `BT/identity/PlatformUserAdministrationTest.java`) | Low | none |
+| T-93 | I | **Account search used for enumeration, or its input leaked.** A3; X6 | Exact phone, e-mail or id only, masked results, strict rate limit that fails closed (`BE/identity/application/PlatformUserSearch.java`, T-22). **GAP:** the search is `GET /api/v1/platform/users/search?phone=&email=` (`BE/identity/api/PlatformUserController.java`), so the phone number or address searched for is in the URL and reaches edge, proxy and browser history (ASVS 8.3.1) | Low | U-51 |
+| T-94 | I | **Operator reads secrets from the server.** A9; X10 | All application secrets in `/opt/school/.env` (mode 600), none in GitHub; rotation steps in Runbook 6. There is no vault; the safeguarding key sits next to the database credentials | Low | U-58 |
+
+### 4.10 TB9: CI/CD, images and dependencies
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual | Action |
+|---|---|---|---|---|---|
+| T-100 | T, E | **A poisoned npm, Maven or action dependency.** A9; X8 | Lockfile committed and `npm ci` in CI and in the image build; Dependabot weekly for npm, Maven, GitHub Actions and Docker (`.github/dependabot.yml`); **new in M15a:** dependency review on pull requests, `npm audit`, Trivy over the lockfiles and `pom.xml`, secret scanning, CodeQL (`.github/workflows/security.yml`). Third-party actions are pinned by commit SHA there; the existing workflows use major tags (`actions/checkout@v7` and so on). No `CODEOWNERS` file protects `.github/`, `infra/` or the security configuration | **Med** | U-57 |
+| T-101 | T | **A tampered or vulnerable image reaches production.** A9; X8 | Production resolves tags to **immutable digests** and refuses tags not on `main` and not `vMAJOR.MINOR.PATCH` (`.github/workflows/deploy-prod.yml`, `deploy.yml`); reviewers must approve the production environment (owner setting, Runbook 4); images carry provenance and an SBOM (`images.yml`); containers run as non-root, read-only, `cap_drop: ALL`, `no-new-privileges` (`INFRA/docker-compose.yml`, Dockerfiles). Base images are tags, not digests; images are not signed or verified at deploy; **new:** Trivy scan of both images (`.github/workflows/image-scan.yml`) | Low | U-57 |
+| T-102 | E | **CI secrets or the deploy key are stolen.** A9; X8 | Workflows run with `contents: read`; `pull_request` (never `pull_request_target`); secrets only in environments; the SSH key is dedicated and the host key pinned (`deploy.yml`); application secrets are not in GitHub | Low | U-57 |
+| T-103 | I | **Secrets committed to the repository.** A9; X8 | Dev-only credentials are documented and refused by the deployed profiles (`DeploymentConfigValidator`: `KNOWN_*` sets); **new:** gitleaks over the full history with an allowlist of exact files (`.gitleaks.toml`). Run locally on 1 December 2026: no leak in 202 commits after the allowlist | Low | none |
+
+### 4.11 Real-time gateway
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual | Action |
+|---|---|---|---|---|---|
+| T-110 | S, E | **A WebSocket client reads another user's queue or sends commands.** A1; X1, X2 | CONNECT must carry a bearer token or a single-use ticket (256 random bits, 60 seconds, `GETDEL`, stored hashed, needs an `Origin`), a revoked session or suspended account cannot connect, clients may only SUBSCRIBE to their own `/user/queue/*` and never SEND, foreign origins refused at the handshake (`BE/realtime/infrastructure/StompAuthInterceptor.java`, `RealtimeConfig`, `RealtimeTickets`); tests `BT/realtime/RealtimeGatewayTest.java` (token, ticket, origin, revoked-session, subscribe and send cases). The payload is a doorbell with ids only | Low | none |
+
+---
+
+## 5. Children's data
+
+### 5.1 What data of minors exists, where, who can read it, how long it is kept
+
+"Read" lists the roles the code allows; the API is the authority and answers 404 or 403 to everybody else. Retention is what the code does today; "none" means that no job removes the data.
+
+| Data | Where (tables, store) | Who can read it | Protection beyond access control | Retention today |
+|---|---|---|---|---|
+| Identity of a student: display name, class, enrollment, (full level only) date of birth, gender, username | `student_profiles`, `school_students`, `class_students`, `users` | School staff by `DataAccessLevel`; the student's own account; linked, unrestricted guardians for their child; teachers of the class | Date of birth, gender and username only at FULL level; custody-restricted links are invisible to teachers (D9) | None; erasure and export are not built (M21) |
+| Student login codes (class QR sheets) | `student_login_codes` (HMAC only); plaintext exists once, on the printed sheet and in teacher memory | Issuing teachers see the codes once; nobody reads them again | HMAC with the pepper; never logged or audited; revoked on re-issue; valid 365 days by default, 730 at most | Until expiry or revocation |
+| Attendance rolls, absence reports (reasons and notes are health data), QR check-ins | `attendance_*`, `absence_reports`, `attendance_checkins` | Class teachers, managers, linked guardians (their child); reasons and notes only the reporter, the student's LEAD, CO and SUBJECT teachers and `school.attendance.manage` | Reasons never in events, notifications, logs, audit; check-ins append-only; **no location** (D38, schema test) | None |
+| Points and badges | `point_transactions`, `point_balances` | Class staff, the student, linked guardians; HOME points only the family | Append-only by code; HOME excluded from every aggregate | None |
+| Photos, posts, stories, comments | `posts`, `stories`, `media` and storage | Class and school audience by `FeedVisibility`; tagged students visible only to those who may know them | Media-publication consent checked on **every read** (UNKNOWN counts as no); photos withheld from everybody but the author and moderators; signed 5-minute links | None (feed maintenance removes expired stories only) |
+| Portfolio items (work, photos, reflections, comments) | `portfolio_items`, `portfolio_*`, `media` | Creator; reviewers; others only when APPROVED and within the lower of the item's and the school's visibility | Consent re-checked on every read; history append-only | None; erasure hook not wired (U-26) |
+| Messages with or about students | `messages`, `message_edits`, `conversations` | Participants; guardians as read-only observers of an adult-student conversation; reviewers only through the audited, reason-bound review read | Student messaging off by default and never without safeguarding; no student directory; text never in events, notifications, pushes, audit | **None: nothing is purged** (Messaging_Rules open question 8) |
+| Reports, moderation cases, safeguarding incidents | `content_reports`, `moderation_*`, `safeguarding_*` | Reporter identity: leads and platform moderators; incidents: school safeguarding leads and platform leads only (404 to all others) | Incident narratives and notes AES-256-GCM encrypted; text only in its own table; legal hold | Defaults 2 years (cases) and 7 years (incidents), **placeholders pending counsel** (`R__20_definitions.sql`) |
+| Guardian links, consent records | `student_guardians`, `consent_records` | School staff with the permission; the guardian themself | Consent ledger blocks UPDATE in the database (DELETE is not blocked: T-61) | None |
+| Roster import files and rows | `import_jobs`, `import_job_rows`, storage | Importing administrators | Rows never in logs, audit or events | Purged 30 days after creation or 7 days after commit, whichever applies (`ImportMaintenance`, Runbook 13) |
+| Offline sync operations | `sync_operations` | Server only | Ids and marks only | Payload and state purged after 30 days (`SyncRetention`) |
+| Idempotency records | `idempotency_keys` | Server only | Keyed by user | 24 hours (`Idempotent`); they store the **response body of every create call**, which can contain a child's name |
+| Notifications and push devices | `notifications`, `push_devices` | The recipient | Generic text; device tokens | None |
+| Audit log | `audit_logs` | Platform administrators (viewer, counts), school administrators for their school | Ids, codes, counts; phone and e-mail masked; no text | None; retention is a counsel decision (open) |
+| Analytics | `analytics_daily` | Platform administrators (all schools), school administrators (own school) | Aggregates only, no user columns (`AnalyticsSchemaTest`); no SDK in any app | 25 months |
+| Phone offline cache | SQLite on the teacher's phone | The person holding the unlocked phone | Owner-scoped, wiped at sign-out; **not encrypted by the app** | Maximum age per kind; a roll older than 3 days is read-only |
+| Backups | Encrypted objects in the backup bucket | Whoever holds the offline age private key | age encryption; restore drill documented | 14 days (Runbook 13): deleted data survives in backups until then |
+
+### 5.2 Who can read children's data without a link to the child (the insider list)
+
+| Role | What they can read | What limits them |
+|---|---|---|
+| Support agent (platform) | One account's status, memberships, devices, recent audit events, delivery status | Reason, time box, audit, no content |
+| Platform moderator | Reported content and cases | Case-bound, rate limited, audited, reporter identity rules |
+| Platform administrator | Everything the platform exposes cross-school: users by exact search, schools, audit viewer, analytics, health | Permissions, audit; **no MFA** (T-91) |
+| School administrator | All data of their school, including staff and guardians' contact data | Per-permission; their actions are audited; cannot read incidents (404) or other schools |
+| Safeguarding lead | Incidents of their school | Audited reads, conflict-of-interest 404, rate limit |
+| Messaging reviewer | One conversation at a time, only when `admin_visible` or reported | Reason of 10 to 300 characters, 30 reads an hour, audit row |
+| Operator with host access | Everything except safeguarding text (needs the key, which is in the same `.env`) | Policy only (T-94) |
+
+### 5.3 Gaps in the children's-data picture
+
+1. No export or erasure for a data subject exists (M21; Runbook 13 describes a manual procedure).
+2. Messages, audit rows, idempotency bodies, notifications, feed content, the support-session reason text and the phone cache have no retention or only a short technical one. Counsel decisions are open.
+3. Encryption at rest is application-level for incidents only.
+4. Analytics have no small-cell suppression; a school with a handful of students shows counts that are almost individual (Low).
+
+---
+
+## 6. Abuse cases
+
+Each case lists what an abuser does, what stops them today, and what is left. Ratings are residual.
+
+| ID | Abuse case | What stops it today (pointer) | Left over | Residual | Action |
+|---|---|---|---|---|---|
+| A-01 | **Credential stuffing and class-code guessing.** An attacker tries leaked passwords, or random class codes, from many addresses | Password: lock after 5 failures, 10 per identifier, 50 per address (T-20). Class code: 20 failures per address and 10 per code prefix per 15 minutes, 300 attempts of any kind per address (`AuthRateLimits.loginCodeAttempt`); every wrong, expired or revoked code and an inactive school is the same 400 `auth.invalid_code`; text codes have 31^10 (about 8.2e14, 49.5 bits) values and QR tokens 128 bits; codes are HMAC-hashed. With 100,000 live text codes a random guess succeeds with probability about 1.2e-10; at 1,000 addresses and 20 guesses per 15 minutes the expected time to the first hit is more than ten years. **Redis down:** the limits are off (T-50), the same guessing runs at network speed, the order of one hit in about three months at 1,000 requests a second, ignoring Cloudflare. **Secret unset:** one attacker locks all web students out (T-07) | Fail-open limits; code lifetime 365 days; printed sheets | Low (Med in the two failure modes) | U-50 |
+| A-02 | **Account enumeration** (is this number registered? is this child here?) | T-22; invitation preview shows only school and the child's first name to a holder of the token (`InvitationPreview`) | Timing side channels were designed against (delivery after commit) but not measured | Low | pentest |
+| A-03 | **IDOR across tenants or children** (change an id in a path) | T-60: 404 for objects the caller cannot see, 403 for missing permission; matrices; guardians never reach rosters or other children (`canViewRoster`) | 421 operations, convention-based coverage | **Med** | U-53, pentest |
+| A-04 | **Privilege escalation through role assignment**, or by editing someone else's membership | T-23; the last administrator is protected; teachers and students are not role assignments but membership rows managed through the people module | Not reviewed hand-by-hand against DB design 5 (M15 step 2) | Low | M15 step 2 |
+| A-05 | **Insider misuse by a support agent** | T-90 | Free-text reason; no approval by a second person | Low | none |
+| A-06 | **Insider misuse by a school administrator** (reads staff and family contact data, exports, changes consent or settings) | Per-permission checks; CSV exports audited and rate limited; consent ledger is append-only except DELETE (T-61); settings that a rule forbids are refused by `SettingChangeGuard` beans (`SafeguardingSettingsGuard`); incidents invisible (404) | A school administrator may mark consent, link guardians and read everything in the school by design | Med | policy, audit review |
+| A-07 | **Insider misuse by a teacher** (contact a child outside the rules, read other classes) | Messaging policy, live eligibility, safeguarding floor with guardians as observers, student messaging off by default, no student directory, report and block (T-120 below); class access through `ClassAccess` | A teacher may still write to a child inside the rules; guardians and reviewers are the check | Low | none |
+| A-08 | **Content abuse** (bullying, explicit or unsafe content, doxxing, spam) | One reporting dialog to a moderation queue, rate limits, hold and hide without destroying evidence, platform moderators, emergency information shown to children (`BT/moderation/ReportingTest.java`, `CaseWorkflowTest.java`); announcements are plain text, student contributions always wait for a teacher and guardian contributions wait unless the school switches that off (`BE/feed/application/ContributionService.java`) | No automatic content scanning of text or images; moderation is human | Med | owner policy |
+| A-09 | **Scraping** (bulk read of public or semi-public data) | Almost nothing is public: the public endpoints are `/meta`, one policy read, emergency info (rate limited per address), the invitation preview and sign-in; keyset pagination capped at 100; per-endpoint limits on search-like reads | No generic per-user read rate limit; Cloudflare rate limits are an owner setting (Runbook 9.5, to verify) | Low | U-58 |
+| A-10 | **DoS on expensive endpoints** (CSV reports, imports, sync with 1,000 operations, uploads, WebSocket) | Report rows capped and rate limited, imports asynchronous, sync request size and rate limits, 120 upload tickets per hour, ticket limits, body caps in Caddy | Limits fail open without Redis (T-50); not load tested (M15 step 3); the idempotency filter buffers request bodies | Med | U-50, M15 load test |
+| A-11 | **SSRF and URL handling** | The API has no outbound fetch of user-supplied URLs (translation and SMS adapters get text, not URLs; the only HTTP client is the fixed Expo endpoint). The web has two server-side fetches of non-fixed targets: the BFF upstream path (allowlisted, T-04) and the upload proxy (T-05). Media is only ever fetched by a signed URL the API created. Users' links in text are rendered, never fetched (no link-preview feature) | A future adapter or link preview needs its own review | Low | note in `CLAUDE.md` if added |
+| A-12 | **Supply chain** | T-100 to T-103 | Maven has no dependency lock or checksum verification; actions in existing workflows use major tags; base images unpinned; no signing | Med | U-57 |
+| A-13 | **Parent-code and invitation abuse** (guess a printed code, farm invitations) | Parent codes: rate limits per client address and code, HMAC storage, single use, revocable (`BE/guardians/application/InvitationRateLimits.java`; `BT/guardians/ParentCodeTest.java`); invitations 3 per destination and 20 per address per hour; accepting only creates a PENDING link | PENDING links depend on the school reading them carefully | Low | none |
+| A-14 | **QR check-in fraud** (photograph a rotating code and send it to a classmate; copy a card) | T-140 to T-145 below: one accepted check-in per student per session, lock window, teacher live list and correction, SUSPECTED_COPY flag, `REJECTED_*` answers; the spec names the known limits | Remote check-in with a shared photo remains possible within the window; the school administrator is not notified of SUSPECTED_COPY (U-38) | Low | U-38 |
+| A-15 | **Support or password-reset social engineering** (talk a person at the school into issuing a code or linking a guardian) | Class codes are issued only to teachers of the class and managers; guardian links need a school decision; custody restriction | A human process; training material is part of M15 step 6 | Med | training |
+| A-16 | **Report abuse** (false reports to silence or harass a teacher or child) | Rate limits (20 a day, 10 for students), reports do not remove content by themselves, reporter identity restricted, generic thank-you answer | Moderators must judge | Low | none |
+| A-17 | **Lost-device abuse** (a teacher's phone, a shared family phone) | T-30, T-31, T-32 | Unencrypted SQLite, no app lock | Med | U-55 |
+
+Additional messaging threats (referenced as T-120 to T-125 in A-07):
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual |
+|---|---|---|---|---|
+| T-120 | E | An adult contacts a child outside the rules (grooming) | Every read and write passes `MessagingPolicy` and the live SQL of `Eligibility`; a membership row grants nothing; the safeguarding floor adds guardians as observers or makes the conversation `admin_visible`; student messaging is off by default; no student directory; blocks; refusals are the generic `messaging.not_allowed` (`docs/Messaging_Rules.md` R1 to R5; `BT/messaging/MessagingPolicyMatrixTest.java`, `SafeguardingFloorTest.java`, `StudentMessagingTest.java`, `BlockTest.java`) | Low |
+| T-121 | I | Message text exposed | Plain text in `messages`; never in events, notifications, pushes, audit or logs (`NoTextLeakTest`); no end-to-end encryption by design (moderation needs it); **no retention** | Med |
+| T-122 | E | A reviewer reads more than needed | Reviewers are never members; reads need a reason (10 to 300 characters), are rate limited (30 an hour) and write an audit row with the reason (`BE/messaging/application/ReviewService.java`; `BT/messaging/ReviewTest.java`). The reason is free text in the audit log (open question 6) | Low |
+| T-123 | S | Impersonation by display name | People are identified by member id, guardians as role labels, no phone, e-mail, date of birth or username ever | Low |
+| T-124 | D | Message floods | Per-user rate limits in `MessageService` (fail open without Redis) | Low |
+| T-125 | I | Contact details exchanged in text | Links are rendered only if http or https; the platform does not read text | Low |
+
+Additional safeguarding and reporting threats:
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual |
+|---|---|---|---|---|
+| T-130 | I | Reporter identity or report text leaks | Identity only to leads and platform moderators (`reporterIdentityVisible`), report text only in its own table, never in events, logs, audit or list endpoints (`BT/safeguarding/NoTextLeakTest.java`, `BT/moderation/ReportingTest.java`) | Low |
+| T-131 | I | Incident text read by an operator | AES-GCM envelope per record with the record as additional authenticated data (`IncidentCipher`); a key id for rotation; key only in the environment; deployed profiles refuse the repository keys; the key is on the same host as the database | Low |
+| T-132 | E | A lead reads an incident about themself or their own child | `IncidentAccess.conflicted` answers 404 | Low |
+| T-133 | I | Held evidence stays forever | A hold stops purges; `moderation_case_id` is never cleared by the owners' retention jobs yet (U-27) | Med (privacy) |
+
+QR check-in credentials:
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual |
+|---|---|---|---|---|
+| T-140 | S | Forged or copied card | 128 random bits, only `HMAC(pepper, token)` stored under an active key id (old keys still verify, re-hashed on first scan), one live credential per person, revocation with a reason, `SUSPECTED_COPY` flag (`BE/attendance/application/AttendanceKeys.java`, `CredentialService.java`; `BT/attendance/StaticScanApiTest.java`, `AttendanceCredentialApiTest.java`) | Low |
+| T-141 | T | Replay or double scan | One write path (`RollService.markFromCheckin`), school-local date, lock window with no override, PRESENT or LATE only, never overwrites, append-only ledger (`BE/attendance/application/CheckinLedger.java`; `BT/attendance/RotatingQrApiTest.java`) | Low |
+| T-142 | I | Token appears in a log, audit row, event or error | Redacting `toString`, the sync ledger strips the token, issue answers `Cache-Control: no-store` and is never `@Idempotent`; canary `BT/attendance/CheckinNoSecretLeakTest.java` | Low |
+| T-143 | I | Location tracking | No latitude, longitude, address or network column exists (D38; schema test) | Low |
+| T-144 | I | A scan reveals whether a token belongs to another school | Unknown, malformed, expired and other-school tokens are the same `REJECTED_INVALID` | Low |
+| T-145 | D | Scan floods | Per-user, per-session rate limits (`CheckinService`: `attendance-scan`, `attendance-checkin`, `attendance-checkin-session`) | Low |
+
+---
+
+## 7. Top risks, ranked
+
+Ranking combines impact on children's data, likelihood and how cheap the fix is. "Tracked as" points to the Part C item created by this milestone (section 10).
+
+| Rank | Risk | Residual | Why it ranks here | Tracked as |
+|---|---|---|---|---|
+| 1 | **No second factor for platform administrators, support agents, school administrators and safeguarding leads** (T-21, T-91); sign-in is an SMS or e-mail code, and the SMS provider is not even chosen | High | One takeover reaches many schools, locks, role grants, support views and the audit viewer; ASVS 4.3.1 (administrative interfaces use MFA) is a level 1 requirement | U-51 |
+| 2 | **Tenant isolation and authorization rest on convention** across 421 operations: 53 `@PreAuthorize`, no completeness test, no row-level security (T-60) | High impact, Med likelihood | One forgotten check is a cross-school IDOR; the matrix test only covers the endpoints someone listed | U-53; penetration test (M15) |
+| 3 | **A single database role** can rewrite audit rows, points, messages and consent (DELETE), drop triggers and run DDL (T-61, T-66) | Med | A compromised API process or an injection bug has no second wall; the "append-only" statements in the docs are partly true | U-52 |
+| 4 | **No Content-Security-Policy** on the web app (T-01) | Med | The only containment for an escaping bug; the BFF cookies ride with injected requests | U-49 |
+| 5 | **Rate limits fail open when Redis is down**, including class-code sign-in; an unready API still receives traffic; web sign-ins share one bucket when the forwarded-address secret is unset (T-07, T-50, A-01) | Med | Turns the main online guessing defence off exactly when the platform is degraded; no test covers an outage | U-50 |
+| 6 | **Children's data on phones is not encrypted by the app** and the backup behaviour is unverified (T-31) | Med | A lost teacher phone exposes names and attendance of whole classes | U-55 |
+| 7 | **Retention and data-subject rights are missing** for messages, audit, idempotency bodies, held evidence and the phone cache; no export or erasure (section 5) | Med (legal) | The pilot makes the platform a processor of children's data under a law that is not yet reviewed with counsel | U-59, M21 |
+| 8 | **Nothing was ever run on a real deployment** (no Cloudflare, VM, bucket, ClamAV, TLS settings): encryption at rest, HSTS, bucket policy, WAF rules and database TLS are all "to verify" (T-44, T-62, T-65) | Med (unverified) | Controls that only exist on paper | U-24, U-58 |
+| 9 | **Password policy below ASVS** (10 characters, no breached-password check) and no notice after a change of credential (T-20, T-26) | Low | Passwords are API-only today; the gap grows when a web password screen is built (U-28) | U-54 |
+| 10 | **Supply chain**: unpinned base images and first-party actions, no `CODEOWNERS`, no signed images, open dependency findings (`npm audit`: `cross-spawn` critical in the Windows-only code path of build tooling, `minimatch`) (T-100, T-101) | Med | Dependabot and the new scanners help; the pipeline is the shortest path to production | U-56, U-57 |
+
+---
+
+## 8. Documented controls that are missing or weaker in the code
+
+Found while verifying pointers. None is a new vulnerability by itself; each is a statement in a document that a reader would take as stronger than the code. Each has a row in section 10.
+
+| # | Where it is written | What the code does | Consequence | Item |
+|---|---|---|---|---|
+| 1 | `CLAUDE.md` (Backend, consent): "`consent_records` is append-only" | `V5_02__consent.sql` creates `before update` only; DELETE is allowed. `BT/consent/ConsentTest.java` tests the UPDATE only | A deleted consent row would silently turn into UNKNOWN (which counts as no) or, worse, remove a withdrawal | U-52 |
+| 2 | `CLAUDE.md`: "`point_transactions` is append-only"; the audit log is called append-only | No database protection on `point_transactions` or `audit_logs` (the `V1_07` header says so); single database role | Integrity depends on the application and the operator | U-52 |
+| 3 | `docs/ops/Runbook.md` section 12: "Redis down: the API is unready by design" | Readiness includes Redis, but only the container health check reacts; Caddy sends traffic to the API regardless; the limiter fails open | The platform serves requests without rate limits during a Redis outage | U-50 |
+| 4 | `BE/system/RateLimiter.java`: "sign-in must keep working, and the database-side limits (OTP attempts, password lockout) still apply" | True for OTP verification and password lock; **false for the class-code sign-in**, which has no database-side limit | Class-code guessing is unlimited without Redis | U-50 |
+| 5 | `RES/application-deployed.yaml` comment: "set `SERVER_FORWARD_HEADERS_STRATEGY=framework`" | The compose file sets `native` (`INFRA/docker-compose.yml`) | Both work behind Caddy; the comment and the file disagree; `native` trusts Tomcat's default internal-proxy ranges | U-58 |
+| 6 | Spec section 131: "encrypt data in transit and at rest" | Only incidents are encrypted by the application; transit encryption inside the Docker network (Redis, database, ClamAV, API) is plain unless the operator configures it | The statement depends on the host | U-58 |
+| 7 | `docs/Implementation_Plan.md` C: two different rows are both called U-46 (mobile low data; release-gate analytics) | n/a | Ambiguous references | note in section 10 |
+| 8 | M15 step 2 asks for the role by endpoint matrix to be "generated from `AuthorizationMatrixTest`" | The matrix test is a list of hand-written cases (202 `Case` entries); no generator exists | The audit matrix has to be built; coverage of the 421 operations is unknown | U-53 |
+| 9 | The M15a brief says images are published only once configured | `images.yml` publishes to GHCR on every push to `main` with the repository token; only the deploy workflows are gated | None security-wise; noted so the image scan is not mistaken for a gate | none |
+
+---
+
+## 9. Open questions for the owner
+
+1. **Multi-factor authentication for privileged accounts (U-51).** Is a time-based one-time password (authenticator app) acceptable for platform staff, school administrators and safeguarding leads, or is a security key required? Should it be mandatory before the pilot?
+2. **Who may be a platform administrator or support agent, and how many?** Two named people with MFA and a written joint-control rule, or more?
+3. **Retention periods and a data-subject procedure** (counsel): messages, audit log, feed posts, notifications, phone caches, idempotency records, held evidence. Defaults in the code (2 and 7 years for moderation and incidents) are placeholders.
+4. **Class-code lifetime.** 365 days by default and up to 730 means a lost printed sheet is a live credential for a year. Shorter (for example one term) with a one-click class reissue?
+5. **Translation provider.** Will any provider be used for children's text? If yes: which, where does it process data, who signs the data-processing agreement?
+6. **Database privileges.** Accept a two-role design (migration owner and a limited runtime role) with the runtime role unable to alter history tables? It needs a small, careful migration and a deployment change.
+7. **Content scanning.** Should photos and text be scanned automatically for unsafe content (cost, privacy, a third party), or stay human-moderated?
+8. **Penetration test.** Who performs it, when (after staging is up, U-24), and who accepts residual findings in writing? Budget and scope: `docs/security/Pentest_Brief.md`.
+9. **Cloudflare plan and rules.** Are the WAF and rate-limit rules of Runbook 9 going to be applied, and does the plan allow Access in front of `/platform` and staging?
+10. **Phone data at rest.** Is encrypting the offline cache (a native SQLite build or per-field sealing) acceptable in effort and performance, or is "device encryption plus a short maximum age" the accepted position?
+11. **Public repository.** The repository is public today. Is that intended? It makes CodeQL and dependency review free; it also publishes the dev-only credentials in `application-local.yaml` (harmless, but real people may not know) and every design document.
+12. **Security contact.** Fill the placeholder in `SECURITY.md` and decide who reads reports.
+
+---
+
+## 10. Recommended actions and where they are tracked
+
+The new Part C items (`docs/Implementation_Plan.md`, section C2 "Pre-pilot" and C3). "Pre-pilot" blocks M15 as the plan defines it; the owner can accept a risk in writing instead.
+
+| Item | Change | Severity | When |
+|---|---|---|---|
+| U-49 | Web: add a Content-Security-Policy (nonce-based, report-only first), turn off `X-Powered-By`, set HSTS where the app serves it, verify the headers behind Cloudflare | Med | Pre-pilot |
+| U-50 | Rate limits and Redis: fail closed (or a small in-process fallback limiter) for class-code sign-in, OTP request and verify, password; make `SCHOOL_WEB_FORWARDED_IP_SECRET` mandatory in `prod`; route traffic only to a ready API; test the outage | Med | Pre-pilot |
+| U-51 | Multi-factor authentication or step-up for platform staff, school administrators and safeguarding leads; notifications after a change of credential; optional Cloudflare Access in front of `/platform`; move the platform user search from a query string to a POST | High | Pre-pilot |
+| U-52 | Database integrity: block DELETE on `consent_records`; protect `audit_logs`, `point_transactions` (and decide for `messages`); a migration role separate from the runtime role; move the purge bypass out of reach of the runtime role | Med | Pre-pilot (the roles) / Later |
+| U-53 | Authorization completeness: a test that lists every handler method and fails unless it has a permission check or an entry in a reviewed list; generate the role by endpoint matrix (M15 step 2) | High (impact) | Pre-pilot |
+| U-54 | Password policy: 12 characters minimum, breached-password check, strength guidance; student initial passwords | Low | Before a web password screen |
+| U-55 | Phone: decide on encrypting the SQLite cache, set the Android and iOS backup flags, an optional app lock, decide on certificate pinning, check the custom scheme | Med | Pre-pilot (decision) |
+| U-56 | Dependencies: act on the first reports of `npm audit`, Trivy and dependency review (today `cross-spawn` critical and `minimatch` moderate through the Expo and ESLint tooling), set a response time per severity | Med | Now |
+| U-57 | Supply chain: `CODEOWNERS` for `.github`, `infra` and the security configuration; pin base images by digest; decide on pinning first-party actions by SHA; sign images and verify at deploy; a Maven dependency lock or checksum policy | Med | Pre-pilot / Later |
+| U-58 | Deployment verification (needs a real environment): disk encryption, bucket policy and CORS, database and Redis TLS, HSTS and TLS settings, WAF rules, `SERVER_FORWARD_HEADERS_STRATEGY` comment, request-body limits, Redis ticket value, secrets handling | Med | With U-24 |
+| U-59 | Children's-data retention and rights: a schedule for messages, audit, idempotency bodies, notifications, held evidence, phone cache; small-cell rule for analytics; export and erasure (M21) | Med (legal) | Pre-pilot (schedule); M21 |
+
+Two rows of the plan are both called U-46 (section 8, item 7); this milestone did not renumber them.
+
+---
+
+## 11. How this document was verified, and its limits
+
+**Verified by opening the file**: every pointer in the tables. The main checks: the security configuration, the rate limiter and its callers (`grep` for `consumeStrict` finds three uses, all platform-admin), the token service, the JWT configuration, the startup validator, the forwarded-address filter and its web counterpart, the BFF and its helpers, every Route Handler for `guardOrigin`, the media upload and scan pipeline, the incident cipher and access class, the support-session service, the realtime ticket service, the migrations for triggers (`grep -i "create trigger"` lists ten triggers: eight append-only guards, the consent UPDATE guard and the country-enable guard), the deployment compose file, the Caddyfile and the workflows. OpenAPI was read to count operations (421, of which 12 have no security requirement).
+
+**Run locally**: `gitleaks` v8.30.1 over the full history of a clone (202 commits) and over the working tree: 23 findings before the allowlist, all `generic-api-key` in test fixtures and the development profile; none after. `npm audit --omit=dev --package-lock-only`: four findings (one critical in `cross-spawn`, three moderate in `minimatch` and the Expo tooling).
+
+**Not verified**: the GitHub workflows have never run (they were checked for YAML syntax only); no environment exists; no browser or device was used; Spring Security's default response headers are described from its documented behaviour, and no test in the repository asserts them; ClamAV, Cloudflare and the storage provider were not exercised; the number of authorization gaps (if any) is unknown by construction (that is T-60).
+
+**Out of scope of this version**: payments and school fees (M22, M31), tutors (M25 to M27), the AI assistant, curriculum and exams (M16 to M42). Each needs its own threat-model section when built; M22, M31b and M31c and M27 are marked **Opus** in the plan for that reason.
+
+**When to update**: at every milestone that adds an endpoint family, a third party, a new kind of credential or a new kind of children's data; after the penetration test; after the first deployment. The definition of done in the plan (A4) should gain a line for it (done in this change).

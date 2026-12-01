@@ -1,0 +1,223 @@
+name: Security
+
+# Security scanning (M15a). None of these jobs is a required check and none changes the required checks `js`, `backend` and
+# `migrations` of ci.yml. What runs, who reads it and how to handle a finding: docs/ops/Runbook.md, section 15.
+#
+#   dependency-review  pull requests only: new or changed dependencies with known vulnerabilities (needs the dependency graph).
+#   npm-audit          the npm lockfile; report only, never fails the run.
+#   trivy-fs           npm lockfile and backend pom.xml (HIGH and CRITICAL, only vulnerabilities with a fix);
+#                      report only on pull requests, red on main and on the weekly run.
+#   gitleaks           secrets in the commits (a pull request: its own commits; otherwise the whole history), allowlist in
+#                      .gitleaks.toml.
+#   codeql             Java and JavaScript/TypeScript static analysis, on main and weekly only (not on every pull request,
+#                      to keep pull requests fast). Results appear in the repository's Security tab.
+#
+# Pinning: first-party actions follow the convention of the other workflows (a major tag, here `@v4`/`@v7`). Third-party
+# actions, and any first-party action without a moving major tag, are pinned to a full commit SHA with the version in a
+# comment; Dependabot (github-actions ecosystem) keeps both kinds current. The gitleaks image is pinned by digest.
+#
+# These workflows were written and checked for YAML syntax on a machine without GitHub: they have not run on GitHub yet.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * 1" # Mondays 04:17 UTC, before the working week in Addis Ababa
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Fails the check (not a required one) when a pull request adds or bumps a dependency that has a known high or
+      # critical vulnerability. Needs the repository's dependency graph (Settings, Advanced Security); public repositories have it.
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          license-check: false # no licence policy has been decided yet
+          comment-summary-in-pr: never
+
+  npm-audit:
+    name: npm audit (report)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      # Report only: the exit code of `npm audit` is read, turned into a warning and never fails the job. The lockfile of a
+      # monorepo mixes tooling and runtime packages, so a person decides (Runbook 15).
+      - name: Audit the lockfile
+        run: |
+          set +e
+          npm audit --omit=dev --audit-level=high --package-lock-only > npm-audit.txt 2>&1
+          code=$?
+          npm audit --omit=dev --package-lock-only --json > npm-audit.json 2>/dev/null
+          {
+            echo "### npm audit, production dependencies, level high and above"
+            echo
+            echo '```'
+            cat npm-audit.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -ne 0 ]; then
+            echo "::warning title=npm audit::The lockfile has vulnerabilities of level high or above (or the audit could not run). See the job summary and docs/ops/Runbook.md section 15."
+          fi
+          exit 0
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: npm-audit
+          path: |
+            npm-audit.txt
+            npm-audit.json
+          retention-days: 30
+
+  trivy-fs:
+    name: Trivy (lockfiles and pom.xml)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write # to upload the SARIF report on main and on the weekly run
+    env:
+      # Report only on pull requests; red on main and on the weekly run (still not a required check).
+      TRIVY_EXIT_CODE: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Looks at package-lock.json files and apps/backend/pom.xml for HIGH and CRITICAL vulnerabilities that already have a fix.
+      # The Maven scan resolves transitive dependencies from Maven Central.
+      - name: Scan dependencies (SARIF)
+        if: github.event_name != 'pull_request'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          skip-dirs: node_modules,.git,.next,target
+          format: sarif
+          output: trivy-fs.sarif
+          limit-severities-for-sarif: true
+          exit-code: "0"
+          hide-progress: true
+
+      - name: Upload the SARIF report
+        if: github.event_name != 'pull_request'
+        continue-on-error: true # code scanning may not be enabled on the repository
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy-fs
+
+      - name: Scan dependencies
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          skip-dirs: node_modules,.git,.next,target
+          format: table
+          output: trivy-fs.txt
+          exit-code: ${{ env.TRIVY_EXIT_CODE }}
+          hide-progress: true
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "### Trivy: dependencies (HIGH and CRITICAL with a fix)"
+            echo
+            echo '```'
+            cat trivy-fs.txt 2>/dev/null || echo "(no report was written)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  gitleaks:
+    name: gitleaks (secrets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # ghcr.io/gitleaks/gitleaks v8.30.1, pinned by digest.
+      GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the whole history is scanned
+          persist-credentials: false
+
+      # Configuration and allowlist (every entry with its reason): .gitleaks.toml. Findings are printed redacted. The
+      # container runs as the runner's own user so that git accepts the checkout.
+      - name: Scan for secrets
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          args=(git /repo --config /repo/.gitleaks.toml --no-banner --redact --verbose --exit-code 1)
+          if [ "$EVENT" = "pull_request" ]; then
+            args+=(--log-opts="${BASE_SHA}..${HEAD_SHA}")
+          fi
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$GITHUB_WORKSPACE:/repo" "$GITLEAKS_IMAGE" "${args[@]}"
+
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    # Not on pull requests: CodeQL takes minutes and the findings are the same a few minutes after the merge.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: java-kotlin
+          - language: javascript-typescript
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # build-mode none: no compilation is needed (so no JDK 25 set-up, no Maven run); the source is analysed as written.
+      - name: Initialise CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+
+      - name: Analyse
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
