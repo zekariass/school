@@ -22,6 +22,7 @@ const RESPONSE_HEADER_ALLOWLIST = [
   "idempotent-replayed",
 ] as const;
 
+  "vary",
 /** Only the versioned public API is reachable (never actuator, docs, etc.). */
 export function isAllowedUpstreamPath(segments: readonly string[]): boolean {
   if (segments.length < 3) return false;

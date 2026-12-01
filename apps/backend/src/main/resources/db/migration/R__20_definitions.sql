@@ -277,7 +277,10 @@ from (values
    'Years a closed safeguarding incident is kept (PLACEHOLDER pending counsel)'),
   ('safeguarding.require_lead_for_student_messaging', 'safeguarding',
    '{"type": "boolean"}', 'true',
-   'A school needs at least one safeguarding lead before it can switch on student messaging or student contributions')
+   'A school needs at least one safeguarding lead before it can switch on student messaging or student contributions'),
+  ('safeguarding.emergency_info.per_minute', 'safeguarding',
+   '{"type": "integer", "minimum": 1, "maximum": 6000}', '60',
+   'Reads of the public emergency-information endpoint one client address may make a minute (it needs no sign-in)')
 ) as d(key, module, value_schema, default_value, description)
 on conflict (key) do update
   set module = excluded.module,

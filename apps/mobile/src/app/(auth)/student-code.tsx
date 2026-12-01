@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { SignInSafetyLine } from '@/components/moderation/sign-in-safety-line';
 import { Button, Card, Screen, Text, TextField } from '@/components/ui';
 import { studentCodeMessageFor, studentCodeRetryAfter, type StudentCodeMessage } from '@/lib/auth/auth-problems';
 import { signInWithLoginCode } from '@/lib/auth/auth-requests';
@@ -235,6 +236,8 @@ export default function StudentCodeScreen() {
         onPress={() => router.replace('/(auth)/sign-in')}
         disabled={login.isPending}
       />
+
+      <SignInSafetyLine />
     </Screen>
   );
 }

@@ -328,7 +328,13 @@ test. Please confirm or relax each one.
     suspension still in force is kept. The reported content (posts, messages, media) is **not** purged by moderation: hidden and
     removed content stays with its owner for the period by the evidence hold, and a later retention job of the owning modules must
     release it (not built).
-28. **`GET /safety/emergency-info` needs sign-in** (every user of the apps is signed in); it serves the text in the caller's language,
-    English as the fallback. The Ethiopian text is a placeholder, flagged `reviewed: false` in the table, the API and the seed.
+28. **`GET /safety/emergency-info` is public** (changed 1 December 2026: a child on the sign-in or class-code screen must be able to
+    see where to get help, so it needs no sign-in and never looks at who calls). It answers only `{country, text, reviewed}` in the
+    language of `Accept-Language` (English as the fallback), may be cached for five minutes (`Cache-Control: public`, `Vary:
+    Accept-Language`; errors are not cached), and is limited per client address (`safeguarding.emergency_info.per_minute`, platform
+    or country setting, default 60 a minute; 429 `safety.emergency_info_rate_limited`). The web sign-in pages and the phone's sign-in
+    and student-code screens show it ("If you or someone you know is in danger") for the platform default country, and a static
+    translated sentence ("If a child is in danger, contact the local authorities.") when the call fails or the country has no text:
+    never another country's text. The Ethiopian text is a placeholder, flagged `reviewed: false` in the table, the API and the seed.
 29. **Rate limits** (all fixed windows): reports 20/day (students 10), case-bound reads 60/hour, incident opens 60/hour, incident lists
     120/hour, concerns 30/day. Each answers 429 with its own stable code.

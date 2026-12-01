@@ -6463,7 +6463,8 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "The country's safety text for the reporting screens ('if a child is in danger contact ...'), in your language. reviewed false means the wording is a placeholder the owner has not approved. The country is required; a country with no text answers 404 safety.emergency_info_not_found (the text of another country is never served instead).",
+        "security" : [ ],
+        "summary" : "The country's safety text ('if a child is in danger contact ...'), in the language of the Accept-Language header. PUBLIC: no sign-in is needed (a child on the sign-in screen sees it) and the caller is never looked at; the answer carries only the country, the text and the reviewed flag, and may be cached for five minutes. Limited per client address (429 safety.emergency_info_rate_limited). reviewed false means the wording is a placeholder the owner has not approved. The country is required; a country with no text answers 404 safety.emergency_info_not_found (the text of another country is never served instead).",
         "tags" : [ "moderation" ]
       }
     },

@@ -12,6 +12,7 @@ import java.util.stream.Stream;
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.common.security.AccessScope;
+import com.nemaz.school.support.ClientAddress;
 import com.nemaz.school.support.NotificationFanoutSupport;
 import com.nemaz.school.support.Persona;
 import com.nemaz.school.support.Personas;
@@ -2297,7 +2298,13 @@ class AuthorizationMatrixTest {
 	 * the extra ones); the suspended user and anonymous callers get 401. Safeguarding endpoints answer 404 as if nothing existed.
 	 */
 	private record M13Case(String name, HttpMethod method, Function<Fixture, String> url, Function<Fixture, Object> body,
-			Map<String, Integer> allowed, int denied) {
+			Map<String, Integer> allowed, int denied, boolean open) {
+
+		M13Case(String name, HttpMethod method, Function<Fixture, String> url, Function<Fixture, Object> body,
+				Map<String, Integer> allowed, int denied) {
+			this(name, method, url, body, allowed, denied, false);
+		}
+
 	}
 
 	private static Map<String, Integer> m13(int status, String... keys) {
@@ -2405,8 +2412,9 @@ class AuthorizationMatrixTest {
 				(f) -> Map.of("targetType", "POST", "targetId", m13Post(f), "reasonCode", "SPAM"),
 				m13(m13(201, "PLATFORM_ADMIN", "COUNTRY_ADMIN_ET", "ORG_ADMIN", "SCHOOL_ADMIN_A", "TEACHER_SUBJECT_A", "STUDENT_A1", "GUARDIAN_A1"),
 						m13(409, "TEACHER_LEAD_A")), 404));
-		cases.add(new M13Case("GET emergency information", HttpMethod.GET, (f) -> "/api/v1/safety/emergency-info?country=ET", null,
-				m13(200, everyActive), 200));
+		// public (a child on the sign-in screen must see it): nobody is refused, a suspended account and an anonymous caller included
+		cases.add(new M13Case("GET emergency information (public)", HttpMethod.GET, (f) -> "/api/v1/safety/emergency-info?country=ET", null,
+				m13(200), 200, true));
 
 		// --- queues and cases
 		cases.add(new M13Case("GET the school's moderation queue", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + "/moderation/cases", null, queueSeers, 404));
@@ -2476,8 +2484,9 @@ class AuthorizationMatrixTest {
 		return moderationCases().stream().map((c) -> DynamicTest.dynamicTest(c.name(), () -> {
 			List<String> mismatches = new ArrayList<>();
 			for (Map.Entry<String, Persona> entry : everyone.entrySet()) {
-				int expected = "SUSPENDED_USER".equals(entry.getKey()) ? 401 : c.allowed().getOrDefault(entry.getKey(), c.denied());
-				MockHttpServletRequestBuilder builder = request(c.method(), c.url().apply(fixture));
+				int expected = (!c.open() && "SUSPENDED_USER".equals(entry.getKey())) ? 401 : c.allowed().getOrDefault(entry.getKey(), c.denied());
+				// a random address per call: the public reads are limited per address, and every test shares 127.0.0.1
+				MockHttpServletRequestBuilder builder = request(c.method(), c.url().apply(fixture)).with(ClientAddress.fromRandom());
 				if (c.body() != null) {
 					builder = builder.contentType(MediaType.APPLICATION_JSON).content(this.json.writeValueAsString(c.body().apply(fixture)));
 				}
@@ -2486,13 +2495,14 @@ class AuthorizationMatrixTest {
 					mismatches.add(entry.getKey() + ": expected " + expected + " but was " + status);
 				}
 			}
-			MockHttpServletRequestBuilder anonymous = request(c.method(), c.url().apply(fixture));
+			MockHttpServletRequestBuilder anonymous = request(c.method(), c.url().apply(fixture)).with(ClientAddress.fromRandom());
 			if (c.body() != null) {
 				anonymous = anonymous.contentType(MediaType.APPLICATION_JSON).content(this.json.writeValueAsString(c.body().apply(fixture)));
 			}
 			int status = this.mvc.perform(anonymous).andReturn().getResponse().getStatus();
-			if (status != 401) {
-				mismatches.add("anonymous: expected 401 but was " + status);
+			int anonymousExpected = c.open() ? c.denied() : 401;
+			if (status != anonymousExpected) {
+				mismatches.add("anonymous: expected " + anonymousExpected + " but was " + status);
 			}
 			assertThat(mismatches).as(c.name()).isEmpty();
 		}));

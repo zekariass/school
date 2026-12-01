@@ -76,6 +76,10 @@
         "rateLimited": "Too many tries. Wait {seconds} s, then try again.",
         "unavailable": "We can't reach School right now. Check the internet and try again."
       }
+    },
+    "emergency": {
+      "title": "If you or someone you know is in danger",
+      "fallback": "If a child is in danger, contact the local authorities."
     }
   },
   "roles": {
@@ -2636,6 +2640,10 @@
         "minutes": "Try again in {value} min.",
         "hours": "Try again in {value} h."
       }
+    },
+    "safety": {
+      "title": "If you or someone you know is in danger",
+      "fallback": "If a child is in danger, contact the local authorities."
     }
   },
   "schoolPicker": {
