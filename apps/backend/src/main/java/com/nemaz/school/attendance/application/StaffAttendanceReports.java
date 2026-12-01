@@ -115,7 +115,7 @@ public class StaffAttendanceReports {
 	public ExportFile exportDaily(CurrentUser user, UUID schoolId, LocalDate from, LocalDate to) {
 		this.staff.requireReader(user, schoolId);
 		this.limiter.consume("staff-attendance-export", user.userId().toString(), 10, Duration.ofMinutes(10),
-				"staff_attendance.export_rate_limited");
+				"staff_attendance.export_rate_limited", RateLimiter.FailureMode.OPEN);
 		StaffDailyReport report = dailyReport(schoolId, from, to);
 		audit("DAILY", schoolId, report.from().toString(), report.to().toString(), report.rows().size());
 		Locale locale = LocaleContextHolder.getLocale();
@@ -191,7 +191,7 @@ public class StaffAttendanceReports {
 	public ExportFile exportMonthly(CurrentUser user, UUID schoolId, String month) {
 		this.staff.requireReader(user, schoolId);
 		this.limiter.consume("staff-attendance-export", user.userId().toString(), 10, Duration.ofMinutes(10),
-				"staff_attendance.export_rate_limited");
+				"staff_attendance.export_rate_limited", RateLimiter.FailureMode.OPEN);
 		YearMonth ym = month(schoolId, month);
 		List<SortedMonthly> rows = this.jdbc.sql("select * from (" + MONTHLY_SELECT
 				+ ") x order by x.sort_name, x.staff_id limit :n")

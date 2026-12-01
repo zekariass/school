@@ -7,6 +7,8 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 import com.nemaz.school.common.error.ApiException;
+import com.nemaz.school.common.id.Ids;
+import com.nemaz.school.identity.SignInMethodChanged;
 import com.nemaz.school.identity.UserAccounts;
 import com.nemaz.school.identity.domain.AccountType;
 import com.nemaz.school.identity.domain.PasswordCredential;
@@ -16,6 +18,7 @@ import com.nemaz.school.identity.infrastructure.PasswordCredentialRepository;
 import com.nemaz.school.identity.infrastructure.UserRepository;
 import com.nemaz.school.reference.ReferenceData;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -28,8 +31,6 @@ class DefaultUserAccounts implements UserAccounts {
 
 	/** Starts with a letter (so it never looks like a phone number), 3 to 31 characters. */
 	static final Pattern USERNAME = Pattern.compile("^[a-z][a-z0-9._-]{2,30}$");
-
-	static final int MIN_INITIAL_PASSWORD_LENGTH = 8;
 
 	private final UserRepository users;
 
@@ -47,9 +48,16 @@ class DefaultUserAccounts implements UserAccounts {
 
 	private final PhoneInputs phones;
 
+	private final PasswordPolicy passwordPolicy;
+
+	private final ApplicationEventPublisher events;
+
 	DefaultUserAccounts(UserRepository users, PasswordCredentialRepository credentials, PasswordEncoder encoder,
-			ReferenceData reference, TokenService tokens, UserSnapshotCache snapshots, Clock clock, PhoneInputs phones) {
+			ReferenceData reference, TokenService tokens, UserSnapshotCache snapshots, Clock clock, PhoneInputs phones,
+			PasswordPolicy passwordPolicy, ApplicationEventPublisher events) {
 		this.phones = phones;
+		this.passwordPolicy = passwordPolicy;
+		this.events = events;
 		this.snapshots = snapshots;
 		this.users = users;
 		this.credentials = credentials;
@@ -157,16 +165,14 @@ class DefaultUserAccounts implements UserAccounts {
 		}
 	}
 
+	/** The password follows {@link PasswordPolicy} like any other; the owner gets a generic notice. */
 	@Override
 	public void setInitialPassword(UUID userId, String password) {
-		if (password == null || password.length() < MIN_INITIAL_PASSWORD_LENGTH
-				|| password.length() > PasswordSignInService.MAX_PASSWORD_LENGTH) {
-			throw ApiException.badRequest("password.too_weak", MIN_INITIAL_PASSWORD_LENGTH);
-		}
 		User user = managed(userId);
 		if (user.getUsername() == null) {
 			throw ApiException.conflict("user.username_required");
 		}
+		this.passwordPolicy.validate(password, user);
 		Instant now = this.clock.instant();
 		String hash = this.encoder.encode(password);
 		PasswordCredential credential = this.credentials.lockByUserId(userId).orElse(null);
@@ -178,6 +184,8 @@ class DefaultUserAccounts implements UserAccounts {
 			this.credentials.save(credential);
 		}
 		this.tokens.revokeAll(userId, null, "PASSWORD_CHANGED");
+		this.events.publishEvent(
+				new SignInMethodChanged(Ids.newId(), userId, SignInMethodChanged.Change.PASSWORD_RESET_BY_ADMIN));
 	}
 
 	@Override

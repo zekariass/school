@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeftIcon, KeyRoundIcon, PencilIcon, PrinterIcon, QrCodeIcon, UserRoundXIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { PASSWORD_MIN } from "@school/validation/constants";
 import { useFormatDate, useFormatInstant } from "@/components/calendar-preference";
 import { FormField } from "@/components/console/form-field";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
@@ -228,7 +229,7 @@ function PasswordDialog({ student, onClose }: { student: StudentView; onClose: (
       pending={save.isPending}
       error={save.isError && !server.password ? errorMessage(save.error, t("failed")) : null}
       onSubmit={() => {
-        const error = password.trim() === "" ? "required" : password.length < 8 ? "short" : null;
+        const error = password.trim() === "" ? "required" : password.length < PASSWORD_MIN ? "short" : null;
         setLocal(error);
         if (!error) save.mutate();
       }}

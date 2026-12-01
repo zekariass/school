@@ -56,7 +56,7 @@ describe('otp, password and names', () => {
     const result = passwordSchema.safeParse('short');
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(toFieldErrors(result.error)['']).toEqual({ key: 'validation.passwordTooShort', values: { min: 10 } });
+      expect(toFieldErrors(result.error)['']).toEqual({ key: 'validation.passwordTooShort', values: { min: 12 } });
     }
   });
 

@@ -5,6 +5,7 @@ import java.time.Clock;
 import com.nemaz.school.authorization.RoleAssignmentGranted;
 import com.nemaz.school.common.security.ScopeLevel;
 import com.nemaz.school.identity.SessionsRevoked;
+import com.nemaz.school.identity.SignInMethodChanged;
 import com.nemaz.school.notifications.LocalizedText;
 import com.nemaz.school.notifications.NotificationRequest;
 import com.nemaz.school.notifications.NotificationService;
@@ -23,6 +24,8 @@ import org.springframework.stereotype.Component;
 class NotificationEvents {
 
 	static final String ROLE_ASSIGNMENT = "ROLE_ASSIGNMENT";
+
+	static final String SIGN_IN_CHANGE = "SIGN_IN_CHANGE";
 
 	private static final Logger log = LoggerFactory.getLogger(NotificationEvents.class);
 
@@ -64,6 +67,22 @@ class NotificationEvents {
 			request.args(role, LocalizedText.of(event.scopeNames()));
 		}
 		this.notifications.notify(request.build());
+	}
+
+	/**
+	 * Tells the owner of an account that a way to sign in changed (a password set, changed or reset), so a change they did
+	 * not make is noticed. One generic text for every kind of change: never the password, the kind or who changed it. The
+	 * type cannot be switched off.
+	 */
+	@ApplicationModuleListener
+	void on(SignInMethodChanged event) {
+		if (this.notifications.alreadyNotified(event.userId(), "SIGN_IN_CHANGED", SIGN_IN_CHANGE, event.changeId())) {
+			return;
+		}
+		this.notifications.notify(NotificationRequest.to("SIGN_IN_CHANGED", event.userId())
+			.source(SIGN_IN_CHANGE, event.changeId())
+			.path("/")
+			.build());
 	}
 
 	/** No pushes to phones that signed out: devices bound to a revoked session family are revoked. */

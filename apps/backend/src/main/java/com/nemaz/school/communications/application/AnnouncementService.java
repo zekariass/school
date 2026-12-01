@@ -364,7 +364,7 @@ public class AnnouncementService {
 				: availableChannels(schoolId, row.type(), channels);
 		if (interactive) {
 			this.limiter.consume("announcement-publish", actor.userId().toString(), PUBLISH_LIMIT_PER_HOUR,
-					Duration.ofHours(1), "announcement.rate_limited");
+					Duration.ofHours(1), "announcement.rate_limited", RateLimiter.FailureMode.OPEN);
 		}
 		this.jdbc.sql("delete from announcement_recipients where announcement_id = :id").param("id", id).update();
 		int recipients = this.resolver.snapshot(id, this.settings.studentsEnabled(schoolId));

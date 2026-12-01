@@ -3,11 +3,13 @@ import createIntlProxy from "next-intl/middleware";
 import { routing } from "@/i18n/routing";
 import { sanitizeNextPath } from "@/lib/safe-redirect";
 import { forwardedIdentityHeaders } from "@/lib/server/client-ip";
+import { CSP_HEADER, buildContentSecurityPolicy, createNonce, cspConfigFor } from "@/lib/server/csp";
 import { getApiOrigin } from "@/lib/server/env";
 import { refreshSession } from "@/lib/server/refresh";
 import {
   ACCESS_TOKEN_COOKIE,
   REFRESH_TOKEN_COOKIE,
+  buildExpiredSessionCookieOptions,
   buildSessionCookieOptions,
   decideRefresh,
   isSecureEnvironment,
@@ -33,7 +35,30 @@ function signInRedirect(request: NextRequest, locale: string) {
   return NextResponse.redirect(url);
 }
 
+/**
+ * Every page gets a Content-Security-Policy with a fresh nonce (lib/server/csp.ts). It goes on the request too: Next.js
+ * reads the nonce from the request's CSP header while rendering and puts it on the scripts it writes.
+ */
 export default async function proxy(request: NextRequest) {
+  const policy = buildContentSecurityPolicy(
+    cspConfigFor(
+      {
+        nodeEnv: process.env.NODE_ENV,
+        mediaOrigins: process.env.MEDIA_ORIGINS,
+        realtimeUrl: process.env.NEXT_PUBLIC_REALTIME_URL,
+        appOrigin: process.env.APP_ORIGIN,
+      },
+      request.url,
+      createNonce(),
+    ),
+  );
+  request.headers.set(CSP_HEADER, policy);
+  const response = await route(request);
+  response.headers.set(CSP_HEADER, policy);
+  return response;
+}
+
+async function route(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const match = PROTECTED.exec(pathname);
 
@@ -62,8 +87,9 @@ export default async function proxy(request: NextRequest) {
     if (refreshed.status === "rejected") {
       // The session is over (expired, revoked or reused): forget it and sign in again.
       const response = signInRedirect(request, locale);
-      response.cookies.delete(ACCESS_TOKEN_COOKIE);
-      response.cookies.delete(REFRESH_TOKEN_COOKIE);
+      const expired = buildExpiredSessionCookieOptions(isSecureEnvironment());
+      response.cookies.set(ACCESS_TOKEN_COOKIE, "", expired);
+      response.cookies.set(REFRESH_TOKEN_COOKIE, "", expired);
       return response;
     }
     // "unavailable": carry on; the layouts show an error if the API stays down.

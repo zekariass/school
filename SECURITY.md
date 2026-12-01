@@ -10,7 +10,7 @@ Report it privately to:
 
 > `<security contact: owner to fill>`
 
-Until the owner has filled in the contact above, this policy has no working reporting address; tell the owner through any channel you have that you could not reach the security contact (the repository is private, so GitHub's private vulnerability reporting is not available to outsiders).
+Until the owner has filled in the contact above, this policy has no working reporting address; if you cannot find a contact, use this repository's "Report a vulnerability" button (Security tab) if it is enabled, and do not describe the problem in public.
 
 Please include:
 
@@ -66,6 +66,7 @@ Mobile apps: only the version currently in the stores is supported once the apps
 
 ## For maintainers
 
-- The threat model, the ASVS level 2 checklist and the penetration test brief are in `docs/security/`.
 - Automated scanning (dependency review, `npm audit`, Trivy, gitleaks, CodeQL, image scans) is described in `docs/ops/Runbook.md`, section 15, together with how to handle a finding.
 - A suspected exposure of children's data follows the incident process in `docs/ops/Runbook.md`, section 12.
+
+- The threat model, the ASVS level 2 checklist and the penetration test brief are in `docs/security/`.

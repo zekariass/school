@@ -7,6 +7,7 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
+import { ScreenBand } from '@/components/band';
 import { Banner } from '@/components/messaging/banner';
 import { Chips } from '@/components/feed/chips';
 import { ProblemBanner } from '@/components/problem-banner';
@@ -80,6 +81,7 @@ export default function NewGroup() {
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView contentContainerStyle={{ padding: spacing[5], gap: spacing[4] }} keyboardShouldPersistTaps="handled">
+        <ScreenBand title={t('mobile.messaging.newGroup.title')} icon={{ ios: 'person.3.fill', android: 'groups' }} />
         {mine.length > 1 ? <Chips accessibilityLabel={t('mobile.messaging.start.pickClass')} value={cls.id} onChange={(value) => { setClassId(value); setChosen(new Set()); }} chips={mine.map((item) => ({ value: item.id, label: item.name }))} /> : null}
         {caps.isPending ? <ActivityIndicator color={colors.primary} /> : null}
         {caps.isError ? <ProblemBanner error={caps.error} fallbackTitle={t('mobile.messaging.start.loadFailedTitle')} fallbackBody={t('mobile.messaging.start.loadFailedBody')} onRetry={() => void caps.refetch()} /> : null}

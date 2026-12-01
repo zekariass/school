@@ -136,7 +136,7 @@ public class TranslationService {
 		TranslationProvider provider = this.providers.stream().filter(TranslationProvider::available).findFirst()
 			.orElseThrow(() -> new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "feed.translation_unavailable"));
 		this.limiter.consume("feed-translate-user", user.userId().toString(), CALLS_PER_HOUR, Duration.ofHours(1),
-				"feed.translation_rate_limited");
+				"feed.translation_rate_limited", RateLimiter.FailureMode.OPEN);
 		Masked masked = mask(text, namesOfTaggedStudents(post.id()));
 		String translated;
 		try {

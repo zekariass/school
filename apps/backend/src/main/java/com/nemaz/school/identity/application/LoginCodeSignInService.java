@@ -29,7 +29,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * expired code, withdrawn student, inactive school or account) is the same 400 {@code auth.invalid_code}.</li>
  * <li>Rate limits count failures per client address (20 / 15 min) and per code prefix (10 / 15 min), plus a
  * generous 300 attempts per address, so a classroom behind one address can sign in together while
- * guessing stays infeasible (see {@link AuthRateLimits}).</li>
+ * guessing stays infeasible (see {@link AuthRateLimits}). These Redis limits fail closed (503 without Redis), and the
+ * same failure limits are kept in the database too ({@link LoginCodeGuard}), checked and counted in the transaction that
+ * looks the code up, so lost Redis counters do not reopen guessing.</li>
  * <li>The session is a normal one except for its shorter lifetime ({@code school.auth.sessions.login-code-*}).</li>
  * <li>The submitted code is never logged or audited.</li>
  * </ul>
@@ -51,8 +53,11 @@ public class LoginCodeSignInService {
 
 	private final TransactionTemplate tx;
 
+	private final LoginCodeGuard guard;
+
 	LoginCodeSignInService(List<LoginCodeRedeemer> redeemers, UserRepository users, TokenService tokens,
-			AuthRateLimits limits, AuditLog audit, Clock clock, TransactionTemplate tx) {
+			AuthRateLimits limits, AuditLog audit, Clock clock, TransactionTemplate tx, LoginCodeGuard guard) {
+		this.guard = guard;
 		this.redeemers = redeemers;
 		this.users = users;
 		this.tokens = tokens;
@@ -66,7 +71,16 @@ public class LoginCodeSignInService {
 		String ip = ClientRequests.ip();
 		String prefix = prefix(submitted);
 		this.limits.loginCodeAttempt(ip, prefix);
-		TokenPair result = this.tx.execute((status) -> attempt(submitted).orElse(null));
+		LoginCodeGuard.Keys keys = this.guard.keys(ip, prefix);
+		TokenPair result = this.tx.execute((status) -> {
+			Instant now = this.clock.instant();
+			this.guard.check(keys, now);
+			TokenPair pair = attempt(submitted, now).orElse(null);
+			if (pair == null) {
+				this.guard.failed(keys, now);
+			}
+			return pair;
+		});
 		if (result == null) {
 			this.limits.loginCodeFailed(ip, prefix);
 			this.tx.executeWithoutResult((status) -> this.audit
@@ -76,8 +90,7 @@ public class LoginCodeSignInService {
 		return result;
 	}
 
-	private Optional<TokenPair> attempt(String submitted) {
-		Instant now = this.clock.instant();
+	private Optional<TokenPair> attempt(String submitted, Instant now) {
 		for (LoginCodeRedeemer redeemer : this.redeemers) {
 			LoginCodeGrant grant = redeemer.redeem(submitted, now).orElse(null);
 			if (grant == null) {

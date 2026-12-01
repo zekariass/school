@@ -76,8 +76,8 @@ public class PlatformUserSearch {
 		}
 		Criterion criterion = notBlank(phone) ? Criterion.PHONE : notBlank(email) ? Criterion.EMAIL : Criterion.ID;
 		try {
-			this.limiter.consumeStrict("platform-user-search-actor", actor.userId().toString(), this.perMinute,
-					Duration.ofMinutes(1), RATE_CODE);
+			this.limiter.consume("platform-user-search-actor", actor.userId().toString(), this.perMinute,
+					Duration.ofMinutes(1), RATE_CODE, RateLimiter.FailureMode.CLOSED);
 		}
 		catch (ApiException ex) {
 			this.audit.record(AuditEntry.of("user.search", AuditOutcome.DENIED).metadata("criterion", criterion.name()));

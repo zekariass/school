@@ -6,6 +6,7 @@ import { ActivityIndicator, Alert, FlatList, RefreshControl, View } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
+import { ScreenBand } from '@/components/band';
 import { Chips } from '@/components/feed/chips';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, Card, EmptyState, Text } from '@/components/ui';
@@ -69,6 +70,7 @@ export default function ReportScreen() {
 
   const header = (
     <View style={{ gap: spacing[4], marginBottom: spacing[3] }}>
+      <ScreenBand title={t('mobile.announcements.report.title')} icon={{ ios: 'chart.bar.fill', android: 'bar_chart' }} />
       {view.data ? (
         <Text variant="heading" numberOfLines={3}>
           {view.data.title}

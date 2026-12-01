@@ -544,8 +544,8 @@ class StaffAttendanceApiTest extends AttendanceTestSupport {
 				select count(*) from audit_logs where school_id = ? and action = 'staff_attendance.report.export'
 				  and (cast(metadata as text) like '%HYPERLINK%' or cast(metadata as text) like ? or cast(metadata as text) like '%calc%')""",
 				Integer.class, s.schoolId(), "%" + NOTE + "%")).isZero();
-		assertThat(this.jdbc.queryForObject("select cast(metadata as text) from audit_logs where action = 'staff_attendance.report.export' order by id limit 1",
-				String.class)).contains("MONTHLY").contains("2026-11-01").contains("2026-11-30");
+		assertThat(this.jdbc.queryForObject("select cast(metadata as text) from audit_logs where action = 'staff_attendance.report.export' and school_id = ? order by id limit 1",
+				String.class, s.schoolId())).contains("MONTHLY").contains("2026-11-01").contains("2026-11-30");
 
 		// invalid input and refused callers write no audit row
 		call(HttpMethod.GET, t.base() + "/reports/monthly.csv?month=nope", s.admin(), null, 400);

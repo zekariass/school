@@ -523,6 +523,17 @@ with the transaction-local setting `school.retention_purge = 'on'`, like `modera
 `audit_logs`, events or logs. Every change of `users.status` between ACTIVE and LOCKED goes through `identity.AccountLockService`
 (the platform endpoints and `identity.AccountLocks` for moderation cases) and writes a row.
 
+*As built (M15d, `V24_01__security_hardening.sql`): class-code failure counters.* New table **`login_code_failure_counters`**
+(identity): the database-side limit of student class-code sign-in, checked and written in the transaction that looks the code up
+(`identity.application.LoginCodeGuard`). One row per (`key_kind` ADDRESS | PREFIX, `key_hash`, `window_start`) with `failures`
+(CHECK `>= 0`); primary key on the three, index on `window_start`. `key_hash` is `HMAC-SHA256(pepper, purpose:value)` in lower-case
+hex (CHECK `^[0-9a-f]{64}$`, `identity.CodeHasher`, purposes `login-code-guard-address` and `login-code-guard-prefix`): the value is
+the client address bucket (an IPv4 address, or the first 64 bits of an IPv6 address) or the first five letters and digits of the
+submitted code, never stored in clear. Windows are fixed 15-minute slots (`window_start` aligned to the epoch); an attempt is refused
+(429 `auth.rate_limited`) once 20 failures for its address bucket or 10 for its prefix fell in the current slot, and a failed attempt
+adds one to both rows (`insert ... on conflict do update`). Rows of slots that ended more than a day ago are deleted by the daily
+`identity.purge` job.
+
 ### 4.4 People & relationships (P1; tutor_profiles P4)
 
 ```sql
@@ -988,6 +999,10 @@ Badge, leaderboard and public-ranking toggles are `settings`: `engagement.badges
 - **`badges`:** adds `icon` (a client icon key), `sort_order`, `created_by`, the std columns and `unique (id, school_id)`; criteria by type: `POINTS_TOTAL {threshold, context?}`, `CATEGORY_TOTAL {threshold, categoryId | templateCode}`, `ATTENDANCE_STREAK {days}` (granted by the attendance module, M7, through `PointsApi.grantBadge`), `MANUAL`. Platform templates are copied per school like categories. **`student_badges`:** `unique (badge_id, student_id)` (a grant is idempotent), composite `(badge_id, school_id)` FK.
 - **Settings:** the four `engagement.*` toggles of this section exist since M1 (badges on, leaderboard off, public rankings off, needs-work on); M6a adds `engagement.points.undo_window_seconds` (default 120). `engagement.public_rankings.enabled` is reserved: no endpoint shows school-wide rankings yet.
 - **Permissions:** `school.points.manage` (categories, badges, school-wide awards, reversing any point, school-wide activity templates) and `school.points.read` (school-wide reports and any student's points), both held by every administrator who may grant SCHOOL_ADMIN.
+
+*As built (M15d, `V24_01__security_hardening.sql`):* **`point_transactions` is append-only in the database**: a row trigger
+(`tr_point_transactions_append_only`) refuses UPDATE and DELETE, and a statement trigger refuses TRUNCATE. A DELETE passes only in a
+transaction that set `school.retention_purge = 'on'` locally (no job does today); an UPDATE never does. An undo stays a REVERSAL row.
 
 ### 4.8 Teacher toolkit (P1)
 
@@ -1874,7 +1889,9 @@ create table data_subject_requests (             -- export / deletion (§131)
 );
 ```
 
-*As built (M5a, `V5_02`, `R__60_policies`):* `policy_documents` has exactly one of `country_code`/`school_id` and one document per (type, country) and (type, school); `policy_versions` gains `created_at` and the named unique constraint `ux_policy_versions_label`, versions are immutable once published (code). `consent_records.granted_by_user_id` is nullable with `granted_by_name` for paper consent from a guardian without an account (one is required), `student_guardian_id` names the guardian link of a decision, the table is append-only (a trigger refuses UPDATE). Seeded ET texts are draft placeholders pending legal review.
+*As built (M5a, `V5_02`, `R__60_policies`):* `policy_documents` has exactly one of `country_code`/`school_id` and one document per (type, country) and (type, school); `policy_versions` gains `created_at` and the named unique constraint `ux_policy_versions_label`, versions are immutable once published (code). `consent_records.granted_by_user_id` is nullable with `granted_by_name` for paper consent from a guardian without an account (one is required), `student_guardian_id` names the guardian link of a decision, the table is append-only (a trigger refuses UPDATE, and since M15d DELETE too). Seeded ET texts are draft placeholders pending legal review.
+
+*As built (M15d, `V24_01__security_hardening.sql`):* `tr_consent_records_append_only` now fires `before update or delete`: an UPDATE is always refused, a DELETE only passes in a transaction that set `school.retention_purge = 'on'` locally (the escape hatch of the other append-only tables, for a future erasure job; no code sets it for this table today). A statement trigger refuses TRUNCATE.
 
 ### 4.19 Audit & platform infrastructure (P1)
 
@@ -1915,6 +1932,8 @@ create table event_publication (
 );
 create index event_publication_serialized_event_hash_idx on event_publication using hash (serialized_event);
 create index event_publication_by_completion_date_idx on event_publication (completion_date);
+create index event_publication_incomplete_idx on event_publication (publication_date)   -- V23_01
+  where completion_date is null or status = 'PROCESSING';
 
 create table shedlock (                          -- cluster-wide locks for @Scheduled jobs (V0_02)
   name       varchar(64) primary key,
@@ -1936,7 +1955,13 @@ create table report_jobs (                       -- async report generation (§9
 );
 ```
 
-*As built (M1b, `V1_07`):* `audit_logs` has monthly partitions `audit_logs_yYYYYmMM` (current month and three ahead, kept by a daily ShedLock job) plus a default partition `audit_logs_default` so a row outside every month never fails a business transaction; it should stay empty. `outcome` has a CHECK. UPDATE/DELETE are not revoked yet (single database role); no code path updates or deletes rows.
+*As built (M1b, `V1_07`):* `audit_logs` has monthly partitions `audit_logs_yYYYYmMM` (current month and three ahead, kept by a daily ShedLock job) plus a default partition `audit_logs_default` so a row outside every month never fails a business transaction; it should stay empty. `outcome` has a CHECK. No code path updates or deletes rows, and since M15d the database refuses it (below).
+
+*As built (M15d, `V24_01__security_hardening.sql`):* **`audit_logs` is append-only in the database.** `tr_audit_logs_append_only` is a `before update or delete ... for each row` trigger created on the partitioned table: PostgreSQL clones a row trigger of a partitioned table to every partition, existing ones (the monthly ones and `audit_logs_default`) and any created or attached later (the maintenance job needs no change). An UPDATE is always refused; a DELETE passes only in a transaction that set `school.retention_purge = 'on'` locally (no job does today). Statement triggers are not cloned, so the TRUNCATE guard (`tr_audit_logs_no_truncate`) covers a TRUNCATE of `audit_logs` itself. The owner of the tables and superusers can still drop a trigger or a partition (DDL); the separate migration and runtime roles that close this are a deployment step (`docs/ops/Runbook.md` section 6.1, `docs/ops/db-roles.sql`).
+
+*As built (M15b, `V23_01__event_publication_incomplete_index.sql`):* the outbox's resubmission job (`EventPublicationMaintenance.resubmitIncomplete`, every minute) reads the publications that are incomplete or PROCESSING; the partial index `event_publication_incomplete_idx (publication_date) where completion_date is null or status = 'PROCESSING'` holds exactly those rows, so the read stays a one-buffer index lookup while completed rows wait for the 03:30 purge (retention `P7D`). Load test on 62,000 rows: 5,351 buffers and 12 ms without the index, one buffer and 0.01 ms with it. It follows Spring Modulith's query text (JDBC repository, v2 layout): re-check it when Spring Modulith is upgraded (`EventPublicationIndexTest` checks the planner can serve the query from it).
+
+*As built (M15b, `V23_02__users_email_username_text_indexes.sql`):* two partial expression indexes, `ix_users_email_text ((email::text)) where email is not null` and `ix_users_username_text ((username::text)) where username is not null`, serve the sign-in lookups (`UserRepository.findByEmail`, `findByUsername`, `findActiveByVerifiedEmail`: password sign-in with an e-mail or username, e-mail one-time codes, invitations, user provisioning). `users.email` and `users.username` are `citext` with unique indexes on the citext value; the JPA lookups bind the value as `text`, so the predicate the planner sees is `(email)::text = $1`, which these indexes match (load test on 36,000 users: 0.145 ms per lookup against 8.5 ms). The identifier is normalised before the lookup, so the comparison keeps its meaning. `UserLookupIndexTest` checks the planner uses them. Other `citext` columns (`schools.slug`, `organizations.slug`) are looked up in small tables and have no extra index.
 
 *As built (M13d-a, `V18_01__platform_administration.sql`): support sessions and scheduled job runs.*
 - **`support_access_sessions`** (module `platformadmin`): a support agent's read-only window on one account (`agent_id`,

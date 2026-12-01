@@ -139,7 +139,7 @@ public class IncidentService implements IncidentIntake, IncidentHolds {
 			throw IncidentAccess.notFound();
 		}
 		this.limiter.consume("safeguarding-raise", user.userId().toString(), CONCERNS_PER_DAY, Duration.ofDays(1),
-				"safeguarding.rate_limited");
+				"safeguarding.rate_limited", RateLimiter.FailureMode.OPEN);
 		String category = enumValue(request.category(), SafeguardingModels.CATEGORIES, "safeguarding.category_invalid");
 		String severity = enumValue(request.severity(), SafeguardingModels.SEVERITIES, "safeguarding.severity_invalid");
 		String narrative = PlainText.clean(request.narrative());
@@ -254,7 +254,7 @@ public class IncidentService implements IncidentIntake, IncidentHolds {
 			Integer limit) {
 		this.access.requireReader(user, schoolId);
 		this.limiter.consume("safeguarding-list", user.userId().toString(), LISTS_PER_HOUR, Duration.ofHours(1),
-				"safeguarding.rate_limited");
+				"safeguarding.rate_limited", RateLimiter.FailureMode.CLOSED);
 		CursorPage<IncidentSummary> page = page(user, "i.school_id = :school", Map.of("school", schoolId), filter, cursor, limit);
 		this.audit.record(AuditEntry.of("safeguarding.incident.list", AuditOutcome.SUCCESS)
 			.school(schoolId)
@@ -271,7 +271,7 @@ public class IncidentService implements IncidentIntake, IncidentHolds {
 			throw IncidentAccess.notFound();
 		}
 		this.limiter.consume("safeguarding-list", user.userId().toString(), LISTS_PER_HOUR, Duration.ofHours(1),
-				"safeguarding.rate_limited");
+				"safeguarding.rate_limited", RateLimiter.FailureMode.CLOSED);
 		CursorPage<IncidentSummary> page = (schoolId != null)
 				? page(user, "i.school_id = :school", Map.of("school", schoolId), filter, cursor, limit)
 				: page(user, "true", Map.of(), filter, cursor, limit);
@@ -340,7 +340,7 @@ public class IncidentService implements IncidentIntake, IncidentHolds {
 	public IncidentDetail open(CurrentUser user, UUID incidentId, ReadReason reason) {
 		IncidentRow row = this.access.readable(user, incidentId);
 		this.limiter.consume("safeguarding-open", user.userId().toString(), OPENS_PER_HOUR, Duration.ofHours(1),
-				"safeguarding.rate_limited");
+				"safeguarding.rate_limited", RateLimiter.FailureMode.CLOSED);
 		List<NoteView> notes = this.jdbc.sql("""
 				select id, author_id, kind, status_from, status_to, note_enc, attachment_media_id, created_at
 				from safeguarding_incident_notes where incident_id = :i order by created_at, id""")

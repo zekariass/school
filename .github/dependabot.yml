@@ -78,6 +78,13 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 3
+    # Stateful services move to a new major version as a planned upgrade (data volumes are not compatible across
+    # PostgreSQL majors; Redis majors need testing), never by a bot PR. Minor and patch updates still arrive.
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      - dependency-name: redis
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker-compose
     directory: /infra/deploy
@@ -85,3 +92,10 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 3
+    # Stateful services move to a new major version as a planned upgrade (data volumes are not compatible across
+    # PostgreSQL majors; Redis majors need testing), never by a bot PR. Minor and patch updates still arrive.
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      - dependency-name: redis
+        update-types: ["version-update:semver-major"]

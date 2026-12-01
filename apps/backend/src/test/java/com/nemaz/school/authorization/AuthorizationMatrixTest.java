@@ -1,10 +1,16 @@
 package com.nemaz.school.authorization;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -19,17 +25,28 @@ import com.nemaz.school.support.Personas;
 import com.nemaz.school.support.Personas.Fixture;
 import com.nemaz.school.support.Personas.Name;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
+import org.junit.jupiter.api.TestMethodOrder;
 import tools.jackson.databind.json.JsonMapper;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cache.CacheManager;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.HandlerMapping;
+import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import static com.nemaz.school.support.Personas.Name.CAMPUS_ADMIN_A;
 import static com.nemaz.school.support.Personas.Name.COUNTRY_ADMIN_ET;
@@ -69,7 +86,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  * expected to get 403 everywhere until a case allows it.
  */
 @IntegrationTest
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class AuthorizationMatrixTest {
+
+	/** The generated, committed documents (the tests run in apps/backend). */
+	static final Path MATRIX_DOCUMENT = Path.of("../../docs/security/Authorization_Matrix.md");
+
+	static final Path MATRIX_GRID = Path.of("../../docs/security/authorization_matrix.csv");
 
 	private static final String PLATFORM = "/api/v1/platform";
 
@@ -87,6 +110,10 @@ class AuthorizationMatrixTest {
 
 	@Autowired
 	CacheManager caches;
+
+	@Autowired
+	@Qualifier("requestMappingHandlerMapping")
+	RequestMappingHandlerMapping handlerMappings;
 
 	@AfterEach
 	void removeConfigurationWrittenByTheMatrix() {
@@ -142,6 +169,16 @@ class AuthorizationMatrixTest {
 		cases.add(new Case("GET /me", HttpMethod.GET, (f) -> "/api/v1/me", null, allow(200, EVERY_ACTIVE_PERSONA)));
 		cases.add(new Case("GET /reference/countries", HttpMethod.GET, (f) -> "/api/v1/reference/countries", null,
 				allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET /reference/languages", HttpMethod.GET, (f) -> "/api/v1/reference/languages", null,
+				allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET /reference/countries/{code}/administrative-areas", HttpMethod.GET,
+				(f) -> "/api/v1/reference/countries/ET/administrative-areas?limit=5", null, allow(200, EVERY_ACTIVE_PERSONA)));
+		// an empty update changes nothing: every signed-in persona may edit their own profile (no id in the path: never somebody else's)
+		cases.add(new Case("PATCH /me (own profile)", HttpMethod.PATCH, (f) -> "/api/v1/me", (f) -> Map.of(),
+				allow(200, EVERY_ACTIVE_PERSONA)));
+		// a too-short new password is refused with 400 for everybody who is signed in; setting a real one would change the shared personas
+		cases.add(new Case("PUT /me/password (weak password: refused for every signed-in persona)", HttpMethod.PUT,
+				(f) -> "/api/v1/me/password", (f) -> Map.of("newPassword", "short"), allow(400, EVERY_ACTIVE_PERSONA)));
 
 		// --- organizations: platform.organizations.manage (platform, country)
 		cases.add(new Case("GET organizations", HttpMethod.GET, (f) -> PLATFORM + "/organizations", null,
@@ -243,13 +280,11 @@ class AuthorizationMatrixTest {
 		cases.add(new Case("POST user", HttpMethod.POST, (f) -> PLATFORM + "/users",
 				(f) -> Map.of("phone", Personas.newPhone(), "givenName", "Matrix", "familyName", "User"),
 				allow(201, roleManagers)));
-		// the national format keeps the '+' of E.164 out of the URL template
-		cases.add(new Case("GET user lookup", HttpMethod.GET,
-				(f) -> PLATFORM + "/users/lookup?phone=0" + this.jdbc
-					.queryForObject("select phone_e164 from users where id = ?", String.class,
-							this.personas.get(PLAIN_USER).userId())
-					.substring(4),
-				null, allow(200, roleManagers)));
+		// the phone number travels in the body, never in the URL
+		cases.add(new Case("POST user lookup", HttpMethod.POST, (f) -> PLATFORM + "/users/lookup",
+				(f) -> Map.of("phone", this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class,
+						this.personas.get(PLAIN_USER).userId())),
+				allow(200, roleManagers)));
 
 		cases.add(new Case("GET user by id", HttpMethod.GET,
 				(f) -> PLATFORM + "/users/" + this.personas.get(PLAIN_USER).userId(), null, allow(200, roleManagers)));
@@ -439,6 +474,33 @@ class AuthorizationMatrixTest {
 		return id;
 	}
 
+	/** A grade level of school A that nothing refers to, fresh per call. */
+	private UUID freshGrade(Fixture f) {
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into grade_levels (id, school_id, name, sequence) values (?, ?, ?, "
+				+ "(select coalesce(max(sequence), 0) + 1 from grade_levels where school_id = ?))", id, f.schoolA(),
+				"Matrix grade " + id.toString().substring(24), f.schoolA());
+		return id;
+	}
+
+	/** A subject of school A that nothing refers to, fresh per call. */
+	private UUID freshSubject(Fixture f) {
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into subjects (id, school_id, name) values (?, ?, ?)", id, f.schoolA(),
+				"Matrix subject " + id.toString().substring(24));
+		return id;
+	}
+
+	/** The URL of a period of a fresh year of school A. */
+	private String periodUrl(Fixture f) {
+		UUID year = freshYear(f);
+		UUID period = Ids.newId();
+		this.jdbc.update("""
+				insert into academic_periods (id, academic_year_id, school_id, name, period_type, sequence, starts_on, ends_on)
+				values (?, ?, ?, 'Matrix term', 'TERM', 1, date '2030-02-01', date '2030-03-01')""", period, year, f.schoolA());
+		return SCHOOLS + f.schoolA() + "/academic-years/" + year + "/periods/" + period;
+	}
+
 	private UUID staffIdOf(Name name) {
 		return this.jdbc.queryForObject("select id from school_staff where user_id = ?", UUID.class, userOf(name));
 	}
@@ -479,6 +541,18 @@ class AuthorizationMatrixTest {
 		cases.add(school("POST subject", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + "/subjects",
 				(f) -> Map.of("name", "Matrix subject"), 201, SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS,
 				SCHOOL_A_MEMBERS));
+		cases.add(school("PATCH period", HttpMethod.PATCH, (f) -> periodUrl(f), (f) -> Map.of("name", "Renamed term"), 200,
+				SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("DELETE period", HttpMethod.DELETE, (f) -> periodUrl(f), null, 204, SCHOOL_A_MANAGERS,
+				SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("PATCH grade level", HttpMethod.PATCH, (f) -> SCHOOLS + f.schoolA() + "/grade-levels/" + freshGrade(f),
+				(f) -> Map.of("name", "Renamed grade"), 200, SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("DELETE grade level", HttpMethod.DELETE, (f) -> SCHOOLS + f.schoolA() + "/grade-levels/" + freshGrade(f), null,
+				204, SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("PATCH subject", HttpMethod.PATCH, (f) -> SCHOOLS + f.schoolA() + "/subjects/" + freshSubject(f),
+				(f) -> Map.of("name", "Renamed subject"), 200, SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("DELETE subject", HttpMethod.DELETE, (f) -> SCHOOLS + f.schoolA() + "/subjects/" + freshSubject(f), null, 204,
+				SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
 
 		// --- classes
 		Name[] classAdmins = SCHOOL_A_MANAGERS;
@@ -1955,6 +2029,16 @@ class AuthorizationMatrixTest {
 		return SCHOOLS + f.schoolA() + "/posts/" + post + suffix;
 	}
 
+	/** A comment of the guardian of student A1 on a fresh published post of the lead teacher; the URL ends with {@code suffix}. */
+	private String commentUrl(Fixture f, String suffix) {
+		UUID post = feedPost(f, freshClass(f), "PUBLISHED", false, TEACHER_LEAD_A, "TEACHER");
+		UUID comment = Ids.newId();
+		this.jdbc.update("""
+				insert into post_comments (id, post_id, school_id, author_id, author_role, body)
+				values (?, ?, ?, ?, 'GUARDIAN', 'matrix comment')""", comment, post, f.schoolA(), userOf(GUARDIAN_A1));
+		return SCHOOLS + f.schoolA() + "/posts/" + post + "/comments/" + comment + suffix;
+	}
+
 	List<Case> feedCases() {
 		List<Case> cases = new ArrayList<>();
 		String schools = SCHOOLS;
@@ -2046,6 +2130,38 @@ class AuthorizationMatrixTest {
 				(f) -> schools + f.schoolA() + "/stories/" + feedStory(f, freshClass(f)) + "/view", null, 204, viewers, new Name[] { }));
 		cases.add(school("DELETE story (author or moderator)", HttpMethod.DELETE,
 				(f) -> schools + f.schoolA() + "/stories/" + feedStory(f, freshClass(f)), null, 204, moderators, viewerOnly));
+
+		// --- the rest of the post lifecycle: unpin, unhide, schedule, unschedule
+		cases.add(school("DELETE unpin post", HttpMethod.DELETE, (f) -> publishedPostUrl(f, "/pin"), null, 200, moderators, viewerOnly));
+		cases.add(school("POST unhide post (moderators)", HttpMethod.POST, (f) -> {
+			UUID hidden = feedPost(f, freshClass(f), "HIDDEN", false, TEACHER_LEAD_A, "TEACHER");
+			return schools + f.schoolA() + "/posts/" + hidden + "/unhide";
+		}, (f) -> Map.of(), 200, moderators, new Name[] { }));
+		// scheduling is the author's alone (an administrator may publish a draft, see above, but not schedule it): 403 for them, 404 for the rest
+		cases.add(school("POST schedule a draft (author only)", HttpMethod.POST, (f) -> {
+			UUID draft = feedPost(f, freshClass(f), "DRAFT", false, TEACHER_LEAD_A, "TEACHER");
+			return schools + f.schoolA() + "/posts/" + draft + "/schedule";
+		}, (f) -> Map.of("scheduledFor", java.time.Instant.now().plus(java.time.Duration.ofDays(2)).toString()), 200,
+				new Name[] { TEACHER_LEAD_A }, managers));
+		cases.add(school("POST unschedule (author only)", HttpMethod.POST, (f) -> {
+			UUID scheduled = Ids.newId();
+			this.jdbc.update("""
+					insert into posts (id, scope_type, school_id, class_id, author_id, author_role, status, scheduled_for, body,
+					                   is_contribution)
+					values (?, 'CLASS', ?, ?, ?, 'TEACHER', 'SCHEDULED', now() + interval '2 days', 'matrix post', false)""", scheduled,
+					f.schoolA(), freshClass(f), userOf(TEACHER_LEAD_A));
+			return schools + f.schoolA() + "/posts/" + scheduled + "/unschedule";
+		}, null, 200, new Name[] { TEACHER_LEAD_A }, managers));
+
+		// --- comments: deleted by their author or a moderator; hidden and shown again by moderators; translation is off by default
+		cases.add(school("DELETE comment (author or moderator)", HttpMethod.DELETE, (f) -> commentUrl(f, ""), null, 204,
+				concat(moderators, new Name[] { GUARDIAN_A1 }), new Name[] { TEACHER_SUBJECT_A, STUDENT_A1 }));
+		cases.add(school("POST hide comment (moderators)", HttpMethod.POST, (f) -> commentUrl(f, "/hide"), (f) -> Map.of(), 200, moderators,
+				viewerOnly));
+		cases.add(school("POST unhide comment (moderators)", HttpMethod.POST, (f) -> commentUrl(f, "/unhide"), (f) -> Map.of(), 200,
+				moderators, viewerOnly));
+		cases.add(school("POST comment translation (off by default)", HttpMethod.POST, (f) -> commentUrl(f, "/translation?language=am"), null,
+				403, viewers, new Name[] { }));
 		return cases;
 	}
 
@@ -2506,8 +2622,8 @@ class AuthorizationMatrixTest {
 				m13(200, "LEAD_A", "PLATFORM_LEAD", "PLATFORM_ADMIN", "PLATFORM_MODERATOR"), 404));
 		// --- platform administration (M13d): exact search, locks, the support view, health and the audit counts
 		String[] lockers = { "PLATFORM_ADMIN", "PLATFORM_MODERATOR" };
-		cases.add(new M13Case("GET search one account", HttpMethod.GET,
-				(f) -> "/api/v1/platform/users/search?id=" + this.personas.createUser("m13d-search", "ACTIVE"), null,
+		cases.add(new M13Case("POST search one account", HttpMethod.POST, (f) -> "/api/v1/platform/users/search",
+				(f) -> Map.of("id", this.personas.createUser("m13d-search", "ACTIVE").toString()),
 				m13(200, "PLATFORM_ADMIN", "PLATFORM_MODERATOR", "SUPPORT_AGENT"), 403));
 		cases.add(new M13Case("POST lock an account", HttpMethod.POST, (f) -> "/api/v1/platform/users/" + this.personas.createUser("m13-lock", "ACTIVE") + "/lock",
 				(f) -> Map.of("reasonCode", "ABUSE", "note", "Locked by the matrix"), m13(200, lockers), 403));
@@ -2577,19 +2693,26 @@ class AuthorizationMatrixTest {
 	}
 
 	@TestFactory
+	@Order(1)
 	Stream<DynamicTest> everyModerationAndSafeguardingEndpointAllowsExactlyTheExpectedPersonas() {
 		Fixture fixture = this.personas.fixture();
 		Map<String, Persona> everyone = m13Personas(fixture);
-		return moderationCases().stream().map((c) -> DynamicTest.dynamicTest(c.name(), () -> {
+		MatrixRecorder.reset("moderation");
+		return moderationCases().stream().filter((c) -> selected(c.name())).map((c) -> DynamicTest.dynamicTest(c.name(), () -> {
 			List<String> mismatches = new ArrayList<>();
+			Map<String, Integer> expectedByPersona = new LinkedHashMap<>();
+			java.util.Set<String> patterns = new TreeSet<>();
 			for (Map.Entry<String, Persona> entry : everyone.entrySet()) {
 				int expected = (!c.open() && "SUSPENDED_USER".equals(entry.getKey())) ? 401 : c.allowed().getOrDefault(entry.getKey(), c.denied());
+				expectedByPersona.put(entry.getKey(), expected);
 				// a random address per call: the public reads are limited per address, and every test shares 127.0.0.1
 				MockHttpServletRequestBuilder builder = request(c.method(), c.url().apply(fixture)).with(ClientAddress.fromRandom());
 				if (c.body() != null) {
 					builder = builder.contentType(MediaType.APPLICATION_JSON).content(this.json.writeValueAsString(c.body().apply(fixture)));
 				}
-				int status = this.mvc.perform(builder.with(entry.getValue().bearer())).andReturn().getResponse().getStatus();
+				MvcResult result = this.mvc.perform(builder.with(entry.getValue().bearer())).andReturn();
+				pattern(result, patterns);
+				int status = result.getResponse().getStatus();
 				if (status != expected) {
 					mismatches.add(entry.getKey() + ": expected " + expected + " but was " + status);
 				}
@@ -2603,33 +2726,50 @@ class AuthorizationMatrixTest {
 			if (status != anonymousExpected) {
 				mismatches.add("anonymous: expected " + anonymousExpected + " but was " + status);
 			}
+			MatrixRecorder.add(new MatrixRecorder.Entry("moderation", c.name(), c.method(), patterns, expectedByPersona, anonymousExpected));
 			assertThat(mismatches).as(c.name()).isEmpty();
 		}));
 	}
 
 	@TestFactory
+	@Order(2)
 	Stream<DynamicTest> everyEndpointAllowsExactlyTheExpectedPersonas() {
 		Fixture fixture = this.personas.fixture();
-		return cases().stream().map((c) -> DynamicTest.dynamicTest(c.name(), () -> {
+		MatrixRecorder.reset("main");
+		return cases().stream().filter((c) -> selected(c.name())).map((c) -> DynamicTest.dynamicTest(c.name(), () -> {
 			List<String> mismatches = new ArrayList<>();
 			Map<Name, Integer> actual = new HashMap<>();
+			Map<String, Integer> expectedByPersona = new LinkedHashMap<>();
+			java.util.Set<String> patterns = new TreeSet<>();
 			for (Name name : Name.values()) {
 				int expected = (name == SUSPENDED_USER) ? c.anonymous() : c.allowed().getOrDefault(name, c.denied());
-				int status = call(c, fixture, this.personas.get(name));
+				expectedByPersona.put(name.name(), expected);
+				MvcResult result = call(c, fixture, this.personas.get(name));
+				int status = result.getResponse().getStatus();
+				pattern(result, patterns);
 				actual.put(name, status);
 				if (status != expected) {
 					mismatches.add(name + ": expected " + expected + " but was " + status);
 				}
 			}
-			int anonymous = call(c, fixture, null);
+			int anonymous = call(c, fixture, null).getResponse().getStatus();
 			if (anonymous != c.anonymous()) {
 				mismatches.add("anonymous: expected " + c.anonymous() + " but was " + anonymous);
 			}
+			MatrixRecorder.add(new MatrixRecorder.Entry("main", c.name(), c.method(), patterns, expectedByPersona, c.anonymous()));
 			assertThat(mismatches).as(c.name() + " " + actual).isEmpty();
 		}));
 	}
 
-	private int call(Case c, Fixture fixture, Persona persona) throws Exception {
+	/** The controller mapping a request was routed to (set by Spring MVC before the handler, so also for refused calls). */
+	private static void pattern(MvcResult result, java.util.Set<String> patterns) {
+		Object pattern = result.getRequest().getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
+		if (pattern != null) {
+			patterns.add(pattern.toString());
+		}
+	}
+
+	private MvcResult call(Case c, Fixture fixture, Persona persona) throws Exception {
 		MockHttpServletRequestBuilder builder = request(c.method(), c.url().apply(fixture));
 		if (c.body() != null) {
 			builder = builder.contentType(MediaType.APPLICATION_JSON)
@@ -2638,7 +2778,143 @@ class AuthorizationMatrixTest {
 		if (persona != null) {
 			builder = builder.with(persona.bearer());
 		}
+		return this.mvc.perform(builder).andReturn();
+	}
+
+	// ---- coverage guard and the generated document ------------------------------------------------------------------
+
+	/** Every HTTP endpoint of the application under /api, from the Spring handler mappings (what is really routable). */
+	List<MatrixDocument.Endpoint> endpoints() {
+		Map<String, MatrixDocument.Endpoint> endpoints = new TreeMap<>();
+		for (Map.Entry<RequestMappingInfo, HandlerMethod> mapping : this.handlerMappings.getHandlerMethods().entrySet()) {
+			RequestMappingInfo info = mapping.getKey();
+			if (info.getPathPatternsCondition() == null) {
+				continue;
+			}
+			String[] parts = mapping.getValue().getBeanType().getPackageName().split("\\.");
+			String module = parts.length > 3 ? parts[3] : "unknown";
+			String handler = mapping.getValue().getBeanType().getSimpleName() + "#" + mapping.getValue().getMethod().getName();
+			java.util.Set<String> methods = new TreeSet<>();
+			info.getMethodsCondition().getMethods().forEach((m) -> methods.add(m.name()));
+			if (methods.isEmpty()) {
+				methods.add("ANY");
+			}
+			for (String path : info.getPathPatternsCondition().getPatternValues()) {
+				if (!path.startsWith("/api/")) {
+					continue;
+				}
+				for (String method : methods) {
+					MatrixDocument.Endpoint endpoint = new MatrixDocument.Endpoint(method, path, module, handler);
+					endpoints.put(endpoint.key(), endpoint);
+				}
+			}
+		}
+		return List.copyOf(endpoints.values());
+	}
+
+	/**
+	 * {@code -Dmatrix.only=<text>[;<text>...]} runs only the cases whose name contains one of the texts (a quick loop while writing cases); the guard
+	 * and the document need the whole matrix and are skipped then.
+	 */
+	private static boolean selected(String caseName) {
+		String only = System.getProperty("matrix.only");
+		return only == null || only.isBlank() || java.util.Arrays.stream(only.split(";")).anyMatch(caseName::contains);
+	}
+
+	private void assumeTheMatrixRan() {
+		Assumptions.assumeTrue(System.getProperty("matrix.only") == null,
+				"matrix.only is set: the guard and the document need the whole matrix");
+		Assumptions.assumeTrue(!MatrixRecorder.entries().isEmpty(),
+				"the guard needs the matrix cases of this run (run the whole AuthorizationMatrixTest class)");
+	}
+
+	/** POST /auth/logout-all is not a matrix case (it would revoke the shared personas' sessions); this is its authorization test. */
+	@Test
+	@Order(3)
+	void logoutAllNeedsASignInAndEndsOnlyTheCallersSessions() throws Exception {
+		Persona fresh = this.personas.newUser("matrix-logout-all");
+		assertThat(status(request(HttpMethod.POST, "/api/v1/auth/logout-all"))).isEqualTo(401);
+		assertThat(status(request(HttpMethod.GET, "/api/v1/me").with(fresh.bearer()))).isEqualTo(200);
+		assertThat(status(request(HttpMethod.POST, "/api/v1/auth/logout-all").with(fresh.bearer()))).isEqualTo(204);
+		// the caller's own token no longer works; nobody else is affected
+		assertThat(status(request(HttpMethod.GET, "/api/v1/me").with(fresh.bearer()))).isEqualTo(401);
+		assertThat(status(request(HttpMethod.GET, "/api/v1/me").with(this.personas.get(PLAIN_USER).bearer()))).isEqualTo(200);
+	}
+
+	private int status(MockHttpServletRequestBuilder builder) throws Exception {
 		return this.mvc.perform(builder).andReturn().getResponse().getStatus();
+	}
+
+	/**
+	 * A new endpoint without a matrix case fails the build: add a {@link Case} (preferred) or, for an endpoint that is public by
+	 * design, a justified entry in {@link MatrixAllowList}; then regenerate docs/security/Authorization_Matrix.md.
+	 */
+	@Test
+	@Order(10)
+	void everyEndpointHasAMatrixCaseOrAJustifiedException() {
+		assumeTheMatrixRan();
+		java.util.Set<String> covered = new TreeSet<>();
+		java.util.Set<String> unmapped = new TreeSet<>();
+		List<MatrixDocument.Endpoint> endpoints = endpoints();
+		java.util.Set<String> known = new TreeSet<>();
+		endpoints.forEach((e) -> known.add(e.key()));
+		for (MatrixRecorder.Entry entry : MatrixRecorder.entries()) {
+			if (entry.patterns().isEmpty()) {
+				unmapped.add(entry.suite() + ": " + entry.name());
+			}
+			for (String pattern : entry.patterns()) {
+				covered.add(entry.method().name() + " " + pattern);
+			}
+		}
+		List<String> uncovered = new ArrayList<>();
+		for (MatrixDocument.Endpoint endpoint : endpoints) {
+			if (!covered.contains(endpoint.key()) && !MatrixAllowList.ENTRIES.containsKey(endpoint.key())) {
+				uncovered.add(endpoint.key() + "   (" + endpoint.module() + ": " + endpoint.handler() + ")");
+			}
+		}
+		assertThat(uncovered)
+			.as("endpoints without an AuthorizationMatrixTest case (add a case, or justify the exception in MatrixAllowList)")
+			.isEmpty();
+		assertThat(unmapped).as("matrix cases whose requests reached no controller (a wrong URL tests nothing)").isEmpty();
+		List<String> staleAllowList = new ArrayList<>();
+		MatrixAllowList.ENTRIES.forEach((key, reason) -> {
+			if (!known.contains(key)) {
+				staleAllowList.add(key + " no longer exists");
+			}
+			else if (covered.contains(key)) {
+				staleAllowList.add(key + " has a matrix case now: remove it from the allow-list");
+			}
+			if (reason == null || reason.isBlank()) {
+				staleAllowList.add(key + " has no justification");
+			}
+		});
+		assertThat(staleAllowList).as("MatrixAllowList").isEmpty();
+		List<String> undescribed = new ArrayList<>();
+		for (Name name : Name.values()) {
+			if (!MatrixPersonas.LEGEND.containsKey(name.name())) {
+				undescribed.add(name.name());
+			}
+		}
+		assertThat(undescribed).as("personas missing from MatrixPersonas.LEGEND").isEmpty();
+	}
+
+	/** The committed matrix document and grid are what the cases say today. */
+	@Test
+	@Order(11)
+	void theCommittedMatrixDocumentIsCurrent() throws Exception {
+		assumeTheMatrixRan();
+		List<MatrixRecorder.Entry> entries = MatrixRecorder.entries();
+		List<MatrixDocument.Endpoint> endpoints = endpoints();
+		String markdown = MatrixDocument.markdown(entries, endpoints, MatrixAllowList.ENTRIES);
+		String csv = MatrixDocument.csv(entries, endpoints);
+		if (Boolean.getBoolean("matrix.write")) {
+			Files.createDirectories(MATRIX_DOCUMENT.getParent());
+			Files.writeString(MATRIX_DOCUMENT, markdown, StandardCharsets.UTF_8);
+			Files.writeString(MATRIX_GRID, csv, StandardCharsets.UTF_8);
+		}
+		String stale = "the committed matrix is stale: run `" + MatrixDocument.REGENERATE + "` and commit docs/security";
+		assertThat(Files.readString(MATRIX_DOCUMENT, StandardCharsets.UTF_8)).as(stale).isEqualTo(markdown);
+		assertThat(Files.readString(MATRIX_GRID, StandardCharsets.UTF_8)).as(stale).isEqualTo(csv);
 	}
 
 }

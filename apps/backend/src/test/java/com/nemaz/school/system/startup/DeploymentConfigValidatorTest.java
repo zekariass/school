@@ -24,6 +24,8 @@ class DeploymentConfigValidatorTest {
 
 	private static final String JWKS = newJwkSet(true);
 
+	private static final String FORWARDED_SECRET = "Vq3mT8zLp1Xc6RbN0wKe5HyD2gJs9FuA";
+
 	/** A valid AES-256 key (32 bytes of variety) that is not one of the keys of the repository. */
 	private static final String SAFEGUARDING_KEY = java.util.Base64.getEncoder()
 		.encodeToString("Q7x!mP2#vL9$kR4&tW6*zN8^bH3@cF5%".getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -46,6 +48,7 @@ class DeploymentConfigValidatorTest {
 		env.setProperty("school.cors.allowed-origins", "https://app.example.org,https://admin.example.org");
 		env.setProperty("school.auth.jwt.keys", JWKS);
 		env.setProperty("school.auth.otp.pepper", SECRET_PEPPER);
+		env.setProperty("school.web.forwarded-ip.secret", FORWARDED_SECRET);
 		env.setProperty("school.safeguarding.encryption.active-key-id", "k1");
 		env.setProperty("school.safeguarding.encryption.keys.k1", SAFEGUARDING_KEY);
 		env.setProperty("school.attendance.secrets.active-key-id", "k1");
@@ -122,6 +125,7 @@ class DeploymentConfigValidatorTest {
 			.anyMatch((p) -> p.startsWith("CORS_ALLOWED_ORIGINS"))
 			.anyMatch((p) -> p.startsWith("SCHOOL_AUTH_JWT_KEYS"))
 			.anyMatch((p) -> p.startsWith("SCHOOL_AUTH_OTP_PEPPER"))
+			.anyMatch((p) -> p.startsWith("SCHOOL_WEB_FORWARDED_IP_SECRET"))
 			.anyMatch((p) -> p.startsWith("SCHOOL_SAFEGUARDING_ENCRYPTION_KEYS_K1"))
 			.anyMatch((p) -> p.startsWith("SCHOOL_SAFEGUARDING_ENCRYPTION_ACTIVE_KEY_ID"))
 			.anyMatch((p) -> p.startsWith("SCHOOL_ATTENDANCE_SECRETS_KEYS_K1"))
@@ -275,12 +279,40 @@ class DeploymentConfigValidatorTest {
 	// ------------------------------------------------------------------ pepper
 
 	@Test
-	void theWebForwardedIpSecretIsOptionalButWhenSetNeedsLengthAndVariety() {
+	void theWebForwardedIpSecretIsRequiredInProductionAlways() {
+		for (String unset : new String[] { "", "${SCHOOL_WEB_FORWARDED_IP_SECRET}" }) {
+			assertSingleProblem(problems("prod", (env) -> env.setProperty("school.web.forwarded-ip.secret", unset)),
+					"SCHOOL_WEB_FORWARDED_IP_SECRET is not set");
+			// the staging escape does not apply to production
+			assertSingleProblem(problems("prod", (env) -> {
+				env.setProperty("school.web.forwarded-ip.secret", unset);
+				env.setProperty("school.web.forwarded-ip.allow-unset", "true");
+			}), "SCHOOL_WEB_FORWARDED_IP_SECRET is not set");
+		}
+	}
+
+	@Test
+	void theWebForwardedIpSecretIsRequiredInStagingUnlessExplicitlyAllowedToBeUnset() {
+		assertSingleProblem(problems("staging", (env) -> env.setProperty("school.web.forwarded-ip.secret", "")),
+				"SCHOOL_WEB_FORWARDED_IP_SECRET is not set");
+		assertSingleProblem(problems("staging", (env) -> {
+			env.setProperty("school.web.forwarded-ip.secret", "");
+			env.setProperty("school.web.forwarded-ip.allow-unset", "false");
+		}), "SCHOOL_WEB_FORWARDED_IP_SECRET is not set");
+		assertThat(problems("staging", (env) -> {
+			env.setProperty("school.web.forwarded-ip.secret", "");
+			env.setProperty("school.web.forwarded-ip.allow-unset", "true");
+		})).isEmpty();
+		// the escape never excuses a bad value
+		assertSingleProblem(problems("staging", (env) -> {
+			env.setProperty("school.web.forwarded-ip.secret", "q9Zx7Lm2Vb8Nc4");
+			env.setProperty("school.web.forwarded-ip.allow-unset", "true");
+		}), "SCHOOL_WEB_FORWARDED_IP_SECRET is too short");
+	}
+
+	@Test
+	void theWebForwardedIpSecretNeedsLengthAndVariety() {
 		for (String profile : new String[] { "staging", "prod" }) {
-			// unset or blank: the scheme is off, nothing to check
-			assertThat(problems(profile, (env) -> env.setProperty("school.web.forwarded-ip.secret", ""))).isEmpty();
-			assertThat(problems(profile, (env) -> env.setProperty("school.web.forwarded-ip.secret", "${SCHOOL_WEB_FORWARDED_IP_SECRET}")))
-				.isEmpty();
 			assertThat(problems(profile, (env) -> env.setProperty("school.web.forwarded-ip.secret", SECRET_PEPPER + "Xy7"))).isEmpty();
 			assertSingleProblem(problems(profile, (env) -> env.setProperty("school.web.forwarded-ip.secret", "q9Zx7Lm2Vb8Nc4")),
 					"SCHOOL_WEB_FORWARDED_IP_SECRET is too short");

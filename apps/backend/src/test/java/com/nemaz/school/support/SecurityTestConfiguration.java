@@ -1,6 +1,9 @@
 package com.nemaz.school.support;
 
+import com.nemaz.school.system.ratelimit.ControllableRateLimitStore;
+
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
@@ -28,6 +31,13 @@ public class SecurityTestConfiguration {
 	@Primary
 	ControllableScanner controllableScanner() {
 		return new ControllableScanner();
+	}
+
+	/** The rate-limit counters: real Redis unless a test simulates an outage (see its Javadoc). */
+	@Bean
+	@Primary
+	ControllableRateLimitStore controllableRateLimitStore(StringRedisTemplate redis) {
+		return new ControllableRateLimitStore(redis);
 	}
 
 	@Bean

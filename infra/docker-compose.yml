@@ -20,7 +20,7 @@ name: school
 
 services:
   postgres:
-    image: postgres:18
+    image: postgres:19
     environment:
       POSTGRES_DB: school
       POSTGRES_USER: school
@@ -37,7 +37,7 @@ services:
       retries: 20
 
   redis:
-    image: redis:7.4-alpine
+    image: redis:8.12-alpine
     command: ["redis-server", "--appendonly", "yes"]
     ports:
       - "127.0.0.1:6390:6379"
@@ -50,7 +50,7 @@ services:
       retries: 20
 
   s3:
-    image: chrislusf/seaweedfs:4.52
+    image: chrislusf/seaweedfs:4.55
     command: ["server", "-s3", "-s3.config=/etc/seaweedfs/s3.json", "-dir=/data"]
     ports:
       # Loopback only. A phone on Wi-Fi uploads straight to this port: start the stack with
@@ -61,7 +61,7 @@ services:
       - ./seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
 
   mailpit:
-    image: axllent/mailpit:v1.24
+    image: axllent/mailpit:v1.33
     ports:
       - "127.0.0.1:1035:1025"
       - "127.0.0.1:8035:8025"

@@ -69,6 +69,11 @@ public class PasswordCredential {
 		this.lockedUntil = null;
 	}
 
+	/** The same password hashed again with stronger parameters: nothing else about the credential changes. */
+	public void rehash(String passwordHash) {
+		this.passwordHash = passwordHash;
+	}
+
 	public void change(String passwordHash, Instant at) {
 		this.passwordHash = passwordHash;
 		this.changedAt = at;

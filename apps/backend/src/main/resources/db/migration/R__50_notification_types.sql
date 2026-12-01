@@ -56,7 +56,9 @@ insert into notification_types (code, category, default_channels, can_be_urgent,
   ('PORTFOLIO_NEW_ITEM',      'LEARNING',  '{IN_APP,PUSH}', false, true,  'A guardian-visible portfolio item of the child was approved (to the guardians, once per item; generic text)', false, false),
   ('PORTFOLIO_COMMENT',       'LEARNING',  '{IN_APP}',      false, true,  'Somebody commented on the student''s portfolio item (to the student; never the comment)', false, false),
   -- U-11: a file was quarantined by the malware scan (to the uploader; one generic text, never the file name, the reason or the signature)
-  ('MEDIA_REJECTED',          'ACCOUNT',   '{IN_APP,PUSH}', false, true,  'A file the user uploaded did not pass the malware scan and was not accepted (to the uploader; generic text)', false, false)
+  ('MEDIA_REJECTED',          'ACCOUNT',   '{IN_APP,PUSH}', false, true,  'A file the user uploaded did not pass the malware scan and was not accepted (to the uploader; generic text)', false, false),
+  -- M15d: a password was set, changed or reset (to the account's owner; one generic text, never the password or who changed it)
+  ('SIGN_IN_CHANGED',         'ACCOUNT',   '{IN_APP,PUSH}', false, false, 'A way to sign in to the account changed (a password was set, changed or reset; to the owner; generic text)', false, false)
 on conflict (code) do update
   set category = excluded.category,
       default_channels = excluded.default_channels,

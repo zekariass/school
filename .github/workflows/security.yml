@@ -16,12 +16,11 @@ name: Security
 # actions, and any first-party action without a moving major tag, are pinned to a full commit SHA with the version in a
 # comment; Dependabot (github-actions ecosystem) keeps both kinds current. The gitleaks image is pinned by digest.
 #
-# PRIVATE REPOSITORY (free plan): the repository is private, so GitHub Advanced Security is not available. Every job or step that
-# needs it (dependency review, CodeQL, uploading SARIF to code scanning) is gated with
-# `github.event.repository.private == false`: it is SKIPPED today and starts working by itself if the repository is made public or
-# Advanced Security is bought. Gitleaks, Trivy (its output goes to the job summary and an artifact, not to code scanning) and the
-# npm audit report work on a private repository. Minutes are limited (2,000 a month on the free plan): on pull requests only
-# gitleaks runs always; the dependency scans run when a dependency manifest changed; the full set runs on main and weekly.
+# GitHub Advanced Security: dependency review, CodeQL and the upload of SARIF to code scanning are gated with
+# `github.event.repository.private == false`, so they run on a public repository and are skipped on a private one without
+# Advanced Security. Gitleaks, Trivy (its report goes to the job summary and an artifact) and the npm audit report run either way.
+# To save minutes, on pull requests only gitleaks always runs; the dependency scans run when a dependency manifest changed; the
+# full set runs on main and weekly.
 #
 # These workflows were written and checked for YAML syntax on a machine without GitHub: they have not run on GitHub yet.
 

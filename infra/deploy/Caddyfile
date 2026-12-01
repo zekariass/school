@@ -12,20 +12,51 @@
 		# only from there. Cloudflare sets Cf-Connecting-Ip.
 		trusted_proxies static private_ranges
 		client_ip_headers Cf-Connecting-Ip X-Forwarded-For
+		# A client must send its request headers promptly, and an idle keep-alive connection is closed. No read_body or
+		# write timeout: uploads on slow mobile links and the WebSocket gateway's long-lived streams would be cut off.
+		timeouts {
+			read_header 15s
+			idle 2m
+		}
 	}
 }
 
+# Response headers of both sites: the same values the web app sets itself (apps/web/lib/security-headers.ts). Setting a
+# header replaces what the upstream sent, so a response never carries two values; deleting one makes Caddy apply the
+# block after the upstream answered. Permissions-Policy is only a default (?): the web app sends its own, which lets the
+# class-code sign-in page use the camera. The web app's Content-Security-Policy carries a per-request nonce and is never
+# touched here.
 (security_headers) {
 	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Resource-Policy same-site
+		?Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), browsing-topics=()"
 		-Server
+		-X-Powered-By
+		-Via
+	}
+}
+
+# The API answers JSON (and the WebSocket upgrade): nothing in an answer may run, load or be framed.
+(api_headers) {
+	header {
+		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+		# Applied after the upstream answered, so it replaces rather than adds.
+		defer
 	}
 }
 
 # ---- web app (Next.js) ----
 http://{$APP_HOST} {
 	import security_headers
+	# Answers that Caddy writes itself (the upstream is down or slow) get the same headers.
+	handle_errors {
+		import security_headers
+	}
 	request_body {
 		max_size 64MB
 	}
@@ -37,6 +68,8 @@ http://{$APP_HOST} {
 			refresh 3s
 		}
 		header_up X-Forwarded-For {client_ip}
+		header_down -Server
+		header_down -X-Powered-By
 		# Only the web server may name a client address to the API (X-School-* headers with the shared secret): never the internet.
 		header_up -X-School-Web-Secret
 		header_up -X-School-Client-Ip
@@ -48,6 +81,12 @@ http://{$APP_HOST} {
 # ---- API (Spring Boot): REST and the WebSocket gateway (/ws) ----
 http://{$API_HOST} {
 	import security_headers
+	import api_headers
+	# Answers that Caddy writes itself (the upstream is down or slow) get the same headers.
+	handle_errors {
+		import security_headers
+		import api_headers
+	}
 	request_body {
 		max_size 16MB
 	}
@@ -67,6 +106,8 @@ http://{$API_HOST} {
 			refresh 3s
 		}
 		header_up X-Forwarded-For {client_ip}
+		header_down -Server
+		header_down -X-Powered-By
 		# Only the web server may name a client address to the API (X-School-* headers with the shared secret): never the internet.
 		header_up -X-School-Web-Secret
 		header_up -X-School-Client-Ip

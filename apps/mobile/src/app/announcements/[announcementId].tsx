@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { ScreenBand } from '@/components/band';
 import { LinkedText } from '@/components/announcements/linked-text';
 import { TypeBadge } from '@/components/announcements/type-badge';
 import { WithdrawSheet } from '@/components/announcements/withdraw-sheet';
@@ -149,6 +150,7 @@ function Detail({ view, refresh }: { view: AnnouncementView; refresh: () => Prom
 
   return (
     <Screen scroll edges={['bottom']} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={colors.primary} />} contentStyle={{ gap: spacing[4] }}>
+      <ScreenBand title={t('mobile.announcements.detail.title')} icon={{ ios: 'megaphone.fill', android: 'campaign' }} />
       <View style={{ gap: spacing[3] }}>
         <TypeBadge type={view.type} />
         {showNewBadge(view) ? (

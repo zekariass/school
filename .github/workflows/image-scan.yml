@@ -16,7 +16,7 @@ name: Image scan
 # Third-party actions are pinned to a full commit SHA with the version in a comment (see security.yml); the Docker actions use
 # the same major tags as images.yml. Written and syntax-checked without GitHub: this workflow has not run on GitHub yet.
 
-# Minutes (the repository is private on the free plan: 2,000 a month): an image build takes several minutes, so on pull requests
+# Minutes: an image build takes several minutes, so on pull requests
 # and on main this runs ONLY when something that decides the content of an image changes (the Dockerfiles, the dependency
 # manifests, .dockerignore, this workflow); the weekly run is the regular check. Application code changes do not trigger it.
 on:
@@ -112,8 +112,8 @@ jobs:
           no-cache: true
           tags: school-${{ matrix.image }}:scan
 
-      # SARIF goes to code scanning, which a private repository on the free plan does not have: skipped until the repository is
-      # public or has Advanced Security. The table (job summary and artifact) is the report on a private repository.
+      # SARIF goes to code scanning, which needs a public repository or Advanced Security. The table (job summary and artifact)
+      # is the report either way.
       - name: Scan the image (SARIF)
         if: github.event_name != 'pull_request' && github.event.repository.private == false
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0

@@ -18,9 +18,11 @@ import com.nemaz.school.audit.AuditOutcome;
 import com.nemaz.school.authorization.RoleAssignments;
 import com.nemaz.school.authorization.RoleAssignments.AssignmentView;
 import com.nemaz.school.common.error.ApiException;
+import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.identity.AccountMemberships;
 import com.nemaz.school.identity.AccountMemberships.SchoolMembership;
+import com.nemaz.school.identity.SignInMethodChanged;
 import com.nemaz.school.identity.domain.PasswordCredential;
 import com.nemaz.school.identity.domain.User;
 import com.nemaz.school.identity.infrastructure.AuthSessionStore;
@@ -34,6 +36,7 @@ import com.nemaz.school.reference.CountryInfo;
 import com.nemaz.school.reference.ReferenceData;
 import com.nemaz.school.tenancy.CountryResolver;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,8 +45,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class MeService {
-
-	static final int MIN_PASSWORD_LENGTH = 10;
 
 	static final long FRESH_SIGN_IN_MINUTES = 10;
 
@@ -76,11 +77,21 @@ public class MeService {
 
 	private final CountryResolver countryResolver;
 
+	private final PasswordPolicy passwordPolicy;
+
+	private final AuthRateLimits limits;
+
+	private final ApplicationEventPublisher events;
+
 	MeService(UserRepository users, PasswordCredentialRepository credentials, RoleAssignments roleAssignments,
 			ReferenceData reference, UserSnapshotCache snapshots, AuthSessionStore sessions, TokenService tokens,
 			PasswordEncoder encoder, AuditLog audit, MediaService media, List<AccountMemberships> memberships,
-			Clock clock, CountryResolver countryResolver) {
+			Clock clock, CountryResolver countryResolver, PasswordPolicy passwordPolicy, AuthRateLimits limits,
+			ApplicationEventPublisher events) {
 		this.countryResolver = countryResolver;
+		this.passwordPolicy = passwordPolicy;
+		this.limits = limits;
+		this.events = events;
 		this.users = users;
 		this.credentials = credentials;
 		this.roleAssignments = roleAssignments;
@@ -191,17 +202,18 @@ public class MeService {
 
 	/**
 	 * Sets or changes the password. Changing needs the current password; setting the first one
-	 * needs a sign-in in the last {@value #FRESH_SIGN_IN_MINUTES} minutes. Other sessions of the
-	 * user are signed out.
+	 * needs a sign-in in the last {@value #FRESH_SIGN_IN_MINUTES} minutes. The new password follows
+	 * {@link PasswordPolicy}; at most 10 attempts per account per 15 minutes (fails closed without
+	 * Redis). Other sessions of the user are signed out and the owner gets a generic notice
+	 * ({@link SignInMethodChanged}).
 	 */
 	public void changePassword(CurrentUser current, String currentPassword, String newPassword) {
-		if (newPassword == null || newPassword.length() < MIN_PASSWORD_LENGTH
-				|| newPassword.length() > PasswordSignInService.MAX_PASSWORD_LENGTH) {
-			throw ApiException.badRequest("password.too_weak", MIN_PASSWORD_LENGTH);
-		}
+		this.limits.passwordChange(current.userId());
 		User user = find(current);
+		this.passwordPolicy.validate(newPassword, user);
 		Instant now = this.clock.instant();
 		PasswordCredential credential = this.credentials.lockByUserId(user.getId()).orElse(null);
+		SignInMethodChanged.Change change = SignInMethodChanged.Change.PASSWORD_CHANGED;
 		if (credential != null) {
 			if (currentPassword == null || currentPassword.length() > PasswordSignInService.MAX_PASSWORD_LENGTH
 					|| !this.encoder.matches(currentPassword, credential.getPasswordHash())) {
@@ -215,12 +227,14 @@ public class MeService {
 				throw ApiException.forbidden("auth.reauthentication_required");
 			}
 			credential = new PasswordCredential(user.getId(), this.encoder.encode(newPassword), now);
+			change = SignInMethodChanged.Change.PASSWORD_SET;
 		}
 		this.credentials.save(credential);
 		List<java.util.UUID> signedOut = this.tokens.revokeAll(user.getId(), current.sessionId(), "PASSWORD_CHANGED");
 		this.audit.record(AuditEntry.of("identity.password.change", AuditOutcome.SUCCESS)
 			.target("user", user.getId())
 			.metadata("otherSessionsRevoked", signedOut.size()));
+		this.events.publishEvent(new SignInMethodChanged(Ids.newId(), user.getId(), change));
 	}
 
 	private User find(CurrentUser current) {

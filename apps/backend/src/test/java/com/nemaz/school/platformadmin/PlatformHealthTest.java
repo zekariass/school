@@ -54,7 +54,7 @@ class PlatformHealthTest extends AuthTestSupport {
 		@Scheduled(fixedDelay = 60_000)
 		@SchedulerLock(name = "test.health-failure")
 		public void fail() {
-			throw new IllegalStateException("CANARY-JOB-MESSAGE for +2519 user 1234");
+			throw new IllegalStateException("PLANTED-JOB-MESSAGE for +2519 user ZQ7391KX");
 		}
 
 	}
@@ -71,7 +71,7 @@ class PlatformHealthTest extends AuthTestSupport {
 		TestJobs jobs = proxied();
 		assertThat(jobs.succeed()).isEqualTo(42);
 		assertThat(jobs.succeed()).isEqualTo(42);
-		assertThatThrownBy(jobs::fail).isInstanceOf(IllegalStateException.class).hasMessageStartingWith("CANARY-JOB-MESSAGE");
+		assertThatThrownBy(jobs::fail).isInstanceOf(IllegalStateException.class).hasMessageStartingWith("PLANTED-JOB-MESSAGE");
 		// a real job, through its Spring proxy
 		this.retryJob.retryDue();
 
@@ -90,10 +90,10 @@ class PlatformHealthTest extends AuthTestSupport {
 		assertThat(failure.get("lastErrorClass").asString()).isEqualTo("java.lang.IllegalStateException");
 		assertThat(failure.get("failuresTotal").asLong()).isGreaterThanOrEqualTo(1);
 		assertThat(job(overview, "notifications.retry-deliveries").get("lastOutcome").asString()).isEqualTo("SUCCESS");
-		assertThat(body).doesNotContain("CANARY").doesNotContain("1234");
+		assertThat(body).doesNotContain("PLANTED").doesNotContain("ZQ7391KX");
 		// the message never reaches the table either
 		assertThat(this.jdbc.queryForList("select row_to_json(r)::text from scheduled_job_runs r", String.class))
-			.allSatisfy((row) -> assertThat(row).doesNotContain("CANARY"));
+			.allSatisfy((row) -> assertThat(row).doesNotContain("PLANTED"));
 	}
 
 	@Test

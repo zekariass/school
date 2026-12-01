@@ -110,7 +110,7 @@ public class InteractionService {
 			throw ApiException.forbidden("feed.comment_not_allowed");
 		}
 		this.limiter.consume("feed-comment-user", user.userId().toString(), COMMENTS_PER_HOUR, Duration.ofHours(1),
-				"feed.rate_limited");
+				"feed.rate_limited", RateLimiter.FailureMode.OPEN);
 		String body = (cmd.body() == null) ? "" : cmd.body().strip();
 		if (body.isEmpty() || body.length() > 1000) {
 			throw ApiException.badRequest("feed.comment_empty");
@@ -334,7 +334,7 @@ public class InteractionService {
 	public void report(CurrentUser user, UUID schoolId, UUID postId, ReportReason reason) {
 		visiblePost(user, schoolId, postId);
 		this.limiter.consume("feed-report-user", user.userId().toString(), REPORTS_PER_DAY, Duration.ofDays(1),
-				"feed.report_rate_limited");
+				"feed.report_rate_limited", RateLimiter.FailureMode.OPEN);
 		this.audit.record(AuditEntry.of("feed.post.report", AuditOutcome.SUCCESS)
 			.target("post", postId)
 			.school(schoolId)

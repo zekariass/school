@@ -561,7 +561,7 @@ public class CaseService {
 	public ReviewContent readContent(CurrentUser user, UUID caseId) {
 		CaseRow row = this.access.workable(user, caseId);
 		this.limiter.consume("moderation-content", user.userId().toString(), CONTENT_READS_PER_HOUR, Duration.ofHours(1),
-				"moderation.read_rate_limited");
+				"moderation.read_rate_limited", RateLimiter.FailureMode.CLOSED);
 		ReviewContent content = this.registry.moderationTarget(row.targetType())
 			.map((t) -> t.read(row.targetType(), row.targetId()))
 			.orElseGet(() -> ReviewContent.text(List.of()));

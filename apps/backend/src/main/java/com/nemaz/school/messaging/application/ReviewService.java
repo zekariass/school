@@ -92,7 +92,7 @@ public class ReviewService {
 	public CursorPage<ReviewConversationView> conversations(CurrentUser user, UUID schoolId, String cursor, Integer limit) {
 		requireReviewer(user, schoolId);
 		this.limiter.consume("messaging-review-list", user.userId().toString(), LISTS_PER_HOUR, Duration.ofHours(1),
-				"messaging.review_rate_limited");
+				"messaging.review_rate_limited", RateLimiter.FailureMode.CLOSED);
 		int size = Cursors.clampLimit(limit);
 		Instant cursorAt = null;
 		UUID cursorId = null;
@@ -178,7 +178,7 @@ public class ReviewService {
 			throw ApiException.forbidden("messaging.not_reviewable");
 		}
 		this.limiter.consume("messaging-review-read", user.userId().toString(), READS_PER_HOUR, Duration.ofHours(1),
-				"messaging.review_rate_limited");
+				"messaging.review_rate_limited", RateLimiter.FailureMode.CLOSED);
 		int size = Cursors.clampLimit(limit);
 		Long before = null;
 		if (cursor != null) {

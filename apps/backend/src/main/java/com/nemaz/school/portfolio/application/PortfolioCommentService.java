@@ -102,7 +102,7 @@ public class PortfolioCommentService {
 		if (role == PortfolioAuthorRole.GUARDIAN && !this.settings.guardianComments(schoolId)) {
 			throw ApiException.forbidden("portfolio.comments_disabled");
 		}
-		this.limiter.consume("portfolio-comment", user.userId().toString(), COMMENTS_PER_HOUR, Duration.ofHours(1), "portfolio.rate_limited");
+		this.limiter.consume("portfolio-comment", user.userId().toString(), COMMENTS_PER_HOUR, Duration.ofHours(1), "portfolio.rate_limited", RateLimiter.FailureMode.OPEN);
 		String body = PortfolioText.required(rawBody, PortfolioText.COMMENT_MAX, "comment");
 		UUID id = Ids.newId();
 		this.jdbc.sql("""
