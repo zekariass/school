@@ -66,7 +66,7 @@ public class AnnouncementReceipts {
 		AnnRow row = this.views.load(schoolId, id);
 		boolean live = row.status() == AnnouncementStatus.PUBLISHED || row.status() == AnnouncementStatus.WITHDRAWN;
 		boolean own = row.authorId().equals(user.userId()) || this.access.manager(user, schoolId);
-		if (!live || !(own || this.views.canRead(user, row))) {
+		if (!live || !(own || this.views.canRead(user, row)) || (row.hidden() && !row.authorId().equals(user.userId()))) {
 			throw ApiException.notFound("announcement.not_found");
 		}
 		return row;

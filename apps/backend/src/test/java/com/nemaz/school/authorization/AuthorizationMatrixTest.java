@@ -2430,6 +2430,21 @@ class AuthorizationMatrixTest {
 				(f) -> Map.of("targetType", "POST", "targetId", m13Post(f), "reasonCode", "SPAM"),
 				m13(m13(201, "PLATFORM_ADMIN", "COUNTRY_ADMIN_ET", "ORG_ADMIN", "SCHOOL_ADMIN_A", "TEACHER_SUBJECT_A", "STUDENT_A1", "GUARDIAN_A1"),
 						m13(409, "TEACHER_LEAD_A")), 404));
+		// --- U-27: a portfolio item is reportable by exactly those who may read it (the one visibility predicate): an approved
+		// guardian-level item of student A1 reaches its reviewers (the lead, the Maths subject teacher and the administrators who hold
+		// school.portfolios.review) and the student's own guardian; its creator (the student) cannot report their own item; nobody
+		// else sees it, so they get the generic 404 (the other student, the former student, a restricted, pending or revoked
+		// guardian, the other school's people, the campus administrator, the safeguarding leads)
+		cases.add(new M13Case("POST report a portfolio item", HttpMethod.POST, (f) -> "/api/v1/moderation/reports",
+				(f) -> Map.of("targetType", "PORTFOLIO_ITEM", "targetId", pfItem(f, "APPROVED", "GUARDIANS"), "reasonCode", "SPAM"),
+				m13(m13(201, "PLATFORM_ADMIN", "COUNTRY_ADMIN_ET", "ORG_ADMIN", "SCHOOL_ADMIN_A", "TEACHER_LEAD_A", "TEACHER_SUBJECT_A", "GUARDIAN_A1"),
+						m13(409, "STUDENT_A1")), 404));
+		// --- U-27: an announcement is reportable by those it reached as an audience member (here: the guardians of class 8A, of whom
+		// only GUARDIAN_A1 is in the recipient snapshot); its author cannot report it; managers and the class's other people are not
+		// its audience, so they get the generic 404 (the pending, restricted and revoked guardians and the other school's people too)
+		cases.add(new M13Case("POST report an announcement", HttpMethod.POST, (f) -> "/api/v1/moderation/reports",
+				(f) -> Map.of("targetType", "ANNOUNCEMENT", "targetId", announcementRow(f, "PUBLISHED", false), "reasonCode", "SPAM"),
+				m13(m13(201, "GUARDIAN_A1"), m13(409, "TEACHER_LEAD_A")), 404));
 		// public (a child on the sign-in screen must see it): nobody is refused, a suspended account and an anonymous caller included
 		cases.add(new M13Case("GET emergency information (public)", HttpMethod.GET, (f) -> "/api/v1/safety/emergency-info?country=ET", null,
 				m13(200), 200, true));

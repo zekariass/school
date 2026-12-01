@@ -10,10 +10,10 @@ export type ReportReceipt = S['ModerationReportReceipt'];
 export type EmergencyInfo = S['SafetyEmergencyInfo'];
 
 /**
- * The target types the phone offers a Report action for. A portfolio item is not here on purpose: no module registers a
- * `ReportTarget` for it yet (U-27), so the API would answer 400 `moderation.target_type_unsupported`.
+ * The target types the phone offers a Report action for: those that have a `ReportTarget` on the API (U-27 added the portfolio item
+ * and the announcement). A type without an owner would be answered 400 `moderation.target_type_unsupported`.
  */
-export type ReportableType = Extract<ApiTargetType, 'POST' | 'POST_COMMENT' | 'STORY' | 'MESSAGE' | 'USER'>;
+export type ReportableType = Extract<ApiTargetType, 'POST' | 'POST_COMMENT' | 'STORY' | 'MESSAGE' | 'USER' | 'PORTFOLIO_ITEM' | 'ANNOUNCEMENT'>;
 
 /**
  * What is being reported: ids only (never the content, never a name). `schoolId` is used to pick the country of the safety text;

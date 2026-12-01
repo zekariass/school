@@ -20,7 +20,7 @@ export function view(overrides: Partial<AnnouncementView> = {}): AnnouncementVie
     translations: {},
     createdAt: '2026-11-26T08:00:00Z',
     publishedAt: '2026-11-26T08:01:00Z',
-    can: { delete: false, edit: false, publish: false, remind: false, schedule: false, viewReport: false, withdraw: false },
+    can: { delete: false, edit: false, publish: false, remind: false, schedule: false, viewReport: false, withdraw: false, canReport: false },
     mine: { acknowledged: false, read: false, recipient: true, reacknowledgementNeeded: false },
     ...overrides,
   };

@@ -90,6 +90,9 @@ public class PortfolioCommentService {
 			throw ApiException.forbidden("portfolio.comments_not_allowed");
 		}
 		ItemRow item = c.item();
+		if (item.hidden()) {
+			throw ApiException.conflict("moderation.content_held");
+		}
 		PortfolioVisibility effective = this.settings.effective(item.visibility(), schoolId);
 		if (item.status() != PortfolioStatus.APPROVED || effective.rank() < PortfolioVisibility.GUARDIANS.rank()) {
 			throw ApiException.conflict("portfolio.comments_not_available");

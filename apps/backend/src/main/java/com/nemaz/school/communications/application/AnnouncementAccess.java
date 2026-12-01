@@ -59,6 +59,7 @@ import org.springframework.transaction.annotation.Transactional;
  * who joined the class later): they see it in the school's list but were not notified and are not counted in the report.
  * Matching uses the same eligibility as the recipient snapshot (ACTIVE, not custody-restricted guardian with
  * {@code can_receive_notifications}; ACTIVE student, only when the school addresses students; ACTIVE staff).
+ * An announcement that a moderation case took down (U-27, {@code moderation_hidden_at}) is readable by its author only.
  */
 @Component
 @Transactional(readOnly = true)
@@ -428,7 +429,9 @@ public class AnnouncementAccess {
 		if (any.isEmpty()) {
 			return new Pred("false", Map.of());
 		}
-		return new Pred("(" + String.join(" or ", any) + ")", params);
+		// an announcement a moderation case took down (U-27) is read by its author only: no recipient, late joiner or manager,
+		// in the inbox, the school's list, the unread count and the single read alike
+		return new Pred("((" + String.join(" or ", any) + ") and (an.moderation_hidden_at is null or an.author_id = :me))", params);
 	}
 
 	private static void addRoleSchool(List<String> parts, Map<String, Object> params, String role, String prefix,

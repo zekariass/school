@@ -47,7 +47,7 @@ const afterMaterialEdit = {
     recipient: true,
     reacknowledgementNeeded: true,
   },
-  can: { edit: false, publish: false, schedule: false, withdraw: false, delete: false, viewReport: false, remind: false },
+  can: { edit: false, publish: false, schedule: false, withdraw: false, delete: false, viewReport: false, remind: false, canReport: false },
 } satisfies AnnouncementView;
 
 const withdrawn = {
@@ -69,7 +69,7 @@ const withdrawn = {
   withdrawalReason: 'Wrong date, a new one follows.',
   createdAt: '2026-11-26T10:38:53.867238Z',
   mine: { read: false, acknowledged: false, recipient: true, reacknowledgementNeeded: false },
-  can: { edit: false, publish: false, schedule: false, withdraw: false, delete: false, viewReport: false, remind: false },
+  can: { edit: false, publish: false, schedule: false, withdraw: false, delete: false, viewReport: false, remind: false, canReport: false },
 } satisfies AnnouncementView;
 
 const card = {

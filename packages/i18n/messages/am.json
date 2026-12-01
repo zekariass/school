@@ -2725,7 +2725,9 @@
         "comment": "ይህንን አስተያየት ሪፖርት እያደረጉ ነው።",
         "story": "ይህንን ታሪክ ሪፖርት እያደረጉ ነው።",
         "message": "ይህንን መልዕክት ሪፖርት እያደረጉ ነው።",
-        "person": "ይህንን ሰው ሪፖርት እያደረጉ ነው።"
+        "person": "ይህንን ሰው ሪፖርት እያደረጉ ነው።",
+        "portfolioItem": "ይህንን የስብስብ ሥራ ሪፖርት እያደረጉ ነው።",
+        "announcement": "ይህንን ማስታወቂያ ሪፖርት እያደረጉ ነው።"
       },
       "reasonLabel": "ችግሩ ምንድን ነው?",
       "reason": {
@@ -3410,7 +3412,9 @@
         "POST_COMMENT": "ይህን አስተያየት ሪፖርት ያድርጉ",
         "STORY": "ይህን ታሪክ ሪፖርት ያድርጉ",
         "MESSAGE": "ይህን መልዕክት ሪፖርት ያድርጉ",
-        "USER": "ይህን ሰው ሪፖርት ያድርጉ"
+        "USER": "ይህን ሰው ሪፖርት ያድርጉ",
+        "PORTFOLIO_ITEM": "ይህን የስብስብ ሥራ ሪፖርት ያድርጉ",
+        "ANNOUNCEMENT": "ይህን ማስታወቂያ ሪፖርት ያድርጉ"
       },
       "description": "ችግሩ ምን እንደሆነ ይንገሩን። ሪፖርት ያደረጉት ሰው እርስዎ ሪፖርት እንዳደረጉ አይነገረውም።",
       "reasonLabel": "ችግሩ ምንድን ነው?",
@@ -3479,7 +3483,9 @@
         "POST_COMMENT": "አስተያየት",
         "STORY": "ታሪክ",
         "MESSAGE": "መልዕክት",
-        "USER": "ሰው"
+        "USER": "ሰው",
+        "PORTFOLIO_ITEM": "የስብስብ ሥራ",
+        "ANNOUNCEMENT": "ማስታወቂያ"
       },
       "reason": {
         "INAPPROPRIATE": "ተገቢ አይደለም",
@@ -3506,7 +3512,9 @@
         "POST_COMMENT": "ሪፖርት የተደረገ አስተያየት",
         "STORY": "ሪፖርት የተደረገ ታሪክ",
         "MESSAGE": "ሪፖርት የተደረገ መልዕክት",
-        "USER": "ሪፖርት የተደረገ ሰው"
+        "USER": "ሪፖርት የተደረገ ሰው",
+        "PORTFOLIO_ITEM": "ሪፖርት የተደረገ የስብስብ ሥራ",
+        "ANNOUNCEMENT": "ሪፖርት የተደረገ ማስታወቂያ"
       },
       "platformQueue": "የመድረኩ ወረፋ",
       "assignedToYou": "ለእርስዎ ተመድቧል",
@@ -3580,14 +3588,23 @@
       "type": {
         "POST": "ልጥፍ",
         "COMMENT": "አስተያየት",
-        "STORY": "ታሪክ"
+        "STORY": "ታሪክ",
+        "PORTFOLIO_ITEM": "የስብስብ ሥራ",
+        "ANNOUNCEMENT": "ማስታወቂያ"
       },
       "status": {
         "PUBLISHED": "ታትሟል",
         "VISIBLE": "ይታያል",
         "HIDDEN": "ተደብቋል",
         "DELETED": "ተሰርዟል",
-        "EXPIRED": "አብቅቷል"
+        "EXPIRED": "አብቅቷል",
+        "DRAFT": "ረቂቅ",
+        "SUBMITTED": "ግምገማ በመጠበቅ ላይ",
+        "CHANGES_REQUESTED": "ማስተካከያ ተጠይቋል",
+        "APPROVED": "ተፈቅዷል",
+        "REJECTED": "አልተቀበለም",
+        "ARCHIVED": "ተቀምጧል",
+        "WITHDRAWN": "የተሰረዘ"
       },
       "reported": "ሪፖርት የተደረገ",
       "photos": "ፎቶዎች",
@@ -6492,7 +6509,8 @@
         "manage": "በትምህርት ቤት የሥራ ቦታ አስተዳድር",
         "preview": "ማን ይቀበለዋል",
         "previewResult": "{recipients} ሰዎች፦ {guardians} ወላጆችና አሳዳጊዎች፣ {students} ተማሪዎች፣ {staff} ሠራተኞች።",
-        "previewFailed": "ተቀባዮችን መቁጠር አልተቻለም።"
+        "previewFailed": "ተቀባዮችን መቁጠር አልተቻለም።",
+        "report": "ሪፖርት አድርግ"
       },
       "ack": {
         "needs": "እባክዎ ይህን እንዳነበቡ ያረጋግጡ።",
@@ -7472,7 +7490,8 @@
             "title": "ይህን ሥራ ልቀመጥ?",
             "body": "ከተማሪውና ከመምህራን በስተቀር ለሁሉም ይደበቃል። መምህር መልሶ ሊያመጣው ይችላል።"
           }
-        }
+        },
+        "report": "ሪፖርት አድርግ"
       },
       "review": {
         "title": "ይህን ሥራ ገምግም",

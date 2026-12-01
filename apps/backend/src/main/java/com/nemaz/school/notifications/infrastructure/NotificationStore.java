@@ -96,6 +96,13 @@ public class NotificationStore {
 				(rs, i) -> rs.getObject("id", UUID.class));
 	}
 
+	/** Archives every user's not yet archived notifications of the source; returns how many. */
+	public int archiveBySource(String sourceType, UUID sourceId, Instant now) {
+		return this.jdbc.update("""
+				update notifications set archived_at = ?
+				where source_type = ? and source_id = ? and archived_at is null""", Timestamp.from(now), sourceType, sourceId);
+	}
+
 	public List<NotificationRow> findByIds(Collection<UUID> ids) {
 		if (ids.isEmpty()) {
 			return List.of();

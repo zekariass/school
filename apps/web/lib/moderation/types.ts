@@ -40,7 +40,15 @@ export const REPORT_REASONS = [
 ] as const satisfies readonly ReasonCode[];
 
 /** What the web can report: the target types that have a `ReportTarget` on the API. */
-export const REPORTABLE_TARGETS = ["POST", "POST_COMMENT", "STORY", "MESSAGE", "USER"] as const satisfies readonly TargetType[];
+export const REPORTABLE_TARGETS = [
+  "POST",
+  "POST_COMMENT",
+  "STORY",
+  "MESSAGE",
+  "USER",
+  "PORTFOLIO_ITEM",
+  "ANNOUNCEMENT",
+] as const satisfies readonly TargetType[];
 export type ReportableTarget = (typeof REPORTABLE_TARGETS)[number];
 
 export const DECISIONS = ["NO_ACTION", "HIDE", "REMOVE", "WARN_USER", "SUSPEND_USER", "ESCALATE"] as const satisfies readonly Decision[];
@@ -49,7 +57,7 @@ export const CASE_STATUSES = ["OPEN", "ASSIGNED", "RESOLVED", "ESCALATED", "ALL"
 export type CaseStatusFilter = (typeof CASE_STATUSES)[number];
 
 /** The case's target types the queue can filter by. */
-export const QUEUE_TARGETS = ["POST", "POST_COMMENT", "STORY", "MESSAGE", "USER"] as const;
+export const QUEUE_TARGETS = ["POST", "POST_COMMENT", "STORY", "MESSAGE", "USER", "PORTFOLIO_ITEM", "ANNOUNCEMENT"] as const;
 
 export const INCIDENT_OPEN_REASONS = ["TRIAGE", "INVESTIGATION", "FOLLOW_UP", "REFERRAL", "OVERSIGHT", "LEGAL_REQUEST"] as const satisfies readonly IncidentOpenReason[];
 export const INCIDENT_CATEGORIES = ["CONDUCT", "ONLINE_SAFETY", "WELLBEING", "DATA_BREACH", "OTHER"] as const satisfies readonly IncidentCategory[];

@@ -18,7 +18,17 @@ describe("itemActions", () => {
       feature: false,
       unfeature: false,
       comment: false,
+      report: false,
     });
+  });
+
+  it("offers Report only when the item's own capabilities say the viewer may report it", () => {
+    expect(itemActions(item("APPROVED", { canReport: true })).report).toBe(true);
+    expect(itemActions(item("APPROVED", { canReport: false })).report).toBe(false);
+    // no capability, no button: the role of the viewer is never consulted
+    expect(itemActions(item("APPROVED", {})).report).toBe(false);
+    // a card has no action row for it: reporting is on the item page
+    expect(hasAnyAction(item("APPROVED", { canReport: true }))).toBe(false);
   });
 
   it("calls a submit after requested changes a resubmission", () => {

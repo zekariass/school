@@ -15,7 +15,8 @@ final class PortfolioRows {
 	static final String ITEM_COLUMNS = "i.id, i.portfolio_id, i.school_id, i.student_id, i.class_id, i.subject_id, i.created_by,"
 			+ " i.item_type, i.title, i.description, i.reflection, i.text_content, i.work_date, i.status, i.visibility,"
 			+ " i.is_featured, i.shows_other_children, i.media_confirmed_at, i.media_confirmed_by, i.created_at,"
-			+ " i.submitted_at, i.reviewed_at, i.archived_at";
+			+ " i.submitted_at, i.reviewed_at, i.archived_at, (i.moderation_hidden_at is not null) as moderation_hidden,"
+			+ " (i.moderation_case_id is not null) as moderation_held";
 
 	private PortfolioRows() {
 	}
@@ -28,7 +29,8 @@ final class PortfolioRows {
 				PortfolioStatus.valueOf(rs.getString("status")), PortfolioVisibility.valueOf(rs.getString("visibility")),
 				rs.getBoolean("is_featured"), rs.getBoolean("shows_other_children"), Rows.instant(rs, "media_confirmed_at"),
 				Rows.uuid(rs, "media_confirmed_by"), Rows.instant(rs, "created_at"), Rows.instant(rs, "submitted_at"),
-				Rows.instant(rs, "reviewed_at"), Rows.instant(rs, "archived_at"));
+				Rows.instant(rs, "reviewed_at"), Rows.instant(rs, "archived_at"), rs.getBoolean("moderation_hidden"),
+				rs.getBoolean("moderation_held"));
 	}
 
 }
