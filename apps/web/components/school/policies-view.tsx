@@ -285,6 +285,7 @@ function PublishDialog({
 
   return (
     <FormDialog
+      icon={FileTextIcon}
       title={tf("title", { type: tType(type) })}
       description={reconsent ? t("confirmBodyReconsent") : t("confirmBody")}
       submitLabel={tf("submit")}

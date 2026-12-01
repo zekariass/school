@@ -258,6 +258,7 @@ function RecordConsentDialog({ student, onClose }: { student: StudentView; onClo
 
   return (
     <FormDialog
+      icon={ShieldCheckIcon}
       title={t("recordTitle")}
       description={t("recordBody")}
       submitLabel={t("submit")}

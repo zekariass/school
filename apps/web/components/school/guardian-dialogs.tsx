@@ -1,5 +1,6 @@
 "use client";
 
+import { HeartHandshakeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { RELATIONSHIP_TYPES } from "@school/validation/guardians";
@@ -141,6 +142,7 @@ export function InviteGuardianDialog({
 
   return (
     <FormDialog
+      icon={HeartHandshakeIcon}
       title={t("title", { name: studentName })}
       description={t("body")}
       submitLabel={t("submit")}
@@ -206,6 +208,7 @@ export function AddGuardianDialog({
 
   return (
     <FormDialog
+      icon={HeartHandshakeIcon}
       title={t("title", { name: studentName })}
       description={t("body")}
       submitLabel={t("submit")}
@@ -268,6 +271,7 @@ export function EditLinkDialog({ link, onClose }: { link: GuardianLink; onClose:
 
   return (
     <FormDialog
+      icon={HeartHandshakeIcon}
       title={t("title", { name: link.guardianName })}
       submitLabel={undefined}
       pending={save.isPending}
@@ -381,6 +385,7 @@ export function DecisionDialog({
   const values = { guardian: link.guardianName, child: link.studentName };
   return (
     <FormDialog
+      icon={HeartHandshakeIcon}
       title={decision === "approve" ? t("approveTitle", values) : t("rejectTitle", values)}
       description={decision === "approve" ? t("approveBody", values) : t("rejectBody", values)}
       submitLabel={decision === "approve" ? t("approve") : t("reject")}

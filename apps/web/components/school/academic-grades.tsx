@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { BookOpenIcon, LayersIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormField } from "@/components/console/form-field";
@@ -168,6 +168,7 @@ function GradeDialog({
 
   return (
     <FormDialog
+      icon={LayersIcon}
       title={grade ? t("editTitle") : t("add")}
       pending={save.isPending}
       error={save.isError && Object.keys(server).length === 0 ? errorMessage(save.error, t("saveFailed")) : null}
@@ -318,6 +319,7 @@ function SubjectDialog({ subject, onClose }: { subject: Subject | null; onClose:
 
   return (
     <FormDialog
+      icon={BookOpenIcon}
       title={subject ? t("editTitle") : t("add")}
       pending={save.isPending}
       error={save.isError && Object.keys(server).length === 0 ? errorMessage(save.error, t("saveFailed")) : null}

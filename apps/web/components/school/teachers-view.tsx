@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { ChevronRightIcon, PlusIcon, SearchIcon, UsersIcon } from "lucide-react";
+import { ChevronRightIcon, PlusIcon, SearchIcon, UserPlusIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormField } from "@/components/console/form-field";
@@ -196,6 +196,7 @@ function AddStaffDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <FormDialog
+      icon={UserPlusIcon}
       title={t("title")}
       description={t("description")}
       submitLabel={t("submit")}

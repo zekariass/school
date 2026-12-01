@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { PencilIcon, PlusIcon, PowerIcon } from "lucide-react";
+import { PencilIcon, PlusIcon, PowerIcon, TrophyIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormField } from "@/components/console/form-field";
@@ -164,6 +164,7 @@ function BadgeForm({ badge, onClose }: { badge: BadgeDefinition | null; onClose:
 
   return (
     <FormDialog
+      icon={TrophyIcon}
       title={badge ? t("editTitle") : t("addTitle")}
       className="sm:max-w-xl"
       pending={save.isPending}

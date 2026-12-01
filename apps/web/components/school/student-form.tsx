@@ -1,5 +1,6 @@
 "use client";
 
+import { UserPlusIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -114,6 +115,7 @@ export function StudentFormDialog({
 
   return (
     <FormDialog
+      icon={UserPlusIcon}
       title={editing ? t("editTitle") : t("addTitle")}
       description={editing ? undefined : t("addDescription")}
       submitLabel={editing ? undefined : t("create")}
