@@ -1,16 +1,36 @@
+import type { SymbolViewProps } from 'expo-symbols';
 import { View } from 'react-native';
 
 import { useSession } from '@/lib/session/session-provider';
 
 import { AnnouncementsButton } from './announcements/announcements-button';
+import { ScreenBand } from './band';
 import { NotificationBell } from './notification-bell';
 
 /**
- * The top row of the tab screens (the tab groups have no navigation header): the announcements button and the notification
- * bell at the end. Hidden in the developer preview, which has no account behind it.
+ * The top of the tab screens (the tab groups have no navigation header). With a `title` it is the screen's band (title, one
+ * line of help, and the announcements button and notification bell at its end); without, just the two buttons. The buttons
+ * are hidden in the developer preview, which has no account behind it.
  */
-export function TabHeader() {
+export function TabHeader(props: { title?: string; subtitle?: string | null; icon?: SymbolViewProps['name'] } = {}) {
   const { preview } = useSession();
+  if (props.title) {
+    return (
+      <ScreenBand
+        title={props.title}
+        subtitle={props.subtitle}
+        icon={props.icon}
+        trailing={
+          preview ? null : (
+            <>
+              <AnnouncementsButton onBand />
+              <NotificationBell onBand />
+            </>
+          )
+        }
+      />
+    );
+  }
   if (preview) return null;
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: -8 }}>

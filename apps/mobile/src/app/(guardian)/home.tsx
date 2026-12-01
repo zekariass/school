@@ -43,12 +43,8 @@ function MyChildren() {
       scroll
       contentStyle={{ gap: spacing[4] }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}>
-      <TabHeader />
+      <TabHeader title={t('family.title')} subtitle={t('family.subtitle')} icon={{ ios: 'person.2.fill', android: 'groups' }} />
       <PushPromptCard />
-      <View style={{ gap: spacing[1] }}>
-        <Text variant="title">{t('family.title')}</Text>
-        <Text tone="muted">{t('family.subtitle')}</Text>
-      </View>
 
       {open > 0 ? (
         <View style={{ gap: spacing[2] }} accessibilityRole="alert">

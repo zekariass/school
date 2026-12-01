@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { classColor, classGlyph, type MyClassLike } from '@/lib/people/classes';
+import { readableOn } from '@/lib/theme/contrast';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Card, Text } from './ui';
@@ -10,10 +11,13 @@ import { Card, Text } from './ui';
 export interface ClassBadgeProps {
   cls: Pick<MyClassLike, 'id' | 'name' | 'color' | 'icon'>;
   size?: number;
+  /** On the class's own colour (the banner): a translucent white tile instead of the solid colour. */
+  glass?: boolean;
 }
 
 /** The class's coloured badge with its icon (or first letter). Decorative: the name is read next to it. */
-export function ClassBadge({ cls, size = 64 }: ClassBadgeProps) {
+export function ClassBadge({ cls, size = 64, glass = false }: ClassBadgeProps) {
+  const background = classColor(cls);
   return (
     <View
       accessibilityElementsHidden
@@ -22,11 +26,11 @@ export function ClassBadge({ cls, size = 64 }: ClassBadgeProps) {
         width: size,
         height: size,
         borderRadius: size * 0.3,
-        backgroundColor: classColor(cls),
+        backgroundColor: glass ? 'rgba(255,255,255,0.35)' : background,
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-      <Text variant="title" allowFontScaling={false} style={{ color: '#FFFFFF', fontSize: size * 0.46, lineHeight: size * 0.7 }}>
+      <Text variant="title" allowFontScaling={false} style={{ color: readableOn(background), fontSize: size * 0.46, lineHeight: size * 0.7 }}>
         {classGlyph(cls)}
       </Text>
     </View>

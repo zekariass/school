@@ -11,6 +11,7 @@ import { isSwitchable } from '@/lib/feed/header';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Avatar } from '../avatar';
+import { BandShapes } from '../band';
 import { NotificationBell } from '../notification-bell';
 import { Sheet, Text } from '../ui';
 
@@ -75,7 +76,7 @@ export function FeedHeader({ eyebrow, title, schoolName, switcher, insetTop = fa
           borderBottomLeftRadius: radii['2xl'],
           borderBottomRightRadius: radii['2xl'],
         }}>
-        <Shapes color={onBand} />
+        <BandShapes color={onBand} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ borderRadius: radii.lg, overflow: 'hidden' }}>
             <Avatar name={schoolName ?? title} seed={schoolName ?? title} size={44} maxInitials={2} />
@@ -153,20 +154,6 @@ export function FeedHeader({ eyebrow, title, schoolName, switcher, insetTop = fa
           </View>
         </Sheet>
       ) : null}
-    </View>
-  );
-}
-
-/** Two soft clouds made of circles, in the band's text colour at low strength: decoration only, hidden from screen readers. */
-function Shapes({ color }: { color: string }) {
-  const circle = (size: number, top: number, end: number) => (
-    <View style={{ position: 'absolute', top, end, width: size, height: size, borderRadius: size / 2, backgroundColor: color, opacity: 0.12 }} />
-  );
-  return (
-    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
-      {circle(120, -40, 60)}
-      {circle(80, 10, 20)}
-      {circle(60, 60, 130)}
     </View>
   );
 }

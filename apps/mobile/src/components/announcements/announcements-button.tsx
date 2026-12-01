@@ -14,7 +14,7 @@ import { Text } from '../ui';
  * The entry to the announcements inbox, next to the notification bell on every tab: a megaphone with the count of unread
  * announcements or of those that wait for a confirmation (the larger of the two; the screen shows both). Counts only.
  */
-export function AnnouncementsButton() {
+export function AnnouncementsButton({ onBand = false }: { onBand?: boolean } = {}) {
   const t = useTranslations();
   const { colors, minTouchTarget } = useAppTheme();
   const { data } = useAnnouncementSummary();
@@ -31,7 +31,7 @@ export function AnnouncementsButton() {
       onPress={() => router.push('/announcements' as Href)}
       hitSlop={4}
       style={{ width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center' }}>
-      <SymbolView name={{ ios: 'megaphone.fill', android: 'campaign', web: 'campaign' }} size={26} tintColor={colors.primary} />
+      <SymbolView name={{ ios: 'megaphone.fill', android: 'campaign', web: 'campaign' }} size={26} tintColor={onBand ? colors.primaryForeground : colors.primary} />
       {label ? (
         <View
           style={{

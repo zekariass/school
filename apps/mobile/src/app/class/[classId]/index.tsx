@@ -6,7 +6,8 @@ import { useTranslations } from 'use-intl';
 
 import { ClassAnnouncementButton } from '@/components/announcements/school-entry';
 import { ClassQrButtons } from '@/components/attendance-qr/entries';
-import { ClassBadge } from '@/components/class-card';
+import { ActionTiles } from '@/components/action-tiles';
+import { ClassBanner } from '@/components/class-banner';
 import { ClassPortfolioButtons } from '@/components/portfolio/class-actions';
 import { ProblemBanner } from '@/components/problem-banner';
 import { RosterGrid } from '@/components/roster-grid';
@@ -75,23 +76,14 @@ export default function ClassDetail() {
         </EmptyState>
       ) : (
         <>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[4] }}>
-            <ClassBadge cls={cls} size={72} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text variant="title" numberOfLines={2}>
-                {cls.name}
-              </Text>
-              {subtitle ? <Text tone="muted">{subtitle}</Text> : null}
-              <Text tone="muted" variant="caption">
-                {t('mobile.classes.studentCount', { count: roster.data?.length ?? cls.studentCount })}
-              </Text>
-              {others ? (
-                <Text tone="muted" variant="caption" numberOfLines={2}>
-                  {t('mobile.classes.teachersLine', { names: others })}
-                </Text>
-              ) : null}
-            </View>
-          </View>
+          <ClassBanner
+            cls={cls}
+            lines={[
+              subtitle,
+              t('mobile.classes.studentCount', { count: roster.data?.length ?? cls.studentCount }),
+              others ? t('mobile.classes.teachersLine', { names: others }) : null,
+            ]}
+          />
 
           {cls.status === 'ARCHIVED' ? (
             <Card>
@@ -101,33 +93,48 @@ export default function ClassDetail() {
 
           {cls.role === 'TEACHER' && cls.status === 'ACTIVE' ? (
             <View style={{ gap: spacing[3] }}>
-              <Button
-                label={t('mobile.attendance.open')}
-                onPress={() => router.push({ pathname: '/class/[classId]/attendance', params: { classId: cls.id } })}
+              <ActionTiles
+                tiles={[
+                  {
+                    key: 'attendance',
+                    label: t('mobile.attendance.open'),
+                    icon: { ios: 'checklist', android: 'checklist' },
+                    tone: 'success',
+                    onPress: () => router.push({ pathname: '/class/[classId]/attendance', params: { classId: cls.id } }),
+                  },
+                  {
+                    key: 'points',
+                    label: t('mobile.points.openClass'),
+                    icon: { ios: 'star.fill', android: 'star' },
+                    tone: 'warning',
+                    onPress: () => router.push({ pathname: '/class/[classId]/points', params: { classId: cls.id } }),
+                  },
+                  {
+                    key: 'feed',
+                    label: t('mobile.feed.openClassFeed'),
+                    icon: { ios: 'photo.on.rectangle', android: 'photo_library' },
+                    tone: 'primary',
+                    onPress: () => router.push({ pathname: '/feed/class/[classId]', params: { classId: cls.id, schoolId: cls.schoolId } }),
+                  },
+                  {
+                    key: 'absences',
+                    label: t('mobile.absence.inbox.open'),
+                    icon: { ios: 'person.fill.xmark', android: 'person_off' },
+                    tone: 'destructive',
+                    onPress: () => router.push({ pathname: '/class/[classId]/absences', params: { classId: cls.id } }),
+                  },
+                  {
+                    key: 'toolkit',
+                    label: t('mobile.toolkit.open'),
+                    icon: { ios: 'timer', android: 'timer' },
+                    tone: 'info',
+                    onPress: () => router.push({ pathname: '/class/[classId]/toolkit', params: { classId: cls.id } }),
+                  },
+                ]}
               />
               <ClassQrButtons schoolId={cls.schoolId} classId={cls.id} />
-              <Button
-                variant="secondary"
-                label={t('mobile.feed.openClassFeed')}
-                onPress={() => router.push({ pathname: '/feed/class/[classId]', params: { classId: cls.id, schoolId: cls.schoolId } })}
-              />
               <ClassAnnouncementButton schoolId={cls.schoolId} classId={cls.id} />
               <ClassPortfolioButtons schoolId={cls.schoolId} classId={cls.id} />
-              <Button
-                variant="secondary"
-                label={t('mobile.points.openClass')}
-                onPress={() => router.push({ pathname: '/class/[classId]/points', params: { classId: cls.id } })}
-              />
-              <Button
-                variant="ghost"
-                label={t('mobile.absence.inbox.open')}
-                onPress={() => router.push({ pathname: '/class/[classId]/absences', params: { classId: cls.id } })}
-              />
-              <Button
-                variant="ghost"
-                label={t('mobile.toolkit.open')}
-                onPress={() => router.push({ pathname: '/class/[classId]/toolkit', params: { classId: cls.id } })}
-              />
               <QueueIndicator classId={cls.id} />
               {attentionCount > 0 ? (
                 <Button

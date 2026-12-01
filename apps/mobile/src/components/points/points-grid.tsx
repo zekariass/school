@@ -4,10 +4,12 @@ import { Animated, Easing, Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Avatar } from '@/components/avatar';
+import { Tint } from '@/components/feed/tint';
 import { Text } from '@/components/ui';
 import type { Totals } from '@school/classroom-toolkit';
 import { formatSigned } from '@/lib/points/categories';
 import { chunk, gridLayout, type RosterEntry } from '@/lib/people/roster';
+import { readableOn } from '@/lib/theme/contrast';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 import type { Burst } from '@/lib/points/use-class-awards';
 
@@ -29,13 +31,16 @@ const GAP = 12;
 
 /** The signature wall: big avatars with a point bubble each, 3 to 4 per row. */
 export function PointsGrid({ students, totals, totalsKnown, selecting, selectedIds, bursts, animate, onPress, onLongPress }: PointsGridProps) {
-  const { spacing } = useAppTheme();
+  const { spacing, radii, colors } = useAppTheme();
   const [width, setWidth] = useState(0);
   const layout = gridLayout(width, { gap: GAP });
   const rows = width > 0 ? chunk(students, layout.columns) : [];
 
   return (
-    <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)} style={{ gap: spacing[4] }}>
+    // The wall sits on a soft wash of the brand colour (like the class page on the web), so the avatars read as one board.
+    <View style={{ borderRadius: radii['2xl'], overflow: 'hidden', padding: spacing[3] }}>
+      <Tint color={colors.primary} opacity={0.08} />
+      <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)} style={{ gap: spacing[4] }}>
       {rows.map((row) => (
         <View key={row[0]!.id} style={{ flexDirection: 'row', gap: GAP }}>
           {row.map((student) => (
@@ -56,6 +61,7 @@ export function PointsGrid({ students, totals, totalsKnown, selecting, selectedI
           ))}
         </View>
       ))}
+      </View>
     </View>
   );
 }
@@ -168,7 +174,7 @@ const StudentCell = memo(function StudentCell({
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <Text variant="label" allowFontScaling={false} style={{ color: colors.primaryForeground, fontSize: 14, lineHeight: 18 }}>
+            <Text variant="label" allowFontScaling={false} style={{ color: readableOn(bubbleColor), fontSize: 14, lineHeight: 18 }}>
               {value < 0 ? formatSigned(value) : String(value)}
             </Text>
           </View>
