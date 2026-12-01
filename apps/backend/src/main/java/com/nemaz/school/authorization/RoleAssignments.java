@@ -20,6 +20,13 @@ public interface RoleAssignments {
 	/** The user's ACTIVE assignments with localized role and scope names (for {@code GET /me}). */
 	List<AssignmentView> activeAssignments(UUID userId, Locale locale);
 
+	/**
+	 * The role codes the user holds ACTIVE at PLATFORM or COUNTRY scope, sorted ("platform staff", M13d): read from the
+	 * database on every call (never the grant cache), because it guards account locks and the support view. Empty for
+	 * everybody else.
+	 */
+	List<String> platformStaffRoles(UUID userId);
+
 	/** True when anyone holds {@code roleCode} ACTIVE. */
 	boolean anyActive(String roleCode);
 

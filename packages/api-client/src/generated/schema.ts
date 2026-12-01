@@ -1348,6 +1348,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/audit-logs/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rows per action in a time range (default: the last 30 days; at most 366 days), optionally narrowed by an action prefix 			(e.g. safeguarding., support., user.lock) and a school, split by outcome. Counts only; the rows themselves (ids) are 			listed by listAuditLogs with the same filters */
+        get: operations["countAuditLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/definitions": {
         parameters: {
             query?: never;
@@ -1379,6 +1396,23 @@ export interface paths {
         post?: never;
         /** Remove a feature override so the next level applies */
         delete: operations["deleteFeatureOverride"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/health/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Readiness (database, Redis, object storage: UP or DOWN), the last run and result of every scheduled job, incomplete event publications, failed notification deliveries per channel (24 hours and 7 days) and failed imports (7 days). platform.health.read; no personal data */
+        get: operations["getPlatformHealthOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1717,6 +1751,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/support/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every support window, newest first, for platform administrators (audit.read): agent, account, reason code and reason text, opened, expires, closed, state and read count. Filters: agentId, targetUserId, from, to (opened at) */
+        get: operations["listSupportSessions"];
+        put?: never;
+        /** Open a support window on one account (platform.support.view) with a reason code and a reason of 10 to 500 characters. It lasts a fixed time (30 minutes by default) and is never extended: a new window needs a new reason. Not on oneself or on platform staff (403 support.target_not_allowed). Rate limited per agent; audited (support.session.opened, without the reason text, which platform administrators see in the oversight list) */
+        post: operations["openSupportSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/support/sessions/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own support windows that are open now */
+        get: operations["listMySupportSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/support/sessions/{sessionId}/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The read-only support view of the window's account: status, memberships, devices, recent audit actions and notification delivery statuses (an allowlist: never content, children's names other than the account's own, or secrets). Only the caller's own window while open and not expired; otherwise 404 support.session_not_found. Every read is audited (support.account.read) */
+        get: operations["getSupportAccountView"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/support/sessions/{sessionId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close the caller's own open support window (audited); 404 otherwise */
+        post: operations["closeSupportSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/users": {
         parameters: {
             query?: never;
@@ -1751,6 +1854,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/users/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find one account by EXACTLY ONE of an exact phone (read in country, else the platform default), email or id (platform.users.search). No partial match, no listing: one masked summary or 404 user.not_found. Rate limited per caller (429 with Retry-After); every search is audited with the criterion kind and the result, never the value */
+        get: operations["searchPlatformUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/users/{id}": {
         parameters: {
             query?: never;
@@ -1777,8 +1897,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Lock an account platform-wide (platform.users.lock: platform moderators and administrators; a school moderator never). Every session is revoked through the token service, so sockets and push devices close at once; nothing is deleted. Reason of 10 to 500 characters, audited. Reversible with unlock. */
+        /** Lock an account platform-wide (platform.users.lock: platform moderators and administrators). Every session is revoked at once (sockets and push devices close); nothing is deleted. A reason code is required, the optional note (at most 500 characters) is kept only in the lock history, never in the audit log. Nobody locks themself (409 user.cannot_lock_self); only a platform administrator locks platform staff (403 user.lock_not_allowed); 409 user.already_locked, user.not_lockable */
         post: operations["lockUserAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/users/{userId}/lock-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The account's locks and unlocks, newest first, with reason codes and notes (platform.users.lock) */
+        get: operations["listUserLockHistory"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1794,7 +1931,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Unlock a locked account (platform.users.lock). The person signs in again. Reason of 10 to 500 characters, audited */
+        /** Unlock a LOCKED account (platform.users.lock); the person signs in again. Also lifts a lock that a moderation case applied (the case history is not rewritten). Same reason and note rules as the lock; 409 user.not_locked */
         post: operations["unlockUserAccount"];
         delete?: never;
         options?: never;
@@ -5697,6 +5834,36 @@ export interface components {
             /** @enum {string} */
             status: "PLANNED" | "ACTIVE" | "CLOSED";
         };
+        AccountLockHistoryItem: {
+            /** @enum {string} */
+            action: "LOCK" | "UNLOCK";
+            actorDisplayName?: string;
+            /** Format: uuid */
+            actorId: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The moderation case whose decision locked or unlocked the account
+             */
+            moderationCaseId?: string;
+            note?: string;
+            /** Format: date-time */
+            occurredAt: string;
+            /** @enum {string} */
+            reasonCode: "SAFEGUARDING" | "ABUSE" | "COMPROMISED" | "SCHOOL_REQUEST" | "LEGAL" | "OTHER" | "MODERATION_CASE";
+        };
+        AccountLockRequest: {
+            note?: string;
+            /** @enum {string} */
+            reasonCode: "SAFEGUARDING" | "ABUSE" | "COMPROMISED" | "SCHOOL_REQUEST" | "LEGAL" | "OTHER";
+        };
+        AccountLockState: {
+            /** @enum {string} */
+            status: "LOCKED" | "ACTIVE";
+            /** Format: uuid */
+            userId: string;
+        };
         AddConversationMembersRequest: {
             userIds: string[];
         };
@@ -6325,6 +6492,17 @@ export interface components {
             slot: string;
             /** Format: int32 */
             unchanged?: number;
+        };
+        AuditActionCount: {
+            action: string;
+            /** Format: int64 */
+            denied: number;
+            /** Format: int64 */
+            failure: number;
+            /** Format: int64 */
+            success: number;
+            /** Format: int64 */
+            total: number;
         };
         AuditLogResponse: {
             action: string;
@@ -7424,6 +7602,11 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageAccountLockHistoryItem: {
+            items: components["schemas"]["AccountLockHistoryItem"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageAdministrativeAreaResponse: {
             items: components["schemas"]["AdministrativeAreaResponse"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -7586,6 +7769,11 @@ export interface components {
         };
         CursorPageStudentView: {
             items: components["schemas"]["StudentView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageSupportSessionOversight: {
+            items: components["schemas"]["SupportSessionOversight"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -8424,15 +8612,6 @@ export interface components {
             id?: string;
             legalHold?: boolean;
         };
-        /** @description A reason of 10 to 500 characters */
-        ModerationLockRequest: {
-            reason: string;
-        };
-        ModerationLockView: {
-            locked?: boolean;
-            /** Format: uuid */
-            userId?: string;
-        };
         /** @description Safeguarding leads only. CRITICAL on a SAFETY_CONCERN case creates the safeguarding incident automatically */
         ModerationPriorityRequest: {
             /** @enum {string} */
@@ -8753,6 +8932,78 @@ export interface components {
         PlanInfo: {
             code: string;
             name: string;
+        };
+        /** @description Notification deliveries that failed, by channel */
+        PlatformDeliveryFailures: {
+            /** @enum {string} */
+            channel: "PUSH" | "EMAIL" | "SMS" | "VOICE";
+            /** Format: int64 */
+            last24Hours: number;
+            /** Format: int64 */
+            last7Days: number;
+        };
+        /** @description Domain events whose listener has not completed (the transactional outbox) */
+        PlatformEventPublications: {
+            /** Format: int64 */
+            incomplete: number;
+            /** Format: date-time */
+            oldestIncompleteAt?: string;
+        };
+        /** @description Statuses and counts only: no personal data, no ids, no hosts */
+        PlatformHealthOverview: {
+            eventPublications: components["schemas"]["PlatformEventPublications"];
+            failedDeliveries: components["schemas"]["PlatformDeliveryFailures"][];
+            /** Format: date-time */
+            generatedAt: string;
+            imports: components["schemas"]["PlatformImportFailures"];
+            jobs: components["schemas"]["PlatformJobStatus"][];
+            readiness: components["schemas"]["PlatformReadiness"];
+        };
+        PlatformImportFailures: {
+            /** Format: int64 */
+            failedLast7Days: number;
+        };
+        /** @description The last recorded run of one scheduled job; lastErrorClass is an exception class name, never a message */
+        PlatformJobStatus: {
+            /** Format: int64 */
+            failuresTotal: number;
+            /** Format: int64 */
+            lastDurationMs?: number;
+            lastErrorClass?: string;
+            /** Format: date-time */
+            lastFinishedAt?: string;
+            /** @enum {string} */
+            lastOutcome?: "SUCCESS" | "FAILURE";
+            /** Format: date-time */
+            lastStartedAt?: string;
+            name: string;
+            running: boolean;
+            /** Format: int64 */
+            runsTotal: number;
+        };
+        PlatformReadiness: {
+            /** @enum {string} */
+            database: "UP" | "DOWN";
+            /** @enum {string} */
+            objectStorage: "UP" | "DOWN";
+            /** @enum {string} */
+            redis: "UP" | "DOWN";
+        };
+        /** @description One account, masked: never the full phone or email */
+        PlatformUserSummary: {
+            /** @enum {string} */
+            accountType: "STANDARD" | "MANAGED";
+            /** Format: date-time */
+            createdAt: string;
+            displayName: string;
+            /** Format: uuid */
+            id: string;
+            maskedEmail?: string;
+            maskedPhone?: string;
+            /** @description Role codes held at PLATFORM or COUNTRY scope (platform staff); empty for everybody else */
+            platformRoles: string[];
+            /** @enum {string} */
+            status: "PENDING" | "ACTIVE" | "LOCKED" | "SUSPENDED" | "DEACTIVATED";
         };
         PointCategoryView: {
             active?: boolean;
@@ -10387,6 +10638,172 @@ export interface components {
             status: "TRIALING" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED";
             /** Format: date-time */
             trialEndsAt?: string;
+        };
+        /** @description The account itself; phone and email are masked */
+        SupportAccount: {
+            /** @enum {string} */
+            accountType: "STANDARD" | "MANAGED";
+            /** Format: date-time */
+            createdAt: string;
+            displayName: string;
+            homeCountry?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastSignInAt?: string;
+            maskedEmail?: string;
+            maskedPhone?: string;
+            preferredLanguage?: string;
+            /** @enum {string} */
+            status: "PENDING" | "ACTIVE" | "LOCKED" | "SUSPENDED" | "DEACTIVATED";
+        };
+        /** @description A read-only view of one account for support (allowlist). Never content (messages, posts, portfolio, announcements), incidents or cases, children's names other than the account's own, tokens, addresses or secrets. */
+        SupportAccountView: {
+            account: components["schemas"]["SupportAccount"];
+            devices: components["schemas"]["SupportDevice"][];
+            lock: components["schemas"]["SupportLockState"];
+            memberships: components["schemas"]["SupportSchoolMembership"][];
+            notificationDeliveries: components["schemas"]["SupportDelivery"][];
+            otherRoles: components["schemas"]["SupportOtherRole"][];
+            recentActivity: components["schemas"]["SupportAuditEvent"][];
+            session: components["schemas"]["SupportSessionWindow"];
+        };
+        /** @description One recent audit row where the account acted or was the target: the action code, outcome and school only (no address, user agent, changes or metadata). Safeguarding and support actions are left out. */
+        SupportAuditEvent: {
+            action: string;
+            /** Format: date-time */
+            occurredAt: string;
+            /** @enum {string} */
+            outcome: "SUCCESS" | "DENIED" | "FAILURE";
+            /** @enum {string} */
+            relation: "ACTOR" | "TARGET";
+            /** Format: uuid */
+            schoolId?: string;
+        };
+        /** @description One notification delivery to the account: type, channel and status only, never the title, body or data */
+        SupportDelivery: {
+            /** @enum {string} */
+            channel: "PUSH" | "EMAIL" | "SMS" | "VOICE";
+            /** Format: date-time */
+            createdAt: string;
+            /** @description A short code (provider error kind or suppression reason), never a provider message */
+            failureCode?: string;
+            notificationType: string;
+            /** Format: date-time */
+            sentAt?: string;
+            /** @enum {string} */
+            status: "QUEUED" | "SENT" | "DELIVERED" | "FAILED" | "SUPPRESSED";
+        };
+        /** @description A signed-in session or a registered push device: never a token, an address, a user agent or an id */
+        SupportDevice: {
+            appVersion?: string;
+            /** Format: date-time */
+            lastSeenAt?: string;
+            /** @enum {string} */
+            platform?: "IOS" | "ANDROID" | "WEB";
+            pushRegistered: boolean;
+            sessionActive: boolean;
+            /** Format: date-time */
+            sessionExpiresAt?: string;
+            /** @enum {string} */
+            signInMethod?: "PASSWORD" | "OTP" | "FEDERATED" | "LOGIN_CODE";
+            /** Format: date-time */
+            startedAt?: string;
+        };
+        /** @description Counts only: never a child's name or id */
+        SupportGuardianMembership: {
+            /** Format: int32 */
+            linkedChildren: number;
+            links: components["schemas"]["SupportLinkCount"][];
+        };
+        SupportLinkCount: {
+            /** Format: int32 */
+            count: number;
+            /** @enum {string} */
+            status: "PENDING" | "ACTIVE" | "REJECTED" | "REVOKED";
+        };
+        /** @description Whether the account is locked and the latest lock action's reason code (never its note) */
+        SupportLockState: {
+            /** @enum {string} */
+            latestAction?: "LOCK" | "UNLOCK";
+            /** Format: date-time */
+            latestActionAt?: string;
+            latestReasonCode?: string;
+            locked: boolean;
+        };
+        /** @description A role held above a school (an organization), as a code and its level */
+        SupportOtherRole: {
+            roleCode: string;
+            scopeLevel: string;
+        };
+        /** @description What the account is at one school: role codes held there, a staff or student record, and as a guardian only the number of linked children and the count of links per status (never the children) */
+        SupportSchoolMembership: {
+            guardian?: components["schemas"]["SupportGuardianMembership"];
+            roleCodes: string[];
+            /** Format: uuid */
+            schoolId?: string;
+            schoolName?: string;
+            staff?: components["schemas"]["SupportStaffMembership"];
+            student?: components["schemas"]["SupportStudentMembership"];
+        };
+        /** @description A support agent's open window on one account */
+        SupportSession: {
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            openedAt: string;
+            /** @enum {string} */
+            reasonCode: "SIGN_IN_PROBLEM" | "NOTIFICATIONS" | "SCHOOL_REQUEST" | "ACCOUNT_STATUS" | "OTHER";
+            /** Format: uuid */
+            targetUserId: string;
+        };
+        SupportSessionOpenRequest: {
+            reason: string;
+            /** @enum {string} */
+            reasonCode: "SIGN_IN_PROBLEM" | "NOTIFICATIONS" | "SCHOOL_REQUEST" | "ACCOUNT_STATUS" | "OTHER";
+            /** Format: uuid */
+            userId: string;
+        };
+        /** @description One support session for platform administrators (audit.read): who looked at whom, why (the reason text), when and how often */
+        SupportSessionOversight: {
+            agentDisplayName?: string;
+            /** Format: uuid */
+            agentId: string;
+            /** Format: date-time */
+            closedAt?: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastReadAt?: string;
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: int32 */
+            readCount: number;
+            reason: string;
+            /** @enum {string} */
+            reasonCode: "SIGN_IN_PROBLEM" | "NOTIFICATIONS" | "SCHOOL_REQUEST" | "ACCOUNT_STATUS" | "OTHER";
+            /** @enum {string} */
+            state: "OPEN" | "CLOSED" | "EXPIRED";
+            /** Format: uuid */
+            targetUserId: string;
+        };
+        SupportSessionWindow: {
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            id: string;
+        };
+        SupportStaffMembership: {
+            /** @enum {string} */
+            staffType: "TEACHER" | "ADMINISTRATOR" | "SUPPORT_STAFF";
+            status: string;
+        };
+        SupportStudentMembership: {
+            status: string;
         };
         /** @description A batch of queued operations, applied in order */
         SyncBatchRequest: {
@@ -13948,6 +14365,40 @@ export interface operations {
             };
         };
     };
+    countAuditLogs: {
+        parameters: {
+            query?: {
+                actionPrefix?: string;
+                schoolId?: string;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditActionCount"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getConfigurationDefinitions: {
         parameters: {
             query?: never;
@@ -14065,6 +14516,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformHealthOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformHealthOverview"];
+                };
             };
             /** @description Error (RFC 9457 problem details) */
             default: {
@@ -15052,6 +15532,164 @@ export interface operations {
             };
         };
     };
+    listSupportSessions: {
+        parameters: {
+            query?: {
+                agentId?: string;
+                targetUserId?: string;
+                from?: string;
+                to?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageSupportSessionOversight"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    openSupportSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportSessionOpenRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportSession"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listMySupportSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportSession"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSupportAccountView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportAccountView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    closeSupportSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     createUser: {
         parameters: {
             query?: never;
@@ -15118,6 +15756,40 @@ export interface operations {
             };
         };
     };
+    searchPlatformUser: {
+        parameters: {
+            query?: {
+                phone?: string;
+                email?: string;
+                id?: string;
+                country?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformUserSummary"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getUser: {
         parameters: {
             query?: never;
@@ -15160,7 +15832,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ModerationLockRequest"];
+                "application/json": components["schemas"]["AccountLockRequest"];
             };
         };
         responses: {
@@ -15170,7 +15842,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ModerationLockView"];
+                    "application/json": components["schemas"]["AccountLockState"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listUserLockHistory: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageAccountLockHistoryItem"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -15195,7 +15901,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ModerationLockRequest"];
+                "application/json": components["schemas"]["AccountLockRequest"];
             };
         };
         responses: {
@@ -15205,7 +15911,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ModerationLockView"];
+                    "application/json": components["schemas"]["AccountLockState"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

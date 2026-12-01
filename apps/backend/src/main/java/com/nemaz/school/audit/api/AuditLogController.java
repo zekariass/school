@@ -29,8 +29,11 @@ public class AuditLogController {
 
 	private final AuditQueries queries;
 
-	AuditLogController(AuditQueries queries) {
+	private final java.time.Clock clock;
+
+	AuditLogController(AuditQueries queries, java.time.Clock clock) {
 		this.queries = queries;
+		this.clock = clock;
 	}
 
 	@GetMapping
@@ -45,6 +48,23 @@ public class AuditLogController {
 		return this.queries
 			.search(new AuditFilter(actionPrefix, actorUserId, targetType, targetId, schoolId, from, to), cursor, limit)
 			.map(AuditLogResponse::from);
+	}
+
+	@GetMapping("/counts")
+	@PreAuthorize("@authz.platform('" + Permissions.AUDIT_READ + "')")
+	@Operation(operationId = "countAuditLogs", summary = """
+			Rows per action in a time range (default: the last 30 days; at most 366 days), optionally narrowed by an action prefix 			(e.g. safeguarding., support., user.lock) and a school, split by outcome. Counts only; the rows themselves (ids) are 			listed by listAuditLogs with the same filters""")
+	public List<AuditActionCount> counts(@RequestParam(required = false) String actionPrefix,
+			@RequestParam(required = false) UUID schoolId, @RequestParam(required = false) Instant from,
+			@RequestParam(required = false) Instant to) {
+		return this.queries.counts(actionPrefix, schoolId, from, to, this.clock.instant())
+			.stream()
+			.map((c) -> new AuditActionCount(c.action(), c.total(), c.success(), c.denied(), c.failure()))
+			.toList();
+	}
+
+	public record AuditActionCount(@NotNull String action, @NotNull long total, @NotNull long success, @NotNull long denied,
+			@NotNull long failure) {
 	}
 
 	public record AuditLogResponse(@NotNull long id, @NotNull Instant occurredAt, UUID actorUserId,

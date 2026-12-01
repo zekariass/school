@@ -40,7 +40,10 @@ insert into permissions (code, module, description) values
   ('school.safeguarding.manage',     'safeguarding',  'Work safeguarding incidents: notes, status, assignment, referral, guardian-informed record, legal hold, priority of cases (SAFEGUARDING_LEAD roles only)'),
   ('platform.moderation.manage',     'moderation',    'Work the platform moderation queue (cases about school administrators and platform-scope targets, escalations) and set a legal hold on cases'),
   ('platform.users.lock',            'identity',      'Lock and unlock an account platform-wide (all sessions end at once)'),
-  ('school.portfolios.review',      'portfolio',     'Review, comment on, archive and delete student portfolio items of the school (administrator oversight; class teachers review through their class)')
+  ('school.portfolios.review',      'portfolio',     'Review, comment on, archive and delete student portfolio items of the school (administrator oversight; class teachers review through their class)'),
+  ('platform.users.search',         'identity',      'Find one account by an exact phone, email or id (masked summary; no listing or partial match; rate limited; every search audited)'),
+  ('platform.support.view',         'platformadmin', 'Open a time-boxed, audited, read-only support view of one account with a mandatory reason (never content, children''s names or secrets)'),
+  ('platform.health.read',          'platformadmin', 'Read the system health overview: readiness, scheduled jobs, the event outbox, failed notification deliveries and failed imports (no personal data)')
 on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
@@ -100,6 +103,9 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('PLATFORM_ADMIN', 'platform.moderation.manage'),
   ('PLATFORM_ADMIN', 'platform.users.lock'),
   ('PLATFORM_ADMIN', 'school.portfolios.review'),
+  ('PLATFORM_ADMIN', 'platform.users.search'),
+  ('PLATFORM_ADMIN', 'platform.support.view'),
+  ('PLATFORM_ADMIN', 'platform.health.read'),
   -- Country: organizations, schools and settings within the country; no plans or feature flags.
   ('COUNTRY_ADMIN', 'platform.organizations.manage'),
   ('COUNTRY_ADMIN', 'platform.schools.manage'),
@@ -194,6 +200,10 @@ insert into declared_role_permissions (role_code, permission_code) values
   -- Read-mostly roles until their milestones add more.
   ('SCHOOL_STAFF', 'school.read'),
   ('SUPPORT_AGENT', 'school.read'),
+  -- Support agents find an account by an exact phone, email or id and open the audited support view of it (M13d); they
+  -- cannot lock accounts, read health or the audit log.
+  ('SUPPORT_AGENT', 'platform.users.search'),
+  ('SUPPORT_AGENT', 'platform.support.view'),
   ('SAFEGUARDING_LEAD', 'school.read'),
   ('SAFEGUARDING_LEAD', 'school.messaging.review'),
   ('SAFEGUARDING_LEAD', 'school.moderation.manage'),
@@ -202,6 +212,7 @@ insert into declared_role_permissions (role_code, permission_code) values
   -- Platform moderators work the platform queue and may lock accounts; no school data, no incidents.
   ('PLATFORM_MODERATOR', 'platform.moderation.manage'),
   ('PLATFORM_MODERATOR', 'platform.users.lock'),
+  ('PLATFORM_MODERATOR', 'platform.users.search'),
   -- Platform safeguarding leads: every school's incidents (granted by hand, never to administrators).
   ('PLATFORM_SAFEGUARDING_LEAD', 'school.read'),
   ('PLATFORM_SAFEGUARDING_LEAD', 'school.messaging.review'),

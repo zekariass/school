@@ -3989,6 +3989,70 @@
         "tags" : [ "platform-audit" ]
       }
     },
+    "/api/v1/platform/audit-logs/counts" : {
+      "get" : {
+        "operationId" : "countAuditLogs",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "actionPrefix",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "schoolId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AuditActionCount"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Rows per action in a time range (default: the last 30 days; at most 366 days), optionally narrowed by an action prefix \t\t\t(e.g. safeguarding., support., user.lock) and a school, split by outcome. Counts only; the rows themselves (ids) are \t\t\tlisted by listAuditLogs with the same filters",
+        "tags" : [ "platform-audit" ]
+      }
+    },
     "/api/v1/platform/definitions" : {
       "get" : {
         "operationId" : "getConfigurationDefinitions",
@@ -4176,6 +4240,35 @@
         },
         "summary" : "Enable or disable a feature at a scope",
         "tags" : [ "platform-configuration" ]
+      }
+    },
+    "/api/v1/platform/health/overview" : {
+      "get" : {
+        "operationId" : "getPlatformHealthOverview",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformHealthOverview"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Readiness (database, Redis, object storage: UP or DOWN), the last run and result of every scheduled job, incomplete event publications, failed notification deliveries per channel (24 hours and 7 days) and failed imports (7 days). platform.health.read; no personal data",
+        "tags" : [ "platform-health" ]
       }
     },
     "/api/v1/platform/moderation/cases" : {
@@ -5605,6 +5698,221 @@
         "tags" : [ "platform-configuration" ]
       }
     },
+    "/api/v1/platform/support/sessions" : {
+      "get" : {
+        "operationId" : "listSupportSessions",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "agentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "targetUserId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageSupportSessionOversight"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Every support window, newest first, for platform administrators (audit.read): agent, account, reason code and reason text, opened, expires, closed, state and read count. Filters: agentId, targetUserId, from, to (opened at)",
+        "tags" : [ "platform-support" ]
+      },
+      "post" : {
+        "operationId" : "openSupportSession",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SupportSessionOpenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportSession"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Open a support window on one account (platform.support.view) with a reason code and a reason of 10 to 500 characters. It lasts a fixed time (30 minutes by default) and is never extended: a new window needs a new reason. Not on oneself or on platform staff (403 support.target_not_allowed). Rate limited per agent; audited (support.session.opened, without the reason text, which platform administrators see in the oversight list)",
+        "tags" : [ "platform-support" ]
+      }
+    },
+    "/api/v1/platform/support/sessions/mine" : {
+      "get" : {
+        "operationId" : "listMySupportSessions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SupportSession"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The caller's own support windows that are open now",
+        "tags" : [ "platform-support" ]
+      }
+    },
+    "/api/v1/platform/support/sessions/{sessionId}/account" : {
+      "get" : {
+        "operationId" : "getSupportAccountView",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportAccountView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The read-only support view of the window's account: status, memberships, devices, recent audit actions and notification delivery statuses (an allowlist: never content, children's names other than the account's own, or secrets). Only the caller's own window while open and not expired; otherwise 404 support.session_not_found. Every read is audited (support.account.read)",
+        "tags" : [ "platform-support" ]
+      }
+    },
+    "/api/v1/platform/support/sessions/{sessionId}/close" : {
+      "post" : {
+        "operationId" : "closeSupportSession",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Close the caller's own open support window (audited); 404 otherwise",
+        "tags" : [ "platform-support" ]
+      }
+    },
     "/api/v1/platform/users" : {
       "post" : {
         "operationId" : "createUser",
@@ -5695,6 +6003,65 @@
         "tags" : [ "platform-users" ]
       }
     },
+    "/api/v1/platform/users/search" : {
+      "get" : {
+        "operationId" : "searchPlatformUser",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "phone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "email",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "id",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "country",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[A-Z]{2}$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformUserSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Find one account by EXACTLY ONE of an exact phone (read in country, else the platform default), email or id (platform.users.search). No partial match, no listing: one masked summary or 404 user.not_found. Rate limited per caller (429 with Retry-After); every search is audited with the criterion kind and the result, never the value",
+        "tags" : [ "platform-users" ]
+      }
+    },
     "/api/v1/platform/users/{id}" : {
       "get" : {
         "operationId" : "getUser",
@@ -5749,7 +6116,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/ModerationLockRequest"
+                "$ref" : "#/components/schemas/AccountLockRequest"
               }
             }
           },
@@ -5760,7 +6127,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ModerationLockView"
+                  "$ref" : "#/components/schemas/AccountLockState"
                 }
               }
             },
@@ -5777,8 +6144,61 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Lock an account platform-wide (platform.users.lock: platform moderators and administrators; a school moderator never). Every session is revoked through the token service, so sockets and push devices close at once; nothing is deleted. Reason of 10 to 500 characters, audited. Reversible with unlock.",
-        "tags" : [ "moderation" ]
+        "summary" : "Lock an account platform-wide (platform.users.lock: platform moderators and administrators). Every session is revoked at once (sockets and push devices close); nothing is deleted. A reason code is required, the optional note (at most 500 characters) is kept only in the lock history, never in the audit log. Nobody locks themself (409 user.cannot_lock_self); only a platform administrator locks platform staff (403 user.lock_not_allowed); 409 user.already_locked, user.not_lockable",
+        "tags" : [ "platform-users" ]
+      }
+    },
+    "/api/v1/platform/users/{userId}/lock-history" : {
+      "get" : {
+        "operationId" : "listUserLockHistory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageAccountLockHistoryItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The account's locks and unlocks, newest first, with reason codes and notes (platform.users.lock)",
+        "tags" : [ "platform-users" ]
       }
     },
     "/api/v1/platform/users/{userId}/unlock" : {
@@ -5797,7 +6217,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/ModerationLockRequest"
+                "$ref" : "#/components/schemas/AccountLockRequest"
               }
             }
           },
@@ -5808,7 +6228,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ModerationLockView"
+                  "$ref" : "#/components/schemas/AccountLockState"
                 }
               }
             },
@@ -5825,8 +6245,8 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Unlock a locked account (platform.users.lock). The person signs in again. Reason of 10 to 500 characters, audited",
-        "tags" : [ "moderation" ]
+        "summary" : "Unlock a LOCKED account (platform.users.lock); the person signs in again. Also lifts a lock that a moderation case applied (the case history is not rewritten). Same reason and note rules as the lock; 409 user.not_locked",
+        "tags" : [ "platform-users" ]
       }
     },
     "/api/v1/policies/{policyType}" : {
@@ -20564,6 +20984,72 @@
         },
         "required" : [ "current", "endsOn", "id", "name", "startsOn", "status" ]
       },
+      "AccountLockHistoryItem" : {
+        "type" : "object",
+        "properties" : {
+          "action" : {
+            "type" : "string",
+            "enum" : [ "LOCK", "UNLOCK" ]
+          },
+          "actorDisplayName" : {
+            "type" : "string"
+          },
+          "actorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "moderationCaseId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The moderation case whose decision locked or unlocked the account"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "SAFEGUARDING", "ABUSE", "COMPROMISED", "SCHOOL_REQUEST", "LEGAL", "OTHER", "MODERATION_CASE" ]
+          }
+        },
+        "required" : [ "action", "actorId", "id", "occurredAt", "reasonCode" ]
+      },
+      "AccountLockRequest" : {
+        "type" : "object",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "SAFEGUARDING", "ABUSE", "COMPROMISED", "SCHOOL_REQUEST", "LEGAL", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
+      },
+      "AccountLockState" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "LOCKED", "ACTIVE" ]
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "status", "userId" ]
+      },
       "AddConversationMembersRequest" : {
         "type" : "object",
         "properties" : {
@@ -22035,6 +22521,31 @@
           }
         },
         "required" : [ "classId", "date", "outcomes", "sessionId", "slot" ]
+      },
+      "AuditActionCount" : {
+        "type" : "object",
+        "properties" : {
+          "action" : {
+            "type" : "string"
+          },
+          "denied" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "failure" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "success" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "action", "denied", "failure", "success", "total" ]
       },
       "AuditLogResponse" : {
         "type" : "object",
@@ -24822,6 +25333,22 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageAccountLockHistoryItem" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AccountLockHistoryItem"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageAdministrativeAreaResponse" : {
         "type" : "object",
         "properties" : {
@@ -25341,6 +25868,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/StudentView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageSupportSessionOversight" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupportSessionOversight"
             }
           },
           "nextCursor" : {
@@ -27433,29 +27976,6 @@
           }
         }
       },
-      "ModerationLockRequest" : {
-        "type" : "object",
-        "description" : "A reason of 10 to 500 characters",
-        "properties" : {
-          "reason" : {
-            "type" : "string",
-            "minLength" : 1
-          }
-        },
-        "required" : [ "reason" ]
-      },
-      "ModerationLockView" : {
-        "type" : "object",
-        "properties" : {
-          "locked" : {
-            "type" : "boolean"
-          },
-          "userId" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }
-      },
       "ModerationPriorityRequest" : {
         "type" : "object",
         "description" : "Safeguarding leads only. CRITICAL on a SAFETY_CONCERN case creates the safeguarding incident automatically",
@@ -28185,6 +28705,179 @@
           }
         },
         "required" : [ "code", "name" ]
+      },
+      "PlatformDeliveryFailures" : {
+        "type" : "object",
+        "description" : "Notification deliveries that failed, by channel",
+        "properties" : {
+          "channel" : {
+            "type" : "string",
+            "enum" : [ "PUSH", "EMAIL", "SMS", "VOICE" ]
+          },
+          "last24Hours" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "last7Days" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "channel", "last24Hours", "last7Days" ]
+      },
+      "PlatformEventPublications" : {
+        "type" : "object",
+        "description" : "Domain events whose listener has not completed (the transactional outbox)",
+        "properties" : {
+          "incomplete" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "oldestIncompleteAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "incomplete" ]
+      },
+      "PlatformHealthOverview" : {
+        "type" : "object",
+        "description" : "Statuses and counts only: no personal data, no ids, no hosts",
+        "properties" : {
+          "eventPublications" : {
+            "$ref" : "#/components/schemas/PlatformEventPublications"
+          },
+          "failedDeliveries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlatformDeliveryFailures"
+            }
+          },
+          "generatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "imports" : {
+            "$ref" : "#/components/schemas/PlatformImportFailures"
+          },
+          "jobs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlatformJobStatus"
+            }
+          },
+          "readiness" : {
+            "$ref" : "#/components/schemas/PlatformReadiness"
+          }
+        },
+        "required" : [ "eventPublications", "failedDeliveries", "generatedAt", "imports", "jobs", "readiness" ]
+      },
+      "PlatformImportFailures" : {
+        "type" : "object",
+        "properties" : {
+          "failedLast7Days" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "failedLast7Days" ]
+      },
+      "PlatformJobStatus" : {
+        "type" : "object",
+        "description" : "The last recorded run of one scheduled job; lastErrorClass is an exception class name, never a message",
+        "properties" : {
+          "failuresTotal" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lastDurationMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lastErrorClass" : {
+            "type" : "string"
+          },
+          "lastFinishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lastOutcome" : {
+            "type" : "string",
+            "enum" : [ "SUCCESS", "FAILURE" ]
+          },
+          "lastStartedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "running" : {
+            "type" : "boolean"
+          },
+          "runsTotal" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "failuresTotal", "name", "running", "runsTotal" ]
+      },
+      "PlatformReadiness" : {
+        "type" : "object",
+        "properties" : {
+          "database" : {
+            "type" : "string",
+            "enum" : [ "UP", "DOWN" ]
+          },
+          "objectStorage" : {
+            "type" : "string",
+            "enum" : [ "UP", "DOWN" ]
+          },
+          "redis" : {
+            "type" : "string",
+            "enum" : [ "UP", "DOWN" ]
+          }
+        },
+        "required" : [ "database", "objectStorage", "redis" ]
+      },
+      "PlatformUserSummary" : {
+        "type" : "object",
+        "description" : "One account, masked: never the full phone or email",
+        "properties" : {
+          "accountType" : {
+            "type" : "string",
+            "enum" : [ "STANDARD", "MANAGED" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "maskedEmail" : {
+            "type" : "string"
+          },
+          "maskedPhone" : {
+            "type" : "string"
+          },
+          "platformRoles" : {
+            "type" : "array",
+            "description" : "Role codes held at PLATFORM or COUNTRY scope (platform staff); empty for everybody else",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "ACTIVE", "LOCKED", "SUSPENDED", "DEACTIVATED" ]
+          }
+        },
+        "required" : [ "accountType", "createdAt", "displayName", "id", "platformRoles", "status" ]
       },
       "PointCategoryView" : {
         "type" : "object",
@@ -32155,6 +32848,415 @@
           }
         },
         "required" : [ "createdAt", "id", "planCode", "schoolId", "status" ]
+      },
+      "SupportAccount" : {
+        "type" : "object",
+        "description" : "The account itself; phone and email are masked",
+        "properties" : {
+          "accountType" : {
+            "type" : "string",
+            "enum" : [ "STANDARD", "MANAGED" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "homeCountry" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastSignInAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "maskedEmail" : {
+            "type" : "string"
+          },
+          "maskedPhone" : {
+            "type" : "string"
+          },
+          "preferredLanguage" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "ACTIVE", "LOCKED", "SUSPENDED", "DEACTIVATED" ]
+          }
+        },
+        "required" : [ "accountType", "createdAt", "displayName", "id", "status" ]
+      },
+      "SupportAccountView" : {
+        "type" : "object",
+        "description" : "A read-only view of one account for support (allowlist). Never content (messages, posts, portfolio, announcements), incidents or cases, children's names other than the account's own, tokens, addresses or secrets.",
+        "properties" : {
+          "account" : {
+            "$ref" : "#/components/schemas/SupportAccount"
+          },
+          "devices" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupportDevice"
+            }
+          },
+          "lock" : {
+            "$ref" : "#/components/schemas/SupportLockState"
+          },
+          "memberships" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupportSchoolMembership"
+            }
+          },
+          "notificationDeliveries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupportDelivery"
+            }
+          },
+          "otherRoles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupportOtherRole"
+            }
+          },
+          "recentActivity" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupportAuditEvent"
+            }
+          },
+          "session" : {
+            "$ref" : "#/components/schemas/SupportSessionWindow"
+          }
+        },
+        "required" : [ "account", "devices", "lock", "memberships", "notificationDeliveries", "otherRoles", "recentActivity", "session" ]
+      },
+      "SupportAuditEvent" : {
+        "type" : "object",
+        "description" : "One recent audit row where the account acted or was the target: the action code, outcome and school only (no address, user agent, changes or metadata). Safeguarding and support actions are left out.",
+        "properties" : {
+          "action" : {
+            "type" : "string"
+          },
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "outcome" : {
+            "type" : "string",
+            "enum" : [ "SUCCESS", "DENIED", "FAILURE" ]
+          },
+          "relation" : {
+            "type" : "string",
+            "enum" : [ "ACTOR", "TARGET" ]
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "action", "occurredAt", "outcome", "relation" ]
+      },
+      "SupportDelivery" : {
+        "type" : "object",
+        "description" : "One notification delivery to the account: type, channel and status only, never the title, body or data",
+        "properties" : {
+          "channel" : {
+            "type" : "string",
+            "enum" : [ "PUSH", "EMAIL", "SMS", "VOICE" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "failureCode" : {
+            "type" : "string",
+            "description" : "A short code (provider error kind or suppression reason), never a provider message"
+          },
+          "notificationType" : {
+            "type" : "string"
+          },
+          "sentAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "QUEUED", "SENT", "DELIVERED", "FAILED", "SUPPRESSED" ]
+          }
+        },
+        "required" : [ "channel", "createdAt", "notificationType", "status" ]
+      },
+      "SupportDevice" : {
+        "type" : "object",
+        "description" : "A signed-in session or a registered push device: never a token, an address, a user agent or an id",
+        "properties" : {
+          "appVersion" : {
+            "type" : "string"
+          },
+          "lastSeenAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "platform" : {
+            "type" : "string",
+            "enum" : [ "IOS", "ANDROID", "WEB" ]
+          },
+          "pushRegistered" : {
+            "type" : "boolean"
+          },
+          "sessionActive" : {
+            "type" : "boolean"
+          },
+          "sessionExpiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "signInMethod" : {
+            "type" : "string",
+            "enum" : [ "PASSWORD", "OTP", "FEDERATED", "LOGIN_CODE" ]
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "pushRegistered", "sessionActive" ]
+      },
+      "SupportGuardianMembership" : {
+        "type" : "object",
+        "description" : "Counts only: never a child's name or id",
+        "properties" : {
+          "linkedChildren" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "links" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupportLinkCount"
+            }
+          }
+        },
+        "required" : [ "linkedChildren", "links" ]
+      },
+      "SupportLinkCount" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "ACTIVE", "REJECTED", "REVOKED" ]
+          }
+        },
+        "required" : [ "count", "status" ]
+      },
+      "SupportLockState" : {
+        "type" : "object",
+        "description" : "Whether the account is locked and the latest lock action's reason code (never its note)",
+        "properties" : {
+          "latestAction" : {
+            "type" : "string",
+            "enum" : [ "LOCK", "UNLOCK" ]
+          },
+          "latestActionAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "latestReasonCode" : {
+            "type" : "string"
+          },
+          "locked" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "locked" ]
+      },
+      "SupportOtherRole" : {
+        "type" : "object",
+        "description" : "A role held above a school (an organization), as a code and its level",
+        "properties" : {
+          "roleCode" : {
+            "type" : "string"
+          },
+          "scopeLevel" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "roleCode", "scopeLevel" ]
+      },
+      "SupportSchoolMembership" : {
+        "type" : "object",
+        "description" : "What the account is at one school: role codes held there, a staff or student record, and as a guardian only the number of linked children and the count of links per status (never the children)",
+        "properties" : {
+          "guardian" : {
+            "$ref" : "#/components/schemas/SupportGuardianMembership"
+          },
+          "roleCodes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "schoolName" : {
+            "type" : "string"
+          },
+          "staff" : {
+            "$ref" : "#/components/schemas/SupportStaffMembership"
+          },
+          "student" : {
+            "$ref" : "#/components/schemas/SupportStudentMembership"
+          }
+        },
+        "required" : [ "roleCodes" ]
+      },
+      "SupportSession" : {
+        "type" : "object",
+        "description" : "A support agent's open window on one account",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "openedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "SIGN_IN_PROBLEM", "NOTIFICATIONS", "SCHOOL_REQUEST", "ACCOUNT_STATUS", "OTHER" ]
+          },
+          "targetUserId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "expiresAt", "id", "openedAt", "reasonCode", "targetUserId" ]
+      },
+      "SupportSessionOpenRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "SIGN_IN_PROBLEM", "NOTIFICATIONS", "SCHOOL_REQUEST", "ACCOUNT_STATUS", "OTHER" ]
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "reason", "reasonCode", "userId" ]
+      },
+      "SupportSessionOversight" : {
+        "type" : "object",
+        "description" : "One support session for platform administrators (audit.read): who looked at whom, why (the reason text), when and how often",
+        "properties" : {
+          "agentDisplayName" : {
+            "type" : "string"
+          },
+          "agentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "closedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastReadAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "openedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "readCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "SIGN_IN_PROBLEM", "NOTIFICATIONS", "SCHOOL_REQUEST", "ACCOUNT_STATUS", "OTHER" ]
+          },
+          "state" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "CLOSED", "EXPIRED" ]
+          },
+          "targetUserId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "agentId", "expiresAt", "id", "openedAt", "readCount", "reason", "reasonCode", "state", "targetUserId" ]
+      },
+      "SupportSessionWindow" : {
+        "type" : "object",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "expiresAt", "id" ]
+      },
+      "SupportStaffMembership" : {
+        "type" : "object",
+        "properties" : {
+          "staffType" : {
+            "type" : "string",
+            "enum" : [ "TEACHER", "ADMINISTRATOR", "SUPPORT_STAFF" ]
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "staffType", "status" ]
+      },
+      "SupportStudentMembership" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "status" ]
       },
       "SyncBatchRequest" : {
         "type" : "object",

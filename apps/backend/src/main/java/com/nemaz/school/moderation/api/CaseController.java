@@ -14,11 +14,8 @@ import com.nemaz.school.moderation.application.ModerationModels.CaseSummary;
 import com.nemaz.school.moderation.application.ModerationModels.DecisionRequest;
 import com.nemaz.school.moderation.application.ModerationModels.HoldRequest;
 import com.nemaz.school.moderation.application.ModerationModels.HoldView;
-import com.nemaz.school.moderation.application.ModerationModels.LockRequest;
-import com.nemaz.school.moderation.application.ModerationModels.LockView;
 import com.nemaz.school.moderation.application.ModerationModels.PriorityRequest;
 import com.nemaz.school.moderation.application.ModerationModels.ReasonRequest;
-import com.nemaz.school.moderation.application.PlatformLockService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -45,12 +42,9 @@ public class CaseController {
 
 	private final CaseService cases;
 
-	private final PlatformLockService locks;
-
-	CaseController(CaseQueries queries, CaseService cases, PlatformLockService locks) {
+	CaseController(CaseQueries queries, CaseService cases) {
 		this.queries = queries;
 		this.cases = cases;
-		this.locks = locks;
 	}
 
 	@GetMapping("/api/v1/schools/{schoolId}/moderation/cases")
@@ -145,23 +139,6 @@ public class CaseController {
 	@Operation(operationId = "setModerationCaseLegalHold", summary = "Set or lift the legal hold of a case (a safeguarding lead of its school, or platform.moderation.manage). A hold blocks the retention purge and every erasure. Audited")
 	public HoldView legalHold(@PathVariable UUID caseId, @Valid @RequestBody HoldRequest request) {
 		return this.cases.setLegalHold(CurrentUser.require(), caseId, request.held());
-	}
-
-	@PostMapping("/api/v1/platform/users/{userId}/lock")
-	@PreAuthorize("@authz.platform('platform.users.lock')")
-	@Operation(operationId = "lockUserAccount", summary = """
-			Lock an account platform-wide (platform.users.lock: platform moderators and administrators; a school moderator never). \
-			Every session is revoked through the token service, so sockets and push devices close at once; nothing is deleted. \
-			Reason of 10 to 500 characters, audited. Reversible with unlock.""")
-	public LockView lock(@PathVariable UUID userId, @Valid @RequestBody LockRequest request) {
-		return this.locks.lock(CurrentUser.require(), userId, request.reason());
-	}
-
-	@PostMapping("/api/v1/platform/users/{userId}/unlock")
-	@PreAuthorize("@authz.platform('platform.users.lock')")
-	@Operation(operationId = "unlockUserAccount", summary = "Unlock a locked account (platform.users.lock). The person signs in again. Reason of 10 to 500 characters, audited")
-	public LockView unlock(@PathVariable UUID userId, @Valid @RequestBody LockRequest request) {
-		return this.locks.unlock(CurrentUser.require(), userId, request.reason());
 	}
 
 }

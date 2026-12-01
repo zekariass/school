@@ -24,4 +24,11 @@ public interface RateLimiter {
 
 	void consume(String bucket, String key, int limit, Duration window, String problemCode);
 
+	/**
+	 * Like {@link #consume} but fails closed: when Redis is unavailable the hit is refused with 503
+	 * {@code rate_limit.unavailable} instead of allowed. For limits that guard privileged reads (platform account search,
+	 * support views), where an unlimited window is worse than a short outage.
+	 */
+	void consumeStrict(String bucket, String key, int limit, Duration window, String problemCode);
+
 }

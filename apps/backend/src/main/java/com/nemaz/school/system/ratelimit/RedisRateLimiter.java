@@ -43,16 +43,32 @@ class RedisRateLimiter implements RateLimiter {
 
 	@Override
 	public void consume(String bucket, String key, int limit, Duration window, String problemCode) {
+		hit(bucket, key, limit, window, problemCode, false);
+	}
+
+	@Override
+	public void consumeStrict(String bucket, String key, int limit, Duration window, String problemCode) {
+		hit(bucket, key, limit, window, problemCode, true);
+	}
+
+	private void hit(String bucket, String key, int limit, Duration window, String problemCode, boolean strict) {
 		String redisKey = "rl:" + bucket + ":" + digest(key);
 		List<?> result;
 		try {
 			result = this.redis.execute(HIT, List.of(redisKey), Long.toString(window.toMillis()));
 		}
 		catch (DataAccessException ex) {
+			if (strict) {
+				log.warn("Rate limiter unavailable, refusing request for bucket {}: {}", bucket, ex.getClass().getName());
+				throw new ApiException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE, "rate_limit.unavailable");
+			}
 			log.warn("Rate limiter unavailable, allowing request for bucket {}: {}", bucket, ex.getMessage());
 			return;
 		}
 		if (result == null || result.size() != 2) {
+			if (strict) {
+				throw new ApiException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE, "rate_limit.unavailable");
+			}
 			return;
 		}
 		long count = ((Number) result.get(0)).longValue();

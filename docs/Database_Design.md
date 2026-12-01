@@ -514,6 +514,15 @@ create unique index ux_role_assignment_active on role_assignments
 
 *As built (M1b, `V1_05`/`V1_06`):* `student_login_codes` is created with students and classes in M3, `users.avatar_media_id` with media in M2. Added CHECKs for the commented enumerations, `auth_sessions.revoked_reason` (ROTATED, LOGOUT, LOGOUT_ALL, REUSE_DETECTED, EXPIRED, USER_INACTIVE, PASSWORD_CHANGED; set together with `revoked_at`), `role_assignments` (`status = 'REVOKED'` exactly when `revoked_at` is set; a CAMPUS assignment stores `campus_id` and its `school_id`). Emails are stored lower-cased, phones in E.164. Seeded permissions include `school.read` besides those listed (see `R__40_roles_permissions.sql`).
 
+*As built (M13d-a, `V18_01__platform_administration.sql`): account locks.* New table **`account_lock_actions`** (identity): one
+row per platform lock or unlock of an account (`user_id`, `actor_id`, `action` LOCK | UNLOCK, `reason_code` SAFEGUARDING | ABUSE |
+COMPROMISED | SCHOOL_REQUEST | LEGAL | OTHER | MODERATION_CASE, `note` plain text of at most 500 characters, `moderation_case_id`
+set exactly when the reason is MODERATION_CASE (no foreign key: cases have their own retention purge), `occurred_at`; index
+`(user_id, occurred_at desc, id desc)`). **Append-only** by trigger (UPDATE and DELETE refused; a future erasure job may delete
+with the transaction-local setting `school.retention_purge = 'on'`, like `moderation_actions`). The note lives only here: never in
+`audit_logs`, events or logs. Every change of `users.status` between ACTIVE and LOCKED goes through `identity.AccountLockService`
+(the platform endpoints and `identity.AccountLocks` for moderation cases) and writes a row.
+
 ### 4.4 People & relationships (P1; tutor_profiles P4)
 
 ```sql
@@ -1926,6 +1935,21 @@ create table report_jobs (                       -- async report generation (§9
 ```
 
 *As built (M1b, `V1_07`):* `audit_logs` has monthly partitions `audit_logs_yYYYYmMM` (current month and three ahead, kept by a daily ShedLock job) plus a default partition `audit_logs_default` so a row outside every month never fails a business transaction; it should stay empty. `outcome` has a CHECK. UPDATE/DELETE are not revoked yet (single database role); no code path updates or deletes rows.
+
+*As built (M13d-a, `V18_01__platform_administration.sql`): support sessions and scheduled job runs.*
+- **`support_access_sessions`** (module `platformadmin`): a support agent's read-only window on one account (`agent_id`,
+  `target_user_id`, `reason_code` SIGN_IN_PROBLEM | NOTIFICATIONS | SCHOOL_REQUEST | ACCOUNT_STATUS | OTHER, `reason` 10 to 500
+  characters, `opened_at`, `expires_at` (CHECK: after the open and at most 60 minutes later), `closed_at`, `read_count`,
+  `last_read_at`; CHECK `agent_id <> target_user_id`; indexes on `(opened_at desc, id desc)`, `(agent_id, opened_at desc)`,
+  `(target_user_id, opened_at desc)`). A trigger refuses DELETE and every UPDATE except closing once and counting reads: who looked
+  at whom, why and for how long cannot be rewritten. The reason text is only here (platform administrators list it with
+  `audit.read`); audit rows carry ids and codes.
+- **`scheduled_job_runs`** (module `system`): one row per `@SchedulerLock` name (`last_started_at`, `last_finished_at`,
+  `last_outcome` SUCCESS | FAILURE, `last_error_class` (an exception class name, at most 200 characters, never a message),
+  `last_duration_ms`, `runs_total`, `failures_total`), written by `system.scheduling.ScheduledJobRunRecorder` inside the ShedLock
+  proxy in its own transaction.
+- The health overview reads `event_publication` (incomplete count and oldest date), `notification_deliveries` (FAILED per channel,
+  served by the existing partial index `ix_deliveries_retry`) and `import_jobs` (FAILED in 7 days) as counts; no new index.
 
 ### 4.20 Subscriptions (P1 manual; tutor listing P4; school billing P5)
 

@@ -396,24 +396,58 @@ class CaseWorkflowTest extends ModerationTestSupport {
 	}
 
 	@Test
-	void theDirectPlatformLockEndpointsNeedThePermissionAReasonAndAreAudited() throws Exception {
+	void aCaseLockIsInTheLockHistoryAndThePlatformUnlockLiftsItWithoutRewritingTheCase() throws Exception {
+		// M13d: a lock applied by a case decision is recorded in account_lock_actions (reason MODERATION_CASE and the case id);
+		// a platform unlock is allowed and audited; the case's own history keeps its SUSPEND_USER row, and lifting the case later
+		// still works (the account is already ACTIVE: nothing changes, the case records the lift)
+		Msg m = school("wf-lock-history");
+		UUID post = post(m, m.admin().userId(), "SCHOOL_ADMIN", "from an administrator");
+		report(m.student1(), "POST", post, "SAFETY_CONCERN");
+		UUID caseId = caseOf("POST", post);
+		Persona pm = this.personas.platformModerator("wf-lock-history-pm");
+		call(HttpMethod.POST, CASES + caseId + "/decision", pm, body("decision", "SUSPEND_USER", "reason", REASON, "level", "PLATFORM"), 200);
+		JsonNode history = call(HttpMethod.GET, "/api/v1/platform/users/" + m.admin().userId() + "/lock-history", pm, null, 200);
+		assertThat(history.get("items")).hasSize(1);
+		assertThat(history.get("items").get(0).get("reasonCode").asString()).isEqualTo("MODERATION_CASE");
+		assertThat(history.get("items").get(0).get("moderationCaseId").asString()).isEqualTo(caseId.toString());
+		call(HttpMethod.POST, "/api/v1/platform/users/" + m.admin().userId() + "/unlock", pm, body("reasonCode", "OTHER"), 200);
+		assertThat(this.jdbc.queryForObject("select status from users where id = ?", String.class, m.admin().userId())).isEqualTo("ACTIVE");
+		assertThat(this.jdbc.queryForObject("select count(*) from moderation_actions where case_id = ? and action = 'SUSPEND_USER'", Integer.class, caseId))
+			.isEqualTo(1);
+		call(HttpMethod.POST, CASES + caseId + "/lift-suspension", pm, body("reason", "Lifting the lock of the case"), 200);
+		assertThat(this.jdbc.queryForObject("select status from users where id = ?", String.class, m.admin().userId())).isEqualTo("ACTIVE");
+		assertThat(this.jdbc.queryForList("select action from account_lock_actions where user_id = ? order by occurred_at, id", String.class,
+				m.admin().userId())).containsExactly("LOCK", "UNLOCK");
+		// a platform moderator cannot lock platform staff through a case either
+		Persona agent = this.personas.supportAgent("wf-lock-history-agent");
+		UUID agentPost = post(m, m.lead().userId(), "TEACHER", "another");
+		report(m.g1(), "POST", agentPost, "SPAM");
+		UUID agentCase = caseOf("POST", agentPost);
+		this.jdbc.update("update moderation_cases set subject_user_id = ?, queue = 'PLATFORM' where id = ?", agent.userId(), agentCase);
+		assertThat(code(call(HttpMethod.POST, CASES + agentCase + "/decision", pm,
+				body("decision", "SUSPEND_USER", "reason", REASON, "level", "PLATFORM"), 403))).isEqualTo("user.lock_not_allowed");
+		assertThat(this.jdbc.queryForObject("select status from users where id = ?", String.class, agent.userId())).isEqualTo("ACTIVE");
+	}
+
+	@Test
+	void theDirectPlatformLockEndpointsNeedThePermissionAReasonCodeAndAreAudited() throws Exception {
 		Msg m = school("wf-lock-direct");
 		Persona pm = this.personas.platformModerator("wf-lock-direct-pm");
 		String lock = "/api/v1/platform/users/" + m.student1().userId() + "/lock";
 		String unlock = "/api/v1/platform/users/" + m.student1().userId() + "/unlock";
-		assertThat(statusOf(HttpMethod.POST, lock, m.admin(), body("reason", REASON))).isEqualTo(403);
-		assertThat(statusOf(HttpMethod.POST, lock, m.lead(), body("reason", REASON))).isEqualTo(403);
-		assertThat(code(call(HttpMethod.POST, lock, pm, body("reason", "short"), 400))).isEqualTo("moderation.reason_required");
+		assertThat(statusOf(HttpMethod.POST, lock, m.admin(), body("reasonCode", "ABUSE"))).isEqualTo(403);
+		assertThat(statusOf(HttpMethod.POST, lock, m.lead(), body("reasonCode", "ABUSE"))).isEqualTo(403);
+		assertThat(statusOf(HttpMethod.POST, lock, pm, body("note", "no reason code"))).isEqualTo(400);
 		// a student can be locked by a platform moderator (never by a school moderator)
 		assertThat(statusOf(HttpMethod.GET, "/api/v1/me", m.student1(), null)).isEqualTo(200);
-		call(HttpMethod.POST, lock, pm, body("reason", REASON), 200);
+		call(HttpMethod.POST, lock, pm, body("reasonCode", "ABUSE"), 200);
 		assertThat(statusOf(HttpMethod.GET, "/api/v1/me", m.student1(), null)).isEqualTo(401);
-		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action = 'moderation.user.lock' and target_id = ?", Integer.class, m.student1().userId()))
+		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action = 'user.lock' and target_id = ?", Integer.class, m.student1().userId()))
 			.isEqualTo(1);
-		call(HttpMethod.POST, unlock, pm, body("reason", REASON), 200);
+		call(HttpMethod.POST, unlock, pm, body("reasonCode", "OTHER"), 200);
 		assertThat(statusOf(HttpMethod.GET, "/api/v1/me", this.personas.personaFor("student again", m.student1().userId()), null)).isEqualTo(200);
 		// nobody locks themselves
-		assertThat(code(call(HttpMethod.POST, "/api/v1/platform/users/" + pm.userId() + "/lock", pm, body("reason", REASON), 409))).isEqualTo("moderation.cannot_lock_self");
+		assertThat(code(call(HttpMethod.POST, "/api/v1/platform/users/" + pm.userId() + "/lock", pm, body("reasonCode", "OTHER"), 409))).isEqualTo("user.cannot_lock_self");
 	}
 
 	// --- S2.5 conflicts ------------------------------------------------------------------------------------------------

@@ -72,8 +72,28 @@ class RolesAndPermissionsSeedTest {
 				.containsExactlyInAnyOrder("SAFEGUARDING_LEAD", "PLATFORM_SAFEGUARDING_LEAD");
 		}
 		assertThat(permissionsOf("PLATFORM_MODERATOR")).containsExactlyInAnyOrder(Permissions.PLATFORM_MODERATION_MANAGE,
-				Permissions.PLATFORM_USERS_LOCK);
-		assertThat(permissionsOf("SUPPORT_AGENT")).containsExactly(Permissions.SCHOOL_READ);
+				Permissions.PLATFORM_USERS_LOCK, Permissions.PLATFORM_USERS_SEARCH);
+		assertThat(permissionsOf("SUPPORT_AGENT")).containsExactlyInAnyOrder(Permissions.SCHOOL_READ,
+				Permissions.PLATFORM_USERS_SEARCH, Permissions.PLATFORM_SUPPORT_VIEW);
+	}
+
+	@Test
+	void thePlatformAdministrationPermissionsBelongToPlatformRolesOnly() {
+		// M13d: no school, campus, organization or country role ever holds them
+		for (String permission : List.of(Permissions.PLATFORM_USERS_SEARCH, Permissions.PLATFORM_SUPPORT_VIEW,
+				Permissions.PLATFORM_HEALTH_READ, Permissions.PLATFORM_USERS_LOCK)) {
+			assertThat(this.jdbc.queryForList("""
+					select rp.role_code from role_permissions rp join roles r on r.code = rp.role_code
+					where rp.permission_code = ? and r.is_system and r.scope_level <> 'PLATFORM'""", String.class, permission))
+				.as(permission)
+				.isEmpty();
+		}
+		assertThat(this.jdbc.queryForList("select role_code from role_permissions where permission_code = ? and role_code in "
+				+ "(select code from roles where is_system)", String.class, Permissions.PLATFORM_HEALTH_READ))
+			.containsExactly("PLATFORM_ADMIN");
+		assertThat(this.jdbc.queryForList("select role_code from role_permissions where permission_code = ? and role_code in "
+				+ "(select code from roles where is_system)", String.class, Permissions.PLATFORM_SUPPORT_VIEW))
+			.containsExactlyInAnyOrder("PLATFORM_ADMIN", "SUPPORT_AGENT");
 	}
 
 	@Test
