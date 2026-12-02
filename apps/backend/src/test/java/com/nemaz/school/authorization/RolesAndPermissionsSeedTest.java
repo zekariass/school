@@ -72,7 +72,7 @@ class RolesAndPermissionsSeedTest {
 				.containsExactlyInAnyOrder("SAFEGUARDING_LEAD", "PLATFORM_SAFEGUARDING_LEAD");
 		}
 		assertThat(permissionsOf("PLATFORM_MODERATOR")).containsExactlyInAnyOrder(Permissions.PLATFORM_MODERATION_MANAGE,
-				Permissions.PLATFORM_USERS_LOCK, Permissions.PLATFORM_USERS_SEARCH);
+				Permissions.PLATFORM_USERS_LOCK, Permissions.PLATFORM_USERS_SEARCH, Permissions.PLATFORM_TUTORS_REVIEW);
 		assertThat(permissionsOf("SUPPORT_AGENT")).containsExactlyInAnyOrder(Permissions.SCHOOL_READ,
 				Permissions.PLATFORM_USERS_SEARCH, Permissions.PLATFORM_SUPPORT_VIEW);
 	}

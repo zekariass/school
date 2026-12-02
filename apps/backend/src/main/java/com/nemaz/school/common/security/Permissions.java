@@ -170,6 +170,15 @@ public final class Permissions {
 	 */
 	public static final String PLATFORM_ANALYTICS_READ = "platform.analytics.read";
 
+	// t4 tutors (M25)
+
+	/**
+	 * Review tutors (M25, Database_Design §4.27): read the identity documents of submitted verification requests (every read audited), accept or
+	 * reject documents and qualifications, verify, ask for more information, reject, suspend and reinstate a tutor, and decide on a tutor's
+	 * listing text and photo. Platform administrators and platform moderators only; no school role ever holds it.
+	 */
+	public static final String PLATFORM_TUTORS_REVIEW = "platform.tutors.review";
+
 	// t2 timetable (M37a)
 
 	/**
@@ -195,7 +204,7 @@ public final class Permissions {
 			SCHOOL_MODERATION_MANAGE, SCHOOL_SAFEGUARDING_READ, SCHOOL_SAFEGUARDING_MANAGE, PLATFORM_MODERATION_MANAGE,
 			PLATFORM_USERS_LOCK,
 			SCHOOL_PORTFOLIOS_REVIEW, PLATFORM_USERS_SEARCH, PLATFORM_SUPPORT_VIEW, PLATFORM_HEALTH_READ,
-			PLATFORM_ANALYTICS_READ, SCHOOL_TIMETABLE_MANAGE);
+			PLATFORM_ANALYTICS_READ, SCHOOL_TIMETABLE_MANAGE, PLATFORM_TUTORS_REVIEW);
 
 	private Permissions() {
 	}

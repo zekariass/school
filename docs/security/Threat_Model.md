@@ -158,6 +158,7 @@ flowchart LR
 | A7 | Availability of sign-in, attendance and messaging during the school day | Teachers rely on it daily |
 | A8 | Media in object storage | Children's photos, documents |
 | A9 | Deployment secrets and the CI/CD path | Control of everything |
+| A10 | Tutors' identity documents and qualification certificates (M25; adults' data, not children's) | Identity theft and fraud; read only by the tutor and platform reviewers (T-120) |
 
 ### 3.2 Actors
 
@@ -298,6 +299,19 @@ Each table row is one threat. Columns: **ID**, **S/T/R/I/D/E** category, **Threa
 |---|---|---|---|---|---|
 | T-110 | S, E | **A WebSocket client reads another user's queue or sends commands.** A1; X1, X2 | CONNECT must carry a bearer token or a single-use ticket (256 random bits, 60 seconds, `GETDEL`, stored hashed, needs an `Origin`), a revoked session or suspended account cannot connect, clients may only SUBSCRIBE to their own `/user/queue/*` and never SEND, foreign origins refused at the handshake (`BE/realtime/infrastructure/StompAuthInterceptor.java`, `RealtimeConfig`, `RealtimeTickets`); tests `BT/realtime/RealtimeGatewayTest.java` (token, ticket, origin, revoked-session, subscribe and send cases). The payload is a doorbell with ids only | Low | none |
 
+### 4.12 Tutor directory: onboarding and verification (M25)
+
+Adults who list themselves as tutors upload identity documents; platform reviewers read them. The directory itself (search, inquiries, subscription) arrives with M26 and M27 and gets its own rows then. The whole area ships switched off (`tutor_directory.enabled`, default off, platform or country scope), so none of it is reachable in a deployment that has not opened it.
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual | Action |
+|---|---|---|---|---|---|
+| T-120 | I | **A tutor's identity document or certificate is read by somebody who should not.** A1, A2, A4; X1, X3 | Purpose `VERIFICATION_DOC` has its own media policy: the tutor, and holders of `platform.tutors.review` (platform administrators and platform moderators only) once the file belongs to a *submitted* request; no school, campus, organization or country role, no other tutor, no support agent and no safeguarding lead reads it (a stranger gets 404). Files are malware-scanned and only READY files attach or sign; a document of a review cannot be deleted by its tutor (evidence); every signed-URL read is audited (`media.read`, purpose only) and the reviewer's detail read is audited and rate limited (`tutor.review.read`, 300 an hour, fails closed). Never in logs, events, audit metadata or notifications (`BE/tutors/application/TutorMediaPolicy.java`; `BT/tutors/TutorMediaPolicyTest.java`, `TutorNoTextLeakTest.java`) | Low | none |
+| T-121 | E | **A minor, or a child's account, becomes a tutor.** A3, A7; X1 | Only a plain, ACTIVE, phone-verified account that is not and never was a student profile, whose known date of birth shows 18 or over, with a declaration of being an adult; managed students and any account with a student profile are refused (`tutor.not_eligible`), and everything about tutors is 404 for an account without a profile (`BE/tutors/application/TutorAccess.java`; `BT/tutors/TutorOnboardingTest.java`). The declaration is not proof: the reviewer checks age against the identity document. Nothing in this slice lets a tutor see or contact a student or a guardian | Med | none (accepted, DB §4.27 residual risk) |
+| T-122 | E | **A reviewer approves their own profile, or two reviewers collide.** A4; X6 | A reviewer never reviews their own request, listing or suspension (`tutor.review_own`); decisions lock the profile and the request and need PENDING_REVIEW; a listing decision names the content revision it read, so text changed meanwhile cannot be approved unseen (`BE/tutors/application/TutorReviewService.java`; `BT/tutors/TutorVerificationTest.java`, `TutorListingReviewTest.java`) | Low | none |
+| T-123 | T | **A verified tutor changes their qualifications or documents after the check.** A3; X1 | Any change of a qualification or an identity document returns a VERIFIED tutor to review at once (a CHANGE request) and the profile leaves VERIFIED; a change of listing text or photo sends a LISTED listing back to review; the country cannot change after a first submission (`BE/tutors/application/TutorVerificationService.java`, `TutorProfileService.java`) | Low | none |
+| T-124 | I | **Reviewer notes or reasons leak to the tutor, or text leaks into the audit trail.** A3; X6 | The tutor sees only a status and a reason *code*; the reviewer's note (at most 500 characters) is returned to reviewers only; audit rows carry ids, codes and counts, notifications are generic (`TUTOR_VERIFICATION_UPDATED`, `TUTOR_LISTING_REVIEWED`); canary test plants markers in every text field and searches audit, events and notifications (`BT/tutors/TutorNoTextLeakTest.java`) | Low | none |
+| T-125 | D | **Document uploads or review reads are used to exhaust storage or scrape.** A3; X1 | Upload limits of the purpose (images and PDF), per-user upload and attach limits (`media-upload-user`, `tutor-document-attach`, `tutor-verification-submit`, `tutor-profile-create`, all failing closed except the media upload limit), at most one open request per tutor (partial unique index) | Low | none |
+
 ---
 
 ## 5. Children's data
@@ -332,7 +346,7 @@ Each table row is one threat. Columns: **ID**, **S/T/R/I/D/E** category, **Threa
 | Role | What they can read | What limits them |
 |---|---|---|
 | Support agent (platform) | One account's status, memberships, devices, recent audit events, delivery status | Reason, time box, audit, no content |
-| Platform moderator | Reported content and cases | Case-bound, rate limited, audited, reporter identity rules |
+| Platform moderator | Reported content and cases; tutors' identity documents of submitted verification requests (adults' data, no children's) | Case-bound, rate limited, audited, reporter identity rules; document reads audited (T-120) |
 | Platform administrator | Everything the platform exposes cross-school: users by exact search, schools, audit viewer, analytics, health | Permissions, audit; **no MFA** (T-91) |
 | School administrator | All data of their school, including staff and guardians' contact data | Per-permission; their actions are audited; cannot read incidents (404) or other schools |
 | Safeguarding lead | Incidents of their school | Audited reads, conflict-of-interest 404, rate limit |

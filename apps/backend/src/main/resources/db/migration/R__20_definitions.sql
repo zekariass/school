@@ -295,6 +295,22 @@ on conflict (key) do update
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
 
+-- t4 tutors (M25): the tutor directory ships OFF. Settable at platform and country level only (a school has no say in a product
+-- line that is not about a school); a country's value wins over the platform's, so the directory can be opened country by country.
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+select d.key, d.module, d.value_schema::jsonb, d.default_value::jsonb, array['PLATFORM', 'COUNTRY'], d.description
+from (values
+  ('tutor_directory.enabled', 'tutors',
+   '{"type": "boolean"}', 'false',
+   'The tutor directory is open: people may create a tutor profile, upload verification documents and submit their listing for review (off by default; nothing about tutors is visible while it is off)')
+) as d(key, module, value_schema, default_value, description)
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
 -- Platform configuration (docs/Spec_Review.md D42). Settable at platform scope only. The country that applies to a flow
 -- before any school or user is known (phone sign-in, one-time codes, invitation accept); a school's, a user's and an
 -- organization's own country come first (tenancy.CountryResolver). The value must name an ENABLED country: the settings
