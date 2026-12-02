@@ -53,3 +53,10 @@ left join (values
 on conflict (plan_id, feature_key) do update
   set enabled = excluded.enabled,
       limit_value = excluded.limit_value;
+
+-- t2 timetable (M37a): the timetable is entitled from SCHOOL_BASIC up (the flag itself ships off, R__20). Its own statement, so
+-- that the lines of the matrix above stay untouched: the matrix wrote one row per plan x feature, this switches four on.
+update plan_entitlements e set enabled = true
+from subscription_plans p
+where p.id = e.plan_id and e.feature_key = 'timetable'
+  and p.code in ('SCHOOL_BASIC', 'SCHOOL_STANDARD', 'SCHOOL_PREMIUM', 'ENTERPRISE');
