@@ -36,6 +36,16 @@ export function resolveDeepLink(
   // Portfolio links name only the item: the school comes from the notification itself, and the item page needs it.
   const portfolio = PORTFOLIO_ITEM.exec(base);
   if (portfolio) return context.schoolId && UUID.test(context.schoolId) ? `/portfolio/items/${context.schoolId}/${portfolio[1]}` : null;
+  // Assignment links (`NEW_ASSIGNMENT`, `ASSIGNMENT_RETURNED`, `ASSIGNMENT_DUE_SOON`) name only the assignment: the school comes
+  // from the notification itself. The page works out who is looking (student, guardian, teacher).
+  const assignment = ASSIGNMENT.exec(base);
+  if (assignment) return context.schoolId && UUID.test(context.schoolId) ? `/assignments/${context.schoolId}/${assignment[1]}` : null;
+  // Fee links: a guardian's invoice notice (`/fees/invoices/{id}`, the id alone: the invoice page needs no school) and a finance
+  // user's run summary (`/s/{slug}/fees/runs/{id}`, which carries its slug). Both ids are checked as UUIDs.
+  const invoice = FEE_INVOICE.exec(base);
+  if (invoice) return `/family/fees/invoices/${invoice[1]}`;
+  const feeRun = FEE_RUN.exec(base);
+  if (feeRun) return `/s/${feeRun[1]}/fees/runs/${feeRun[2]}`;
   // Announcement links name only the announcement; the school comes from the notification (its `schoolId`, in `data` too).
   if (base === ANNOUNCEMENTS_INBOX) return "/announcements";
   if (base.startsWith(ANNOUNCEMENTS_PREFIX)) {
@@ -52,6 +62,13 @@ export function resolveDeepLink(
     const match = CALENDAR_EVENT.exec(base);
     return match ? `${CALENDAR_EVENTS}${match[1]}` : null;
   }
+  // Timetable links (`TIMETABLE_PUBLISHED`, `TIMETABLE_LESSON_CHANGED`): teachers open the workspace's timetable (the school's slug
+  // comes from the notification), guardians the family timetable; the date, when there is one, must be a plain date.
+  if (base === TIMETABLE) {
+    const slug = context.schoolSlug;
+    return slug && SLUG.test(slug) ? `/s/${slug}/timetable${dateQuery(safe)}` : null;
+  }
+  if (TIMETABLE_CLASS.test(base)) return `/family/timetable${dateQuery(safe)}`;
   if (base === FEED_APPROVALS) {
     const slug = context.schoolSlug;
     return slug && SLUG.test(slug) ? `/s/${slug}/feed/approvals` : null;
@@ -67,7 +84,7 @@ export function deepLinkNeedsSchool(data: unknown): boolean {
   if (typeof data !== "object" || data === null) return false;
   const path = (data as { path?: unknown }).path;
   const base = typeof path === "string" ? (path.split(/[?#]/)[0] ?? "") : "";
-  return CLASS_INBOX.test(base) || base === FEED_APPROVALS;
+  return CLASS_INBOX.test(base) || base === FEED_APPROVALS || base === TIMETABLE;
 }
 
 interface MeSchools {
@@ -91,7 +108,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FEED_POST = /^\/feed\/posts\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEED_STORY = /^\/feed\/stories\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const PORTFOLIO_ITEM = /^\/portfolio\/items\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const ASSIGNMENT = /^\/assignments\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const FEE_INVOICE = /^\/fees\/invoices\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const FEE_RUN = /^\/s\/([a-z0-9][a-z0-9-]*)\/fees\/runs\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEED_APPROVALS = "/feed/approvals";
+const TIMETABLE = "/timetable";
+const TIMETABLE_CLASS = /^\/timetable\/classes\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CALENDAR = "/calendar";
 const CALENDAR_EVENTS = "/calendar/events/";
 const CALENDAR_EVENT = /^\/calendar\/events\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
@@ -103,3 +125,9 @@ const WEB_PATHS: Record<string, string> = {
   "/children": "/family",
   "/consents": "/family/consent",
 };
+
+/** "?date=2026-12-03" when the path names a plain date, else nothing (nothing else of a query is ever copied). */
+function dateQuery(path: string): string {
+  const match = /[?&]date=(\d{4}-\d{2}-\d{2})(?:[&#]|$)/.exec(path);
+  return match ? `?date=${match[1]}` : "";
+}

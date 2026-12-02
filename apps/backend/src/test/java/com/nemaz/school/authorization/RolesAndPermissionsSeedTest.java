@@ -60,10 +60,14 @@ class RolesAndPermissionsSeedTest {
 				Permissions.SCHOOL_FEED_MANAGE, Permissions.SCHOOL_ANNOUNCEMENTS_MANAGE,
 			Permissions.SCHOOL_ANNOUNCEMENTS_URGENT, Permissions.SCHOOL_MESSAGING_MODERATE, Permissions.SCHOOL_MESSAGING_REVIEW, Permissions.SCHOOL_CALENDAR_MANAGE,
 			Permissions.SCHOOL_MODERATION_MANAGE, Permissions.SCHOOL_PORTFOLIOS_REVIEW, Permissions.SCHOOL_TIMETABLE_MANAGE,
-				Permissions.SCHOOL_CURRICULUM_MANAGE,
+			Permissions.SCHOOL_GRADING_READ, Permissions.SCHOOL_GRADING_MANAGE, Permissions.SCHOOL_CURRICULUM_MANAGE,
 			// t6 governance (M21a)
 			Permissions.SCHOOL_DATA_GOVERNANCE_MANAGE,
-			Permissions.SCHOOL_FEES_READ, Permissions.SCHOOL_FEES_MANAGE, Permissions.SCHOOL_FEES_REPORT);
+			Permissions.SCHOOL_FEES_READ, Permissions.SCHOOL_FEES_MANAGE, Permissions.SCHOOL_FEES_REPORT,
+			// t5 library (M19)
+			Permissions.SCHOOL_LIBRARY_MANAGE,
+			// t2 idcards (M35)
+			Permissions.SCHOOL_IDCARDS_MANAGE);
 		// A campus administrator reads the school and manages the classes of its own campus (M3a).
 		assertThat(permissionsOf("CAMPUS_ADMIN")).containsExactlyInAnyOrder(Permissions.SCHOOL_READ,
 				Permissions.CLASS_MANAGE);
@@ -94,7 +98,7 @@ class RolesAndPermissionsSeedTest {
 				.containsExactlyInAnyOrder("SAFEGUARDING_LEAD", "PLATFORM_SAFEGUARDING_LEAD");
 		}
 		assertThat(permissionsOf("PLATFORM_MODERATOR")).containsExactlyInAnyOrder(Permissions.PLATFORM_MODERATION_MANAGE,
-				Permissions.PLATFORM_USERS_LOCK, Permissions.PLATFORM_USERS_SEARCH);
+				Permissions.PLATFORM_USERS_LOCK, Permissions.PLATFORM_USERS_SEARCH, Permissions.PLATFORM_TUTORS_REVIEW);
 		assertThat(permissionsOf("SUPPORT_AGENT")).containsExactlyInAnyOrder(Permissions.SCHOOL_READ,
 				Permissions.PLATFORM_USERS_SEARCH, Permissions.PLATFORM_SUPPORT_VIEW);
 	}

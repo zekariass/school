@@ -170,6 +170,15 @@ public final class Permissions {
 	 */
 	public static final String PLATFORM_ANALYTICS_READ = "platform.analytics.read";
 
+	// t4 tutors (M25)
+
+	/**
+	 * Review tutors (M25, Database_Design §4.27): read the identity documents of submitted verification requests (every read audited), accept or
+	 * reject documents and qualifications, verify, ask for more information, reject, suspend and reinstate a tutor, and decide on a tutor's
+	 * listing text and photo. Platform administrators and platform moderators only; no school role ever holds it.
+	 */
+	public static final String PLATFORM_TUTORS_REVIEW = "platform.tutors.review";
+
 	// t2 timetable (M37a)
 
 	/**
@@ -177,6 +186,20 @@ public final class Permissions {
 	 * lessons, substitutions and cancellations. The published timetable is read through class membership, not this permission.
 	 */
 	public static final String SCHOOL_TIMETABLE_MANAGE = "school.timetable.manage";
+
+	// t1 grading (M18a)
+
+	/**
+	 * Read every assessment, unpublished result, gradebook and period grade of the school, whatever the class (M18). Teachers read
+	 * the classes they teach through their class membership (a subject teacher their own subject), without it.
+	 */
+	public static final String SCHOOL_GRADING_READ = "school.grading.read";
+
+	/**
+	 * Manage the school's grading schemes and rubrics, enter and publish results and period grades in any class, and take
+	 * published results back with a reason (M18). Teachers write the classes and subjects they teach without it.
+	 */
+	public static final String SCHOOL_GRADING_MANAGE = "school.grading.manage";
 
 	/**
 	 * Administrator oversight of student portfolios (M12a): review, comment on, archive and delete items of the school. Class
@@ -214,6 +237,15 @@ public final class Permissions {
 	 */
 	public static final String SCHOOL_DATA_GOVERNANCE_MANAGE = "school.data_governance.manage";
 
+	// --- t5 library (M19)
+
+	/**
+	 * Manage the school's digital library (M19): see every resource of the school (drafts and taken-down ones too), edit, publish,
+	 * take down and delete any of them, share with the whole school or the public, manage categories. School staff contribute and
+	 * share with their own classes and grades without it. Platform, country, organization and school administrators.
+	 */
+	public static final String SCHOOL_LIBRARY_MANAGE = "school.library.manage";
+
 	// t3 payments (M22a)
 	/**
 	 * Read the manual payment reconciliation report (M22a): every payment of a date range with its references, status, amount
@@ -241,6 +273,14 @@ public final class Permissions {
 	/** Export the fee reports (M31d). */
 	public static final String SCHOOL_FEES_REPORT = "school.fees.report";
 
+	// t2 idcards (M35)
+	/**
+	 * Student numbers and ID cards (M35): the school's number format and the bulk numbering of existing students, card templates,
+	 * issuing, reissuing and revoking the cards of students and staff, and printing batches. The student and their guardians read
+	 * their own card without it. School administrators (and the administrators above them).
+	 */
+	public static final String SCHOOL_IDCARDS_MANAGE = "school.idcards.manage";
+
 	/** Every permission code, in seed order. */
 	public static final List<String> ALL = List.of(PLATFORM_ORGANIZATIONS_MANAGE, PLATFORM_SCHOOLS_MANAGE,
 			PLATFORM_SUBSCRIPTIONS_MANAGE, PLATFORM_FEATURES_MANAGE, PLATFORM_SETTINGS_MANAGE, PLATFORM_ROLES_MANAGE,
@@ -250,14 +290,19 @@ public final class Permissions {
 			SCHOOL_STAFF_ATTENDANCE_READ, SCHOOL_ATTENDANCE_CREDENTIALS_MANAGE, SCHOOL_FEED_MANAGE,
 			SCHOOL_ANNOUNCEMENTS_MANAGE, SCHOOL_ANNOUNCEMENTS_URGENT, SCHOOL_MESSAGING_MODERATE, SCHOOL_MESSAGING_REVIEW, SCHOOL_CALENDAR_MANAGE,
 			SCHOOL_MODERATION_MANAGE, SCHOOL_SAFEGUARDING_READ, SCHOOL_SAFEGUARDING_MANAGE, PLATFORM_MODERATION_MANAGE,
-			PLATFORM_USERS_LOCK,
+			PLATFORM_USERS_LOCK, SCHOOL_GRADING_READ, SCHOOL_GRADING_MANAGE,
 			SCHOOL_PORTFOLIOS_REVIEW, PLATFORM_USERS_SEARCH, PLATFORM_SUPPORT_VIEW, PLATFORM_HEALTH_READ,
 			PLATFORM_ANALYTICS_READ, SCHOOL_TIMETABLE_MANAGE, PLATFORM_CURRICULUM_MANAGE, SCHOOL_CURRICULUM_MANAGE,
 			PLATFORM_DATA_GOVERNANCE_MANAGE, SCHOOL_DATA_GOVERNANCE_MANAGE,
+			SCHOOL_LIBRARY_MANAGE,
 			// t3 payments (M22a)
 			PLATFORM_PAYMENTS_READ,
 			// t3 fees
-			SCHOOL_FEES_READ, SCHOOL_FEES_MANAGE, SCHOOL_FEES_RECORD, SCHOOL_FEES_VERIFY, SCHOOL_FEES_VOID, SCHOOL_FEES_REPORT);
+			SCHOOL_FEES_READ, SCHOOL_FEES_MANAGE, SCHOOL_FEES_RECORD, SCHOOL_FEES_VERIFY, SCHOOL_FEES_VOID, SCHOOL_FEES_REPORT,
+			// t4 tutors (M25)
+			PLATFORM_TUTORS_REVIEW,
+			// t2 idcards (M35)
+			SCHOOL_IDCARDS_MANAGE);
 
 	private Permissions() {
 	}

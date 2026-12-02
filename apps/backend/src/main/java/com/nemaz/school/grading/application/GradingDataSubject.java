@@ -1,0 +1,177 @@
+package com.nemaz.school.grading.application;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import com.nemaz.school.governance.DataSubject;
+import com.nemaz.school.governance.ErasureContext;
+import com.nemaz.school.governance.ErasureResult;
+import com.nemaz.school.governance.ExportSection;
+import com.nemaz.school.governance.PersonalDataHook;
+import com.nemaz.school.governance.RetainedReason;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * The grading module's data-subject hook (M21a; docs/security and the governance README).
+ * <p>
+ * <b>Export</b>, the person's own data only: as a student, the results and period grades <b>they could read</b> (PUBLISHED ones, with
+ * the rubric levels and the teacher's feedback that came with them: never an unpublished mark, a classmate's mark, an average or a
+ * rank); as a teacher, the rubrics they wrote and the assessments they created (titles, types, dates: no mark of any child).
+ * <p>
+ * <b>Erasure:</b> every result (with its rubric scores) and period grade of the person as a student is removed
+ * ({@link GradingRecords}); rows of a school under a legal hold stay and the answer says so. What a teacher wrote (rubrics,
+ * assessments) is the school's record and holds no personal value but ids that point at the anonymized account, so it stays; marks
+ * the person entered about other children stay with those children. Idempotent.
+ */
+@Component
+class GradingDataSubject implements PersonalDataHook {
+
+	private final JdbcClient jdbc;
+
+	private final GradingRecords records;
+
+	GradingDataSubject(JdbcClient jdbc, GradingRecords records) {
+		this.jdbc = jdbc;
+		this.records = records;
+	}
+
+	@Override
+	public String module() {
+		return "grading";
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public ExportSection export(DataSubject subject) {
+		UUID id = subject.userId();
+		List<Map<String, Object>> results = this.jdbc.sql("""
+				select r.id, a.school_id, a.id as assessment_id, a.title, a.assessment_type, a.assessed_on, a.max_score, r.score, r.grade_label,
+				       r.is_absent, r.is_excused, r.feedback, a.results_published_at,
+				       coalesce((select jsonb_agg(jsonb_build_object('criterion', c.title, 'level', l.label, 'points', s.points, 'comment', s.comment)
+				                                  order by c.sort_order)
+				                 from assessment_result_rubric_scores s join rubric_criteria c on c.id = s.criterion_id
+				                 join rubric_levels l on l.id = s.level_id where s.result_id = r.id), '[]'::jsonb)::text as rubric
+				from assessment_results r join assessments a on a.id = r.assessment_id and a.school_id = r.school_id
+				where r.student_id = :id and r.status = 'PUBLISHED' and a.status = 'PUBLISHED' order by a.results_published_at, r.id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("assessmentId", rs.getObject("assessment_id").toString());
+				row.put("schoolId", rs.getObject("school_id").toString());
+				row.put("title", rs.getString("title"));
+				row.put("type", rs.getString("assessment_type"));
+				put(row, "assessedOn", (rs.getDate("assessed_on") != null) ? rs.getDate("assessed_on").toLocalDate().toString() : null);
+				put(row, "maxScore", (rs.getBigDecimal("max_score") != null) ? rs.getBigDecimal("max_score").toPlainString() : null);
+				put(row, "score", (rs.getBigDecimal("score") != null) ? rs.getBigDecimal("score").toPlainString() : null);
+				put(row, "grade", rs.getString("grade_label"));
+				row.put("absent", rs.getBoolean("is_absent"));
+				row.put("excused", rs.getBoolean("is_excused"));
+				put(row, "feedback", rs.getString("feedback"));
+				row.put("publishedAt", rs.getTimestamp("results_published_at").toInstant().toString());
+				row.put("rubric", rs.getString("rubric"));
+				return row;
+			})
+			.list();
+		List<Map<String, Object>> periods = this.jdbc.sql("""
+				select pg.school_id, pg.class_id, pg.subject_id, pg.academic_period_id, coalesce(pg.final_score, pg.computed_score) as score,
+				       pg.grade_label, pg.teacher_comment, pg.published_at
+				from period_grades pg where pg.student_id = :id and pg.status = 'PUBLISHED' order by pg.published_at, pg.id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("schoolId", rs.getObject("school_id").toString());
+				row.put("classId", rs.getObject("class_id").toString());
+				row.put("subjectId", rs.getObject("subject_id").toString());
+				row.put("periodId", rs.getObject("academic_period_id").toString());
+				put(row, "score", (rs.getBigDecimal("score") != null) ? rs.getBigDecimal("score").toPlainString() : null);
+				put(row, "grade", rs.getString("grade_label"));
+				put(row, "teacherComment", rs.getString("teacher_comment"));
+				row.put("publishedAt", rs.getTimestamp("published_at").toInstant().toString());
+				return row;
+			})
+			.list();
+		List<Map<String, Object>> rubrics = this.jdbc.sql("""
+				select r.id, r.school_id, r.title, r.description, r.visibility,
+				       coalesce((select jsonb_agg(jsonb_build_object('title', c.title, 'weight', c.weight,
+				                   'levels', (select coalesce(jsonb_agg(jsonb_build_object('label', l.label, 'points', l.points) order by l.sort_order), '[]'::jsonb)
+				                              from rubric_levels l where l.criterion_id = c.id)) order by c.sort_order)
+				                 from rubric_criteria c where c.rubric_id = r.id), '[]'::jsonb)::text as criteria
+				from assessment_rubrics r where r.owner_id = :id order by r.id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("id", rs.getObject("id").toString());
+				row.put("schoolId", rs.getObject("school_id").toString());
+				row.put("title", rs.getString("title"));
+				put(row, "description", rs.getString("description"));
+				row.put("visibility", rs.getString("visibility"));
+				row.put("criteria", rs.getString("criteria"));
+				return row;
+			})
+			.list();
+		List<Map<String, Object>> created = this.jdbc.sql("""
+				select id, school_id, class_id, title, assessment_type, assessed_on, status from assessments where created_by = :id order by id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("id", rs.getObject("id").toString());
+				row.put("schoolId", rs.getObject("school_id").toString());
+				row.put("classId", rs.getObject("class_id").toString());
+				row.put("title", rs.getString("title"));
+				row.put("type", rs.getString("assessment_type"));
+				put(row, "assessedOn", (rs.getDate("assessed_on") != null) ? rs.getDate("assessed_on").toLocalDate().toString() : null);
+				row.put("status", rs.getString("status"));
+				return row;
+			})
+			.list();
+		if (results.isEmpty() && periods.isEmpty() && rubrics.isEmpty() && created.isEmpty()) {
+			return ExportSection.empty(module());
+		}
+		Map<String, Object> data = new LinkedHashMap<>();
+		data.put("publishedResults", results);
+		data.put("publishedPeriodGrades", periods);
+		data.put("rubricsWritten", rubrics);
+		data.put("assessmentsCreated", created);
+		return new ExportSection(module(), data);
+	}
+
+	@Override
+	@Transactional
+	public ErasureResult erase(ErasureContext context) {
+		UUID id = context.subjectUserId();
+		Set<RetainedReason> kept = EnumSet.noneOf(RetainedReason.class);
+		Set<UUID> held = context.heldSchools();
+		boolean any = this.records.has(id, null, Set.of());
+		if (!held.isEmpty() && heldRowsExist(id, held)) {
+			kept.add(RetainedReason.LEGAL_HOLD);
+		}
+		this.records.erase(id, null, held);
+		return ErasureResult.of(any, kept);
+	}
+
+	private boolean heldRowsExist(UUID id, Set<UUID> held) {
+		List<UUID> schools = new ArrayList<>(held);
+		return this.jdbc.sql("""
+				select exists (select 1 from assessment_results where student_id = :id and school_id = any(:held))
+				    or exists (select 1 from period_grades where student_id = :id and school_id = any(:held))""")
+			.param("id", id)
+			.param("held", schools.toArray(UUID[]::new))
+			.query(Boolean.class)
+			.single();
+	}
+
+	private static void put(Map<String, Object> row, String key, Object value) {
+		if (value != null) {
+			row.put(key, value);
+		}
+	}
+
+}

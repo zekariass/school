@@ -79,6 +79,39 @@ describe("resolveDeepLink", () => {
     });
   });
 
+  describe("assignment links", () => {
+    const schoolId = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f01";
+    const id = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f0b";
+
+    it("opens the assignment under the notification's school (the page works out who is looking)", () => {
+      expect(resolveDeepLink({ path: `/assignments/${id}` }, { schoolId })).toBe(`/assignments/${schoolId}/${id}`);
+    });
+
+    it("needs the school and a strict id, otherwise just marks the item read", () => {
+      expect(resolveDeepLink({ path: `/assignments/${id}` })).toBeNull();
+      expect(resolveDeepLink({ path: `/assignments/${id}` }, { schoolId: "../x" })).toBeNull();
+    });
+  });
+
+  describe("fee links", () => {
+    const id = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f0b";
+
+    it("opens a guardian's invoice with no school needed", () => {
+      expect(resolveDeepLink({ path: `/fees/invoices/${id}` })).toBe(`/family/fees/invoices/${id}`);
+    });
+
+    it("opens a run summary in the school named by its own path", () => {
+      expect(resolveDeepLink({ path: `/s/sunrise/fees/runs/${id}` })).toBe(`/s/sunrise/fees/runs/${id}`);
+      expect(deepLinkNeedsSchool({ path: `/s/sunrise/fees/runs/${id}` })).toBe(false);
+    });
+
+    it("accepts strict ids only", () => {
+      expect(resolveDeepLink({ path: "/fees/invoices/not-an-id" })).toBe("/fees/invoices/not-an-id");
+      expect(resolveDeepLink({ path: "/fees/invoices/not-an-id" })).not.toContain("/family/");
+      expect(resolveDeepLink({ path: `/s/Bad_Slug/fees/runs/${id}` })).toBe(`/s/Bad_Slug/fees/runs/${id}`);
+    });
+  });
+
   describe("announcement links", () => {
     const schoolId = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f01";
     const id = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f09";
@@ -139,6 +172,30 @@ describe("resolveDeepLink", () => {
     it("opens the calendar itself for the bare path", () => {
       expect(resolveDeepLink({ path: "/calendar" })).toBe("/calendar");
       expect(resolveDeepLink({ path: "/calendar?x=1" })).toBe("/calendar");
+    });
+  });
+
+  describe("timetable links", () => {
+    const classId = "11111111-2222-3333-4444-555555555555";
+
+    it("opens the workspace timetable of the notification's school, with the day when there is one", () => {
+      expect(deepLinkNeedsSchool({ path: "/timetable" })).toBe(true);
+      expect(deepLinkNeedsSchool({ path: "/timetable?date=2026-12-03" })).toBe(true);
+      expect(resolveDeepLink({ path: "/timetable" }, { schoolSlug: "sunrise" })).toBe("/s/sunrise/timetable");
+      expect(resolveDeepLink({ path: "/timetable?date=2026-12-03" }, { schoolSlug: "sunrise" })).toBe("/s/sunrise/timetable?date=2026-12-03");
+    });
+
+    it("has nowhere to go without the school's slug", () => {
+      expect(resolveDeepLink({ path: "/timetable" })).toBeNull();
+      expect(resolveDeepLink({ path: "/timetable" }, { schoolSlug: "Bad Slug!" })).toBeNull();
+    });
+
+    it("sends a guardian's class link to the family timetable and copies nothing but a plain date", () => {
+      expect(deepLinkNeedsSchool({ path: `/timetable/classes/${classId}?date=2026-12-03` })).toBe(false);
+      expect(resolveDeepLink({ path: `/timetable/classes/${classId}?date=2026-12-03` })).toBe("/family/timetable?date=2026-12-03");
+      expect(resolveDeepLink({ path: `/timetable/classes/${classId}` })).toBe("/family/timetable");
+      expect(resolveDeepLink({ path: `/timetable/classes/${classId}?date=x&next=//evil.example` })).toBe("/family/timetable");
+      expect(resolveDeepLink({ path: "/timetable?date=2026-12-03&x=1" }, { schoolSlug: "sunrise" })).toBe("/s/sunrise/timetable?date=2026-12-03");
     });
   });
 

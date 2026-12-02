@@ -26,6 +26,16 @@ class MagicBytesTest {
 	}
 
 	@Test
+	void audioIsRecognisedByItsSignatureAndAByteOrderMarkIsNotAnMp3() {
+		assertThat(MagicBytes.detect("ID3\u0004\0\0\0\0\0\0".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1))).containsExactly("audio/mpeg");
+		assertThat(MagicBytes.detect(new byte[] { (byte) 0xFF, (byte) 0xFB, (byte) 0x90, 0, 0, 0 })).containsExactly("audio/mpeg");
+		assertThat(MagicBytes.detect("OggS\0\2\0\0".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1))).containsExactly("audio/ogg");
+		assertThat(MagicBytes.detect("RIFF\u0024\0\0\0WAVEfmt ".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1))).containsExactly("audio/wav");
+		// the UTF-16 byte order mark (FF FE) must stay a text file, never audio
+		assertThat(MagicBytes.detect(new byte[] { (byte) 0xFF, (byte) 0xFE, 1, 0, 2, 0, 0, 0 })).isEmpty();
+	}
+
+	@Test
 	void anExecutableOrScriptIsNotAnAcceptedType() {
 		assertThat(MagicBytes.detect(new byte[] { 'M', 'Z', (byte) 0x90, 0, 3, 0, 0, 0 })).isEmpty();
 		assertThat(MagicBytes.detect(new byte[] { 0x7F, 'E', 'L', 'F', 2, 1, 1, 0 })).isEmpty();

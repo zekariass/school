@@ -24,7 +24,6 @@ public final class PendingModules {
 			Map.entry("audit", "the append-only audit log (actor ids, addresses); a legal record: counsel decides its period (U-59)"),
 			Map.entry("authorization", "role assignments of staff; an erased administrator's roles must be revoked first"),
 			Map.entry("calendar", "events, participants and answers; personal events"),
-			Map.entry("curriculum", "learning evidence of students (a result or an attempt against an objective) and who tagged what (M16a)"),
 			Map.entry("communications", "announcements written, recipients, acknowledgements, SMS opt-outs"),
 			Map.entry("engagement", "the append-only points ledger, balances and badges of students"),
 			Map.entry("fees", "fee assignments, discounts, invoices and statements of students (financial records with a child's data, M31a; "

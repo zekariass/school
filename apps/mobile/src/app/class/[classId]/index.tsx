@@ -17,6 +17,8 @@ import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
 import { canEditRoster, teacherNames } from '@/lib/people/classes';
 import { useClassDetail, useClassTeachers, useMyClass, useRoster } from '@/lib/people/queries';
 import { useAttentionOperations } from '@/lib/sync/runtime';
+import { useAssignmentsAvailable } from '@/lib/assignments/queries';
+import { useTimetableCapabilities } from '@/lib/timetable/queries';
 import { isRollOp } from '@/lib/sync/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
@@ -30,6 +32,8 @@ export default function ClassDetail() {
   const detail = useClassDetail(schoolId, classId);
   const teachers = useClassTeachers(schoolId, classId);
   const roster = useRoster(schoolId, classId);
+  const timetable = useTimetableCapabilities(schoolId);
+  const assignmentsOn = useAssignmentsAvailable(schoolId && classId ? { schoolId, classId } : null);
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   const attentionCount = useAttentionOperations().filter((op) => isRollOp(op) && op.classId === classId).length;
@@ -123,6 +127,31 @@ export default function ClassDetail() {
                     tone: 'destructive',
                     onPress: () => router.push({ pathname: '/class/[classId]/absences', params: { classId: cls.id } }),
                   },
+                  // The class's assignments (read and review; setting new work stays on the web): only after the API answered the
+                  // one-item read, so a school that has not turned them on shows no tile.
+                  ...(assignmentsOn
+                    ? [
+                        {
+                          key: 'assignments',
+                          label: t('mobile.assignments.class.open'),
+                          icon: { ios: 'checklist', android: 'assignment' } as const,
+                          tone: 'info' as const,
+                          onPress: () => router.push({ pathname: '/assignments/class/[classId]', params: { classId: cls.id, schoolId: cls.schoolId } }),
+                        },
+                      ]
+                    : []),
+                  // The class's timetable: only when the school's capabilities say it is on (it ships off).
+                  ...(timetable.data?.enabled === true
+                    ? [
+                        {
+                          key: 'timetable',
+                          label: t('mobile.timetable.classOpen'),
+                          icon: { ios: 'calendar.badge.clock', android: 'calendar_clock' } as const,
+                          tone: 'primary' as const,
+                          onPress: () => router.push({ pathname: '/timetable/classes/[classId]', params: { classId: cls.id, schoolId: cls.schoolId } }),
+                        },
+                      ]
+                    : []),
                   {
                     key: 'toolkit',
                     label: t('mobile.toolkit.open'),
