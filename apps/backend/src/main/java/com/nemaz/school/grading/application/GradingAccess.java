@@ -78,6 +78,11 @@ public class GradingAccess {
 		return this.gate.can(user, schoolId, Permissions.SCHOOL_GRADING_MANAGE);
 	}
 
+	/** Holds {@code school.grading.approve} (M40): approves marklists and amendments; never one's own submission or request. */
+	boolean canApprove(CurrentUser user, UUID schoolId) {
+		return this.gate.can(user, schoolId, Permissions.SCHOOL_GRADING_APPROVE);
+	}
+
 	boolean canReadAll(CurrentUser user, UUID schoolId) {
 		return canManage(user, schoolId) || this.gate.can(user, schoolId, Permissions.SCHOOL_GRADING_READ);
 	}

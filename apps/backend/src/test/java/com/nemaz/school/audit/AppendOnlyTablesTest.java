@@ -219,7 +219,8 @@ class AppendOnlyTablesTest {
 			}).map((f) -> f.getFileName().toString()).sorted().toList();
 		}
 		// t6 governance (M21a): the portfolio retention, which is also the portfolio erasure of a data-subject request
-		assertThat(users).containsExactly("ModerationRetention.java", "PortfolioRetention.java", "SafeguardingRetention.java");
+		// t1 marklists (M40): the grading retention, which purges the ledger of amendments to published results
+		assertThat(users).containsExactly("GradingRetention.java", "ModerationRetention.java", "PortfolioRetention.java", "SafeguardingRetention.java");
 	}
 
 	/** t6 governance (M21a): portfolio_approvals refuses UPDATE and DELETE, and lets a retention transaction delete. */

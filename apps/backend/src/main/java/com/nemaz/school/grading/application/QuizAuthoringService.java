@@ -196,6 +196,13 @@ public class QuizAuthoringService {
 		if (r.academicPeriodId() != null && !this.assessments.periodOfClass(schoolId, classId, r.academicPeriodId())) {
 			throw ApiException.badRequest("grading.period_invalid");
 		}
+		if (l.assessment().componentId() != null) {
+			// t1 marklists (M40): the assessment of a quiz that belongs to a plan changes neither its period nor anything once the marklist is locked
+			this.assessments.requireMarksOpen(l.assessment().id());
+			if (r.academicPeriodId() != null && !r.academicPeriodId().equals(l.assessment().periodId())) {
+				throw ApiException.conflict("grading.assessment_in_plan");
+			}
+		}
 		String title = q.title();
 		if (r.title() != null) {
 			title = PlainText.clean(r.title());

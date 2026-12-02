@@ -77,8 +77,11 @@ public class PeriodGradeService {
 
 	private final Clock clock;
 
+	private final PlanQueries plans;
+
 	PeriodGradeService(JdbcClient jdbc, AuditLog audit, GradingAccess access, AssessmentService assessments, GradingScales scales,
-			SettingsService settings, ApplicationEventPublisher events, Clock clock) {
+			SettingsService settings, ApplicationEventPublisher events, Clock clock, PlanQueries plans) {
+		this.plans = plans;
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.access = access;
@@ -201,6 +204,10 @@ public class PeriodGradeService {
 		GradingAccess.requireOpen(rights);
 		requireGroup(schoolId, classId, r.subjectId(), r.academicPeriodId());
 		AdvisoryLocks.acquire(this.jdbc, "grading.period:" + classId + ":" + r.subjectId() + ":" + r.academicPeriodId());
+		if (this.plans.countingPlan(classId, r.subjectId(), r.academicPeriodId()).isPresent()) {
+			// a subject with an assessment plan is published through its marklist (M40)
+			throw ApiException.conflict("grading.marklist_required");
+		}
 		int counted = countedAssessments(classId, r.subjectId(), r.academicPeriodId()).size();
 		if (counted == 0) {
 			throw ApiException.conflict("grading.nothing_to_publish");
@@ -250,6 +257,9 @@ public class PeriodGradeService {
 		}
 		requireGroup(schoolId, classId, r.subjectId(), r.academicPeriodId());
 		AdvisoryLocks.acquire(this.jdbc, "grading.period:" + classId + ":" + r.subjectId() + ":" + r.academicPeriodId());
+		if (this.plans.countingPlan(classId, r.subjectId(), r.academicPeriodId()).isPresent()) {
+			throw ApiException.conflict("grading.marklist_required");
+		}
 		int back = this.jdbc.sql("""
 				update period_grades set status = 'DRAFT', published_at = null, updated_at = now(), version = version + 1
 				where class_id = :class and subject_id = :subject and academic_period_id = :period and status = 'PUBLISHED'""")
@@ -284,6 +294,18 @@ public class PeriodGradeService {
 		if (published) {
 			throw ApiException.conflict("grading.period_grades_published");
 		}
+		boolean finalLine = this.jdbc.sql("""
+				select exists (select 1 from period_grades where class_id = :class and subject_id = :subject and academic_period_id = :period
+				  and status = 'FINAL')""")
+			.param("class", classId)
+			.param("subject", subjectId)
+			.param("period", periodId)
+			.query(Boolean.class)
+			.single();
+		if (finalLine) {
+			// the lines of a submitted marklist change only after it is reopened (M40)
+			throw ApiException.conflict("grading.marklist_locked");
+		}
 	}
 
 	private record Line(UUID id, UUID subjectId, GradeStatus status, int version) {
@@ -306,6 +328,9 @@ public class PeriodGradeService {
 		GradingAccess.requireOpen(rights);
 		if (line.status() == GradeStatus.PUBLISHED) {
 			throw ApiException.conflict("grading.period_grades_published");
+		}
+		if (line.status() == GradeStatus.FINAL) {
+			throw ApiException.conflict("grading.marklist_locked");
 		}
 		return line;
 	}
@@ -341,7 +366,11 @@ public class PeriodGradeService {
 	}
 
 	/** Starts from the marks: the lines of the group are written whole, so a repeat gives the same lines. Returns the assessments counted. */
-	private int recompute(UUID schoolId, UUID classId, UUID subjectId, UUID periodId) {
+	int recompute(UUID schoolId, UUID classId, UUID subjectId, UUID periodId) {
+		PlanQueries.PlanRow plan = this.plans.countingPlan(classId, subjectId, periodId).orElse(null);
+		if (plan != null) {
+			return recomputePlan(schoolId, classId, plan, null);
+		}
 		List<Counted> counted = countedAssessments(classId, subjectId, periodId);
 		List<UUID> students = this.jdbc.sql("select student_id from class_students where class_id = :class and status = 'ACTIVE' order by student_id")
 			.param("class", classId)
@@ -392,6 +421,108 @@ public class PeriodGradeService {
 				.update();
 		}
 		return counted.size();
+	}
+
+	// --- the plan path (M40) -----------------------------------------------------------------------------
+
+	/**
+	 * The period lines of a group that has an ACTIVE or LOCKED assessment plan: the weighted components of the plan, computed from the
+	 * marks (never by deltas) and rounded once by the rule of the plan's scheme (else the school's default). Only the assessments that
+	 * belong to a component and are being graded or published count. {@code onlyStudent} recomputes one line (an amendment) and leaves
+	 * the others alone. Returns the number of assessments that counted.
+	 */
+	int recomputePlan(UUID schoolId, UUID classId, PlanQueries.PlanRow plan, UUID onlyStudent) {
+		List<UUID> students = (onlyStudent != null) ? List.of(onlyStudent) : activeStudents(classId);
+		Map<UUID, PlanMath.PeriodScore> scores = planScores(schoolId, plan, students);
+		Scale scale = this.scales.forAssessment(schoolId, plan.schemeId()).orElse(null);
+		int places = (scale != null) ? scale.places() : 2;
+		RoundingMode mode = (scale != null) ? scale.mode() : RoundingMode.HALF_UP;
+		Map<UUID, BigDecimal> overrides = new HashMap<>();
+		this.jdbc.sql("select student_id, final_score from period_grades where class_id = :class and subject_id = :subject and academic_period_id = :period and final_score is not null")
+			.param("class", classId)
+			.param("subject", plan.subjectId())
+			.param("period", plan.periodId())
+			.query((rs, i) -> {
+				overrides.put(Rows.uuid(rs, "student_id"), rs.getBigDecimal("final_score"));
+				return 0;
+			})
+			.list();
+		UUID marklist = this.plans.marklistOfGroup(classId, plan.subjectId(), plan.periodId()).map(PlanQueries.MarklistRow::id).orElse(null);
+		Instant now = this.clock.instant();
+		for (UUID student : students) {
+			BigDecimal computed = PlanMath.round(scores.get(student).percent(), places, mode);
+			BigDecimal counts = (overrides.get(student) != null) ? overrides.get(student) : computed;
+			this.jdbc.sql("""
+					insert into period_grades (id, school_id, student_id, class_id, subject_id, academic_period_id, computed_score, grade_label, computed_at, status, marklist_id)
+					values (:id, :school, :student, :class, :subject, :period, :computed, :label, :at, 'DRAFT', :marklist)
+					on conflict (student_id, subject_id, academic_period_id, class_id) do update
+					  set computed_score = excluded.computed_score, grade_label = excluded.grade_label, computed_at = excluded.computed_at,
+					      marklist_id = excluded.marklist_id, updated_at = now(), version = period_grades.version + 1""")
+				.param("id", Ids.newId())
+				.param("school", schoolId)
+				.param("student", student)
+				.param("class", classId)
+				.param("subject", plan.subjectId())
+				.param("period", plan.periodId())
+				.param("computed", computed)
+				.param("label", label(scale, counts))
+				.param("at", java.sql.Timestamp.from(now))
+				.param("marklist", marklist)
+				.update();
+		}
+		return countedPlanAssessments(plan.id()).stream().mapToInt((c) -> c.assessments().size()).sum();
+	}
+
+	List<UUID> activeStudents(UUID classId) {
+		return this.jdbc.sql("select student_id from class_students where class_id = :class and status = 'ACTIVE' order by student_id")
+			.param("class", classId)
+			.query(UUID.class)
+			.list();
+	}
+
+	/** The components of the plan with the assessments that count (being graded or published), for the arithmetic. */
+	List<PlanMath.Component> countedPlanAssessments(UUID planId) {
+		Map<UUID, List<PlanMath.Assessment>> byComponent = new HashMap<>();
+		this.jdbc.sql("""
+				select a.id, a.assessment_plan_component_id as component_id, a.max_score from assessments a
+				join assessment_plan_components c on c.id = a.assessment_plan_component_id and c.school_id = a.school_id
+				where c.plan_id = :plan and a.status in ('GRADING', 'PUBLISHED') and a.max_score > 0 order by a.id""")
+			.param("plan", planId)
+			.query((rs, i) -> {
+				byComponent.computeIfAbsent(Rows.uuid(rs, "component_id"), (k) -> new java.util.ArrayList<>())
+					.add(new PlanMath.Assessment(Rows.uuid(rs, "id"), rs.getBigDecimal("max_score")));
+				return 0;
+			})
+			.list();
+		List<PlanMath.Component> out = new java.util.ArrayList<>();
+		for (PlanQueries.ComponentRow c : this.plans.components(planId)) {
+			out.add(new PlanMath.Component(c.id(), c.weightPct(), c.dropLowestN(), byComponent.getOrDefault(c.id(), List.of())));
+		}
+		return out;
+	}
+
+	/** Each student's components and score (not yet rounded) from the marks of the plan's assessments. */
+	Map<UUID, PlanMath.PeriodScore> planScores(UUID schoolId, PlanQueries.PlanRow plan, List<UUID> students) {
+		List<PlanMath.Component> components = countedPlanAssessments(plan.id());
+		List<UUID> assessmentIds = components.stream().flatMap((c) -> c.assessments().stream()).map(PlanMath.Assessment::id).toList();
+		Map<UUID, Map<UUID, PlanMath.Mark>> marks = new HashMap<>();
+		if (!assessmentIds.isEmpty() && !students.isEmpty()) {
+			this.jdbc.sql("select assessment_id, student_id, score, is_absent, is_excused from assessment_results where assessment_id in (:ids) and student_id in (:students)")
+				.param("ids", assessmentIds)
+				.param("students", students)
+				.query((rs, i) -> {
+					marks.computeIfAbsent(Rows.uuid(rs, "student_id"), (k) -> new HashMap<>())
+						.put(Rows.uuid(rs, "assessment_id"), new PlanMath.Mark(rs.getBigDecimal("score"), rs.getBoolean("is_absent"), rs.getBoolean("is_excused")));
+					return 0;
+				})
+				.list();
+		}
+		boolean absentAsZero = this.settings.getBoolean(ABSENT_AS_ZERO, SettingScope.school(schoolId));
+		Map<UUID, PlanMath.PeriodScore> out = new HashMap<>();
+		for (UUID student : students) {
+			out.put(student, PlanMath.periodScore(components, marks.getOrDefault(student, Map.of()), absentAsZero));
+		}
+		return out;
 	}
 
 	/** The weighted mean percentage of the marks the student has, or null when none counts. */
