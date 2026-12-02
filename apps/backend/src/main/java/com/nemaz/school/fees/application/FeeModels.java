@@ -171,7 +171,7 @@ public final class FeeModels {
 
 	// --- assignments ----------------------------------------------------------------------------------
 
-	@Schema(description = "Assigns an ACTIVE fee structure to an ACTIVE student of the school for the structure's academic year. optionalItemIds are the optional structure items the student takes (transport, meals)")
+	@Schema(name = "FeeAssignmentRequest", description = "Assigns an ACTIVE fee structure to an ACTIVE student of the school for the structure's academic year. optionalItemIds are the optional structure items the student takes (transport, meals)")
 	public record AssignmentRequest(@NotNull UUID studentId, @NotNull UUID feeStructureId, UUID paymentPlanId, LocalDate effectiveOn,
 			@Size(max = 60) List<UUID> optionalItemIds) {
 	}
@@ -187,6 +187,7 @@ public final class FeeModels {
 	public record OptionalItemsRequest(@NotNull @Size(max = 60) List<UUID> optionalItemIds) {
 	}
 
+	@Schema(name = "FeeAssignmentView")
 	public record AssignmentView(@NotNull UUID id, @NotNull UUID studentId, @NotNull String studentName,
 			@NotNull UUID academicYearId, @NotNull UUID feeStructureId, UUID paymentPlanId, @NotNull AssignmentStatus status,
 			@NotNull LocalDate effectiveOn, LocalDate endedOn, @NotNull List<UUID> optionalItemIds) {
