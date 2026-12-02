@@ -20,6 +20,8 @@ insert into feature_definitions (key, description, default_enabled) values
   ('library',         'Digital library (P2)', false),
   ('assignments',     'Assignments, assessment and grading (P2)', false),
   ('payments',        'Payments and school fees (P3, P5)', false),
+  -- t2 timetable (M37a): ships off, entitled from SCHOOL_BASIC (R__30)
+  ('timetable',       'School timetable: bell schedules, rooms, weekly lessons, substitutions (P2)', false),
   ('max_students',    'Capacity entitlement: maximum active students (limit_value)', true),
   ('storage_bytes',   'Capacity entitlement: media storage in bytes (limit_value)', true)
 on conflict (key) do update
@@ -237,6 +239,10 @@ from (values
   ('portfolio.comments.guardians_enabled', 'portfolio',
    '{"type": "boolean"}', 'true',
    'Guardians may leave encouraging comments on their child''s approved portfolio items'),
+  -- t2 timetable (M37a)
+  ('timetable.notify_guardians', 'timetable',
+   '{"type": "boolean"}', 'true',
+   'Tell the guardians of a class (once per change) when one of its lessons is cancelled, given to a substitute or moved to another room for a date; the text only says that a lesson changed, never why'),
   ('classes.teachers_can_create', 'classes',
    '{"type": "boolean"}', 'true',
    'Teachers of the school may create their own classes (they become the lead teacher)'),
@@ -304,6 +310,14 @@ on conflict (key) do update
       default_value = excluded.default_value,
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
+
+-- t1 curriculum (M16a): the curriculum module ships switched off (default false). A school gets it only when a platform
+-- administrator enables it for the school (feature override) and its plan entitles it (R__30_subscription_plans.sql).
+insert into feature_definitions (key, description, default_enabled) values
+  ('curriculum', 'National curriculum catalogue, objective tagging and learning evidence (P2, off until enabled per school)', false)
+on conflict (key) do update
+  set description = excluded.description,
+      default_enabled = excluded.default_enabled;
 
 -- t6 governance (M21a, docs/Database_Design.md §4.18): the two switches of data governance, both OFF until counsel has reviewed
 -- the retention periods and the request process (U-10, U-59). Retention can be switched on per country (a country whose review
