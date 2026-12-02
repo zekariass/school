@@ -55,6 +55,12 @@ $$;
 create trigger tr_payments_school_invoice before insert or update of payable_type, payable_id, invoice_id on payments
   for each row execute function payments_school_invoice();
 
+-- one checkout per invoice at a time, whichever payable it names (the whole invoice or one instalment): the read check in the
+-- fees module answers the common case with a clear code, this index decides the race of two starts at the same moment (the
+-- core's insert does nothing on a conflict and answers 409 payment.in_progress)
+create unique index ux_payments_live_invoice on payments (invoice_id)
+  where invoice_id is not null and status in ('INITIATED', 'PENDING');
+
 -- an instalment is addressed together with its invoice, so an allocation can never name another invoice's instalment
 alter table invoice_installments add constraint ux_invoice_installments_id_invoice unique (id, invoice_id);
 

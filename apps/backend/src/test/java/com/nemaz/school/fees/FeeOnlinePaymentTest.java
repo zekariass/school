@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.nemaz.school.IntegrationTest;
+import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.payments.PaymentSucceeded;
 import com.nemaz.school.support.NotificationFanoutSupport;
 import com.nemaz.school.support.Persona;
@@ -15,9 +16,11 @@ import tools.jackson.databind.JsonNode;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpMethod;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 /**
@@ -162,6 +165,14 @@ class FeeOnlinePaymentTest extends FeePaymentsTestSupport {
 		assertThat(codeOf(HttpMethod.POST, "/api/v1/payments", mother, body("payableType", "SCHOOL_INVOICE", "payableId", invoice), 409))
 			.isEqualTo("fee.payment_in_progress");
 		UUID payment = id(open);
+		// two starts at the same moment pass the read check together: the database keeps one live checkout per invoice
+		assertThatThrownBy(() -> this.jdbc.update("""
+				insert into payments (id, payable_type, payable_id, school_id, country_code, payer_id, provider_code, amount_minor,
+				                      currency_code, status, verification_status, merchant_reference, idempotency_key, initiated_at, expires_at)
+				select ?, 'SCHOOL_INVOICE', ?, school_id, country_code, payer_id, provider_code, 45000, currency_code, 'INITIATED',
+				       'PENDING', ?, ?, now(), now() + interval '15 minutes'
+				from payments where id = ?""", Ids.newId(), invoice, "race-" + Ids.newId(), "race-" + Ids.newId(), payment))
+			.isInstanceOf(DuplicateKeyException.class);
 		this.provider.succeed(reference(payment));
 		confirm(mother, payment);
 		awaitReceipt(payment);
