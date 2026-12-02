@@ -243,20 +243,39 @@ public class CurriculumBrowser {
 		return CursorPage.fromOverfetch(rows, size, (o) -> Cursors.encode(o.id().toString()));
 	}
 
+	private static final String PLATFORM_VERSION_SELECT = """
+			select v.id, v.name, v.version_label, v.effective_from, v.effective_to, v.status, v.source, v.owner, v.license,
+			       v.version as row_version, v.activated_at, v.retired_at,
+			       es.id as system_id, es.code as system_code, es.name as system_name, es.country_code as system_country,
+			       (select count(*) from academic_levels x where x.curriculum_version_id = v.id) as levels,
+			       (select count(*) from curriculum_subjects x where x.curriculum_version_id = v.id) as subjects,
+			       (select count(*) from curriculum_topics x where x.curriculum_version_id = v.id) as topics,
+			       (select count(*) from learning_objectives x where x.curriculum_version_id = v.id) as objectives
+			from curriculum_versions v join education_systems es on es.id = v.education_system_id""";
+
+	private static PlatformVersionView platformVersion(java.sql.ResultSet rs) throws java.sql.SQLException {
+		return new PlatformVersionView(Rows.uuid(rs, "id"), system(rs), rs.getString("name"), rs.getString("version_label"),
+				Rows.date(rs, "effective_from"), Rows.date(rs, "effective_to"), rs.getString("status"), rs.getString("source"),
+				rs.getString("owner"), rs.getString("license"), rs.getLong("levels"), rs.getLong("subjects"), rs.getLong("topics"),
+				rs.getLong("objectives"), rs.getInt("row_version"), Rows.instant(rs, "activated_at"), Rows.instant(rs, "retired_at"));
+	}
+
+	/** One version whatever its status (platform.curriculum.manage); 404 curriculum.version_not_found. */
+	public PlatformVersionView platformVersion(UUID versionId) {
+		return this.jdbc.sql(PLATFORM_VERSION_SELECT + " where v.id = :id")
+			.param("id", versionId)
+			.query((rs, i) -> platformVersion(rs))
+			.optional()
+			.orElseThrow(() -> ApiException.notFound("curriculum.version_not_found"));
+	}
+
 	/** Every version whatever its status (platform.curriculum.manage), newest first. */
 	public CursorPage<PlatformVersionView> platformVersions(UUID educationSystemId, String status, String cursor, Integer limit) {
 		int size = Cursors.clampLimit(limit);
 		if (status != null && !List.of("DRAFT", "ACTIVE", "RETIRED").contains(status)) {
 			throw ApiException.badRequest("curriculum.status_invalid");
 		}
-		StringBuilder sql = new StringBuilder("""
-				select v.id, v.name, v.version_label, v.effective_from, v.effective_to, v.status, v.source, v.owner, v.license,
-				       es.id as system_id, es.code as system_code, es.name as system_name, es.country_code as system_country,
-				       (select count(*) from academic_levels x where x.curriculum_version_id = v.id) as levels,
-				       (select count(*) from curriculum_subjects x where x.curriculum_version_id = v.id) as subjects,
-				       (select count(*) from curriculum_topics x where x.curriculum_version_id = v.id) as topics,
-				       (select count(*) from learning_objectives x where x.curriculum_version_id = v.id) as objectives
-				from curriculum_versions v join education_systems es on es.id = v.education_system_id where true""");
+		StringBuilder sql = new StringBuilder(PLATFORM_VERSION_SELECT + " where true");
 		if (educationSystemId != null) {
 			sql.append(" and v.education_system_id = :system");
 		}
@@ -277,10 +296,7 @@ public class CurriculumBrowser {
 		if (cursor != null) {
 			spec = spec.param("after", uuidOf(Cursors.decode(cursor, 1).getFirst()));
 		}
-		List<PlatformVersionView> rows = spec.query((rs, i) -> new PlatformVersionView(Rows.uuid(rs, "id"), system(rs),
-				rs.getString("name"), rs.getString("version_label"), Rows.date(rs, "effective_from"), Rows.date(rs, "effective_to"),
-				rs.getString("status"), rs.getString("source"), rs.getString("owner"), rs.getString("license"), rs.getLong("levels"),
-				rs.getLong("subjects"), rs.getLong("topics"), rs.getLong("objectives"))).list();
+		List<PlatformVersionView> rows = spec.query((rs, i) -> platformVersion(rs)).list();
 		return CursorPage.fromOverfetch(rows, size, (v) -> Cursors.encode(v.id().toString()));
 	}
 

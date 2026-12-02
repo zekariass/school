@@ -77,6 +77,8 @@ final class PurposeRules {
 		RULES.put(MediaPurpose.IMPORT_FILE, new Rule(school, mimeLimits(IMPORT_FILE_MAX, MimeCatalog.CSV,
 				MimeCatalog.TEXT_PLAIN, MimeCatalog.MS_EXCEL, MimeCatalog.XLSX)));
 		RULES.put(MediaPurpose.SAFEGUARDING, new Rule(school, imagesAndPdf));
+		// ID card photos (M35): images only, re-encoded variants (never the original), uploaded for a school.
+		RULES.put(MediaPurpose.ID_PHOTO, new Rule(school, images));
 		RULES.put(MediaPurpose.REPORT, new Rule(school, mimeLimits(PDF_MAX, MimeCatalog.PDF)));
 	}
 

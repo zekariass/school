@@ -697,6 +697,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/children/{studentId}/id-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The cards of the guardian's own child (an ACTIVE, not custody-restricted link): never the QR. 404 student.not_found for anybody else, whatever the child's id */
+        get: operations["listChildIdCards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/classes": {
         parameters: {
             query?: never;
@@ -932,6 +949,23 @@ export interface paths {
         put?: never;
         /** Redeem an invitation link token or printed parent code as the signed-in adult (STANDARD account with a verified phone or email, which is the proof). Creates a PENDING link (or returns the existing one); unknown, expired or used-up invitations are 404 invitation.not_found */
         post: operations["redeemGuardianInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/id-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own cards (as a student or as a staff member), newest first, with their state: ACTIVE, EXPIRED, REPLACED or REVOKED. Never the QR */
+        get: operations["listMyIdCards"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1587,6 +1621,113 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/curriculum/levels/{levelId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes a level of a DRAFT version that no topic uses (409 curriculum.in_use) */
+        delete: operations["deleteCurriculumLevel"];
+        options?: never;
+        head?: never;
+        /** Changes a level of a DRAFT version (not its code) */
+        patch: operations["updateCurriculumLevel"];
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/objectives/{objectiveId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes a learning objective of a DRAFT version */
+        delete: operations["deleteCurriculumObjective"];
+        options?: never;
+        head?: never;
+        /** Changes a learning objective of a DRAFT version (not its topic) */
+        patch: operations["updateCurriculumObjective"];
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/subjects/{subjectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes a subject of a DRAFT version that no topic uses (409 curriculum.in_use) */
+        delete: operations["deleteCurriculumSubject"];
+        options?: never;
+        head?: never;
+        /** Changes the name of a subject of a DRAFT version */
+        patch: operations["updateCurriculumSubject"];
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/systems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every education system (active or not), newest first, with its country (absent: international) and its number of versions */
+        get: operations["listCurriculumEducationSystems"];
+        put?: never;
+        /** Creates an education system (the code is unique; countryCode absent for an international one). 422 curriculum.country_unknown, 409 curriculum.system_code_taken */
+        post: operations["createCurriculumEducationSystem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/systems/{systemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes the name, the description or whether the system is active (an inactive one is offered to no school). expectedVersion: 409 curriculum.version_conflict when the system changed meanwhile */
+        patch: operations["updateCurriculumEducationSystem"];
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/topics/{topicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes a topic of a DRAFT version that has no sub-topics and no objectives (409 curriculum.in_use) */
+        delete: operations["deleteCurriculumTopic"];
+        options?: never;
+        head?: never;
+        /** Changes the code, title or position of a topic of a DRAFT version */
+        patch: operations["updateCurriculumTopic"];
+        trace?: never;
+    };
     "/api/v1/platform/curriculum/versions": {
         parameters: {
             query?: never;
@@ -1597,7 +1738,184 @@ export interface paths {
         /** Every curriculum version whatever its status (DRAFT, ACTIVE, RETIRED), newest first, with its source, owner, licence and the number of levels, subjects, topics and objectives. Optional educationSystemId and status filters. platform.curriculum.manage (platform administrators) */
         get: operations["listPlatformCurriculumVersions"];
         put?: never;
+        /** Creates an empty DRAFT version of an active education system (nothing is visible to a school until it is activated). 409 curriculum.version_label_taken, 422 curriculum.system_inactive|dates_invalid */
+        post: operations["createCurriculumVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One version whatever its status, with source, owner, licence and the counts of its content */
+        get: operations["getPlatformCurriculumVersion"];
+        put?: never;
         post?: never;
+        /** Deletes a DRAFT version with its content. An ACTIVE or RETIRED version is never deleted (409 curriculum.version_not_editable) */
+        delete: operations["deleteCurriculumVersion"];
+        options?: never;
+        head?: never;
+        /** Changes a version's details. A DRAFT: everything. An ACTIVE version: only name, source, owner, licence and effectiveTo (409 curriculum.version_not_editable for its label or start date). A RETIRED one: nothing. expectedVersion: 409 curriculum.version_conflict */
+        patch: operations["updateCurriculumVersion"];
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DRAFT to ACTIVE: schools may adopt it and tag against it from its effective-from date, and its content is fixed. 409 curriculum.version_not_draft, 422 curriculum.version_empty (it needs a level, a subject and an objective) */
+        post: operations["activateCurriculumVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/clone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Creates a new DRAFT with a copy of every level, subject, topic and objective of this version (any status): how a syllabus changes, because an ACTIVE version's content is immutable */
+        post: operations["cloneCurriculumVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Imports a CSV file (UTF-8, at most 10 MB, columns type, code, parent_code, subject_code, level_code, sequence, label_<language>, objective_type, standard_reference, age_min, age_max; type is LEVEL, SUBJECT, TOPIC or OBJECTIVE) into a DRAFT version. dryRun=true (the default) only reports what a commit would create, update and leave alone; dryRun=false writes everything in one transaction when not one row has a problem (committed tells). Importing the same file again changes nothing; rows absent from the file are never deleted. Row problems are codes with a message in the reader's language. 409 curriculum.version_not_editable (not a DRAFT), 400 curriculum.import_empty|import_too_large */
+        post: operations["importCurriculumVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The committed imports of a version, newest first: when, by whom, the file's SHA-256 and the counts (never the file) */
+        get: operations["listCurriculumImportRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The levels of a version whatever its status (at most 200) */
+        get: operations["listPlatformCurriculumLevels"];
+        put?: never;
+        /** Adds a level to a DRAFT version. 409 curriculum.version_not_editable|code_taken */
+        post: operations["createCurriculumLevel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/objectives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The objectives directly under one topic of a version whatever its status, a page at a time */
+        get: operations["listPlatformCurriculumObjectives"];
+        put?: never;
+        /** Adds a learning objective under a topic of a DRAFT version */
+        post: operations["createCurriculumObjective"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ACTIVE to RETIRED: no new tags or adoptions; existing tags, evidence, mastery and adoptions keep their meaning. The effective end is the given date, else today (UTC). 409 curriculum.version_not_active */
+        post: operations["retireCurriculumVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/subjects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The subjects of a version whatever its status (at most 200) */
+        get: operations["listPlatformCurriculumSubjects"];
+        put?: never;
+        /** Adds a subject to a DRAFT version */
+        post: operations["createCurriculumSubject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Topics of a version whatever its status, in teaching order, a page at a time (parentTopicId, subjectId, levelId narrow it) */
+        get: operations["listPlatformCurriculumTopics"];
+        put?: never;
+        /** Adds a topic (a subject at a level, optionally under a parent topic of the same subject and level, at most 8 deep) to a DRAFT version */
+        post: operations["createCurriculumTopic"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4542,6 +4860,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/curriculum/adoptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The curriculum versions this school follows or followed, newest first (at most 200). School staff of a school with the feature on */
+        get: operations["listCurriculumAdoptions"];
+        put?: never;
+        /** The school adopts an ACTIVE version of an education system available to it (from adoptedFrom, default today in the school's zone). 404 curriculum.version_not_found for a draft, a retired version or a system the school may not use, 409 curriculum.adoption_overlaps. school.curriculum.manage */
+        post: operations["adoptCurriculumVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/adoptions/{adoptionId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The school stops following the version after adoptedTo (default today in the school's zone). The row stays as history; grades and subjects already mapped keep their mapping. 409 curriculum.adoption_ended. school.curriculum.manage */
+        post: operations["endCurriculumAdoption"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/curriculum/capabilities": {
         parameters: {
             query?: never;
@@ -4559,6 +4912,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/curriculum/education-system": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Chooses the education system the school follows (absent: none, so the international systems and those of its country are offered). 404 curriculum.system_not_found for a system the school may not use. school.curriculum.manage */
+        put: operations["setSchoolCurriculumEducationSystem"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/education-systems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The education systems this school may choose from (active ones that are international or of its country), with the chosen one marked. School staff */
+        get: operations["listSchoolCurriculumEducationSystems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's grades and subjects with the curriculum level and subject each is mapped to. School staff */
+        get: operations["getCurriculumMappings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/mappings/grade-levels/{gradeLevelId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Maps a grade of the school to a level of a version the school follows today (absent: removes the mapping). 404 curriculum.mapping_target_not_found, 422 curriculum.version_not_adopted. school.curriculum.manage */
+        put: operations["mapGradeLevelToCurriculum"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/mappings/subjects/{subjectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Maps a subject of the school to a subject of a version the school follows today (absent: removes the mapping). Teachers can record mastery only for subjects that are mapped. 404 curriculum.mapping_target_not_found, 422 curriculum.version_not_adopted. school.curriculum.manage */
+        put: operations["mapSubjectToCurriculum"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/mastery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A teacher records where a student stands on an objective (spec 127: only a teacher decides mastery, never automatic; evidence is not mastery). Only an ACTIVE LEAD, CO_TEACHER or SUBJECT_TEACHER (of that subject) of an active class the student is in, for a school subject mapped to the objective's subject. 403 curriculum.mastery_denied for everybody else (administrators, assistants, other teachers, students, guardians), 422 curriculum.subject_not_mapped|objective_unavailable */
+        post: operations["recordCurriculumMastery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/curriculum/objectives/search": {
         parameters: {
             query?: never;
@@ -4568,6 +5023,40 @@ export interface paths {
         };
         /** Search objectives by text (2 to 100 characters, matched against the code, the standard reference and every language of the description) in the versions that are in force today, so every hit can be used for a tag. Optional versionId, subjectId and levelId narrow it. 422 curriculum.search_invalid for a query that is too short or too long */
         get: operations["searchCurriculumObjectives"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/students/{studentId}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The results, quiz attempts and portfolio items that touched an objective for this student, newest first; subjectId narrows it. Evidence is not mastery. Same readers as the mastery: the student, their teachers and their guardians; 404 curriculum.student_not_found for everybody else */
+        get: operations["getStudentCurriculumEvidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/students/{studentId}/mastery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The student's current level on each objective (the newest decision), a page at a time; subjectId narrows it. The student, their teachers and their guardians (an active, unrestricted link with view_academics) only: 404 curriculum.student_not_found for everybody else, classmates and administrators included. The teacher's basis note and who decided are given to staff only */
+        get: operations["getStudentCurriculumMastery"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5662,6 +6151,126 @@ export interface paths {
         put?: never;
         /** End a link: access stops with the guardian's next request */
         post: operations["revokeGuardianLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/id-card-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's card templates (active ones first). school.idcards.manage */
+        get: operations["listIdCardTemplates"];
+        put?: never;
+        /** Creates a card template for students or staff: a name, a layout from a closed vocabulary (size, fields, accent token, showLogo; 400 idcard.template_invalid for anything else), whether the photo and the QR are shown and the validity in months (1 to 36, default 12). school.idcards.manage */
+        post: operations["createIdCardTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/id-card-templates/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes a template (cards already issued keep their dates); active=false retires it. 404 idcard.template_not_found. school.idcards.manage */
+        patch: operations["updateIdCardTemplate"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/id-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's cards, newest first, keyset paged: subjectType (STUDENT, STAFF) and state (ACTIVE, EXPIRED, REPLACED, REVOKED). Never the QR. school.idcards.manage */
+        get: operations["listIdCards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/id-cards/printed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Notes that cards were printed (live cards without a printed time get one). school.idcards.manage */
+        post: operations["markIdCardsPrinted"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/id-cards/sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cards for a batch (the web prints them; a server-made PDF is not built): every ACTIVE student of classId (studentIds narrows it, at most 500 in all) without a live card gets one; with replaceExisting the others get a new one and the old ends as REPLACED; without it they are listed as skipped (ALREADY_ISSUED). Every qrPayload is in this answer ONLY (Cache-Control: no-store). 409 idcard.student_not_in_class for a listed student who is not in the class. school.idcards.manage */
+        post: operations["issueIdCardSheet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/id-cards/{cardId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One card, never the QR. 404 idcard.card_not_found. school.idcards.manage */
+        get: operations["getIdCard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/id-cards/{cardId}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets (or, with mediaId null, removes) the photo of a live card without touching its QR: a READY media of purpose ID_PHOTO uploaded for this school. 409 idcard.card_not_active. school.idcards.manage */
+        put: operations["setIdCardPhoto"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7501,6 +8110,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/staff/{staffId}/id-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A staff member's cards, newest first (at most 20), never the QR. school.idcards.manage */
+        get: operations["listStaffIdCards"];
+        put?: never;
+        /** Issues a staff member's card (staffId is the school_staff id): same rules and answer as for a student. 409 idcard.person_not_active for staff who are not ACTIVE. school.idcards.manage */
+        post: operations["issueStaffIdCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/staff/{staffId}/id-cards/reissue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replaces a staff member's live card (see the student call). school.idcards.manage */
+        post: operations["reissueStaffIdCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/staff/{staffId}/id-cards/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revokes a staff member's live card and its credential. school.idcards.manage */
+        post: operations["revokeStaffIdCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/stories": {
         parameters: {
             query?: never;
@@ -7548,6 +8209,75 @@ export interface paths {
         put?: never;
         /** Record that the caller saw the story (once per viewer; only the count is ever shown, to the author and staff) */
         post: operations["markStoryViewed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/student-number-formats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's number formats, newest first (the active ones say which number the next admission of this year would get). school.idcards.manage */
+        get: operations["listStudentNumberFormats"];
+        put?: never;
+        /** Sets the school's (or a campus's) number format: prefix, two-digit year, zero-padded sequence, optional check digit. It replaces the active format of the same scope (kept as history); the sequence continues, a number is never reused. school.idcards.manage */
+        post: operations["createStudentNumberFormat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/student-number-formats/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Examples of the numbers a format would give (sequence 1, 2 and 42) for an admission year, without saving it. school.idcards.manage */
+        post: operations["previewStudentNumberFormat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/student-number-formats/{formatId}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes a format out of use: admissions are then numbered by hand until a new one is set. 409 student_number.format_inactive. school.idcards.manage */
+        post: operations["deactivateStudentNumberFormat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/student-numbers/generation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Numbers the ACTIVE and PENDING students who have none, in a fixed order (admission date, name key, id). dryRun (the default) lists the order and the first and last number and changes nothing; a run needs the expectedCount the dry run showed (409 student_number.generation_changed when it moved) and numbers at most 5000 students per call. Idempotent: a rerun finds nobody left. Audited with counts. school.idcards.manage */
+        post: operations["generateStudentNumbers"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7799,6 +8529,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/students/{studentId}/id-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The student's cards, newest first (at most 20), never the QR. school.idcards.manage; the student and guardians use GET /me/id-cards and GET /me/children/{id}/id-cards */
+        get: operations["listStudentIdCards"];
+        put?: never;
+        /** Issues the student's ID card: the template (default the newest active one), the photo (a READY ID_PHOTO media of this school, default the previous photo) and, when the template shows a QR, a new attendance credential whose token is qrPayload: a random 128-bit value, never the student number, in this answer ONLY (Cache-Control: no-store). 409 idcard.card_exists while the student has a live card (reissue instead), 409 idcard.person_not_active, 409 idcard.template_required. school.idcards.manage */
+        post: operations["issueStudentIdCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/students/{studentId}/id-cards/reissue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replaces the student's live card: it ends as REPLACED with the reason (LOST, DAMAGED, REPLACED by default, SUSPECTED_COPY, OTHER) together with its credential, and a new card is issued, in one transaction (qrPayload once, no-store). Same access as issuing */
+        post: operations["reissueStudentIdCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/students/{studentId}/id-cards/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revokes the student's live card and its credential with a reason: its next scan is refused (REJECTED_REVOKED) and logged. 404 idcard.card_not_found when there is none. school.idcards.manage */
+        post: operations["revokeStudentIdCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/students/{studentId}/login-codes": {
         parameters: {
             query?: never;
@@ -7827,6 +8609,23 @@ export interface paths {
         put?: never;
         /** Revoke every live login code of the student */
         post: operations["revokeStudentLoginCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/students/{studentId}/mark-transferred": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks the student TRANSFERRED (a status only, D39: the destination is not recorded; no request, consent or records package). In one transaction: the enrollment ends (leftOn, default today in the school's zone, not in the future; 400 student.invalid_left_date), class memberships end, login codes, the attendance credential and ID cards are revoked, the account is signed out everywhere, the guardians get one generic notification (the school's name only) and the audit row records who did it. Guardian links and the child's identity are untouched. 409 student.not_enrolled when the student is not enrolled. school.students.manage; unpaid fees never block it */
+        post: operations["markStudentTransferred"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7895,6 +8694,23 @@ export interface paths {
         get: operations["listStudentPortfolio"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/students/{studentId}/reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undoes a transfer: the student is ACTIVE again (audited). Class memberships, login codes and cards are added again by hand. 409 student.not_transferred, student.already_enrolled (another live enrollment in the school) or student.limit_reached. school.students.manage */
+        post: operations["reinstateStudent"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8374,91 +9190,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tutor-directory/areas": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The areas of the caller's country to filter or place a tutor by: the top level, or the children of parentId (at most 200) */
-        get: operations["listTutorDirectoryAreas"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tutor-directory/capabilities": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Whether the directory is open in the caller's country and whether the caller may use it, with how results are ordered. enabled=false: show nothing. 404 for a student's account */
-        get: operations["getTutorDirectoryCapabilities"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tutor-directory/curriculum": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The subjects and levels of the national curriculum offered today in the caller's country (empty when none is published) */
-        get: operations["listTutorDirectoryCurriculum"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tutor-directory/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Search the verified, listed tutors of the caller's country. Filters (all optional, all must hold): q (words of a name, headline or subject), subjectId and levelId (curriculum), language, areaId (the area and everything inside it), mode (IN_PERSON or ONLINE), ageGroup, minRate and maxRate in minor units of currencyCode (default: the country's currency) and rateUnit, day (ISO, 1 = Monday), acceptingOnly. Ordered by relevance of q, then the week of the tutor's latest change, then a daily rotation: never by payment (see ordering). Keyset paging, at most 20 a page, no total. Limited to 60 searches an hour and 300 a day. 400 tutor.search_invalid */
-        get: operations["searchTutorDirectory"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tutor-directory/tutors/{tutorId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The public profile of one verified, listed tutor of the caller's country (the approved listing; no contact data). 404 tutor.directory_not_found for anybody who is not in the directory, whatever the reason */
-        get: operations["getTutorDirectoryProfile"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/tutors/capabilities": {
         parameters: {
             query?: never;
@@ -8495,57 +9226,6 @@ export interface paths {
         patch: operations["updateMyTutorProfile"];
         trace?: never;
     };
-    "/api/v1/tutors/me/availability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Replace the weekly pattern (at most 28 windows; ISO day, start and end in the given time zone, the country's by default; no overlap in a day). Informational: nothing is reserved. 400 tutor.availability_invalid */
-        put: operations["replaceMyTutorAvailability"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tutors/me/directory": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Change delivery (online, in person, radius), the learners' age groups, the informational rate and whether new learners are accepted; absent fields stay. 400 tutor.delivery_required / tutor.rate_invalid */
-        patch: operations["updateMyTutorDirectorySettings"];
-        trace?: never;
-    };
-    "/api/v1/tutors/me/directory-preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The caller's own listing as families would see it, whether it is in the directory and, if not, why not (verification, review, suspension) */
-        get: operations["getMyTutorDirectoryPreview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/tutors/me/languages": {
         parameters: {
             query?: never;
@@ -8574,23 +9254,6 @@ export interface paths {
         put?: never;
         /** Send the listing text and photo for review (verified tutors only, headline and bio filled). 409 tutor.not_verified / tutor.listing_incomplete / tutor.listing_already_submitted / tutor.listing_not_draft */
         post: operations["submitMyTutorListing"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tutors/me/locations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Replace the places the tutor teaches: at most 5 areas of the tutor's country, each with an optional neighbourhood name of at most 80 characters, one primary. Never an address. A changed neighbourhood name sends a LISTED listing back to review. 400 tutor.location_invalid */
-        put: operations["replaceMyTutorLocations"];
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8647,23 +9310,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tutors/me/subjects/{subjectId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Link a listed subject to a curriculum subject and a range of levels offered to the tutor's country (GET /tutor-directory/curriculum). 400 tutor.curriculum_invalid, 404 tutor.subject_not_found */
-        patch: operations["updateMyTutorSubjectDetails"];
         trace?: never;
     };
     "/api/v1/tutors/me/verification": {
@@ -8875,6 +9521,15 @@ export interface components {
             };
             /** Format: uuid */
             parentId?: string;
+        };
+        AdoptCurriculumVersionRequest: {
+            /**
+             * Format: date
+             * @description Default: today, in the school's time zone
+             */
+            adoptedFrom?: string;
+            /** Format: uuid */
+            versionId: string;
         };
         AnnouncementAbilities: {
             /** @description The caller may report this announcement (POST /moderation/reports with targetType ANNOUNCEMENT): a published one that reached them or that they may open as an audience member, not their own, not one a moderation case took down */
@@ -10208,12 +10863,19 @@ export interface components {
             studentId: string;
         };
         ChildSchool: {
-            /** @description Empty unless the link allows viewing academics */
+            /** @description Empty unless the link allows viewing academics (and always empty once the child transferred) */
             classes: components["schemas"]["ChildClass"][];
+            /**
+             * Format: date
+             * @description The day the child left, for TRANSFERRED
+             */
+            leftOn?: string;
             /** Format: uuid */
             schoolId: string;
             schoolName: string;
             schoolSlug: string;
+            /** @description ACTIVE, or TRANSFERRED: the school marked the child as transferred (a status only, D39); show "Transferred" and offer nothing of that school */
+            status: string;
             studentNumber?: string;
         };
         ClassPoints: {
@@ -10292,6 +10954,15 @@ export interface components {
             subjectIds: string[];
             /** Format: int32 */
             teacherCount: number;
+        };
+        /** @description A new DRAFT with a copy of every level, subject, topic and objective */
+        CloneCurriculumVersionRequest: {
+            /** Format: date */
+            effectiveFrom: string;
+            /** Format: date */
+            effectiveTo?: string;
+            name?: string;
+            versionLabel: string;
         };
         CommentCreateRequest: {
             body: string;
@@ -10538,6 +11209,72 @@ export interface components {
             studentIds?: string[];
             subjectIds?: string[];
         };
+        CreateCurriculumEducationSystemRequest: {
+            code: string;
+            /** @description ISO 3166-1 alpha-2 of the country the system belongs to; absent for an international system (IGCSE, IB) */
+            countryCode?: string;
+            description?: string;
+            name: string;
+        };
+        CreateCurriculumLevelRequest: {
+            code: string;
+            name: {
+                [key: string]: string;
+            };
+            /** Format: int32 */
+            sequence: number;
+            /** Format: int32 */
+            typicalAgeMax?: number;
+            /** Format: int32 */
+            typicalAgeMin?: number;
+        };
+        CreateCurriculumObjectiveRequest: {
+            code?: string;
+            description: {
+                [key: string]: string;
+            };
+            /** @enum {string} */
+            objectiveType?: "OBJECTIVE" | "COMPETENCY" | "STANDARD";
+            /** Format: int32 */
+            sequence: number;
+            standardReference?: string;
+            /** Format: uuid */
+            topicId: string;
+        };
+        CreateCurriculumSubjectRequest: {
+            code: string;
+            name: {
+                [key: string]: string;
+            };
+        };
+        /** @description A topic of a subject at a level, optionally under a parent topic of the same subject and level */
+        CreateCurriculumTopicRequest: {
+            code?: string;
+            /** Format: uuid */
+            levelId: string;
+            /** Format: uuid */
+            parentTopicId?: string;
+            /** Format: int32 */
+            sequence: number;
+            /** Format: uuid */
+            subjectId: string;
+            title: {
+                [key: string]: string;
+            };
+        };
+        CreateCurriculumVersionRequest: {
+            /** Format: uuid */
+            educationSystemId: string;
+            /** Format: date */
+            effectiveFrom: string;
+            /** Format: date */
+            effectiveTo?: string;
+            license?: string;
+            name: string;
+            owner?: string;
+            source?: string;
+            versionLabel: string;
+        };
         CreateGradeRequest: {
             code?: string;
             name: string;
@@ -10571,6 +11308,22 @@ export interface components {
             phone?: string;
             /** @enum {string} */
             relationshipType: "MOTHER" | "FATHER" | "GRANDPARENT" | "SIBLING" | "AUNT_UNCLE" | "LEGAL_GUARDIAN" | "OTHER";
+        };
+        CreateIdCardTemplate: {
+            /** @description size (CR80), fields (NAME, CLASS, STUDENT_NUMBER, CARD_NO, VALID_UNTIL, SCHOOL_NAME, JOB_TITLE), accent (PRIMARY, ACCENT, NEUTRAL), showLogo; unknown keys are refused (400 idcard.template_invalid) */
+            layout?: {
+                [key: string]: unknown;
+            };
+            name?: string;
+            showsPhoto?: boolean;
+            showsQr?: boolean;
+            /** @enum {string} */
+            subjectType?: "STUDENT" | "STAFF";
+            /**
+             * Format: int32
+             * @description Months a card is valid, 1 to 36 (default 12)
+             */
+            validityMonths?: number;
         };
         CreateImportRequest: {
             /** @enum {string} */
@@ -10651,6 +11404,26 @@ export interface components {
             slug: string;
             timezone?: string;
             website?: string;
+        };
+        CreateStudentNumberFormat: {
+            /**
+             * Format: uuid
+             * @description A campus-specific format; empty: the whole school
+             */
+            campusId?: string;
+            /** @description A Luhn check digit after the sequence (default true) */
+            checkDigit?: boolean;
+            /** @description Two-digit admission year in the number (default true) */
+            includeYear?: boolean;
+            /** @description Letters and digits, at most 12; upper-cased */
+            prefix?: string;
+            /** @description NEVER (default) or YEARLY (a new sequence each admission year; needs includeYear) */
+            resetPolicy?: string;
+            /**
+             * Format: int32
+             * @description Digits of the sequence, 3 to 9 (default 5)
+             */
+            seqWidth?: number;
         };
         CreateStudentRequest: {
             /** Format: date */
@@ -10760,11 +11533,26 @@ export interface components {
             name: string;
             symbol?: string;
         };
+        /** @description A curriculum version the school follows (or followed): current is true while today (the school's date) lies in the period */
+        CurriculumAdoption: {
+            /** Format: date */
+            adoptedFrom: string;
+            /** Format: date */
+            adoptedTo?: string;
+            current: boolean;
+            /** Format: uuid */
+            id: string;
+            version: components["schemas"]["CurriculumVersion"];
+        };
         /** @description What the signed-in person may do with the curriculum of a school: enabled is false while the school has the feature off (then nothing else is true); canBrowse for school staff and school.curriculum.manage holders */
         CurriculumCapabilities: {
             canBrowse: boolean;
             canManage: boolean;
             enabled: boolean;
+        };
+        CurriculumContentCreated: {
+            /** Format: uuid */
+            id: string;
         };
         CurriculumEducationSystem: {
             code: string;
@@ -10773,6 +11561,104 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        /** @description An education system the school may follow; selected is true for the one the school has chosen */
+        CurriculumEducationSystemChoice: {
+            code: string;
+            countryCode?: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            selected: boolean;
+        };
+        CurriculumEducationSystemDetail: {
+            active: boolean;
+            code: string;
+            countryCode?: string;
+            description?: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            rowVersion: number;
+            /** Format: int64 */
+            versionCount: number;
+        };
+        /** @description A result, a quiz attempt or a portfolio item that touched an objective. Evidence is not mastery */
+        CurriculumEvidence: {
+            /** Format: uuid */
+            id: string;
+            objective: components["schemas"]["CurriculumObjective"];
+            /** Format: date-time */
+            observedAt: string;
+            /** @description 0 to 1; absent when the source has no score */
+            scoreNormalized?: number;
+            /** @enum {string} */
+            source: "ASSESSMENT_RESULT" | "QUIZ_ATTEMPT" | "PORTFOLIO_ITEM";
+            /** Format: uuid */
+            sourceId: string;
+        };
+        CurriculumGradeLevelMapping: {
+            /** Format: uuid */
+            academicLevelId?: string;
+            code?: string;
+            /** Format: uuid */
+            id: string;
+            levelCode?: string;
+            levelName?: {
+                [key: string]: string;
+            };
+            name: string;
+            /** Format: int32 */
+            sequence: number;
+            /** Format: uuid */
+            versionId?: string;
+        };
+        /** @description What is wrong with one row (line 1 is the header, 0 the file); the message is in the reader's language */
+        CurriculumImportProblem: {
+            code: string;
+            column?: string;
+            /** Format: int32 */
+            line: number;
+            message: string;
+        };
+        /** @description The result of a dry run or a commit. committed is true only for a commit without a single problem: one problem and nothing is written. At most 200 problems are listed (problemCount has the total) */
+        CurriculumImportReport: {
+            committed: boolean;
+            dryRun: boolean;
+            fileSha256: string;
+            levels: components["schemas"]["CurriculumImportTally"];
+            objectives: components["schemas"]["CurriculumImportTally"];
+            /** Format: int32 */
+            problemCount: number;
+            problems: components["schemas"]["CurriculumImportProblem"][];
+            /** Format: int32 */
+            rowCount: number;
+            subjects: components["schemas"]["CurriculumImportTally"];
+            topics: components["schemas"]["CurriculumImportTally"];
+        };
+        /** @description A committed import: the file's hash, never the file */
+        CurriculumImportRun: {
+            counts: {
+                [key: string]: components["schemas"]["CurriculumImportTally"];
+            };
+            fileSha256: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            importedAt: string;
+            /** Format: uuid */
+            importedBy?: string;
+            /** Format: int32 */
+            rowCount: number;
+        };
+        CurriculumImportTally: {
+            /** Format: int32 */
+            created: number;
+            /** Format: int32 */
+            unchanged: number;
+            /** Format: int32 */
+            updated: number;
         };
         CurriculumLevel: {
             code: string;
@@ -10787,6 +11673,23 @@ export interface components {
             typicalAgeMax?: number;
             /** Format: int32 */
             typicalAgeMin?: number;
+        };
+        /** @description The school's grades and subjects with the curriculum level and subject each one is mapped to */
+        CurriculumMappings: {
+            gradeLevels: components["schemas"]["CurriculumGradeLevelMapping"][];
+            subjects: components["schemas"]["CurriculumSubjectMapping"][];
+        };
+        /** @description The student's current level on an objective (the newest decision). basisNote and decidedBy are given to staff only; a student and a guardian see the level and the date */
+        CurriculumMastery: {
+            basisNote?: string;
+            /** Format: date-time */
+            decidedAt: string;
+            /** Format: uuid */
+            decidedBy?: string;
+            /** Format: uuid */
+            id: string;
+            level: string;
+            objective: components["schemas"]["CurriculumObjective"];
         };
         CurriculumObjective: {
             code?: string;
@@ -10817,6 +11720,8 @@ export interface components {
         };
         /** @description A version as the platform administrator sees it, whatever its status */
         CurriculumPlatformVersion: {
+            /** Format: date-time */
+            activatedAt?: string;
             educationSystem: components["schemas"]["CurriculumEducationSystem"];
             /** Format: date */
             effectiveFrom: string;
@@ -10831,6 +11736,13 @@ export interface components {
             /** Format: int64 */
             objectiveCount: number;
             owner?: string;
+            /** Format: date-time */
+            retiredAt?: string;
+            /**
+             * Format: int32
+             * @description Row version, for expectedVersion on an update
+             */
+            rowVersion: number;
             source?: string;
             /** @enum {string} */
             status: "DRAFT" | "ACTIVE" | "RETIRED";
@@ -10847,6 +11759,20 @@ export interface components {
             name: {
                 [key: string]: string;
             };
+        };
+        CurriculumSubjectMapping: {
+            code?: string;
+            curriculumSubjectCode?: string;
+            /** Format: uuid */
+            curriculumSubjectId?: string;
+            curriculumSubjectName?: {
+                [key: string]: string;
+            };
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            versionId?: string;
         };
         CurriculumTopic: {
             code?: string;
@@ -10956,6 +11882,21 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageCurriculumEducationSystemDetail: {
+            items: components["schemas"]["CurriculumEducationSystemDetail"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageCurriculumEvidence: {
+            items: components["schemas"]["CurriculumEvidence"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageCurriculumMastery: {
+            items: components["schemas"]["CurriculumMastery"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageCurriculumObjective: {
             items: components["schemas"]["CurriculumObjective"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -11018,6 +11959,11 @@ export interface components {
         };
         CursorPageGuardianLinkView: {
             items: components["schemas"]["GuardianLinkView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageIdCardView: {
+            items: components["schemas"]["IdCardView"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -11417,6 +12363,13 @@ export interface components {
             at: string;
             body: string;
             kind: string;
+        };
+        EndCurriculumAdoptionRequest: {
+            /**
+             * Format: date
+             * @description The last day the school follows the version; default today, in the school's time zone
+             */
+            adoptedTo?: string;
         };
         EngagementSettingsView: {
             badgesEnabled?: boolean;
@@ -12202,6 +13155,98 @@ export interface components {
         HideMessageRequest: {
             reason: string;
         };
+        IdCardPrintedRequest: {
+            cardIds: string[];
+        };
+        IdCardPrintedResult: {
+            /** Format: int32 */
+            marked: number;
+        };
+        /** @description The cards of a batch with every qrPayload, once (Cache-Control: no-store). Print them together with the card data and keep nothing */
+        IdCardSheet: {
+            items: components["schemas"]["IdCardSheetItem"][];
+            skipped: components["schemas"]["IdCardSheetSkip"][];
+        };
+        IdCardSheetItem: {
+            card: components["schemas"]["IdCardView"];
+            qrPayload?: string;
+            /** Format: uuid */
+            studentId: string;
+        };
+        /** @description Cards for a batch: the ACTIVE students of classId (and/or the listed studentIds, at most 500) without a live card get one; with replaceExisting the others get a new one and the old is revoked as REPLACED */
+        IdCardSheetRequest: {
+            /** Format: uuid */
+            classId?: string;
+            replaceExisting?: boolean;
+            studentIds?: string[];
+            /** Format: uuid */
+            templateId?: string;
+        };
+        IdCardSheetSkip: {
+            reason: string;
+            /** Format: uuid */
+            studentId: string;
+        };
+        /** @description A card template. The layout is a closed vocabulary (no free text): size, the fields shown, an accent from the theme tokens and whether the school's logo is shown */
+        IdCardTemplateView: {
+            active: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            layout: {
+                [key: string]: unknown;
+            };
+            name: string;
+            showsPhoto: boolean;
+            showsQr: boolean;
+            /** @enum {string} */
+            subjectType: "STUDENT" | "STAFF";
+            /** Format: int32 */
+            validityMonths: number;
+        };
+        /** @description A card as the school, the student or a guardian sees it. Never the QR (it is in the answer of the issue only) */
+        IdCardView: {
+            cardNo: string;
+            /** @description A student card: the names of the student's active classes */
+            classNames: string[];
+            displayName: string;
+            /** @description True when the card carries a QR (its credential is checked at the scanner) */
+            hasQr: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            issuedAt: string;
+            /** @description A staff card: the job title */
+            jobTitle?: string;
+            /**
+             * Format: uuid
+             * @description The photo (media purpose ID_PHOTO): show it with the media variants, never as a feed image
+             */
+            photoMediaId?: string;
+            /** Format: date-time */
+            printedAt?: string;
+            /** Format: date-time */
+            revokedAt?: string;
+            revokedReason?: string;
+            /** Format: uuid */
+            schoolId: string;
+            schoolName: string;
+            /** Format: uuid */
+            staffId?: string;
+            /** @description ACTIVE, EXPIRED (past valid_until), REPLACED or REVOKED */
+            state: string;
+            /** Format: uuid */
+            studentId?: string;
+            /** @description A student card: the school's student number, when the student has one */
+            studentNumber?: string;
+            /** @enum {string} */
+            subjectType: "STUDENT" | "STAFF";
+            /** Format: uuid */
+            templateId: string;
+            /** Format: date */
+            validUntil?: string;
+        };
         ImportJobView: {
             /** @description Field key to zero-based column index */
             columnMapping: {
@@ -12486,6 +13531,18 @@ export interface components {
              */
             ttlDays?: number;
         };
+        IssueIdCardRequest: {
+            /**
+             * Format: uuid
+             * @description A READY media of purpose ID_PHOTO uploaded for this school; default: the person's previous photo
+             */
+            photoMediaId?: string;
+            /**
+             * Format: uuid
+             * @description A template of the right subject type; default: the school's newest active one
+             */
+            templateId?: string;
+        };
         IssueParentCodesRequest: {
             studentIds?: string[];
         };
@@ -12502,6 +13559,11 @@ export interface components {
             /** Format: uuid */
             studentId: string;
             textCode?: string;
+        };
+        /** @description A new card. qrPayload is the bare token printed as the QR: it is in this answer ONLY (Cache-Control: no-store) and can never be read again. Null when the template shows no QR */
+        IssuedIdCard: {
+            card: components["schemas"]["IdCardView"];
+            qrPayload?: string;
         };
         IssuedParentCode: {
             childFirstName: string;
@@ -12839,6 +13901,13 @@ export interface components {
             /** Format: uuid */
             upToMessageId?: string;
         };
+        MarkTransferredRequest: {
+            /**
+             * Format: date
+             * @description The day the student left, in the school's calendar (default today; not in the future)
+             */
+            leftOn?: string;
+        };
         MarkedRead: {
             /** Format: int32 */
             updated: number;
@@ -12896,7 +13965,7 @@ export interface components {
             /** Format: int32 */
             pageCount?: number;
             /** @enum {string} */
-            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING";
+            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING" | "ID_PHOTO";
             /** Format: int64 */
             sizeBytes?: number;
             /** @enum {string} */
@@ -14022,7 +15091,7 @@ export interface components {
                 [key: string]: number;
             };
             /** @enum {string} */
-            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING";
+            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING" | "ID_PHOTO";
         };
         PushDeviceResponse: {
             appVersion?: string;
@@ -14143,6 +15212,16 @@ export interface components {
             emoji: string;
             mine: boolean;
         };
+        /** @description A teacher's decision: where the student stands on an objective. The basis note is the teacher's reason (at most 500 characters); it is read by staff only */
+        RecordMasteryRequest: {
+            basisNote?: string;
+            /** @enum {string} */
+            level: "NOT_STARTED" | "EMERGING" | "DEVELOPING" | "PROFICIENT" | "MASTERED";
+            /** Format: uuid */
+            objectiveId: string;
+            /** Format: uuid */
+            studentId: string;
+        };
         RecordedConsent: {
             /** @enum {string} */
             consentType: "ACCOUNT_PARTICIPATION" | "MEDIA_PUBLICATION" | "TERMS" | "PRIVACY";
@@ -14196,6 +15275,17 @@ export interface components {
              * @description Days the new credential stays valid, 1 to 1095 (default 365)
              */
             ttlDays?: number;
+        };
+        ReissueIdCardRequest: {
+            /** Format: uuid */
+            photoMediaId?: string;
+            /**
+             * @description LOST, DAMAGED, REPLACED (default), SUSPECTED_COPY or OTHER
+             * @enum {string}
+             */
+            reason?: "LOST" | "DAMAGED" | "REPLACED" | "LEFT_SCHOOL" | "TRANSFERRED" | "SUSPECTED_COPY" | "OTHER";
+            /** Format: uuid */
+            templateId?: string;
         };
         ReleaseGateFigure: {
             /** Format: int64 */
@@ -14326,6 +15416,13 @@ export interface components {
             platformEnabled: boolean;
             policies: components["schemas"]["RetentionPolicy"][];
         };
+        RetireCurriculumVersionRequest: {
+            /**
+             * Format: date
+             * @description The last day the version counts as in force; default today (UTC), never before its start
+             */
+            effectiveTo?: string;
+        };
         ReverseRequest: {
             /** Format: uuid */
             clientOpId?: string;
@@ -14382,6 +15479,10 @@ export interface components {
         RevokeCredentialRequest: {
             /** @enum {string} */
             reason: "LOST" | "REPLACED" | "LEFT_SCHOOL" | "SUSPECTED_COPY" | "OTHER";
+        };
+        RevokeIdCardRequest: {
+            /** @enum {string} */
+            reason: "LOST" | "DAMAGED" | "REPLACED" | "LEFT_SCHOOL" | "TRANSFERRED" | "SUSPECTED_COPY" | "OTHER";
         };
         RevokedCodes: {
             /** Format: int32 */
@@ -14933,6 +16034,18 @@ export interface components {
             /** Format: uuid */
             mediaId: string;
         };
+        /** @description academicLevelId absent: remove the mapping */
+        SetGradeLevelMappingRequest: {
+            /** Format: uuid */
+            academicLevelId?: string;
+        };
+        SetIdCardPhotoRequest: {
+            /**
+             * Format: uuid
+             * @description A READY media of purpose ID_PHOTO; null removes the photo
+             */
+            mediaId?: string;
+        };
         SetLogoRequest: {
             /** Format: uuid */
             mediaId: string;
@@ -14943,6 +16056,16 @@ export interface components {
         };
         SetPasswordRequest: {
             password: string;
+        };
+        /** @description educationSystemId absent: the school follows no system of its own (an international one or one of its country is offered) */
+        SetSchoolEducationSystemRequest: {
+            /** Format: uuid */
+            educationSystemId?: string;
+        };
+        /** @description curriculumSubjectId absent: remove the mapping */
+        SetSubjectMappingRequest: {
+            /** Format: uuid */
+            curriculumSubjectId?: string;
         };
         SettingDefinitionResponse: {
             allowedScopes: string[];
@@ -15361,6 +16484,66 @@ export interface components {
             id: string;
             name: string;
             studentIds: string[];
+        };
+        StudentNumberFormatPreview: {
+            examples: string[];
+            /** Format: int32 */
+            year: number;
+        };
+        StudentNumberFormatView: {
+            active: boolean;
+            /** Format: uuid */
+            campusId?: string;
+            checkDigit: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            includeYear: boolean;
+            /** @description The number the next admission of this year would get (an active format only) */
+            nextNumber?: string;
+            prefix: string;
+            resetPolicy: string;
+            /** Format: int32 */
+            seqWidth: number;
+        };
+        StudentNumberGenerationItem: {
+            displayName: string;
+            number: string;
+            /** Format: uuid */
+            studentId: string;
+        };
+        StudentNumberGenerationRequest: {
+            /** @description true (the default) lists what would happen and changes nothing */
+            dryRun?: boolean;
+            /**
+             * Format: int32
+             * @description A run needs the count the dry run showed (409 student_number.generation_changed when it moved)
+             */
+            expectedCount?: number;
+        };
+        StudentNumberGenerationResult: {
+            /**
+             * Format: int32
+             * @description How many this call numbers (at most 5000; call again for the rest)
+             */
+            batch: number;
+            dryRun: boolean;
+            first?: string;
+            last?: string;
+            /** @description The order, with the number each would get (the first 200) */
+            order: components["schemas"]["StudentNumberGenerationItem"][];
+            orderTruncated: boolean;
+            /**
+             * Format: int32
+             * @description Students without a number that a format covers
+             */
+            total: number;
+            /**
+             * Format: int32
+             * @description Students without a number whose campus has no format
+             */
+            withoutFormat: number;
         };
         StudentPoints: {
             /**
@@ -16372,194 +17555,12 @@ export interface components {
             targetLanguage: string;
             text: string;
         };
-        /** @description An area to choose: a place of the caller's country, with its parent */
-        TutorAreaOption: {
-            code?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: int32 */
-            level?: number;
-            name?: {
-                [key: string]: string;
-            };
-            /** Format: uuid */
-            parentId?: string;
-        };
-        /** @description The areas of the caller's country: the top level, or the children of parentId. At most 200 per list */
-        TutorAreaOptions: {
-            areas?: components["schemas"]["TutorAreaOption"][];
-            countryCode?: string;
-        };
-        /** @description An administrative area: its id, level and names by language code */
-        TutorAreaRef: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: int32 */
-            level?: number;
-            name?: {
-                [key: string]: string;
-            };
-        };
-        /** @description The whole weekly pattern (at most 28 windows). It is informational: nothing is reserved */
-        TutorAvailabilityRequest: {
-            slots: components["schemas"]["TutorAvailabilitySlotRequest"][];
-        };
-        /** @description One weekly window (ISO day, 1 = Monday) in the tutor's time zone; end after start; windows of a day do not overlap */
-        TutorAvailabilitySlotRequest: {
-            active?: boolean;
-            /** Format: int32 */
-            dayOfWeek: number;
-            /** Format: time-local */
-            endTime: string;
-            /** Format: time-local */
-            startTime: string;
-            timeZone?: string;
-        };
-        TutorAvailabilityView: {
-            active?: boolean;
-            /** Format: int32 */
-            dayOfWeek?: number;
-            /** Format: time-local */
-            endTime?: string;
-            /** Format: uuid */
-            id?: string;
-            /** Format: time-local */
-            startTime?: string;
-            timeZone?: string;
-        };
         /** @description What the caller's clients may offer. enabled=false means the directory is off for the caller's country: show nothing */
         TutorCapabilities: {
             countryCode?: string;
             eligible?: boolean;
             enabled?: boolean;
             hasProfile?: boolean;
-        };
-        TutorCurriculumLevelOption: {
-            code?: string;
-            /** Format: uuid */
-            id?: string;
-            name?: {
-                [key: string]: string;
-            };
-            /** Format: int32 */
-            sequence?: number;
-            /** Format: uuid */
-            versionId?: string;
-        };
-        /** @description The subjects and levels of the national curriculum offered today in the caller's country (empty when none is published) */
-        TutorCurriculumOptions: {
-            countryCode?: string;
-            levels?: components["schemas"]["TutorCurriculumLevelOption"][];
-            subjects?: components["schemas"]["TutorCurriculumSubjectOption"][];
-        };
-        TutorCurriculumSubjectOption: {
-            code?: string;
-            /** Format: uuid */
-            id?: string;
-            name?: {
-                [key: string]: string;
-            };
-            /** Format: uuid */
-            versionId?: string;
-        };
-        TutorCurriculumSubjectRef: {
-            code?: string;
-            /** Format: uuid */
-            id?: string;
-            name?: {
-                [key: string]: string;
-            };
-        };
-        /** @description Whether the caller may use the directory. enabled=false: show nothing. mayUse=false with a reason: the directory is open but the account is not a verified adult. A student's account gets 404 instead: there is no directory for students */
-        TutorDirectoryCapabilities: {
-            countryCode?: string;
-            enabled?: boolean;
-            /** Format: int32 */
-            maxPageSize?: number;
-            mayUse?: boolean;
-            ordering?: components["schemas"]["TutorSearchOrdering"];
-            reason?: string;
-        };
-        /** @description One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change */
-        TutorDirectoryCard: {
-            acceptingLearners?: boolean;
-            /** Format: date */
-            activeWeek?: string;
-            areas?: components["schemas"]["TutorAreaRef"][];
-            displayName?: string;
-            headline?: string;
-            languages?: string[];
-            /** Format: uuid */
-            photoMediaId?: string;
-            rate?: components["schemas"]["TutorRateView"];
-            /** Format: int32 */
-            relevance?: number;
-            subjects?: string[];
-            teachesInPerson?: boolean;
-            teachesOnline?: boolean;
-            /** Format: uuid */
-            tutorId?: string;
-            verified?: boolean;
-            /** Format: int32 */
-            yearsExperience?: number;
-        };
-        /** @description The tutor's own listing as families would see it, and whether (and, if not, why not) it is in the directory */
-        TutorDirectoryPreview: {
-            hiddenReasons?: ("DIRECTORY_OFF" | "NOT_VERIFIED" | "SUSPENDED" | "LISTING_NOT_APPROVED" | "ACCOUNT_INACTIVE")[];
-            profile?: components["schemas"]["TutorDirectoryProfile"];
-            visible?: boolean;
-        };
-        /** @description The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate and the weekly pattern. Never a phone number, e-mail address, address, document or note */
-        TutorDirectoryProfile: {
-            availability?: components["schemas"]["TutorAvailabilityView"][];
-            bio?: string;
-            displayName?: string;
-            headline?: string;
-            languages?: components["schemas"]["TutorLanguageView"][];
-            locations?: components["schemas"]["TutorLocationView"][];
-            /** Format: uuid */
-            photoMediaId?: string;
-            settings?: components["schemas"]["TutorDirectorySettingsView"];
-            subjects?: components["schemas"]["TutorDirectorySubject"][];
-            /** Format: uuid */
-            tutorId?: string;
-            verified?: boolean;
-            /** Format: int32 */
-            yearsExperience?: number;
-        };
-        /** @description Delivery, learners and rate of the listing; absent fields stay. A rate is all three of rateFromMinor, rateUnit and currencyCode (clearRate removes it); the rate is informational. teachesOnline and teachesInPerson cannot both be false */
-        TutorDirectorySettingsRequest: {
-            acceptingLearners?: boolean;
-            ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
-            clearAgeGroups?: boolean;
-            clearRate?: boolean;
-            clearServiceRadius?: boolean;
-            currencyCode?: string;
-            /** Format: int64 */
-            rateFromMinor?: number;
-            /** @enum {string} */
-            rateUnit?: "HOUR" | "SESSION" | "WEEK" | "MONTH";
-            /** Format: int32 */
-            serviceRadiusKm?: number;
-            teachesInPerson?: boolean;
-            teachesOnline?: boolean;
-        };
-        /** @description Delivery, learners and rate of the tutor's listing */
-        TutorDirectorySettingsView: {
-            acceptingLearners?: boolean;
-            ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
-            rate?: components["schemas"]["TutorRateView"];
-            /** Format: int32 */
-            serviceRadiusKm?: number;
-            teachesInPerson?: boolean;
-            teachesOnline?: boolean;
-        };
-        /** @description A subject the tutor teaches, with the curriculum subject and level range when the tutor linked them */
-        TutorDirectorySubject: {
-            curriculumSubject?: components["schemas"]["TutorCurriculumSubjectRef"];
-            levelFrom?: components["schemas"]["TutorLevelRef"];
-            levelTo?: components["schemas"]["TutorLevelRef"];
-            name?: string;
         };
         /** @description Accept or reject one document or qualification; a rejection needs a reason code */
         TutorItemDecisionRequest: {
@@ -16582,16 +17583,6 @@ export interface components {
         TutorLanguagesRequest: {
             languages: components["schemas"]["TutorLanguageEntry"][];
         };
-        TutorLevelRef: {
-            code?: string;
-            /** Format: uuid */
-            id?: string;
-            name?: {
-                [key: string]: string;
-            };
-            /** Format: int32 */
-            sequence?: number;
-        };
         /** @description Approve or reject the listing text and photo of one revision (409 tutor.listing_changed when the tutor changed it meanwhile); a rejection needs a reason code */
         TutorListingDecisionRequest: {
             /** Format: int32 */
@@ -16609,7 +17600,6 @@ export interface components {
             countryCode?: string;
             displayName?: string;
             headline?: string;
-            neighbourhoods?: string[];
             /** Format: uuid */
             photoMediaId?: string;
             subjects?: string[];
@@ -16622,29 +17612,8 @@ export interface components {
             /** Format: int32 */
             yearsExperience?: number;
         };
-        /** @description An area (a city, sub-city or woreda of the tutor's country) and an optional neighbourhood name of at most 80 characters. Never an address */
-        TutorLocationRequest: {
-            /** Format: uuid */
-            areaId: string;
-            neighbourhood?: string;
-            primary?: boolean;
-        };
-        /** @description A place the tutor teaches: the area with its parents (nearest first) and an optional neighbourhood name */
-        TutorLocationView: {
-            area?: components["schemas"]["TutorAreaRef"];
-            /** Format: uuid */
-            id?: string;
-            neighbourhood?: string;
-            parents?: components["schemas"]["TutorAreaRef"][];
-            primary?: boolean;
-        };
-        /** @description The whole list of places (at most 5, each area once); exactly one is the primary one (the first when none is marked) */
-        TutorLocationsRequest: {
-            locations: components["schemas"]["TutorLocationRequest"][];
-        };
         /** @description The tutor's own profile. It never carries the reviewer's notes or identity, only reason codes */
         TutorProfileView: {
-            availability?: components["schemas"]["TutorAvailabilityView"][];
             bio?: string;
             /** Format: int32 */
             contentRev?: number;
@@ -16656,12 +17625,10 @@ export interface components {
             listingReasonCode?: string;
             /** @enum {string} */
             listingStatus?: "DRAFT" | "PENDING_REVIEW" | "LISTED" | "PAUSED" | "EXPIRED" | "SUSPENDED";
-            locations?: components["schemas"]["TutorLocationView"][];
             /** Format: uuid */
             photoMediaId?: string;
             qualifications?: components["schemas"]["TutorQualificationView"][];
             returnedToReview?: boolean;
-            settings?: components["schemas"]["TutorDirectorySettingsView"];
             subjects?: components["schemas"]["TutorSubjectView"][];
             /** Format: uuid */
             tutorId?: string;
@@ -16709,14 +17676,6 @@ export interface components {
             type?: "DEGREE" | "DIPLOMA" | "CERTIFICATE" | "TEACHING_LICENSE" | "EXPERIENCE";
             /** Format: int32 */
             yearAwarded?: number;
-        };
-        /** @description An informational rate: the platform takes no part in lesson payments */
-        TutorRateView: {
-            currencyCode?: string;
-            /** Format: int64 */
-            fromMinor?: number;
-            /** @enum {string} */
-            unit?: "HOUR" | "SESSION" | "WEEK" | "MONTH";
         };
         /** @description Decide a request. VERIFY needs every mandatory document accepted; NEEDS_INFO and REJECT need a reason code. The note (at most 500 characters) is internal: the tutor never sees it */
         TutorRequestDecisionRequest: {
@@ -16804,37 +17763,9 @@ export interface components {
             /** Format: uuid */
             tutorId?: string;
         };
-        /** @description How the results are ordered, shown with every page. paidPlacement is always false */
-        TutorSearchOrdering: {
-            factors?: ("RELEVANCE" | "RECENT_ACTIVITY" | "DAILY_ROTATION")[];
-            paidPlacement?: boolean;
-        };
-        /** @description One page of the directory: the cards, the cursor of the next page and how they are ordered */
-        TutorSearchResult: {
-            items?: components["schemas"]["TutorDirectoryCard"][];
-            nextCursor?: string;
-            ordering?: components["schemas"]["TutorSearchOrdering"];
-        };
-        /** @description The curriculum link and the level range of one listed subject (from GET /tutor-directory/curriculum). Absent fields stay; clearCurriculum removes the link and the levels. The levels belong to the subject's curriculum version; levelToId needs levelFromId and is not before it */
-        TutorSubjectDetailsRequest: {
-            clearCurriculum?: boolean;
-            /** Format: uuid */
-            curriculumSubjectId?: string;
-            /** Format: uuid */
-            levelFromId?: string;
-            /** Format: uuid */
-            levelToId?: string;
-        };
-        /** @description A listed subject; the curriculum subject and level range are the tutor's optional link (M26) */
         TutorSubjectView: {
             /** Format: uuid */
-            curriculumSubjectId?: string;
-            /** Format: uuid */
             id?: string;
-            /** Format: uuid */
-            levelFromId?: string;
-            /** Format: uuid */
-            levelToId?: string;
             subjectName?: string;
         };
         /** @description The whole list of subjects (at most 20; names are unique ignoring case) */
@@ -16909,6 +17840,68 @@ export interface components {
             status?: string;
             title?: string;
         };
+        /** @description The code and the country cannot change: make a new system */
+        UpdateCurriculumEducationSystemRequest: {
+            active?: boolean;
+            description?: string;
+            /** Format: int32 */
+            expectedVersion?: number;
+            name?: string;
+        };
+        /** @description The code cannot change. clearAges=true removes both ages */
+        UpdateCurriculumLevelRequest: {
+            clearAges?: boolean;
+            name?: {
+                [key: string]: string;
+            };
+            /** Format: int32 */
+            sequence?: number;
+            /** Format: int32 */
+            typicalAgeMax?: number;
+            /** Format: int32 */
+            typicalAgeMin?: number;
+        };
+        /** @description The topic cannot change */
+        UpdateCurriculumObjectiveRequest: {
+            code?: string;
+            description?: {
+                [key: string]: string;
+            };
+            objectiveType?: string;
+            /** Format: int32 */
+            sequence?: number;
+            standardReference?: string;
+        };
+        /** @description The code cannot change */
+        UpdateCurriculumSubjectRequest: {
+            name?: {
+                [key: string]: string;
+            };
+        };
+        /** @description Subject, level and parent cannot change: delete and add the topic again */
+        UpdateCurriculumTopicRequest: {
+            code?: string;
+            /** Format: int32 */
+            sequence?: number;
+            title?: {
+                [key: string]: string;
+            };
+        };
+        /** @description A DRAFT may change every field; an ACTIVE version only name, source, owner, licence and effectiveTo (its content and its label and start date are fixed: make a new version); a RETIRED one nothing. openEnded=true removes the end date */
+        UpdateCurriculumVersionRequest: {
+            /** Format: date */
+            effectiveFrom?: string;
+            /** Format: date */
+            effectiveTo?: string;
+            /** Format: int32 */
+            expectedVersion?: number;
+            license?: string;
+            name?: string;
+            openEnded?: boolean;
+            owner?: string;
+            source?: string;
+            versionLabel?: string;
+        };
         UpdateGradeRequest: {
             active?: boolean;
             code?: string;
@@ -16919,6 +17912,17 @@ export interface components {
         UpdateGroupRequest: {
             name?: string;
             studentIds?: string[];
+        };
+        UpdateIdCardTemplate: {
+            active?: boolean;
+            layout?: {
+                [key: string]: unknown;
+            };
+            name?: string;
+            showsPhoto?: boolean;
+            showsQr?: boolean;
+            /** Format: int32 */
+            validityMonths?: number;
         };
         UpdateLinkRequest: {
             custodyRestricted?: boolean;
@@ -17036,7 +18040,7 @@ export interface components {
             filename: string;
             mimeType: string;
             /** @enum {string} */
-            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING";
+            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING" | "ID_PHOTO";
             /** @description Lower-case hex SHA-256 of the file; verified during processing */
             sha256?: string;
             /**
@@ -18852,6 +19856,37 @@ export interface operations {
             };
         };
     };
+    listChildIdCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listMyClasses: {
         parameters: {
             query?: {
@@ -19380,6 +20415,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuardianLinkView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listMyIdCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"][];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -20703,6 +21767,354 @@ export interface operations {
             };
         };
     };
+    deleteCurriculumLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                levelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateCurriculumLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                levelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCurriculumLevelRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteCurriculumObjective: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                objectiveId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateCurriculumObjective: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                objectiveId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCurriculumObjectiveRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteCurriculumSubject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subjectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateCurriculumSubject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subjectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCurriculumSubjectRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listCurriculumEducationSystems: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageCurriculumEducationSystemDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createCurriculumEducationSystem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCurriculumEducationSystemRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumEducationSystemDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateCurriculumEducationSystem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                systemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCurriculumEducationSystemRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumEducationSystemDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteCurriculumTopic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateCurriculumTopic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCurriculumTopicRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listPlatformCurriculumVersions: {
         parameters: {
             query?: {
@@ -20724,6 +22136,577 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursorPageCurriculumPlatformVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCurriculumVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumPlatformVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumPlatformVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCurriculumVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumPlatformVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    activateCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumPlatformVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cloneCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloneCurriculumVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumPlatformVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    importCurriculumVersion: {
+        parameters: {
+            query?: {
+                dryRun?: boolean;
+            };
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "text/csv": string;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumImportReport"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listCurriculumImportRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumImportRun"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformCurriculumLevels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumLevel"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createCurriculumLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCurriculumLevelRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumContentCreated"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformCurriculumObjectives: {
+        parameters: {
+            query: {
+                topicId: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageCurriculumObjective"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createCurriculumObjective: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCurriculumObjectiveRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumContentCreated"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    retireCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RetireCurriculumVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumPlatformVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformCurriculumSubjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumSubject"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createCurriculumSubject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCurriculumSubjectRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumContentCreated"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformCurriculumTopics: {
+        parameters: {
+            query?: {
+                subjectId?: string;
+                levelId?: string;
+                parentTopicId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageCurriculumTopic"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createCurriculumTopic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCurriculumTopicRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumContentCreated"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -28118,6 +30101,108 @@ export interface operations {
             };
         };
     };
+    listCurriculumAdoptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumAdoption"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    adoptCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdoptCurriculumVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumAdoption"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    endCurriculumAdoption: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                adoptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EndCurriculumAdoptionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumAdoption"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getCurriculumCapabilities: {
         parameters: {
             query?: never;
@@ -28136,6 +30221,206 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurriculumCapabilities"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setSchoolCurriculumEducationSystem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSchoolEducationSystemRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumEducationSystemChoice"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSchoolCurriculumEducationSystems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumEducationSystemChoice"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getCurriculumMappings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumMappings"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    mapGradeLevelToCurriculum: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                gradeLevelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetGradeLevelMappingRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    mapSubjectToCurriculum: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                subjectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSubjectMappingRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    recordCurriculumMastery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordMasteryRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumMastery"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -28174,6 +30459,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursorPageCurriculumObjective"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getStudentCurriculumEvidence: {
+        parameters: {
+            query?: {
+                subjectId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageCurriculumEvidence"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getStudentCurriculumMastery: {
+        parameters: {
+            query?: {
+                subjectId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageCurriculumMastery"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -31021,6 +33378,282 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuardianLinkView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listIdCardTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardTemplateView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createIdCardTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateIdCardTemplate"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardTemplateView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateIdCardTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateIdCardTemplate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardTemplateView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listIdCards: {
+        parameters: {
+            query?: {
+                subjectType?: "STUDENT" | "STAFF";
+                state?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageIdCardView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    markIdCardsPrinted: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdCardPrintedRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardPrintedResult"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    issueIdCardSheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdCardSheetRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardSheet"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getIdCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                cardId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setIdCardPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                cardId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetIdCardPhotoRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -35703,6 +38336,146 @@ export interface operations {
             };
         };
     };
+    listStaffIdCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                staffId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    issueStaffIdCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                staffId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["IssueIdCardRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedIdCard"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reissueStaffIdCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                staffId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReissueIdCardRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedIdCard"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    revokeStaffIdCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                staffId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeIdCardRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listSchoolStories: {
         parameters: {
             query?: never;
@@ -35849,6 +38622,176 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listStudentNumberFormats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentNumberFormatView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createStudentNumberFormat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStudentNumberFormat"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentNumberFormatView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    previewStudentNumberFormat: {
+        parameters: {
+            query?: {
+                year?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStudentNumberFormat"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentNumberFormatPreview"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deactivateStudentNumberFormat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                formatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentNumberFormatView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    generateStudentNumbers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["StudentNumberGenerationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentNumberGenerationResult"];
+                };
             };
             /** @description Error (RFC 9457 problem details) */
             default: {
@@ -36596,6 +39539,146 @@ export interface operations {
             };
         };
     };
+    listStudentIdCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    issueStudentIdCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["IssueIdCardRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedIdCard"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reissueStudentIdCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReissueIdCardRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedIdCard"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    revokeStudentIdCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeIdCardRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listStudentLoginCodes: {
         parameters: {
             query?: never;
@@ -36647,6 +39730,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RevokedCodes"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    markStudentTransferred: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MarkTransferredRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -36792,6 +39911,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursorPagePortfolioItemView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reinstateStudent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -38194,171 +41345,6 @@ export interface operations {
             };
         };
     };
-    listTutorDirectoryAreas: {
-        parameters: {
-            query?: {
-                parentId?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorAreaOptions"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    getTutorDirectoryCapabilities: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorDirectoryCapabilities"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    listTutorDirectoryCurriculum: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorCurriculumOptions"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    searchTutorDirectory: {
-        parameters: {
-            query?: {
-                q?: string;
-                subjectId?: string;
-                levelId?: string;
-                language?: string;
-                areaId?: string;
-                mode?: "IN_PERSON" | "ONLINE";
-                ageGroup?: "PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT";
-                minRate?: number;
-                maxRate?: number;
-                currencyCode?: string;
-                rateUnit?: "HOUR" | "SESSION" | "WEEK" | "MONTH";
-                day?: number;
-                acceptingOnly?: boolean;
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorSearchResult"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    getTutorDirectoryProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tutorId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorDirectoryProfile"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
     getTutorCapabilities: {
         parameters: {
             query?: never;
@@ -38483,101 +41469,6 @@ export interface operations {
             };
         };
     };
-    replaceMyTutorAvailability: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TutorAvailabilityRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorProfileView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    updateMyTutorDirectorySettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TutorDirectorySettingsRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorProfileView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    getMyTutorDirectoryPreview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorDirectoryPreview"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
     replaceMyTutorLanguages: {
         parameters: {
             query?: never;
@@ -38619,39 +41510,6 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorProfileView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    replaceMyTutorLocations: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TutorLocationsRequest"];
-            };
-        };
         responses: {
             /** @description OK */
             200: {
@@ -38780,41 +41638,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TutorSubjectsRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorProfileView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    updateMyTutorSubjectDetails: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                subjectId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TutorSubjectDetailsRequest"];
             };
         };
         responses: {

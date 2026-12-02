@@ -18,7 +18,12 @@ export async function AppHeader({ me }: { me: Pick<Me, "displayName" | "membersh
   return (
     <SiteHeader
       user={{ name: me.displayName, ...(guardian ? { detail: t("guardian") } : student ? { detail: t("student") } : {}) }}
-      nav={guardian ? <FamilyNav /> : student ? <StudentNav /> : undefined}
+      nav={guardian ? <FamilyNav /> : student ? <StudentNav schools={studentSchools(me)} /> : undefined}
     />
   );
+}
+
+/** The student's (school, student) pairs: what the navigation asks about assignments. */
+function studentSchools(me: Pick<Me, "memberships">): { schoolId: string; studentId: string }[] {
+  return me.memberships.flatMap((m) => (m.type === "STUDENT" && m.studentId ? [{ schoolId: m.schoolId, studentId: m.studentId }] : []));
 }

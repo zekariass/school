@@ -1,5 +1,6 @@
 package com.nemaz.school.curriculum.application;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
@@ -55,7 +56,8 @@ public final class CurriculumModels {
 			@NotNull String versionLabel, @NotNull LocalDate effectiveFrom, LocalDate effectiveTo,
 			@NotNull @Schema(allowableValues = { "DRAFT", "ACTIVE", "RETIRED" }) String status, String source, String owner,
 			String license, @NotNull long levelCount, @NotNull long subjectCount, @NotNull long topicCount,
-			@NotNull long objectiveCount) {
+			@NotNull long objectiveCount, @NotNull @Schema(description = "Row version, for expectedVersion on an update") int rowVersion,
+			Instant activatedAt, Instant retiredAt) {
 	}
 
 }

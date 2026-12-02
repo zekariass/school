@@ -258,7 +258,8 @@
     "concern": "ስጋት አቅርብ",
     "safety": "የደህንነት መረጃ",
     "timetable": "የጊዜ ሰሌዳ",
-    "fees": "ክፍያዎች"
+    "fees": "ክፍያዎች",
+    "assignments": "የክፍል ሥራዎች"
   },
   "locale": {
     "label": "ቋንቋ"
@@ -2833,6 +2834,199 @@
         "zone": "የ{zone} ሰዓት",
         "unknownSubject": "ትምህርት"
       }
+    },
+    "assignments": {
+      "entry": {
+        "title": "የእኔ ሥራ",
+        "body": "አስተማሪዎችዎ የሰጡት እና ያስረከቡት ሥራ።"
+      },
+      "mine": {
+        "title": "የእኔ ሥራ",
+        "school": "ትምህርት ቤት",
+        "noSchoolTitle": "ገና ትምህርት ቤት የለም",
+        "noSchoolBody": "የትምህርት ቤት ተማሪ ሲሆኑ ሥራዎ እዚህ ይታያል።"
+      },
+      "child": {
+        "title": "ሥራ",
+        "titleFor": "የ{name} ሥራ",
+        "open": "የ{name} ሥራ",
+        "hint": "አስተማሪዎች የሰጡት እና የተረከበው ሥራ። ትምህርት ቤቱ ከፈቀደ ትንሽ ልጅ ሥራውን እንዲያስረክብ መርዳት ይችላሉ።",
+        "noAccessTitle": "መዳረሻ የለም",
+        "noAccessBody": "ከዚህ ልጅ ጋር ያለዎት ግንኙነት የትምህርት ቤት ሥራውን አያካትትም።"
+      },
+      "class": {
+        "title": "ምደባዎች",
+        "open": "ምደባዎች",
+        "filter": "አሳይ",
+        "all": "ሁሉም",
+        "emptyTitle": "እዚህ ምደባ የለም",
+        "emptyBody": "ለዚህ ክፍል የተሰጠ ሥራ እዚህ ይታያል።",
+        "webNote": "እዚህ ሥራን ማንበብና መገምገም ይቻላል። አዲስ ሥራ መስጠት በድር ላይ ነው።"
+      },
+      "item": {
+        "title": "ምደባ",
+        "notFoundTitle": "እዚህ ምንም የለም",
+        "notFoundBody": "ይህ ምደባ ለእርስዎ አይገኝም።",
+        "child": "ልጅ",
+        "forChild": "የ{name} ሥራ"
+      },
+      "type": {
+        "homework": "የቤት ሥራ",
+        "classwork": "የክፍል ሥራ",
+        "project": "ፕሮጀክት",
+        "revision": "ክለሳ",
+        "other": "ሌላ"
+      },
+      "status": {
+        "draft": "ረቂቅ",
+        "scheduled": "የተያዘለት",
+        "published": "የታተመ",
+        "closed": "የተዘጋ",
+        "archived": "በማህደር የተቀመጠ"
+      },
+      "state": {
+        "notStarted": "አልተጀመረም",
+        "draft": "ረቂቅ",
+        "submitted": "ተረክቧል",
+        "returned": "ተመልሷል",
+        "resubmitRequested": "እንደገና ይሞክሩ",
+        "excused": "ይቅር ተብሏል",
+        "missing": "ጎድሏል"
+      },
+      "stateHint": {
+        "notStarted": "እስካሁን ምንም አልተረከበም።",
+        "draft": "ገና ያልተረከበ ረቂቅ።",
+        "submitted": "ተረክቧል። አስተማሪውን በመጠባበቅ ላይ።",
+        "returned": "አስተማሪው አይቶ መልሶታል።",
+        "resubmitRequested": "አስተማሪው እንደገና እንዲሞክሩ ጠይቋል።",
+        "excused": "አስተማሪው ይህን ሥራ ይቅር ብሏል።",
+        "missing": "አስተማሪው እንደጎደለ ምልክት አድርጓል።"
+      },
+      "group": {
+        "todo": "የሚሠራ",
+        "waiting": "ተረክቧል",
+        "done": "ተጠናቋል",
+        "todoEmpty": "የሚሠራ ምንም የለም። ጎበዝ!",
+        "waitingEmpty": "አስተማሪውን የሚጠባበቅ ምንም የለም።",
+        "doneEmpty": "እስካሁን የተጠናቀቀ የለም።"
+      },
+      "dueOn": "የሚያበቃው {when}",
+      "noDue": "ማብቂያ ቀን የለም",
+      "more": "ተጨማሪ አሳይ",
+      "late": {
+        "off": "ዘግይቶ የሚመጣ ሥራ አይቀበልም።",
+        "on": "ዘግይቶ የሚመጣ ሥራ ይቀበላል፤ እንደዘገየ ምልክት ይደረግበታል።",
+        "until": "ዘግይቶ የሚመጣ ሥራ እስከ {when} ድረስ ይቀበላል።"
+      },
+      "attemptsAllowed": "እስከ {max} ጊዜ መሞከር ይችላሉ።",
+      "notAccepting": "ይህ ምደባ አሁን ሥራ አይቀበልም።",
+      "closedNote": "ይህ ምደባ ተዘግቷል።",
+      "instructions": "መመሪያ",
+      "emptyTitle": "እስካሁን ምደባ የለም",
+      "emptyBody": "አስተማሪ ሥራ ሲሰጥ እዚህ ይታያል።",
+      "loadFailedTitle": "ይህን መጫን አልቻልንም",
+      "loadFailedBody": "እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ።",
+      "offline": {
+        "title": "ግንኙነት ያስፈልጋል",
+        "body": "የትምህርት ቤት ሥራ የልጆች የራሳቸው ሥራ ስለሆነ በስልኩ ላይ አይቀመጥም። ለማየት ከበይነመረብ ጋር ይገናኙ።"
+      },
+      "off": {
+        "title": "ምደባዎች አልበሩም",
+        "body": "ይህ ትምህርት ቤት ምደባዎችን አላበራም።"
+      },
+      "file": {
+        "label": "ፎቶ {n} ከ{total}",
+        "document": "ሰነድ",
+        "documentHint": "ይህን ሰነድ በድር ላይ ይክፈቱ።"
+      },
+      "attempts": {
+        "title": "የተረከቡ ሥራዎች",
+        "attempt": "ሙከራ {n}",
+        "submittedOn": "የተረከበው {when}",
+        "submittedLate": "ዘግይቶ የተረከበው {when}",
+        "byGuardian": "በወላጅ ወይም በአሳዳጊ የተረከበ።",
+        "feedback": "የአስተማሪ አስተያየት"
+      },
+      "handIn": {
+        "title": "ሥራዎን ያስረክቡ",
+        "finishTitle": "ጨርሰው ያስረክቡ",
+        "offlineHint": "ያለ በይነመረብ ፎቶ ማንሳት ይችላሉ። ሥራዎ ስልኩ እንደገና ሲገናኝ ይላካል፤ በጊዜ መድረሱን የሚወስነው የትምህርት ቤቱ ሰዓት ነው።",
+        "textLabel": "መልስዎ",
+        "textPlaceholder": "መልስዎን እዚህ ይጻፉ",
+        "counter": "{used} ከ{max}",
+        "photos": "ፎቶዎች",
+        "photosHint": "የሥራዎ እስከ {max} ፎቶዎች።",
+        "onPhone": "በዚህ ስልክ ላይ ያለ ፎቶ",
+        "keptPhoto": "ቀድሞ የተጨመረ ፎቶ",
+        "remove": "አስወግድ",
+        "submit": "አስረክብ",
+        "needSomething": "ለማስረከብ መልስ ይጻፉ ወይም ፎቶ ይጨምሩ።",
+        "tooLong": "ይህ በጣም ረጅም ነው። ገደቡ {max} ፊደላት ነው።",
+        "tooManyFiles": "በጣም ብዙ ፎቶዎች። ገደቡ {max} ነው።",
+        "textNotAccepted": "ይህ ምደባ የጽሑፍ መልስ አይቀበልም።",
+        "photosNotAccepted": "ይህ ምደባ ፎቶ አይቀበልም።",
+        "needsPdf": "ይህ ምደባ PDF ይጠይቃል። በድር ላይ ያስረክቡት።",
+        "discardTitle": "ሳያስረክቡ ይውጡ?",
+        "discardBody": "መልስዎ እና ፎቶዎችዎ አልተቀመጡም፤ ይጠፋሉ።",
+        "keepEditing": "መሥራት ቀጥል",
+        "discard": "ውጣ"
+      },
+      "outbox": {
+        "uploading": "ፎቶዎችዎን በመላክ ላይ…",
+        "sending": "በማስረከብ ላይ…",
+        "sent": "ተረክቧል።",
+        "waitingTitle": "ለመላክ በመጠባበቅ ላይ",
+        "waitingBody": "እስካሁን ግንኙነት የለም። ሥራዎ በመተግበሪያው ውስጥ ተይዟል፤ እንደገና ሲገናኙ ይላካል።",
+        "gaveUpTitle": "ገና አልተላከም",
+        "gaveUpBody": "ሥራዎን መላክ አልቻልንም። ግንኙነትዎን አይተው እንደገና ይሞክሩ።",
+        "failedTitle": "ትምህርት ቤቱ ይህን ሥራ መቀበል አልቻለም",
+        "failed": "ሥራው ሊረከብ አልቻለም። ቀይረው እንደገና መሞከር ይችላሉ።",
+        "memoryNote": "ሥራዎ የሚቀመጠው በመተግበሪያው ማህደረ ትውስታ ውስጥ ብቻ ነው። ከመላኩ በፊት መተግበሪያውን ከዘጉ ይጠፋል።",
+        "sendNow": "አሁን ላክ",
+        "change": "ቀይረው እንደገና ሞክር",
+        "giveUp": "ተው",
+        "giveUpTitle": "ይህን ማስረከብ ይተዉት?",
+        "giveUpBody": "መልስዎ እና ፎቶዎችዎ ከዚህ ስልክ ይሰረዛሉ፤ ምንም አይላክም።",
+        "cardWaiting": "ለመላክ በመጠባበቅ ላይ",
+        "cardFailed": "አልተረከበም"
+      },
+      "pending": {
+        "title": "ለመላክ የሚጠባበቁ ሥራዎች፦ {count}",
+        "body": "ስልኩ ሲገናኝ ይላካሉ። እስኪላኩ ድረስ መተግበሪያውን ክፍት ያድርጉ።"
+      },
+      "review": {
+        "title": "የ{name} ሥራ",
+        "choose": "ምን ይደረግ",
+        "return": "መልስ",
+        "again": "እንደገና እንዲሞክር ጠይቅ",
+        "returnHint": "ሥራውን ከአስተያየትዎ ጋር መልሱ።",
+        "againHint": "ሙከራዎች እስካሉ ድረስ ተማሪው ሌላ ሙከራ ማስረከብ ይችላል።",
+        "feedbackLabel": "አስተያየት",
+        "feedbackHint": "ተማሪው እና አሳዳጊዎቹ ይህን ያነባሉ።",
+        "sendReturn": "ከአስተያየት ጋር መልስ",
+        "sendAgain": "ሌላ ሙከራ ጠይቅ",
+        "offline": "ግንኙነት የለም። ሲገናኙ እንደገና ይሞክሩ።",
+        "failed": "ያንን ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "roster": {
+        "title": "ተማሪዎች",
+        "summary": "{handedIn} ከ{total} አስረክበዋል፣ {toReview} ለመገምገም",
+        "empty": "ይህ ምደባ ምንም ተማሪ አልያዘም።",
+        "unnamed": "ተማሪ",
+        "attemptsMade": "እስካሁን የተሞከረ፦ {n}",
+        "showWork": "ሥራውን አሳይ",
+        "hideWork": "ሥራውን ደብቅ",
+        "review": "ገምግም",
+        "markExcused": "ይቅር በል",
+        "markMissing": "እንደጎደለ ምልክት አድርግ",
+        "takeBack": "ምልክቱን መልስ",
+        "more": "ተጨማሪ ተማሪዎችን አሳይ",
+        "excuseTitle": "{name} ይቅር ይባል?",
+        "missingTitle": "{name} እንደጎደለ ምልክት ይደረግ?",
+        "markBody": "ተማሪው ይህን ያያል። በኋላ መመለስ ይችላሉ።",
+        "takeBackTitle": "የ{name} ምልክት ይመለስ?",
+        "takeBackBody": "ተማሪው ሥራውን እንደገና ማስረከብ ይችላል።"
+      }
     }
   },
   "schoolPicker": {
@@ -4501,7 +4695,8 @@
         "attendance": "ተገኝነት",
         "absences": "መቅረቶች",
         "feed": "ዜና",
-        "portfolio": "የሥራ ስብስብ"
+        "portfolio": "የሥራ ስብስብ",
+        "assignments": "የክፍል ሥራዎች"
       },
       "tabsLabel": "የክፍል ክፍሎች"
     },
@@ -9060,6 +9255,293 @@
           "role": "ሚና"
         }
       }
+    },
+    "assignments": {
+      "pageTitle": "የክፍል ሥራዎች",
+      "off": "የክፍል ሥራዎች በዚህ ትምህርት ቤት ገና አልበሩም።",
+      "nothingHere": "እዚህ ምንም የለም።",
+      "loadFailed": "የክፍል ሥራው አልተጫነም።",
+      "attemptsFailed": "ሥራው አልተጫነም።",
+      "actionFailed": "አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
+      "backToClass": "ወደ {name} ተመለስ",
+      "status": {
+        "DRAFT": "ረቂቅ",
+        "SCHEDULED": "ለኋላ የተያዘ",
+        "PUBLISHED": "የታተመ",
+        "CLOSED": "የተዘጋ",
+        "ARCHIVED": "በማህደር የተቀመጠ"
+      },
+      "state": {
+        "notStarted": "አልተጀመረም",
+        "DRAFT": "በሂደት ላይ",
+        "SUBMITTED": "ገብቷል",
+        "RETURNED": "ተመልሷል",
+        "RESUBMIT_REQUESTED": "ማስተካከያ ተጠይቋል",
+        "EXCUSED": "ይቅርታ የተደረገለት",
+        "MISSING": "ያልገባ",
+        "late": "ዘግይቷል"
+      },
+      "due": {
+        "overdue": "ጊዜው አልፏል",
+        "soon": "በቅርቡ ይገባል"
+      },
+      "types": {
+        "HOMEWORK": "የቤት ሥራ",
+        "CLASSWORK": "የክፍል ሥራ",
+        "PROJECT": "ፕሮጀክት",
+        "REVISION": "ክለሳ",
+        "OTHER": "ሌላ"
+      },
+      "submissionTypes": {
+        "TEXT": "የተጻፈ ጽሑፍ",
+        "PHOTO": "ፎቶዎች",
+        "FILE": "የPDF ፋይሎች"
+      },
+      "card": {
+        "due": "የሚገባበት ጊዜ፦ {when}",
+        "noDue": "የመጨረሻ ቀን የለም",
+        "wholeClass": "ሙሉ ክፍል",
+        "someStudents": "{count, plural, one {# ተማሪ} other {# ተማሪዎች}}"
+      },
+      "tab": {
+        "title": "የክፍል ሥራዎች",
+        "help": "ለዚህ ክፍል የተሰጡ ሥራዎች፦ መመሪያዎች፣ የመጨረሻ ቀኖችና ተማሪዎች ያስገቡት።",
+        "new": "አዲስ የክፍል ሥራ",
+        "filter": "የሚታዩ የክፍል ሥራዎች",
+        "all": "ሁሉም",
+        "loadFailed": "የክፍል ሥራዎቹ አልተጫኑም።",
+        "empty": "እስካሁን ምንም የክፍል ሥራ የለም። ለክፍሉ የሚያስገባው ነገር ለመስጠት የመጀመሪያውን ይስጡ።",
+        "emptyFiltered": "በዚህ ሁኔታ ላይ ያለ የክፍል ሥራ የለም።"
+      },
+      "form": {
+        "newTitle": "አዲስ የክፍል ሥራ",
+        "editTitle": "የክፍል ሥራን ያርሙ",
+        "help": "ሲታተም ተማሪዎችና ወላጆቻቸው ይነገራቸዋል። ቀንና ሰዓቶች በትምህርት ቤቱ ሰዓት ናቸው።",
+        "lockedHelp": "ይህ የክፍል ሥራ ታትሟል፦ ዓይነቱ፣ የትምህርት ዓይነቱ፣ የሚቀበለው ሥራና ተቀባዮቹ ተወስነዋል። ጽሑፉን፣ ቀኖቹን፣ የሙከራዎቹን ብዛትና ፋይሎቹን አሁንም መቀየር ይችላሉ።",
+        "title": "ርዕስ",
+        "instructions": "መመሪያዎች",
+        "instructionsHint": "ግልጽ ጽሑፍ። ምን ማድረግ እንዳለባቸውና ጥሩ መልስ ምን እንደሚመስል ይግለጹ።",
+        "type": "ዓይነት",
+        "subject": "የትምህርት ዓይነት",
+        "noSubject": "የትምህርት ዓይነት የለም",
+        "subjectHint": "የዚህ ክፍል የትምህርት ዓይነቶች ብቻ።",
+        "submissionTypes": "ተማሪዎች ማስገባት የሚችሉት",
+        "submissionTypesHint": "ቢያንስ አንዱን ይምረጡ።",
+        "due": "የመጨረሻ ቀን",
+        "dueHint": "የመጨረሻ ቀን ከሌለ ባዶ ይተዉት።",
+        "attempts": "ሙከራዎች",
+        "attemptsHint": "አንድ ተማሪ ስንት ጊዜ መሞከር እንደሚችል (ከ1 እስከ 10)። አዲስ ሙከራ የሚጀምረው እርስዎ ሲጠይቁ ብቻ ነው።",
+        "allowLate": "የዘገየ ሥራ ይቀበሉ",
+        "allowLateHint": "ከመጨረሻ ቀን በኋላ የገባ ሥራ የዘገየ ተብሎ ይመዘገባል።",
+        "lateUntil": "የዘገየ ሥራ የሚቀበሉበት እስከ",
+        "lateUntilHint": "የክፍል ሥራው እስከተከፈተ ድረስ ለመቀበል ባዶ ይተዉት።",
+        "zoneNote": "ሰዓቶች በትምህርት ቤቱ ሰዓት ({zone}) ናቸው።",
+        "audience": "ለማን ይሰጣል",
+        "audienceChoice": {
+          "all": "ለሙሉ ክፍል",
+          "some": "ለተመረጡ ተማሪዎች"
+        },
+        "rosterLoading": "ክፍሉ በመጫን ላይ…",
+        "rosterFailed": "ክፍሉ አልተጫነም።",
+        "chosenCount": "{count} ከ{max} ተመርጧል",
+        "files": "ለተማሪዎች የሚሰጡ ፋይሎች",
+        "publishing": "ማተም",
+        "publishChoice": {
+          "draft": "እንደ ረቂቅ አስቀምጥ",
+          "now": "አሁን አትም",
+          "later": "በኋላ አትም"
+        },
+        "publishAt": "የሚታተምበት ጊዜ",
+        "save": "ለውጦችን አስቀምጥ",
+        "saveDraft": "ረቂቅ አስቀምጥ",
+        "publishNow": "አትም",
+        "schedule": "ለኋላ አስይዝ",
+        "saved": "የክፍል ሥራው ተቀምጧል።",
+        "created": "ረቂቁ ተቀምጧል።",
+        "published": "የክፍል ሥራው ታትሟል።",
+        "failed": "የክፍል ሥራው አልተቀመጠም።"
+      },
+      "problems": {
+        "titleRequired": "ለክፍል ሥራው ርዕስ ይስጡ።",
+        "titleTooLong": "ርዕሱ በጣም ረጅም ነው (ቢበዛ {max} ፊደላት)።",
+        "instructionsTooLong": "መመሪያዎቹ በጣም ረጅም ናቸው (ቢበዛ {max} ፊደላት)።",
+        "typesRequired": "ተማሪዎች ማስገባት የሚችሉትን ቢያንስ አንድ ዓይነት ይምረጡ።",
+        "dueInvalid": "ይህ የመጨረሻ ቀን በትምህርት ቤቱ ሰዓት ትክክል አይደለም።",
+        "lateUntilInvalid": "ይህ ጊዜ በትምህርት ቤቱ ሰዓት ትክክል አይደለም።",
+        "attemptsInvalid": "የሙከራዎች ብዛት ከ1 እስከ 10 ያለ ሙሉ ቁጥር መሆን አለበት።",
+        "studentsRequired": "ቢያንስ አንድ ተማሪ ይምረጡ።",
+        "tooManyStudents": "ቢበዛ {max} ተማሪዎችን መምረጥ ይችላሉ።",
+        "tooManyFiles": "ቢበዛ {max} ፋይሎችን ማያያዝ ይችላሉ።",
+        "publishInvalid": "ትክክለኛ የሚታተምበት ጊዜ ይምረጡ።",
+        "handIn": {
+          "empty": "መጀመሪያ አንድ ነገር ይጻፉ ወይም ፋይል ይጨምሩ።",
+          "textTooLong": "ጽሑፉ በጣም ረጅም ነው (ቢበዛ {max} ፊደላት)።",
+          "tooManyFiles": "ቢበዛ {max} ፋይሎችን ማከል ይችላሉ።",
+          "typeNotAccepted": "ይህ የክፍል ሥራ ይህን ዓይነት ሥራ አይቀበልም።"
+        }
+      },
+      "fileField": {
+        "fileAlt": "ፋይል {number}",
+        "pdf": "PDF",
+        "removeFile": "ፋይል {number}ን አስወግድ",
+        "remove": "አስወግድ",
+        "add": "ፋይል ጨምር",
+        "limit": "ቢበዛ {max} ፋይሎችን ማከል ይችላሉ።"
+      },
+      "files": {
+        "pictures": "{count, plural, one {# ሥዕል} other {# ሥዕሎች}}",
+        "open": "ሥዕል {number} ከ{total} ክፈት",
+        "alt": "ሥዕል {number} ከ{total}",
+        "viewer": "ሥዕል",
+        "document": "ሰነድ {number} ከ{total}",
+        "openDocument": "ክፈት",
+        "openFailed": "ሰነዱ አልተከፈተም።"
+      },
+      "actions": {
+        "edit": "አርም",
+        "publish": "አትም",
+        "close": "ዝጋ",
+        "reopen": "እንደገና ክፈት",
+        "archive": "በማህደር አስቀምጥ",
+        "delete": "ሰርዝ"
+      },
+      "done": {
+        "publish": "የክፍል ሥራው ታትሟል።",
+        "close": "የክፍል ሥራው ተዘግቷል።",
+        "reopen": "የክፍል ሥራው እንደገና ተከፍቷል።",
+        "archive": "የክፍል ሥራው በማህደር ተቀምጧል።",
+        "delete": "የክፍል ሥራው ተሰርዟል።"
+      },
+      "confirm": {
+        "deleteTitle": "ይህን የክፍል ሥራ ይሰረዝ?",
+        "deleteBody": "እስካሁን ማንም አላየውም። ከፋይሎቹ ጋር ይሰረዛል፤ መመለስ አይቻልም።",
+        "archiveTitle": "ይህ የክፍል ሥራ በማህደር ይቀመጥ?",
+        "archiveBody": "ተማሪዎችና ወላጆች ከዚህ በኋላ አያዩትም። የክፍሉ መምህራን አሁንም ያዩታል።",
+        "closeTitle": "ይህ የክፍል ሥራ ይዘጋ?",
+        "closeBody": "ተማሪዎች ከዚህ በኋላ ሥራ ማስገባት አይችሉም። በኋላ እንደገና መክፈት ይችላሉ።"
+      },
+      "detail": {
+        "about": "ስለዚህ የክፍል ሥራ",
+        "due": "የመጨረሻ ቀን",
+        "publishAt": "የሚታተመው",
+        "late": "የዘገየ ሥራ",
+        "lateUntil": "እስከ {when} ይቀበላል",
+        "lateAllowed": "ይቀበላል፤ የዘገየ ተብሎ ይመዘገባል",
+        "lateNot": "አይቀበልም",
+        "attempts": "ሙከራዎች",
+        "audience": "የተሰጠው ለ",
+        "accepts": "የሚቀበለው",
+        "instructions": "መመሪያዎች",
+        "files": "ከመምህሩ የተሰጡ ፋይሎች",
+        "closedNote": "ይህ የክፍል ሥራ ተዘግቷል።"
+      },
+      "roster": {
+        "title": "ተማሪዎች",
+        "loadFailed": "ተማሪዎቹ አልተጫኑም።",
+        "empty": "ይህ የክፍል ሥራ እስካሁን የተሰጠው ለማንም ተማሪ አይደለም።",
+        "summary": {
+          "total": "ተማሪዎች",
+          "handedIn": "ያስገቡ",
+          "toReview": "የሚመረመሩ",
+          "notStarted": "ያልጀመሩ"
+        },
+        "student": "ተማሪ",
+        "handedInAt": "የገባው {when}",
+        "review": "መርምር",
+        "markExcused": "ይቅርታ አድርግ",
+        "markMissing": "እንዳላስገባ አመልክት",
+        "unmark": "መልስ",
+        "markFailed": "ምልክቱ አልተቀመጠም።"
+      },
+      "review": {
+        "title": "ምርመራ፦ {name}",
+        "help": "ሥራውን ያንብቡ፤ ከዚያ በአስተያየት ይመልሱት ወይም ሌላ ሙከራ ይጠይቁ።",
+        "student": "ተማሪው",
+        "attempt": "ሙከራ {number}",
+        "work": "የተጻፈ ሥራ",
+        "files": "የገቡ ፋይሎች",
+        "nothing": "ምንም አልተጻፈም ወይም አልተያያዘም።",
+        "decision": "ውሳኔዎ",
+        "choice": {
+          "RETURN": "መልሰው",
+          "REQUEST_RESUBMISSION": "ሌላ ሙከራ ጠይቅ"
+        },
+        "choiceHelp": {
+          "RETURN": "ተማሪውና ወላጆቹ አስተያየትዎን ያያሉ። ይህ ሙከራ የመጨረሻ ነው።",
+          "REQUEST_RESUBMISSION": "ሙከራዎች እስካሉ ድረስ ተማሪው እንደገና ማስገባት ይችላል። ምን መቀየር እንዳለበት ይጻፉ።"
+        },
+        "feedback": "አስተያየት",
+        "feedbackHint": "ግልጽ ጽሑፍ። ተማሪውና ወላጆቹ ያነቡታል።",
+        "tooLong": "አስተያየቱ በጣም ረጅም ነው (ቢበዛ {max} ፊደላት)።",
+        "submit": {
+          "RETURN": "መልስ",
+          "REQUEST_RESUBMISSION": "ሌላ ሙከራ ጠይቅ"
+        },
+        "done": {
+          "RETURN": "ሥራው ተመልሷል።",
+          "REQUEST_RESUBMISSION": "ሌላ ሙከራ ተጠይቋል።"
+        },
+        "failed": "ምርመራው አልተቀመጠም።"
+      },
+      "objectives": {
+        "title": "የትምህርት ዓላማዎች",
+        "edit": "ዓላማዎችን አርም",
+        "none": "እስካሁን የትምህርት ዓላማ የለም።",
+        "dialogTitle": "የትምህርት ዓላማዎች",
+        "dialogHelp": "የክፍል ሥራውን የሚያለማምዳቸውን ዓላማዎች ያያይዙ።",
+        "chosen": "የተመረጡ፦ {count} ከ{max}",
+        "remove": "ዓላማውን አስወግድ",
+        "search": "ዓላማዎችን ፈልግ",
+        "searchHint": "ቢያንስ {min} ፊደላት ይጻፉ፦ ኮድ ወይም ከመግለጫው ቃላት።",
+        "searching": "በመፈለግ ላይ…",
+        "searchFailed": "ፍለጋው አልሰራም።",
+        "noResults": "ምንም ዓላማ አልተገኘም።",
+        "add": "ጨምር",
+        "added": "ተጨምሯል",
+        "saved": "ዓላማዎቹ ተቀምጠዋል።",
+        "failed": "ዓላማዎቹ አልተቀመጡም።"
+      },
+      "handIn": {
+        "title": "ሥራዎ",
+        "titleForChild": "ለልጅዎ ያስገቡ",
+        "continueTitle": "ሥራዎን ይቀጥሉ",
+        "text": "መልስዎ",
+        "textHint": "እዚህ ይጻፉ። ረቂቅ አስቀምጠው በኋላ መመለስ ይችላሉ።",
+        "files": {
+          "photo": "ፎቶዎች",
+          "file": "የPDF ፋይሎች",
+          "both": "ፎቶዎች ወይም የPDF ፋይሎች"
+        },
+        "handIn": "አስገባ",
+        "saveDraft": "ረቂቅ አስቀምጥ",
+        "saved": "ረቂቅዎ ተቀምጧል።",
+        "handedIn": "ሥራዎ ገብቷል።",
+        "failed": "ሥራዎ አልተቀመጠም። የጻፉት እዚሁ አለ።",
+        "lateNote": "የመጨረሻው ቀን ካለፈ ስታስገቡ መልዕክት ያያሉ።"
+      },
+      "work": {
+        "feedback": "ከመምህርዎ",
+        "resubmitAsked": "መምህርዎ ሌላ ሙከራ ጠይቀዋል።",
+        "nothingYet": "እስካሁን ምንም አልገባም።",
+        "cannotHandIn": "ለዚህ የክፍል ሥራ ከዚህ በኋላ ሥራ ማስገባት አይቻልም።",
+        "attempts": "የገቡ",
+        "attempt": "ሙከራ {number}",
+        "handedInAt": "የገባው {when}",
+        "byGuardian": "በወላጅ የገባ",
+        "files": "ፋይሎች",
+        "groups": "የሚታዩ ሥራዎች",
+        "group": {
+          "todo": "የሚሠሩ ({count})",
+          "waiting": "የገቡ ({count})",
+          "done": "የተጠናቀቁ ({count})"
+        },
+        "empty": {
+          "todo": "አሁን የሚሠራ ምንም ነገር የለም።",
+          "waiting": "መምህርዎን የሚጠብቅ ምንም ነገር የለም።",
+          "done": "እስካሁን የተጠናቀቀ ምንም የለም።"
+        },
+        "listFailed": "ሥራዎቹ አልተጫኑም።"
+      }
     }
   },
   "family": {
@@ -9506,6 +9988,22 @@
       "invoiceFailed": "ይህንን መጠየቂያ መጫን አልተቻለም።",
       "invoiceTitle": "መጠየቂያ {number}",
       "issued": "የወጣው {date}"
+    },
+    "assignments": {
+      "title": "የክፍል ሥራዎች",
+      "subtitle": "የልጆችዎ መምህራን የሰጧቸው ሥራዎች፣ የገቡትና የተሰጡ አስተያየቶች።",
+      "loadFailed": "ልጆችዎ አልተጫኑም።",
+      "noChildren": "ምንም የክፍል ሥራ አይገኝልዎትም።",
+      "noSchools": "ይህ ልጅ እስካሁን በትምህርት ቤት ውስጥ አይደለም።",
+      "filter": "የሚታየው የማን ሥራ",
+      "back": "ወደ የክፍል ሥራዎች ተመለስ",
+      "student": {
+        "title": "ሥራዎቼ",
+        "subtitle": "መምህራንዎ እንዲሠሩ የጠየቁዎትና ስለሱ የተናገሩት።",
+        "school": "ትምህርት ቤት",
+        "notStudent": "ይህ ገጽ ለተማሪዎች ነው። ወላጆች የልጆቻቸውን ሥራ ከ\"ልጆቼ\" ስር ያያሉ።",
+        "back": "ወደ ሥራዎቼ ተመለስ"
+      }
     }
   },
   "invite": {
