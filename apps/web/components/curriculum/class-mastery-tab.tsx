@@ -57,7 +57,7 @@ export function ClassMasteryTab({ cls }: { cls: ClassView }) {
           key={selected.studentId}
           schoolId={school.id}
           studentId={selected.studentId}
-          studentName={selected.givenName || selected.displayName}
+          studentName={selected.displayName}
           canRecord={canOfferMastery(cls.myMembership, cls.myTeacherRole)}
           headingLevel={3}
         />

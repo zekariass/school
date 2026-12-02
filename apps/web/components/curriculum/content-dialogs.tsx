@@ -41,7 +41,7 @@ interface Common {
 function useSequence(initial: number) {
   const [text, setText] = useState(String(initial));
   const value = parseWholeNumber(text);
-  const problem = value === undefined ? "required" : Number.isNaN(value) || value < 0 ? "invalid" : null;
+  const problem: "required" | "invalid" | null = value === undefined ? "required" : Number.isNaN(value) || value < 0 ? "invalid" : null;
   return { text, setText, value: value as number, problem };
 }
 
