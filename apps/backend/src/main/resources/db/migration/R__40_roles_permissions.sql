@@ -67,6 +67,13 @@ on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
 
+-- t3 payments (M22a): the permission of the reconciliation report. Own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('platform.payments.read',         'payments',      'Read the manual payment reconciliation report: payments of a date range with references, status, amount and currency (no payer or name)')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
 insert into roles (code, name_i18n, scope_level, is_system, description) values
   ('PLATFORM_ADMIN',     '{"en": "Platform administrator", "am": "የመድረክ አስተዳዳሪ"}',            'PLATFORM',     true, 'Operates the whole platform'),
   ('COUNTRY_ADMIN',      '{"en": "Country administrator", "am": "የአገር አስተዳዳሪ"}',               'COUNTRY',      true, 'Operates organizations and schools of one country'),
@@ -126,6 +133,8 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('PLATFORM_ADMIN', 'platform.support.view'),
   ('PLATFORM_ADMIN', 'platform.health.read'),
   ('PLATFORM_ADMIN', 'platform.analytics.read'),
+  -- t3 payments (M22a)
+  ('PLATFORM_ADMIN', 'platform.payments.read'),
   -- Country: organizations, schools and settings within the country; no plans or feature flags.
   ('COUNTRY_ADMIN', 'platform.organizations.manage'),
   ('COUNTRY_ADMIN', 'platform.schools.manage'),

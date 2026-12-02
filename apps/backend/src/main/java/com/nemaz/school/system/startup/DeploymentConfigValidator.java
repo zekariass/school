@@ -37,7 +37,8 @@ import org.springframework.core.env.Profiles;
  * <li>{@code staging} and {@code prod}: the full rule set (database, Redis, CORS, keys, pepper,
  * providers, storage, no development credentials). {@code prod} is stricter where noted.</li>
  * <li>Any other profile (for example none, as in a bare {@code docker run}): only the
- * connection settings that would otherwise silently fall back to localhost (database, Redis).</li>
+ * connection settings that would otherwise silently fall back to localhost (database, Redis), and that the simulated payment
+ * provider is off.</li>
  * </ul>
  */
 public final class DeploymentConfigValidator {
@@ -129,6 +130,8 @@ public final class DeploymentConfigValidator {
 			case OTHER -> {
 				database();
 				redis();
+				// t3 payments (M22a)
+				payments();
 			}
 			case STAGING, PRODUCTION -> {
 				profiles();
@@ -146,6 +149,8 @@ public final class DeploymentConfigValidator {
 				malwareScanner();
 				bootstrapAdmin();
 				exposure();
+				// t3 payments (M22a)
+				payments();
 			}
 		}
 	}
@@ -588,6 +593,29 @@ public final class DeploymentConfigValidator {
 		}
 		else if (port != null && (Integer.parseInt(port) < 1 || Integer.parseInt(port) > 65535)) {
 			problem("SCHOOL_MEDIA_SCANNER_CLAMAV_PORT", "must be a port number between 1 and 65535");
+		}
+	}
+
+	// t3 payments (M22a)
+	/**
+	 * Payments (M22a). The simulated provider marks payments paid without any money moving, so it is refused in every profile
+	 * except local and test, whatever else is configured (the adapter also exists only in those two profiles, and the provider
+	 * registry refuses it elsewhere). A return URL, when set, is where a provider sends a payer back: https and public.
+	 */
+	private void payments() {
+		String simulated = text("school.payments.simulated.enabled");
+		if (simulated != null && !"false".equals(lower(simulated))) {
+			problem("SCHOOL_PAYMENTS_SIMULATED_ENABLED", "must be false: the simulated payment provider confirms payments without "
+					+ "money and is for local development and tests only");
+		}
+		String returnUrl = text("school.payments.return-url");
+		if (returnUrl != null && this.mode != Mode.OTHER) {
+			if (!returnUrl.startsWith("https://")) {
+				problem("SCHOOL_PAYMENTS_RETURN_URL", "must be an https:// URL");
+			}
+			else if (hasLoopbackHost(List.of(nullToEmpty(hostOf(returnUrl))))) {
+				problem("SCHOOL_PAYMENTS_RETURN_URL", "points at localhost");
+			}
 		}
 	}
 
