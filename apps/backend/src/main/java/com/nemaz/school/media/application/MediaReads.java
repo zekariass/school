@@ -110,6 +110,10 @@ public class MediaReads {
 			if (m.getMediaKind() == MediaKind.IMAGE) {
 				throw ApiException.badRequest((requested == null) ? "media.variant_required" : "media.original_not_available");
 			}
+			MediaPurposePolicy original = this.policies.find(m.getPurpose()).orElse(null);
+			if (original != null && !original.canReadOriginal(user, m.info())) {
+				throw ApiException.forbidden("media.original_not_allowed");
+			}
 			key = m.getObjectKey();
 			mimeType = m.getMimeType();
 			disposition = (m.getMediaKind() == MediaKind.VIDEO) ? "inline" : attachment(m.getOriginalFilename());

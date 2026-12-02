@@ -3,6 +3,7 @@ import { messages } from "@school/i18n";
 import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { fk } from "@/lib/fees/queries";
 import { FamilyNav } from "./family-nav";
 
 let pathname = "/family";
@@ -15,10 +16,12 @@ vi.mock("@/i18n/navigation", () => ({
   usePathname: () => pathname,
 }));
 
-function render() {
+function render(hasFees = false) {
+  const client = new QueryClient();
+  if (hasFees) client.setQueryData(fk.familyAny, true);
   return renderToStaticMarkup(
     <NextIntlClientProvider locale="en" messages={messages.en}>
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={client}>
         <FamilyNav />
       </QueryClientProvider>
     </NextIntlClientProvider>,
@@ -48,6 +51,14 @@ describe("the family navigation pills", () => {
     const html = render();
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
     expect(html.slice(html.indexOf('aria-current="page"') - 80, html.indexOf('aria-current="page"'))).toContain('href="/family/portfolio"');
+  });
+
+  it("adds a Fees pill only for a family that has invoices", () => {
+    pathname = "/family/fees";
+    const html = render(true);
+    expect([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/family", "/family/portfolio", "/family/fees", "/announcements", "/messages", "/calendar", "/family/consent"]);
+    expect(html.slice(html.indexOf('aria-current="page"') - 80, html.indexOf('aria-current="page"'))).toContain('href="/family/fees"');
+    expect(render(false)).not.toContain("/family/fees");
   });
 
   it("scrolls sideways instead of wrapping on a phone", () => {

@@ -257,7 +257,8 @@
     "safeguarding": "Safeguarding",
     "concern": "Raise a concern",
     "safety": "Safety information",
-    "timetable": "Timetable"
+    "timetable": "Timetable",
+    "fees": "Fees"
   },
   "locale": {
     "label": "Language"
@@ -8715,6 +8716,543 @@
         "save": "Save change",
         "saved": "Lesson changed."
       }
+    },
+    "fees": {
+      "title": "Fees",
+      "subtitle": "What the school charges, who pays what, and the invoices that follow.",
+      "notEnabled": "Fees are not switched on for this school. Ask the platform team to switch them on when you are ready.",
+      "tabsLabel": "Fee sections",
+      "loadFailed": "Could not load the fees.",
+      "secondPersonHelp": "Ask another person who handles fees to do this step.",
+      "tabs": {
+        "invoices": "Invoices",
+        "runs": "Runs",
+        "schedules": "Schedules",
+        "structures": "Structures",
+        "assignments": "Assignments",
+        "discounts": "Discounts",
+        "items": "Fee items",
+        "plans": "Payment plans",
+        "roles": "Finance team"
+      },
+      "invoiceStatus": {
+        "DRAFT": "Draft",
+        "ISSUED": "Issued",
+        "PARTIALLY_PAID": "Partly paid",
+        "PAID": "Paid",
+        "OVERDUE": "Past due",
+        "VOID": "Void",
+        "CANCELLED": "Cancelled"
+      },
+      "validation": {
+        "required": "This is required.",
+        "amount": "Enter an amount such as 1250.50.",
+        "percent": "Enter a percentage above 0 and up to 100, with at most two decimals.",
+        "number": "Enter a whole number.",
+        "range": "This number is outside the allowed range.",
+        "date": "Enter a valid date.",
+        "order": "This date must not be before the start.",
+        "sharesTotal": "The instalments must add up to exactly 100%.",
+        "tooMany": "A plan has at most 12 instalments.",
+        "duplicate": "The same fee item is listed twice.",
+        "pickOne": "Choose one."
+      },
+      "studentSelect": {
+        "clear": "Choose a different student than {name}",
+        "search": "Search by name",
+        "loading": "Searching...",
+        "failed": "Could not search the students.",
+        "none": "No student found."
+      },
+      "invoices": {
+        "filters": {
+          "status": "Status",
+          "allStatuses": "Any status",
+          "dueFrom": "Due from",
+          "dueTo": "Due until",
+          "student": "Student",
+          "ofRun": "Showing the invoices of one run",
+          "clearRun": "Show all invoices"
+        },
+        "statementOf": "Open the statement of {name}",
+        "columns": {
+          "number": "Invoice",
+          "student": "Student",
+          "due": "Due",
+          "total": "Total",
+          "balance": "Balance",
+          "status": "Status"
+        },
+        "loadFailed": "Could not load the invoices.",
+        "empty": "No invoices yet. They appear when a schedule or a manual run bills the students.",
+        "emptyFiltered": "No invoice matches these filters."
+      },
+      "invoice": {
+        "back": "Back to the invoices",
+        "title": "Invoice {number}",
+        "issued": "Issued {date}",
+        "due": "Due {date}",
+        "ofRun": "See the run that billed this invoice",
+        "loadFailed": "Could not load this invoice.",
+        "lines": "Lines",
+        "description": "Description",
+        "quantity": "Qty",
+        "unitAmount": "Price",
+        "discount": "Discount",
+        "lineTotal": "Amount",
+        "subtotal": "Subtotal",
+        "discounts": "Discounts",
+        "total": "Total",
+        "paid": "Paid",
+        "balance": "Balance",
+        "installments": "Instalments",
+        "installmentNumber": "No.",
+        "dueDate": "Due",
+        "amount": "Amount",
+        "cancel": "Cancel invoice",
+        "cancelled": "The invoice was cancelled.",
+        "cancelFailed": "Could not cancel the invoice.",
+        "cancelTitle": "Cancel this invoice?",
+        "cancelBody": "Nothing was paid on it. Its billing period stays used, so a later run does not bill the student for it again.",
+        "cancelConfirm": "Cancel invoice",
+        "reason": "Reason",
+        "reasons": {
+          "ERROR": "Billed by mistake",
+          "DUPLICATE": "Duplicate",
+          "WITHDRAWN": "The student left",
+          "OTHER": "Another reason"
+        }
+      },
+      "statement": {
+        "back": "Back to the invoices",
+        "title": "Statement of {name}",
+        "loadFailed": "Could not load the statement.",
+        "empty": "This student has no invoices.",
+        "totals": {
+          "total": "Billed",
+          "paid": "Paid",
+          "balance": "Open balance",
+          "overdue": "Past due"
+        },
+        "columns": {
+          "number": "Invoice",
+          "issued": "Issued",
+          "due": "Due",
+          "total": "Total",
+          "paid": "Paid",
+          "balance": "Balance",
+          "status": "Status"
+        }
+      },
+      "items": {
+        "intro": "What the school charges for. Changing a price never changes an invoice that was already issued.",
+        "add": "Add a fee item",
+        "showRetired": "Show retired items",
+        "loadFailed": "Could not load the fee items.",
+        "empty": "No fee items yet. Add tuition, transport, meals and the like, then put them into a structure.",
+        "columns": {
+          "name": "Name",
+          "category": "Category",
+          "amount": "Amount",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "categories": {
+          "TUITION": "Tuition",
+          "TRANSPORT": "Transport",
+          "MEALS": "Meals",
+          "REGISTRATION": "Registration",
+          "UNIFORM": "Uniform",
+          "OTHER": "Other"
+        },
+        "active": "In use",
+        "retired": "Retired",
+        "edit": "Edit {name}",
+        "editTitle": "Edit fee item",
+        "retire": "Retire",
+        "restore": "Bring back",
+        "saved": "Saved.",
+        "saveFailed": "Could not save the fee item.",
+        "fields": {
+          "name": "Name",
+          "amount": "Amount ({currency})",
+          "amountHint": "In whole units and decimals, for example 1250.50.",
+          "category": "Category",
+          "year": "Academic year",
+          "yearHint": "Optional. Leave empty for an item that is not tied to a year.",
+          "noYear": "Not tied to a year"
+        }
+      },
+      "plans": {
+        "intro": "A payment plan splits one invoice into instalments. The shares add up to 100%.",
+        "add": "Add a payment plan",
+        "dialogHint": "Each instalment is due a number of days after the invoice is issued.",
+        "showRetired": "Show retired plans",
+        "loadFailed": "Could not load the payment plans.",
+        "empty": "No payment plans yet. Without one, an invoice is due in one part.",
+        "active": "In use",
+        "retired": "Retired",
+        "installment": "Instalment {number}, day {days} after issue",
+        "retire": "Retire",
+        "restore": "Bring back",
+        "saved": "Saved.",
+        "saveFailed": "Could not save the payment plan.",
+        "fields": {
+          "name": "Name",
+          "installments": "Instalments",
+          "days": "Instalment {number}: days after issue",
+          "percent": "Instalment {number}: share in %"
+        },
+        "removeInstallment": "Remove instalment {number}",
+        "addInstallment": "Add an instalment",
+        "total": "Total: {percent}%"
+      },
+      "structures": {
+        "intro": "What one grade pays in one academic year, item by item, each with its billing cycle. A structure must be active before it can be assigned or billed.",
+        "add": "Add a fee structure",
+        "loadFailed": "Could not load the fee structures.",
+        "empty": "No fee structures yet. Create one from your fee items.",
+        "allGrades": "All grades",
+        "allCampuses": "All campuses",
+        "status": {
+          "DRAFT": "Draft",
+          "ACTIVE": "Active",
+          "ARCHIVED": "Archived"
+        },
+        "noItems": "No items in this structure yet.",
+        "noItemsYet": "Add fee items first (see the Fee items section).",
+        "cycles": {
+          "ONCE": "Once",
+          "MONTHLY": "Monthly",
+          "TERMLY": "Each term",
+          "YEARLY": "Yearly"
+        },
+        "optional": "Optional",
+        "edit": "Edit {name}",
+        "editButton": "Edit",
+        "editTitle": "Edit fee structure",
+        "activate": "Activate",
+        "archive": "Archive",
+        "activateNamed": "Activate {name}",
+        "archiveNamed": "Archive {name}",
+        "activateTitle": "Activate {name}?",
+        "activateBody": "Its items can no longer be changed. Students can then be assigned to it and schedules and runs can bill it.",
+        "activateDone": "The structure is active.",
+        "archiveTitle": "Archive {name}?",
+        "archiveBody": "No new assignments, schedules or runs can use it. Invoices already issued stay as they are.",
+        "archiveDone": "The structure was archived.",
+        "saved": "Saved.",
+        "saveFailed": "Could not save the fee structure.",
+        "fields": {
+          "name": "Name",
+          "year": "Academic year",
+          "pick": "Choose",
+          "grade": "Grade",
+          "gradeHint": "Leave empty for a structure that applies to every grade.",
+          "campus": "Campus",
+          "items": "Items",
+          "item": "Item {number}",
+          "cycle": "Billing cycle of item {number}",
+          "optional": "Optional (the family chooses it, such as transport)"
+        },
+        "removeItem": "Remove item {number}",
+        "remove": "Remove",
+        "addItem": "Add an item"
+      },
+      "assignments": {
+        "intro": "Which structure each student pays. A student has one live assignment per academic year.",
+        "add": "Assign a student",
+        "addMany": "Assign a grade or class",
+        "addHint": "The student is billed from now on by the schedules and runs of this structure.",
+        "addManyHint": "Assigns the structure to every active student of the grade or class who has no live assignment for the year. Students who already have one are left as they are.",
+        "assign": "Assign",
+        "filters": {
+          "structure": "Structure",
+          "allStructures": "Any structure",
+          "status": "Status",
+          "allStatuses": "Any status"
+        },
+        "status": {
+          "ACTIVE": "Live",
+          "ENDED": "Ended"
+        },
+        "loadFailed": "Could not load the assignments.",
+        "empty": "No assignments yet.",
+        "columns": {
+          "student": "Student",
+          "structure": "Structure",
+          "plan": "Payment plan",
+          "since": "From",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "withOptional": "{count} optional",
+        "noPlan": "Paid in one part",
+        "optionalItems": "Optional items",
+        "optionalTitle": "Optional items of {name}",
+        "optionalHint": "Invoices already issued are not changed.",
+        "noOptional": "This structure has no optional items.",
+        "end": "End",
+        "endTitle": "End the assignment of {name}?",
+        "endBody": "The student is no longer billed by later runs. Invoices already issued stay.",
+        "ended": "The assignment ended.",
+        "saved": "Saved.",
+        "saveFailed": "Could not save the assignment.",
+        "fields": {
+          "student": "Student",
+          "structure": "Structure",
+          "pick": "Choose",
+          "plan": "Payment plan",
+          "planHint": "Optional. Without a plan each invoice is due in one part.",
+          "effectiveOn": "Effective from",
+          "effectiveOnHint": "Optional. Leave empty to start today.",
+          "optional": "Optional items the student takes",
+          "target": "Assign to",
+          "grade": "Grade",
+          "class": "Class"
+        },
+        "target": {
+          "grade": "A whole grade",
+          "class": "One class"
+        },
+        "bulkDoneTitle": "Assignment finished",
+        "bulkDone": "Assigned: {assigned}. Already assigned: {already}. Students considered: {considered}.",
+        "done": "Done"
+      },
+      "discounts": {
+        "intro": "A percentage or a fixed amount taken off a student's invoices, on one fee item or on every line. The reason is shown to finance staff only.",
+        "add": "Add a discount",
+        "addHint": "You are recorded as the person who approved it.",
+        "filters": {
+          "status": "Status",
+          "all": "Any status"
+        },
+        "status": {
+          "ACTIVE": "Live",
+          "ENDED": "Ended"
+        },
+        "loadFailed": "Could not load the discounts.",
+        "empty": "No discounts.",
+        "columns": {
+          "student": "Student",
+          "value": "Discount",
+          "appliesTo": "Applies to",
+          "reason": "Reason",
+          "valid": "Valid",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "everyLine": "Every line",
+        "openEnded": "no end date",
+        "reasons": {
+          "SIBLING": "Sibling",
+          "SCHOLARSHIP": "Scholarship",
+          "STAFF_CHILD": "Staff child",
+          "HARDSHIP": "Hardship",
+          "OTHER": "Other"
+        },
+        "types": {
+          "PERCENT": "Percentage",
+          "FIXED": "Fixed amount"
+        },
+        "end": "End",
+        "endTitle": "End the discount of {name}?",
+        "endBody": "Later invoices are no longer reduced by it. Invoices already issued stay.",
+        "ended": "The discount ended.",
+        "saved": "Saved.",
+        "saveFailed": "Could not save the discount.",
+        "fields": {
+          "student": "Student",
+          "type": "Kind of discount",
+          "percent": "Percentage",
+          "amount": "Amount ({currency})",
+          "amountHint": "Taken off the invoice, for example 100.00.",
+          "item": "Applies to",
+          "itemHint": "One fee item, or every line of the invoice.",
+          "reason": "Reason",
+          "validFrom": "Valid from",
+          "validTo": "Valid until",
+          "validToHint": "Optional. Leave empty for no end date."
+        }
+      },
+      "schedules": {
+        "intro": "A schedule bills the items of a structure that have its cycle, by itself, on the right day. A new schedule is a draft: a second person must activate it before it starts billing.",
+        "add": "Add a billing schedule",
+        "addHint": "One live schedule per structure and cycle. It bills from the day it is activated and does not bill earlier periods.",
+        "loadFailed": "Could not load the schedules.",
+        "empty": "No billing schedules yet.",
+        "structureUnknown": "A fee structure",
+        "cycles": {
+          "ONCE": "Once",
+          "MONTHLY": "Monthly",
+          "TERMLY": "Each term",
+          "YEARLY": "Yearly"
+        },
+        "onDay": "on day {day}",
+        "dueAfter": "due {days} days after issue",
+        "status": {
+          "DRAFT": "Draft",
+          "ACTIVE": "Active",
+          "PAUSED": "Paused",
+          "ENDED": "Ended"
+        },
+        "startsOn": "Starts",
+        "endsOn": "Ends",
+        "nextRun": "Next invoices",
+        "openEnded": "no end date",
+        "approvedByOne": "Activated by the same person who created it, as this school allows.",
+        "edit": "Edit",
+        "editTitle": "Edit billing schedule",
+        "activate": "Activate",
+        "pause": "Pause",
+        "resume": "Resume",
+        "end": "End",
+        "activateTitle": "Activate the schedule of {name}?",
+        "activateBody": "From now on invoices are made by themselves on each billing day, with no further approval. Someone other than the person who created the schedule must do this.",
+        "activateDone": "The schedule is active.",
+        "endTitle": "End the schedule of {name}?",
+        "endBody": "It stops for good. Invoices already issued stay.",
+        "endDone": "The schedule ended.",
+        "saved": "Saved.",
+        "saveFailed": "Could not save the schedule.",
+        "fields": {
+          "structure": "Fee structure",
+          "pick": "Choose",
+          "cycle": "Billing cycle",
+          "cycleHint": "The schedule bills the items of the structure that have this cycle.",
+          "dayOfMonth": "Day of the month ({min} to {max})",
+          "dueAfterDays": "Days allowed to pay",
+          "dueAfterDaysHint": "Optional. How many days after issue an invoice is due.",
+          "startsOn": "Starts on",
+          "endsOn": "Ends on",
+          "endsOnHint": "Optional."
+        }
+      },
+      "runs": {
+        "intro": "An invoice run makes the invoices of one period. Schedules run by themselves; here you can also bill a period by hand, after a dry run that only counts.",
+        "new": "Count a manual run",
+        "newHint": "This is a dry run: nothing is billed, you only see how many invoices a run would make and which students cannot be billed.",
+        "realTitle": "Bill for real",
+        "realHint": "Bills the period of the dry run. Unless this school allows one person to do both, another person must approve it before it runs.",
+        "preview": "Count the invoices",
+        "billForReal": "Bill for real",
+        "filters": {
+          "kind": "Kind",
+          "all": "All runs"
+        },
+        "kind": {
+          "SCHEDULE": "By a schedule",
+          "MANUAL": "By hand",
+          "DRY": "Dry run (count only)"
+        },
+        "loadFailed": "Could not load the runs.",
+        "empty": "No runs yet.",
+        "columns": {
+          "date": "Date",
+          "structure": "Structure",
+          "kind": "Kind",
+          "billed": "Invoices",
+          "skipped": "Skipped",
+          "status": "Status"
+        },
+        "cycles": {
+          "ONCE": "Once",
+          "MONTHLY": "Monthly",
+          "TERMLY": "Each term",
+          "YEARLY": "Yearly"
+        },
+        "stage": {
+          "preview": "Count only",
+          "awaiting": "Waiting for approval",
+          "queued": "Queued",
+          "running": "Running",
+          "done": "Done",
+          "failed": "Failed",
+          "cancelled": "Cancelled"
+        },
+        "fields": {
+          "structure": "Fee structure",
+          "pick": "Choose",
+          "cycle": "Billing cycle",
+          "periodDate": "A date in the period",
+          "periodDateHint": "The period that contains this date is billed (for a monthly cycle, its month).",
+          "dueAfterDays": "Days allowed to pay",
+          "dueAfterDaysHint": "Optional. How many days after issue an invoice is due."
+        },
+        "back": "Back to the runs",
+        "detail": {
+          "title": "Invoice run",
+          "previewTitle": "Dry run",
+          "considered": "Students considered",
+          "wouldCreate": "Invoices it would make",
+          "created": "Invoices made",
+          "skipped": "Skipped",
+          "exceptions": "Students not billed",
+          "kind": "Kind",
+          "started": "Started",
+          "finished": "Finished",
+          "approval": "Approval",
+          "approvedByOne": "Approved by the same person who asked for it, as this school allows.",
+          "awaiting": "This run is waiting for approval. Another person who handles fees can approve it; until then no invoice is made.",
+          "previewNote": "Nothing was billed. To bill this period, use Bill for real within 24 hours.",
+          "seeInvoices": "See the invoices of this run"
+        },
+        "approve": "Approve and run",
+        "approveTitle": "Approve this run?",
+        "approveBody": "The invoices of the period are made now.",
+        "approveDone": "The run was approved.",
+        "cancel": "Cancel run",
+        "cancelTitle": "Cancel this run?",
+        "cancelBody": "It is not run and no invoice is made.",
+        "cancelDone": "The run was cancelled.",
+        "saveFailed": "Could not complete this step.",
+        "exceptions": {
+          "title": "Students not billed",
+          "intro": "These students were left out of the run. They are listed here only.",
+          "loadFailed": "Could not load the list.",
+          "empty": "None.",
+          "student": "Student",
+          "reason": "Reason",
+          "reasons": {
+            "NO_ASSIGNMENT": "No live fee assignment",
+            "OTHER": "Not billed"
+          }
+        }
+      },
+      "roles": {
+        "intro": "People who handle the school's money besides the administrators. A bursar records payments; a finance manager sets up fees, verifies and reports. Give the two roles to different people.",
+        "add": "Give a finance role",
+        "addHint": "Only active staff of the school can be chosen. You cannot give a role to yourself.",
+        "loadFailed": "Could not load the finance team.",
+        "empty": "Nobody holds a finance role yet.",
+        "columns": {
+          "person": "Person",
+          "role": "Role",
+          "since": "Since",
+          "actions": "Actions"
+        },
+        "roleNames": {
+          "BURSAR": "Bursar",
+          "FINANCE_MANAGER": "Finance manager"
+        },
+        "roleHints": {
+          "BURSAR": "Records the money the school receives and reads the fees.",
+          "FINANCE_MANAGER": "Sets up fees, verifies and voids payments, and reads the reports."
+        },
+        "remove": "Remove",
+        "removeNamed": "Remove {name} as {role}",
+        "removeTitle": "Remove {name}?",
+        "removeBody": "They no longer hold the role {role}.",
+        "removed": "The role was removed.",
+        "added": "The role was given.",
+        "saveFailed": "Could not save the role.",
+        "fields": {
+          "search": "Search staff by name",
+          "person": "Person",
+          "pick": "Choose",
+          "role": "Role"
+        }
+      }
     }
   },
   "family": {
@@ -9140,7 +9678,28 @@
       "loadFailed": "We couldn't load your children.",
       "noChildren": "No child's portfolio is available to you."
     },
-    "portfolioLink": "{name}'s portfolio"
+    "portfolioLink": "{name}'s portfolio",
+    "fees": {
+      "title": "Fees",
+      "subtitle": "What your children's schools have billed.",
+      "open": "Still to pay",
+      "nothingOpen": "Nothing is open right now.",
+      "totalOpen": "Total still to pay",
+      "invoices": "Invoices",
+      "filter": "Show the invoices of",
+      "allChildren": "All children",
+      "loadFailed": "Could not load the fees.",
+      "empty": "No invoices yet.",
+      "due": "due {date}",
+      "ofTotal": "of {total}",
+      "nextDue": "Next due {date}",
+      "noDueDate": "No due date",
+      "pastDue": "part of it is past its due date",
+      "back": "Back to the fees",
+      "invoiceFailed": "Could not load this invoice.",
+      "invoiceTitle": "Invoice {number}",
+      "issued": "Issued {date}"
+    }
   },
   "invite": {
     "pageTitle": "Connect with your child's school",
