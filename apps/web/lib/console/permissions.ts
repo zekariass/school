@@ -19,6 +19,8 @@ export const P = {
   healthRead: "platform.health.read",
   // M14a (D44): the release-gate analytics, held at PLATFORM scope.
   analyticsRead: "platform.analytics.read",
+  // M25 (T4): the review of tutor verification requests and listings, held at PLATFORM scope.
+  tutorsReview: "platform.tutors.review",
 } as const;
 
 export type SectionId =
@@ -30,6 +32,7 @@ export type SectionId =
   | "moderation"
   | "safeguarding"
   | "users"
+  | "tutors"
   | "support"
   | "health"
   | "releaseGates";
@@ -59,6 +62,8 @@ export const SECTIONS: readonly Section[] = [
   { id: "safeguarding", group: "safety", href: "/platform/safeguarding", anyOf: [P.safeguardingRead] },
   // Account search and locks (platform administrators and moderators, support agents search only).
   { id: "users", group: "safety", href: "/platform/users", anyOf: [P.usersSearch] },
+  // Verification requests and listings of tutors (platform administrators and platform moderators).
+  { id: "tutors", group: "safety", href: "/platform/tutors", anyOf: [P.tutorsReview] },
   // The support view (agents and administrators) and, with `audit.read`, the oversight list of every support view.
   { id: "support", group: "operations", href: "/platform/support", anyOf: [P.supportView, P.auditRead] },
   { id: "health", group: "operations", href: "/platform/health", anyOf: [P.healthRead] },

@@ -3068,7 +3068,8 @@
         "operations": "Operations"
       },
       "badge": "Platform console",
-      "releaseGates": "Release gates"
+      "releaseGates": "Release gates",
+      "tutors": "Tutors"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -3081,7 +3082,8 @@
       "users": "Find an account by its exact phone number, e-mail address or id, and lock or unlock it.",
       "support": "Open a time-limited, read-only view of one account to help with a problem. Every opening is recorded.",
       "health": "Whether the platform is ready, how its scheduled jobs ran and what is stuck or failing.",
-      "releaseGates": "Weekly figures that show whether the pilot is ready: adoption, family engagement, classroom use, learning and safety. Counts and rates per school, no personal data."
+      "releaseGates": "Weekly figures that show whether the pilot is ready: adoption, family engagement, classroom use, learning and safety. Counts and rates per school, no personal data.",
+      "tutors": "Review tutors who apply to be listed: identity documents, qualifications and listing text. Every opening of a request is recorded."
     },
     "filters": {
       "status": "Status",
@@ -3547,6 +3549,140 @@
       "logoHint": "Shown in headers and school lists. A square image works best.",
       "cover": "Cover image",
       "coverHint": "A wide image shown at the top of the school's page."
+    },
+    "tutors": {
+      "title": "Tutors",
+      "subtitle": "Review verification requests and listings, and suspend or reinstate a tutor. What you open here is recorded.",
+      "tabsLabel": "Tutor review",
+      "tabs": {
+        "requests": "Verification requests",
+        "listings": "Listings"
+      },
+      "filters": {
+        "status": "Status"
+      },
+      "status": {
+        "PENDING_REVIEW": "Waiting",
+        "NEEDS_INFO": "Needs info",
+        "VERIFIED": "Verified",
+        "REJECTED": "Rejected",
+        "DRAFT": "Draft"
+      },
+      "origin": {
+        "NEW": "New request",
+        "CHANGE": "Change by a verified tutor"
+      },
+      "reason": {
+        "INCOMPLETE": "Incomplete",
+        "UNREADABLE": "Unreadable",
+        "MISMATCH": "Does not match",
+        "EXPIRED": "Expired",
+        "NOT_ACCEPTED": "Not an accepted document",
+        "NOT_ELIGIBLE": "Not eligible",
+        "OTHER": "Other"
+      },
+      "reasonChoose": "Choose a reason",
+      "reasonLabel": "Reason",
+      "reasonRequired": "Choose a reason.",
+      "empty": "Nothing to review here.",
+      "emptyListings": "No listings are waiting for review.",
+      "loadFailed": "We couldn't load this. Please try again.",
+      "row": {
+        "documents": "Documents: {count}",
+        "submitted": "Sent {when}",
+        "open": "Open request"
+      },
+      "back": "Back to tutors",
+      "request": {
+        "openedNote": "This opening was recorded. The documents open in a new tab and are not kept here.",
+        "tutor": "Tutor",
+        "country": "Country",
+        "phone": "Phone",
+        "profileStatus": "Profile",
+        "listingStatus": "Listing",
+        "submitted": "Sent",
+        "reviewed": "Reviewed",
+        "headline": "Headline",
+        "notes": "Earlier internal note",
+        "documents": "Documents",
+        "qualifications": "Qualifications",
+        "noDocuments": "No documents in this request.",
+        "noQualifications": "No qualifications.",
+        "mandatory": "Required",
+        "optional": "Optional",
+        "documentStatus": {
+          "PENDING": "Waiting",
+          "ACCEPTED": "Accepted",
+          "REJECTED": "Rejected"
+        },
+        "qualificationStatus": {
+          "PENDING": "Waiting",
+          "VERIFIED": "Accepted",
+          "REJECTED": "Rejected"
+        },
+        "awaiting": "Items still waiting: {count}",
+        "mandatoryOpen": "Required documents not accepted yet: {count}",
+        "notWaiting": "This request is not waiting for a decision, so it can't be changed here.",
+        "noFile": "No file",
+        "year": "Year {year}"
+      },
+      "document": {
+        "open": "Open file",
+        "openFailed": "The file could not be opened.",
+        "pdf": "PDF",
+        "image": "Image"
+      },
+      "item": {
+        "accept": "Accept",
+        "reject": "Reject",
+        "rejectTitle": "Reject this item",
+        "rejectBody": "The tutor sees the reason code, never a note.",
+        "rejectConfirm": "Reject"
+      },
+      "decide": {
+        "title": "Decision",
+        "hint": "Verifying needs every required document accepted. Asking for more or rejecting needs a reason; the tutor sees only the reason, never your note.",
+        "VERIFY": "Verify",
+        "NEEDS_INFO": "Ask for more",
+        "REJECT": "Reject",
+        "dialogVerify": "Verify this tutor",
+        "dialogNeedsInfo": "Ask the tutor for more",
+        "dialogReject": "Reject this request",
+        "dialogBody": "This decision locks the request and notifies the tutor.",
+        "note": "Internal note (optional)",
+        "noteHint": "Only reviewers see it ({count} of {max} characters).",
+        "noteTooLong": "The note is too long.",
+        "confirm": "Save decision",
+        "done": "Decision saved."
+      },
+      "account": {
+        "title": "Tutor account",
+        "suspend": "Suspend",
+        "reinstate": "Reinstate",
+        "suspendTitle": "Suspend this tutor",
+        "suspendBody": "A suspended tutor can't be verified or found. The reason is recorded as a code.",
+        "suspendConfirm": "Suspend",
+        "reinstateTitle": "Reinstate this tutor?",
+        "reinstateBody": "The tutor returns to the state of the last review.",
+        "reinstateConfirm": "Reinstate"
+      },
+      "listing": {
+        "revision": "Revision {rev}",
+        "submitted": "Sent {when}",
+        "years": "Years of experience: {years}",
+        "subjects": "Subjects",
+        "noPhoto": "No photo",
+        "photoAlt": "Photo of the tutor",
+        "approve": "Approve",
+        "reject": "Reject",
+        "rejectTitle": "Reject this listing",
+        "rejectBody": "The tutor sees the reason code and can change the text and send it again.",
+        "rejectConfirm": "Reject",
+        "approveTitle": "Approve this listing?",
+        "approveBody": "This approves the text and photo of this revision only.",
+        "approveConfirm": "Approve",
+        "changed": "The tutor changed the listing meanwhile. The list was refreshed; read the new text first."
+      }
     }
   },
   "analytics": {
@@ -10103,5 +10239,217 @@
     "openCount": "Decisions needed",
     "close": "Close",
     "reloadText": "Load the new text"
+  },
+  "tutors": {
+    "title": "Tutor profile",
+    "subtitle": "Set up your tutor profile, get verified and send your listing for review. Nothing is shown to families until a reviewer has approved it.",
+    "entry": {
+      "title": "Tutoring",
+      "create": "Offer tutoring: create a tutor profile, get verified and, once approved, be found by families.",
+      "has": "Your tutor profile, your verification and your listing.",
+      "open": "Open the tutor area"
+    },
+    "notEligible": "This account can't be set up as a tutor.",
+    "loadFailed": "We couldn't load this. Please try again.",
+    "saveFailed": "We couldn't save your changes. Please try again.",
+    "saved": "Saved.",
+    "tabs": {
+      "label": "Tutor profile sections",
+      "profile": "Profile",
+      "qualifications": "Qualifications",
+      "verification": "Verification",
+      "listing": "Listing"
+    },
+    "returnedToReview": "You changed something that has to be checked again, so your profile went back to review.",
+    "create": {
+      "title": "Create your tutor profile",
+      "intro": "Tutors are adults who offer lessons to families. Your profile is private until it has been verified and approved.",
+      "country": "Country",
+      "countryHint": "The country you will teach in. It can't be changed once you have sent your documents.",
+      "adult": "I confirm that I am 18 or older.",
+      "adultHint": "A reviewer checks this against your identity document.",
+      "adultRequired": "Please confirm that you are 18 or older.",
+      "submit": "Create profile"
+    },
+    "details": {
+      "title": "About you",
+      "hint": "This is the text families will read once your listing is approved. Plain text only.",
+      "headline": "Headline",
+      "headlineHint": "One line, for example what you teach and for whom ({count} of {max} characters).",
+      "bio": "About me",
+      "bioHint": "Your experience and how you teach ({count} of {max} characters).",
+      "years": "Years of experience",
+      "yearsHint": "A whole number from 0 to 70.",
+      "save": "Save changes",
+      "changeNote": "Changing your headline, text or photo sends a listed profile back to review."
+    },
+    "photo": {
+      "title": "Photo",
+      "hint": "A clear photo of your face. It is shown on your listing after a reviewer has approved it.",
+      "choose": "Choose a photo",
+      "change": "Change photo",
+      "remove": "Remove photo",
+      "alt": "Your listing photo"
+    },
+    "subjects": {
+      "title": "Subjects",
+      "hint": "What you teach, at most {max}.",
+      "add": "Add a subject",
+      "addButton": "Add",
+      "remove": "Remove {name}",
+      "empty": "No subjects yet.",
+      "save": "Save subjects"
+    },
+    "languages": {
+      "title": "Languages",
+      "hint": "The languages you can teach in, at most {max}.",
+      "language": "Language",
+      "choose": "Choose a language",
+      "level": "Level",
+      "addButton": "Add",
+      "remove": "Remove {name}",
+      "empty": "No languages yet.",
+      "save": "Save languages"
+    },
+    "proficiency": {
+      "NATIVE": "Native",
+      "FLUENT": "Fluent",
+      "CONVERSATIONAL": "Conversational"
+    },
+    "listProblem": {
+      "empty": "Type something first.",
+      "tooLong": "That is too long.",
+      "duplicate": "It is already in the list.",
+      "tooMany": "The list is full."
+    },
+    "qualifications": {
+      "title": "Qualifications",
+      "hint": "Degrees, certificates, a teaching licence or relevant experience. A reviewer checks each one. Adding, changing or removing one sends a verified profile back to review.",
+      "add": "Add a qualification",
+      "edit": "Change",
+      "delete": "Remove",
+      "empty": "No qualifications yet.",
+      "withDocument": "File attached",
+      "noDocument": "No file attached",
+      "year": "Awarded {year}",
+      "dialogAdd": "Add a qualification",
+      "dialogEdit": "Change qualification",
+      "dialogHint": "Attach a scan or photo of the certificate if you have one. Only reviewers can see it.",
+      "type": "Type",
+      "typeChoose": "Choose a type",
+      "name": "Title",
+      "institution": "Institution",
+      "yearAwarded": "Year awarded",
+      "file": "Supporting file",
+      "chooseFile": "Choose a file",
+      "changeFile": "Replace file",
+      "removeFile": "Remove file",
+      "fileReady": "File ready to attach.",
+      "submitAdd": "Add",
+      "deleteTitle": "Remove this qualification?",
+      "deleteBody": "It is removed from your profile. If you are verified, your profile goes back to review.",
+      "deleteConfirm": "Remove"
+    },
+    "qualificationType": {
+      "DEGREE": "Degree",
+      "DIPLOMA": "Diploma",
+      "CERTIFICATE": "Certificate",
+      "TEACHING_LICENSE": "Teaching licence",
+      "EXPERIENCE": "Experience"
+    },
+    "qualificationProblem": {
+      "typeRequired": "Choose a type.",
+      "titleRequired": "Enter a title.",
+      "titleLong": "The title is too long.",
+      "institutionLong": "The institution is too long.",
+      "yearInvalid": "Enter a four-digit year."
+    },
+    "profileProblem": {
+      "headlineLong": "The headline is too long.",
+      "bioLong": "The text is too long.",
+      "yearsInvalid": "Enter a whole number from 0 to 70."
+    },
+    "verification": {
+      "title": "Verification",
+      "hint": "Families only find verified tutors. Upload the documents your country asks for, then send them for review. Only reviewers can see your documents; they are never shown to families.",
+      "stage": {
+        "collecting": "Add the documents below, then send them for review.",
+        "waiting": "Your documents are with a reviewer. You will be notified when there is a decision.",
+        "needsInfo": "The reviewer needs something more from you. Replace the documents marked below and send them again.",
+        "verified": "You are verified.",
+        "rejected": "Your verification was not approved.",
+        "suspended": "Your profile is suspended. Contact support if you have questions."
+      },
+      "reasonLabel": "Reason",
+      "requirement": "Required document",
+      "mandatory": "Required",
+      "optional": "Optional",
+      "document": {
+        "missing": "Not uploaded",
+        "pending": "Waiting for review",
+        "accepted": "Accepted",
+        "rejected": "Needs replacing"
+      },
+      "attached": "A file is attached.",
+      "choose": "Choose a file",
+      "replace": "Replace file",
+      "remove": "Remove file",
+      "locked": "The documents can't be changed while they are being reviewed.",
+      "missingHint": "Still missing: {names}",
+      "submit": "Send for review",
+      "submitHint": "Once sent, your documents are locked until a reviewer has decided.",
+      "submitted": "Sent for review.",
+      "noRequirements": "Your country has no requirements set up yet, so verification isn't available."
+    },
+    "listing": {
+      "title": "Listing",
+      "hint": "Your headline, text and photo are reviewed once before you are listed, and again when you change them.",
+      "preview": "How your listing reads",
+      "noHeadline": "No headline yet",
+      "noBio": "No text yet",
+      "step": {
+        "needsVerification": "You can send your listing for review once you are verified.",
+        "needsText": "Write a headline and a text under Profile first.",
+        "ready": "Your listing is ready to be sent for review.",
+        "waiting": "Your listing is with a reviewer.",
+        "listed": "Your listing was approved.",
+        "other": "Your listing is not active."
+      },
+      "rejected": "Your last listing was not approved. Change it and send it again.",
+      "submit": "Send listing for review",
+      "submitted": "Your listing was sent for review.",
+      "listedNote": "Approved means a reviewer accepted this text. Being found by families also needs you to be verified and, later, a subscription."
+    },
+    "status": {
+      "verification": {
+        "UNVERIFIED": "Not verified",
+        "PENDING_REVIEW": "In review",
+        "VERIFIED": "Verified",
+        "REJECTED": "Not approved",
+        "SUSPENDED": "Suspended"
+      },
+      "listing": {
+        "DRAFT": "Not listed",
+        "PENDING_REVIEW": "Listing in review",
+        "LISTED": "Approved",
+        "PAUSED": "Paused",
+        "EXPIRED": "Expired",
+        "SUSPENDED": "Suspended"
+      },
+      "qualification": {
+        "PENDING": "Waiting for review",
+        "VERIFIED": "Accepted",
+        "REJECTED": "Not accepted"
+      }
+    },
+    "reasonSentence": {
+      "INCOMPLETE": "Something was missing or incomplete.",
+      "UNREADABLE": "A file could not be read. Upload a clearer one.",
+      "MISMATCH": "The details did not match your profile.",
+      "EXPIRED": "A document has expired.",
+      "NOT_ACCEPTED": "This kind of document is not accepted.",
+      "NOT_ELIGIBLE": "This account is not eligible.",
+      "OTHER": "A reviewer could not approve this."
+    }
   }
 }

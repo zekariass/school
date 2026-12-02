@@ -42,6 +42,12 @@ describe("visibleSections", () => {
     expect(P.analyticsRead).toBe("platform.analytics.read");
   });
 
+  it("opens the tutor review with platform.tutors.review only", () => {
+    expect(ids([P.tutorsReview])).toEqual(["tutors"]);
+    expect(ids([P.usersSearch, P.moderationManage])).not.toContain("tutors");
+    expect(P.tutorsReview).toBe("platform.tutors.review");
+  });
+
   it("groups the visible sections and leaves out empty groups", () => {
     const groups = (permissions: string[]) => visibleGroups(new Set(permissions)).map((g) => [g.id, g.sections.map((s) => s.id)]);
     expect(groups([])).toEqual([]);
@@ -49,7 +55,7 @@ describe("visibleSections", () => {
     expect(groups([P.usersSearch])).toEqual([["safety", ["users"]]]);
     expect(groups(Object.values(P))).toEqual([
       ["configuration", ["schools", "organizations", "featureFlags", "settings"]],
-      ["safety", ["moderation", "safeguarding", "users"]],
+      ["safety", ["moderation", "safeguarding", "users", "tutors"]],
       ["operations", ["audit", "support", "health", "releaseGates"]],
     ]);
   });
@@ -64,6 +70,7 @@ describe("visibleSections", () => {
       "moderation",
       "safeguarding",
       "users",
+      "tutors",
       "support",
       "health",
       "releaseGates",
