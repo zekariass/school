@@ -40,7 +40,9 @@ class RateLimitCallersTest {
 			"invite-key-ip-total", "invite-key-ip-failed", "invite-key-prefix-failed", "attendance-checkin",
 			"attendance-checkin-session", "attendance-scan", "platform-user-search-actor", "support-open-agent",
 			"support-read-agent", "safeguarding-list", "safeguarding-open", "messaging-review-list", "messaging-review-read",
-			"moderation-content");
+			"moderation-content",
+			// t3 payments (M22a): the unauthenticated webhook, each attempt and check that calls a provider, and the money report
+			"payment-webhook-ip", "payment-initiate-user", "payment-confirm-user", "payment-reconciliation-export");
 
 	private static final Pattern CALL = Pattern.compile("\\.(consume|check|consumeStrict)\\(");
 

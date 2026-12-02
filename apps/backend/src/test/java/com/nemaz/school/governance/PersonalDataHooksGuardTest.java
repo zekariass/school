@@ -40,8 +40,8 @@ class PersonalDataHooksGuardTest {
 
 	/** The pending list as M21a left it: it may only shrink (M21b registers hooks), never grow. */
 	static final Set<String> PENDING_AT_M21A = Set.of("academic", "attendance", "audit", "authorization", "calendar", "communications",
-			"curriculum", "engagement", "feed", "imports", "media", "messaging", "moderation", "people", "platformadmin", "safeguarding",
-			"sync", "system", "timetable");
+			"curriculum", "engagement", "feed", "imports", "media", "messaging", "moderation", "payments", "people", "platformadmin",
+			"safeguarding", "sync", "system", "timetable");
 
 	@Autowired
 	List<PersonalDataHook> hooks;

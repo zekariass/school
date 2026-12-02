@@ -150,6 +150,13 @@ school:
       max-attempts: ${SCHOOL_MEDIA_SCANNER_MAX_ATTEMPTS:8}
       max-age: ${SCHOOL_MEDIA_SCANNER_MAX_AGE:PT1H}               # an unscanned file is quarantined after this long
       quarantine-retention: ${SCHOOL_MEDIA_SCANNER_QUARANTINE_RETENTION:P7D}   # the object of a quarantined file is deleted after this
+  # t3 payments (M22a): the provider-neutral payment core. Providers are enabled per country by data (country_payment_providers);
+  # their credentials will come from the environment (secrets store), one block per adapter (M22b). The SIMULATED provider is for
+  # local development and tests only: it exists only in those profiles and every other profile refuses to start with it on.
+  payments:
+    return-url: ${SCHOOL_PAYMENTS_RETURN_URL:}
+    simulated:
+      enabled: false
   security:
     public-api-docs: false
     public-metrics: false

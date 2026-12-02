@@ -69,4 +69,11 @@ public class SecurityTestConfiguration {
 		return new RecordingMessages();
 	}
 
+	// t3 payments (M22a)
+	/** A payable type of a later milestone, registered through the payments SPI only (see its Javadoc). */
+	@Bean
+	FakePayableSource fakePayableSource() {
+		return new FakePayableSource();
+	}
+
 }

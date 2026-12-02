@@ -33,6 +33,11 @@ final class MatrixAllowList {
 				+ "InvitationAccountSafetyTest");
 		publicEndpoint("POST /api/v1/invitations/accept", "public by design (SecurityConfig): accepts an invitation with its token and a "
 				+ "one-time code; tested in GuardianInvitationFlowTest and InvitationAccountSafetyTest");
+		// t3 payments (M22a)
+		publicEndpoint("POST /api/v1/payments/webhooks/{provider}", "public by design (SecurityConfig.PUBLIC_WEBHOOK_ENDPOINTS): a payment "
+				+ "provider calls it server to server and its signature is the credential (bearer headers are ignored), so there is no persona "
+				+ "to allow or deny; forged, replayed, stale, oversized and unknown-provider webhooks, the rate limit and a provider outage "
+				+ "are tested in PaymentWebhookTest, leaks in PaymentNoSecretLeakTest");
 		publicEndpoint("POST /api/v1/auth/logout-all", "needs a sign-in but acts only on the caller's own sessions and revokes them, which "
 				+ "would invalidate the shared persona tokens for the other cases: tested separately by "
 				+ "AuthorizationMatrixTest#logoutAllNeedsASignInAndEndsOnlyTheCallersSessions and TokenLifecycleTest");
