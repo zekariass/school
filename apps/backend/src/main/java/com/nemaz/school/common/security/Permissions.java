@@ -176,6 +176,26 @@ public final class Permissions {
 	 */
 	public static final String SCHOOL_PORTFOLIOS_REVIEW = "school.portfolios.review";
 
+	// --- t3 fees (M31a, Database_Design 4.36) ---
+
+	/** Read the school's fee set-up, invoice runs, invoices and student statements. */
+	public static final String SCHOOL_FEES_READ = "school.fees.read";
+
+	/** Manage fee items, structures, plans, assignments, discounts, billing schedules and invoice runs. */
+	public static final String SCHOOL_FEES_MANAGE = "school.fees.manage";
+
+	/** Record cash, cheque and deposit-slip payments (M31b). */
+	public static final String SCHOOL_FEES_RECORD = "school.fees.record";
+
+	/** Verify recorded payments and review payment claims (M31b, M31c). */
+	public static final String SCHOOL_FEES_VERIFY = "school.fees.verify";
+
+	/** Void a recorded payment and its receipt with a reason (M31b). */
+	public static final String SCHOOL_FEES_VOID = "school.fees.void";
+
+	/** Export the fee reports (M31d). */
+	public static final String SCHOOL_FEES_REPORT = "school.fees.report";
+
 	/** Every permission code, in seed order. */
 	public static final List<String> ALL = List.of(PLATFORM_ORGANIZATIONS_MANAGE, PLATFORM_SCHOOLS_MANAGE,
 			PLATFORM_SUBSCRIPTIONS_MANAGE, PLATFORM_FEATURES_MANAGE, PLATFORM_SETTINGS_MANAGE, PLATFORM_ROLES_MANAGE,
@@ -187,7 +207,9 @@ public final class Permissions {
 			SCHOOL_MODERATION_MANAGE, SCHOOL_SAFEGUARDING_READ, SCHOOL_SAFEGUARDING_MANAGE, PLATFORM_MODERATION_MANAGE,
 			PLATFORM_USERS_LOCK,
 			SCHOOL_PORTFOLIOS_REVIEW, PLATFORM_USERS_SEARCH, PLATFORM_SUPPORT_VIEW, PLATFORM_HEALTH_READ,
-			PLATFORM_ANALYTICS_READ);
+			PLATFORM_ANALYTICS_READ,
+			// t3 fees
+			SCHOOL_FEES_READ, SCHOOL_FEES_MANAGE, SCHOOL_FEES_RECORD, SCHOOL_FEES_VERIFY, SCHOOL_FEES_VOID, SCHOOL_FEES_REPORT);
 
 	private Permissions() {
 	}

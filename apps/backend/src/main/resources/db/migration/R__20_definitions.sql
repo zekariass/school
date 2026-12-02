@@ -304,3 +304,31 @@ on conflict (key) do update
       default_value = excluded.default_value,
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
+
+-- t3 fees (M31a): the fee feature flag and its settings. The flag defaults OFF: a school sees nothing of fees until it is
+-- given the feature (its plan must entitle it, R__30) and an override turns it on (docs/Spec_Review.md D45).
+insert into feature_definitions (key, description, default_enabled) values
+  ('fees', 'School fees: fee structures, billing schedules and invoices (P3; payments and receipts follow in M31b)', false)
+on conflict (key) do update
+  set description = excluded.description,
+      default_enabled = excluded.default_enabled;
+
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+select d.key, d.module, d.value_schema::jsonb, d.default_value::jsonb, d.allowed_scopes::text[], d.description
+from (values
+  ('fees.second_approval', 'fees',
+   '{"type": "boolean"}', 'true', '{SCHOOL}',
+   'Activating a billing schedule and approving a manual invoice run need a second person (a different holder of school.fees.manage); off lets the creator activate, and the audit says so'),
+  ('fees.single_person_mode', 'fees',
+   '{"type": "boolean"}', 'false', '{SCHOOL}',
+   'A one-person school: the same person may create and approve (schedules, manual runs, and later cash and voids). Every such action is flagged in the audit'),
+  ('fees.reminders.due_days_before', 'fees',
+   '{"type": "integer", "minimum": 0, "maximum": 30}', '3', '{PLATFORM,COUNTRY,ORGANIZATION,SCHOOL}',
+   'Days before the due date on which guardians get the INVOICE_DUE reminder (0 turns the reminder off; the overdue notice is sent once)')
+) as d(key, module, value_schema, default_value, allowed_scopes, description)
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
