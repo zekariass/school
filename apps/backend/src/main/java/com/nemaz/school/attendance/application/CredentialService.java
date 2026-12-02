@@ -397,7 +397,7 @@ public class CredentialService {
 		UUID person = (studentId != null) ? studentId : staffId;
 		AdvisoryLocks.acquire(this.jdbc, "attendance-credential:" + person);
 		revokeLive(schoolId, (studentId != null) ? "student_id" : "staff_id", person, CredentialReason.REPLACED, actorId);
-		return insert(actorId, schoolId, studentId, staffId, expiresAt, idCardId);
+		return insert(actorId, schoolId, studentId, staffId, this.time.now(), expiresAt, idCardId);
 	}
 
 	/** Revokes one credential by id (a card revoked or replaced); a credential already revoked is left alone. */
@@ -426,17 +426,17 @@ public class CredentialService {
 	// --- internals --------------------------------------------------------------------------
 
 	private IssuedAttendanceCredential insert(CurrentUser user, UUID schoolId, UUID studentId, UUID staffId, Duration ttl) {
-		return insert(user.userId(), schoolId, studentId, staffId, this.time.now().plus(ttl), null);
+		Instant now = this.time.now();
+		return insert(user.userId(), schoolId, studentId, staffId, now, now.plus(ttl), null);
 	}
 
 	/** {@code idCardId}: the ID card (M35) this credential is printed on, null for a class sheet or a credential issued on its own. */
-	private IssuedAttendanceCredential insert(UUID actorId, UUID schoolId, UUID studentId, UUID staffId, Instant expires,
+	private IssuedAttendanceCredential insert(UUID actorId, UUID schoolId, UUID studentId, UUID staffId, Instant now, Instant expires,
 			UUID idCardId) {
 		byte[] bytes = new byte[16];
 		this.random.nextBytes(bytes);
 		String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 		UUID id = Ids.newId();
-		Instant now = this.time.now();
 		this.jdbc.sql("""
 				insert into attendance_credentials (id, school_id, student_id, staff_id, token_hash, key_id, issued_by, issued_at,
 				                                    expires_at, id_card_id)

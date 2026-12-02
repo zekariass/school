@@ -3448,7 +3448,10 @@ class AuthorizationMatrixTest {
 			return school + f.schoolA() + "/students/" + student + "/mark-transferred";
 		}, (f) -> Map.of(), 200, SCHOOL_A_MANAGERS, notManagers));
 		cases.add(school("POST reinstate a transferred student", HttpMethod.POST, (f) -> {
-			ensureIdcards(f); // a plan with room for the students the matrix has made (a reinstated student counts against the limit)
+			// a reinstated student counts against the plan's student limit and the cases before this one have enrolled hundreds of
+			// students in school A: end every enrolment but the personas' own, so that the limit is not what this case measures
+			this.jdbc.update("update school_students set status = 'WITHDRAWN', left_on = current_date where school_id = ? and status = 'ACTIVE' "
+					+ "and student_id not in (?, ?, ?)", f.schoolA(), userOf(STUDENT_A1), userOf(STUDENT_A2), userOf(STUDENT_FORMER_A));
 			UUID student = this.personas.newStudent(f.schoolA(), "matrix-reinstate");
 			this.jdbc.update("update school_students set status = 'TRANSFERRED', left_on = current_date, left_reason = 'TRANSFERRED_SCHOOL' where student_id = ?",
 					student);
