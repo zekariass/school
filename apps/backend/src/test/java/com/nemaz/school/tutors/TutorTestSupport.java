@@ -43,6 +43,23 @@ abstract class TutorTestSupport extends MediaTestSupport {
 		setDirectory(true);
 	}
 
+	/** Areas and curriculum made by the tests leave the shared reference data as they found it (other tests count regions and systems). */
+	@AfterEach
+	void removeReferenceRows() {
+		String areas = "select id from administrative_areas where code ~ '^[TK][0-9a-f]{12}$'";
+		String systems = "select id from education_systems where code ~ '^(SYS|KE)_[QS][0-9A-F]{8,10}$'";
+		String versions = "select id from curriculum_versions where education_system_id in (" + systems + ")";
+		this.jdbc.update("update tutor_subjects set curriculum_subject_id = null, level_from_id = null, level_to_id = null, curriculum_version_id = null"
+				+ " where curriculum_version_id in (" + versions + ")");
+		this.jdbc.update("delete from academic_levels where curriculum_version_id in (" + versions + ")");
+		this.jdbc.update("delete from curriculum_subjects where curriculum_version_id in (" + versions + ")");
+		this.jdbc.update("delete from curriculum_versions where id in (" + versions + ")");
+		this.jdbc.update("delete from education_systems where id in (" + systems + ")");
+		this.jdbc.update("delete from tutor_locations where administrative_area_id in (" + areas + ")");
+		this.jdbc.update("delete from administrative_areas where parent_id is not null and code ~ '^[TK][0-9a-f]{12}$'");
+		this.jdbc.update("delete from administrative_areas where code ~ '^[TK][0-9a-f]{12}$'");
+	}
+
 	@AfterEach
 	void directoryOff() {
 		clearSetting(SettingScope.platform());

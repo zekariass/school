@@ -8075,6 +8075,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutor-directory/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The areas of the caller's country to filter or place a tutor by: the top level, or the children of parentId (at most 200) */
+        get: operations["listTutorDirectoryAreas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor-directory/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the directory is open in the caller's country and whether the caller may use it, with how results are ordered. enabled=false: show nothing. 404 for a student's account */
+        get: operations["getTutorDirectoryCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor-directory/curriculum": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The subjects and levels of the national curriculum offered today in the caller's country (empty when none is published) */
+        get: operations["listTutorDirectoryCurriculum"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor-directory/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search the verified, listed tutors of the caller's country. Filters (all optional, all must hold): q (words of a name, headline or subject), subjectId and levelId (curriculum), language, areaId (the area and everything inside it), mode (IN_PERSON or ONLINE), ageGroup, minRate and maxRate in minor units of currencyCode (default: the country's currency) and rateUnit, day (ISO, 1 = Monday), acceptingOnly. Ordered by relevance of q, then the week of the tutor's latest change, then a daily rotation: never by payment (see ordering). Keyset paging, at most 20 a page, no total. Limited to 60 searches an hour and 300 a day. 400 tutor.search_invalid */
+        get: operations["searchTutorDirectory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor-directory/tutors/{tutorId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The public profile of one verified, listed tutor of the caller's country (the approved listing; no contact data). 404 tutor.directory_not_found for anybody who is not in the directory, whatever the reason */
+        get: operations["getTutorDirectoryProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutors/capabilities": {
         parameters: {
             query?: never;
@@ -8111,6 +8196,57 @@ export interface paths {
         patch: operations["updateMyTutorProfile"];
         trace?: never;
     };
+    "/api/v1/tutors/me/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the weekly pattern (at most 28 windows; ISO day, start and end in the given time zone, the country's by default; no overlap in a day). Informational: nothing is reserved. 400 tutor.availability_invalid */
+        put: operations["replaceMyTutorAvailability"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/directory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change delivery (online, in person, radius), the learners' age groups, the informational rate and whether new learners are accepted; absent fields stay. 400 tutor.delivery_required / tutor.rate_invalid */
+        patch: operations["updateMyTutorDirectorySettings"];
+        trace?: never;
+    };
+    "/api/v1/tutors/me/directory-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own listing as families would see it, whether it is in the directory and, if not, why not (verification, review, suspension) */
+        get: operations["getMyTutorDirectoryPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutors/me/languages": {
         parameters: {
             query?: never;
@@ -8139,6 +8275,23 @@ export interface paths {
         put?: never;
         /** Send the listing text and photo for review (verified tutors only, headline and bio filled). 409 tutor.not_verified / tutor.listing_incomplete / tutor.listing_already_submitted / tutor.listing_not_draft */
         post: operations["submitMyTutorListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the places the tutor teaches: at most 5 areas of the tutor's country, each with an optional neighbourhood name of at most 80 characters, one primary. Never an address. A changed neighbourhood name sends a LISTED listing back to review. 400 tutor.location_invalid */
+        put: operations["replaceMyTutorLocations"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8195,6 +8348,23 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/subjects/{subjectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Link a listed subject to a curriculum subject and a range of levels offered to the tutor's country (GET /tutor-directory/curriculum). 400 tutor.curriculum_invalid, 404 tutor.subject_not_found */
+        patch: operations["updateMyTutorSubjectDetails"];
         trace?: never;
     };
     "/api/v1/tutors/me/verification": {
@@ -15680,12 +15850,194 @@ export interface components {
             targetLanguage: string;
             text: string;
         };
+        /** @description An area to choose: a place of the caller's country, with its parent */
+        TutorAreaOption: {
+            code?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            level?: number;
+            name?: {
+                [key: string]: string;
+            };
+            /** Format: uuid */
+            parentId?: string;
+        };
+        /** @description The areas of the caller's country: the top level, or the children of parentId. At most 200 per list */
+        TutorAreaOptions: {
+            areas?: components["schemas"]["TutorAreaOption"][];
+            countryCode?: string;
+        };
+        /** @description An administrative area: its id, level and names by language code */
+        TutorAreaRef: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            level?: number;
+            name?: {
+                [key: string]: string;
+            };
+        };
+        /** @description The whole weekly pattern (at most 28 windows). It is informational: nothing is reserved */
+        TutorAvailabilityRequest: {
+            slots: components["schemas"]["TutorAvailabilitySlotRequest"][];
+        };
+        /** @description One weekly window (ISO day, 1 = Monday) in the tutor's time zone; end after start; windows of a day do not overlap */
+        TutorAvailabilitySlotRequest: {
+            active?: boolean;
+            /** Format: int32 */
+            dayOfWeek: number;
+            /** Format: time-local */
+            endTime: string;
+            /** Format: time-local */
+            startTime: string;
+            timeZone?: string;
+        };
+        TutorAvailabilityView: {
+            active?: boolean;
+            /** Format: int32 */
+            dayOfWeek?: number;
+            /** Format: time-local */
+            endTime?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: time-local */
+            startTime?: string;
+            timeZone?: string;
+        };
         /** @description What the caller's clients may offer. enabled=false means the directory is off for the caller's country: show nothing */
         TutorCapabilities: {
             countryCode?: string;
             eligible?: boolean;
             enabled?: boolean;
             hasProfile?: boolean;
+        };
+        TutorCurriculumLevelOption: {
+            code?: string;
+            /** Format: uuid */
+            id?: string;
+            name?: {
+                [key: string]: string;
+            };
+            /** Format: int32 */
+            sequence?: number;
+            /** Format: uuid */
+            versionId?: string;
+        };
+        /** @description The subjects and levels of the national curriculum offered today in the caller's country (empty when none is published) */
+        TutorCurriculumOptions: {
+            countryCode?: string;
+            levels?: components["schemas"]["TutorCurriculumLevelOption"][];
+            subjects?: components["schemas"]["TutorCurriculumSubjectOption"][];
+        };
+        TutorCurriculumSubjectOption: {
+            code?: string;
+            /** Format: uuid */
+            id?: string;
+            name?: {
+                [key: string]: string;
+            };
+            /** Format: uuid */
+            versionId?: string;
+        };
+        TutorCurriculumSubjectRef: {
+            code?: string;
+            /** Format: uuid */
+            id?: string;
+            name?: {
+                [key: string]: string;
+            };
+        };
+        /** @description Whether the caller may use the directory. enabled=false: show nothing. mayUse=false with a reason: the directory is open but the account is not a verified adult. A student's account gets 404 instead: there is no directory for students */
+        TutorDirectoryCapabilities: {
+            countryCode?: string;
+            enabled?: boolean;
+            /** Format: int32 */
+            maxPageSize?: number;
+            mayUse?: boolean;
+            ordering?: components["schemas"]["TutorSearchOrdering"];
+            reason?: string;
+        };
+        /** @description One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change */
+        TutorDirectoryCard: {
+            acceptingLearners?: boolean;
+            /** Format: date */
+            activeWeek?: string;
+            areas?: components["schemas"]["TutorAreaRef"][];
+            displayName?: string;
+            headline?: string;
+            languages?: string[];
+            /** Format: uuid */
+            photoMediaId?: string;
+            rate?: components["schemas"]["TutorRateView"];
+            /** Format: int32 */
+            relevance?: number;
+            subjects?: string[];
+            teachesInPerson?: boolean;
+            teachesOnline?: boolean;
+            /** Format: uuid */
+            tutorId?: string;
+            verified?: boolean;
+            /** Format: int32 */
+            yearsExperience?: number;
+        };
+        /** @description The tutor's own listing as families would see it, and whether (and, if not, why not) it is in the directory */
+        TutorDirectoryPreview: {
+            hiddenReasons?: ("DIRECTORY_OFF" | "NOT_VERIFIED" | "SUSPENDED" | "LISTING_NOT_APPROVED" | "ACCOUNT_INACTIVE")[];
+            profile?: components["schemas"]["TutorDirectoryProfile"];
+            visible?: boolean;
+        };
+        /** @description The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate and the weekly pattern. Never a phone number, e-mail address, address, document or note */
+        TutorDirectoryProfile: {
+            availability?: components["schemas"]["TutorAvailabilityView"][];
+            bio?: string;
+            displayName?: string;
+            headline?: string;
+            languages?: components["schemas"]["TutorLanguageView"][];
+            locations?: components["schemas"]["TutorLocationView"][];
+            /** Format: uuid */
+            photoMediaId?: string;
+            settings?: components["schemas"]["TutorDirectorySettingsView"];
+            subjects?: components["schemas"]["TutorDirectorySubject"][];
+            /** Format: uuid */
+            tutorId?: string;
+            verified?: boolean;
+            /** Format: int32 */
+            yearsExperience?: number;
+        };
+        /** @description Delivery, learners and rate of the listing; absent fields stay. A rate is all three of rateFromMinor, rateUnit and currencyCode (clearRate removes it); the rate is informational. teachesOnline and teachesInPerson cannot both be false */
+        TutorDirectorySettingsRequest: {
+            acceptingLearners?: boolean;
+            ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
+            clearAgeGroups?: boolean;
+            clearRate?: boolean;
+            clearServiceRadius?: boolean;
+            currencyCode?: string;
+            /** Format: int64 */
+            rateFromMinor?: number;
+            /** @enum {string} */
+            rateUnit?: "HOUR" | "SESSION" | "WEEK" | "MONTH";
+            /** Format: int32 */
+            serviceRadiusKm?: number;
+            teachesInPerson?: boolean;
+            teachesOnline?: boolean;
+        };
+        /** @description Delivery, learners and rate of the tutor's listing */
+        TutorDirectorySettingsView: {
+            acceptingLearners?: boolean;
+            ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
+            rate?: components["schemas"]["TutorRateView"];
+            /** Format: int32 */
+            serviceRadiusKm?: number;
+            teachesInPerson?: boolean;
+            teachesOnline?: boolean;
+        };
+        /** @description A subject the tutor teaches, with the curriculum subject and level range when the tutor linked them */
+        TutorDirectorySubject: {
+            curriculumSubject?: components["schemas"]["TutorCurriculumSubjectRef"];
+            levelFrom?: components["schemas"]["TutorLevelRef"];
+            levelTo?: components["schemas"]["TutorLevelRef"];
+            name?: string;
         };
         /** @description Accept or reject one document or qualification; a rejection needs a reason code */
         TutorItemDecisionRequest: {
@@ -15708,6 +16060,16 @@ export interface components {
         TutorLanguagesRequest: {
             languages: components["schemas"]["TutorLanguageEntry"][];
         };
+        TutorLevelRef: {
+            code?: string;
+            /** Format: uuid */
+            id?: string;
+            name?: {
+                [key: string]: string;
+            };
+            /** Format: int32 */
+            sequence?: number;
+        };
         /** @description Approve or reject the listing text and photo of one revision (409 tutor.listing_changed when the tutor changed it meanwhile); a rejection needs a reason code */
         TutorListingDecisionRequest: {
             /** Format: int32 */
@@ -15725,6 +16087,7 @@ export interface components {
             countryCode?: string;
             displayName?: string;
             headline?: string;
+            neighbourhoods?: string[];
             /** Format: uuid */
             photoMediaId?: string;
             subjects?: string[];
@@ -15737,8 +16100,29 @@ export interface components {
             /** Format: int32 */
             yearsExperience?: number;
         };
+        /** @description An area (a city, sub-city or woreda of the tutor's country) and an optional neighbourhood name of at most 80 characters. Never an address */
+        TutorLocationRequest: {
+            /** Format: uuid */
+            areaId: string;
+            neighbourhood?: string;
+            primary?: boolean;
+        };
+        /** @description A place the tutor teaches: the area with its parents (nearest first) and an optional neighbourhood name */
+        TutorLocationView: {
+            area?: components["schemas"]["TutorAreaRef"];
+            /** Format: uuid */
+            id?: string;
+            neighbourhood?: string;
+            parents?: components["schemas"]["TutorAreaRef"][];
+            primary?: boolean;
+        };
+        /** @description The whole list of places (at most 5, each area once); exactly one is the primary one (the first when none is marked) */
+        TutorLocationsRequest: {
+            locations: components["schemas"]["TutorLocationRequest"][];
+        };
         /** @description The tutor's own profile. It never carries the reviewer's notes or identity, only reason codes */
         TutorProfileView: {
+            availability?: components["schemas"]["TutorAvailabilityView"][];
             bio?: string;
             /** Format: int32 */
             contentRev?: number;
@@ -15750,10 +16134,12 @@ export interface components {
             listingReasonCode?: string;
             /** @enum {string} */
             listingStatus?: "DRAFT" | "PENDING_REVIEW" | "LISTED" | "PAUSED" | "EXPIRED" | "SUSPENDED";
+            locations?: components["schemas"]["TutorLocationView"][];
             /** Format: uuid */
             photoMediaId?: string;
             qualifications?: components["schemas"]["TutorQualificationView"][];
             returnedToReview?: boolean;
+            settings?: components["schemas"]["TutorDirectorySettingsView"];
             subjects?: components["schemas"]["TutorSubjectView"][];
             /** Format: uuid */
             tutorId?: string;
@@ -15801,6 +16187,14 @@ export interface components {
             type?: "DEGREE" | "DIPLOMA" | "CERTIFICATE" | "TEACHING_LICENSE" | "EXPERIENCE";
             /** Format: int32 */
             yearAwarded?: number;
+        };
+        /** @description An informational rate: the platform takes no part in lesson payments */
+        TutorRateView: {
+            currencyCode?: string;
+            /** Format: int64 */
+            fromMinor?: number;
+            /** @enum {string} */
+            unit?: "HOUR" | "SESSION" | "WEEK" | "MONTH";
         };
         /** @description Decide a request. VERIFY needs every mandatory document accepted; NEEDS_INFO and REJECT need a reason code. The note (at most 500 characters) is internal: the tutor never sees it */
         TutorRequestDecisionRequest: {
@@ -15888,9 +16282,37 @@ export interface components {
             /** Format: uuid */
             tutorId?: string;
         };
+        /** @description How the results are ordered, shown with every page. paidPlacement is always false */
+        TutorSearchOrdering: {
+            factors?: ("RELEVANCE" | "RECENT_ACTIVITY" | "DAILY_ROTATION")[];
+            paidPlacement?: boolean;
+        };
+        /** @description One page of the directory: the cards, the cursor of the next page and how they are ordered */
+        TutorSearchResult: {
+            items?: components["schemas"]["TutorDirectoryCard"][];
+            nextCursor?: string;
+            ordering?: components["schemas"]["TutorSearchOrdering"];
+        };
+        /** @description The curriculum link and the level range of one listed subject (from GET /tutor-directory/curriculum). Absent fields stay; clearCurriculum removes the link and the levels. The levels belong to the subject's curriculum version; levelToId needs levelFromId and is not before it */
+        TutorSubjectDetailsRequest: {
+            clearCurriculum?: boolean;
+            /** Format: uuid */
+            curriculumSubjectId?: string;
+            /** Format: uuid */
+            levelFromId?: string;
+            /** Format: uuid */
+            levelToId?: string;
+        };
+        /** @description A listed subject; the curriculum subject and level range are the tutor's optional link (M26) */
         TutorSubjectView: {
             /** Format: uuid */
+            curriculumSubjectId?: string;
+            /** Format: uuid */
             id?: string;
+            /** Format: uuid */
+            levelFromId?: string;
+            /** Format: uuid */
+            levelToId?: string;
             subjectName?: string;
         };
         /** @description The whole list of subjects (at most 20; names are unique ignoring case) */
@@ -36335,6 +36757,171 @@ export interface operations {
             };
         };
     };
+    listTutorDirectoryAreas: {
+        parameters: {
+            query?: {
+                parentId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorAreaOptions"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutorDirectoryCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorDirectoryCapabilities"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTutorDirectoryCurriculum: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorCurriculumOptions"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    searchTutorDirectory: {
+        parameters: {
+            query?: {
+                q?: string;
+                subjectId?: string;
+                levelId?: string;
+                language?: string;
+                areaId?: string;
+                mode?: "IN_PERSON" | "ONLINE";
+                ageGroup?: "PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT";
+                minRate?: number;
+                maxRate?: number;
+                currencyCode?: string;
+                rateUnit?: "HOUR" | "SESSION" | "WEEK" | "MONTH";
+                day?: number;
+                acceptingOnly?: boolean;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorSearchResult"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutorDirectoryProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tutorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorDirectoryProfile"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getTutorCapabilities: {
         parameters: {
             query?: never;
@@ -36459,6 +37046,101 @@ export interface operations {
             };
         };
     };
+    replaceMyTutorAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorAvailabilityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorProfileView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateMyTutorDirectorySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorDirectorySettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorProfileView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMyTutorDirectoryPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorDirectoryPreview"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     replaceMyTutorLanguages: {
         parameters: {
             query?: never;
@@ -36500,6 +37182,39 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorProfileView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    replaceMyTutorLocations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorLocationsRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -36628,6 +37343,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TutorSubjectsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorProfileView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateMyTutorSubjectDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subjectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorSubjectDetailsRequest"];
             };
         };
         responses: {
