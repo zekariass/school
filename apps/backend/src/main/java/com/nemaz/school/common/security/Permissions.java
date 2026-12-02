@@ -170,6 +170,14 @@ public final class Permissions {
 	 */
 	public static final String PLATFORM_ANALYTICS_READ = "platform.analytics.read";
 
+	// t2 timetable (M37a)
+
+	/**
+	 * Build, publish and override the school's timetable (M37): bell schedules, rooms, weekly period requirements, versions and
+	 * lessons, substitutions and cancellations. The published timetable is read through class membership, not this permission.
+	 */
+	public static final String SCHOOL_TIMETABLE_MANAGE = "school.timetable.manage";
+
 	/**
 	 * Administrator oversight of student portfolios (M12a): review, comment on, archive and delete items of the school. Class
 	 * teachers review the items of their own classes through their class membership, without it.
@@ -187,7 +195,7 @@ public final class Permissions {
 			SCHOOL_MODERATION_MANAGE, SCHOOL_SAFEGUARDING_READ, SCHOOL_SAFEGUARDING_MANAGE, PLATFORM_MODERATION_MANAGE,
 			PLATFORM_USERS_LOCK,
 			SCHOOL_PORTFOLIOS_REVIEW, PLATFORM_USERS_SEARCH, PLATFORM_SUPPORT_VIEW, PLATFORM_HEALTH_READ,
-			PLATFORM_ANALYTICS_READ);
+			PLATFORM_ANALYTICS_READ, SCHOOL_TIMETABLE_MANAGE);
 
 	private Permissions() {
 	}

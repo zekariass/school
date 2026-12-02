@@ -20,6 +20,8 @@ insert into feature_definitions (key, description, default_enabled) values
   ('library',         'Digital library (P2)', false),
   ('assignments',     'Assignments, assessment and grading (P2)', false),
   ('payments',        'Payments and school fees (P3, P5)', false),
+  -- t2 timetable (M37a): ships off, entitled from SCHOOL_BASIC (R__30)
+  ('timetable',       'School timetable: bell schedules, rooms, weekly lessons, substitutions (P2)', false),
   ('max_students',    'Capacity entitlement: maximum active students (limit_value)', true),
   ('storage_bytes',   'Capacity entitlement: media storage in bytes (limit_value)', true)
 on conflict (key) do update
@@ -237,6 +239,10 @@ from (values
   ('portfolio.comments.guardians_enabled', 'portfolio',
    '{"type": "boolean"}', 'true',
    'Guardians may leave encouraging comments on their child''s approved portfolio items'),
+  -- t2 timetable (M37a)
+  ('timetable.notify_guardians', 'timetable',
+   '{"type": "boolean"}', 'true',
+   'Tell the guardians of a class (once per change) when one of its lessons is cancelled, given to a substitute or moved to another room for a date; the text only says that a lesson changed, never why'),
   ('classes.teachers_can_create', 'classes',
    '{"type": "boolean"}', 'true',
    'Teachers of the school may create their own classes (they become the lead teacher)'),
