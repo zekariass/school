@@ -32648,6 +32648,549 @@
         "tags" : [ "school-summary" ]
       }
     },
+    "/api/v1/schools/{schoolId}/timetable/academic-plans" : {
+      "get" : {
+        "operationId" : "listAcademicPlans",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "ARCHIVED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "academicYearId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AcademicPlan"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's academic plans, newest first within each academic year, optionally by status or academic year",
+        "tags" : [ "timetable" ]
+      },
+      "post" : {
+        "operationId" : "createAcademicPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AcademicPlanRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AcademicPlanDetail"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Create an empty DRAFT plan for an academic year (campusId for the plan of one campus). 400 timetable.academic_year_invalid / campus_invalid / academic_plan.name_required",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}" : {
+      "delete" : {
+        "operationId" : "deleteAcademicPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Delete a DRAFT plan with its items. 409 academic_plan.not_draft (unpublish a published plan first; an archived one is kept)",
+        "tags" : [ "timetable" ]
+      },
+      "get" : {
+        "operationId" : "getAcademicPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AcademicPlanDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One plan with its items, by date. 404 academic_plan.not_found",
+        "tags" : [ "timetable" ]
+      },
+      "patch" : {
+        "operationId" : "updateAcademicPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AcademicPlanUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AcademicPlanDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Rename a plan or change whether its first publication notifies (the school's guardians and staff, school name only). 409 academic_plan.archived",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/archive" : {
+      "post" : {
+        "operationId" : "archiveAcademicPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AcademicPlanDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Freeze the plan: it can no longer change, and its events stay in the calendar as the record of the year. Already archived: no change",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/items" : {
+      "post" : {
+        "operationId" : "addAcademicPlanItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AcademicPlanItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AcademicPlanItem"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Add a dated item. In a published plan its calendar event is made at once. 400 academic_plan.item_dates_invalid / item_outside_year / academic_period_invalid / grade_level_invalid / grade_level_campus_conflict / title_required; 409 academic_plan.archived / too_many_items",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/items/{itemId}" : {
+      "delete" : {
+        "operationId" : "deleteAcademicPlanItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Remove an item; in a published plan its calendar event is removed with it. 404 academic_plan.item_not_found; 409 academic_plan.archived",
+        "tags" : [ "timetable" ]
+      },
+      "put" : {
+        "operationId" : "replaceAcademicPlanItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AcademicPlanItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AcademicPlanItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Replace an item. In a published plan its calendar event moves with it (same event, new dates and text). Same errors as adding; 404 academic_plan.item_not_found",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/publish" : {
+      "post" : {
+        "operationId" : "publishAcademicPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AcademicPlanDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Publish a DRAFT: one all-day calendar event per item, in the school's (campus's) zone, visible by the calendar's own rules. On a plan that is already published it reconciles the events (a retry is safe). Tells the school only when the plan asked for it and only the first time. 409 academic_plan.empty / already_published / archived; 403 calendar.feature_disabled",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/unpublish" : {
+      "post" : {
+        "operationId" : "unpublishAcademicPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AcademicPlanDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Back to DRAFT: every calendar event of the plan is removed (nobody is told). A DRAFT stays as it is. 409 academic_plan.archived",
+        "tags" : [ "timetable" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/timetable/bell-schedules" : {
       "get" : {
         "operationId" : "listBellSchedules",
@@ -35574,6 +36117,185 @@
           }
         },
         "required" : [ "academicYearId", "endsOn", "id", "name", "periodType", "sequence", "startsOn" ]
+      },
+      "AcademicPlan" : {
+        "type" : "object",
+        "properties" : {
+          "academicYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "campusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "itemCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "notifyOnPublish" : {
+            "type" : "boolean"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "publishedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "ARCHIVED" ]
+          }
+        },
+        "required" : [ "academicYearId", "createdAt", "id", "itemCount", "name", "notifyOnPublish", "status" ]
+      },
+      "AcademicPlanDetail" : {
+        "type" : "object",
+        "description" : "A plan with its items, by date",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AcademicPlanItem"
+            }
+          },
+          "plan" : {
+            "$ref" : "#/components/schemas/AcademicPlan"
+          }
+        },
+        "required" : [ "items", "plan" ]
+      },
+      "AcademicPlanItem" : {
+        "type" : "object",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "endsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "eventId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The calendar event made from this item; null while the plan is not published"
+          },
+          "gradeLevelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "itemType" : {
+            "type" : "string",
+            "enum" : [ "TERM_START", "TERM_END", "EXAM_WINDOW", "HOLIDAY", "ACTIVITY", "DEADLINE", "MEETING", "TRAINING" ]
+          },
+          "planId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "endsOn", "id", "itemType", "planId", "startsOn", "title" ]
+      },
+      "AcademicPlanItemRequest" : {
+        "type" : "object",
+        "description" : "One dated item of a plan. startsOn and endsOn are inclusive Gregorian dates in the school's (campus's) zone, inside the plan's academic year, at most 366 days apart; TERM_START, TERM_END and DEADLINE are one day. academicPeriodId (a term of the same year) is optional; gradeLevelId limits the item to a grade level (school-wide plans only)",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "endsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "gradeLevelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "itemType" : {
+            "type" : "string",
+            "enum" : [ "TERM_START", "TERM_END", "EXAM_WINDOW", "HOLIDAY", "ACTIVITY", "DEADLINE", "MEETING", "TRAINING" ]
+          },
+          "startsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "endsOn", "itemType", "startsOn", "title" ]
+      },
+      "AcademicPlanRequest" : {
+        "type" : "object",
+        "description" : "A new DRAFT plan for an academic year; campusId makes it the plan of one campus (else the whole school's). notifyOnPublish asks for one generic notification (the school's name only) to the school's guardians and staff when the plan is first published; default false",
+        "properties" : {
+          "academicYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "campusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "notifyOnPublish" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "academicYearId", "name" ]
+      },
+      "AcademicPlanUpdateRequest" : {
+        "type" : "object",
+        "description" : "Renames a plan or changes whether its first publication notifies; absent fields stay",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "notifyOnPublish" : {
+            "type" : "boolean"
+          }
+        }
       },
       "AcademicYearView" : {
         "type" : "object",

@@ -35,6 +35,7 @@ export const SP = {
   timetableManage: "school.timetable.manage",
   libraryManage: "school.library.manage",
   curriculumManage: "school.curriculum.manage",
+  gradingManage: "school.grading.manage",
 } as const;
 
 export interface ScopeLike {
@@ -106,6 +107,7 @@ export type NavId =
   | "timetable"
   | "library"
   | "curriculum"
+  | "grading"
   | "policies";
 
 /** What the menu needs to know beyond `/me`: whether the school has the timetable on (its capabilities say so; the feature ships off). */
@@ -115,6 +117,8 @@ export interface NavOptions {
   libraryEnabled?: boolean;
   /** Whether the school has the curriculum on (`GET .../curriculum/capabilities` says `enabled`; the feature ships off). */
   curriculumEnabled?: boolean;
+  /** Whether the school has grading on (`GET .../grading/capabilities` says `enabled`; the feature ships off). */
+  gradingEnabled?: boolean;
 }
 
 /** The workspace menu for this access, in display order. */
@@ -159,6 +163,8 @@ export function navItems(access: SchoolAccess, options: NavOptions = {}): NavId[
   if (options.libraryEnabled && canOpenLibrary(access)) items.push("library");
   // Curriculum settings (the system, the adopted versions, the mapping of grades and subjects): holders of `school.curriculum.manage`, where the school has it on.
   if (options.curriculumEnabled && can(SP.curriculumManage)) items.push("curriculum");
+  // Grading schemes and rubrics: holders of `school.grading.manage`, and only where the school has grading on (teachers use the class page's Grades tab).
+  if (options.gradingEnabled && canManageGrading(access)) items.push("grading");
   if (can(SP.policies)) items.push("policies");
   if (can(SP.settings)) items.push("settings");
   if (can(SP.read)) items.push("features");
@@ -208,6 +214,11 @@ export function canOpenTimetable(access: SchoolAccess): boolean {
 /** The school's library pages: teachers, other staff and library managers (guardians and students read it on their own screens). */
 export function canOpenLibrary(access: SchoolAccess): boolean {
   return access.isTeacher || access.isStaff || access.permissions.has(SP.libraryManage);
+}
+
+/** The school's grading schemes and rubrics: the manager permission (teachers grade from the class page). */
+export function canManageGrading(access: Pick<SchoolAccess, "permissions">): boolean {
+  return access.permissions.has(SP.gradingManage);
 }
 
 /** School-wide, campus and grade events: the calendar manager permission (teachers' class events and meetings come from the API's capabilities). */
@@ -275,5 +286,6 @@ export const NAV_PATH: Record<NavId, string> = {
   timetable: "timetable",
   library: "library",
   curriculum: "curriculum",
+  grading: "grading",
   policies: "policies",
 };
