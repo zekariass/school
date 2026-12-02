@@ -79,6 +79,25 @@ describe("resolveDeepLink", () => {
     });
   });
 
+  describe("fee links", () => {
+    const id = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f0b";
+
+    it("opens a guardian's invoice with no school needed", () => {
+      expect(resolveDeepLink({ path: `/fees/invoices/${id}` })).toBe(`/family/fees/invoices/${id}`);
+    });
+
+    it("opens a run summary in the school named by its own path", () => {
+      expect(resolveDeepLink({ path: `/s/sunrise/fees/runs/${id}` })).toBe(`/s/sunrise/fees/runs/${id}`);
+      expect(deepLinkNeedsSchool({ path: `/s/sunrise/fees/runs/${id}` })).toBe(false);
+    });
+
+    it("accepts strict ids only", () => {
+      expect(resolveDeepLink({ path: "/fees/invoices/not-an-id" })).toBe("/fees/invoices/not-an-id");
+      expect(resolveDeepLink({ path: "/fees/invoices/not-an-id" })).not.toContain("/family/");
+      expect(resolveDeepLink({ path: `/s/Bad_Slug/fees/runs/${id}` })).toBe(`/s/Bad_Slug/fees/runs/${id}`);
+    });
+  });
+
   describe("announcement links", () => {
     const schoolId = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f01";
     const id = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f09";

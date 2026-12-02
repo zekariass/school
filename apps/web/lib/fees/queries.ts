@@ -1,0 +1,200 @@
+import type { components } from "@school/api-client";
+import { getBrowserApi } from "@/lib/api-client";
+import { ApiRequestError, unwrap } from "@/lib/api-error";
+
+type S = components["schemas"];
+
+export type FeeItem = S["FeeItemView"];
+export type FeeItemRequest = S["FeeItemRequest"];
+export type FeeStructure = S["FeeStructureView"];
+export type FeeStructureRequest = S["FeeStructureRequest"];
+export type StructureItem = S["StructureItemView"];
+export type StructureItemRequest = S["StructureItemRequest"];
+export type PaymentPlan = S["PaymentPlanView"];
+export type PaymentPlanRequest = S["PaymentPlanRequest"];
+export type InstallmentShare = S["InstallmentShare"];
+export type Assignment = S["AssignmentView"];
+export type AssignmentRequest = S["AssignmentRequest"];
+export type BulkAssignmentRequest = S["BulkAssignmentRequest"];
+export type Discount = S["DiscountView"];
+export type DiscountRequest = S["DiscountRequest"];
+export type Schedule = S["ScheduleView"];
+export type ScheduleRequest = S["ScheduleRequest"];
+export type Run = S["RunView"];
+export type ManualRunRequest = S["ManualRunRequest"];
+export type RunException = S["RunExceptionView"];
+export type InvoiceSummary = S["InvoiceSummary"];
+export type Invoice = S["InvoiceView"];
+export type InvoiceStatus = Invoice["status"];
+export type Statement = S["StatementView"];
+export type FeeRole = S["FeeRoleView"];
+export type FeeRoleCode = FeeRole["role"];
+export type BillingCycle = S["StructureItemRequest"]["billingCycle"];
+export type FeeCategory = S["FeeItemRequest"]["category"];
+export type DiscountReason = S["DiscountRequest"]["reasonCode"];
+export type CancelReason = S["CancelInvoiceRequest"]["reasonCode"];
+export type ChildBalance = S["ChildBalanceView"];
+export type GuardianInvoice = S["GuardianInvoiceSummary"];
+export type GuardianInvoiceDetail = S["GuardianInvoiceView"];
+
+export const BILLING_CYCLES: readonly BillingCycle[] = ["ONCE", "MONTHLY", "TERMLY", "YEARLY"];
+export const FEE_CATEGORIES: readonly FeeCategory[] = ["TUITION", "TRANSPORT", "MEALS", "REGISTRATION", "UNIFORM", "OTHER"];
+export const DISCOUNT_REASONS: readonly DiscountReason[] = ["SIBLING", "SCHOLARSHIP", "STAFF_CHILD", "HARDSHIP", "OTHER"];
+export const CANCEL_REASONS: readonly CancelReason[] = ["ERROR", "DUPLICATE", "WITHDRAWN", "OTHER"];
+export const INVOICE_STATUSES: readonly InvoiceStatus[] = ["ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE", "VOID", "CANCELLED"];
+export const FEE_ROLES: readonly FeeRoleCode[] = ["BURSAR", "FINANCE_MANAGER"];
+
+/** Page size of the fee lists ("Load more"). */
+export const FEES_PAGE = 25;
+/** Children's money data is kept in memory for three minutes after its screen is left (never persisted). */
+export const FEES_GC_MS = 3 * 60_000;
+
+const api = () => getBrowserApi();
+
+/** Query keys. Everything about fees sits under `fk` and is memory only. */
+export const fk = {
+  all: (schoolId: string) => ["fees", schoolId] as const,
+  availability: (schoolId: string) => ["fees", schoolId, "availability"] as const,
+  items: (schoolId: string, filters: object = {}) => ["fees", schoolId, "items", filters] as const,
+  structures: (schoolId: string, filters: object = {}) => ["fees", schoolId, "structures", filters] as const,
+  plans: (schoolId: string, filters: object = {}) => ["fees", schoolId, "plans", filters] as const,
+  assignments: (schoolId: string, filters: object = {}) => ["fees", schoolId, "assignments", filters] as const,
+  discounts: (schoolId: string, filters: object = {}) => ["fees", schoolId, "discounts", filters] as const,
+  schedules: (schoolId: string, filters: object = {}) => ["fees", schoolId, "schedules", filters] as const,
+  runs: (schoolId: string, filters: object = {}) => ["fees", schoolId, "runs", filters] as const,
+  run: (schoolId: string, runId: string) => ["fees", schoolId, "run", runId] as const,
+  runExceptions: (schoolId: string, runId: string) => ["fees", schoolId, "run", runId, "exceptions"] as const,
+  invoices: (schoolId: string, filters: object = {}) => ["fees", schoolId, "invoices", filters] as const,
+  invoice: (schoolId: string, invoiceId: string) => ["fees", schoolId, "invoice", invoiceId] as const,
+  statement: (schoolId: string, studentId: string) => ["fees", schoolId, "statement", studentId] as const,
+  roles: (schoolId: string) => ["fees", schoolId, "roles"] as const,
+  /** The guardian's side, across schools. */
+  family: ["fees", "family"] as const,
+  familyBalances: ["fees", "family", "balances"] as const,
+  familyInvoices: (studentId?: string) => ["fees", "family", "invoices", studentId ?? "all"] as const,
+  familyInvoice: (invoiceId: string) => ["fees", "family", "invoice", invoiceId] as const,
+  familyAny: ["fees", "family", "any"] as const,
+};
+
+const path = (schoolId: string) => ({ path: { schoolId } });
+
+/**
+ * Whether the school has fees switched on, learned the only way the API offers: the feature answers 403 `fee.feature_disabled`
+ * to every staff call while it is off (there is no capabilities endpoint). One cheap read (a page of one fee item). `true` for
+ * an answer, `false` for the disabled refusal and for 403/404 (no access); anything else is an error to retry.
+ */
+export async function fetchFeesAvailable(schoolId: string): Promise<boolean> {
+  try {
+    unwrap(
+      await api().GET("/api/v1/schools/{schoolId}/fees/items", { params: { ...path(schoolId), query: { limit: 1 } } }),
+    );
+    return true;
+  } catch (error) {
+    if (error instanceof ApiRequestError && (error.status === 403 || error.status === 404)) return false;
+    throw error;
+  }
+}
+
+/** True when a failed call is the "fees are not switched on for this school" refusal. */
+export function isFeatureDisabled(error: unknown): boolean {
+  return error instanceof ApiRequestError && error.problem?.code === "fee.feature_disabled";
+}
+
+export const fetchItems = async (schoolId: string, filters: { active?: boolean }, cursor?: string, limit = FEES_PAGE) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/items", { params: { ...path(schoolId), query: { ...filters, cursor, limit } } }));
+
+export const fetchStructures = async (
+  schoolId: string,
+  filters: { academicYearId?: string; status?: "DRAFT" | "ACTIVE" | "ARCHIVED" },
+  cursor?: string,
+  limit = FEES_PAGE,
+) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/fees/structures", { params: { ...path(schoolId), query: { ...filters, cursor, limit } } }),
+  );
+
+export const fetchPlans = async (schoolId: string, filters: { active?: boolean }, cursor?: string, limit = FEES_PAGE) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/fees/payment-plans", { params: { ...path(schoolId), query: { ...filters, cursor, limit } } }),
+  );
+
+export const fetchAssignments = async (
+  schoolId: string,
+  filters: { studentId?: string; feeStructureId?: string; status?: "ACTIVE" | "ENDED" },
+  cursor?: string,
+  limit = FEES_PAGE,
+) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/fees/assignments", { params: { ...path(schoolId), query: { ...filters, cursor, limit } } }),
+  );
+
+export const fetchDiscounts = async (
+  schoolId: string,
+  filters: { studentId?: string; status?: "ACTIVE" | "ENDED" },
+  cursor?: string,
+  limit = FEES_PAGE,
+) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/fees/discounts", { params: { ...path(schoolId), query: { ...filters, cursor, limit } } }),
+  );
+
+export const fetchSchedules = async (
+  schoolId: string,
+  filters: { feeStructureId?: string; status?: Schedule["status"] },
+  cursor?: string,
+  limit = FEES_PAGE,
+) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/fees/schedules", { params: { ...path(schoolId), query: { ...filters, cursor, limit } } }),
+  );
+
+export interface RunFilters {
+  trigger?: Run["trigger"];
+  dryRun?: boolean;
+  status?: Run["status"];
+}
+
+export const fetchRuns = async (schoolId: string, filters: RunFilters, cursor?: string, limit = FEES_PAGE) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/runs", { params: { ...path(schoolId), query: { ...filters, cursor, limit } } }));
+
+export const fetchRun = async (schoolId: string, runId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/runs/{runId}", { params: { path: { schoolId, runId } } }));
+
+export const fetchRunExceptions = async (schoolId: string, runId: string, cursor?: string, limit = 50) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/fees/runs/{runId}/exceptions", {
+      params: { path: { schoolId, runId }, query: { cursor, limit } },
+    }),
+  );
+
+export interface InvoiceFilters {
+  studentId?: string;
+  status?: InvoiceStatus;
+  runId?: string;
+  dueFrom?: string;
+  dueTo?: string;
+}
+
+export const fetchInvoices = async (schoolId: string, filters: InvoiceFilters, cursor?: string, limit = FEES_PAGE) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/invoices", { params: { ...path(schoolId), query: { ...filters, cursor, limit } } }));
+
+export const fetchInvoice = async (schoolId: string, invoiceId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/invoices/{invoiceId}", { params: { path: { schoolId, invoiceId } } }));
+
+export const fetchStatement = async (schoolId: string, studentId: string) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/fees/students/{studentId}/statement", { params: { path: { schoolId, studentId } } }),
+  );
+
+export const fetchFeeRoles = async (schoolId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/roles", { params: path(schoolId) }));
+
+// --- the guardian's side ---------------------------------------------------------------------------------------------
+
+export const fetchFamilyBalances = async () => unwrap(await api().GET("/api/v1/me/fees/balances"));
+
+export const fetchFamilyInvoices = async (studentId: string | undefined, cursor?: string, limit = FEES_PAGE) =>
+  unwrap(await api().GET("/api/v1/me/fees/invoices", { params: { query: { studentId, cursor, limit } } }));
+
+export const fetchFamilyInvoice = async (invoiceId: string) =>
+  unwrap(await api().GET("/api/v1/me/fees/invoices/{invoiceId}", { params: { path: { invoiceId } } }));

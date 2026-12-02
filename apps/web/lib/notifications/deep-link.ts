@@ -36,6 +36,12 @@ export function resolveDeepLink(
   // Portfolio links name only the item: the school comes from the notification itself, and the item page needs it.
   const portfolio = PORTFOLIO_ITEM.exec(base);
   if (portfolio) return context.schoolId && UUID.test(context.schoolId) ? `/portfolio/items/${context.schoolId}/${portfolio[1]}` : null;
+  // Fee links: a guardian's invoice notice (`/fees/invoices/{id}`, the id alone: the invoice page needs no school) and a finance
+  // user's run summary (`/s/{slug}/fees/runs/{id}`, which carries its slug). Both ids are checked as UUIDs.
+  const invoice = FEE_INVOICE.exec(base);
+  if (invoice) return `/family/fees/invoices/${invoice[1]}`;
+  const feeRun = FEE_RUN.exec(base);
+  if (feeRun) return `/s/${feeRun[1]}/fees/runs/${feeRun[2]}`;
   // Announcement links name only the announcement; the school comes from the notification (its `schoolId`, in `data` too).
   if (base === ANNOUNCEMENTS_INBOX) return "/announcements";
   if (base.startsWith(ANNOUNCEMENTS_PREFIX)) {
@@ -91,6 +97,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FEED_POST = /^\/feed\/posts\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEED_STORY = /^\/feed\/stories\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const PORTFOLIO_ITEM = /^\/portfolio\/items\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const FEE_INVOICE = /^\/fees\/invoices\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const FEE_RUN = /^\/s\/([a-z0-9][a-z0-9-]*)\/fees\/runs\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEED_APPROVALS = "/feed/approvals";
 const CALENDAR = "/calendar";
 const CALENDAR_EVENTS = "/calendar/events/";

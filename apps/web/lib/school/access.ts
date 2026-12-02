@@ -30,6 +30,8 @@ export const SP = {
   calendarManage: "school.calendar.manage",
   moderationManage: "school.moderation.manage",
   safeguardingRead: "school.safeguarding.read",
+  feesRead: "school.fees.read",
+  feesManage: "school.fees.manage",
 } as const;
 
 export interface ScopeLike {
@@ -97,6 +99,7 @@ export type NavId =
   | "safeguarding"
   | "concern"
   | "calendar"
+  | "fees"
   | "policies";
 
 /** The workspace menu for this access, in display order. */
@@ -132,6 +135,9 @@ export function navItems(access: SchoolAccess): NavId[] {
   if (access.isTeacher || access.isStaff) items.push("concern");
   // The school's calendar: members who work at the school (the API decides who may create what, from its capabilities).
   if (canOpenCalendar(access)) items.push("calendar");
+  // Fees: holders of `school.fees.read` (administrators, bursars, finance managers). The menu hides the item while the school
+  // has the feature off (`useFeesAvailable`): the API answers 403 `fee.feature_disabled` then. Teachers never see balances.
+  if (can(SP.feesRead)) items.push("fees");
   if (can(SP.policies)) items.push("policies");
   if (can(SP.settings)) items.push("settings");
   if (can(SP.read)) items.push("features");
@@ -234,5 +240,6 @@ export const NAV_PATH: Record<NavId, string> = {
   safeguarding: "safeguarding",
   concern: "concern",
   calendar: "calendar",
+  fees: "fees",
   policies: "policies",
 };
