@@ -2,6 +2,7 @@
 
 import {
   BookOpenIcon,
+  CalendarClockIcon,
   CalendarDaysIcon,
   CalendarRangeIcon,
   ClipboardCheckIcon,
@@ -52,6 +53,7 @@ const ICONS: Record<NavId, LucideIcon> = {
   safeguarding: ShieldCheckIcon,
   concern: FlagIcon,
   calendar: CalendarDaysIcon,
+  timetable: CalendarClockIcon,
   policies: FileTextIcon,
 };
 

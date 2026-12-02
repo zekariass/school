@@ -34,7 +34,9 @@ class RolesAndPermissionsSeedTest {
 				"ORGANIZATION_ADMIN", "ORGANIZATION", "SCHOOL_ADMIN", "SCHOOL", "CAMPUS_ADMIN", "CAMPUS", "SCHOOL_STAFF",
 				"SCHOOL", "PLATFORM_MODERATOR", "PLATFORM", "SUPPORT_AGENT", "PLATFORM", "SAFEGUARDING_LEAD", "SCHOOL",
 				"PLATFORM_SAFEGUARDING_LEAD", "PLATFORM"));
-		assertThat(levels).hasSize(10);
+		// t3 fees (M31a): the two finance roles of a school
+		assertThat(levels).containsEntry("SCHOOL_BURSAR", "SCHOOL").containsEntry("SCHOOL_FINANCE_MANAGER", "SCHOOL");
+		assertThat(levels).hasSize(12);
 	}
 
 	@Test
@@ -58,15 +60,32 @@ class RolesAndPermissionsSeedTest {
 				Permissions.SCHOOL_FEED_MANAGE, Permissions.SCHOOL_ANNOUNCEMENTS_MANAGE,
 			Permissions.SCHOOL_ANNOUNCEMENTS_URGENT, Permissions.SCHOOL_MESSAGING_MODERATE, Permissions.SCHOOL_MESSAGING_REVIEW, Permissions.SCHOOL_CALENDAR_MANAGE,
 			Permissions.SCHOOL_MODERATION_MANAGE, Permissions.SCHOOL_PORTFOLIOS_REVIEW, Permissions.SCHOOL_TIMETABLE_MANAGE,
-				Permissions.SCHOOL_CURRICULUM_MANAGE,
+			Permissions.SCHOOL_GRADING_READ, Permissions.SCHOOL_GRADING_MANAGE, Permissions.SCHOOL_CURRICULUM_MANAGE,
 			// t6 governance (M21a)
 			Permissions.SCHOOL_DATA_GOVERNANCE_MANAGE,
+			Permissions.SCHOOL_FEES_READ, Permissions.SCHOOL_FEES_MANAGE, Permissions.SCHOOL_FEES_REPORT,
 			// t5 library (M19)
 			Permissions.SCHOOL_LIBRARY_MANAGE);
 		// A campus administrator reads the school and manages the classes of its own campus (M3a).
 		assertThat(permissionsOf("CAMPUS_ADMIN")).containsExactlyInAnyOrder(Permissions.SCHOOL_READ,
 				Permissions.CLASS_MANAGE);
 		assertThat(permissionsOf("SCHOOL_STAFF")).containsExactly(Permissions.SCHOOL_READ);
+	}
+
+	@Test
+	void theFinanceRolesSplitRecordingFromVerifyingAndAdministratorsCannotRecord() {
+		// t3 fees (M31a, Database_Design 4.36): two real people for the two-person rules of M31b
+		assertThat(permissionsOf("SCHOOL_BURSAR")).containsExactlyInAnyOrder(Permissions.SCHOOL_FEES_READ, Permissions.SCHOOL_FEES_RECORD);
+		assertThat(permissionsOf("SCHOOL_FINANCE_MANAGER")).containsExactlyInAnyOrder(Permissions.SCHOOL_FEES_READ,
+				Permissions.SCHOOL_FEES_MANAGE, Permissions.SCHOOL_FEES_VERIFY, Permissions.SCHOOL_FEES_VOID, Permissions.SCHOOL_FEES_REPORT);
+		for (String role : List.of("COUNTRY_ADMIN", "ORGANIZATION_ADMIN", "SCHOOL_ADMIN", "CAMPUS_ADMIN", "SCHOOL_STAFF")) {
+			assertThat(permissionsOf(role)).as(role).doesNotContain(Permissions.SCHOOL_FEES_RECORD, Permissions.SCHOOL_FEES_VERIFY,
+					Permissions.SCHOOL_FEES_VOID);
+		}
+		// nobody who teaches, takes the roll or leads safeguarding holds a fee permission
+		for (String role : List.of("SCHOOL_STAFF", "SAFEGUARDING_LEAD", "CAMPUS_ADMIN", "SUPPORT_AGENT", "PLATFORM_MODERATOR")) {
+			assertThat(permissionsOf(role)).as(role).noneMatch((p) -> p.startsWith("school.fees."));
+		}
 	}
 
 	@Test
@@ -77,7 +96,7 @@ class RolesAndPermissionsSeedTest {
 				.containsExactlyInAnyOrder("SAFEGUARDING_LEAD", "PLATFORM_SAFEGUARDING_LEAD");
 		}
 		assertThat(permissionsOf("PLATFORM_MODERATOR")).containsExactlyInAnyOrder(Permissions.PLATFORM_MODERATION_MANAGE,
-				Permissions.PLATFORM_USERS_LOCK, Permissions.PLATFORM_USERS_SEARCH);
+				Permissions.PLATFORM_USERS_LOCK, Permissions.PLATFORM_USERS_SEARCH, Permissions.PLATFORM_TUTORS_REVIEW);
 		assertThat(permissionsOf("SUPPORT_AGENT")).containsExactlyInAnyOrder(Permissions.SCHOOL_READ,
 				Permissions.PLATFORM_USERS_SEARCH, Permissions.PLATFORM_SUPPORT_VIEW);
 	}

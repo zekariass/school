@@ -106,3 +106,12 @@ on conflict (country_code, level, code) do nothing;
 insert into emergency_information (country_code, text_i18n, reviewed) values
   ('ET', '{"en": "If a child is in danger, contact the local authorities.", "am": "ሕፃን አደጋ ላይ ከሆነ የአካባቢውን ባለሥልጣናት ያነጋግሩ።"}', false)
 on conflict (country_code) do nothing;
+
+-- t4 tutors (M25): what a tutor must show to be verified, per country (§88). Operators edit these rows (the platform has no
+-- editor yet), so the seed never overwrites them. A country without a row here cannot onboard tutors (400
+-- tutor.country_not_available). POLICE_CLEARANCE is optional until the owner and counsel decide whether it is mandatory
+-- (open item): a tutor may attach it and the reviewer sees it.
+insert into verification_requirements (country_code, code, name_i18n, is_mandatory, requires_document, sort_order) values
+  ('ET', 'NATIONAL_ID', '{"en": "National ID or passport", "am": "ብሔራዊ መታወቂያ ወይም ፓስፖርት"}', true, true, 10),
+  ('ET', 'POLICE_CLEARANCE', '{"en": "Police clearance certificate", "am": "የፖሊስ ንጽሕና ምስክር ወረቀት"}', false, true, 20)
+on conflict (country_code, code) do nothing;

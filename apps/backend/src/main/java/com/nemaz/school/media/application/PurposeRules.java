@@ -63,7 +63,9 @@ final class PurposeRules {
 		// Portfolios (M12a): images and PDFs only. Audio and video are deferred: there is no audio type, and videos are stored
 		// as uploaded (no re-encoding, no metadata stripping), which a child's portfolio must not rely on (rule book P1.3).
 		RULES.put(MediaPurpose.PORTFOLIO, new Rule(school, imagesAndPdf));
-		RULES.put(MediaPurpose.SUBMISSION, new Rule(school, everything));
+		// Assignments (M17a): the policies are the assignments module's. A submission is a child's work: images and PDFs only, like a
+		// portfolio (video is stored as uploaded, with its metadata, and is deferred), so SUBMISSION no longer lists video.
+		RULES.put(MediaPurpose.SUBMISSION, new Rule(school, imagesAndPdf));
 		RULES.put(MediaPurpose.ASSIGNMENT, new Rule(school, imagesAndPdf));
 		// Digital library (M19): images, PDFs and audio. No hosted video (D33): a video is a link.
 		RULES.put(MediaPurpose.LIBRARY, new Rule(school, merge(imagesAndPdf, mimeLimits(AUDIO_MAX, MimeCatalog.MP3, MimeCatalog.OGG,

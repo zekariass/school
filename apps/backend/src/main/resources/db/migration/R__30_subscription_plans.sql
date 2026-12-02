@@ -61,6 +61,12 @@ from subscription_plans p
 where p.id = e.plan_id and e.feature_key = 'timetable'
   and p.code in ('SCHOOL_BASIC', 'SCHOOL_STANDARD', 'SCHOOL_PREMIUM', 'ENTERPRISE');
 
+-- t1 grading (M18a): grading is entitled from SCHOOL_BASIC up (the flag itself ships off, R__20). Its own statement, like the timetable's.
+update plan_entitlements e set enabled = true
+from subscription_plans p
+where p.id = e.plan_id and e.feature_key = 'grading'
+  and p.code in ('SCHOOL_BASIC', 'SCHOOL_STANDARD', 'SCHOOL_PREMIUM', 'ENTERPRISE');
+
 -- t1 curriculum (M16a): SCHOOL_BASIC and up are entitled (the main statement above inserted every plan x feature row with
 -- enabled = false for the new feature; this one switches the paid plans on). The feature itself is still off by default.
 update plan_entitlements e
@@ -69,3 +75,10 @@ from subscription_plans p
 where p.id = e.plan_id
   and e.feature_key = 'curriculum'
   and p.code in ('SCHOOL_BASIC', 'SCHOOL_STANDARD', 'SCHOOL_PREMIUM', 'ENTERPRISE');
+
+-- t3 fees (M31a): fees are entitled to the plans that already entitle payments (SCHOOL_PREMIUM and ENTERPRISE). The statement
+-- above gives every feature definition a row per plan, disabled unless listed; this one enables 'fees' for those two plans.
+update plan_entitlements pe
+set enabled = true
+from subscription_plans p
+where pe.plan_id = p.id and p.code in ('SCHOOL_PREMIUM', 'ENTERPRISE') and pe.feature_key = 'fees';

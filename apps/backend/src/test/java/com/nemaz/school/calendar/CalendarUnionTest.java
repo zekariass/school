@@ -112,7 +112,7 @@ class CalendarUnionTest extends CalendarTestSupport {
 		assertThat(items(all).stream().map((i) -> i.get("source").asString())).containsExactly("EVENT", "HOLIDAY", "PERSONAL_EVENT");
 		assertThat(titles(c.gA1(), from, to, "sources=HOLIDAY")).containsExactly("በዓል");
 		assertThat(titles(c.gA1(), from, to, "sources=event,personal_event")).containsExactly("Event", "Mine");
-		assertThat(failure(HttpMethod.GET, "/api/v1/calendar?from=" + from + "&to=" + to + "&sources=EVENT,ASSIGNMENT", c.gA1(), null, 400))
+		assertThat(failure(HttpMethod.GET, "/api/v1/calendar?from=" + from + "&to=" + to + "&sources=EVENT,LIVE_SESSION", c.gA1(), null, 400))
 			.isEqualTo("calendar.source_invalid");
 		// naming a school or a child leaves the caller's private events out unless they ask for them
 		assertThat(titles(c.gA1(), from, to, "schoolId=" + c.schoolId())).containsExactly("Event", "በዓል");

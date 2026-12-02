@@ -9,8 +9,8 @@ import { PointsProvider } from "@/components/points/points-provider";
 import { IssuedCodesProvider } from "@/components/school/issued-codes-context";
 import { SchoolProvider } from "@/components/school/school-context";
 import { roleNamesForSchool } from "@/lib/roles";
-import { isStudentOnly, navItems, schoolAccess } from "@/lib/school/access";
-import { getWorkspaceSchool, requireSession } from "@/lib/server/dal";
+import { canOpenTimetable, isStudentOnly, navItems, schoolAccess } from "@/lib/school/access";
+import { getTimetableEnabled, getWorkspaceSchool, requireSession } from "@/lib/server/dal";
 
 export default function SchoolLayout({ children, params }: LayoutProps<"/[locale]/s/[school]">) {
   // `school` is runtime data (not in generateStaticParams), so it's read inside
@@ -37,6 +37,9 @@ async function Workspace({
   // Students use the mobile app: there is no web workspace for them.
   if (isStudentOnly(access)) redirect(`/${await getLocale()}/student-app`);
 
+  // The timetable ships off: its menu item needs the school's own answer (only asked of people who could open it).
+  const timetableEnabled = canOpenTimetable(access) ? await getTimetableEnabled(school.id) : false;
+
   const tRoles = await getTranslations("roles");
   const roles = roleNamesForSchool(me.roleAssignments, school.slug);
   if (access.isTeacher && !roles.length) roles.push(tRoles("teacher"));
@@ -57,7 +60,7 @@ async function Workspace({
               <SchoolShell
                 slug={school.slug}
                 schoolName={school.name}
-                items={navItems(access)}
+                items={navItems(access, { timetableEnabled })}
                 user={{ name: me.displayName, detail: roles.join(", ") || undefined }}
               >
                 {children}
