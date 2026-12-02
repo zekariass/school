@@ -399,6 +399,10 @@ notifications,POST,/api/v1/notifications/test,main,POST test notification,200,40
 notifications,GET,/api/v1/notifications/unread-count,main,GET unread notification count,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,401
 notifications,POST,/api/v1/notifications/{id}/archive,main,POST archive a (somebody else's) notification,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,401
 notifications,POST,/api/v1/notifications/{id}/read,main,POST mark a (somebody else's) notification read,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,401
+payments,POST,/api/v1/payments,main,POST start a payment,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,201,404,404,404,404,404,,,,,,401
+payments,GET,/api/v1/payments/{paymentId},main,GET a payment (payer only),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,200,404,404,404,404,404,,,,,,401
+payments,POST,/api/v1/payments/{paymentId}/confirm,main,POST confirm a payment (payer only),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,200,404,404,404,404,404,,,,,,401
+payments,GET,/api/v1/platform/payments/reconciliation.csv,main,GET payment reconciliation report,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
 people,POST,/api/v1/schools/{schoolId}/classes/{classId}/login-codes,main,POST class login codes,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
 people,DELETE,/api/v1/schools/{schoolId}/classes/{classId}/login-codes/{codeId},main,DELETE class login code,204,204,404,204,204,404,404,404,401,204,204,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
 people,GET,/api/v1/schools/{schoolId}/staff,main,GET staff,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,401
