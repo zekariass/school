@@ -938,6 +938,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/fees/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The receipts of the caller's children, newest first, optionally of one child (voided ones show as VOIDED, without a reason) */
+        get: operations["listMyChildrenReceipts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/fees/receipts/{receiptId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One receipt of the caller's child. 404 fee.receipt_not_found for anybody who may not read it and for an unknown id alike */
+        get: operations["getMyChildReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/guardian-links": {
         parameters: {
             query?: never;
@@ -5703,6 +5737,92 @@ export interface paths {
         patch: operations["updateFeeItem"];
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/fees/manual-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cash, cheques and deposit slips recorded at the school, newest first, by status or student (school.fees.read): the verification queue is status=PENDING */
+        get: operations["listFeeManualPayments"];
+        put?: never;
+        /** Records cash, a cheque or a deposit slip (school.fees.record). It stays PENDING (nothing allocated, no receipt) until a second person verifies it. 400 fee.amount_invalid, fee.received_on_invalid, fee.reference_invalid; 404 fee.student_not_found, fee.invoice_not_found; 409 fee.invoice_not_payable, fee.amount_exceeds_balance (more than is open: set allowCredit); 429 fee.rate_limited */
+        post: operations["recordFeeManualPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/manual-payments/{paymentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One manual payment (school.fees.read). 404 fee.manual_payment_not_found */
+        get: operations["getFeeManualPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/manual-payments/{paymentId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuses a PENDING manual payment with a reason code (school.fees.verify, never the recorder unless in single-person mode). No money moves. 403 fee.second_person_required; 409 fee.manual_payment_state */
+        post: operations["rejectFeeManualPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/manual-payments/{paymentId}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verifies a PENDING manual payment (school.fees.verify, never the recorder unless the school is in single-person mode, which is flagged): allocates it, keeps any rest as a credit and issues the receipt. 403 fee.second_person_required; 409 fee.manual_payment_state; 429 fee.rate_limited */
+        post: operations["verifyFeeManualPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/manual-payments/{paymentId}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Voids a VERIFIED manual payment and its receipt with a reason code (school.fees.void, never the recorder unless in single-person mode): its allocations and credit are reversed by negative rows and the invoices settled again; nothing is deleted. 403 fee.second_person_required; 409 fee.manual_payment_state */
+        post: operations["voidFeeManualPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/fees/payment-plans": {
         parameters: {
             query?: never;
@@ -5737,6 +5857,40 @@ export interface paths {
         head?: never;
         /** Renames or retires a payment plan (school.fees.manage); its instalments cannot change (create a new plan) */
         patch: operations["updatePaymentPlan"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's receipts, newest first, by student or status (school.fees.read); voided receipts stay listed */
+        get: operations["listFeeReceipts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/receipts/{receiptId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One receipt (school.fees.read). 404 fee.receipt_not_found */
+        get: operations["getFeeReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/schools/{schoolId}/fees/roles": {
@@ -6028,6 +6182,23 @@ export interface paths {
         put?: never;
         /** Retires a structure (school.fees.manage); refused while a live schedule uses it (409 fee.structure_in_use). Assignments and invoices stay */
         post: operations["archiveFeeStructure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/students/{studentId}/credit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A student's credit at the school (overpayments kept, and their reversals) per currency (school.fees.read). 404 fee.student_not_found */
+        get: operations["getFeeCredit"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -12725,6 +12896,16 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageFeeManualPaymentView: {
+            items: components["schemas"]["FeeManualPaymentView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageFeeReceiptView: {
+            items: components["schemas"]["FeeReceiptView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageFeeStructureView: {
             items: components["schemas"]["FeeStructureView"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -12747,6 +12928,11 @@ export interface components {
         };
         CursorPageGuardianLinkView: {
             items: components["schemas"]["GuardianLinkView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageGuardianReceiptView: {
+            items: components["schemas"]["GuardianReceiptView"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -13256,6 +13442,35 @@ export interface components {
             studentId: string;
             studentName: string;
         };
+        /** @description The credit a student holds at the school in one currency */
+        FeeCreditBalance: {
+            /** Format: int64 */
+            balanceMinor: number;
+            currencyCode: string;
+        };
+        /** @description One movement of a student's credit: an overpayment kept, or its reversal */
+        FeeCreditEntry: {
+            /** Format: int64 */
+            amountMinor: number;
+            /** Format: date-time */
+            createdAt: string;
+            currencyCode: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "OVERPAYMENT" | "REVERSAL";
+            /** Format: uuid */
+            manualPaymentId?: string;
+            /** Format: uuid */
+            paymentId?: string;
+        };
+        /** @description A student's credit at the school: balances per currency and the latest movements (at most 100) */
+        FeeCreditView: {
+            balances: components["schemas"]["FeeCreditBalance"][];
+            entries: components["schemas"]["FeeCreditEntry"][];
+            /** Format: uuid */
+            studentId: string;
+        };
         /** @description A thing a school charges for. amountMinor is in minor units of the school's currency; changing it affects invoices issued afterwards only */
         FeeItemRequest: {
             /** Format: uuid */
@@ -13289,6 +13504,134 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        /** @description Refuses a pending manual payment with a reason code */
+        FeeManualPaymentRejectRequest: {
+            /** @enum {string} */
+            reasonCode: "NOT_RECEIVED" | "WRONG_AMOUNT" | "WRONG_STUDENT" | "DUPLICATE" | "OTHER";
+        };
+        /** @description Records money received outside the app; a second person verifies it before it counts */
+        FeeManualPaymentRequest: {
+            /** @description Keep what is above the open amount as a credit on the student's account */
+            allowCredit?: boolean;
+            /** Format: int64 */
+            amountMinor: number;
+            /**
+             * Format: uuid
+             * @description The invoice it pays; omitted: the student's oldest open invoices first
+             */
+            invoiceId?: string;
+            /** @enum {string} */
+            method: "CASH" | "CHEQUE" | "BANK_DEPOSIT_SLIP";
+            /** Format: date */
+            receivedOn: string;
+            /** @description The cheque or slip number (at most 60 characters) */
+            reference?: string;
+            /** Format: uuid */
+            studentId: string;
+        };
+        /** @description A manual payment as the school's finance staff see it. singlePerson flags a decision the recorder made alone in single-person mode */
+        FeeManualPaymentView: {
+            allowCredit: boolean;
+            /** Format: int64 */
+            amountMinor: number;
+            currencyCode: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            invoiceId?: string;
+            invoiceNumber?: string;
+            /** @enum {string} */
+            method: "CASH" | "CHEQUE" | "BANK_DEPOSIT_SLIP";
+            /** Format: uuid */
+            receiptId?: string;
+            /** Format: date */
+            receivedOn: string;
+            /** Format: date-time */
+            recordedAt: string;
+            /** Format: uuid */
+            recordedBy: string;
+            recordedByName: string;
+            reference?: string;
+            /** Format: date-time */
+            rejectedAt?: string;
+            /** Format: uuid */
+            rejectedBy?: string;
+            /** @enum {string} */
+            rejectionCode?: "NOT_RECEIVED" | "WRONG_AMOUNT" | "WRONG_STUDENT" | "DUPLICATE" | "OTHER";
+            singlePerson: boolean;
+            /** @enum {string} */
+            status: "PENDING" | "VERIFIED" | "REJECTED" | "VOIDED";
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            /** @enum {string} */
+            verificationMode?: "SECOND_PERSON" | "SINGLE_PERSON";
+            /** Format: date-time */
+            verifiedAt?: string;
+            /** Format: uuid */
+            verifiedBy?: string;
+            /** @enum {string} */
+            voidMode?: "SECOND_PERSON" | "SINGLE_PERSON";
+            /** @enum {string} */
+            voidReasonCode?: "ERROR" | "DUPLICATE" | "WRONG_STUDENT" | "BOUNCED" | "RETURNED" | "OTHER";
+            /** Format: date-time */
+            voidedAt?: string;
+            /** Format: uuid */
+            voidedBy?: string;
+        };
+        /** @description Voids a verified manual payment and its receipt with a reason code */
+        FeeManualPaymentVoidRequest: {
+            /** @enum {string} */
+            reasonCode: "ERROR" | "DUPLICATE" | "WRONG_STUDENT" | "BOUNCED" | "RETURNED" | "OTHER";
+        };
+        /** @description What a receipt paid: an amount on one of the student's invoices (and instalment), or the credit kept */
+        FeeReceiptLine: {
+            /** Format: int64 */
+            amountMinor: number;
+            /** Format: int32 */
+            installmentNo?: number;
+            /** Format: uuid */
+            invoiceId?: string;
+            invoiceNumber?: string;
+            /** @enum {string} */
+            type: "INVOICE" | "CREDIT";
+        };
+        /** @description A receipt as the school's finance staff see it (immutable; a void changes only its status) */
+        FeeReceiptView: {
+            /** Format: int64 */
+            allocatedMinor: number;
+            /** Format: int64 */
+            amountMinor: number;
+            contentSha256: string;
+            /** Format: int64 */
+            creditMinor: number;
+            currencyCode: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            issuedAt: string;
+            /** Format: uuid */
+            issuedBy?: string;
+            lines: components["schemas"]["FeeReceiptLine"][];
+            /** Format: uuid */
+            manualPaymentId?: string;
+            /** @enum {string} */
+            method: "ONLINE" | "CASH" | "CHEQUE" | "BANK_DEPOSIT_SLIP";
+            number: string;
+            /** Format: uuid */
+            paymentId?: string;
+            /** @enum {string} */
+            status: "ISSUED" | "VOIDED";
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            /** @enum {string} */
+            voidReasonCode?: "ERROR" | "DUPLICATE" | "WRONG_STUDENT" | "BOUNCED" | "RETURNED" | "OTHER";
+            /** Format: date-time */
+            voidedAt?: string;
+            /** Format: uuid */
+            voidedBy?: string;
         };
         /** @description Gives an ACTIVE staff member of the school the BURSAR or the FINANCE_MANAGER role */
         FeeRoleRequest: {
@@ -13949,6 +14292,34 @@ export interface components {
             verificationMethod?: "SCHOOL_INVITE" | "SCHOOL_VERIFIED" | "DOCUMENT" | "PLATFORM_ADMIN";
             /** Format: date-time */
             verifiedAt?: string;
+        };
+        /** @description A receipt of the guardian's child (no staff, no payer, no void reason) */
+        GuardianReceiptView: {
+            /** Format: int64 */
+            allocatedMinor: number;
+            /** Format: int64 */
+            amountMinor: number;
+            /** Format: int64 */
+            creditMinor: number;
+            currencyCode: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            issuedAt: string;
+            lines: components["schemas"]["FeeReceiptLine"][];
+            /** @enum {string} */
+            method: "ONLINE" | "CASH" | "CHEQUE" | "BANK_DEPOSIT_SLIP";
+            number: string;
+            /** Format: uuid */
+            schoolId: string;
+            schoolName: string;
+            /** @enum {string} */
+            status: "ISSUED" | "VOIDED";
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            /** Format: date-time */
+            voidedAt?: string;
         };
         HideMessageRequest: {
             reason: string;
@@ -21996,6 +22367,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuardianInvoiceView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listMyChildrenReceipts: {
+        parameters: {
+            query?: {
+                studentId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageGuardianReceiptView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMyChildReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianReceiptView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -33742,6 +34177,213 @@ export interface operations {
             };
         };
     };
+    listFeeManualPayments: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "VERIFIED" | "REJECTED" | "VOIDED";
+                studentId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageFeeManualPaymentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    recordFeeManualPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeManualPaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeManualPaymentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeManualPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeManualPaymentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rejectFeeManualPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeManualPaymentRejectRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeManualPaymentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    verifyFeeManualPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeManualPaymentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    voidFeeManualPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeManualPaymentVoidRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeManualPaymentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listPaymentPlans: {
         parameters: {
             query?: {
@@ -33867,6 +34509,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentPlanView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listFeeReceipts: {
+        parameters: {
+            query?: {
+                studentId?: string;
+                status?: "ISSUED" | "VOIDED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageFeeReceiptView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeReceiptView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -34639,6 +35349,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeeStructureView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeCredit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeCreditView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

@@ -3001,6 +3001,97 @@
         "tags" : [ "fees" ]
       }
     },
+    "/api/v1/me/fees/receipts" : {
+      "get" : {
+        "operationId" : "listMyChildrenReceipts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageGuardianReceiptView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The receipts of the caller's children, newest first, optionally of one child (voided ones show as VOIDED, without a reason)",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/me/fees/receipts/{receiptId}" : {
+      "get" : {
+        "operationId" : "getMyChildReceipt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "receiptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GuardianReceiptView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One receipt of the caller's child. 404 fee.receipt_not_found for anybody who may not read it and for an unknown id alike",
+        "tags" : [ "fees" ]
+      }
+    },
     "/api/v1/me/guardian-links" : {
       "post" : {
         "operationId" : "redeemGuardianInvitation",
@@ -20507,6 +20598,325 @@
         "tags" : [ "fees" ]
       }
     },
+    "/api/v1/schools/{schoolId}/fees/manual-payments" : {
+      "get" : {
+        "operationId" : "listFeeManualPayments",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "VERIFIED", "REJECTED", "VOIDED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageFeeManualPaymentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Cash, cheques and deposit slips recorded at the school, newest first, by status or student (school.fees.read): the verification queue is status=PENDING",
+        "tags" : [ "fees" ]
+      },
+      "post" : {
+        "operationId" : "recordFeeManualPayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeManualPaymentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeManualPaymentView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Records cash, a cheque or a deposit slip (school.fees.record). It stays PENDING (nothing allocated, no receipt) until a second person verifies it. 400 fee.amount_invalid, fee.received_on_invalid, fee.reference_invalid; 404 fee.student_not_found, fee.invoice_not_found; 409 fee.invoice_not_payable, fee.amount_exceeds_balance (more than is open: set allowCredit); 429 fee.rate_limited",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/manual-payments/{paymentId}" : {
+      "get" : {
+        "operationId" : "getFeeManualPayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "paymentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeManualPaymentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One manual payment (school.fees.read). 404 fee.manual_payment_not_found",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/manual-payments/{paymentId}/reject" : {
+      "post" : {
+        "operationId" : "rejectFeeManualPayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "paymentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeManualPaymentRejectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeManualPaymentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Refuses a PENDING manual payment with a reason code (school.fees.verify, never the recorder unless in single-person mode). No money moves. 403 fee.second_person_required; 409 fee.manual_payment_state",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/manual-payments/{paymentId}/verify" : {
+      "post" : {
+        "operationId" : "verifyFeeManualPayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "paymentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeManualPaymentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Verifies a PENDING manual payment (school.fees.verify, never the recorder unless the school is in single-person mode, which is flagged): allocates it, keeps any rest as a credit and issues the receipt. 403 fee.second_person_required; 409 fee.manual_payment_state; 429 fee.rate_limited",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/manual-payments/{paymentId}/void" : {
+      "post" : {
+        "operationId" : "voidFeeManualPayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "paymentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeManualPaymentVoidRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeManualPaymentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Voids a VERIFIED manual payment and its receipt with a reason code (school.fees.void, never the recorder unless in single-person mode): its allocations and credit are reversed by negative rows and the invoices settled again; nothing is deleted. 403 fee.second_person_required; 409 fee.manual_payment_state",
+        "tags" : [ "fees" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/fees/payment-plans" : {
       "get" : {
         "operationId" : "listPaymentPlans",
@@ -20710,6 +21120,121 @@
           }
         },
         "summary" : "Renames or retires a payment plan (school.fees.manage); its instalments cannot change (create a new plan)",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/receipts" : {
+      "get" : {
+        "operationId" : "listFeeReceipts",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ISSUED", "VOIDED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageFeeReceiptView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's receipts, newest first, by student or status (school.fees.read); voided receipts stay listed",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/receipts/{receiptId}" : {
+      "get" : {
+        "operationId" : "getFeeReceipt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "receiptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeReceiptView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One receipt (school.fees.read). 404 fee.receipt_not_found",
         "tags" : [ "fees" ]
       }
     },
@@ -21884,6 +22409,52 @@
           }
         },
         "summary" : "Retires a structure (school.fees.manage); refused while a live schedule uses it (409 fee.structure_in_use). Assignments and invoices stay",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/students/{studentId}/credit" : {
+      "get" : {
+        "operationId" : "getFeeCredit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCreditView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A student's credit at the school (overpayments kept, and their reversals) per currency (school.fees.read). 404 fee.student_not_found",
         "tags" : [ "fees" ]
       }
     },
@@ -44068,6 +44639,38 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageFeeManualPaymentView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeManualPaymentView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageFeeReceiptView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeReceiptView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageFeeStructureView" : {
         "type" : "object",
         "properties" : {
@@ -44139,6 +44742,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/GuardianLinkView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageGuardianReceiptView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GuardianReceiptView"
             }
           },
           "nextCursor" : {
@@ -45471,6 +46090,77 @@
         },
         "required" : [ "academicYearId", "effectiveOn", "feeStructureId", "id", "optionalItemIds", "status", "studentId", "studentName" ]
       },
+      "FeeCreditBalance" : {
+        "type" : "object",
+        "description" : "The credit a student holds at the school in one currency",
+        "properties" : {
+          "balanceMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "balanceMinor", "currencyCode" ]
+      },
+      "FeeCreditEntry" : {
+        "type" : "object",
+        "description" : "One movement of a student's credit: an overpayment kept, or its reversal",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "OVERPAYMENT", "REVERSAL" ]
+          },
+          "manualPaymentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "paymentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "amountMinor", "createdAt", "currencyCode", "id", "kind" ]
+      },
+      "FeeCreditView" : {
+        "type" : "object",
+        "description" : "A student's credit at the school: balances per currency and the latest movements (at most 100)",
+        "properties" : {
+          "balances" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeCreditBalance"
+            }
+          },
+          "entries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeCreditEntry"
+            }
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "balances", "entries", "studentId" ]
+      },
       "FeeItemRequest" : {
         "type" : "object",
         "description" : "A thing a school charges for. amountMinor is in minor units of the school's currency; changing it affects invoices issued afterwards only",
@@ -45551,6 +46241,281 @@
           }
         },
         "required" : [ "active", "amountMinor", "category", "currencyCode", "id", "name" ]
+      },
+      "FeeManualPaymentRejectRequest" : {
+        "type" : "object",
+        "description" : "Refuses a pending manual payment with a reason code",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "NOT_RECEIVED", "WRONG_AMOUNT", "WRONG_STUDENT", "DUPLICATE", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
+      },
+      "FeeManualPaymentRequest" : {
+        "type" : "object",
+        "description" : "Records money received outside the app; a second person verifies it before it counts",
+        "properties" : {
+          "allowCredit" : {
+            "type" : "boolean",
+            "description" : "Keep what is above the open amount as a credit on the student's account"
+          },
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "invoiceId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The invoice it pays; omitted: the student's oldest open invoices first"
+          },
+          "method" : {
+            "type" : "string",
+            "enum" : [ "CASH", "CHEQUE", "BANK_DEPOSIT_SLIP" ]
+          },
+          "receivedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "reference" : {
+            "type" : "string",
+            "description" : "The cheque or slip number (at most 60 characters)",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "amountMinor", "method", "receivedOn", "studentId" ]
+      },
+      "FeeManualPaymentView" : {
+        "type" : "object",
+        "description" : "A manual payment as the school's finance staff see it. singlePerson flags a decision the recorder made alone in single-person mode",
+        "properties" : {
+          "allowCredit" : {
+            "type" : "boolean"
+          },
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "invoiceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "invoiceNumber" : {
+            "type" : "string"
+          },
+          "method" : {
+            "type" : "string",
+            "enum" : [ "CASH", "CHEQUE", "BANK_DEPOSIT_SLIP" ]
+          },
+          "receiptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "receivedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "recordedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "recordedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recordedByName" : {
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "rejectedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "rejectedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rejectionCode" : {
+            "type" : "string",
+            "enum" : [ "NOT_RECEIVED", "WRONG_AMOUNT", "WRONG_STUDENT", "DUPLICATE", "OTHER" ]
+          },
+          "singlePerson" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "VERIFIED", "REJECTED", "VOIDED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "verificationMode" : {
+            "type" : "string",
+            "enum" : [ "SECOND_PERSON", "SINGLE_PERSON" ]
+          },
+          "verifiedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "verifiedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "voidMode" : {
+            "type" : "string",
+            "enum" : [ "SECOND_PERSON", "SINGLE_PERSON" ]
+          },
+          "voidReasonCode" : {
+            "type" : "string",
+            "enum" : [ "ERROR", "DUPLICATE", "WRONG_STUDENT", "BOUNCED", "RETURNED", "OTHER" ]
+          },
+          "voidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "voidedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "allowCredit", "amountMinor", "currencyCode", "id", "method", "receivedOn", "recordedAt", "recordedBy", "recordedByName", "singlePerson", "status", "studentId", "studentName" ]
+      },
+      "FeeManualPaymentVoidRequest" : {
+        "type" : "object",
+        "description" : "Voids a verified manual payment and its receipt with a reason code",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "ERROR", "DUPLICATE", "WRONG_STUDENT", "BOUNCED", "RETURNED", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
+      },
+      "FeeReceiptLine" : {
+        "type" : "object",
+        "description" : "What a receipt paid: an amount on one of the student's invoices (and instalment), or the credit kept",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "installmentNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "invoiceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "invoiceNumber" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "INVOICE", "CREDIT" ]
+          }
+        },
+        "required" : [ "amountMinor", "type" ]
+      },
+      "FeeReceiptView" : {
+        "type" : "object",
+        "description" : "A receipt as the school's finance staff see it (immutable; a void changes only its status)",
+        "properties" : {
+          "allocatedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "contentSha256" : {
+            "type" : "string"
+          },
+          "creditMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "issuedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "issuedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeReceiptLine"
+            }
+          },
+          "manualPaymentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "method" : {
+            "type" : "string",
+            "enum" : [ "ONLINE", "CASH", "CHEQUE", "BANK_DEPOSIT_SLIP" ]
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "paymentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ISSUED", "VOIDED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "voidReasonCode" : {
+            "type" : "string",
+            "enum" : [ "ERROR", "DUPLICATE", "WRONG_STUDENT", "BOUNCED", "RETURNED", "OTHER" ]
+          },
+          "voidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "voidedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "allocatedMinor", "amountMinor", "contentSha256", "creditMinor", "currencyCode", "id", "issuedAt", "lines", "method", "number", "status", "studentId", "studentName" ]
       },
       "FeeRoleRequest" : {
         "type" : "object",
@@ -47252,6 +48217,71 @@
           }
         },
         "required" : [ "createdAt", "custodyRestricted", "guardianId", "guardianName", "id", "permissions", "primary", "relationshipType", "requestedVia", "status", "studentId", "studentName" ]
+      },
+      "GuardianReceiptView" : {
+        "type" : "object",
+        "description" : "A receipt of the guardian's child (no staff, no payer, no void reason)",
+        "properties" : {
+          "allocatedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "creditMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "issuedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeReceiptLine"
+            }
+          },
+          "method" : {
+            "type" : "string",
+            "enum" : [ "ONLINE", "CASH", "CHEQUE", "BANK_DEPOSIT_SLIP" ]
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "schoolName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ISSUED", "VOIDED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "voidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "allocatedMinor", "amountMinor", "creditMinor", "currencyCode", "id", "issuedAt", "lines", "method", "number", "schoolId", "schoolName", "status", "studentId", "studentName" ]
       },
       "HideMessageRequest" : {
         "type" : "object",
