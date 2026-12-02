@@ -384,28 +384,73 @@ public class CredentialService {
 		return revokeLive(schoolId, student ? "student_id" : "staff_id", personId, CredentialReason.LEFT_SCHOOL, actorId).size();
 	}
 
+	/**
+	 * The credential of an ID card (M35): any live credential of the person is revoked as REPLACED, then a new one is issued that
+	 * expires with the card and points back to it. No permission check: the card module authorized the issue.
+	 */
+	IssuedAttendanceCredential issueForCard(UUID schoolId, UUID idCardId, UUID studentId, UUID staffId, Instant expiresAt,
+			UUID actorId) {
+		if ((studentId == null) == (staffId == null)) {
+			throw new IllegalArgumentException("exactly one of student and staff");
+		}
+		this.keys.activeKeyId();
+		UUID person = (studentId != null) ? studentId : staffId;
+		AdvisoryLocks.acquire(this.jdbc, "attendance-credential:" + person);
+		revokeLive(schoolId, (studentId != null) ? "student_id" : "staff_id", person, CredentialReason.REPLACED, actorId);
+		return insert(actorId, schoolId, studentId, staffId, this.time.now(), expiresAt, idCardId);
+	}
+
+	/** Revokes one credential by id (a card revoked or replaced); a credential already revoked is left alone. */
+	void revokeById(UUID schoolId, UUID credentialId, CredentialReason reason, UUID actorId) {
+		List<String> kinds = this.jdbc.sql("""
+				update attendance_credentials set revoked_at = :now, revoked_by = coalesce(:by, issued_by), revoked_reason = :reason
+				where id = :id and school_id = :school and revoked_at is null
+				returning case when student_id is not null then 'STUDENT' else 'STAFF' end""")
+			.param("now", Timestamp.from(this.time.now()))
+			.param("by", actorId)
+			.param("reason", reason.name())
+			.param("id", credentialId)
+			.param("school", schoolId)
+			.query(String.class)
+			.list();
+		for (String kind : kinds) {
+			this.audit.record(AuditEntry.of("attendance.credential.revoke", AuditOutcome.SUCCESS)
+				.actor(actorId)
+				.target("attendance_credential", credentialId)
+				.school(schoolId)
+				.metadata("subjectKind", kind)
+				.metadata("reason", reason.name()));
+		}
+	}
+
 	// --- internals --------------------------------------------------------------------------
 
 	private IssuedAttendanceCredential insert(CurrentUser user, UUID schoolId, UUID studentId, UUID staffId, Duration ttl) {
+		Instant now = this.time.now();
+		return insert(user.userId(), schoolId, studentId, staffId, now, now.plus(ttl), null);
+	}
+
+	/** {@code idCardId}: the ID card (M35) this credential is printed on, null for a class sheet or a credential issued on its own. */
+	private IssuedAttendanceCredential insert(UUID actorId, UUID schoolId, UUID studentId, UUID staffId, Instant now, Instant expires,
+			UUID idCardId) {
 		byte[] bytes = new byte[16];
 		this.random.nextBytes(bytes);
 		String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 		UUID id = Ids.newId();
-		Instant now = this.time.now();
-		Instant expires = now.plus(ttl);
 		this.jdbc.sql("""
 				insert into attendance_credentials (id, school_id, student_id, staff_id, token_hash, key_id, issued_by, issued_at,
-				                                    expires_at)
-				values (:id, :school, :student, :staff, :hash, :key, :by, :now, :exp)""")
+				                                    expires_at, id_card_id)
+				values (:id, :school, :student, :staff, :hash, :key, :by, :now, :exp, :card)""")
 			.param("id", id)
 			.param("school", schoolId)
 			.param("student", studentId)
 			.param("staff", staffId)
 			.param("hash", this.keys.hash(token))
 			.param("key", this.keys.activeKeyId())
-			.param("by", user.userId())
+			.param("by", actorId)
 			.param("now", Timestamp.from(now))
 			.param("exp", Timestamp.from(expires))
+			.param("card", idCardId)
 			.update();
 		this.audit.record(AuditEntry.of("attendance.credential.issue", AuditOutcome.SUCCESS)
 			.target("attendance_credential", id)
@@ -413,6 +458,7 @@ public class CredentialService {
 			.metadata("subjectKind", (studentId != null) ? "STUDENT" : "STAFF")
 			.metadata("studentId", (studentId != null) ? studentId.toString() : null)
 			.metadata("staffId", (staffId != null) ? staffId.toString() : null)
+			.metadata("idCardId", (idCardId != null) ? idCardId.toString() : null)
 			.metadata("expiresAt", expires.toString()));
 		return new IssuedAttendanceCredential(view(id), token);
 	}

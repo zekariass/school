@@ -57,6 +57,25 @@ describe('routeForPath', () => {
       expect(routeForPath(`/portfolio/items/${itemId}`, HOME, { schoolId, title: 'My secret drawing', body: 'x' })).toBe(`/portfolio/item/${itemId}?schoolId=${schoolId}`);
     });
   });
+  describe('the assignments', () => {
+    const assignmentId = '7e1d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed';
+    const schoolId = '3a9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed';
+    it('opens an assignment for every role, with the school when the notification names it', () => {
+      expect(routeForPath(`/assignments/${assignmentId}`, HOME)).toBe(`/assignments/item/${assignmentId}`);
+      expect(routeForPath(`/assignments/${assignmentId}`, '/(student)/home', { schoolId })).toBe(`/assignments/item/${assignmentId}?schoolId=${schoolId}`);
+      expect(routeForPath(`/assignments/${assignmentId}`, '/(guardian)/home', { body: { schoolId } })).toBe(`/assignments/item/${assignmentId}?schoolId=${schoolId}`);
+    });
+    it('never follows a bad id, a bad school, a longer path or a missing role', () => {
+      expect(routeForPath('/assignments/not-an-id', HOME)).toBeNull();
+      expect(routeForPath(`/assignments/${assignmentId}/submissions`, HOME)).toBeNull();
+      expect(routeForPath(`/assignments/${assignmentId}/../x`, HOME)).toBeNull();
+      expect(routeForPath(`/assignments/${assignmentId}`, null)).toBeNull();
+      expect(routeForPath(`/assignments/${assignmentId}`, HOME, { schoolId: '../../x' })).toBe(`/assignments/item/${assignmentId}`);
+    });
+    it('puts nothing about the work in the route but ids', () => {
+      expect(routeForPath(`/assignments/${assignmentId}`, HOME, { schoolId, title: 'My essay', body: 'x' })).toBe(`/assignments/item/${assignmentId}?schoolId=${schoolId}`);
+    });
+  });
   describe('the feed', () => {
     const postId = '2c1d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed';
     const schoolId = '3a9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed';

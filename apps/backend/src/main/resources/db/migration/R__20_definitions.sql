@@ -20,8 +20,12 @@ insert into feature_definitions (key, description, default_enabled) values
   ('library',         'Digital library (P2)', false),
   ('assignments',     'Assignments, assessment and grading (P2)', false),
   ('payments',        'Payments and school fees (P3, P5)', false),
+  -- t1 grading (M18a): ships off, entitled from SCHOOL_BASIC (R__30)
+  ('grading',         'Grading: schemes, rubrics, assessments, results, the gradebook and period grades (P2)', false),
   -- t2 timetable (M37a): ships off, entitled from SCHOOL_BASIC (R__30)
   ('timetable',       'School timetable: bell schedules, rooms, weekly lessons, substitutions (P2)', false),
+  -- t2 idcards (M35): student numbers and ID cards; ships off, entitled from SCHOOL_BASIC (R__30)
+  ('idcards',         'Student numbers and ID cards: a number format, bulk numbering, card templates, cards with a QR credential (P2)', false),
   ('max_students',    'Capacity entitlement: maximum active students (limit_value)', true),
   ('storage_bytes',   'Capacity entitlement: media storage in bytes (limit_value)', true)
 on conflict (key) do update
@@ -246,6 +250,13 @@ from (values
   ('classes.teachers_can_create', 'classes',
    '{"type": "boolean"}', 'true',
    'Teachers of the school may create their own classes (they become the lead teacher)'),
+  -- t1 grading (M18a)
+  ('grading.absent_counts_as_zero', 'grading',
+   '{"type": "boolean"}', 'true',
+   'An absent student scores zero in the period grade; when off an absent result is left out like an excused one and its weight is shared by the other assessments'),
+  ('grading.notify_on_publish', 'grading',
+   '{"type": "boolean"}', 'true',
+   'Tell the students and their guardians (once per publication) when results of their class are published; the text only says that new results are available, never the subject, the title or a mark'),
   ('students.login_code.ttl_days', 'students',
    '{"type": "integer", "minimum": 1, "maximum": 730}', '365',
    'Days a student QR or text login code stays valid when the issuer does not choose'),
@@ -287,6 +298,22 @@ from (values
   ('safeguarding.emergency_info.per_minute', 'safeguarding',
    '{"type": "integer", "minimum": 1, "maximum": 6000}', '60',
    'Reads of the public emergency-information endpoint one client address may make a minute (it needs no sign-in)')
+) as d(key, module, value_schema, default_value, description)
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
+-- t4 tutors (M25): the tutor directory ships OFF. Settable at platform and country level only (a school has no say in a product
+-- line that is not about a school); a country's value wins over the platform's, so the directory can be opened country by country.
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+select d.key, d.module, d.value_schema::jsonb, d.default_value::jsonb, array['PLATFORM', 'COUNTRY'], d.description
+from (values
+  ('tutor_directory.enabled', 'tutors',
+   '{"type": "boolean"}', 'false',
+   'The tutor directory is open: people may create a tutor profile, upload verification documents and submit their listing for review (off by default; nothing about tutors is visible while it is off)')
 ) as d(key, module, value_schema, default_value, description)
 on conflict (key) do update
   set module = excluded.module,

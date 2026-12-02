@@ -131,12 +131,16 @@ function RootNavigator() {
           <Stack.Screen name="feed" />
           {/* The portfolio (M12): a student's own work, one item, the composer, a teacher's quick capture and review queue, a guardian's child page. */}
           <Stack.Screen name="portfolio" />
+          {/* Assignments (M17a): a student's work, a guardian's page for a child, a teacher's class list and review, one assignment. */}
+          <Stack.Screen name="assignments" />
           {/* The communications centre (M10): the announcements inbox, one announcement, the composer, my announcements, the report. */}
           <Stack.Screen name="announcements" />
           {/* Messaging (M9): one conversation, its people, starting a conversation or a group, scheduled messages, blocked people. */}
           <Stack.Screen name="messages" />
           {/* The calendar (M11): the calendar for roles without a tab, one event (a notification opens it), the create/edit form. */}
           <Stack.Screen name="events" />
+          {/* The timetable (M37a): "my lessons" and one class's week, read-only; shown only for schools that switched it on. */}
+          <Stack.Screen name="timetable" />
           {/* QR check-in outside a class (M7e): a student or staff member scanning the code, a manager's staff code and staff cards. */}
           <Stack.Screen name="attendance-qr" />
           {/* The manager's staff roll (M7d): online only; who sees an entry point comes from /me, the API checks again. */}

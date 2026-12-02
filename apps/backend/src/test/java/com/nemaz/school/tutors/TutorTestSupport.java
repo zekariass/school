@@ -1,0 +1,175 @@
+package com.nemaz.school.tutors;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+
+import com.nemaz.school.common.id.Ids;
+import com.nemaz.school.support.MediaTestSupport;
+import com.nemaz.school.support.Persona;
+import com.nemaz.school.tenancy.SettingScope;
+import com.nemaz.school.tenancy.SettingsService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import tools.jackson.databind.JsonNode;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+
+/**
+ * The tutor tests: the directory switched on for the platform (and off again afterwards, so every other test class meets the
+ * shipped default), tutors made through the real API, and identity documents inserted as READY media rows (the upload pipeline has
+ * its own tests; the real scan flow is covered once in {@link TutorMediaPolicyTest}).
+ */
+abstract class TutorTestSupport extends MediaTestSupport {
+
+	static final String COUNTRY = "ET";
+
+	static final String TUTORS = "/api/v1/tutors";
+
+	static final String REVIEW = "/api/v1/platform/tutors";
+
+	@Autowired
+	protected SettingsService settings;
+
+	@BeforeEach
+	void directoryOn() {
+		setDirectory(true);
+	}
+
+	@AfterEach
+	void directoryOff() {
+		clearSetting(SettingScope.platform());
+		clearSetting(SettingScope.country(COUNTRY));
+	}
+
+	protected void setDirectory(boolean on) {
+		this.settings.set(com.nemaz.school.tutors.application.TutorAccess.SETTING, SettingScope.platform(), this.json.valueToTree(on),
+				this.personas.platformAdmin().userId());
+	}
+
+	/** Removes the override of the scope when there is one (the shipped default is off). */
+	protected void clearSetting(SettingScope scope) {
+		try {
+			this.settings.clear(com.nemaz.school.tutors.application.TutorAccess.SETTING, scope, this.personas.platformAdmin().userId());
+		}
+		catch (com.nemaz.school.common.error.ApiException ex) {
+			// nothing to clear
+		}
+	}
+
+	/** The API leaves out what is null. */
+	protected static boolean absent(JsonNode node, String field) {
+		return node.path(field).isMissingNode() || node.path(field).isNull();
+	}
+
+	// --- calls --------------------------------------------------------------------------------------------------------
+
+	protected ResultActions perform(HttpMethod method, String url, Persona as, Object body) throws Exception {
+		MockHttpServletRequestBuilder builder = request(method, url);
+		if (body != null) {
+			builder = builder.contentType(MediaType.APPLICATION_JSON).content(this.json.writeValueAsString(body));
+		}
+		if (as != null) {
+			builder = builder.with(as.bearer());
+		}
+		return this.mvc.perform(builder);
+	}
+
+	/** Calls and asserts the status; returns the parsed body (null when empty). */
+	protected JsonNode call(HttpMethod method, String url, Persona as, Object body, int status) throws Exception {
+		var response = perform(method, url, as, body).andReturn().getResponse();
+		assertThat(response.getStatus()).as(method + " " + url + " -> " + response.getContentAsString()).isEqualTo(status);
+		String content = response.getContentAsString();
+		return content.isBlank() ? null : this.json.readTree(content);
+	}
+
+	protected static Map<String, Object> map(Object... keysAndValues) {
+		Map<String, Object> map = new LinkedHashMap<>();
+		for (int i = 0; i < keysAndValues.length; i += 2) {
+			map.put((String) keysAndValues[i], keysAndValues[i + 1]);
+		}
+		return map;
+	}
+
+	protected static String code(JsonNode problem) {
+		return problem.path("code").asString();
+	}
+
+	protected static UUID id(JsonNode node, String field) {
+		return UUID.fromString(node.get(field).asString());
+	}
+
+	// --- people -------------------------------------------------------------------------------------------------------
+
+	/** An adult account without a tutor profile. */
+	protected Persona adult(String label) {
+		return this.personas.newUser(label);
+	}
+
+	/** A tutor (a profile through the API), not yet verified. */
+	protected Persona tutor(String label) throws Exception {
+		Persona p = adult(label);
+		call(HttpMethod.POST, TUTORS + "/me", p, map("countryCode", COUNTRY, "adultConfirmed", true, "headline", "Maths for everyone",
+				"bio", "Ten years of teaching maths and physics."), 201);
+		return p;
+	}
+
+	protected Persona reviewer(String label) {
+		return this.personas.platformModerator(label);
+	}
+
+	// --- documents ----------------------------------------------------------------------------------------------------
+
+	/** A media row of the tutor's own account: purpose VERIFICATION_DOC, in the given state, uploaded by the tutor. */
+	protected UUID document(Persona owner, String status) {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into media (id, owner_id, purpose, context_type, context_id, bucket, object_key, mime_type, media_kind, size_bytes, status,
+				                   original_filename, page_count)
+				values (?, ?, 'VERIFICATION_DOC', 'USER', ?, 'school-media-test', ?, 'application/pdf', 'DOCUMENT', 1000, ?, 'id-card.pdf', 1)""", id,
+				owner.userId(), owner.userId(), "users/" + owner.userId() + "/verification-doc/" + id + "/original", status);
+		return id;
+	}
+
+	protected UUID readyDocument(Persona owner) {
+		return document(owner, "READY");
+	}
+
+	protected JsonNode attach(Persona tutor, String requirement, UUID media, int status) throws Exception {
+		return call(HttpMethod.PUT, TUTORS + "/me/verification/documents/" + requirement, tutor, map("mediaId", media), status);
+	}
+
+	/** A tutor who attached the mandatory identity document and submitted: returns the tutor and the request id. */
+	protected Submitted submitted(String label) throws Exception {
+		Persona tutor = tutor(label);
+		UUID media = readyDocument(tutor);
+		attach(tutor, "NATIONAL_ID", media, 200);
+		JsonNode view = call(HttpMethod.POST, TUTORS + "/me/verification/submit", tutor, null, 200);
+		assertThat(view.get("requestStatus").asString()).isEqualTo("PENDING_REVIEW");
+		return new Submitted(tutor, id(view, "requestId"), media);
+	}
+
+	record Submitted(Persona tutor, UUID requestId, UUID media) {
+	}
+
+	/** A tutor who is VERIFIED (submitted and verified by a reviewer). */
+	protected Submitted verified(String label) throws Exception {
+		Submitted s = submitted(label);
+		Persona reviewer = reviewer(label + "-reviewer");
+		call(HttpMethod.PUT, REVIEW + "/verification-requests/" + s.requestId() + "/documents/NATIONAL_ID", reviewer, map("decision", "ACCEPTED"), 200);
+		call(HttpMethod.POST, REVIEW + "/verification-requests/" + s.requestId() + "/decision", reviewer, map("decision", "VERIFY"), 200);
+		return s;
+	}
+
+	protected String profileColumn(Persona tutor, String column) {
+		return this.jdbc.queryForObject("select " + column + "::text from tutor_profiles where user_id = ?", String.class, tutor.userId());
+	}
+
+}
