@@ -2371,6 +2371,15 @@ create table quiz_attempt_answers (
 );
 ```
 
+**As built (M17a, backend, the assignments migration, provisional number: the coordinator renumbers at merge).** Built: `assignments`, `assignment_attachments`, `assignment_targets`, `assignment_submissions`, `submission_attachments` (the assignments part of §4.22; the assessment, grading and quiz tables are M18). Differences from the DDL above:
+- `school_id` is NOT NULL on `assignments` and `assignment_submissions` (and copied to the three child tables); the references to the class, the subject, the academic period and the assignment are **composite foreign keys** `(id, school_id)`; the child tables cascade with their parent. The standard columns are on both parent tables only.
+- `assignment_attachments` has no `library_resource_id` (the digital library, M19, adds it) and a file belongs to one assignment (`unique (media_id)`, like `portfolio_attachments`); `submission_attachments` likewise, with `school_id` and a composite foreign key to its submission.
+- `assignments` gets `published_at`, `closed_at` and `due_soon_notified_at` (written once by the due-soon job); checks: title 1 to 200 characters, instructions at most 8,000, `submission_types` a non-empty subset of TEXT, PHOTO, FILE, `max_attempts` 1 to 10, `late_until` only with a later `due_at`, SCHEDULED needs `publish_at`, a status after SCHEDULED needs `published_at`.
+- `assignment_submissions` gets `created_by` (who started the attempt: the student, or a guardian helping a young child), `returned_by` and `marked_by` (EXCUSED and MISSING are marked by a teacher: the check requires it); `submitted_by` is set when the attempt is handed in and the student's own id means the student did it. Checks: text at most 20,000 characters, feedback at most 8,000, a handed-in or returned status has its instants. **Idempotency:** `ux_submission_client_op` is unique on `(assignment_id, student_id, client_op_id)` where the id is not null; the service looks the attempt up by it first and returns the attempt that exists.
+- Indexes added: `ix_assignments_class (class_id, status, due_at, id)`, `ix_assignments_school_due`, the partial `ix_assignments_scheduled` (SCHEDULED by publish time) and `ix_assignments_due_soon`, `ix_submissions_student`, `ix_submissions_assignment`.
+- Nothing is append-only and nothing is hard to delete: a DRAFT or SCHEDULED assignment (nobody has seen it) is deleted with its files; retention and erasure of submissions (children's work) belong to M21.
+- Switches: feature `assignments` (it existed: default off, entitled from SCHOOL_BASIC), notification types `NEW_ASSIGNMENT`, `ASSIGNMENT_RETURNED` and `ASSIGNMENT_DUE_SOON`, media purposes `ASSIGNMENT` and `SUBMISSION` (images and PDFs; `SUBMISSION` no longer lists video); no permission; see `docs/as-built/M17a.md`.
+
 ### 4.23 Digital library (P2)
 
 ```sql

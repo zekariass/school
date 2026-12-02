@@ -61,7 +61,11 @@ insert into notification_types (code, category, default_channels, can_be_urgent,
   ('SIGN_IN_CHANGED',         'ACCOUNT',   '{IN_APP,PUSH}', false, false, 'A way to sign in to the account changed (a password was set, changed or reset; to the owner; generic text)', false, false),
   -- t2 timetable (M37a): generic texts, the school's name only: never a subject, a class, a child, the substitute or why
   ('TIMETABLE_PUBLISHED',     'SCHOOL',    '{IN_APP,PUSH}', false, true,  'A new timetable was published (to the teachers who have lessons in it; the school''s name only)', true, false),
-  ('TIMETABLE_LESSON_CHANGED','SCHOOL',    '{IN_APP,PUSH}', false, true,  'A lesson was cancelled, given to a substitute or moved to another room for one date (to the substitute and the class''s guardians; it says that a lesson changed, never why)', true, false)
+  ('TIMETABLE_LESSON_CHANGED','SCHOOL',    '{IN_APP,PUSH}', false, true,  'A lesson was cancelled, given to a substitute or moved to another room for one date (to the substitute and the class''s guardians; it says that a lesson changed, never why)', true, false),
+  -- t1 assignments (M17a): generic texts, the school's name only: never the title, the instructions, the feedback or a child's name
+  ('NEW_ASSIGNMENT',          'LEARNING',  '{IN_APP,PUSH}', false, true,  'New work was set for a class (to the addressed students and their guardians; the school''s name only)', true, false),
+  ('ASSIGNMENT_RETURNED',     'LEARNING',  '{IN_APP,PUSH}', false, true,  'A teacher returned handed-in work or asked for a resubmission (to the student and their guardians; it never carries the feedback)', true, false),
+  ('ASSIGNMENT_DUE_SOON',     'LEARNING',  '{IN_APP,PUSH}', false, true,  'Work is due within a day and nothing was handed in yet (to the student and their guardians; once per assignment)', true, false)
 on conflict (code) do update
   set category = excluded.category,
       default_channels = excluded.default_channels,

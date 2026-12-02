@@ -30,6 +30,9 @@ class RateLimitCallersTest {
 			"absence-report", "import-create", "points-home-award", "feed-comment-user", "feed-contribution-user",
 			"feed-translate-user", "portfolio-comment", "portfolio-create", "messaging-send-minute", "messaging-send-hour",
 			"messaging-translate-user", "announcement-publish", "announcement-remind", "media-upload-user", "rt-ticket", "sync",
+			// t1 assignments (M17a): a teacher's new assignments and a student's attempts per day, floods of one's own content; a retry of
+			// an offline submission must not be refused because Redis is down
+			"assignment-create", "assignment-submit",
 			// reports and safety information must stay reachable
 			"feed-report-user", "messaging-report", "moderation-report", "safeguarding-raise", "safety-emergency-info");
 
