@@ -1,9 +1,10 @@
 "use client";
 
-import { CalendarDaysIcon, HomeIcon, ImagesIcon, MegaphoneIcon, MessageCircleIcon, NotebookPenIcon, ReceiptTextIcon, ShieldCheckIcon, type LucideIcon } from "lucide-react";
+import { CalendarDaysIcon, GraduationCapIcon, HomeIcon, ImagesIcon, MegaphoneIcon, MessageCircleIcon, NotebookPenIcon, ReceiptTextIcon, ShieldCheckIcon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAnnouncementSummary } from "@/components/announcements/use-announcements";
 import { useAssignmentsAvailable } from "@/components/assignments/use-assignments";
+import { useResultsAvailable } from "@/components/grading/use-grading";
 import { useFamilyHasFees } from "@/components/fees/use-family-has-fees";
 import { useUnreadCount } from "@/components/messaging/use-messaging";
 import { useQuery } from "@tanstack/react-query";
@@ -13,12 +14,13 @@ import { familyKeys, fetchMyChildren } from "@/lib/family/queries";
 import { unreadBadge } from "@/lib/messaging/inbox";
 import { cn } from "@/lib/utils";
 
-type TabKey = "family" | "portfolio" | "assignments" | "fees" | "announcements" | "messages" | "calendar" | "consent";
+type TabKey = "family" | "portfolio" | "assignments" | "grades" | "fees" | "announcements" | "messages" | "calendar" | "consent";
 
 const TABS: readonly { href: string; key: TabKey; icon: LucideIcon }[] = [
   { href: "/family", key: "family", icon: HomeIcon },
   { href: "/family/portfolio", key: "portfolio", icon: ImagesIcon },
   { href: "/family/assignments", key: "assignments", icon: NotebookPenIcon },
+  { href: "/family/grades", key: "grades", icon: GraduationCapIcon },
   { href: "/family/fees", key: "fees", icon: ReceiptTextIcon },
   { href: "/announcements", key: "announcements", icon: MegaphoneIcon },
   { href: "/messages", key: "messages", icon: MessageCircleIcon },
@@ -46,11 +48,12 @@ export function FamilyNav() {
     .filter((c) => c.permissions.canViewAcademics)
     .flatMap((c) => c.schools.map((s) => ({ schoolId: s.schoolId, studentId: c.studentId })));
   const assignmentsOn = useAssignmentsAvailable(targets);
+  const gradesOn = useResultsAvailable(targets.map((target) => target.schoolId));
   const hasFees = useFamilyHasFees();
   return (
     <nav aria-label={t("nav.primary")}>
       <ul className="flex flex-nowrap gap-1">
-        {TABS.filter((tab) => (tab.key !== "assignments" || assignmentsOn) && (tab.key !== "fees" || hasFees)).map((tab) => {
+        {TABS.filter((tab) => (tab.key !== "assignments" || assignmentsOn) && (tab.key !== "grades" || gradesOn) && (tab.key !== "fees" || hasFees)).map((tab) => {
           const active = tab.href === "/family" ? pathname === tab.href : pathname.startsWith(tab.href);
           return (
             <li key={tab.href} className="shrink-0">
@@ -63,7 +66,7 @@ export function FamilyNav() {
                 )}
               >
                 <tab.icon className={cn("size-5", active && "text-primary")} aria-hidden />
-                {tab.key === "family" ? t("nav.family") : tab.key === "portfolio" ? t("nav.portfolio") : tab.key === "assignments" ? t("nav.assignments") : tab.key === "fees" ? t("nav.fees") : tab.key === "announcements" ? t("nav.announcements") : tab.key === "messages" ? t("nav.messaging") : tab.key === "calendar" ? t("nav.calendar") : t("consent.title")}
+                {tab.key === "family" ? t("nav.family") : tab.key === "portfolio" ? t("nav.portfolio") : tab.key === "assignments" ? t("nav.assignments") : tab.key === "grades" ? t("nav.grades") : tab.key === "fees" ? t("nav.fees") : tab.key === "announcements" ? t("nav.announcements") : tab.key === "messages" ? t("nav.messaging") : tab.key === "calendar" ? t("nav.calendar") : t("consent.title")}
                 {tab.key === "announcements" && unread > 0 ? (
                   <span className="grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-xs leading-5 font-bold text-white" data-testid="family-announcements-badge">
                     {badgeText(unread)}

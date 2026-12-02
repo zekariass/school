@@ -57,6 +57,14 @@ describe("navItems", () => {
     expect(navItems(schoolAccess(withImport, "moon"))).not.toContain("import");
   });
 
+  it("offers the grading setup only to a manager of a school that has grading on", () => {
+    const manager: MeLike = { scopes: [{ scope: { type: "SCHOOL" }, schoolSlug: "sunrise", permissions: ["school.grading.manage"] }] };
+    expect(navItems(schoolAccess(manager, "sunrise"))).not.toContain("grading");
+    expect(navItems(schoolAccess(manager, "sunrise"), { gradingEnabled: true })).toContain("grading");
+    expect(navItems(schoolAccess(schoolAdmin, "sunrise"), { gradingEnabled: true })).not.toContain("grading");
+    expect(navItems(schoolAccess(teacher, "sunrise"), { gradingEnabled: true })).not.toContain("grading");
+  });
+
   it("gives teachers the dashboard, their classes and the families queue", () => {
     expect(navItems(schoolAccess(teacher, "sunrise"))).toEqual(["dashboard", "myClasses", "families", "attendance", "points", "feed", "portfolio", "announcements", "messages", "concern", "calendar"]);
   });
