@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.nemaz.school.IntegrationTest;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
@@ -18,6 +19,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @IntegrationTest
 class CurriculumImportApiTest extends CurriculumApiSupport {
+
+	/** Same reason as in the editor tests: keep the systems made here out of the school's list of systems it may choose from. */
+	@AfterEach
+	void switchOffTheSystemsThisTestMade() {
+		this.jdbc.update("update education_systems set is_active = false where name = 'Import system'");
+	}
+
 
 	private static final String HEADER = "type,code,parent_code,subject_code,level_code,sequence,label_en,label_am,objective_type,standard_reference,age_min,age_max\n";
 
