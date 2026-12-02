@@ -1,24 +1,26 @@
 "use client";
 
-import { CalendarDaysIcon, HomeIcon, MessageCircleIcon, NotebookPenIcon, PaletteIcon, type LucideIcon } from "lucide-react";
+import { CalendarDaysIcon, GraduationCapIcon, HomeIcon, MessageCircleIcon, NotebookPenIcon, PaletteIcon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAssignmentsAvailable } from "@/components/assignments/use-assignments";
+import { useResultsAvailable } from "@/components/grading/use-grading";
 import { useUnreadCount } from "@/components/messaging/use-messaging";
 import { Link, usePathname } from "@/i18n/navigation";
 import { unreadBadge } from "@/lib/messaging/inbox";
 import { cn } from "@/lib/utils";
 
-const TABS: readonly { href: string; key: "home" | "portfolio" | "assignments" | "messages" | "calendar"; icon: LucideIcon }[] = [
+const TABS: readonly { href: string; key: "home" | "portfolio" | "assignments" | "grades" | "messages" | "calendar"; icon: LucideIcon }[] = [
   { href: "/student-app", key: "home", icon: HomeIcon },
   { href: "/portfolio", key: "portfolio", icon: PaletteIcon },
   { href: "/assignments", key: "assignments", icon: NotebookPenIcon },
+  { href: "/grades", key: "grades", icon: GraduationCapIcon },
   { href: "/messages", key: "messages", icon: MessageCircleIcon },
   { href: "/calendar", key: "calendar", icon: CalendarDaysIcon },
 ];
 
 /**
  * The student's places as pills: home (points and attendance), portfolio, work (only where a school of theirs has assignments on),
- * messages (with the unread number) and calendar.
+ * results (only where a school of theirs has grading on), messages (with the unread number) and calendar.
  */
 export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: string; studentId: string }[] }) {
   const t = useTranslations("nav");
@@ -26,10 +28,11 @@ export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: st
   const unread = useUnreadCount().data?.unread ?? 0;
   const badge = unreadBadge(unread);
   const assignmentsOn = useAssignmentsAvailable(schools);
+  const gradesOn = useResultsAvailable(schools.map((s) => s.schoolId));
   return (
     <nav aria-label={t("primary")}>
       <ul className="flex flex-nowrap gap-1">
-        {TABS.filter((tab) => tab.key !== "assignments" || assignmentsOn).map((tab) => {
+        {TABS.filter((tab) => (tab.key !== "assignments" || assignmentsOn) && (tab.key !== "grades" || gradesOn)).map((tab) => {
           const active = tab.key === "home" ? pathname === "/student-app" || pathname === "/points" : pathname.startsWith(tab.href);
           return (
             <li key={tab.href} className="shrink-0">

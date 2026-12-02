@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.support.Persona;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
@@ -23,6 +24,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 class CurriculumEditorApiTest extends CurriculumApiSupport {
 
 	private static int counter;
+
+	/**
+	 * The school's list of education systems it may choose from shows the first 200 active ones by name, and every test of this class
+	 * makes some: switching them off afterwards keeps this class from filling that list for the tests that run after it (the
+	 * adoption tests look for their own systems in it).
+	 */
+	@AfterEach
+	void switchOffTheSystemsThisTestMade() {
+		this.jdbc.update("update education_systems set is_active = false where name = 'Editor test system'");
+	}
 
 	private static synchronized String unique(String prefix) {
 		return prefix + (++counter) + (System.nanoTime() % 100000);

@@ -40,6 +40,9 @@ export function resolveDeepLink(
   // from the notification itself. The page works out who is looking (student, guardian, teacher).
   const assignment = ASSIGNMENT.exec(base);
   if (assignment) return context.schoolId && UUID.test(context.schoolId) ? `/assignments/${context.schoolId}/${assignment[1]}` : null;
+  // `RESULTS_PUBLISHED` opens `/grades`; the school comes from the notification itself. The page works out who is looking (a
+  // student sees their results, a guardian is taken to the family page). Without a valid school the student's own list opens.
+  if (base === GRADES) return context.schoolId && UUID.test(context.schoolId) ? `/grades/${context.schoolId}` : "/grades";
   // Fee links: a guardian's invoice notice (`/fees/invoices/{id}`, the id alone: the invoice page needs no school) and a finance
   // user's run summary (`/s/{slug}/fees/runs/{id}`, which carries its slug). Both ids are checked as UUIDs.
   const invoice = FEE_INVOICE.exec(base);
@@ -109,6 +112,7 @@ const FEED_POST = /^\/feed\/posts\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 const FEED_STORY = /^\/feed\/stories\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const PORTFOLIO_ITEM = /^\/portfolio\/items\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const ASSIGNMENT = /^\/assignments\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const GRADES = "/grades";
 const FEE_INVOICE = /^\/fees\/invoices\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEE_RUN = /^\/s\/([a-z0-9][a-z0-9-]*)\/fees\/runs\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEED_APPROVALS = "/feed/approvals";
