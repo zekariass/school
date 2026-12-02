@@ -54,9 +54,9 @@ export function formFromAssignment(a: Assignment, timeZone: string): AssignmentF
     subjectId: a.subjectId ?? "",
     submissionTypes: [...a.submissionTypes],
     dueLocal: a.dueAt ? (instantToLocal(a.dueAt, timeZone) ?? "") : "",
-    allowLate: a.allowLate,
+    allowLate: a.allowLate ?? true,
     lateUntilLocal: a.lateUntil ? (instantToLocal(a.lateUntil, timeZone) ?? "") : "",
-    maxAttempts: String(a.maxAttempts),
+    maxAttempts: String(a.maxAttempts ?? 1),
     audience: a.assignedToAll ? "all" : "some",
     studentIds: [...(a.targetStudentIds ?? [])],
     files: a.files.map((f) => ({ mediaId: f.mediaId, kind: f.kind })),
@@ -145,7 +145,7 @@ export function buildUpdateBody(state: AssignmentFormState, original: Assignment
     if (state.dueLocal) body.dueAt = iso(state.dueLocal, timeZone);
     else body.clearDueAt = true;
   }
-  if (state.allowLate !== original.allowLate) body.allowLate = state.allowLate;
+  if (state.allowLate !== (original.allowLate ?? true)) body.allowLate = state.allowLate;
   const originalLate = original.lateUntil ? (instantToLocal(original.lateUntil, timeZone) ?? "") : "";
   const lateUntil = state.allowLate ? state.lateUntilLocal : "";
   if (lateUntil !== originalLate) {
@@ -153,7 +153,7 @@ export function buildUpdateBody(state: AssignmentFormState, original: Assignment
     else body.clearLateUntil = true;
   }
   const attempts = Number(state.maxAttempts);
-  if (attempts !== original.maxAttempts) body.maxAttempts = attempts;
+  if (attempts !== (original.maxAttempts ?? 1)) body.maxAttempts = attempts;
 
   if (state.audience === "all") {
     if (!original.assignedToAll) body.assignToAll = true;

@@ -2,17 +2,11 @@ import type { components } from "@school/api-client";
 import { getBrowserApi } from "@/lib/api-client";
 import { ensureOk, unwrap } from "@/lib/api-error";
 import type {
-  Assignment,
   AssignmentCreate,
   AssignmentStatus,
   AssignmentUpdate,
   MarkStatus,
-  ObjectiveTag,
-  Page,
   ReviewAction,
-  RosterEntry,
-  StudentAssignmentEntry,
-  Submission,
 } from "./types";
 
 type S = components["schemas"];
@@ -45,10 +39,6 @@ export const ak = {
   subjects: (schoolId: string) => ["assignments", schoolId, "subjects"] as const,
 };
 
-// The generated types of `AssignmentView` and `AssignmentRequest` are the fee module's (see `types.ts`): the answers are cast
-// here, in one place, and nowhere else.
-const asAssignment = (value: unknown) => value as Assignment;
-
 // --- reads -------------------------------------------------------------------------------------
 
 export const fetchClassAssignments = async (schoolId: string, classId: string, status?: AssignmentStatus, cursor?: string) =>
@@ -56,17 +46,17 @@ export const fetchClassAssignments = async (schoolId: string, classId: string, s
     await api().GET("/api/v1/schools/{schoolId}/classes/{classId}/assignments", {
       params: { path: { schoolId, classId }, query: { status, cursor, limit: ASSIGNMENTS_PAGE } },
     }),
-  ) as unknown as Page<Assignment>;
+  );
 
 export const fetchStudentAssignments = async (schoolId: string, studentId: string, status?: AssignmentStatus, cursor?: string, limit = ASSIGNMENTS_PAGE) =>
   unwrap(
     await api().GET("/api/v1/schools/{schoolId}/students/{studentId}/assignments", {
       params: { path: { schoolId, studentId }, query: { status, cursor, limit } },
     }),
-  ) as unknown as Page<StudentAssignmentEntry>;
+  );
 
 export const fetchAssignment = async (schoolId: string, assignmentId: string) =>
-  asAssignment(unwrap(await api().GET("/api/v1/schools/{schoolId}/assignments/{assignmentId}", { params: { path: { schoolId, assignmentId } } })));
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/assignments/{assignmentId}", { params: { path: { schoolId, assignmentId } } }));
 
 /** The attempts of one student, oldest first, as far as the caller may read them. */
 export const fetchAttempts = async (schoolId: string, assignmentId: string, studentId: string) =>
@@ -74,19 +64,19 @@ export const fetchAttempts = async (schoolId: string, assignmentId: string, stud
     await api().GET("/api/v1/schools/{schoolId}/assignments/{assignmentId}/students/{studentId}/submissions", {
       params: { path: { schoolId, assignmentId, studentId } },
     }),
-  ) as Submission[];
+  );
 
 export const fetchRoster = async (schoolId: string, assignmentId: string, cursor?: string) =>
   unwrap(
     await api().GET("/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions", {
       params: { path: { schoolId, assignmentId }, query: { cursor, limit: ROSTER_PAGE } },
     }),
-  ) as unknown as Page<RosterEntry>;
+  );
 
 export const fetchObjectives = async (schoolId: string, assignmentId: string) =>
   unwrap(
     await api().GET("/api/v1/schools/{schoolId}/assignments/{assignmentId}/objectives", { params: { path: { schoolId, assignmentId } } }),
-  ) as ObjectiveTag[];
+  );
 
 export const searchObjectives = async (schoolId: string, q: string) =>
   unwrap(await api().GET("/api/v1/schools/{schoolId}/curriculum/objectives/search", { params: { path: { schoolId }, query: { q, limit: 20 } } }));
@@ -95,29 +85,23 @@ export const searchObjectives = async (schoolId: string, q: string) =>
 
 /** Creating carries an `Idempotency-Key` (the same while the same form is retried). */
 export const createAssignment = async (schoolId: string, body: AssignmentCreate, key: string) =>
-  asAssignment(
-    unwrap(
-      await api().POST("/api/v1/schools/{schoolId}/assignments", {
-        params: { path: { schoolId } },
-        headers: { "Idempotency-Key": key },
-        body: body as never,
-      }),
-    ),
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/assignments", {
+      params: { path: { schoolId } },
+      headers: { "Idempotency-Key": key },
+      body,
+    }),
   );
 
 export const updateAssignment = async (schoolId: string, assignmentId: string, body: AssignmentUpdate) =>
-  asAssignment(
-    unwrap(await api().PATCH("/api/v1/schools/{schoolId}/assignments/{assignmentId}", { params: { path: { schoolId, assignmentId } }, body })),
-  );
+  unwrap(await api().PATCH("/api/v1/schools/{schoolId}/assignments/{assignmentId}", { params: { path: { schoolId, assignmentId } }, body }));
 
 export const publishAssignment = async (schoolId: string, assignmentId: string, publishAt?: string) =>
-  asAssignment(
-    unwrap(
-      await api().POST("/api/v1/schools/{schoolId}/assignments/{assignmentId}/publish", {
-        params: { path: { schoolId, assignmentId } },
-        body: publishAt ? { publishAt } : {},
-      }),
-    ),
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/assignments/{assignmentId}/publish", {
+      params: { path: { schoolId, assignmentId } },
+      body: publishAt ? { publishAt } : {},
+    }),
   );
 
 export type StatusMove = "close" | "reopen" | "archive";
@@ -130,7 +114,7 @@ export const moveAssignment = async (schoolId: string, assignmentId: string, mov
       : move === "reopen"
         ? await api().POST("/api/v1/schools/{schoolId}/assignments/{assignmentId}/reopen", path)
         : await api().POST("/api/v1/schools/{schoolId}/assignments/{assignmentId}/archive", path);
-  return asAssignment(unwrap(result));
+  return unwrap(result);
 };
 
 export const deleteAssignment = async (schoolId: string, assignmentId: string) =>
@@ -165,7 +149,7 @@ export const replaceObjectives = async (schoolId: string, assignmentId: string, 
       params: { path: { schoolId, assignmentId } },
       body: { objectiveIds },
     }),
-  ) as ObjectiveTag[];
+  );
 
 // --- hand-in -----------------------------------------------------------------------------------
 

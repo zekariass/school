@@ -197,14 +197,14 @@ export function assignmentActions(a: Pick<Assignment, "status" | "capabilities">
 } {
   const c = a.capabilities;
   return {
-    edit: c.canEdit,
-    publish: c.canPublish,
-    close: c.canClose,
+    edit: !!c.canEdit,
+    publish: !!c.canPublish,
+    close: !!c.canClose,
     // There is no `canReopen`: a CLOSED assignment can be reopened by whoever may archive it (the API answers 409 otherwise).
-    reopen: a.status === "CLOSED" && c.canArchive,
-    archive: c.canArchive,
-    remove: c.canDelete,
-    review: c.canReview,
+    reopen: a.status === "CLOSED" && !!c.canArchive,
+    archive: !!c.canArchive,
+    remove: !!c.canDelete,
+    review: !!c.canReview,
   };
 }
 
