@@ -10,6 +10,7 @@ import { HomeAwardSheet } from '@/components/points/home-award-sheet';
 import { ActionTiles } from '@/components/action-tiles';
 import { ScreenBand } from '@/components/band';
 import { ProblemBanner } from '@/components/problem-banner';
+import { useChildHasTimetable } from '@/components/timetable/entries';
 import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
 import { useMyChildren } from '@/lib/family/queries';
 import { POINTS_ROOT } from '@/lib/points/keys';
@@ -30,6 +31,7 @@ export default function ChildPoints() {
   const [given, setGiven] = useState<string | null>(null);
 
   const child = children.data?.children.find((candidate) => candidate.studentId === studentId);
+  const hasTimetable = useChildHasTimetable(child);
 
   async function refresh() {
     setRefreshing(true);
@@ -99,6 +101,18 @@ export default function ChildPoints() {
                   icon: { ios: 'photo.on.rectangle.angled', android: 'photo_library' } as const,
                   tone: 'primary' as const,
                   onPress: () => router.push({ pathname: '/portfolio/child/[studentId]', params: { studentId: child.studentId } }),
+                },
+              ]
+            : []),
+          // The child's lessons: only when the link allows academics and a school of the child has the timetable on.
+          ...(hasTimetable
+            ? [
+                {
+                  key: 'timetable',
+                  label: t('mobile.timetable.childOpen', { name: firstName }),
+                  icon: { ios: 'calendar.badge.clock', android: 'calendar_clock' } as const,
+                  tone: 'info' as const,
+                  onPress: () => router.push({ pathname: '/timetable', params: { studentId: child.studentId } }),
                 },
               ]
             : []),

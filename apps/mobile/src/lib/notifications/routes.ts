@@ -1,5 +1,6 @@
 import { GROUPS_PATH, conversationIdFromPath } from '@/lib/messaging/notifications';
 import { isModerationPath } from '@/lib/moderation/notifications';
+import { timetableRoute } from '@/lib/timetable/notifications';
 
 /**
  * Where a notification's `data.path` may take the user. The server sends relative in-app
@@ -93,6 +94,8 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
     const occurrence = firstString(data, 'occurrenceId');
     return `/events/${event[1]}${queryOf([['schoolId', idFrom(data, 'schoolId')], ['occurrenceId', occurrence && OCCURRENCE_ID.test(occurrence) ? occurrence : null]])}`;
   }
+  // The timetable (TIMETABLE_PUBLISHED, TIMETABLE_LESSON_CHANGED): `/timetable[?date=]` and `/timetable/classes/{id}?date=`.
+  if (trimmed === '/timetable' || trimmed.startsWith('/timetable/')) return timetableRoute(path, trimmed, homeRoute, idFrom(data, 'schoolId'));
   const target = KNOWN_ROUTES[trimmed];
   if (!target) return null;
   if (target === 'points') return homeRoute?.startsWith('/(student)/') ? '/(student)/points' : homeRoute;

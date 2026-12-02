@@ -13,10 +13,11 @@ import { isPersistableNotificationQuery } from '@/lib/notifications/keys';
 import { isPersistablePeopleQuery } from '@/lib/people/keys';
 import { isPersistablePointsQuery } from '@/lib/points/keys';
 import { isPersistablePortfolioQuery } from '@/lib/portfolio/keys';
+import { isPersistableTimetableQuery } from '@/lib/timetable/keys';
 
 /**
  * Whether a query with this key may be written to the persisted cache (SQLite). Signed media links, notification texts and
- * counts, student records, the guardian screens, points, attendance (staff attendance too: employees' records), the feed, the announcements, the messaging, the QR check-in (sessions and their live lists), the calendar, the portfolio, the assignments (work, feedback, hand-ins) and reporting all stay in memory only:
+ * counts, student records, the guardian screens, points, attendance (staff attendance too: employees' records), the feed, the announcements, the messaging, the QR check-in (sessions and their live lists), the calendar, the portfolio, the timetable, the assignments (work, feedback, hand-ins) and reporting all stay in memory only:
  * they describe children's school life. What a teacher needs offline is stored by `lib/offline` in its own owner-scoped table.
  */
 export function isPersistableQuery(queryKey: readonly unknown[]): boolean {
@@ -35,6 +36,7 @@ export function isPersistableQuery(queryKey: readonly unknown[]): boolean {
     isPersistableCalendarQuery(queryKey) &&
     isPersistablePortfolioQuery(queryKey) &&
     isPersistableAssignmentQuery(queryKey) &&
+    isPersistableTimetableQuery(queryKey) &&
     isPersistableModerationQuery(queryKey)
   );
 }
