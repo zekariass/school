@@ -786,6 +786,8 @@ class AuthorizationMatrixTest {
 		cases.addAll(feesCases());
 		cases.addAll(assignmentCases());
 		cases.addAll(gradingCases());
+		// t1 marklists (M40)
+		cases.addAll(marklistCases());
 		return cases;
 	}
 
@@ -4241,6 +4243,215 @@ class AuthorizationMatrixTest {
 		cases.add(new Case("GET published period grades of a child", HttpMethod.GET, (f) -> {
 			ensureGrading(f);
 			return SCHOOLS + f.schoolA() + grading + "/period-grades?studentId=" + userOf(STUDENT_A1);
+		}, null, allow(200, STUDENT_A1, GUARDIAN_A1), 404));
+		return cases;
+	}
+
+	// ---- t1 marklists (M40) ------------------------------------------------------------------------------------
+
+	/** What a marklist case needs: a fresh class of school A with Mathematics, an ACTIVE plan, one marked assessment in it and a marklist. */
+	private record GrMarklist(UUID cls, UUID plan, UUID component, UUID assessment, UUID marklist, UUID line) {
+	}
+
+	/** A fresh class (the lead, the Maths teacher, student A1) that has the fixture's subject. */
+	private UUID grClass(Fixture f) {
+		ensureGrading(f);
+		UUID cls = freshClass(f);
+		this.jdbc.update("insert into class_subjects (class_id, subject_id, school_id) values (?, ?, ?) on conflict do nothing", cls, f.subjectA(), f.schoolA());
+		return cls;
+	}
+
+	/** An ACTIVE plan with one component worth 100 in a fresh class. */
+	private GrMarklist grPlan(Fixture f) {
+		UUID cls = grClass(f);
+		UUID plan = Ids.newId();
+		UUID component = Ids.newId();
+		this.jdbc.update("insert into assessment_plans (id, school_id, class_id, subject_id, academic_period_id, status, created_by) values (?, ?, ?, ?, ?, 'ACTIVE', ?)", plan,
+				f.schoolA(), cls, f.subjectA(), grPeriod(f), userOf(TEACHER_LEAD_A));
+		this.jdbc.update("""
+				insert into assessment_plan_components (id, plan_id, school_id, name, component_type, weight_pct, max_score, sort_order)
+				values (?, ?, ?, 'Exam', 'FINAL', 100, 100, 0)""", component, plan, f.schoolA());
+		return new GrMarklist(cls, plan, component, null, null, null);
+	}
+
+	/**
+	 * A marklist in the given status with its data in the state that status implies (DRAFT: a draft mark; SUBMITTED: final marks and
+	 * lines; PUBLISHED: published assessment, mark and line). The school's approval setting is made as asked.
+	 */
+	private GrMarklist grMarklist(Fixture f, String status, boolean approvalRequired) {
+		this.jdbc.update("delete from settings where key = 'grading.marklist_approval_required'");
+		if (approvalRequired) {
+			this.jdbc.update("insert into settings (key, scope_type, school_id, value) values ('grading.marklist_approval_required', 'SCHOOL', ?, 'true'::jsonb)", f.schoolA());
+		}
+		this.caches.getCache("school-configuration").clear();
+		GrMarklist base = grPlan(f);
+		boolean published = "PUBLISHED".equals(status);
+		boolean submitted = "SUBMITTED".equals(status) || "APPROVED".equals(status);
+		String kind = published ? "PUBLISHED" : submitted ? "FINAL" : "DRAFT";
+		UUID assessment = Ids.newId();
+		this.jdbc.update("""
+				insert into assessments (id, school_id, class_id, subject_id, academic_period_id, assessment_type, title, max_score, status, results_published_at, created_by,
+				                         assessment_plan_component_id)
+				values (?, ?, ?, ?, ?, 'EXAM', 'Matrix exam', 100, ?, case when ? then now() end, ?, ?)""", assessment, f.schoolA(), base.cls(), f.subjectA(), grPeriod(f),
+				published ? "PUBLISHED" : "GRADING", published, userOf(TEACHER_LEAD_A), base.component());
+		this.jdbc.update("""
+				insert into assessment_results (assessment_id, student_id, school_id, score, status, graded_by, graded_at)
+				values (?, ?, ?, 70, ?, ?, now())""", assessment, userOf(STUDENT_A1), f.schoolA(), kind, userOf(TEACHER_LEAD_A));
+		UUID marklist = Ids.newId();
+		boolean stamped = submitted || published;
+		this.jdbc.update("""
+				insert into subject_marklists (id, school_id, class_id, subject_id, academic_period_id, assessment_plan_id, status, submitted_by, submitted_at, published_at)
+				values (?, ?, ?, ?, ?, ?, ?, case when ? then cast(? as uuid) end, case when ? then now() end, case when ? then now() end)""", marklist, f.schoolA(), base.cls(),
+				f.subjectA(), grPeriod(f), base.plan(), status, stamped, userOf(TEACHER_LEAD_A), stamped, published);
+		UUID line = null;
+		if (stamped) {
+			line = Ids.newId();
+			this.jdbc.update("""
+					insert into period_grades (id, school_id, student_id, class_id, subject_id, academic_period_id, computed_score, status, published_at, marklist_id)
+					values (?, ?, ?, ?, ?, ?, 70, ?, case when ? then now() end, ?)""", line, f.schoolA(), userOf(STUDENT_A1), base.cls(), f.subjectA(), grPeriod(f), kind, published,
+					marklist);
+		}
+		return new GrMarklist(base.cls(), base.plan(), base.component(), assessment, marklist, line);
+	}
+
+	/** The URL of a pending amendment of the period score of A1 on a published marklist, requested by the lead. */
+	private String grAmendment(Fixture f) {
+		GrMarklist m = grMarklist(f, "PUBLISHED", false);
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into result_amendment_requests (id, school_id, marklist_id, student_id, target_type, period_grade_id, new_score, reason_code, requested_by)
+				values (?, ?, ?, ?, 'PERIOD_GRADE', ?, 60, 'OTHER', ?)""", id, f.schoolA(), m.marklist(), userOf(STUDENT_A1), m.line(), userOf(TEACHER_LEAD_A));
+		return SCHOOLS + f.schoolA() + "/classes/" + m.cls() + "/marklists/" + m.marklist() + "/amendments/" + id;
+	}
+
+	/** A period result row of A1 in a fresh class whose marklist is published (so that publishing has something to release). */
+	private GrMarklist grResults(Fixture f, String resultStatus) {
+		GrMarklist m = grMarklist(f, "PUBLISHED", false);
+		this.jdbc.update("""
+				insert into period_results (school_id, student_id, class_id, academic_period_id, total_score, average_score, subjects_counted, status, published_at)
+				values (?, ?, ?, ?, 70, 70, 1, ?, case when ? = 'PUBLISHED' then now() end)""", f.schoolA(), userOf(STUDENT_A1), m.cls(), grPeriod(f), resultStatus, resultStatus);
+		return m;
+	}
+
+	List<Case> marklistCases() {
+		List<Case> cases = new ArrayList<>();
+		String cls = "/classes/";
+		// who grades the subject of a fresh class: administrators with the grading permissions, its lead and its Maths teacher; a student of the class is 403
+		Name[] graders = concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A });
+		Name[] student = { STUDENT_A1 };
+		// who reads and runs the whole class (period results, ranks): the lead and the administrators, not a subject teacher
+		Name[] runners = concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A });
+		Name[] notRunners = { TEACHER_SUBJECT_A, STUDENT_A1 };
+		// who decides (school.grading.approve): the administrators; a teacher who passes the class check is 403
+		Name[] approvers = SCHOOL_A_MANAGERS;
+		Name[] notApprovers = { TEACHER_LEAD_A, TEACHER_SUBJECT_A, STUDENT_A1 };
+		List<Map<String, Object>> oneComponent = List.of(Map.of("name", "Exam", "componentType", "FINAL", "weightPct", 100, "maxScore", 100));
+
+		// --- plans
+		cases.add(school("GET assessment plans of a class", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + cls + grClass(f) + "/assessment-plans", null, 200, graders, student));
+		cases.add(school("POST assessment plan", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + cls + grClass(f) + "/assessment-plans",
+				(f) -> Map.of("subjectId", f.subjectA(), "academicPeriodId", grPeriod(f), "components", oneComponent), 201, graders, student));
+		cases.add(school("GET assessment plan", HttpMethod.GET, (f) -> {
+			GrMarklist m = grPlan(f);
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/assessment-plans/" + m.plan();
+		}, null, 200, graders, student));
+		cases.add(school("PUT assessment plan", HttpMethod.PUT, (f) -> {
+			GrMarklist m = grPlan(f);
+			this.jdbc.update("update assessment_plans set status = 'DRAFT' where id = ?", m.plan());
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/assessment-plans/" + m.plan();
+		}, (f) -> Map.of("components", oneComponent), 200, graders, student));
+		cases.add(school("POST activate an assessment plan", HttpMethod.POST, (f) -> {
+			GrMarklist m = grPlan(f);
+			this.jdbc.update("update assessment_plans set status = 'DRAFT' where id = ?", m.plan());
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/assessment-plans/" + m.plan() + "/activate";
+		}, null, 200, graders, student));
+		cases.add(school("DELETE assessment plan", HttpMethod.DELETE, (f) -> {
+			GrMarklist m = grPlan(f);
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/assessment-plans/" + m.plan();
+		}, null, 204, graders, student));
+		cases.add(school("PUT the component of an assessment", HttpMethod.PUT, (f) -> {
+			GrMarklist m = grPlan(f);
+			UUID assessment = Ids.newId();
+			this.jdbc.update("""
+					insert into assessments (id, school_id, class_id, subject_id, academic_period_id, assessment_type, title, max_score, status, created_by)
+					values (?, ?, ?, ?, ?, 'EXAM', 'Matrix exam', 10, 'DRAFT', ?)""", assessment, f.schoolA(), m.cls(), f.subjectA(), grPeriod(f), userOf(TEACHER_LEAD_A));
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/assessments/" + assessment + "/component";
+		}, (f) -> Map.of(), 200, graders, student));
+
+		// --- marklists
+		cases.add(school("GET marklists of a class", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + cls + grClass(f) + "/marklists", null, 200, graders, student));
+		cases.add(school("POST open a marklist", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + cls + grPlan(f).cls() + "/marklists",
+				(f) -> Map.of("subjectId", f.subjectA(), "academicPeriodId", grPeriod(f)), 201, graders, student));
+		cases.add(school("GET marklist", HttpMethod.GET, (f) -> {
+			GrMarklist m = grMarklist(f, "DRAFT", false);
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/marklists/" + m.marklist();
+		}, null, 200, graders, student));
+		cases.add(school("GET marklist statistics", HttpMethod.GET, (f) -> {
+			GrMarklist m = grMarklist(f, "PUBLISHED", false);
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/marklists/" + m.marklist() + "/statistics";
+		}, null, 200, graders, student));
+		cases.add(school("GET marklist CSV", HttpMethod.GET, (f) -> {
+			GrMarklist m = grMarklist(f, "PUBLISHED", false);
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/marklists/" + m.marklist() + "/report.csv";
+		}, null, 200, graders, student));
+		cases.add(school("POST submit a marklist", HttpMethod.POST, (f) -> {
+			GrMarklist m = grMarklist(f, "DRAFT", false);
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/marklists/" + m.marklist() + "/submit";
+		}, null, 200, graders, student));
+		cases.add(school("POST approve a marklist (school.grading.approve)", HttpMethod.POST, (f) -> {
+			GrMarklist m = grMarklist(f, "SUBMITTED", true);
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/marklists/" + m.marklist() + "/approve";
+		}, null, 200, approvers, notApprovers));
+		cases.add(school("POST reopen a marklist", HttpMethod.POST, (f) -> {
+			GrMarklist m = grMarklist(f, "SUBMITTED", false);
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/marklists/" + m.marklist() + "/reopen";
+		}, (f) -> Map.of("reasonCode", "CORRECTION"), 200, graders, student));
+		cases.add(school("POST publish a marklist", HttpMethod.POST, (f) -> {
+			GrMarklist m = grMarklist(f, "SUBMITTED", false);
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/marklists/" + m.marklist() + "/publish";
+		}, null, 200, graders, student));
+		cases.add(school("POST unpublish a marklist (managers only)", HttpMethod.POST, (f) -> {
+			GrMarklist m = grMarklist(f, "PUBLISHED", false);
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/marklists/" + m.marklist() + "/unpublish";
+		}, (f) -> Map.of("reasonCode", "OTHER"), 200, SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A, STUDENT_A1 }));
+
+		// --- amendments of a published marklist: the writers propose, the approvers decide
+		cases.add(school("GET marklist amendments", HttpMethod.GET, (f) -> {
+			GrMarklist m = grMarklist(f, "PUBLISHED", false);
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/marklists/" + m.marklist() + "/amendments";
+		}, null, 200, graders, student));
+		cases.add(school("POST propose an amendment", HttpMethod.POST, (f) -> {
+			GrMarklist m = grMarklist(f, "PUBLISHED", false);
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/marklists/" + m.marklist() + "/amendments";
+		}, (f) -> Map.of("studentId", userOf(STUDENT_A1), "target", "PERIOD_GRADE", "newScore", 60, "reasonCode", "OTHER"), 201, graders, student));
+		cases.add(school("POST approve an amendment (school.grading.approve)", HttpMethod.POST, (f) -> grAmendment(f) + "/approve", null, 200, approvers, notApprovers));
+		cases.add(school("POST reject an amendment (school.grading.approve)", HttpMethod.POST, (f) -> grAmendment(f) + "/reject", null, 200, approvers, notApprovers));
+
+		// --- period results of a class and the rank: the staff who read the whole class; a subject teacher is 403
+		cases.add(school("GET period results of a class", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + cls + grClass(f) + "/period-results?academicPeriodId=" + grPeriod(f), null, 200,
+				runners, notRunners));
+		cases.add(school("POST compute period results", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + cls + grClass(f) + "/period-results/compute",
+				(f) -> Map.of("academicPeriodId", grPeriod(f)), 200, runners, notRunners));
+		cases.add(school("PUT a period result (conduct, comment)", HttpMethod.PUT, (f) -> {
+			GrMarklist m = grResults(f, "DRAFT");
+			UUID result = this.jdbc.queryForObject("select id from period_results where class_id = ?", UUID.class, m.cls());
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/period-results/" + result;
+		}, (f) -> Map.of("conductLabel", "Good"), 200, runners, notRunners));
+		cases.add(school("POST publish period results", HttpMethod.POST, (f) -> {
+			GrMarklist m = grResults(f, "DRAFT");
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/period-results/publish";
+		}, (f) -> Map.of("academicPeriodId", grPeriod(f)), 200, runners, notRunners));
+		cases.add(school("POST unpublish period results (managers only)", HttpMethod.POST, (f) -> {
+			GrMarklist m = grResults(f, "PUBLISHED");
+			return SCHOOLS + f.schoolA() + cls + m.cls() + "/period-results/unpublish";
+		}, (f) -> Map.of("academicPeriodId", grPeriod(f), "reasonCode", "OTHER"), 200, SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A, STUDENT_A1 }));
+		cases.add(school("GET period results CSV", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + cls + grClass(f) + "/period-results/report.csv?academicPeriodId=" + grPeriod(f), null,
+				200, runners, notRunners));
+
+		// --- what families read: the child and the child's guardians (ACTIVE, unrestricted, with academics); never staff, never another family
+		cases.add(new Case("GET published period results of a child", HttpMethod.GET, (f) -> {
+			ensureGrading(f);
+			return SCHOOLS + f.schoolA() + "/grading/period-results?studentId=" + userOf(STUDENT_A1);
 		}, null, allow(200, STUDENT_A1, GUARDIAN_A1), 404));
 		return cases;
 	}

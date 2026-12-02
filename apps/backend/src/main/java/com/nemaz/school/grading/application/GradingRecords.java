@@ -26,6 +26,8 @@ class GradingRecords {
 				select exists (select 1 from assessment_results where student_id = :student and not (school_id = any(:skip))
 				                 and (cast(:only as uuid) is null or school_id = :only))
 				    or exists (select 1 from period_grades where student_id = :student and not (school_id = any(:skip))
+				                 and (cast(:only as uuid) is null or school_id = :only))
+				    or exists (select 1 from period_results where student_id = :student and not (school_id = any(:skip))
 				                 and (cast(:only as uuid) is null or school_id = :only))""")
 			.param("student", studentId)
 			.param("only", onlySchool)
@@ -50,6 +52,45 @@ class GradingRecords {
 			.param("student", studentId)
 			.param("only", onlySchool)
 			.param("skip", skip)
+			.update();
+		// t1 marklists (M40): the period results and the proposed changes (mutable) go with the marks; the ledger of applied amendments
+		// (append-only) is kept, see hasAmendments and GradingRetention
+		this.jdbc.sql("""
+				delete from period_results where student_id = :student and not (school_id = any(:skip))
+				  and (cast(:only as uuid) is null or school_id = :only)""")
+			.param("student", studentId)
+			.param("only", onlySchool)
+			.param("skip", skip)
+			.update();
+		this.jdbc.sql("""
+				delete from result_amendment_requests where student_id = :student and not (school_id = any(:skip))
+				  and (cast(:only as uuid) is null or school_id = :only)""")
+			.param("student", studentId)
+			.param("only", onlySchool)
+			.param("skip", skip)
+			.update();
+	}
+
+	/** True when the ledger of applied amendments holds rows of the student in a school that is not skipped. */
+	boolean hasAmendments(UUID studentId, UUID onlySchool, Set<UUID> skipSchools) {
+		return this.jdbc.sql("""
+				select exists (select 1 from result_amendments where student_id = :student and not (school_id = any(:skip))
+				                 and (cast(:only as uuid) is null or school_id = :only))""")
+			.param("student", studentId)
+			.param("only", onlySchool)
+			.param("skip", skipSchools.toArray(UUID[]::new))
+			.query(Boolean.class)
+			.single();
+	}
+
+	/**
+	 * Deletes the student's applied amendments in one school. The ledger refuses every delete outside a retention job's own
+	 * transaction: only {@link GradingRetention} calls this, inside the transaction in which it opened the escape hatch.
+	 */
+	void purgeAmendments(UUID studentId, UUID schoolId) {
+		this.jdbc.sql("delete from result_amendments where student_id = :student and school_id = :school")
+			.param("student", studentId)
+			.param("school", schoolId)
 			.update();
 	}
 

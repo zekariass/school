@@ -201,6 +201,14 @@ public final class Permissions {
 	 */
 	public static final String SCHOOL_GRADING_MANAGE = "school.grading.manage";
 
+	// t1 marklists (M40)
+
+	/**
+	 * Approve a submitted marklist and decide an amendment of a published result (M40). Never the person who submitted the marklist
+	 * or requested the amendment; head of department is not modelled, a school grants this to the people it names.
+	 */
+	public static final String SCHOOL_GRADING_APPROVE = "school.grading.approve";
+
 	/**
 	 * Administrator oversight of student portfolios (M12a): review, comment on, archive and delete items of the school. Class
 	 * teachers review the items of their own classes through their class membership, without it.
@@ -282,7 +290,9 @@ public final class Permissions {
 			// t3 fees
 			SCHOOL_FEES_READ, SCHOOL_FEES_MANAGE, SCHOOL_FEES_RECORD, SCHOOL_FEES_VERIFY, SCHOOL_FEES_VOID, SCHOOL_FEES_REPORT,
 			// t4 tutors (M25)
-			PLATFORM_TUTORS_REVIEW);
+			PLATFORM_TUTORS_REVIEW,
+			// t1 marklists (M40)
+			SCHOOL_GRADING_APPROVE);
 
 	private Permissions() {
 	}

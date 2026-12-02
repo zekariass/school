@@ -68,3 +68,13 @@ on conflict (grading_scheme_id, sort_order) do update
       min_value = excluded.min_value,
       max_value = excluded.max_value,
       gpa_value = excluded.gpa_value;
+
+-- t1 marklists (M40, D26): a country's report cards may print the student's rank. Ethiopia's report cards do, so its default is OWN
+-- (a student and the guardians see only their own rank and the size of the ranked group, never a list). It is data, a COUNTRY-scope
+-- row that a platform administrator can change, and it is written once: an administrator's later choice is never overwritten by this
+-- seed. The setting itself defaults to NONE everywhere else, and nothing is ranked until a school computes period results.
+insert into settings (key, scope_type, country_code, value)
+select 'grading.rank.visibility', 'COUNTRY', c.code, '"OWN"'::jsonb
+from countries c
+where c.code = 'ET'
+on conflict do nothing;

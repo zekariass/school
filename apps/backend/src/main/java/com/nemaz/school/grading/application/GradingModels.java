@@ -107,7 +107,9 @@ public final class GradingModels {
 	public record SchemeRequest(@NotBlank(message = "validation.required") @Size(max = 120, message = "validation.tooLong") String name,
 			@NotNull(message = "validation.required") SchemeType schemeType,
 			@DecimalMin("0.01") @Digits(integer = 5, fraction = 2) BigDecimal maxValue,
-			@Size(max = 40) List<@Valid BandRequest> bands, Boolean makeDefault) {
+			@Size(max = 40) List<@Valid BandRequest> bands, Boolean makeDefault,
+			@Schema(description = "Decimals a computed period score keeps (0 to 2, default 2) (M40)") @jakarta.validation.constraints.Min(0) @jakarta.validation.constraints.Max(2) Integer roundingPlaces,
+			@Schema(description = "How a computed period score is rounded (default HALF_UP) (M40)") MarklistModels.SchemeRounding roundingMode) {
 	}
 
 	@Schema(name = "GradingSchemeCopyRequest", description = "Copies a country template into a scheme of the school; name defaults to the template's")
@@ -130,7 +132,9 @@ public final class GradingModels {
 			@Schema(description = "The school's default scheme (or the country's default template): used when an assessment names none", requiredMode = Schema.RequiredMode.REQUIRED) boolean defaultScheme,
 			@Schema(description = "A country template (read only; copy it to change it)", requiredMode = Schema.RequiredMode.REQUIRED) boolean template,
 			@Schema(description = "The country of a template") String countryCode, UUID copiedFromId,
-			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<BandView> bands) {
+			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<BandView> bands,
+			@Schema(description = "Decimals a computed period score keeps (M40)", requiredMode = Schema.RequiredMode.REQUIRED) int roundingPlaces,
+			@Schema(description = "How a computed period score is rounded (M40)", requiredMode = Schema.RequiredMode.REQUIRED) MarklistModels.SchemeRounding roundingMode) {
 	}
 
 	// --- rubrics ---------------------------------------------------------------------------------------
@@ -220,7 +224,8 @@ public final class GradingModels {
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) String title, UUID gradingSchemeId, UUID rubricId, BigDecimal maxScore,
 			BigDecimal weight, LocalDate assessedOn, @Schema(requiredMode = Schema.RequiredMode.REQUIRED) AssessmentStatus status,
 			Instant resultsPublishedAt, @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Counts counts,
-			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) int version) {
+			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) int version,
+			@Schema(description = "The component of the subject's assessment plan the assessment belongs to (M40)") UUID assessmentPlanComponentId) {
 	}
 
 	@Schema(name = "GradingUnpublishRequest", description = "Takes published results back (school.grading.manage): the reason is a code, kept in the audit log")

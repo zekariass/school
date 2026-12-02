@@ -93,6 +93,7 @@ public class SchemeService {
 		List<BandRequest> bands = checked(r.bands(), scale);
 		UUID id = Ids.newId();
 		insertScheme(schoolId, id, PlainText.clean(r.name()), r.schemeType(), scale, null);
+		setRounding(id, r);
 		insertBands(id, bands);
 		if (Boolean.TRUE.equals(r.makeDefault())) {
 			makeDefault(schoolId, id);
@@ -119,6 +120,12 @@ public class SchemeService {
 		String name = (r != null && r.name() != null && !PlainText.clean(r.name()).isEmpty()) ? PlainText.clean(r.name()) : template.name();
 		UUID id = Ids.newId();
 		insertScheme(schoolId, id, name, template.type(), template.maxValue(), templateId);
+		this.jdbc.sql("""
+				update grading_schemes set rounding_places = t.rounding_places, rounding_mode = t.rounding_mode
+				from grading_schemes t where t.id = :template and grading_schemes.id = :scheme""")
+			.param("scheme", id)
+			.param("template", templateId)
+			.update();
 		this.jdbc.sql("""
 				insert into grading_scheme_bands (grading_scheme_id, label, min_value, max_value, gpa_value, sort_order)
 				select :scheme, label, min_value, max_value, gpa_value, sort_order from grading_scheme_bands where grading_scheme_id = :template""")
@@ -151,6 +158,7 @@ public class SchemeService {
 			throw nameTaken(ex);
 		}
 		this.jdbc.sql("delete from grading_scheme_bands where grading_scheme_id = :id").param("id", schemeId).update();
+		setRounding(schemeId, r);
 		insertBands(schemeId, bands);
 		if (Boolean.TRUE.equals(r.makeDefault())) {
 			makeDefault(schoolId, schemeId);
@@ -172,7 +180,9 @@ public class SchemeService {
 
 	public void delete(UUID schoolId, UUID schemeId) {
 		lockOwn(schoolId, schemeId);
-		boolean used = this.jdbc.sql("select exists (select 1 from assessments where grading_scheme_id = :id)")
+		boolean used = this.jdbc.sql("""
+				select exists (select 1 from assessments where grading_scheme_id = :id)
+				    or exists (select 1 from assessment_plans where grading_scheme_id = :id)""")
 			.param("id", schemeId)
 			.query(Boolean.class)
 			.single();
@@ -200,6 +210,20 @@ public class SchemeService {
 			boolean template = this.jdbc.sql("select school_id is null from grading_schemes where id = :id").param("id", schemeId).query(Boolean.class).single();
 			throw template ? ApiException.conflict("grading.template_read_only") : ApiException.notFound("grading.scheme_not_found");
 		}
+	}
+
+	/** The rounding rule of a computed period score (M40); a request that names none leaves the stored rule (default 2 decimals, half up). */
+	private void setRounding(UUID schemeId, SchemeRequest r) {
+		if (r.roundingPlaces() == null && r.roundingMode() == null) {
+			return;
+		}
+		this.jdbc.sql("""
+				update grading_schemes set rounding_places = coalesce(cast(:places as smallint), rounding_places), rounding_mode = coalesce(cast(:mode as text), rounding_mode)
+				where id = :id""")
+			.param("places", r.roundingPlaces())
+			.param("mode", (r.roundingMode() != null) ? r.roundingMode().name() : null)
+			.param("id", schemeId)
+			.update();
 	}
 
 	private void makeDefault(UUID schoolId, UUID schemeId) {
@@ -298,9 +322,18 @@ public class SchemeService {
 				return 0;
 			})
 			.list();
+		Map<UUID, String[]> rounding = new java.util.HashMap<>();
+		this.jdbc.sql("select id, rounding_places, rounding_mode from grading_schemes where id in (:ids)")
+			.param("ids", headers.stream().map(Header::id).toList())
+			.query((rs, i) -> {
+				rounding.put(Rows.uuid(rs, "id"), new String[] { String.valueOf(rs.getInt("rounding_places")), rs.getString("rounding_mode") });
+				return 0;
+			})
+			.list();
 		return headers.stream()
 			.map((h) -> new SchemeView(h.id(), h.name(), h.type(), h.maxValue(), h.isDefault(), h.schoolId() == null, h.countryCode(),
-					h.copiedFromId(), bands.getOrDefault(h.id(), List.of())))
+					h.copiedFromId(), bands.getOrDefault(h.id(), List.of()), Integer.parseInt(rounding.get(h.id())[0]),
+					MarklistModels.SchemeRounding.valueOf(rounding.get(h.id())[1])))
 			.toList();
 	}
 
