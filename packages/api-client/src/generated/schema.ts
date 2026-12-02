@@ -4318,6 +4318,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/classes/{classId}/portfolio/collections/review-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** SUBMITTED collections of the class, oldest first (the submission time), for its reviewers only. 403 portfolio.review_not_allowed for other people who see the class, 404 for those who cannot */
+        get: operations["listPortfolioCollectionReviewQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/portfolio/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The class's showcase (M20): APPROVED items of the class that a reviewer featured, whose effective visibility is CLASS or SCHOOL, for the class's students and teachers (BASIC student data only). A feature never widens an audience. 403 portfolio.full_disabled while the full portfolio is off */
+        get: operations["listClassPortfolioFeatured"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/classes/{classId}/portfolio/gallery": {
         parameters: {
             query?: never;
@@ -6723,6 +6757,161 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/portfolio/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A student creates a collection (a term, a project, a learning goal) of their own items, as a DRAFT. Only an ACTIVE student of the school while portfolio.student_create.enabled (403 portfolio.student_only / portfolio.student_create_disabled) and the full portfolio is on (403 portfolio.full_disabled). visibility STUDENT_TEACHER or GUARDIANS (400 portfolio.collection_visibility_invalid for wider). At most 50 items, all the student's own (400 portfolio.collection_item_invalid). 429 portfolio.rate_limited */
+        post: operations["createPortfolioCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One collection as the caller may see it: its student in every status, its reviewers in every status but DRAFT, the student's own guardians (live link) only while it is APPROVED and guardian-visible. Nobody else: 404 portfolio.collection_not_found. items are only the items the caller may see through the item's own rules (consent withholding included); itemCount counts only those */
+        get: operations["getPortfolioCollection"];
+        put?: never;
+        post?: never;
+        /** Deletes a collection (soft; its text is erased, its items are dropped from it, the history stays): the student's own DRAFT, SUBMITTED or CHANGES_REQUESTED one, or any non-draft one by a reviewer. The items themselves are never touched. 403 portfolio.delete_not_allowed for the others */
+        delete: operations["deletePortfolioCollection"];
+        options?: never;
+        head?: never;
+        /** Edits a DRAFT or CHANGES_REQUESTED collection (its student only; 409 portfolio.invalid_state otherwise, reopen an APPROVED one first). itemIds replaces the items */
+        patch: operations["updatePortfolioCollection"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archives an APPROVED collection (its student or a reviewer): hidden from the family */
+        post: operations["archivePortfolioCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The status history (append-only), oldest first, with the reviewers' notes. For the student and the reviewers only (403 portfolio.history_not_allowed for the others who see the collection) */
+        get: operations["getPortfolioCollectionHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes an APPROVED collection back to DRAFT so that its student can change it; it leaves the family's view until a teacher approves it again */
+        post: operations["reopenPortfolioCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decides on a SUBMITTED collection (its reviewers: the class's LEAD and CO_TEACHERs, its SUBJECT_TEACHER when the subject matches, class managers, holders of school.portfolios.review): APPROVE, REQUEST_CHANGES or REJECT (a note is required). May lower the audience, never raise it. 403 portfolio.review_not_allowed, 409 portfolio.invalid_state */
+        post: operations["reviewPortfolioCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends a DRAFT collection, or a CHANGES_REQUESTED one again, to the teachers for approval (its student). At least one item (400 portfolio.collection_items_required). Appends a SUBMITTED row to the history; the reviewing teachers are told. 409 portfolio.invalid_state */
+        post: operations["submitPortfolioCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Brings an ARCHIVED collection back to APPROVED (reviewers only) */
+        post: operations["unarchivePortfolioCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/portfolio/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's showcase (M20): APPROVED items featured for the school (by holders of school.portfolios.review) whose effective visibility is SCHOOL, for the school's ACTIVE students and staff (never guardians of other children). 403 portfolio.full_disabled while the full portfolio is off */
+        get: operations["listSchoolPortfolioFeatured"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/portfolio/gallery": {
         parameters: {
             query?: never;
@@ -6853,14 +7042,50 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Features an APPROVED item (reviewers); idempotent */
+        /** Features an APPROVED item (reviewers); idempotent. scope CLASS (the default) highlights it for the class, scope SCHOOL for the whole school's showcase (holders of school.portfolios.review only, 403 portfolio.feature_school_not_allowed; needs portfolio.full.enabled, 403 portfolio.full_disabled). A feature is a mark: the showcases list it only to people the item's effective visibility reaches */
         put: operations["featurePortfolioItem"];
         post?: never;
-        /** Removes the featured mark (reviewers); idempotent */
+        /** Removes the featured mark (reviewers; one set for the whole school only by holders of school.portfolios.review); idempotent */
         delete: operations["unfeaturePortfolioItem"];
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/portfolio/items/{itemId}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The item's feedback, oldest first, keyset paged: for the student, their own guardians (live link; only while the item is APPROVED and its effective visibility reaches the guardians) and the item's reviewers. 403 portfolio.feedback_not_allowed for classmates and everybody else who sees the item */
+        get: operations["listPortfolioFeedback"];
+        put?: never;
+        /** Adds formal feedback to a SUBMITTED or APPROVED item (its reviewers: the class's LEAD and CO_TEACHERs, the SUBJECT_TEACHER of its subject, class managers, holders of school.portfolios.review). Plain text (at most 2000 characters) and/or a rubric of the school the caller may use (grading rubrics) with exactly one level per criterion; the rubric is kept as a snapshot. 400 portfolio.feedback_required / portfolio.rubric_invalid / portfolio.feedback_scores_invalid, 403 portfolio.review_not_allowed, 409 portfolio.feedback_not_available (draft, archived, rejected) or moderation.content_held, 429 portfolio.rate_limited */
+        post: operations["createPortfolioFeedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/portfolio/items/{itemId}/feedback/{feedbackId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** The author withdraws their feedback: the text and the rubric scores are erased. 403 portfolio.feedback_edit_not_allowed for somebody else's */
+        delete: operations["retractPortfolioFeedback"];
+        options?: never;
+        head?: never;
+        /** The author replaces their feedback (same body as creating it). 403 portfolio.feedback_edit_not_allowed for somebody else's, 409 portfolio.feedback_not_available once the item is not SUBMITTED or APPROVED */
+        patch: operations["updatePortfolioFeedback"];
         trace?: never;
     };
     "/api/v1/schools/{schoolId}/portfolio/items/{itemId}/history": {
@@ -6873,6 +7098,24 @@ export interface paths {
         /** The status history (append-only), oldest first, with the reviewers' notes. For the student and the reviewers only (403 portfolio.history_not_allowed for the others who see the item) */
         get: operations["getPortfolioItemHistory"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/portfolio/items/{itemId}/objectives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The learning objectives the item is tagged with: whoever may read the item (empty while the school's curriculum feature is off; 403 portfolio.full_disabled while the full portfolio is off) */
+        get: operations["getPortfolioItemObjectives"];
+        /** Makes the item's tags exactly objectiveIds (an empty list removes them all): the item's reviewers, not on an ARCHIVED item. 403 curriculum.tag_denied for a reader who may not, curriculum.feature_disabled while the school's curriculum feature is off */
+        put: operations["replacePortfolioItemObjectives"];
         post?: never;
         delete?: never;
         options?: never;
@@ -8237,6 +8480,23 @@ export interface paths {
         };
         /** A student's portfolio: for the student, their own guardians (live link), their teachers, class managers and holders of school.portfolios.review; 404 student.not_found for everybody else. Each caller gets the items they may see (guardians: APPROVED and guardian-visible only). Filters status, itemType, classId, subjectId, featured */
         get: operations["listStudentPortfolio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/students/{studentId}/portfolio/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A student's collections, newest first, without their items (open one for those): for the student, their own guardians (live link; APPROVED and guardian-visible ones only), their teachers, class managers and holders of school.portfolios.review; 404 student.not_found for everybody else. Optional status filter */
+        get: operations["listStudentPortfolioCollections"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11325,8 +11585,18 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPagePortfolioCollectionView: {
+            items: components["schemas"]["PortfolioCollectionView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPagePortfolioCommentView: {
             items: components["schemas"]["PortfolioCommentView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPagePortfolioFeedbackView: {
+            items: components["schemas"]["PortfolioFeedbackView"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -13988,6 +14258,8 @@ export interface components {
         PortfolioCapabilities: {
             canCapture?: boolean;
             captureClassIds: string[];
+            /** @description Collections, formal feedback with rubrics, objective tags and showcases are switched on for the school (portfolio.full.enabled) */
+            fullEnabled?: boolean;
             guardianComments?: boolean;
             itemTypes: ("TEXT" | "PHOTO" | "DRAWING" | "SCAN" | "DOCUMENT" | "AUDIO" | "VIDEO")[];
             /** @enum {string} */
@@ -13995,7 +14267,80 @@ export interface components {
             reviewer?: boolean;
             shareToStoryAvailable?: boolean;
             studentMayCreate?: boolean;
+            /** @description The caller may propose collections of their own (a student of the school, with student creation and the full portfolio on) */
+            studentMayCurate?: boolean;
             unsupportedItemTypes: ("TEXT" | "PHOTO" | "DRAWING" | "SCAN" | "DOCUMENT" | "AUDIO" | "VIDEO")[];
+        };
+        /** @description What the caller may do with the collection now; the server decides, clients only show or hide controls */
+        PortfolioCollectionCapabilities: {
+            canArchive?: boolean;
+            canDelete?: boolean;
+            canEdit?: boolean;
+            canReopen?: boolean;
+            canReview?: boolean;
+            canSubmit?: boolean;
+            canUnarchive?: boolean;
+        };
+        /** @description A student's new collection of their own items (a term, a project, a learning goal). Plain text. visibility is STUDENT_TEACHER or GUARDIANS (default GUARDIANS; a collection never reaches classmates). itemIds are the student's own items, in the order wanted */
+        PortfolioCollectionRequest: {
+            /** Format: uuid */
+            classId?: string;
+            /** @enum {string} */
+            collectionType?: "SUBJECT" | "PROJECT" | "LEARNING_GOAL" | "CUSTOM";
+            description?: string;
+            itemIds?: string[];
+            /** Format: uuid */
+            subjectId?: string;
+            title: string;
+            /** @enum {string} */
+            visibility?: "STUDENT_TEACHER" | "GUARDIANS" | "CLASS" | "SCHOOL";
+        };
+        /** @description Edits a DRAFT or CHANGES_REQUESTED collection (its student only). A null field is unchanged; an empty description clears it; itemIds replaces the items */
+        PortfolioCollectionUpdateRequest: {
+            /** Format: uuid */
+            classId?: string;
+            /** @enum {string} */
+            collectionType?: "SUBJECT" | "PROJECT" | "LEARNING_GOAL" | "CUSTOM";
+            description?: string;
+            itemIds?: string[];
+            /** Format: uuid */
+            subjectId?: string;
+            title?: string;
+            /** @enum {string} */
+            visibility?: "STUDENT_TEACHER" | "GUARDIANS" | "CLASS" | "SCHOOL";
+        };
+        /** @description A collection as the caller may see it. items (only on the single read) are the collection's items the caller may see, each exactly as the item itself would be shown; itemCount counts only those. reviewNote is for the student and reviewers only */
+        PortfolioCollectionView: {
+            capabilities: components["schemas"]["PortfolioCollectionCapabilities"];
+            /** Format: uuid */
+            classId?: string;
+            /** @enum {string} */
+            collectionType: "SUBJECT" | "PROJECT" | "LEARNING_GOAL" | "CUSTOM";
+            /** Format: date-time */
+            createdAt?: string;
+            description?: string;
+            /** @enum {string} */
+            effectiveVisibility: "STUDENT_TEACHER" | "GUARDIANS" | "CLASS" | "SCHOOL";
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            itemCount?: number;
+            items?: components["schemas"]["PortfolioItemView"][];
+            reviewNote?: string;
+            /** Format: date-time */
+            reviewedAt?: string;
+            /** Format: uuid */
+            schoolId: string;
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED" | "CHANGES_REQUESTED" | "APPROVED" | "REJECTED" | "ARCHIVED";
+            student: components["schemas"]["PortfolioStudentView"];
+            /** Format: uuid */
+            subjectId?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            title?: string;
+            /** @enum {string} */
+            visibility: "STUDENT_TEACHER" | "GUARDIANS" | "CLASS" | "SCHOOL";
         };
         /** @description A short encouraging comment (plain text, 1 to 500 characters) */
         PortfolioCommentRequest: {
@@ -14014,6 +14359,34 @@ export interface components {
             /** Format: uuid */
             id: string;
             mine?: boolean;
+            status: string;
+        };
+        /** @description Formal feedback of a reviewing teacher: plain text and/or a rubric of the school with one level per criterion (every criterion exactly once). Guardians never change it */
+        PortfolioFeedbackRequest: {
+            body?: string;
+            /** Format: uuid */
+            rubricId?: string;
+            scores?: components["schemas"]["PortfolioRubricScoreRequest"][];
+        };
+        /** @description A formal feedback. The author is named (a reviewer); score and maxScore are the weighted rubric totals (null without a rubric). A retracted feedback has no text */
+        PortfolioFeedbackView: {
+            authorName?: string;
+            body?: string;
+            canEdit?: boolean;
+            canRetract?: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            editedAt?: string;
+            /** Format: uuid */
+            id: string;
+            maxScore?: number;
+            mine?: boolean;
+            /** Format: uuid */
+            rubricId?: string;
+            rubricTitle?: string;
+            score?: number;
+            scores: components["schemas"]["PortfolioRubricScoreView"][];
             status: string;
         };
         /** @description Why a comment is hidden (audited, 1 to 200 characters) */
@@ -14041,11 +14414,17 @@ export interface components {
             canDelete?: boolean;
             canEdit?: boolean;
             canFeature?: boolean;
+            /** @description The caller may feature the item for the school's showcase (holders of school.portfolios.review; class reviewers feature for the class) */
+            canFeatureForSchool?: boolean;
+            /** @description The caller may add formal feedback with an optional rubric (a reviewer of a SUBMITTED or APPROVED item; needs portfolio.full.enabled) */
+            canGiveFeedback?: boolean;
             /** @description The caller may report this item (the moderation report: POST /moderation/reports with targetType PORTFOLIO_ITEM). False for its own creator and for an item a moderation case has taken down */
             canReport?: boolean;
             canReview?: boolean;
             canShareToStory?: boolean;
             canSubmit?: boolean;
+            /** @description The caller may change the item's learning-objective tags (a reviewer, not on an ARCHIVED item; needs portfolio.full.enabled and the curriculum feature) */
+            canTagObjectives?: boolean;
             canUnarchive?: boolean;
         };
         /** @description A student's new item about their own work. Text fields are plain text (control and invisible characters are removed). mode DRAFT (default) saves privately, SUBMIT sends it for review */
@@ -14108,6 +14487,16 @@ export interface components {
             /** @enum {string} */
             effectiveVisibility: "STUDENT_TEACHER" | "GUARDIANS" | "CLASS" | "SCHOOL";
             featured?: boolean;
+            /**
+             * @description CLASS or SCHOOL while the item is featured, null otherwise. A feature marks the item for a showcase; the showcase still lists it only to people the item's effective visibility reaches
+             * @enum {string}
+             */
+            featuredScope?: "CLASS" | "SCHOOL";
+            /**
+             * Format: int32
+             * @description How many PUBLISHED formal feedbacks the caller may read on this item (0 while portfolio.full.enabled is off)
+             */
+            feedbackCount?: number;
             /** Format: uuid */
             id: string;
             /**
@@ -14161,6 +14550,10 @@ export interface components {
         PortfolioNoteRequest: {
             note?: string;
         };
+        /** @description The learning objectives of an item (curriculum objective ids from the objective picker); an empty list removes every tag */
+        PortfolioObjectivesRequest: {
+            objectiveIds?: string[];
+        };
         /** @description A teacher's quick capture for a student of the class: the item is approved at once. showsOtherChildren defaults to TRUE when omitted (restrictive); with files and no tagged student, confirmNoUnconsentedStudents must be true */
         PortfolioQuickCaptureRequest: {
             confirmNoUnconsentedStudents?: boolean;
@@ -14192,6 +14585,27 @@ export interface components {
             note?: string;
             /** @enum {string} */
             visibility?: "STUDENT_TEACHER" | "GUARDIANS" | "CLASS" | "SCHOOL";
+        };
+        /** @description One chosen rubric level for a criterion, with an optional comment (plain text, at most 300 characters) */
+        PortfolioRubricScoreRequest: {
+            comment?: string;
+            /** Format: uuid */
+            criterionId: string;
+            /** Format: uuid */
+            levelId: string;
+        };
+        /** @description A rubric line of a feedback, as it was when the teacher chose it (the rubric may change later) */
+        PortfolioRubricScoreView: {
+            comment?: string;
+            /** Format: uuid */
+            criterionId: string;
+            criterionTitle: string;
+            /** Format: uuid */
+            levelId: string;
+            levelLabel: string;
+            maxPoints: number;
+            points: number;
+            weight: number;
         };
         /** @description A student as classmates and families may know them: BASIC data only (never date of birth, gender or username) */
         PortfolioStudentView: {
@@ -27756,6 +28170,76 @@ export interface operations {
             };
         };
     };
+    listPortfolioCollectionReviewQueue: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPagePortfolioCollectionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listClassPortfolioFeatured: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPagePortfolioItemView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listClassPortfolioGallery: {
         parameters: {
             query?: {
@@ -33923,6 +34407,377 @@ export interface operations {
             };
         };
     };
+    createPortfolioCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioCollectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioCollectionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPortfolioCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioCollectionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deletePortfolioCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updatePortfolioCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioCollectionUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioCollectionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    archivePortfolioCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PortfolioNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioCollectionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPortfolioCollectionHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioHistoryEntry"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reopenPortfolioCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioCollectionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reviewPortfolioCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioCollectionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    submitPortfolioCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioCollectionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    unarchivePortfolioCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PortfolioNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioCollectionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSchoolPortfolioFeatured: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPagePortfolioItemView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listSchoolPortfolioGallery: {
         parameters: {
             query?: {
@@ -34267,7 +35122,9 @@ export interface operations {
     };
     featurePortfolioItem: {
         parameters: {
-            query?: never;
+            query?: {
+                scope?: "CLASS" | "SCHOOL";
+            };
             header?: never;
             path: {
                 schoolId: string;
@@ -34329,6 +35186,145 @@ export interface operations {
             };
         };
     };
+    listPortfolioFeedback: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPagePortfolioFeedbackView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createPortfolioFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioFeedbackRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioFeedbackView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    retractPortfolioFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                itemId: string;
+                feedbackId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updatePortfolioFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                itemId: string;
+                feedbackId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioFeedbackRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioFeedbackView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getPortfolioItemHistory: {
         parameters: {
             query?: never;
@@ -34348,6 +35344,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortfolioHistoryEntry"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPortfolioItemObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    replacePortfolioItemObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioObjectivesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -37810,6 +38874,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursorPagePortfolioItemView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listStudentPortfolioCollections: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "SUBMITTED" | "CHANGES_REQUESTED" | "APPROVED" | "REJECTED" | "ARCHIVED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPagePortfolioCollectionView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

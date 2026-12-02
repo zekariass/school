@@ -37,6 +37,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * text, tags, comments and files, as the delete would have done.</li>
  * <li><b>Tombstones:</b> a deleted item (not held) is removed with its history, comments, tags and attachment rows once the
  * period of its school's policy has passed since it was deleted.</li>
+ * <li><b>Deleted collections (M20):</b> a deleted collection is removed with its append-only history and its places once the same period has
+ * passed (never in a school or of a student under a legal hold).</li>
  * </ol>
  * Each item in its own transaction, which first reads the holds under the shared hold lock. Idempotent; logs counts only.
  */

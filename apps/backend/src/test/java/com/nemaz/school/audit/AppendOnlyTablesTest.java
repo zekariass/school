@@ -252,4 +252,32 @@ class AppendOnlyTablesTest {
 		}
 	}
 
+	// t1 portfolio (M20): portfolio_collection_approvals, the history of a collection, is append-only like portfolio_approvals.
+	@Test
+	void portfolioCollectionApprovalsRefuseUpdateAndDeleteButTheRetentionHatchDeletes() {
+		UUID schoolId = this.personas.newSchool("Collection ledger school");
+		UUID student = this.personas.newStudent(schoolId, "Collection Kid");
+		UUID portfolio = Ids.newId();
+		UUID collection = Ids.newId();
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into portfolios (id, student_id, school_id) values (?, ?, ?)", portfolio, student, schoolId);
+		this.jdbc.update("insert into portfolio_collections (id, portfolio_id, school_id, student_id, created_by, title) values (?, ?, ?, ?, ?, 'Ledger collection')",
+				collection, portfolio, schoolId, student, student);
+		this.jdbc.update("insert into portfolio_collection_approvals (id, collection_id, action, to_status, actor_id) values (?, ?, 'SUBMITTED', 'SUBMITTED', ?)",
+				id, collection, student);
+		try {
+			assertRefused("portfolio_collection_approvals", "update portfolio_collection_approvals set note = 'x' where id = ?", id);
+			assertRefused("portfolio_collection_approvals", "delete from portfolio_collection_approvals where id = ?", id);
+			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
+				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
+				this.jdbc.update("update portfolio_collection_approvals set note = 'x' where id = ?", id);
+			})).hasMessageContaining("portfolio_collection_approvals is append-only");
+		}
+		finally {
+			assertThat(purge("delete from portfolio_collection_approvals where id = ?", id)).isEqualTo(1);
+			this.jdbc.update("delete from portfolio_collections where id = ?", collection);
+			this.jdbc.update("delete from portfolios where id = ?", portfolio);
+		}
+	}
+
 }
