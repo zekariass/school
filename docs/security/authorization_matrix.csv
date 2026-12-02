@@ -387,6 +387,24 @@ guardians,GET,/api/v1/schools/{schoolId}/students/{studentId}/guardian-invitatio
 guardians,POST,/api/v1/schools/{schoolId}/students/{studentId}/guardian-invitations,main,POST guardian invitation,201,201,404,201,201,404,404,404,401,201,201,404,404,404,404,404,404,404,404,404,404,404,,,,,,,401
 guardians,GET,/api/v1/schools/{schoolId}/students/{studentId}/guardians,main,GET student A1 guardians,200,200,404,200,200,404,404,404,401,200,200,404,404,404,404,404,404,404,404,404,404,404,,,,,,,401
 guardians,POST,/api/v1/schools/{schoolId}/students/{studentId}/guardians,main,POST student guardian (created by the school),201,201,404,201,201,404,404,404,401,403,403,404,404,404,404,404,404,404,404,404,404,404,,,,,,,401
+idcards,GET,/api/v1/me/children/{studentId}/id-cards,main,GET the ID cards of a child (guardian only),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,200,404,404,404,404,404,,,,,,,401
+idcards,GET,/api/v1/me/id-cards,main,GET my ID cards,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,401
+idcards,GET,/api/v1/schools/{schoolId}/id-card-templates,main,GET ID card templates,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+idcards,POST,/api/v1/schools/{schoolId}/id-card-templates,main,POST ID card template,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+idcards,PATCH,/api/v1/schools/{schoolId}/id-card-templates/{templateId},main,PATCH ID card template,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+idcards,GET,/api/v1/schools/{schoolId}/id-cards,main,GET ID cards of the school,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+idcards,POST,/api/v1/schools/{schoolId}/id-cards/printed,main,POST mark ID cards printed,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+idcards,POST,/api/v1/schools/{schoolId}/id-cards/sheet,main,POST issue a batch of ID cards,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+idcards,GET,/api/v1/schools/{schoolId}/id-cards/{cardId},main,GET one ID card,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+idcards,PUT,/api/v1/schools/{schoolId}/id-cards/{cardId}/photo,main,PUT the photo of an ID card (remove),200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+idcards,GET,/api/v1/schools/{schoolId}/staff/{staffId}/id-cards,main,GET a staff member's ID cards,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+idcards,POST,/api/v1/schools/{schoolId}/staff/{staffId}/id-cards,main,POST issue a staff ID card,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+idcards,POST,/api/v1/schools/{schoolId}/staff/{staffId}/id-cards/reissue,main,POST reissue a staff ID card,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+idcards,POST,/api/v1/schools/{schoolId}/staff/{staffId}/id-cards/revoke,main,POST revoke a staff ID card (none live),404,404,404,404,404,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+idcards,GET,/api/v1/schools/{schoolId}/students/{studentId}/id-cards,main,GET a student's ID cards,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+idcards,POST,/api/v1/schools/{schoolId}/students/{studentId}/id-cards,main,POST issue a student ID card,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+idcards,POST,/api/v1/schools/{schoolId}/students/{studentId}/id-cards/reissue,main,POST reissue a student ID card,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+idcards,POST,/api/v1/schools/{schoolId}/students/{studentId}/id-cards/revoke,main,POST revoke a student ID card,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
 identity,GET,/api/v1/me,main,GET /me,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,401
 identity,PATCH,/api/v1/me,main,PATCH /me (own profile),200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,401
 identity,DELETE,/api/v1/me/avatar,main,DELETE my avatar,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,401
@@ -545,6 +563,11 @@ people,POST,/api/v1/schools/{schoolId}/staff,main,POST staff,201,201,404,201,201
 people,GET,/api/v1/schools/{schoolId}/staff/{staffId},main,GET one staff member,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,,401
 people,PATCH,/api/v1/schools/{schoolId}/staff/{staffId},main,PATCH staff,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
 people,POST,/api/v1/schools/{schoolId}/staff/{staffId}/deactivate,main,POST deactivate staff,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+people,GET,/api/v1/schools/{schoolId}/student-number-formats,main,GET student number formats,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+people,POST,/api/v1/schools/{schoolId}/student-number-formats,main,POST student number format,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+people,POST,/api/v1/schools/{schoolId}/student-number-formats/preview,main,POST preview a student number format,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+people,POST,/api/v1/schools/{schoolId}/student-number-formats/{formatId}/deactivate,main,POST deactivate a student number format,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+people,POST,/api/v1/schools/{schoolId}/student-numbers/generation,main,POST generate student numbers (dry run),200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
 people,GET,/api/v1/schools/{schoolId}/students,main,GET students,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,,401
 people,POST,/api/v1/schools/{schoolId}/students,main,POST student (no class),201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
 people,POST,/api/v1/schools/{schoolId}/students,main,POST student into class 8A,201,201,404,201,201,404,404,404,401,201,201,404,403,404,404,404,404,404,404,404,404,404,,,,,,,401
@@ -554,7 +577,9 @@ people,PATCH,/api/v1/schools/{schoolId}/students/{studentId},main,PATCH own avat
 people,PATCH,/api/v1/schools/{schoolId}/students/{studentId},main,PATCH student A1,200,200,404,200,200,404,404,404,401,403,403,404,403,404,404,404,404,404,404,404,404,404,,,,,,,401
 people,GET,/api/v1/schools/{schoolId}/students/{studentId}/login-codes,main,GET student login codes,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,,401
 people,POST,/api/v1/schools/{schoolId}/students/{studentId}/login-codes/revoke,main,POST revoke student login codes,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,,401
+people,POST,/api/v1/schools/{schoolId}/students/{studentId}/mark-transferred,main,POST mark a student transferred,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
 people,POST,/api/v1/schools/{schoolId}/students/{studentId}/password,main,POST student password (school setting is off),409,409,404,409,409,404,404,404,401,409,409,404,403,404,404,404,404,404,404,404,404,404,,,,,,,401
+people,POST,/api/v1/schools/{schoolId}/students/{studentId}/reinstate,main,POST reinstate a transferred student,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
 people,POST,/api/v1/schools/{schoolId}/students/{studentId}/withdraw,main,POST withdraw student,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
 people,GET,/api/v1/schools/{schoolId}/summary,main,GET school summary,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
 platformadmin,GET,/api/v1/platform/health/overview,moderation,GET the system health overview,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,401

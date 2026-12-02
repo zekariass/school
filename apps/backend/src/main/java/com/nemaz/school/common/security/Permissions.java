@@ -273,6 +273,14 @@ public final class Permissions {
 	/** Export the fee reports (M31d). */
 	public static final String SCHOOL_FEES_REPORT = "school.fees.report";
 
+	// t2 idcards (M35)
+	/**
+	 * Student numbers and ID cards (M35): the school's number format and the bulk numbering of existing students, card templates,
+	 * issuing, reissuing and revoking the cards of students and staff, and printing batches. The student and their guardians read
+	 * their own card without it. School administrators (and the administrators above them).
+	 */
+	public static final String SCHOOL_IDCARDS_MANAGE = "school.idcards.manage";
+
 	/** Every permission code, in seed order. */
 	public static final List<String> ALL = List.of(PLATFORM_ORGANIZATIONS_MANAGE, PLATFORM_SCHOOLS_MANAGE,
 			PLATFORM_SUBSCRIPTIONS_MANAGE, PLATFORM_FEATURES_MANAGE, PLATFORM_SETTINGS_MANAGE, PLATFORM_ROLES_MANAGE,
@@ -292,7 +300,9 @@ public final class Permissions {
 			// t3 fees
 			SCHOOL_FEES_READ, SCHOOL_FEES_MANAGE, SCHOOL_FEES_RECORD, SCHOOL_FEES_VERIFY, SCHOOL_FEES_VOID, SCHOOL_FEES_REPORT,
 			// t4 tutors (M25)
-			PLATFORM_TUTORS_REVIEW);
+			PLATFORM_TUTORS_REVIEW,
+			// t2 idcards (M35)
+			SCHOOL_IDCARDS_MANAGE);
 
 	private Permissions() {
 	}

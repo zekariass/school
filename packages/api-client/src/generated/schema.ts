@@ -697,6 +697,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/children/{studentId}/id-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The cards of the guardian's own child (an ACTIVE, not custody-restricted link): never the QR. 404 student.not_found for anybody else, whatever the child's id */
+        get: operations["listChildIdCards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/classes": {
         parameters: {
             query?: never;
@@ -932,6 +949,23 @@ export interface paths {
         put?: never;
         /** Redeem an invitation link token or printed parent code as the signed-in adult (STANDARD account with a verified phone or email, which is the proof). Creates a PENDING link (or returns the existing one); unknown, expired or used-up invitations are 404 invitation.not_found */
         post: operations["redeemGuardianInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/id-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own cards (as a student or as a staff member), newest first, with their state: ACTIVE, EXPIRED, REPLACED or REVOKED. Never the QR */
+        get: operations["listMyIdCards"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5668,6 +5702,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/id-card-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's card templates (active ones first). school.idcards.manage */
+        get: operations["listIdCardTemplates"];
+        put?: never;
+        /** Creates a card template for students or staff: a name, a layout from a closed vocabulary (size, fields, accent token, showLogo; 400 idcard.template_invalid for anything else), whether the photo and the QR are shown and the validity in months (1 to 36, default 12). school.idcards.manage */
+        post: operations["createIdCardTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/id-card-templates/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes a template (cards already issued keep their dates); active=false retires it. 404 idcard.template_not_found. school.idcards.manage */
+        patch: operations["updateIdCardTemplate"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/id-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's cards, newest first, keyset paged: subjectType (STUDENT, STAFF) and state (ACTIVE, EXPIRED, REPLACED, REVOKED). Never the QR. school.idcards.manage */
+        get: operations["listIdCards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/id-cards/printed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Notes that cards were printed (live cards without a printed time get one). school.idcards.manage */
+        post: operations["markIdCardsPrinted"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/id-cards/sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cards for a batch (the web prints them; a server-made PDF is not built): every ACTIVE student of classId (studentIds narrows it, at most 500 in all) without a live card gets one; with replaceExisting the others get a new one and the old ends as REPLACED; without it they are listed as skipped (ALREADY_ISSUED). Every qrPayload is in this answer ONLY (Cache-Control: no-store). 409 idcard.student_not_in_class for a listed student who is not in the class. school.idcards.manage */
+        post: operations["issueIdCardSheet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/id-cards/{cardId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One card, never the QR. 404 idcard.card_not_found. school.idcards.manage */
+        get: operations["getIdCard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/id-cards/{cardId}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets (or, with mediaId null, removes) the photo of a live card without touching its QR: a READY media of purpose ID_PHOTO uploaded for this school. 409 idcard.card_not_active. school.idcards.manage */
+        put: operations["setIdCardPhoto"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/imports": {
         parameters: {
             query?: never;
@@ -7501,6 +7655,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/staff/{staffId}/id-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A staff member's cards, newest first (at most 20), never the QR. school.idcards.manage */
+        get: operations["listStaffIdCards"];
+        put?: never;
+        /** Issues a staff member's card (staffId is the school_staff id): same rules and answer as for a student. 409 idcard.person_not_active for staff who are not ACTIVE. school.idcards.manage */
+        post: operations["issueStaffIdCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/staff/{staffId}/id-cards/reissue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replaces a staff member's live card (see the student call). school.idcards.manage */
+        post: operations["reissueStaffIdCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/staff/{staffId}/id-cards/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revokes a staff member's live card and its credential. school.idcards.manage */
+        post: operations["revokeStaffIdCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/stories": {
         parameters: {
             query?: never;
@@ -7548,6 +7754,75 @@ export interface paths {
         put?: never;
         /** Record that the caller saw the story (once per viewer; only the count is ever shown, to the author and staff) */
         post: operations["markStoryViewed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/student-number-formats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's number formats, newest first (the active ones say which number the next admission of this year would get). school.idcards.manage */
+        get: operations["listStudentNumberFormats"];
+        put?: never;
+        /** Sets the school's (or a campus's) number format: prefix, two-digit year, zero-padded sequence, optional check digit. It replaces the active format of the same scope (kept as history); the sequence continues, a number is never reused. school.idcards.manage */
+        post: operations["createStudentNumberFormat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/student-number-formats/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Examples of the numbers a format would give (sequence 1, 2 and 42) for an admission year, without saving it. school.idcards.manage */
+        post: operations["previewStudentNumberFormat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/student-number-formats/{formatId}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes a format out of use: admissions are then numbered by hand until a new one is set. 409 student_number.format_inactive. school.idcards.manage */
+        post: operations["deactivateStudentNumberFormat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/student-numbers/generation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Numbers the ACTIVE and PENDING students who have none, in a fixed order (admission date, name key, id). dryRun (the default) lists the order and the first and last number and changes nothing; a run needs the expectedCount the dry run showed (409 student_number.generation_changed when it moved) and numbers at most 5000 students per call. Idempotent: a rerun finds nobody left. Audited with counts. school.idcards.manage */
+        post: operations["generateStudentNumbers"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7799,6 +8074,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/students/{studentId}/id-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The student's cards, newest first (at most 20), never the QR. school.idcards.manage; the student and guardians use GET /me/id-cards and GET /me/children/{id}/id-cards */
+        get: operations["listStudentIdCards"];
+        put?: never;
+        /** Issues the student's ID card: the template (default the newest active one), the photo (a READY ID_PHOTO media of this school, default the previous photo) and, when the template shows a QR, a new attendance credential whose token is qrPayload: a random 128-bit value, never the student number, in this answer ONLY (Cache-Control: no-store). 409 idcard.card_exists while the student has a live card (reissue instead), 409 idcard.person_not_active, 409 idcard.template_required. school.idcards.manage */
+        post: operations["issueStudentIdCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/students/{studentId}/id-cards/reissue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replaces the student's live card: it ends as REPLACED with the reason (LOST, DAMAGED, REPLACED by default, SUSPECTED_COPY, OTHER) together with its credential, and a new card is issued, in one transaction (qrPayload once, no-store). Same access as issuing */
+        post: operations["reissueStudentIdCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/students/{studentId}/id-cards/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revokes the student's live card and its credential with a reason: its next scan is refused (REJECTED_REVOKED) and logged. 404 idcard.card_not_found when there is none. school.idcards.manage */
+        post: operations["revokeStudentIdCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/students/{studentId}/login-codes": {
         parameters: {
             query?: never;
@@ -7827,6 +8154,23 @@ export interface paths {
         put?: never;
         /** Revoke every live login code of the student */
         post: operations["revokeStudentLoginCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/students/{studentId}/mark-transferred": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks the student TRANSFERRED (a status only, D39: the destination is not recorded; no request, consent or records package). In one transaction: the enrollment ends (leftOn, default today in the school's zone, not in the future; 400 student.invalid_left_date), class memberships end, login codes, the attendance credential and ID cards are revoked, the account is signed out everywhere, the guardians get one generic notification (the school's name only) and the audit row records who did it. Guardian links and the child's identity are untouched. 409 student.not_enrolled when the student is not enrolled. school.students.manage; unpaid fees never block it */
+        post: operations["markStudentTransferred"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7895,6 +8239,23 @@ export interface paths {
         get: operations["listStudentPortfolio"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/students/{studentId}/reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undoes a transfer: the student is ACTIVE again (audited). Class memberships, login codes and cards are added again by hand. 409 student.not_transferred, student.already_enrolled (another live enrollment in the school) or student.limit_reached. school.students.manage */
+        post: operations["reinstateStudent"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10038,12 +10399,19 @@ export interface components {
             studentId: string;
         };
         ChildSchool: {
-            /** @description Empty unless the link allows viewing academics */
+            /** @description Empty unless the link allows viewing academics (and always empty once the child transferred) */
             classes: components["schemas"]["ChildClass"][];
+            /**
+             * Format: date
+             * @description The day the child left, for TRANSFERRED
+             */
+            leftOn?: string;
             /** Format: uuid */
             schoolId: string;
             schoolName: string;
             schoolSlug: string;
+            /** @description ACTIVE, or TRANSFERRED: the school marked the child as transferred (a status only, D39); show "Transferred" and offer nothing of that school */
+            status: string;
             studentNumber?: string;
         };
         ClassPoints: {
@@ -10402,6 +10770,22 @@ export interface components {
             /** @enum {string} */
             relationshipType: "MOTHER" | "FATHER" | "GRANDPARENT" | "SIBLING" | "AUNT_UNCLE" | "LEGAL_GUARDIAN" | "OTHER";
         };
+        CreateIdCardTemplate: {
+            /** @description size (CR80), fields (NAME, CLASS, STUDENT_NUMBER, CARD_NO, VALID_UNTIL, SCHOOL_NAME, JOB_TITLE), accent (PRIMARY, ACCENT, NEUTRAL), showLogo; unknown keys are refused (400 idcard.template_invalid) */
+            layout?: {
+                [key: string]: unknown;
+            };
+            name?: string;
+            showsPhoto?: boolean;
+            showsQr?: boolean;
+            /** @enum {string} */
+            subjectType?: "STUDENT" | "STAFF";
+            /**
+             * Format: int32
+             * @description Months a card is valid, 1 to 36 (default 12)
+             */
+            validityMonths?: number;
+        };
         CreateImportRequest: {
             /** @enum {string} */
             importType: "GRADE_LEVELS" | "SUBJECTS" | "CLASSES" | "STAFF" | "STUDENTS" | "ENROLLMENTS";
@@ -10481,6 +10865,26 @@ export interface components {
             slug: string;
             timezone?: string;
             website?: string;
+        };
+        CreateStudentNumberFormat: {
+            /**
+             * Format: uuid
+             * @description A campus-specific format; empty: the whole school
+             */
+            campusId?: string;
+            /** @description A Luhn check digit after the sequence (default true) */
+            checkDigit?: boolean;
+            /** @description Two-digit admission year in the number (default true) */
+            includeYear?: boolean;
+            /** @description Letters and digits, at most 12; upper-cased */
+            prefix?: string;
+            /** @description NEVER (default) or YEARLY (a new sequence each admission year; needs includeYear) */
+            resetPolicy?: string;
+            /**
+             * Format: int32
+             * @description Digits of the sequence, 3 to 9 (default 5)
+             */
+            seqWidth?: number;
         };
         CreateStudentRequest: {
             /** Format: date */
@@ -10848,6 +11252,11 @@ export interface components {
         };
         CursorPageGuardianLinkView: {
             items: components["schemas"]["GuardianLinkView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageIdCardView: {
+            items: components["schemas"]["IdCardView"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -12032,6 +12441,98 @@ export interface components {
         HideMessageRequest: {
             reason: string;
         };
+        IdCardPrintedRequest: {
+            cardIds: string[];
+        };
+        IdCardPrintedResult: {
+            /** Format: int32 */
+            marked: number;
+        };
+        /** @description The cards of a batch with every qrPayload, once (Cache-Control: no-store). Print them together with the card data and keep nothing */
+        IdCardSheet: {
+            items: components["schemas"]["IdCardSheetItem"][];
+            skipped: components["schemas"]["IdCardSheetSkip"][];
+        };
+        IdCardSheetItem: {
+            card: components["schemas"]["IdCardView"];
+            qrPayload?: string;
+            /** Format: uuid */
+            studentId: string;
+        };
+        /** @description Cards for a batch: the ACTIVE students of classId (and/or the listed studentIds, at most 500) without a live card get one; with replaceExisting the others get a new one and the old is revoked as REPLACED */
+        IdCardSheetRequest: {
+            /** Format: uuid */
+            classId?: string;
+            replaceExisting?: boolean;
+            studentIds?: string[];
+            /** Format: uuid */
+            templateId?: string;
+        };
+        IdCardSheetSkip: {
+            reason: string;
+            /** Format: uuid */
+            studentId: string;
+        };
+        /** @description A card template. The layout is a closed vocabulary (no free text): size, the fields shown, an accent from the theme tokens and whether the school's logo is shown */
+        IdCardTemplateView: {
+            active: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            layout: {
+                [key: string]: unknown;
+            };
+            name: string;
+            showsPhoto: boolean;
+            showsQr: boolean;
+            /** @enum {string} */
+            subjectType: "STUDENT" | "STAFF";
+            /** Format: int32 */
+            validityMonths: number;
+        };
+        /** @description A card as the school, the student or a guardian sees it. Never the QR (it is in the answer of the issue only) */
+        IdCardView: {
+            cardNo: string;
+            /** @description A student card: the names of the student's active classes */
+            classNames: string[];
+            displayName: string;
+            /** @description True when the card carries a QR (its credential is checked at the scanner) */
+            hasQr: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            issuedAt: string;
+            /** @description A staff card: the job title */
+            jobTitle?: string;
+            /**
+             * Format: uuid
+             * @description The photo (media purpose ID_PHOTO): show it with the media variants, never as a feed image
+             */
+            photoMediaId?: string;
+            /** Format: date-time */
+            printedAt?: string;
+            /** Format: date-time */
+            revokedAt?: string;
+            revokedReason?: string;
+            /** Format: uuid */
+            schoolId: string;
+            schoolName: string;
+            /** Format: uuid */
+            staffId?: string;
+            /** @description ACTIVE, EXPIRED (past valid_until), REPLACED or REVOKED */
+            state: string;
+            /** Format: uuid */
+            studentId?: string;
+            /** @description A student card: the school's student number, when the student has one */
+            studentNumber?: string;
+            /** @enum {string} */
+            subjectType: "STUDENT" | "STAFF";
+            /** Format: uuid */
+            templateId: string;
+            /** Format: date */
+            validUntil?: string;
+        };
         ImportJobView: {
             /** @description Field key to zero-based column index */
             columnMapping: {
@@ -12316,6 +12817,18 @@ export interface components {
              */
             ttlDays?: number;
         };
+        IssueIdCardRequest: {
+            /**
+             * Format: uuid
+             * @description A READY media of purpose ID_PHOTO uploaded for this school; default: the person's previous photo
+             */
+            photoMediaId?: string;
+            /**
+             * Format: uuid
+             * @description A template of the right subject type; default: the school's newest active one
+             */
+            templateId?: string;
+        };
         IssueParentCodesRequest: {
             studentIds?: string[];
         };
@@ -12332,6 +12845,11 @@ export interface components {
             /** Format: uuid */
             studentId: string;
             textCode?: string;
+        };
+        /** @description A new card. qrPayload is the bare token printed as the QR: it is in this answer ONLY (Cache-Control: no-store) and can never be read again. Null when the template shows no QR */
+        IssuedIdCard: {
+            card: components["schemas"]["IdCardView"];
+            qrPayload?: string;
         };
         IssuedParentCode: {
             childFirstName: string;
@@ -12669,6 +13187,13 @@ export interface components {
             /** Format: uuid */
             upToMessageId?: string;
         };
+        MarkTransferredRequest: {
+            /**
+             * Format: date
+             * @description The day the student left, in the school's calendar (default today; not in the future)
+             */
+            leftOn?: string;
+        };
         MarkedRead: {
             /** Format: int32 */
             updated: number;
@@ -12726,7 +13251,7 @@ export interface components {
             /** Format: int32 */
             pageCount?: number;
             /** @enum {string} */
-            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING";
+            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING" | "ID_PHOTO";
             /** Format: int64 */
             sizeBytes?: number;
             /** @enum {string} */
@@ -13852,7 +14377,7 @@ export interface components {
                 [key: string]: number;
             };
             /** @enum {string} */
-            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING";
+            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING" | "ID_PHOTO";
         };
         PushDeviceResponse: {
             appVersion?: string;
@@ -14026,6 +14551,17 @@ export interface components {
              * @description Days the new credential stays valid, 1 to 1095 (default 365)
              */
             ttlDays?: number;
+        };
+        ReissueIdCardRequest: {
+            /** Format: uuid */
+            photoMediaId?: string;
+            /**
+             * @description LOST, DAMAGED, REPLACED (default), SUSPECTED_COPY or OTHER
+             * @enum {string}
+             */
+            reason?: "LOST" | "DAMAGED" | "REPLACED" | "LEFT_SCHOOL" | "TRANSFERRED" | "SUSPECTED_COPY" | "OTHER";
+            /** Format: uuid */
+            templateId?: string;
         };
         ReleaseGateFigure: {
             /** Format: int64 */
@@ -14212,6 +14748,10 @@ export interface components {
         RevokeCredentialRequest: {
             /** @enum {string} */
             reason: "LOST" | "REPLACED" | "LEFT_SCHOOL" | "SUSPECTED_COPY" | "OTHER";
+        };
+        RevokeIdCardRequest: {
+            /** @enum {string} */
+            reason: "LOST" | "DAMAGED" | "REPLACED" | "LEFT_SCHOOL" | "TRANSFERRED" | "SUSPECTED_COPY" | "OTHER";
         };
         RevokedCodes: {
             /** Format: int32 */
@@ -14763,6 +15303,13 @@ export interface components {
             /** Format: uuid */
             mediaId: string;
         };
+        SetIdCardPhotoRequest: {
+            /**
+             * Format: uuid
+             * @description A READY media of purpose ID_PHOTO; null removes the photo
+             */
+            mediaId?: string;
+        };
         SetLogoRequest: {
             /** Format: uuid */
             mediaId: string;
@@ -15191,6 +15738,66 @@ export interface components {
             id: string;
             name: string;
             studentIds: string[];
+        };
+        StudentNumberFormatPreview: {
+            examples: string[];
+            /** Format: int32 */
+            year: number;
+        };
+        StudentNumberFormatView: {
+            active: boolean;
+            /** Format: uuid */
+            campusId?: string;
+            checkDigit: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            includeYear: boolean;
+            /** @description The number the next admission of this year would get (an active format only) */
+            nextNumber?: string;
+            prefix: string;
+            resetPolicy: string;
+            /** Format: int32 */
+            seqWidth: number;
+        };
+        StudentNumberGenerationItem: {
+            displayName: string;
+            number: string;
+            /** Format: uuid */
+            studentId: string;
+        };
+        StudentNumberGenerationRequest: {
+            /** @description true (the default) lists what would happen and changes nothing */
+            dryRun?: boolean;
+            /**
+             * Format: int32
+             * @description A run needs the count the dry run showed (409 student_number.generation_changed when it moved)
+             */
+            expectedCount?: number;
+        };
+        StudentNumberGenerationResult: {
+            /**
+             * Format: int32
+             * @description How many this call numbers (at most 5000; call again for the rest)
+             */
+            batch: number;
+            dryRun: boolean;
+            first?: string;
+            last?: string;
+            /** @description The order, with the number each would get (the first 200) */
+            order: components["schemas"]["StudentNumberGenerationItem"][];
+            orderTruncated: boolean;
+            /**
+             * Format: int32
+             * @description Students without a number that a format covers
+             */
+            total: number;
+            /**
+             * Format: int32
+             * @description Students without a number whose campus has no format
+             */
+            withoutFormat: number;
         };
         StudentPoints: {
             /**
@@ -16498,6 +17105,17 @@ export interface components {
             name?: string;
             studentIds?: string[];
         };
+        UpdateIdCardTemplate: {
+            active?: boolean;
+            layout?: {
+                [key: string]: unknown;
+            };
+            name?: string;
+            showsPhoto?: boolean;
+            showsQr?: boolean;
+            /** Format: int32 */
+            validityMonths?: number;
+        };
         UpdateLinkRequest: {
             custodyRestricted?: boolean;
             permissions?: components["schemas"]["PermissionChange"];
@@ -16614,7 +17232,7 @@ export interface components {
             filename: string;
             mimeType: string;
             /** @enum {string} */
-            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING";
+            purpose: "AVATAR" | "POST" | "STORY" | "MESSAGE" | "PORTFOLIO" | "SUBMISSION" | "ASSIGNMENT" | "LIBRARY" | "COURSE" | "RECORDING" | "TRANSCRIPT" | "VERIFICATION_DOC" | "IMPORT_FILE" | "REPORT" | "BRANDING" | "SAFEGUARDING" | "ID_PHOTO";
             /** @description Lower-case hex SHA-256 of the file; verified during processing */
             sha256?: string;
             /**
@@ -18430,6 +19048,37 @@ export interface operations {
             };
         };
     };
+    listChildIdCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listMyClasses: {
         parameters: {
             query?: {
@@ -18958,6 +19607,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuardianLinkView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listMyIdCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"][];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -30612,6 +31290,282 @@ export interface operations {
             };
         };
     };
+    listIdCardTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardTemplateView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createIdCardTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateIdCardTemplate"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardTemplateView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateIdCardTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateIdCardTemplate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardTemplateView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listIdCards: {
+        parameters: {
+            query?: {
+                subjectType?: "STUDENT" | "STAFF";
+                state?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageIdCardView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    markIdCardsPrinted: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdCardPrintedRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardPrintedResult"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    issueIdCardSheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdCardSheetRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardSheet"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getIdCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                cardId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setIdCardPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                cardId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetIdCardPhotoRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listImports: {
         parameters: {
             query?: {
@@ -35281,6 +36235,146 @@ export interface operations {
             };
         };
     };
+    listStaffIdCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                staffId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    issueStaffIdCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                staffId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["IssueIdCardRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedIdCard"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reissueStaffIdCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                staffId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReissueIdCardRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedIdCard"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    revokeStaffIdCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                staffId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeIdCardRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listSchoolStories: {
         parameters: {
             query?: never;
@@ -35427,6 +36521,176 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listStudentNumberFormats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentNumberFormatView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createStudentNumberFormat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStudentNumberFormat"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentNumberFormatView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    previewStudentNumberFormat: {
+        parameters: {
+            query?: {
+                year?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStudentNumberFormat"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentNumberFormatPreview"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deactivateStudentNumberFormat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                formatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentNumberFormatView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    generateStudentNumbers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["StudentNumberGenerationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentNumberGenerationResult"];
+                };
             };
             /** @description Error (RFC 9457 problem details) */
             default: {
@@ -36174,6 +37438,146 @@ export interface operations {
             };
         };
     };
+    listStudentIdCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    issueStudentIdCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["IssueIdCardRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedIdCard"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reissueStudentIdCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReissueIdCardRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedIdCard"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    revokeStudentIdCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeIdCardRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCardView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listStudentLoginCodes: {
         parameters: {
             query?: never;
@@ -36225,6 +37629,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RevokedCodes"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    markStudentTransferred: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MarkTransferredRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -36370,6 +37810,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursorPagePortfolioItemView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reinstateStudent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

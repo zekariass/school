@@ -421,6 +421,8 @@ class AuthorizationMatrixTest {
 		cases.addAll(governanceCases());
 		// t3 payments (M22a)
 		cases.addAll(paymentCases());
+		// t2 idcards (M35)
+		cases.addAll(idcardCases());
 		return cases;
 	}
 
@@ -4399,6 +4401,161 @@ class AuthorizationMatrixTest {
 			ensureGrading(f);
 			return SCHOOLS + f.schoolA() + grading + "/period-grades?studentId=" + userOf(STUDENT_A1);
 		}, null, allow(200, STUDENT_A1, GUARDIAN_A1), 404));
+		return cases;
+	}
+
+	// ---- t2 idcards (M35): student numbers, ID cards and the transferred status -------------------------------------------------
+
+	/** Student numbers and ID cards are part of SCHOOL_BASIC and up and ship off: school A gets that plan and the flag (removed after the case). */
+	private void ensureIdcards(Fixture f) {
+		boolean has = this.jdbc.queryForObject("select exists (select 1 from subscriptions where school_id = ? and status = 'ACTIVE')", Boolean.class,
+				f.schoolA());
+		if (!has) {
+			this.jdbc.update("insert into subscriptions (plan_id, subscriber_type, school_id, status) "
+					+ "select id, 'SCHOOL', ?, 'ACTIVE' from subscription_plans where code = 'SCHOOL_BASIC'", f.schoolA());
+			this.portfolioPlanAdded = true;
+		}
+		this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'idcards', 'SCHOOL', ?, true "
+				+ "where not exists (select 1 from feature_overrides where feature_key = 'idcards' and scope_type = 'SCHOOL' and school_id = ?)", f.schoolA(),
+				f.schoolA());
+		this.caches.getCache("school-configuration").clear();
+	}
+
+	private UUID idcardTemplate(Fixture f, String subjectType) {
+		ensureIdcards(f);
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into id_card_templates (id, school_id, subject_type, name, layout) values (?, ?, ?, 'Matrix', cast('{"size":"CR80"}' as jsonb))""", id,
+				f.schoolA(), subjectType);
+		return id;
+	}
+
+	/** A fresh student of school A with a live card (no credential: the cases never scan it): [student id, card id]. */
+	private UUID[] idcardOfStudent(Fixture f) {
+		UUID template = idcardTemplate(f, "STUDENT");
+		UUID student = this.personas.newStudent(f.schoolA(), "matrix-card");
+		UUID card = Ids.newId();
+		this.jdbc.update("""
+				insert into id_cards (id, school_id, subject_type, student_id, template_id, card_no, status, issued_by, valid_until)
+				values (?, ?, 'STUDENT', ?, ?, ?, 'ACTIVE', ?, current_date + 100)""", card, f.schoolA(), student, template,
+				"M-" + card.toString().substring(24), userOf(SCHOOL_ADMIN_A));
+		return new UUID[] { student, card };
+	}
+
+	private UUID staffOf(Fixture f, String label) {
+		UUID user = this.personas.newStaff(f.schoolA(), label, "SUPPORT_STAFF");
+		return this.jdbc.queryForObject("select id from school_staff where user_id = ? and school_id = ?", UUID.class, user, f.schoolA());
+	}
+
+	List<Case> idcardCases() {
+		List<Case> cases = new ArrayList<>();
+		Name[] notManagers = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		String school = SCHOOLS;
+		// --- the transferred status (D39): school.students.manage; members 403, everybody else 404; always available (no feature)
+		cases.add(school("POST mark a student transferred", HttpMethod.POST, (f) -> {
+			UUID student = this.personas.newStudent(f.schoolA(), "matrix-transfer");
+			return school + f.schoolA() + "/students/" + student + "/mark-transferred";
+		}, (f) -> Map.of(), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST reinstate a transferred student", HttpMethod.POST, (f) -> {
+			// a reinstated student counts against the plan's student limit and the cases before this one have enrolled hundreds of
+			// students in school A: end every enrolment but the personas' own, so that the limit is not what this case measures
+			this.jdbc.update("update school_students set status = 'WITHDRAWN', left_on = current_date where school_id = ? and status = 'ACTIVE' "
+					+ "and student_id not in (?, ?, ?)", f.schoolA(), userOf(STUDENT_A1), userOf(STUDENT_A2), userOf(STUDENT_FORMER_A));
+			UUID student = this.personas.newStudent(f.schoolA(), "matrix-reinstate");
+			this.jdbc.update("update school_students set status = 'TRANSFERRED', left_on = current_date, left_reason = 'TRANSFERRED_SCHOOL' where student_id = ?",
+					student);
+			return school + f.schoolA() + "/students/" + student + "/reinstate";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		// --- student number formats and bulk numbering: school.idcards.manage and the feature
+		cases.add(school("GET student number formats", HttpMethod.GET, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/student-number-formats";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST student number format", HttpMethod.POST, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/student-number-formats";
+		}, (f) -> Map.of("prefix", "MX", "seqWidth", 5), 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST preview a student number format", HttpMethod.POST, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/student-number-formats/preview";
+		}, (f) -> Map.of("prefix", "MX"), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST deactivate a student number format", HttpMethod.POST, (f) -> {
+			ensureIdcards(f);
+			UUID id = Ids.newId();
+			this.jdbc.update("update student_number_formats set is_active = false where school_id = ? and campus_id is null and is_active", f.schoolA());
+			this.jdbc.update("insert into student_number_formats (id, school_id, prefix, created_by) values (?, ?, 'MX', ?)", id, f.schoolA(),
+					userOf(SCHOOL_ADMIN_A));
+			return school + f.schoolA() + "/student-number-formats/" + id + "/deactivate";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST generate student numbers (dry run)", HttpMethod.POST, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/student-numbers/generation";
+		}, (f) -> Map.of("dryRun", true), 200, SCHOOL_A_MANAGERS, notManagers));
+		// --- templates
+		cases.add(school("GET ID card templates", HttpMethod.GET, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/id-card-templates";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST ID card template", HttpMethod.POST, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/id-card-templates";
+		}, (f) -> Map.of("name", "Matrix template"), 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("PATCH ID card template", HttpMethod.PATCH,
+				(f) -> school + f.schoolA() + "/id-card-templates/" + idcardTemplate(f, "STUDENT"), (f) -> Map.of("name", "Renamed"), 200,
+				SCHOOL_A_MANAGERS, notManagers));
+		// --- student cards
+		cases.add(school("POST issue a student ID card", HttpMethod.POST, (f) -> {
+			idcardTemplate(f, "STUDENT");
+			UUID student = this.personas.newStudent(f.schoolA(), "matrix-issue");
+			return school + f.schoolA() + "/students/" + student + "/id-cards";
+		}, null, 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST reissue a student ID card", HttpMethod.POST,
+				(f) -> school + f.schoolA() + "/students/" + idcardOfStudent(f)[0] + "/id-cards/reissue", (f) -> Map.of("reason", "LOST"), 201,
+				SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST revoke a student ID card", HttpMethod.POST,
+				(f) -> school + f.schoolA() + "/students/" + idcardOfStudent(f)[0] + "/id-cards/revoke", (f) -> Map.of("reason", "LOST"), 200,
+				SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET a student's ID cards", HttpMethod.GET,
+				(f) -> school + f.schoolA() + "/students/" + idcardOfStudent(f)[0] + "/id-cards", null, 200, SCHOOL_A_MANAGERS, notManagers));
+		// --- staff cards
+		cases.add(school("POST issue a staff ID card", HttpMethod.POST, (f) -> {
+			idcardTemplate(f, "STAFF");
+			return school + f.schoolA() + "/staff/" + staffOf(f, "matrix-staff-issue") + "/id-cards";
+		}, null, 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST reissue a staff ID card", HttpMethod.POST, (f) -> {
+			idcardTemplate(f, "STAFF");
+			return school + f.schoolA() + "/staff/" + staffOf(f, "matrix-staff-reissue") + "/id-cards/reissue";
+		}, (f) -> Map.of("reason", "DAMAGED"), 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST revoke a staff ID card (none live)", HttpMethod.POST,
+				(f) -> {
+					ensureIdcards(f);
+					return school + f.schoolA() + "/staff/" + staffOf(f, "matrix-staff-revoke") + "/id-cards/revoke";
+				}, (f) -> Map.of("reason", "LOST"), 404, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET a staff member's ID cards", HttpMethod.GET, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/staff/" + staffOf(f, "matrix-staff-list") + "/id-cards";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		// --- the school's cards
+		cases.add(school("POST issue a batch of ID cards", HttpMethod.POST, (f) -> {
+			idcardTemplate(f, "STUDENT");
+			return school + f.schoolA() + "/id-cards/sheet";
+		}, (f) -> Map.of("studentIds", List.of(this.personas.newStudent(f.schoolA(), "matrix-sheet"))), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST mark ID cards printed", HttpMethod.POST, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/id-cards/printed";
+		}, (f) -> Map.of("cardIds", List.of(idcardOfStudent(f)[1])), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET ID cards of the school", HttpMethod.GET, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/id-cards";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET one ID card", HttpMethod.GET, (f) -> school + f.schoolA() + "/id-cards/" + idcardOfStudent(f)[1], null, 200,
+				SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("PUT the photo of an ID card (remove)", HttpMethod.PUT, (f) -> school + f.schoolA() + "/id-cards/" + idcardOfStudent(f)[1] + "/photo",
+				(f) -> java.util.Collections.singletonMap("mediaId", null), 200, SCHOOL_A_MANAGERS, notManagers));
+		// --- one's own cards and a guardian's child's cards
+		cases.add(new Case("GET my ID cards", HttpMethod.GET, (f) -> "/api/v1/me/id-cards", null, allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET the ID cards of a child (guardian only)", HttpMethod.GET,
+				(f) -> "/api/v1/me/children/" + userOf(STUDENT_A1) + "/id-cards", null, allow(200, GUARDIAN_A1), 404));
 		return cases;
 	}
 
