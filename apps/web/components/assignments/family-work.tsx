@@ -6,6 +6,7 @@ import { useState } from "react";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { errorMessage } from "@/lib/console/errors";
 import { familyKeys, fetchMyChildren, type MyChild } from "@/lib/family/queries";
+import { withActiveSchools } from "@/lib/family/schools";
 import { familyAssignmentPath, familyWorkPath } from "@/lib/assignments/paths";
 import { cn } from "@/lib/utils";
 import { WorkAssignment } from "./work-assignment";
@@ -14,7 +15,8 @@ import { WorkList } from "./work-list";
 /** The children whose academics the guardian may see (the API sends the flag; the screen only follows it). */
 function useChildren() {
   const children = useQuery({ queryKey: familyKeys.children, queryFn: fetchMyChildren });
-  return { children, kids: children.data?.children.filter((c) => c.permissions.canViewAcademics) ?? [] };
+  // A school that marked the child transferred offers nothing of its work (M35).
+  return { children, kids: children.data?.children.filter((c) => c.permissions.canViewAcademics).map(withActiveSchools) ?? [] };
 }
 
 /**

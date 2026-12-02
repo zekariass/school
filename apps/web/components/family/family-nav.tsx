@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, usePathname } from "@/i18n/navigation";
 import { badgeCount, badgeText } from "@/lib/announcements/view";
 import { familyKeys, fetchMyChildren } from "@/lib/family/queries";
+import { activeSchools } from "@/lib/family/schools";
 import { unreadBadge } from "@/lib/messaging/inbox";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +45,7 @@ export function FamilyNav() {
   const children = useQuery({ queryKey: familyKeys.children, queryFn: fetchMyChildren });
   const targets = (children.data?.children ?? [])
     .filter((c) => c.permissions.canViewAcademics)
-    .flatMap((c) => c.schools.map((s) => ({ schoolId: s.schoolId, studentId: c.studentId })));
+    .flatMap((c) => activeSchools(c).map((s) => ({ schoolId: s.schoolId, studentId: c.studentId })));
   const assignmentsOn = useAssignmentsAvailable(targets);
   const hasFees = useFamilyHasFees();
   return (

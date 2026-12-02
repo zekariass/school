@@ -34,6 +34,7 @@ export const SP = {
   feesManage: "school.fees.manage",
   timetableManage: "school.timetable.manage",
   libraryManage: "school.library.manage",
+  idcardsManage: "school.idcards.manage",
 } as const;
 
 export interface ScopeLike {
@@ -104,6 +105,7 @@ export type NavId =
   | "fees"
   | "timetable"
   | "library"
+  | "idcards"
   | "policies";
 
 /** What the menu needs to know beyond `/me`: whether the school has the timetable on (its capabilities say so; the feature ships off). */
@@ -153,6 +155,9 @@ export function navItems(access: SchoolAccess, options: NavOptions = {}): NavId[
   if (options.timetableEnabled && canOpenTimetable(access)) items.push("timetable");
   // The digital library: members who work at the school and library managers, and only where the school has it on.
   if (options.libraryEnabled && canOpenLibrary(access)) items.push("library");
+  // ID cards and student numbers: holders of `school.idcards.manage`. The menu hides the item while the school has the feature off
+  // (`useIdCardsAvailable`): the API answers 403 `idcard.feature_disabled` then.
+  if (can(SP.idcardsManage)) items.push("idcards");
   if (can(SP.policies)) items.push("policies");
   if (can(SP.settings)) items.push("settings");
   if (can(SP.read)) items.push("features");
@@ -268,5 +273,6 @@ export const NAV_PATH: Record<NavId, string> = {
   fees: "fees",
   timetable: "timetable",
   library: "library",
+  idcards: "id-cards",
   policies: "policies",
 };
