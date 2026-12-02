@@ -52,6 +52,13 @@ export function resolveDeepLink(
     const match = CALENDAR_EVENT.exec(base);
     return match ? `${CALENDAR_EVENTS}${match[1]}` : null;
   }
+  // Timetable links (`TIMETABLE_PUBLISHED`, `TIMETABLE_LESSON_CHANGED`): teachers open the workspace's timetable (the school's slug
+  // comes from the notification), guardians the family timetable; the date, when there is one, must be a plain date.
+  if (base === TIMETABLE) {
+    const slug = context.schoolSlug;
+    return slug && SLUG.test(slug) ? `/s/${slug}/timetable${dateQuery(safe)}` : null;
+  }
+  if (TIMETABLE_CLASS.test(base)) return `/family/timetable${dateQuery(safe)}`;
   if (base === FEED_APPROVALS) {
     const slug = context.schoolSlug;
     return slug && SLUG.test(slug) ? `/s/${slug}/feed/approvals` : null;
@@ -67,7 +74,7 @@ export function deepLinkNeedsSchool(data: unknown): boolean {
   if (typeof data !== "object" || data === null) return false;
   const path = (data as { path?: unknown }).path;
   const base = typeof path === "string" ? (path.split(/[?#]/)[0] ?? "") : "";
-  return CLASS_INBOX.test(base) || base === FEED_APPROVALS;
+  return CLASS_INBOX.test(base) || base === FEED_APPROVALS || base === TIMETABLE;
 }
 
 interface MeSchools {
@@ -92,6 +99,8 @@ const FEED_POST = /^\/feed\/posts\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 const FEED_STORY = /^\/feed\/stories\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const PORTFOLIO_ITEM = /^\/portfolio\/items\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEED_APPROVALS = "/feed/approvals";
+const TIMETABLE = "/timetable";
+const TIMETABLE_CLASS = /^\/timetable\/classes\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CALENDAR = "/calendar";
 const CALENDAR_EVENTS = "/calendar/events/";
 const CALENDAR_EVENT = /^\/calendar\/events\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
@@ -103,3 +112,9 @@ const WEB_PATHS: Record<string, string> = {
   "/children": "/family",
   "/consents": "/family/consent",
 };
+
+/** "?date=2026-12-03" when the path names a plain date, else nothing (nothing else of a query is ever copied). */
+function dateQuery(path: string): string {
+  const match = /[?&]date=(\d{4}-\d{2}-\d{2})(?:[&#]|$)/.exec(path);
+  return match ? `?date=${match[1]}` : "";
+}

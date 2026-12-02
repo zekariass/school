@@ -48,8 +48,10 @@ insert into permissions (code, module, description) values
   ('platform.support.view',         'platformadmin', 'Open a time-boxed, audited, read-only support view of one account with a mandatory reason (never content, children''s names or secrets)'),
   ('platform.health.read',          'platformadmin', 'Read the system health overview: readiness, scheduled jobs, the event outbox, failed notification deliveries and failed imports (no personal data)'),
   ('platform.analytics.read',        'analytics',     'Read the release-gate analytics of any school or of the whole platform: weekly counts and rates per school, never a person, a child or text'),
+  -- t4 tutors (M25)
+  ('platform.tutors.review',        'tutors',        'Review tutor verification requests and listings: read the identity documents of submitted requests (every read audited), accept or reject documents and qualifications, verify, ask for more, reject, suspend and reinstate a tutor'),
   -- t2 timetable (M37a)
-  ('school.timetable.manage',       'timetable',     'Build, publish and override the school''s timetable: bell schedules, rooms, weekly period requirements, versions and lessons, substitutions and cancellations (the published timetable is read through class membership)')
+  ('school.timetable.manage',       'timetable',    'Build, publish and override the school''s timetable: bell schedules, rooms, weekly period requirements, versions and lessons, substitutions and cancellations (the published timetable is read through class membership)')
 on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
@@ -77,6 +79,18 @@ on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
 
+-- t3 fees (M31a): the fee permissions (recording, verifying, voiding and reports are used from M31b on).
+insert into permissions (code, module, description) values
+  ('school.fees.read',   'fees', 'Read the school''s fee set-up, invoice runs, invoices and student statements (never the discount reasons of a child to anybody else)'),
+  ('school.fees.manage', 'fees', 'Manage fee items, structures, payment plans, assignments, discounts, billing schedules and invoice runs; activate a schedule created by somebody else'),
+  ('school.fees.record', 'fees', 'Record cash, cheque and deposit-slip payments (M31b)'),
+  ('school.fees.verify', 'fees', 'Verify recorded payments and review payment claims (M31b, M31c)'),
+  ('school.fees.void',   'fees', 'Void a recorded payment and its receipt with a reason (M31b)'),
+  ('school.fees.report', 'fees', 'Export the fee reports: arrears, collection, cash book, receipts register (M31d)')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
 insert into roles (code, name_i18n, scope_level, is_system, description) values
   ('PLATFORM_ADMIN',     '{"en": "Platform administrator", "am": "የመድረክ አስተዳዳሪ"}',            'PLATFORM',     true, 'Operates the whole platform'),
   ('COUNTRY_ADMIN',      '{"en": "Country administrator", "am": "የአገር አስተዳዳሪ"}',               'COUNTRY',      true, 'Operates organizations and schools of one country'),
@@ -88,6 +102,16 @@ insert into roles (code, name_i18n, scope_level, is_system, description) values
   ('SUPPORT_AGENT',      '{"en": "Support agent", "am": "የድጋፍ ሠራተኛ"}',                          'PLATFORM',     true, 'Helps schools and families (read-only for now)'),
   ('SAFEGUARDING_LEAD',  '{"en": "Safeguarding lead", "am": "የሕፃናት ደህንነት ኃላፊ"}',                'SCHOOL',       true, 'Handles safeguarding incidents of one school (M13)'),
   ('PLATFORM_SAFEGUARDING_LEAD', '{"en": "Platform safeguarding lead", "am": "የመድረክ የሕፃናት ደህንነት ኃላፊ"}', 'PLATFORM', true, 'Handles safeguarding incidents of every school and of platform-scope targets (M13); granted deliberately, never to administrators by default')
+on conflict (code) do update
+  set name_i18n = excluded.name_i18n,
+      scope_level = excluded.scope_level,
+      is_system = excluded.is_system,
+      description = excluded.description;
+
+-- t3 fees (M31a): the two finance roles of a school (staff assign them through POST /schools/{id}/fees/roles).
+insert into roles (code, name_i18n, scope_level, is_system, description) values
+  ('SCHOOL_BURSAR',          '{"en": "Bursar", "am": "ገንዘብ ያዥ"}',                 'SCHOOL', true, 'Records cash, cheques and deposit slips of a school and reads its fees (M31b); never approves its own entries'),
+  ('SCHOOL_FINANCE_MANAGER', '{"en": "Finance manager", "am": "የፋይናንስ ሥራ አስኪያጅ"}', 'SCHOOL', true, 'Manages the fee set-up of a school, verifies and voids payments and reads the finance reports (M31)')
 on conflict (code) do update
   set name_i18n = excluded.name_i18n,
       scope_level = excluded.scope_level,
@@ -225,6 +249,10 @@ insert into declared_role_permissions (role_code, permission_code) values
   -- The four school-operations permissions (M3a) are held by every administrator who may grant SCHOOL_ADMIN
   -- (platform, country, organization): granting needs every permission of the role (no escalation), so withholding
   -- them would only move the data access to a school administrator they appoint.
+  -- t4 tutors (M25): platform reviewers only. Platform administrators hold it like every platform permission (they grant the
+  -- moderator role, which needs every permission of the role); no school, campus, organization or country role ever does.
+  ('PLATFORM_ADMIN', 'platform.tutors.review'),
+  ('PLATFORM_MODERATOR', 'platform.tutors.review'),
   -- t2 timetable (M37a): every administrator who may grant SCHOOL_ADMIN (the same no-escalation rule as above)
   ('PLATFORM_ADMIN', 'school.timetable.manage'),
   ('COUNTRY_ADMIN', 'school.timetable.manage'),
@@ -284,6 +312,32 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('COUNTRY_ADMIN', 'school.data_governance.manage'),
   ('ORGANIZATION_ADMIN', 'school.data_governance.manage'),
   ('SCHOOL_ADMIN', 'school.data_governance.manage');
+
+-- t3 fees (M31a, Database_Design 4.36): administrators read, manage and report; recording, verifying and voiding belong to the two
+-- finance roles, so that the two-person rules of M31b have two real people. The platform administrator holds every permission.
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'school.fees.read'),
+  ('PLATFORM_ADMIN', 'school.fees.manage'),
+  ('PLATFORM_ADMIN', 'school.fees.record'),
+  ('PLATFORM_ADMIN', 'school.fees.verify'),
+  ('PLATFORM_ADMIN', 'school.fees.void'),
+  ('PLATFORM_ADMIN', 'school.fees.report'),
+  ('COUNTRY_ADMIN', 'school.fees.read'),
+  ('COUNTRY_ADMIN', 'school.fees.manage'),
+  ('COUNTRY_ADMIN', 'school.fees.report'),
+  ('ORGANIZATION_ADMIN', 'school.fees.read'),
+  ('ORGANIZATION_ADMIN', 'school.fees.manage'),
+  ('ORGANIZATION_ADMIN', 'school.fees.report'),
+  ('SCHOOL_ADMIN', 'school.fees.read'),
+  ('SCHOOL_ADMIN', 'school.fees.manage'),
+  ('SCHOOL_ADMIN', 'school.fees.report'),
+  ('SCHOOL_BURSAR', 'school.fees.read'),
+  ('SCHOOL_BURSAR', 'school.fees.record'),
+  ('SCHOOL_FINANCE_MANAGER', 'school.fees.read'),
+  ('SCHOOL_FINANCE_MANAGER', 'school.fees.manage'),
+  ('SCHOOL_FINANCE_MANAGER', 'school.fees.verify'),
+  ('SCHOOL_FINANCE_MANAGER', 'school.fees.void'),
+  ('SCHOOL_FINANCE_MANAGER', 'school.fees.report');
 
 insert into role_permissions (role_code, permission_code)
 select role_code, permission_code from declared_role_permissions

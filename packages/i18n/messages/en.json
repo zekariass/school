@@ -256,7 +256,8 @@
     "moderation": "Moderation",
     "safeguarding": "Safeguarding",
     "concern": "Raise a concern",
-    "safety": "Safety information"
+    "safety": "Safety information",
+    "timetable": "Timetable"
   },
   "locale": {
     "label": "Language"
@@ -7907,6 +7908,444 @@
         "removed": "{name} was removed.",
         "removeFailed": "We couldn't remove this entry.",
         "removedBadge": "Removed"
+      }
+    },
+    "timetable": {
+      "page": {
+        "title": "Timetable",
+        "subtitle": "Lessons by day and period: your own, a class's, and, for the people who build it, the whole school's."
+      },
+      "tabs": {
+        "my": "My lessons",
+        "class": "Class week",
+        "teachers": "Teachers",
+        "rooms": "Rooms",
+        "changes": "Changes",
+        "versions": "Timetables",
+        "setup": "Setup"
+      },
+      "gate": {
+        "loadFailed": "We couldn't check whether the timetable is available. Please try again.",
+        "off": "The timetable is not switched on for this school yet.",
+        "managersOnly": "Only the people who build the timetable can open this page."
+      },
+      "validation": {
+        "required": "This field is required.",
+        "invalid": "This value isn't valid.",
+        "tooLong": "This is too long.",
+        "order": "The end must be after the start.",
+        "taken": "This number is already used by another period.",
+        "overlap": "This time overlaps another period.",
+        "range": "This number is outside the allowed range.",
+        "past": "Choose today or a later date.",
+        "outsideYear": "Choose a date inside the academic year.",
+        "teachersMax": "A lesson can have at most four teachers.",
+        "teachersDuplicate": "A teacher can be added only once.",
+        "teachersLead": "Only one teacher can lead a lesson.",
+        "substituteNeeded": "Choose the teacher who takes the lesson.",
+        "roomNeeded": "Choose the new room."
+      },
+      "week": {
+        "period": "Period {n}",
+        "unknownSubject": "Lesson",
+        "room": "Room",
+        "substitute": "Substitute teacher",
+        "teachers": "Teachers",
+        "status": {
+          "SCHEDULED": "As planned",
+          "CANCELLED": "Cancelled",
+          "SUBSTITUTED": "Substitute teacher",
+          "ROOM_CHANGED": "Room changed"
+        },
+        "today": "Today",
+        "noLessonsDay": "No lessons.",
+        "navLabel": "Choose the week",
+        "previous": "Previous week",
+        "thisWeek": "This week",
+        "next": "Next week",
+        "range": "{from} to {to}",
+        "loadFailed": "We couldn't load the lessons. Please try again.",
+        "truncated": "This week holds more lessons than can be shown. Some are left out.",
+        "changes": "{count, plural, one {# lesson this week is different from the timetable.} other {# lessons this week are different from the timetable.}}",
+        "change": "Change this lesson"
+      },
+      "my": {
+        "empty": "You have no lessons this week.",
+        "emptyChild": "There are no lessons for your child this week."
+      },
+      "classWeek": {
+        "class": "Class",
+        "noClasses": "There are no classes to show.",
+        "loadFailed": "We couldn't load the classes. Please try again.",
+        "empty": "This class has no lessons this week."
+      },
+      "teacherWeek": {
+        "teacher": "Teacher",
+        "noTeachers": "There are no teachers to show.",
+        "empty": "This teacher has no lessons this week."
+      },
+      "roomWeek": {
+        "room": "Room",
+        "noRooms": "There are no rooms yet. Add one under Setup.",
+        "empty": "Nothing is held in this room this week."
+      },
+      "family": {
+        "title": "Timetable",
+        "child": "Child",
+        "school": "School",
+        "none": "There are no lessons to show. A child appears here when your link allows academic information.",
+        "off": "This school has not switched on the timetable yet.",
+        "loadFailed": "We couldn't load your children. Please try again.",
+        "link": "Timetable"
+      },
+      "setup": {
+        "bell": "Bell schedules",
+        "rooms": "Rooms",
+        "requirements": "Periods per week",
+        "loadFailed": "We couldn't load the classes and subjects. Please try again."
+      },
+      "bell": {
+        "intro": "A bell schedule says when each period of the school day starts and ends. A timetable uses one schedule.",
+        "add": "New bell schedule",
+        "empty": "There is no bell schedule yet. Add one, then add its periods.",
+        "loadFailed": "We couldn't load the bell schedules. Please try again.",
+        "saveFailed": "We couldn't save this. Please try again.",
+        "default": "Default",
+        "archived": "Archived",
+        "frozen": "In use",
+        "frozenHint": "A published timetable uses this schedule, so its periods can no longer change.",
+        "addPeriod": "Add period",
+        "editSchedule": "Edit {name}",
+        "noPeriods": "This schedule has no periods yet.",
+        "periodsOf": "Periods of {name}",
+        "number": "No.",
+        "kindLabel": "Kind",
+        "time": "Time",
+        "name": "Name",
+        "actions": "Actions",
+        "kinds": {
+          "LESSON": "Lesson",
+          "BREAK": "Break",
+          "LUNCH": "Lunch",
+          "ASSEMBLY": "Assembly"
+        },
+        "editPeriod": "Edit period {n}",
+        "deletePeriod": "Delete period {n}",
+        "deletePeriodTitle": "Delete period {n}?",
+        "deletePeriodBody": "The period is removed from the schedule. This isn't possible while a lesson uses it.",
+        "deletePeriodConfirm": "Delete period",
+        "periodDeleted": "Period deleted.",
+        "periodSaved": "Period saved.",
+        "saved": "Bell schedule saved.",
+        "createTitle": "New bell schedule",
+        "editTitle": "Edit bell schedule",
+        "scheduleName": "Name",
+        "status": "Status",
+        "statusActive": "Active",
+        "statusArchived": "Archived",
+        "makeDefault": "Use as the default schedule",
+        "makeDefaultHint": "New timetables suggest the default schedule.",
+        "addPeriodTitle": "Add a period to {name}",
+        "editPeriodTitle": "Edit period {n}",
+        "kindHint": "Only lesson periods take lessons; breaks, lunch and assemblies are shown as bands.",
+        "starts": "Starts",
+        "ends": "Ends",
+        "periodName": "Name ({language})",
+        "periodNameHint": "Optional, for example Break."
+      },
+      "rooms": {
+        "intro": "The rooms lessons can be held in.",
+        "add": "Add room",
+        "empty": "There are no rooms yet.",
+        "loadFailed": "We couldn't load the rooms. Please try again.",
+        "saveFailed": "We couldn't save this. Please try again.",
+        "seats": "{count} seats",
+        "inactive": "Not in use",
+        "edit": "Edit {name}",
+        "saved": "Room saved.",
+        "createTitle": "Add a room",
+        "editTitle": "Edit room",
+        "name": "Name",
+        "type": "Kind of room",
+        "capacity": "Seats (optional)",
+        "active": "In use",
+        "activeHint": "A room that is not in use can't be chosen for new lessons. Old lessons keep it.",
+        "types": {
+          "CLASSROOM": "Classroom",
+          "LAB": "Laboratory",
+          "LIBRARY": "Library",
+          "HALL": "Hall",
+          "SPORTS": "Sports",
+          "OTHER": "Other"
+        }
+      },
+      "requirements": {
+        "intro": "How many periods per week each subject of a class needs. The coverage view of a timetable checks against this.",
+        "class": "Class",
+        "noClasses": "There are no classes yet.",
+        "noSubjects": "This class has no subjects yet.",
+        "loadFailed": "We couldn't load the periods. Please try again.",
+        "saveFailed": "We couldn't save this. Please try again.",
+        "perWeekValue": "{count} per week",
+        "maxPerDayValue": "at most {count} a day",
+        "double": "Double period",
+        "notSet": "Not set",
+        "set": "Set",
+        "change": "Change",
+        "remove": "Remove the requirement for {name}",
+        "removeTitle": "Remove the requirement for {name}?",
+        "removeBody": "The subject is no longer checked against a weekly number of periods.",
+        "removeConfirm": "Remove",
+        "removed": "Requirement removed.",
+        "saved": "Requirement saved.",
+        "dialogTitle": "Periods per week: {name}",
+        "perWeek": "Periods per week",
+        "maxPerDay": "Most periods in one day",
+        "needsDouble": "Needs a double period",
+        "needsDoubleHint": "Two lessons of the subject one after the other on one day.",
+        "roomType": "Kind of room",
+        "anyRoom": "Any room",
+        "teacher": "Usual teacher",
+        "anyTeacher": "Not decided",
+        "teacherHint": "Optional. Only a note for the builder."
+      },
+      "versions": {
+        "intro": "A timetable is built as a draft, then published from a date. A published timetable never changes: copy it to change it.",
+        "new": "New timetable",
+        "newTitle": "New timetable",
+        "newHint": "An empty draft for an academic year, using one bell schedule.",
+        "create": "Create draft",
+        "name": "Name",
+        "year": "Academic year",
+        "schedule": "Bell schedule",
+        "scheduleHint": "The schedule can't be changed later.",
+        "noSchedule": "Add a bell schedule with periods under Setup first.",
+        "unknownYear": "Academic year",
+        "empty": "There is no timetable yet. Create a draft to start.",
+        "loadFailed": "We couldn't load the timetables. Please try again.",
+        "saveFailed": "We couldn't save this. Please try again.",
+        "status": {
+          "DRAFT": "Draft",
+          "PUBLISHED": "Published",
+          "SUPERSEDED": "Replaced",
+          "ARCHIVED": "Archived"
+        },
+        "lessons": "{count, plural, one {# lesson} other {# lessons}}",
+        "effective": "from {from} to {to}",
+        "build": "Build",
+        "view": "Open",
+        "copy": "Copy",
+        "copyTitle": "Copy {name}",
+        "copyHint": "The copy is a new draft with the same lessons and teachers.",
+        "copied": "Draft created.",
+        "created": "Draft created.",
+        "renameTitle": "Rename timetable",
+        "renamed": "Timetable renamed.",
+        "deleteLabel": "Delete {name}",
+        "deleteTitle": "Delete {name}?",
+        "deleteBody": "The draft and its {count, plural, one {# lesson} other {# lessons}} are deleted. This can't be undone.",
+        "deleteConfirm": "Delete draft",
+        "deleted": "Draft deleted."
+      },
+      "publish": {
+        "title": "Publish {name}",
+        "hint": "From this date the timetable applies. The timetable it replaces ends the day before, and its teachers are told.",
+        "effectiveFrom": "First day",
+        "zoneNote": "A date in the school's time zone ({zone}).",
+        "year": "Academic year {name}: {from} to {to}.",
+        "incomplete": "{count, plural, one {# class doesn't have all its weekly periods yet.} other {# classes don't have all their weekly periods yet.}} You can still publish.",
+        "immutable": "A published timetable can't be edited. To change it, copy it, or change a single lesson for one day.",
+        "confirm": "Publish",
+        "published": "Timetable published.",
+        "saveFailed": "We couldn't publish this. Please try again."
+      },
+      "editor": {
+        "back": "All timetables",
+        "loadFailed": "We couldn't load this timetable. Please try again.",
+        "effective": "Applies from {from} to {to}",
+        "status": {
+          "DRAFT": "Draft",
+          "PUBLISHED": "Published",
+          "SUPERSEDED": "Replaced",
+          "ARCHIVED": "Archived"
+        },
+        "rename": "Rename",
+        "copy": "Copy",
+        "delete": "Delete",
+        "publish": "Publish",
+        "notDraft": "This timetable is published, so it can't be changed. Copy it to make a new draft.",
+        "emptyDraft": "This draft has no lessons yet. Pick a class and add a lesson in a free cell.",
+        "noPeriods": "The bell schedule of this timetable has no periods.",
+        "tabs": {
+          "grid": "Grid",
+          "coverage": "Coverage"
+        }
+      },
+      "grid": {
+        "view": "Show by",
+        "modes": {
+          "class": "Class",
+          "teacher": "Teacher",
+          "room": "Room"
+        },
+        "pick": {
+          "class": "Class",
+          "teacher": "Teacher",
+          "room": "Room"
+        },
+        "none": {
+          "class": "There are no classes yet.",
+          "teacher": "There are no teachers yet.",
+          "room": "There are no rooms yet."
+        },
+        "weekend": "Show Saturday and Sunday",
+        "readOnlyMode": "Teacher and room views only show lessons. Switch to a class to change them.",
+        "dragHint": "Add a lesson with the plus in a free cell, open a lesson to change or remove it, or drag it to another cell. Dragging checks for clashes first.",
+        "caption": "Timetable grid of {name}",
+        "period": "Period",
+        "periodNo": "Period {n}",
+        "unknownSubject": "Lesson",
+        "kinds": {
+          "LESSON": "Lesson",
+          "BREAK": "Break",
+          "LUNCH": "Lunch",
+          "ASSEMBLY": "Assembly"
+        },
+        "add": "Add a lesson on {day}, {period}",
+        "open": "Change the lesson {subject} {detail}",
+        "moved": "Lesson moved.",
+        "moveFailed": "We couldn't move the lesson.",
+        "moveClash": "The lesson wasn't moved, because it would clash:"
+      },
+      "entry": {
+        "placeTitle": "Add a lesson",
+        "changeTitle": "Change the lesson",
+        "forClass": "Class {name}",
+        "weekday": "Day",
+        "period": "Period",
+        "periodNo": "Period {n}",
+        "choose": "Choose…",
+        "subject": "Subject",
+        "noSubjects": "This class has no subjects. Add them in the class settings.",
+        "room": "Room",
+        "noRoom": "No room",
+        "teachers": "Teachers",
+        "teacherN": "Teacher {n}",
+        "roleN": "Role of teacher {n}",
+        "noTeacher": "No teacher yet",
+        "roles": {
+          "LEAD": "Leads",
+          "CO": "Helps"
+        },
+        "removeTeacher": "Remove teacher {n}",
+        "addTeacher": "Add a teacher",
+        "clashTitle": "This would clash",
+        "noClash": "No clash.",
+        "place": "Add lesson",
+        "save": "Save",
+        "placed": "Lesson added.",
+        "changed": "Lesson changed.",
+        "remove": "Remove this lesson",
+        "removeTitle": "Remove this lesson?",
+        "removeBody": "{subject} on {day} is removed from the draft.",
+        "removeConfirm": "Remove lesson",
+        "removed": "Lesson removed.",
+        "saveFailed": "We couldn't save this lesson. Please try again."
+      },
+      "clash": {
+        "title": "This would clash",
+        "generic": {
+          "CLASS": "The class already has a lesson then.",
+          "TEACHER": "A teacher is already teaching then.",
+          "ROOM": "The room is already in use then."
+        },
+        "detail": {
+          "CLASS": "{class} already has {subject} then ({day}, {period}).",
+          "TEACHER": "{teacher} is already teaching {class} then ({day}, {period}).",
+          "ROOM": "{room} is already used by {class} then ({day}, {period})."
+        },
+        "someClass": "another class",
+        "someSubject": "another lesson",
+        "someTeacher": "A teacher",
+        "someRoom": "The room",
+        "somePeriod": "that period",
+        "periodNo": "Period {n}"
+      },
+      "coverage": {
+        "loadFailed": "We couldn't load the coverage. Please try again.",
+        "empty": "There are no classes to check yet.",
+        "tiles": {
+          "complete": "Classes complete",
+          "incomplete": "Classes still to finish",
+          "missing": "Periods still to place",
+          "noTeacher": "Lessons without a teacher"
+        },
+        "allComplete": "Every class has all its weekly periods.",
+        "onlyIncomplete": "Show only classes still to finish",
+        "unknownClass": "Class",
+        "complete": "Complete",
+        "incomplete": "To finish",
+        "withoutTeacher": "{count, plural, one {# lesson without a teacher} other {# lessons without a teacher}}",
+        "noSubjects": "This class has no subjects.",
+        "tableOf": "Coverage of {name}",
+        "subject": "Subject",
+        "placed": "Placed",
+        "status": "Status",
+        "unknownSubject": "Subject",
+        "placedOf": "{placed} of {required}",
+        "rowStatus": {
+          "COMPLETE": "Complete",
+          "SHORT": "Too few",
+          "EXTRA": "Too many"
+        },
+        "issues": {
+          "OVER_MAX_PER_DAY": "More than {max} in one day",
+          "DOUBLE_MISSING": "No double period"
+        }
+      },
+      "overrides": {
+        "intro": "Changes to single lessons in the next {days} days. Families and the substitute teacher are told that a lesson changed, never why.",
+        "add": "Change a lesson",
+        "empty": "No lesson is changed in the coming days.",
+        "loadFailed": "We couldn't load the changes. Please try again.",
+        "saveFailed": "We couldn't save this change. Please try again.",
+        "types": {
+          "SUBSTITUTE": "Substitute teacher",
+          "CANCELLED": "Cancelled",
+          "ROOM_CHANGE": "Other room"
+        },
+        "reasons": {
+          "ABSENCE": "Absence",
+          "EXAM": "Exam",
+          "EVENT": "Event",
+          "OTHER": "Other"
+        },
+        "by": "{name} takes the lesson",
+        "in": "in {name}",
+        "someTeacher": "A teacher",
+        "someRoom": "another room",
+        "takeBack": "Take back",
+        "takeBackTitle": "Take this change back?",
+        "takeBackBody": "The lesson is as published again. The same people are told that a lesson changed.",
+        "takeBackConfirm": "Take back",
+        "takenBack": "Change taken back.",
+        "dialogTitle": "Change a lesson",
+        "dialogHint": "One lesson on one day: a substitute, a cancellation or another room.",
+        "class": "Class",
+        "date": "Day",
+        "lesson": "Lesson",
+        "choose": "Choose…",
+        "loadingLessons": "Loading…",
+        "noLessons": "No lessons on this day.",
+        "alreadyCancelled": "cancelled",
+        "type": "Change",
+        "substitute": "Teacher who takes the lesson",
+        "room": "New room",
+        "reason": "Reason (optional)",
+        "noReason": "No reason",
+        "reasonHint": "Kept in the school's records. It is never shown to families or sent in a notification.",
+        "save": "Save change",
+        "saved": "Lesson changed."
       }
     }
   },
