@@ -4844,7 +4844,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/DecisionRequest"
+                "$ref" : "#/components/schemas/DataRequestDecisionRequest"
               }
             }
           },
@@ -16520,7 +16520,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/DecisionRequest"
+                "$ref" : "#/components/schemas/DataRequestDecisionRequest"
               }
             }
           },
@@ -16847,7 +16847,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/CursorPageAssignmentView"
+                  "$ref" : "#/components/schemas/CursorPageFeeAssignmentView"
                 }
               }
             },
@@ -16882,7 +16882,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/AssignmentRequest"
+                "$ref" : "#/components/schemas/FeeAssignmentRequest"
               }
             }
           },
@@ -16893,7 +16893,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/AssignmentView"
+                  "$ref" : "#/components/schemas/FeeAssignmentView"
                 }
               }
             },
@@ -16987,7 +16987,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/AssignmentView"
+                  "$ref" : "#/components/schemas/FeeAssignmentView"
                 }
               }
             },
@@ -17033,7 +17033,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/AssignmentView"
+                  "$ref" : "#/components/schemas/FeeAssignmentView"
                 }
               }
             },
@@ -17089,7 +17089,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/AssignmentView"
+                  "$ref" : "#/components/schemas/FeeAssignmentView"
                 }
               }
             },
@@ -31717,6 +31717,33 @@
         },
         "required" : [ "planCode" ]
       },
+      "AssignmentCapabilities" : {
+        "type" : "object",
+        "description" : "What the caller may do with the assignment, decided by the server (a client never derives it from a role)",
+        "properties" : {
+          "canArchive" : {
+            "type" : "boolean"
+          },
+          "canClose" : {
+            "type" : "boolean"
+          },
+          "canDelete" : {
+            "type" : "boolean"
+          },
+          "canEdit" : {
+            "type" : "boolean"
+          },
+          "canPublish" : {
+            "type" : "boolean"
+          },
+          "canReview" : {
+            "type" : "boolean"
+          },
+          "canSubmit" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "AssignmentFileView" : {
         "type" : "object",
         "description" : "One file: ids and variant names, never URLs (ask GET /media/{id}/url for a signed link)",
@@ -31781,35 +31808,86 @@
       },
       "AssignmentRequest" : {
         "type" : "object",
-        "description" : "Assigns an ACTIVE fee structure to an ACTIVE student of the school for the structure's academic year. optionalItemIds are the optional structure items the student takes (transport, meals)",
+        "description" : "A new assignment for a class. Text is plain text. mode DRAFT (default) keeps it private to the class's teachers; PUBLISH publishes it now, or at publishAt when that is in the future (status SCHEDULED). submissionTypes defaults to TEXT, PHOTO and FILE. targetStudentIds names a subset of the class (omitted or empty: the whole class). mediaIds are READY uploads of purpose ASSIGNMENT (context SCHOOL) of the caller. maxAttempts defaults to 1; a later attempt is only started when the teacher requests a resubmission",
         "properties" : {
-          "effectiveOn" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "feeStructureId" : {
+          "academicPeriodId" : {
             "type" : "string",
             "format" : "uuid"
           },
-          "optionalItemIds" : {
+          "allowLate" : {
+            "type" : "boolean"
+          },
+          "assignmentType" : {
+            "type" : "string",
+            "enum" : [ "HOMEWORK", "CLASSWORK", "PROJECT", "REVISION", "OTHER" ]
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "dueAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "instructions" : {
+            "type" : "string",
+            "maxLength" : 8000,
+            "minLength" : 0
+          },
+          "lateUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "maxAttempts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mediaIds" : {
             "type" : "array",
             "items" : {
               "type" : "string",
               "format" : "uuid"
             },
-            "maxItems" : 60,
+            "maxItems" : 10,
             "minItems" : 0
           },
-          "paymentPlanId" : {
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISH" ]
+          },
+          "publishAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "subjectId" : {
             "type" : "string",
             "format" : "uuid"
           },
-          "studentId" : {
+          "submissionTypes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "TEXT", "PHOTO", "FILE" ]
+            },
+            "maxItems" : 3,
+            "minItems" : 0
+          },
+          "targetStudentIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 500,
+            "minItems" : 0
+          },
+          "title" : {
             "type" : "string",
-            "format" : "uuid"
+            "maxLength" : 200,
+            "minLength" : 1
           }
         },
-        "required" : [ "feeStructureId", "studentId" ]
+        "required" : [ "assignmentType", "classId", "title" ]
       },
       "AssignmentUpdateRequest" : {
         "type" : "object",
@@ -31892,51 +31970,116 @@
       },
       "AssignmentView" : {
         "type" : "object",
+        "description" : "An assignment. Teachers of the class (LEAD, CO_TEACHER, the SUBJECT_TEACHER of its subject) see targetStudentIds and every status; students and guardians only see PUBLISHED and CLOSED assignments that are addressed to the child",
         "properties" : {
-          "academicYearId" : {
+          "academicPeriodId" : {
             "type" : "string",
             "format" : "uuid"
           },
-          "effectiveOn" : {
-            "type" : "string",
-            "format" : "date"
+          "acceptingSubmissions" : {
+            "type" : "boolean",
+            "description" : "Whether a submission would still be accepted right now (published, not closed, before the deadline or late work allowed)"
           },
-          "endedOn" : {
-            "type" : "string",
-            "format" : "date"
+          "allowLate" : {
+            "type" : "boolean"
           },
-          "feeStructureId" : {
+          "assignedToAll" : {
+            "type" : "boolean"
+          },
+          "assignmentType" : {
+            "type" : "string",
+            "enum" : [ "HOMEWORK", "CLASSWORK", "PROJECT", "REVISION", "OTHER" ]
+          },
+          "capabilities" : {
+            "$ref" : "#/components/schemas/AssignmentCapabilities"
+          },
+          "classId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "className" : {
+            "type" : "string"
+          },
+          "closedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "dueAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "files" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AssignmentFileView"
+            }
           },
           "id" : {
             "type" : "string",
             "format" : "uuid"
           },
-          "optionalItemIds" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string",
-              "format" : "uuid"
-            }
+          "instructions" : {
+            "type" : "string"
           },
-          "paymentPlanId" : {
+          "lateUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "maxAttempts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "publishAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "schoolId" : {
             "type" : "string",
             "format" : "uuid"
           },
           "status" : {
             "type" : "string",
-            "enum" : [ "ACTIVE", "ENDED" ]
+            "enum" : [ "DRAFT", "SCHEDULED", "PUBLISHED", "CLOSED", "ARCHIVED" ]
           },
-          "studentId" : {
+          "subjectId" : {
             "type" : "string",
             "format" : "uuid"
           },
-          "studentName" : {
+          "subjectName" : {
+            "type" : "string"
+          },
+          "submissionTypes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "TEXT", "PHOTO", "FILE" ]
+            }
+          },
+          "targetStudentIds" : {
+            "type" : "array",
+            "description" : "The students the assignment is addressed to when it is not for the whole class; only for the class's teachers",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "title" : {
             "type" : "string"
           }
         },
-        "required" : [ "academicYearId", "effectiveOn", "feeStructureId", "id", "optionalItemIds", "status", "studentId", "studentName" ]
+        "required" : [ "assignmentType", "capabilities", "classId", "createdAt", "createdBy", "files", "id", "schoolId", "status", "submissionTypes", "title" ]
       },
       "AttachTutorDocumentRequest" : {
         "type" : "object",
@@ -36045,6 +36188,22 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageFeeAssignmentView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeAssignmentView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageFeeItemView" : {
         "type" : "object",
         "properties" : {
@@ -36929,6 +37088,19 @@
         },
         "required" : [ "decision" ]
       },
+      "DataRequestDecisionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "decision" : {
+            "type" : "string",
+            "enum" : [ "APPROVE", "REFUSE", "RESUME" ]
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "SCHOOL_RECORD_REQUIRED", "LEGAL_OBLIGATION", "IDENTITY_NOT_CONFIRMED", "OTHER" ]
+          }
+        }
+      },
       "DataRequestOutcome" : {
         "type" : "object",
         "properties" : {
@@ -37280,6 +37452,86 @@
           }
         },
         "required" : [ "enabled", "entitled", "flagEnabled", "flagSource", "key" ]
+      },
+      "FeeAssignmentRequest" : {
+        "type" : "object",
+        "description" : "Assigns an ACTIVE fee structure to an ACTIVE student of the school for the structure's academic year. optionalItemIds are the optional structure items the student takes (transport, meals)",
+        "properties" : {
+          "effectiveOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "feeStructureId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "optionalItemIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          },
+          "paymentPlanId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "feeStructureId", "studentId" ]
+      },
+      "FeeAssignmentView" : {
+        "type" : "object",
+        "properties" : {
+          "academicYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "effectiveOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "endedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "feeStructureId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "optionalItemIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "paymentPlanId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "ENDED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "academicYearId", "effectiveOn", "feeStructureId", "id", "optionalItemIds", "status", "studentId", "studentName" ]
       },
       "FeeItemRequest" : {
         "type" : "object",
