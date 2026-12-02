@@ -193,6 +193,36 @@ public final class Permissions {
 	 */
 	public static final String SCHOOL_PORTFOLIOS_REVIEW = "school.portfolios.review";
 
+	// --- t1 curriculum (M16a)
+
+	/**
+	 * Manage the national curriculum catalogue (education systems, versions, levels, subjects, topics, objectives; the editor
+	 * and the import are M16b) and read every version whatever its status. Platform administrators.
+	 */
+	public static final String PLATFORM_CURRICULUM_MANAGE = "platform.curriculum.manage";
+
+	/**
+	 * Manage how a school uses the curriculum (adoption and mapping of its grades and subjects, M16b) and browse the curriculum
+	 * of a school that has it switched on. Platform, country and organization administrators and school administrators; teachers
+	 * browse as school staff without it.
+	 */
+	public static final String SCHOOL_CURRICULUM_MANAGE = "school.curriculum.manage";
+
+	// t6 governance (M21a)
+
+	/**
+	 * Platform data governance (M21a): retention policies at every scope, legal holds on any person or school, the decision of
+	 * data-subject requests that no school decides, and resuming held requests. Platform administrators only.
+	 */
+	public static final String PLATFORM_DATA_GOVERNANCE_MANAGE = "platform.data_governance.manage";
+
+	/**
+	 * A school's data governance (M21a): read its effective retention policies, place and lift legal holds on the school and on
+	 * people who hold a record in it, approve or refuse erasure requests touching its records. School administrators (and the
+	 * administrators above them).
+	 */
+	public static final String SCHOOL_DATA_GOVERNANCE_MANAGE = "school.data_governance.manage";
+
 	/** Every permission code, in seed order. */
 	public static final List<String> ALL = List.of(PLATFORM_ORGANIZATIONS_MANAGE, PLATFORM_SCHOOLS_MANAGE,
 			PLATFORM_SUBSCRIPTIONS_MANAGE, PLATFORM_FEATURES_MANAGE, PLATFORM_SETTINGS_MANAGE, PLATFORM_ROLES_MANAGE,
@@ -204,7 +234,8 @@ public final class Permissions {
 			SCHOOL_MODERATION_MANAGE, SCHOOL_SAFEGUARDING_READ, SCHOOL_SAFEGUARDING_MANAGE, PLATFORM_MODERATION_MANAGE,
 			PLATFORM_USERS_LOCK,
 			SCHOOL_PORTFOLIOS_REVIEW, PLATFORM_USERS_SEARCH, PLATFORM_SUPPORT_VIEW, PLATFORM_HEALTH_READ,
-			PLATFORM_ANALYTICS_READ, SCHOOL_TIMETABLE_MANAGE, PLATFORM_TUTORS_REVIEW);
+			PLATFORM_ANALYTICS_READ, SCHOOL_TIMETABLE_MANAGE, PLATFORM_CURRICULUM_MANAGE, SCHOOL_CURRICULUM_MANAGE,
+			PLATFORM_DATA_GOVERNANCE_MANAGE, SCHOOL_DATA_GOVERNANCE_MANAGE, PLATFORM_TUTORS_REVIEW);
 
 	private Permissions() {
 	}

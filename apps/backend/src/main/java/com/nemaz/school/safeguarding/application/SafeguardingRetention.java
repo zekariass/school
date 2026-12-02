@@ -7,6 +7,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 
+import com.nemaz.school.governance.LegalHolds;
 import com.nemaz.school.media.MediaService;
 import com.nemaz.school.tenancy.SettingScope;
 import com.nemaz.school.tenancy.SettingsService;
@@ -45,12 +46,16 @@ public class SafeguardingRetention {
 
 	private final Clock clock;
 
-	SafeguardingRetention(JdbcClient jdbc, SettingsService settings, MediaService media, TransactionTemplate tx, Clock clock) {
+	private final LegalHolds holds;
+
+	SafeguardingRetention(JdbcClient jdbc, SettingsService settings, MediaService media, TransactionTemplate tx, Clock clock,
+			LegalHolds holds) {
 		this.jdbc = jdbc;
 		this.settings = settings;
 		this.media = media;
 		this.tx = tx;
 		this.clock = clock;
+		this.holds = holds;
 	}
 
 	@Scheduled(cron = "0 30 3 * * *", zone = "UTC")
@@ -98,6 +103,24 @@ public class SafeguardingRetention {
 			.optional()
 			.orElse(false);
 		if (!Boolean.TRUE.equals(unheld)) {
+			return false;
+		}
+		// t6 governance (M21a): a legal hold on the incident's school or on one of its people stops the purge too
+		LegalHolds.Snapshot held = this.holds.inForce();
+		boolean governanceHeld = this.jdbc.sql("""
+				select school_id, concerned_student_id, raised_by, involved_user_ids from safeguarding_incidents where id = :id""")
+			.param("id", incidentId)
+			.query((rs, i) -> {
+				boolean any = held.schoolHeld(rs.getObject("school_id", UUID.class))
+						|| held.userHeld(rs.getObject("concerned_student_id", UUID.class))
+						|| held.userHeld(rs.getObject("raised_by", UUID.class));
+				for (UUID involved : (UUID[]) rs.getArray("involved_user_ids").getArray()) {
+					any = any || held.userHeld(involved);
+				}
+				return any;
+			})
+			.single();
+		if (governanceHeld) {
 			return false;
 		}
 		List<UUID> attachments = this.jdbc.sql("select attachment_media_id from safeguarding_incident_notes where incident_id = :id and attachment_media_id is not null")

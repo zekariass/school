@@ -132,3 +132,9 @@ create table tutor_verification_documents (
   primary key (request_id, requirement_id)
 );
 create index ix_tutor_verification_doc_media on tutor_verification_documents (media_id);
+
+-- Data governance (M21a rules): the retention of rejected verification requests. A platform default that is a PLACEHOLDER pending
+-- counsel (legally_reviewed stays false), long on purpose, and inert while governance.retention.enabled is off.
+insert into retention_policies (scope_type, data_category, retention_days, action) values
+  ('PLATFORM', 'TUTOR_REJECTED_REQUESTS', 365, 'DELETE')
+on conflict do nothing;

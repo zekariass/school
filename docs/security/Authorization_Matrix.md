@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 479 |
-| Endpoints with at least one matrix case | 469 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 507 |
+| Endpoints with at least one matrix case | 497 |
 | Endpoints outside the matrix on the justified allow-list | 10 |
-| Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 20 |
-| Matrix cases | 537 (468 in the main suite, 69 in the moderation and safeguarding suite) |
+| Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 23 |
+| Matrix cases | 565 (496 in the main suite, 69 in the moderation and safeguarding suite) |
 | Personas | 28 (22 fixture personas, 6 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -291,6 +291,21 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `GET /api/v1/schools/{schoolId}/students/{studentId}/consents` | GET student A1 consents | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/students/{studentId}/consents` | POST paper consent | **201**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 
+### curriculum
+
+8 of 8 endpoints have a matrix case; 8 cases.
+
+| Endpoint | Case | Expected status |
+|---|---|---|
+| `GET /api/v1/platform/curriculum/versions` | GET platform curriculum versions | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/curriculum/capabilities` | GET curriculum capabilities | **401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_KE`, `SCHOOL_ADMIN_B`, `PLAIN_USER`, `STUDENT_B1`, `GUARDIAN_A1`, `GUARDIAN_PENDING_A1`, `GUARDIAN_RESTRICTED_A1`, `GUARDIAN_REVOKED_A1`, `GUARDIAN_OF_A2`, `UNRELATED_ADULT`<br>**200**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/curriculum/objectives/search` | GET curriculum objective search | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/curriculum/versions` | GET curriculum versions of a school | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/curriculum/versions/{versionId}/levels` | GET curriculum levels | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/curriculum/versions/{versionId}/objectives` | GET curriculum objectives of a topic | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/curriculum/versions/{versionId}/subjects` | GET curriculum subjects | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/curriculum/versions/{versionId}/topics` | GET curriculum topics | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+
 ### engagement
 
 26 of 26 endpoints have a matrix case; 31 cases.
@@ -376,6 +391,33 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `DELETE /api/v1/schools/{schoolId}/stories/{storyId}` | DELETE story (author or moderator) | **204**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/stories/{storyId}` | GET story | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/stories/{storyId}/view` | POST story view | **204**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+
+### governance
+
+20 of 20 endpoints have a matrix case; 20 cases.
+
+| Endpoint | Case | Expected status |
+|---|---|---|
+| `GET /api/v1/me/data-requests` | GET my data requests | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
+| `POST /api/v1/me/data-requests` | POST my data request (export of my own data) | **401**: `SUSPENDED_USER`<br>**403**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**201**: all others<br>anonymous **401** |
+| `GET /api/v1/me/data-requests/{requestId}` | GET a (somebody else's) data request | **401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/me/data-requests/{requestId}/cancel` | POST cancel a (somebody else's) data request | **401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/me/data-requests/{requestId}/export` | GET the export of a (somebody else's) data request | **401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/data-governance/legal-holds` | GET platform legal holds | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/data-governance/legal-holds` | POST platform legal hold | **201**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/data-governance/legal-holds/{holdId}/release` | POST release a legal hold (platform) | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/data-governance/requests` | GET platform data requests | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/data-governance/requests/{requestId}` | GET a platform data request | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/data-governance/requests/{requestId}/decision` | POST platform decision on a data request | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/data-governance/retention-policies` | GET retention policies | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `PUT /api/v1/platform/data-governance/retention-policies` | PUT a school's retention policy | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `DELETE /api/v1/platform/data-governance/retention-policies/{policyId}` | DELETE a country retention policy | **204**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/data-governance/legal-holds` | GET school legal holds | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/schools/{schoolId}/data-governance/legal-holds` | POST school legal hold | **201**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/schools/{schoolId}/data-governance/legal-holds/{holdId}/release` | POST release a school legal hold | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/data-governance/requests` | GET school data requests | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/schools/{schoolId}/data-governance/requests/{requestId}/decision` | POST school decision on a data request | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/data-governance/retention-policies` | GET school retention policies | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 
 ### guardians
 
@@ -818,7 +860,10 @@ covered, the successful path is not part of the matrix.
 | Endpoint |
 |---|
 | `DELETE /api/v1/me/push-devices/{id}` |
+| `GET /api/v1/me/data-requests/{requestId}` |
+| `GET /api/v1/me/data-requests/{requestId}/export` |
 | `POST /api/v1/conversations/{conversationId}/messages/{messageId}/translation` |
+| `POST /api/v1/me/data-requests/{requestId}/cancel` |
 | `POST /api/v1/moderation/cases/{caseId}/lift-suspension` |
 | `POST /api/v1/notifications/{id}/archive` |
 | `POST /api/v1/notifications/{id}/read` |

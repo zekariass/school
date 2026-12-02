@@ -123,6 +123,9 @@ class AuthorizationMatrixTest {
 		}
 		this.jdbc.update("delete from settings");
 		this.jdbc.update("delete from feature_overrides");
+		// t6 governance (M21a): holds and school policies the matrix placed must not stop other tests' purges
+		this.jdbc.update("update legal_holds set released_at = greatest(now(), placed_at), released_by = placed_by where released_at is null");
+		this.jdbc.update("delete from retention_policies where scope_type <> 'PLATFORM'");
 		// t4 tutors (M25): the cases give profiles to people; nothing of it outlives the run
 		this.jdbc.update("delete from tutor_verification_requests");
 		this.jdbc.update("delete from tutor_profiles");
@@ -413,6 +416,8 @@ class AuthorizationMatrixTest {
 		// --- audit log: platform only
 		cases.add(new Case("GET audit logs", HttpMethod.GET, (f) -> PLATFORM + "/audit-logs?limit=5", null,
 				allow(200, PLATFORM_ADMIN)));
+		// t6 governance (M21a)
+		cases.addAll(governanceCases());
 		return cases;
 	}
 
@@ -774,6 +779,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(calendarCases());
 		cases.addAll(portfolioCases());
 		cases.addAll(timetableCases());
+		cases.addAll(curriculumCases());
 		return cases;
 	}
 
@@ -3343,6 +3349,195 @@ class AuthorizationMatrixTest {
 			this.jdbc.update("insert into rooms (id, school_id, name) values (?, ?, ?)", room, f.schoolA(), "Matrix room " + room);
 			return SCHOOLS + f.schoolA() + base + "/rooms/" + room + "/lessons";
 		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		return cases;
+	}
+
+	// ---- t1 curriculum: the objective picker and the platform catalogue (M16a) --------------------------------------
+
+	private UUID curriculumVersionA;
+
+	/**
+	 * School A gets SCHOOL_BASIC (which entitles the curriculum), the feature switched on for it and one small ACTIVE version of an
+	 * education system of its country (read from the school row). The plan and the override are removed after the run; the version
+	 * stays (reference data, only offered to schools whose feature is on).
+	 */
+	private UUID ensureCurriculum(Fixture f) {
+		boolean has = this.jdbc.queryForObject("select exists (select 1 from subscriptions where school_id = ? and status = 'ACTIVE')", Boolean.class,
+				f.schoolA());
+		if (!has) {
+			this.jdbc.update("insert into subscriptions (plan_id, subscriber_type, school_id, status) "
+					+ "select id, 'SCHOOL', ?, 'ACTIVE' from subscription_plans where code = 'SCHOOL_BASIC'", f.schoolA());
+			this.portfolioPlanAdded = true;
+		}
+		this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'curriculum', 'SCHOOL', ?, true "
+				+ "where not exists (select 1 from feature_overrides where feature_key = 'curriculum' and school_id = ?)", f.schoolA(), f.schoolA());
+		this.caches.getCache("school-configuration").clear();
+		if (this.curriculumVersionA == null) {
+			UUID system = Ids.newId();
+			this.jdbc.update("insert into education_systems (id, country_code, code, name) select ?, country_code, ?, 'Matrix system' from schools where id = ?",
+					system, "MATRIX_" + System.nanoTime(), f.schoolA());
+			UUID version = Ids.newId();
+			this.jdbc.update("insert into curriculum_versions (id, education_system_id, name, version_label, effective_from, status) "
+					+ "values (?, ?, 'Matrix curriculum', 'v1', current_date - 365, 'ACTIVE')", version, system);
+			UUID level = Ids.newId();
+			this.jdbc.update("insert into academic_levels (id, curriculum_version_id, code, name_i18n, sequence) values (?, ?, 'L1', '{\"en\":\"Level 1\"}'::jsonb, 1)",
+					level, version);
+			UUID subject = Ids.newId();
+			this.jdbc.update("insert into curriculum_subjects (id, curriculum_version_id, code, name_i18n) values (?, ?, 'S1', '{\"en\":\"Subject 1\"}'::jsonb)",
+					subject, version);
+			UUID topic = Ids.newId();
+			this.jdbc.update("insert into curriculum_topics (id, curriculum_version_id, curriculum_subject_id, academic_level_id, title_i18n, sequence) "
+					+ "values (?, ?, ?, ?, '{\"en\":\"Counting\"}'::jsonb, 1)", topic, version, subject, level);
+			this.jdbc.update("insert into learning_objectives (curriculum_version_id, curriculum_topic_id, code, description_i18n, sequence) "
+					+ "values (?, ?, 'O1', '{\"en\":\"Count to ten\"}'::jsonb, 1)", version, topic);
+			this.curriculumVersionA = version;
+		}
+		return this.curriculumVersionA;
+	}
+
+	private String curriculumUrl(Fixture f, String suffix) {
+		return SCHOOLS + f.schoolA() + "/curriculum" + suffix;
+	}
+
+	private UUID curriculumTopicA(UUID version) {
+		return this.jdbc.queryForObject("select id from curriculum_topics where curriculum_version_id = ?", UUID.class, version);
+	}
+
+	List<Case> curriculumCases() {
+		List<Case> cases = new ArrayList<>();
+		// who may browse: school staff (the three teachers) and the holders of school.curriculum.manage over school A (platform,
+		// country, organization and school administrators); a member who is not staff (students, the campus administrator, who only
+		// sees the school) gets 403; everybody who cannot see the school gets 404
+		Name[] browsers = { PLATFORM_ADMIN, COUNTRY_ADMIN_ET, ORG_ADMIN, SCHOOL_ADMIN_A, TEACHER_LEAD_A, TEACHER_SUBJECT_A, TEACHER_OTHER_A };
+		Name[] seeButCannotBrowse = { CAMPUS_ADMIN_A, STUDENT_A1, STUDENT_A2, STUDENT_FORMER_A };
+		Map<Name, Integer> browse = merge(allow(200, browsers), allow(403, seeButCannotBrowse));
+		cases.add(new Case("GET curriculum capabilities", HttpMethod.GET, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/capabilities");
+		}, null, allow(200, concat(browsers, seeButCannotBrowse)), 404));
+		cases.add(new Case("GET curriculum versions of a school", HttpMethod.GET, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/versions");
+		}, null, browse, 404));
+		cases.add(new Case("GET curriculum levels", HttpMethod.GET, (f) -> curriculumUrl(f, "/versions/" + ensureCurriculum(f) + "/levels"), null,
+				browse, 404));
+		cases.add(new Case("GET curriculum subjects", HttpMethod.GET, (f) -> curriculumUrl(f, "/versions/" + ensureCurriculum(f) + "/subjects"),
+				null, browse, 404));
+		cases.add(new Case("GET curriculum topics", HttpMethod.GET, (f) -> curriculumUrl(f, "/versions/" + ensureCurriculum(f) + "/topics"), null,
+				browse, 404));
+		cases.add(new Case("GET curriculum objectives of a topic", HttpMethod.GET, (f) -> {
+			UUID version = ensureCurriculum(f);
+			return curriculumUrl(f, "/versions/" + version + "/objectives?topicId=" + curriculumTopicA(version));
+		}, null, browse, 404));
+		cases.add(new Case("GET curriculum objective search", HttpMethod.GET, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/objectives/search?q=count");
+		}, null, browse, 404));
+		// the catalogue as the platform sees it, with drafts and licences: platform administrators only
+		cases.add(new Case("GET platform curriculum versions", HttpMethod.GET, (f) -> PLATFORM + "/curriculum/versions", null,
+				allow(200, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	// ---- t6 governance: retention policies, legal holds, data-subject requests (M21a) ------------------------------------
+
+	private static final String GOVERNANCE = PLATFORM + "/data-governance";
+
+	/** Data-subject requests switched on (the setting is removed after the matrix) and the personas' own requests cleared. */
+	private String governanceOn(String url) {
+		this.jdbc.update("insert into settings (key, scope_type, value) values ('governance.requests.enabled', 'PLATFORM', 'true') "
+				+ "on conflict do nothing");
+		for (Name name : Name.values()) {
+			this.jdbc.update("delete from data_subject_requests where requested_by = ?", userOf(name));
+		}
+		return url;
+	}
+
+	/** A fresh ERASURE request about a fresh person, waiting for the approval of {@code school} (null: the platform's). */
+	private UUID governanceRequest(UUID school) {
+		UUID subject = this.personas.createUser("matrix-dsr-subject", "ACTIVE");
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into data_subject_requests (id, subject_user_id, requested_by, acting_as, request_type, status, verification_method,
+				                                   verified_at)
+				values (?, ?, ?, 'SELF', 'ERASURE', 'AWAITING_APPROVAL', 'RECENT_SIGN_IN', now())""", id, subject, subject);
+		this.jdbc.update("insert into data_subject_request_approvals (request_id, school_id) values (?, ?)", id, school);
+		return id;
+	}
+
+	/** A fresh active hold on school A, placed by the school (or by the platform). */
+	private UUID governanceHold(Fixture f, boolean bySchool) {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into legal_holds (id, target_type, target_id, school_id, reason_code, placed_by, placed_at)
+				values (?, 'SCHOOL', ?, ?, 'OTHER', ?, now())""", id, f.schoolA(), bySchool ? f.schoolA() : null, userOf(SCHOOL_ADMIN_A));
+		return id;
+	}
+
+	private static final Name[] MANAGED_STUDENTS = { STUDENT_A1, STUDENT_A2, STUDENT_FORMER_A, STUDENT_B1 };
+
+	List<Case> governanceCases() {
+		List<Case> cases = new ArrayList<>();
+		String schoolBase = SCHOOLS + "%s/data-governance";
+		// platform: platform.data_governance.manage (platform administrators)
+		cases.add(new Case("GET retention policies", HttpMethod.GET, (f) -> GOVERNANCE + "/retention-policies", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("PUT a school's retention policy", HttpMethod.PUT, (f) -> GOVERNANCE + "/retention-policies",
+				(f) -> Map.of("scopeType", "SCHOOL", "schoolId", f.schoolA(), "category", "NOTIFICATIONS", "retentionDays", 3650, "action",
+						"DELETE"),
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("DELETE a country retention policy", HttpMethod.DELETE, (f) -> {
+			this.jdbc.update("delete from retention_policies where scope_type = 'COUNTRY' and country_code = 'KE' and data_category = 'NOTIFICATIONS'");
+			UUID id = this.jdbc.queryForObject("""
+					insert into retention_policies (scope_type, country_code, data_category, retention_days, action)
+					values ('COUNTRY', 'KE', 'NOTIFICATIONS', 3650, 'DELETE') returning id""", UUID.class);
+			return GOVERNANCE + "/retention-policies/" + id;
+		}, null, allow(204, PLATFORM_ADMIN)));
+		cases.add(new Case("GET platform legal holds", HttpMethod.GET, (f) -> GOVERNANCE + "/legal-holds?active=true", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST platform legal hold", HttpMethod.POST, (f) -> GOVERNANCE + "/legal-holds",
+				(f) -> Map.of("targetType", "USER", "targetId", this.personas.createUser("matrix-held", "ACTIVE"), "reasonCode", "LITIGATION"),
+				allow(201, PLATFORM_ADMIN)));
+		cases.add(new Case("POST release a legal hold (platform)", HttpMethod.POST,
+				(f) -> GOVERNANCE + "/legal-holds/" + governanceHold(f, false) + "/release", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET platform data requests", HttpMethod.GET, (f) -> GOVERNANCE + "/requests", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET a platform data request", HttpMethod.GET, (f) -> GOVERNANCE + "/requests/" + governanceRequest(null),
+				null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST platform decision on a data request", HttpMethod.POST,
+				(f) -> GOVERNANCE + "/requests/" + governanceRequest(null) + "/decision", (f) -> Map.of("decision", "APPROVE"),
+				allow(200, PLATFORM_ADMIN)));
+		// school: school.data_governance.manage; members without it 403, everybody else (another school's admin too) 404
+		cases.add(school("GET school retention policies", HttpMethod.GET, (f) -> schoolBase.formatted(f.schoolA()) + "/retention-policies",
+				null, 200, SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("GET school legal holds", HttpMethod.GET, (f) -> schoolBase.formatted(f.schoolA()) + "/legal-holds", null, 200,
+				SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("POST school legal hold", HttpMethod.POST, (f) -> schoolBase.formatted(f.schoolA()) + "/legal-holds",
+				(f) -> Map.of("targetType", "SCHOOL", "targetId", f.schoolA(), "reasonCode", "INVESTIGATION"), 201, SCHOOL_A_MANAGERS,
+				SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("POST release a school legal hold", HttpMethod.POST,
+				(f) -> schoolBase.formatted(f.schoolA()) + "/legal-holds/" + governanceHold(f, true) + "/release", null, 200,
+				SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("GET school data requests", HttpMethod.GET, (f) -> schoolBase.formatted(f.schoolA()) + "/requests?pending=true",
+				null, 200, SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("POST school decision on a data request", HttpMethod.POST,
+				(f) -> schoolBase.formatted(f.schoolA()) + "/requests/" + governanceRequest(f.schoolA()) + "/decision",
+				(f) -> Map.of("decision", "APPROVE"), 200, SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		// the person's own requests: any signed-in person; a school-managed child account cannot file one itself
+		Name[] adults = java.util.Arrays.stream(EVERY_ACTIVE_PERSONA)
+			.filter((n) -> !java.util.Arrays.asList(MANAGED_STUDENTS).contains(n))
+			.toArray(Name[]::new);
+		cases.add(new Case("POST my data request (export of my own data)", HttpMethod.POST, (f) -> governanceOn("/api/v1/me/data-requests"),
+				(f) -> Map.of("type", "EXPORT"), merge(allow(201, adults), allow(403, MANAGED_STUDENTS))));
+		cases.add(new Case("GET my data requests", HttpMethod.GET, (f) -> "/api/v1/me/data-requests", null,
+				allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET a (somebody else's) data request", HttpMethod.GET,
+				(f) -> "/api/v1/me/data-requests/" + governanceRequest(null), null, allow(404, EVERY_ACTIVE_PERSONA), 404));
+		cases.add(new Case("POST cancel a (somebody else's) data request", HttpMethod.POST,
+				(f) -> "/api/v1/me/data-requests/" + governanceRequest(null) + "/cancel", null, allow(404, EVERY_ACTIVE_PERSONA), 404));
+		cases.add(new Case("GET the export of a (somebody else's) data request", HttpMethod.GET,
+				(f) -> governanceOn("/api/v1/me/data-requests/" + governanceRequest(null) + "/export"), null,
+				allow(404, EVERY_ACTIVE_PERSONA), 404));
 		return cases;
 	}
 

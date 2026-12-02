@@ -1,0 +1,34 @@
+package com.nemaz.school.moderation.application;
+
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+import com.nemaz.school.moderation.EvidenceCases;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+
+/** t6 governance (M21a): {@link EvidenceCases} from {@code moderation_cases} (a purged case is gone, so its hold ends). */
+@Component
+class EvidenceCaseLookup implements EvidenceCases {
+
+	private final JdbcClient jdbc;
+
+	EvidenceCaseLookup(JdbcClient jdbc) {
+		this.jdbc = jdbc;
+	}
+
+	@Override
+	public Set<UUID> stillHeld(Collection<UUID> caseIds) {
+		if (caseIds.isEmpty()) {
+			return Set.of();
+		}
+		return new HashSet<>(this.jdbc.sql("select id from moderation_cases where id = any(:ids)")
+			.param("ids", caseIds.toArray(UUID[]::new))
+			.query(UUID.class)
+			.list());
+	}
+
+}

@@ -54,5 +54,12 @@ while it was on.
 
 The public directory, search and profile reads (M26: `tutor_locations`, `tutor_availability`, `pg_trgm` search over verified, LISTED, subscribed adults;
 the listing photo needs a read rule for directory visitors in `identity`'s avatar policy), inquiries and the listing subscription (M27: `TUTOR_PROFILE`
-report target, `users.adult_confirmed_at`, `TUTOR_INQUIRY` conversations), retention and erasure hooks (M21: `docs/as-built/M25.md`), every web and phone
-screen.
+report target, `users.adult_confirmed_at`, `TUTOR_INQUIRY` conversations), every web and phone screen.
+
+## Data governance (M21a rules)
+
+`TutorDataSubject` is the module's `PersonalDataHook` (export of the tutor's own data, never a reviewer's note or identity; erasure deletes the
+profile, qualifications, requests and documents and discards the identity files; a SUSPENDED tutor's records are kept, reason `LEGAL_RECORD`).
+`TutorRetention` (`tutors.retention`, category `TUTOR_REJECTED_REQUESTS`, DELETE, platform default 365 days, a placeholder) removes REJECTED requests and
+their files after the period, skips tutors under a legal hold and does nothing while `governance.retention.enabled` is off. A new table with personal
+data of a tutor must be added to both (`TutorGovernanceTest`).
