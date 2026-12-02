@@ -6784,6 +6784,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/login-codes/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue new login codes for every ACTIVE student of several classes (all-or-none; a student in more than one class gets one code, on the first class that names them); their previous live codes are revoked. The plaintext codes are in this response only, with Cache-Control: no-store */
+        post: operations["issueLoginCodesForClasses"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/messaging/capabilities": {
         parameters: {
             query?: never;
@@ -7725,6 +7742,74 @@ export interface paths {
         put?: never;
         /** Record that the caller saw the post (once per viewer). Only a count is ever returned (seenCount), to the author and the class's staff; names are never exposed */
         post: operations["markPostSeen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/rollovers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's latest rollover jobs, newest first (a short list, no paging) */
+        get: operations["listRollovers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/rollovers/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dry run of the move from one academic year to the next: which classes of the new year are created or reused, where every student goes, who graduates, repeats or is skipped, and what needs attention. Stores a job (replacing an older uncommitted preview of the same two years); nothing else changes */
+        post: operations["previewRollover"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/rollovers/{jobId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One rollover job: its status, the planned totals and what it has done so far */
+        get: operations["getRollover"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/rollovers/{jobId}/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Carry out a previewed rollover (409 rollover.plan_changed when the school's data no longer gives the preview's plan). Repeating the call is safe: a finished job answers with its result, an interrupted one resumes; no class or membership is duplicated */
+        post: operations["commitRollover"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10786,6 +10871,19 @@ export interface components {
             /** Format: int32 */
             considered: number;
         };
+        BulkCodesRequest: {
+            classIds: string[];
+            /**
+             * Format: int32
+             * @description Days the codes stay valid (1-730); default setting students.login_code.ttl_days
+             */
+            ttlDays?: number;
+            /**
+             * @description QR, TEXT or BOTH (default TEXT)
+             * @enum {string}
+             */
+            type?: "QR" | "TEXT" | "BOTH";
+        };
         CalendarCancelRequest: {
             reason?: string;
         };
@@ -11248,6 +11346,19 @@ export interface components {
             status: string;
             studentNumber?: string;
         };
+        ClassOverride: {
+            /** @description Name of the class the promoted students go to (default: the source name with its grade prefix moved up) */
+            name?: string;
+            /** @description Leave this class and its students out of the rollover */
+            skip?: boolean;
+            /** Format: uuid */
+            sourceClassId: string;
+            /**
+             * Format: uuid
+             * @description Promote to this grade level instead of the next one
+             */
+            targetGradeLevelId?: string;
+        };
         ClassPoints: {
             /** Format: uuid */
             academicYearId: string;
@@ -11261,6 +11372,12 @@ export interface components {
             students: components["schemas"]["StudentTotal"][];
             /** Format: int32 */
             total?: number;
+        };
+        ClassSheet: {
+            /** Format: uuid */
+            classId: string;
+            className: string;
+            codes: components["schemas"]["IssuedCode"][];
         };
         ClassTeacher: {
             displayName: string;
@@ -11384,6 +11501,14 @@ export interface components {
             sms: boolean;
             /** @description True when this number opted out with the SMS provider and only the provider can undo it */
             smsBlockedByProvider: boolean;
+        };
+        Conflict: {
+            /** Format: uuid */
+            classId?: string;
+            /** @description CLASS_NO_GRADE_LEVEL, MULTIPLE_CLASSES, HELD_BACK_NOT_FOUND, OVERRIDE_UNKNOWN_CLASS */
+            code: string;
+            /** Format: uuid */
+            studentId?: string;
         };
         ConsentItem: {
             /** @enum {string} */
@@ -14307,6 +14432,8 @@ export interface components {
             /** @description ACTIVE school memberships as teacher, student or other staff (not administrative roles, which are in roleAssignments); clients build navigation and the mobile role from them */
             memberships: components["schemas"]["SchoolMembership"][];
             middleName?: string;
+            /** @description An administrator chose the password and the owner has not changed it yet: show the change-password screen first (PUT /me/password); while the platform enforces it, every other call but GET /me answers 403 auth.password_change_required */
+            mustChangePassword: boolean;
             phone?: string;
             phoneVerified: boolean;
             preferredLanguageCode?: string;
@@ -14898,6 +15025,56 @@ export interface components {
             code: string;
             name: string;
         };
+        PlanTotals: {
+            /** Format: int32 */
+            classesToCreate: number;
+            /** Format: int32 */
+            classesToReuse: number;
+            /** Format: int32 */
+            conflicts: number;
+            /** Format: int32 */
+            graduating: number;
+            /** Format: int32 */
+            heldBack: number;
+            /** Format: int32 */
+            promoted: number;
+            /** Format: int32 */
+            skippedStudents: number;
+            /** Format: int32 */
+            sourceClasses: number;
+        };
+        PlannedClass: {
+            /** Format: uuid */
+            gradeLevelId?: string;
+            gradeLevelName?: string;
+            moves: components["schemas"]["PlannedMove"][];
+            name: string;
+            /** @description For SKIPPED: CLASS_ARCHIVED, SKIPPED_BY_REQUEST or NO_GRADE_LEVEL */
+            skipReason?: string;
+            skippedStudents: components["schemas"]["SkippedStudent"][];
+            /** Format: uuid */
+            sourceClassId: string;
+            /** @description PLANNED, EMPTY (no student to move) or SKIPPED */
+            status: string;
+        };
+        PlannedMove: {
+            /**
+             * Format: uuid
+             * @description A class of the next year that already exists and will be reused; absent when the rollover creates it
+             */
+            existingClassId?: string;
+            /** @enum {string} */
+            kind: "PROMOTE" | "REPEAT" | "GRADUATE";
+            studentIds: string[];
+            /** @description Name of the class in the next year; absent for GRADUATE */
+            targetClassName?: string;
+            /**
+             * Format: uuid
+             * @description Absent for GRADUATE
+             */
+            targetGradeLevelId?: string;
+            targetGradeLevelName?: string;
+        };
         PlatformDataRequest: {
             /** @enum {string} */
             actingAs: "SELF" | "GUARDIAN";
@@ -15400,6 +15577,17 @@ export interface components {
         Preferences: {
             categories: components["schemas"]["CategoryView"][];
         };
+        PreviewRequest: {
+            classOverrides?: components["schemas"]["ClassOverride"][];
+            /** @description Give the next year's class the old class's ACTIVE lead teacher (default false: teachers are not carried over) */
+            copyLeadTeacher?: boolean;
+            /** Format: uuid */
+            fromYearId: string;
+            /** @description Students (user ids) who repeat their grade instead of moving up */
+            heldBackStudentIds?: string[];
+            /** Format: uuid */
+            toYearId: string;
+        };
         PreviewRow: {
             cells: string[];
             /** @description A row starting with # is an example or comment: it is ignored */
@@ -15901,6 +16089,57 @@ export interface components {
             schoolId?: string;
             /** @enum {string} */
             type: "PLATFORM" | "COUNTRY" | "ORGANIZATION" | "SCHOOL" | "CAMPUS";
+        };
+        RolloverJobView: {
+            /** Format: date-time */
+            completedAt?: string;
+            copyLeadTeacher: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            fromYearId: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Why the last attempt stopped (a code), while the job is COMMITTING; commit again to resume */
+            lastErrorCode?: string;
+            planned: components["schemas"]["PlanTotals"];
+            result: components["schemas"]["RolloverResult"];
+            /** Format: date-time */
+            startedAt?: string;
+            /** @enum {string} */
+            status: "PREVIEWED" | "COMMITTING" | "COMPLETED" | "CANCELLED";
+            /** Format: uuid */
+            toYearId: string;
+        };
+        RolloverPlan: {
+            classes: components["schemas"]["PlannedClass"][];
+            conflicts: components["schemas"]["Conflict"][];
+            /** @description SHA-256 over the planned moves; the commit refuses to run when the data no longer gives it */
+            fingerprint: string;
+            totals: components["schemas"]["PlanTotals"];
+        };
+        RolloverPreview: {
+            /** Format: uuid */
+            fromYearId: string;
+            /** Format: uuid */
+            jobId: string;
+            plan: components["schemas"]["RolloverPlan"];
+            /** Format: uuid */
+            toYearId: string;
+        };
+        RolloverResult: {
+            /** Format: int32 */
+            classesCreated: number;
+            /** Format: int32 */
+            classesReused: number;
+            /** Format: int32 */
+            graduated: number;
+            /** Format: int32 */
+            heldBack: number;
+            /** Format: int32 */
+            promoted: number;
+            /** Format: int32 */
+            sourceClassesDone: number;
         };
         RosterStudent: {
             /** @enum {string} */
@@ -16471,6 +16710,12 @@ export interface components {
             quietHoursStart?: string;
             /** @description The timezone quiet hours are evaluated in */
             timezone: string;
+        };
+        SkippedStudent: {
+            /** @description NOT_ENROLLED (withdrawn, transferred, graduated) or MULTIPLE_CLASSES (in two classes of the year) */
+            reason: string;
+            /** Format: uuid */
+            studentId: string;
         };
         /** @description Exactly one of guardianLinkId or guardianName. Evidence uploads (scanned forms) are not supported yet. */
         StaffConsentRequest: {
@@ -35745,6 +35990,41 @@ export interface operations {
             };
         };
     };
+    issueLoginCodesForClasses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkCodesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassSheet"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getMessagingCapabilities: {
         parameters: {
             query?: never;
@@ -38015,6 +38295,136 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listRollovers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RolloverJobView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    previewRollover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RolloverPreview"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getRollover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RolloverJobView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    commitRollover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RolloverJobView"];
+                };
             };
             /** @description Error (RFC 9457 problem details) */
             default: {

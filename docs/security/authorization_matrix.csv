@@ -35,6 +35,10 @@ academic,GET,/api/v1/schools/{schoolId}/grade-levels,main,GET grade levels,200,2
 academic,POST,/api/v1/schools/{schoolId}/grade-levels,main,POST grade level,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 academic,DELETE,/api/v1/schools/{schoolId}/grade-levels/{gradeId},main,DELETE grade level,204,204,404,204,204,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 academic,PATCH,/api/v1/schools/{schoolId}/grade-levels/{gradeId},main,PATCH grade level,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+academic,GET,/api/v1/schools/{schoolId}/rollovers,main,GET rollovers,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+academic,POST,/api/v1/schools/{schoolId}/rollovers/preview,main,POST preview a rollover,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+academic,GET,/api/v1/schools/{schoolId}/rollovers/{jobId},main,GET a rollover,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+academic,POST,/api/v1/schools/{schoolId}/rollovers/{jobId}/commit,main,POST commit a rollover,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 academic,GET,/api/v1/schools/{schoolId}/subjects,main,GET subjects,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,,,401
 academic,POST,/api/v1/schools/{schoolId}/subjects,main,POST subject,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 academic,DELETE,/api/v1/schools/{schoolId}/subjects/{subjectId},main,DELETE subject,204,204,404,204,204,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
@@ -597,6 +601,7 @@ payments,POST,/api/v1/payments/{paymentId}/confirm,main,POST confirm a payment (
 payments,GET,/api/v1/platform/payments/reconciliation.csv,main,GET payment reconciliation report,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
 people,POST,/api/v1/schools/{schoolId}/classes/{classId}/login-codes,main,POST class login codes,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,401
 people,DELETE,/api/v1/schools/{schoolId}/classes/{classId}/login-codes/{codeId},main,DELETE class login code,204,204,404,204,204,404,404,404,401,204,204,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,401
+people,POST,/api/v1/schools/{schoolId}/login-codes/bulk,main,POST login codes for several classes,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,401
 people,GET,/api/v1/schools/{schoolId}/staff,main,GET staff,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 people,POST,/api/v1/schools/{schoolId}/staff,main,POST staff,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 people,GET,/api/v1/schools/{schoolId}/staff/{staffId},main,GET one staff member,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
