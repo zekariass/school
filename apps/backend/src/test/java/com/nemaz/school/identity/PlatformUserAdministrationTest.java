@@ -224,12 +224,13 @@ class PlatformUserAdministrationTest extends AuthTestSupport {
 		search(agent, Map.of("email", "%@example.com")).andExpect(status().is4xxClientError());
 		// A phone one digit away from the user's own is not a match: pick one nobody in the shared database has (another
 		// test's random user can hold a neighbouring number, which made this assertion flaky).
-		String prefix = user.phone().substring(0, user.phone().length() - 1);
+		// Test personas take consecutive numbers, so the last digit alone can be fully taken: vary the last two digits.
+		String prefix = user.phone().substring(0, user.phone().length() - 2);
 		String otherPhone = null;
-		for (char digit = '0'; digit <= '9' && otherPhone == null; digit++) {
-			String candidate = prefix + digit;
+		for (int tail = 0; tail < 100 && otherPhone == null; tail++) {
+			String candidate = prefix + String.format("%02d", tail);
 			Integer taken = this.jdbc.queryForObject("select count(*) from users where phone_e164 = ?", Integer.class, candidate);
-			if (digit != user.phone().charAt(user.phone().length() - 1) && taken != null && taken == 0) otherPhone = candidate;
+			if (!candidate.equals(user.phone()) && taken != null && taken == 0) otherPhone = candidate;
 		}
 		assertThat(otherPhone).as("a free neighbouring phone number").isNotNull();
 		search(agent, Map.of("phone", otherPhone)).andExpect(status().isNotFound());
