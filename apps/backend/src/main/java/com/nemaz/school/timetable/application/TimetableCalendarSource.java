@@ -58,6 +58,10 @@ class TimetableCalendarSource implements CalendarSource {
 		}
 		Frag where;
 		if (query.studentId() != null) {
+			// the calendar checked the link; the timetable is academic data, so the link must also allow academics
+			if (!this.guardians.can(query.user().userId(), query.studentId(), GuardianPermission.VIEW_ACADEMICS)) {
+				return List.of();
+			}
 			where = Frag.ofStudents(List.of(query.studentId()));
 		}
 		else {

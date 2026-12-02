@@ -96,6 +96,10 @@ class TimetableAccessTest extends TimetableTestSupport {
 		this.jdbc.update("update student_guardians set can_view_academics = false where guardian_id = ?", t.gA1().userId());
 		assertThat(failure(HttpMethod.GET, my + "&studentId=" + t.a1(), t.gA1(), null, 404)).isEqualTo("timetable.student_not_found");
 		assertThat(statusOf(HttpMethod.GET, classWeek(t, t.class1A()), t.gA1(), null)).isEqualTo(404);
+		// nor through the calendar, with or without the child filter
+		String calendar = "/api/v1/calendar?from=2027-01-11T00:00:00Z&to=2027-01-12T00:00:00Z&sources=TIMETABLE";
+		assertThat(titles(get(calendar, t.gA1()))).isEmpty();
+		assertThat(titles(get(calendar + "&studentId=" + t.a1(), t.gA1()))).isEmpty();
 	}
 
 	@Test
