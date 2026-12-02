@@ -15,9 +15,12 @@
  * published timetable is also a {@link com.nemaz.school.calendar.CalendarSource} ({@code TIMETABLE}, R-17: no copies in events).</li>
  * <li><b>Notifications</b> carry the school's name only: {@code TIMETABLE_PUBLISHED} to the teachers of the version and
  * {@code TIMETABLE_LESSON_CHANGED} to the substitute and the class's guardians; they say that a lesson changed, never why.</li>
+ * <li><b>The annual academic plan (M37b):</b> dated items (term dates, exam windows, holidays, activities, deadlines, meetings) that become
+ * all-day calendar events when the plan is published, through the calendar's port {@link com.nemaz.school.calendar.ManagedCalendarEvents};
+ * the plan stays the source (edits and unpublishing update or remove the events) and notifies the school only when it asks to.</li>
  * </ul>
  * Other modules use the events of this package ({@link com.nemaz.school.timetable.TimetablePublished},
- * {@link com.nemaz.school.timetable.TimetableLessonChanged}), which carry ids only.
+ * {@link com.nemaz.school.timetable.TimetableLessonChanged}, {@link com.nemaz.school.timetable.AcademicPlanPublished}), which carry ids only.
  */
 @ApplicationModule(displayName = "Timetable")
 package com.nemaz.school.timetable;

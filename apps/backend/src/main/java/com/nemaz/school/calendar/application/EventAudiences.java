@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import com.nemaz.school.calendar.application.CalendarModels.EventScope;
 import com.nemaz.school.calendar.application.EventRows.EventRow;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -27,9 +28,20 @@ class EventAudiences {
 
 	/** Guardians and staff of a SCHOOL, CAMPUS, GRADE_LEVEL or CLASS event; empty for the other scopes. */
 	Set<UUID> audience(EventRow event) {
+		UUID scopeId = switch (event.scope()) {
+			case CAMPUS -> event.campusId();
+			case GRADE_LEVEL -> event.gradeLevelId();
+			case CLASS -> event.classId();
+			default -> event.schoolId();
+		};
+		return audience(event.scope(), event.schoolId(), scopeId);
+	}
+
+	/** The same for a scope that is not an event yet: {@code scopeId} is the campus, grade level or class (the school's id for SCHOOL). */
+	Set<UUID> audience(EventScope scope, UUID schoolId, UUID scopeId) {
 		String guardianScope;
 		String staffScope;
-		switch (event.scope()) {
+		switch (scope) {
 			case SCHOOL -> {
 				guardianScope = "";
 				staffScope = "";
@@ -65,24 +77,18 @@ class EventAudiences {
 				return Set.of();
 			}
 		}
-		UUID scopeId = switch (event.scope()) {
-			case CAMPUS -> event.campusId();
-			case GRADE_LEVEL -> event.gradeLevelId();
-			case CLASS -> event.classId();
-			default -> event.schoolId();
-		};
 		Set<UUID> result = new LinkedHashSet<>();
 		result.addAll(this.jdbc.sql("""
 				select distinct sg.guardian_id from student_guardians sg
 				join school_students ss on ss.student_id = sg.student_id and ss.status = 'ACTIVE' and ss.school_id = :school
 				where sg.status = 'ACTIVE' and not sg.custody_restricted and sg.can_receive_notifications""" + " " + guardianScope)
-			.param("school", event.schoolId())
+			.param("school", schoolId)
 			.param("scope", scopeId)
 			.query(UUID.class)
 			.list());
 		result.addAll(this.jdbc.sql("""
 				select distinct st.user_id from school_staff st where st.school_id = :school and st.status = 'ACTIVE'""" + " " + staffScope)
-			.param("school", event.schoolId())
+			.param("school", schoolId)
 			.param("scope", scopeId)
 			.query(UUID.class)
 			.list());

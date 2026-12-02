@@ -25,7 +25,7 @@ final class EventRows {
 			e.id, e.scope_type, e.school_id, e.campus_id, e.grade_level_id, e.class_id, e.owner_id, e.event_type, e.title,
 			e.description, e.location, e.start_at, e.end_at, e.timezone, e.all_day, e.start_date, e.end_date,
 			e.recurrence_rule, e.recurrence_ends_at, e.rsvp_enabled, e.regarding_student_id, e.status, e.cancelled_at,
-			e.cancelled_by, e.cancellation_reason, e.created_by, e.created_at, e.updated_at""";
+			e.cancelled_by, e.cancellation_reason, e.created_by, e.created_at, e.updated_at, e.managed_by""";
 
 	private static final DateTimeFormatter OCCURRENCE = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'");
 
@@ -36,7 +36,12 @@ final class EventRows {
 			EventType type, String title, String description, String location, Instant startAt, Instant endAt,
 			String timeZone, boolean allDay, LocalDate startDate, LocalDate endDate, String recurrenceRule,
 			Instant recurrenceEndsAt, boolean rsvpEnabled, UUID regardingStudentId, EventStatus status, Instant cancelledAt,
-			UUID cancelledBy, String cancellationReason, UUID createdBy, Instant createdAt, Instant updatedAt) {
+			UUID cancelledBy, String cancellationReason, UUID createdBy, Instant createdAt, Instant updatedAt, String managedBy) {
+
+		/** True when another module is the source of this event (an academic plan): the calendar API does not change it. */
+		boolean managed() {
+			return this.managedBy != null;
+		}
 
 		boolean recurring() {
 			return this.recurrenceRule != null;
@@ -57,7 +62,7 @@ final class EventRows {
 					this.type, newTitle, this.description, this.location, this.startAt, this.endAt, this.timeZone, this.allDay,
 					this.startDate, this.endDate, this.recurrenceRule, this.recurrenceEndsAt, this.rsvpEnabled,
 					this.regardingStudentId, this.status, this.cancelledAt, this.cancelledBy, this.cancellationReason,
-					this.createdBy, this.createdAt, this.updatedAt);
+					this.createdBy, this.createdAt, this.updatedAt, this.managedBy);
 		}
 
 		Recurrence.Series series() {
@@ -76,7 +81,7 @@ final class EventRows {
 				Rows.instant(rs, "recurrence_ends_at"), rs.getBoolean("rsvp_enabled"), Rows.uuid(rs, "regarding_student_id"),
 				EventStatus.valueOf(rs.getString("status")), Rows.instant(rs, "cancelled_at"), Rows.uuid(rs, "cancelled_by"),
 				rs.getString("cancellation_reason"), Rows.uuid(rs, "created_by"), Rows.instant(rs, "created_at"),
-				Rows.instant(rs, "updated_at"));
+				Rows.instant(rs, "updated_at"), rs.getString("managed_by"));
 	}
 
 	/** An exception of a recurring event: CANCELLED, or MODIFIED with the fields that differ (null = as in the series). */

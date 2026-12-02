@@ -8787,6 +8787,129 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/timetable/academic-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's academic plans, newest first within each academic year, optionally by status or academic year */
+        get: operations["listAcademicPlans"];
+        put?: never;
+        /** Create an empty DRAFT plan for an academic year (campusId for the plan of one campus). 400 timetable.academic_year_invalid / campus_invalid / academic_plan.name_required */
+        post: operations["createAcademicPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One plan with its items, by date. 404 academic_plan.not_found */
+        get: operations["getAcademicPlan"];
+        put?: never;
+        post?: never;
+        /** Delete a DRAFT plan with its items. 409 academic_plan.not_draft (unpublish a published plan first; an archived one is kept) */
+        delete: operations["deleteAcademicPlan"];
+        options?: never;
+        head?: never;
+        /** Rename a plan or change whether its first publication notifies (the school's guardians and staff, school name only). 409 academic_plan.archived */
+        patch: operations["updateAcademicPlan"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Freeze the plan: it can no longer change, and its events stay in the calendar as the record of the year. Already archived: no change */
+        post: operations["archiveAcademicPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a dated item. In a published plan its calendar event is made at once. 400 academic_plan.item_dates_invalid / item_outside_year / academic_period_invalid / grade_level_invalid / grade_level_campus_conflict / title_required; 409 academic_plan.archived / too_many_items */
+        post: operations["addAcademicPlanItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace an item. In a published plan its calendar event moves with it (same event, new dates and text). Same errors as adding; 404 academic_plan.item_not_found */
+        put: operations["replaceAcademicPlanItem"];
+        post?: never;
+        /** Remove an item; in a published plan its calendar event is removed with it. 404 academic_plan.item_not_found; 409 academic_plan.archived */
+        delete: operations["deleteAcademicPlanItem"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish a DRAFT: one all-day calendar event per item, in the school's (campus's) zone, visible by the calendar's own rules. On a plan that is already published it reconciles the events (a retry is safe). Tells the school only when the plan asked for it and only the first time. 409 academic_plan.empty / already_published / archived; 403 calendar.feature_disabled */
+        post: operations["publishAcademicPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Back to DRAFT: every calendar event of the plan is removed (nobody is told). A DRAFT stays as it is. 409 academic_plan.archived */
+        post: operations["unpublishAcademicPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/timetable/bell-schedules": {
         parameters: {
             query?: never;
@@ -9603,6 +9726,83 @@ export interface components {
             sequence: number;
             /** Format: date */
             startsOn: string;
+        };
+        AcademicPlan: {
+            /** Format: uuid */
+            academicYearId: string;
+            /** Format: uuid */
+            campusId?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            itemCount: number;
+            name: string;
+            notifyOnPublish: boolean;
+            /** Format: date-time */
+            publishedAt?: string;
+            /** Format: uuid */
+            publishedBy?: string;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+        };
+        /** @description A plan with its items, by date */
+        AcademicPlanDetail: {
+            items: components["schemas"]["AcademicPlanItem"][];
+            plan: components["schemas"]["AcademicPlan"];
+        };
+        AcademicPlanItem: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            description?: string;
+            /** Format: date */
+            endsOn: string;
+            /**
+             * Format: uuid
+             * @description The calendar event made from this item; null while the plan is not published
+             */
+            eventId?: string;
+            /** Format: uuid */
+            gradeLevelId?: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            itemType: "TERM_START" | "TERM_END" | "EXAM_WINDOW" | "HOLIDAY" | "ACTIVITY" | "DEADLINE" | "MEETING" | "TRAINING";
+            /** Format: uuid */
+            planId: string;
+            /** Format: date */
+            startsOn: string;
+            title: string;
+        };
+        /** @description One dated item of a plan. startsOn and endsOn are inclusive Gregorian dates in the school's (campus's) zone, inside the plan's academic year, at most 366 days apart; TERM_START, TERM_END and DEADLINE are one day. academicPeriodId (a term of the same year) is optional; gradeLevelId limits the item to a grade level (school-wide plans only) */
+        AcademicPlanItemRequest: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            description?: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: uuid */
+            gradeLevelId?: string;
+            /** @enum {string} */
+            itemType: "TERM_START" | "TERM_END" | "EXAM_WINDOW" | "HOLIDAY" | "ACTIVITY" | "DEADLINE" | "MEETING" | "TRAINING";
+            /** Format: date */
+            startsOn: string;
+            title: string;
+        };
+        /** @description A new DRAFT plan for an academic year; campusId makes it the plan of one campus (else the whole school's). notifyOnPublish asks for one generic notification (the school's name only) to the school's guardians and staff when the plan is first published; default false */
+        AcademicPlanRequest: {
+            /** Format: uuid */
+            academicYearId: string;
+            /** Format: uuid */
+            campusId?: string;
+            name: string;
+            notifyOnPublish?: boolean;
+        };
+        /** @description Renames a plan or changes whether its first publication notifies; absent fields stay */
+        AcademicPlanUpdateRequest: {
+            name?: string;
+            notifyOnPublish?: boolean;
         };
         AcademicYearView: {
             /** @description Exactly one year of a school is current */
@@ -40564,6 +40764,373 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SchoolCounts"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listAcademicPlans: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+                academicYearId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicPlan"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createAcademicPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcademicPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicPlanDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getAcademicPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicPlanDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteAcademicPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateAcademicPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcademicPlanUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicPlanDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    archiveAcademicPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicPlanDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    addAcademicPlanItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcademicPlanItemRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicPlanItem"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    replaceAcademicPlanItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcademicPlanItemRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicPlanItem"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteAcademicPlanItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    publishAcademicPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicPlanDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    unpublishAcademicPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicPlanDetail"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
