@@ -157,6 +157,22 @@ export const getLibraryEnabled = cache(async (schoolId: string): Promise<boolean
   }
 });
 
+/**
+ * Whether the school has the curriculum switched on, for the workspace menu (the feature ships off: `enabled` is false and
+ * other calls answer 403 `curriculum.feature_disabled`). Any failure is "no menu item".
+ */
+export const getCurriculumEnabled = cache(async (schoolId: string): Promise<boolean> => {
+  await connection();
+  try {
+    const api = await createServerApi();
+    const { data } = await api.GET("/api/v1/schools/{schoolId}/curriculum/capabilities", { params: { path: { schoolId } } });
+    return data?.enabled === true;
+  } catch (error) {
+    unstable_rethrow(error);
+    return false;
+  }
+});
+
 /** Permission codes the user holds at any scope. */
 export function permissionsOf(me: Me): Set<string> {
   return new Set(me.scopes.flatMap((s) => s.permissions));

@@ -34,6 +34,7 @@ export const SP = {
   feesManage: "school.fees.manage",
   timetableManage: "school.timetable.manage",
   libraryManage: "school.library.manage",
+  curriculumManage: "school.curriculum.manage",
 } as const;
 
 export interface ScopeLike {
@@ -104,6 +105,7 @@ export type NavId =
   | "fees"
   | "timetable"
   | "library"
+  | "curriculum"
   | "policies";
 
 /** What the menu needs to know beyond `/me`: whether the school has the timetable on (its capabilities say so; the feature ships off). */
@@ -111,6 +113,8 @@ export interface NavOptions {
   timetableEnabled?: boolean;
   /** Whether the school has the digital library on (`GET .../library/capabilities` answers 200; the feature ships off). */
   libraryEnabled?: boolean;
+  /** Whether the school has the curriculum on (`GET .../curriculum/capabilities` says `enabled`; the feature ships off). */
+  curriculumEnabled?: boolean;
 }
 
 /** The workspace menu for this access, in display order. */
@@ -153,6 +157,8 @@ export function navItems(access: SchoolAccess, options: NavOptions = {}): NavId[
   if (options.timetableEnabled && canOpenTimetable(access)) items.push("timetable");
   // The digital library: members who work at the school and library managers, and only where the school has it on.
   if (options.libraryEnabled && canOpenLibrary(access)) items.push("library");
+  // Curriculum settings (the system, the adopted versions, the mapping of grades and subjects): holders of `school.curriculum.manage`, where the school has it on.
+  if (options.curriculumEnabled && can(SP.curriculumManage)) items.push("curriculum");
   if (can(SP.policies)) items.push("policies");
   if (can(SP.settings)) items.push("settings");
   if (can(SP.read)) items.push("features");
@@ -268,5 +274,6 @@ export const NAV_PATH: Record<NavId, string> = {
   fees: "fees",
   timetable: "timetable",
   library: "library",
+  curriculum: "curriculum",
   policies: "policies",
 };
