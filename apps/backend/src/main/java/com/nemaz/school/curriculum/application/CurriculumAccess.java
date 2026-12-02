@@ -48,6 +48,21 @@ public class CurriculumAccess {
 		return this.schools.find(schoolId).orElseThrow(() -> ApiException.notFound("school.not_found"));
 	}
 
+	/**
+	 * The school the caller may change the curriculum settings of (adoption, mapping): {@code school.curriculum.manage}. The order
+	 * of refusals: 404 for somebody who cannot see the school, 403 while the feature is off, 403 without the permission.
+	 */
+	public SchoolInfo requireManage(CurrentUser user, UUID schoolId) {
+		this.gate.requireVisible(user, schoolId);
+		if (!this.settings.featureEnabled(schoolId)) {
+			throw ApiException.forbidden("curriculum.feature_disabled");
+		}
+		if (!this.gate.can(user, schoolId, Permissions.SCHOOL_CURRICULUM_MANAGE)) {
+			throw new org.springframework.security.access.AccessDeniedException("Missing " + Permissions.SCHOOL_CURRICULUM_MANAGE);
+		}
+		return this.schools.find(schoolId).orElseThrow(() -> ApiException.notFound("school.not_found"));
+	}
+
 	/** What the caller may do; 404 for somebody who cannot see the school. Never throws for a feature that is off. */
 	public Capabilities capabilities(CurrentUser user, UUID schoolId) {
 		this.gate.requireVisible(user, schoolId);
