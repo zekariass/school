@@ -6,6 +6,7 @@ import java.util.UUID;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.web.Idempotent;
 import com.nemaz.school.portfolio.application.PortfolioItemService;
+import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioFeatureScope;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioHistoryEntry;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioItemRequest;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioItemUpdateRequest;
@@ -28,6 +29,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -128,15 +130,18 @@ public class PortfolioItemController {
 	}
 
 	@PutMapping(BASE + "/{itemId}/featured")
-	@Operation(operationId = "featurePortfolioItem", summary = "Features an APPROVED item (reviewers); idempotent")
-	public PortfolioItemView feature(@PathVariable UUID schoolId, @PathVariable UUID itemId) {
-		return this.reviews.feature(CurrentUser.require(), schoolId, itemId, true);
+	@Operation(operationId = "featurePortfolioItem",
+			summary = "Features an APPROVED item (reviewers); idempotent. scope CLASS (the default) highlights it for the class, scope SCHOOL for the whole school's showcase (holders of school.portfolios.review only, 403 portfolio.feature_school_not_allowed; needs portfolio.full.enabled, 403 portfolio.full_disabled). A feature is a mark: the showcases list it only to people the item's effective visibility reaches")
+	public PortfolioItemView feature(@PathVariable UUID schoolId, @PathVariable UUID itemId,
+			@RequestParam(required = false) PortfolioFeatureScope scope) {
+		return this.reviews.feature(CurrentUser.require(), schoolId, itemId, true, scope);
 	}
 
 	@DeleteMapping(BASE + "/{itemId}/featured")
-	@Operation(operationId = "unfeaturePortfolioItem", summary = "Removes the featured mark (reviewers); idempotent")
+	@Operation(operationId = "unfeaturePortfolioItem",
+			summary = "Removes the featured mark (reviewers; one set for the whole school only by holders of school.portfolios.review); idempotent")
 	public PortfolioItemView unfeature(@PathVariable UUID schoolId, @PathVariable UUID itemId) {
-		return this.reviews.feature(CurrentUser.require(), schoolId, itemId, false);
+		return this.reviews.feature(CurrentUser.require(), schoolId, itemId, false, null);
 	}
 
 	@PostMapping(BASE + "/{itemId}/share-to-story")

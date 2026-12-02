@@ -106,12 +106,45 @@ class PortfolioDataSubject implements PersonalDataHook {
 			.query((rs, i) -> Map.<String, Object>of("itemId", rs.getObject("item_id").toString(), "text", rs.getString("body"),
 					"createdAt", rs.getTimestamp("created_at").toInstant().toString()))
 			.list();
-		if (own.isEmpty() && comments.isEmpty()) {
+		// t1 portfolio (M20): the person's own collections (title, description, items by id) and the feedback text they wrote as a teacher
+		List<Map<String, Object>> collections = this.jdbc.sql("""
+				select c.id, c.school_id, c.collection_type, c.title, c.description, c.status, c.visibility, c.created_at, c.submitted_at,
+				       c.reviewed_at,
+				       coalesce((select array_agg(ci.item_id::text order by ci.sort_order) from portfolio_collection_items ci
+				                 where ci.collection_id = c.id), '{}') as items
+				from portfolio_collections c where c.student_id = :id and c.deleted_at is null order by c.created_at""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("id", rs.getObject("id").toString());
+				row.put("schoolId", rs.getObject("school_id").toString());
+				row.put("type", rs.getString("collection_type"));
+				put(row, "title", rs.getString("title"));
+				put(row, "description", rs.getString("description"));
+				row.put("status", rs.getString("status"));
+				row.put("audience", rs.getString("visibility"));
+				row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+				put(row, "submittedAt", instant(rs.getTimestamp("submitted_at")));
+				put(row, "reviewedAt", instant(rs.getTimestamp("reviewed_at")));
+				row.put("itemIds", List.of((String[]) rs.getArray("items").getArray()));
+				return row;
+			})
+			.list();
+		List<Map<String, Object>> feedback = this.jdbc.sql("""
+				select f.item_id, f.body, f.created_at from portfolio_feedback f
+				where f.author_id = :id and f.status = 'PUBLISHED' and f.body is not null order by f.created_at""")
+			.param("id", id)
+			.query((rs, i) -> Map.<String, Object>of("itemId", rs.getObject("item_id").toString(), "text", rs.getString("body"),
+					"createdAt", rs.getTimestamp("created_at").toInstant().toString()))
+			.list();
+		if (own.isEmpty() && comments.isEmpty() && collections.isEmpty() && feedback.isEmpty()) {
 			return ExportSection.empty(module());
 		}
 		Map<String, Object> data = new LinkedHashMap<>();
 		data.put("items", own);
 		data.put("commentsWritten", comments);
+		data.put("collections", collections);
+		data.put("feedbackWritten", feedback);
 		return new ExportSection(module(), data);
 	}
 
@@ -144,10 +177,46 @@ class PortfolioDataSubject implements PersonalDataHook {
 			}
 			this.retention.remove(item.id());
 		}
+		// t1 portfolio (M20): the person's collections go with their items (a school under a legal hold keeps them)
+		List<UUID> collections = this.jdbc.sql("""
+				select id from portfolio_collections where student_id = :id and not (school_id = any(:held)) order by id for update""")
+			.param("id", id)
+			.param("held", context.heldSchools().toArray(UUID[]::new))
+			.query(UUID.class)
+			.list();
+		for (UUID collection : collections) {
+			this.retention.removeCollection(collection);
+			any = true;
+		}
+		boolean collectionHeld = this.jdbc.sql("select exists (select 1 from portfolio_collections where student_id = :id and school_id = any(:held))")
+			.param("id", id)
+			.param("held", context.heldSchools().toArray(UUID[]::new))
+			.query(Boolean.class)
+			.single();
+		if (collectionHeld) {
+			kept.add(RetainedReason.LEGAL_HOLD);
+		}
 		any |= this.jdbc.sql("""
-				delete from portfolios p where p.student_id = :id and not exists (select 1 from portfolio_items i where i.portfolio_id = p.id)""")
+				delete from portfolios p where p.student_id = :id and not exists (select 1 from portfolio_items i where i.portfolio_id = p.id)
+				  and not exists (select 1 from portfolio_collections c where c.portfolio_id = p.id)""")
 			.param("id", id)
 			.update() > 0;
+		// the feedback the person wrote as a teacher loses its text (not on held items: it is evidence there)
+		int feedback = this.jdbc.sql("""
+				update portfolio_feedback f set status = 'RETRACTED', body = null, rubric_id = null, rubric_title = null, score = null,
+				  max_score = null, retracted_at = now(), updated_at = now()
+				from portfolio_items i
+				where f.item_id = i.id and f.author_id = :id and f.status = 'PUBLISHED' and i.moderation_case_id is null
+				  and not (i.school_id = any(:held))""")
+			.param("id", id)
+			.param("held", context.heldSchools().toArray(UUID[]::new))
+			.update();
+		this.jdbc.sql("""
+				delete from portfolio_feedback_scores s using portfolio_feedback f where s.feedback_id = f.id and f.status = 'RETRACTED'
+				  and f.author_id = :id""")
+			.param("id", id)
+			.update();
+		any |= feedback > 0;
 		// the person's tags on other children's items (not on held items: tags are evidence there)
 		int tags = this.jdbc.sql("""
 				delete from portfolio_item_tags t using portfolio_items i
@@ -172,7 +241,10 @@ class PortfolioDataSubject implements PersonalDataHook {
 				  from portfolio_item_tags t join portfolio_items i on i.id = t.item_id where t.student_id = :id
 				  union all
 				  select i.moderation_case_id is not null, i.school_id = any(:held)
-				  from portfolio_comments c join portfolio_items i on i.id = c.item_id where c.author_id = :id and c.body is not null)
+				  from portfolio_comments c join portfolio_items i on i.id = c.item_id where c.author_id = :id and c.body is not null
+				  union all
+				  select i.moderation_case_id is not null, i.school_id = any(:held)
+				  from portfolio_feedback f join portfolio_items i on i.id = f.item_id where f.author_id = :id and f.status = 'PUBLISHED')
 				select coalesce(bool_or(held), false), coalesce(bool_or(legal), false) from mine""")
 			.param("id", id)
 			.param("held", context.heldSchools().toArray(UUID[]::new))

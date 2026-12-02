@@ -14,6 +14,7 @@ import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.portfolio.PortfolioItemReviewed;
 import com.nemaz.school.portfolio.application.PortfolioModels.ItemRow;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioDecision;
+import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioFeatureScope;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioItemView;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioReviewRequest;
 import com.nemaz.school.portfolio.application.PortfolioModels.PortfolioStatus;
@@ -162,22 +163,37 @@ public class PortfolioReviewService {
 
 	/** Features or unfeatures an APPROVED item (reviewers); repeating the same setting changes nothing. */
 	@Transactional
-	public PortfolioItemView feature(CurrentUser user, UUID schoolId, UUID itemId, boolean featured) {
+	public PortfolioItemView feature(CurrentUser user, UUID schoolId, UUID itemId, boolean featured, PortfolioFeatureScope requested) {
 		ItemRow item = reviewable(user, schoolId, itemId);
 		item = lock(itemId);
 		if (item.status() != PortfolioStatus.APPROVED) {
 			throw ApiException.conflict("portfolio.invalid_state");
 		}
-		if (item.featured() != featured) {
-			this.jdbc.sql("update portfolio_items set is_featured = :f, updated_at = :t where id = :id")
+		// M20 (rule book P13): a feature for the whole school (or the removal of one) is for the holders of school.portfolios.review; the
+		// teachers of the class feature for the class. The mark never widens an audience: the showcases apply the item's own visibility.
+		PortfolioFeatureScope scope = (requested != null) ? requested : PortfolioFeatureScope.CLASS;
+		if (featured && scope == PortfolioFeatureScope.SCHOOL) {
+			this.access.requireFull(schoolId);
+		}
+		boolean schoolLevel = (featured && scope == PortfolioFeatureScope.SCHOOL)
+				|| (item.featured() && item.featuredScope() == PortfolioFeatureScope.SCHOOL);
+		if (schoolLevel && (featured != item.featured() || scope != item.featuredScope()) && !this.audience.oversees(user, schoolId)) {
+			throw ApiException.forbidden("portfolio.feature_school_not_allowed");
+		}
+		boolean changed = (item.featured() != featured) || (featured && item.featuredScope() != scope);
+		if (changed) {
+			this.jdbc.sql("update portfolio_items set is_featured = :f, featured_scope = :scope, updated_at = :t where id = :id")
 				.param("f", featured)
+				.param("scope", featured ? scope.name() : PortfolioFeatureScope.CLASS.name())
 				.param("t", Timestamp.from(this.clock.instant()))
 				.param("id", itemId)
 				.update();
-			this.ledger.append(itemId, featured ? "FEATURED" : "UNFEATURED", item.status(), item.status(), user.userId(), null);
+			this.ledger.append(itemId, featured ? "FEATURED" : "UNFEATURED", item.status(), item.status(), user.userId(),
+					featured ? scope.name() : null);
 			this.audit.record(AuditEntry.of(featured ? "portfolio.item.feature" : "portfolio.item.unfeature", AuditOutcome.SUCCESS)
 				.target("portfolio_item", itemId)
-				.school(schoolId));
+				.school(schoolId)
+				.metadata("scope", featured ? scope.name() : "NONE"));
 		}
 		return view(user, itemId);
 	}

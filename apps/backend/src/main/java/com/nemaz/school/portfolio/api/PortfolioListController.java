@@ -80,6 +80,22 @@ public class PortfolioListController {
 		return this.queries.schoolGallery(CurrentUser.require(), schoolId, cursor, limit);
 	}
 
+	@GetMapping(SCHOOL + "/classes/{classId}/portfolio/featured")
+	@Operation(operationId = "listClassPortfolioFeatured",
+			summary = "The class's showcase (M20): APPROVED items of the class that a reviewer featured, whose effective visibility is CLASS or SCHOOL, for the class's students and teachers (BASIC student data only). A feature never widens an audience. 403 portfolio.full_disabled while the full portfolio is off")
+	public CursorPage<PortfolioItemView> classFeatured(@PathVariable UUID schoolId, @PathVariable UUID classId,
+			@RequestParam(required = false) String cursor, @RequestParam(required = false) Integer limit) {
+		return this.queries.classFeatured(CurrentUser.require(), schoolId, classId, cursor, limit);
+	}
+
+	@GetMapping(SCHOOL + "/portfolio/featured")
+	@Operation(operationId = "listSchoolPortfolioFeatured",
+			summary = "The school's showcase (M20): APPROVED items featured for the school (by holders of school.portfolios.review) whose effective visibility is SCHOOL, for the school's ACTIVE students and staff (never guardians of other children). 403 portfolio.full_disabled while the full portfolio is off")
+	public CursorPage<PortfolioItemView> schoolFeatured(@PathVariable UUID schoolId, @RequestParam(required = false) String cursor,
+			@RequestParam(required = false) Integer limit) {
+		return this.queries.schoolFeatured(CurrentUser.require(), schoolId, cursor, limit);
+	}
+
 	@GetMapping(SCHOOL + "/portfolio/capabilities")
 	@Operation(operationId = "getPortfolioCapabilities",
 			summary = "What the caller may do in the school's portfolios: create (a student), quick-capture (classes), review, the school cap, supported and deferred item types")
