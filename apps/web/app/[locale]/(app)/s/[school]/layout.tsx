@@ -5,6 +5,7 @@ import { SchoolShell, SchoolShellSkeleton } from "@/components/app-shell/school-
 import { placeForSchool } from "@school/validation/country";
 import { SchoolPlaceProvider } from "@/components/display-place";
 import { IssuedCardsProvider } from "@/components/attendance/qr/issued-cards-context";
+import { IssuedIdCardsProvider } from "@/components/idcards/issued-id-cards-context";
 import { PointsProvider } from "@/components/points/points-provider";
 import { IssuedCodesProvider } from "@/components/school/issued-codes-context";
 import { SchoolProvider } from "@/components/school/school-context";
@@ -62,16 +63,18 @@ async function Workspace({
       >
         <IssuedCodesProvider>
           <IssuedCardsProvider>
-            <PointsProvider>
-              <SchoolShell
-                slug={school.slug}
-                schoolName={school.name}
-                items={navItems(access, { timetableEnabled, libraryEnabled, gradingEnabled })}
-                user={{ name: me.displayName, detail: roles.join(", ") || undefined }}
-              >
-                {children}
-              </SchoolShell>
-            </PointsProvider>
+            <IssuedIdCardsProvider>
+              <PointsProvider>
+                <SchoolShell
+                  slug={school.slug}
+                  schoolName={school.name}
+                  items={navItems(access, { timetableEnabled, libraryEnabled, gradingEnabled })}
+                  user={{ name: me.displayName, detail: roles.join(", ") || undefined }}
+                >
+                  {children}
+                </SchoolShell>
+              </PointsProvider>
+            </IssuedIdCardsProvider>
           </IssuedCardsProvider>
         </IssuedCodesProvider>
       </SchoolProvider>

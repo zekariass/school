@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartNoAxesColumnIcon, ClipboardCheckIcon, ImagesIcon, MegaphoneIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, TrophyIcon, CalendarDaysIcon } from "lucide-react";
+import { ChartNoAxesColumnIcon, ClipboardCheckIcon, HashIcon, ImagesIcon, MegaphoneIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, TrophyIcon, CalendarDaysIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -88,7 +88,7 @@ function useModuleLabel() {
  */
 export function SchoolSettingsView() {
   const t = useTranslations("school.settings");
-  const { school } = useSchool();
+  const { school, permissions } = useSchool();
   const textsOf = useSettingTexts();
   const [query, setQuery] = useState("");
   const [ownOnly, setOwnOnly] = useState(false);
@@ -160,12 +160,22 @@ export function SchoolSettingsView() {
           title={t("title")}
           description={t("subtitle")}
           actions={
-            <Button asChild variant="outline">
-              <Link href={`/s/${encodeURIComponent(school.slug)}/settings/numbers`}>
-                <ChartNoAxesColumnIcon className="size-4" aria-hidden />
-                {t("numbersLink")}
-              </Link>
-            </Button>
+            <>
+              {permissions.has(SP.idcardsManage) ? (
+                <Button asChild variant="outline">
+                  <Link href={`/s/${encodeURIComponent(school.slug)}/settings/student-numbers`}>
+                    <HashIcon className="size-4" aria-hidden />
+                    {t("studentNumbersLink")}
+                  </Link>
+                </Button>
+              ) : null}
+              <Button asChild variant="outline">
+                <Link href={`/s/${encodeURIComponent(school.slug)}/settings/numbers`}>
+                  <ChartNoAxesColumnIcon className="size-4" aria-hidden />
+                  {t("numbersLink")}
+                </Link>
+              </Button>
+            </>
           }
         />
         {body}

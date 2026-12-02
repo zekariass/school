@@ -66,6 +66,15 @@ describe("navItems", () => {
     expect(navItems(schoolAccess(guardianAdmin, "sunrise"))).toEqual(["dashboard", "families", "features"]);
   });
 
+  it("shows ID cards only with school.idcards.manage (the menu hides it where the school has the feature off)", () => {
+    const manager: MeLike = {
+      scopes: [{ scope: { type: "SCHOOL" }, schoolSlug: "sunrise", permissions: ["school.read", "school.idcards.manage"] }],
+    };
+    expect(navItems(schoolAccess(manager, "sunrise"))).toEqual(["dashboard", "idcards", "features"]);
+    expect(navItems(schoolAccess(schoolAdmin, "sunrise"))).not.toContain("idcards");
+    expect(navItems(schoolAccess(teacher, "sunrise"))).not.toContain("idcards");
+  });
+
   it("shows a campus administrator the classes and the read-only features", () => {
     const campus: MeLike = {
       scopes: [{ scope: { type: "CAMPUS" }, schoolSlug: "sunrise", permissions: ["school.read", "class.manage"] }],

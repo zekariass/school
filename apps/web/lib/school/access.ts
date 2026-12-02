@@ -34,6 +34,7 @@ export const SP = {
   feesManage: "school.fees.manage",
   timetableManage: "school.timetable.manage",
   libraryManage: "school.library.manage",
+  idcardsManage: "school.idcards.manage",
   gradingManage: "school.grading.manage",
 } as const;
 
@@ -105,6 +106,7 @@ export type NavId =
   | "fees"
   | "timetable"
   | "library"
+  | "idcards"
   | "grading"
   | "policies";
 
@@ -157,6 +159,9 @@ export function navItems(access: SchoolAccess, options: NavOptions = {}): NavId[
   if (options.timetableEnabled && canOpenTimetable(access)) items.push("timetable");
   // The digital library: members who work at the school and library managers, and only where the school has it on.
   if (options.libraryEnabled && canOpenLibrary(access)) items.push("library");
+  // ID cards and student numbers: holders of `school.idcards.manage`. The menu hides the item while the school has the feature off
+  // (`useIdCardsAvailable`): the API answers 403 `idcard.feature_disabled` then.
+  if (can(SP.idcardsManage)) items.push("idcards");
   // Grading schemes and rubrics: holders of `school.grading.manage`, and only where the school has grading on (teachers use the class page's Grades tab).
   if (options.gradingEnabled && canManageGrading(access)) items.push("grading");
   if (can(SP.policies)) items.push("policies");
@@ -279,6 +284,7 @@ export const NAV_PATH: Record<NavId, string> = {
   fees: "fees",
   timetable: "timetable",
   library: "library",
+  idcards: "id-cards",
   grading: "grading",
   policies: "policies",
 };
