@@ -2163,6 +2163,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/tutors/listing-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listings waiting for review (headline, bio, photo, subjects), oldest first, keyset paged */
+        get: operations["listTutorListingReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/verification-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Submitted verification requests of one status (default PENDING_REVIEW; DRAFT is refused), oldest first, keyset paged */
+        get: operations["listTutorVerificationRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/verification-requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One submitted request with its documents (media ids: the files are read through the media API, which audits each read) and the tutor's qualifications. Rate limited and audited (tutor.review.read). 404 tutor.request_not_found (also for a draft); 403 tutor.review_own */
+        get: operations["getTutorVerificationRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/verification-requests/{requestId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify, ask for more information or reject a pending request. VERIFY needs every mandatory document accepted (409 tutor.documents_not_accepted); NEEDS_INFO and REJECT need a reason code. The tutor learns the status and the code; the note is internal. 409 tutor.request_not_pending */
+        post: operations["decideTutorVerificationRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/verification-requests/{requestId}/documents/{requirementCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Accept or reject one document of a pending request (a rejection needs a reason code). 409 tutor.request_not_pending */
+        put: operations["decideTutorDocument"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/verification-requests/{requestId}/qualifications/{qualificationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Verify or reject one qualification of the tutor of a pending request (a rejection needs a reason code). 409 tutor.request_not_pending */
+        put: operations["decideTutorQualification"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/{tutorId}/listing/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve (LISTED) or reject (back to DRAFT, with a reason code) the listing text and photo of one content revision. 409 tutor.listing_not_pending / tutor.not_verified / tutor.listing_changed */
+        post: operations["decideTutorListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/{tutorId}/reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End a suspension: the tutor returns to what the last review said. 409 tutor.not_suspended */
+        post: operations["reinstateTutor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/{tutorId}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a tutor out of the directory at once (verification becomes SUSPENDED, audited with a reason code). 409 tutor.already_suspended */
+        post: operations["suspendTutor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/users": {
         parameters: {
             query?: never;
@@ -3544,6 +3697,113 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/classes/{classId}/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The assessments of a class, newest first, with how many marks are in (a subject teacher sees only their subjects) */
+        get: operations["listAssessments"];
+        put?: never;
+        /** A new assessment (EXAM, PROJECT, PARTICIPATION or CUSTOM) in a class. 400 grading.type_not_supported / subject_invalid / period_invalid / scheme_invalid / rubric_invalid / rubric_max_mismatch / max_score_required; 403 grading.subject_not_allowed; 409 grading.class_archived */
+        post: operations["createAssessment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One assessment of the class. 404 grading.assessment_not_found */
+        get: operations["getAssessment"];
+        put?: never;
+        post?: never;
+        /** Deletes an assessment that is not published and has no marks. 409 grading.assessment_published / grading.assessment_has_results */
+        delete: operations["deleteAssessment"];
+        options?: never;
+        head?: never;
+        /** Changes an assessment that is not published; absent fields stay. 409 grading.assessment_published; grading.assessment_has_results for the maximum, scheme and rubric once a result row exists */
+        patch: operations["updateAssessment"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId}/objectives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The learning objectives the assessment is tagged with (empty while the school's curriculum feature is off). Whoever may read the assessment */
+        get: operations["getAssessmentObjectives"];
+        /** Makes the assessment's learning objectives exactly the given ones. When its results are published each mark becomes learning evidence (not mastery) for every objective. 409 grading.assessment_published; 403 curriculum.feature_disabled; 422 curriculum.objective_unavailable / curriculum.too_many_tags */
+        put: operations["putAssessmentObjectives"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Releases the marks of the assessment to the students and their guardians (ACTIVE, unrestricted links with academics) and tells them generically. 409 grading.nothing_to_publish / grading.assessment_published. A published assessment cannot change */
+        post: operations["publishAssessmentResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An assessment with the class's ACTIVE students and every result entered, published or not (only the people who grade the class). Each result carries the version to send back as expectedVersion */
+        get: operations["getAssessmentResults"];
+        /** Enters up to 200 results of an assessment in one call (the gradebook's bulk write). Each entry is answered on its own: SAVED, UNCHANGED, CONFLICT (the stored result is newer than expectedVersion: nothing is overwritten and the current result comes back) or REJECTED with a code. Always 200 when the request is well formed. 409 grading.assessment_published / grading.assessment_not_gradable; 400 grading.duplicate_entry */
+        put: operations["putAssessmentResults"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes published results back (school.grading.manage, with a reason code): families stop seeing them, and the published period grades built on them go back to drafts. 409 grading.assessment_not_published */
+        post: operations["unpublishAssessmentResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/classes/{classId}/assignments": {
         parameters: {
             query?: never;
@@ -3681,6 +3941,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/classes/{classId}/gradebook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The grid of a class: ACTIVE students, the newest 60 assessments (of one subject and period when asked; a subject teacher sees only their subjects), every result, and the period grades when both a subject and a period are given */
+        get: operations["getGradebook"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/classes/{classId}/group-sets": {
         parameters: {
             query?: never;
@@ -3797,6 +4074,109 @@ export interface paths {
         /** Print parent codes (home connection) for students of the class (default: all ACTIVE students): one code per student for up to guardians.parent_code.max_uses adults within guardians.parent_code.ttl_days; the student's previous live code is revoked. Links made with a code are always PENDING. The codes are in this response only (Cache-Control: no-store); do not send an Idempotency-Key */
         post: operations["issueParentCodes"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-grades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The period grades of a subject and academic period of a class (drafts and published) */
+        get: operations["listPeriodGrades"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-grades/compute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** (Re)computes the period grades of every ACTIVE student of the class for a subject and period from the weights of its assessments, starting from the marks (never by deltas); overrides stay. 409 grading.period_grades_published */
+        post: operations["computePeriodGrades"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-grades/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recomputes, then releases the period lines that have a score to the students and their guardians. 409 grading.period_has_unpublished (an assessment of the period with a weight is not published yet) / grading.nothing_to_publish / grading.period_grades_published */
+        post: operations["publishPeriodGrades"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-grades/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes published period lines back (school.grading.manage, with a reason code). 409 grading.period_not_published */
+        post: operations["unpublishPeriodGrades"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-grades/{periodGradeId}/comment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The teacher's comment on a period line (empty clears it) */
+        put: operations["commentPeriodGrade"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-grades/{periodGradeId}/override": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The teacher's own score (0 to 100) for a period line, with a reason code; audited. 409 grading.period_grades_published / grading.result_changed */
+        put: operations["overridePeriodGrade"];
+        post?: never;
+        /** Takes the teacher's override back: the computed score counts again */
+        delete: operations["clearPeriodGradeOverride"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4991,6 +5371,165 @@ export interface paths {
         head?: never;
         /** Change a grade level, or deactivate it */
         patch: operations["updateGradeLevel"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/grading/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the school has grading switched on and what the caller may do with it, for menus. 404 unless the caller belongs to the school or guards one of its students; a school without grading answers enabled=false */
+        get: operations["getGradingCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/grading/period-grades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The child's published period grades (at most 300, newest period first). A student reads their own; a guardian passes studentId. 404 grading.student_not_found */
+        get: operations["listPublishedPeriodGrades"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/grading/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The child's published results, newest first. A student reads their own; a guardian passes studentId. 404 grading.student_not_found; 400 grading.student_required */
+        get: operations["listPublishedResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/grading/rubrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rubrics the caller may use: their own and those shared with the school (a grading manager sees all). Members of the school */
+        get: operations["listGradingRubrics"];
+        put?: never;
+        /** A new rubric owned by the caller: a teacher of the school or a grading manager (403 grading.not_allowed otherwise) */
+        post: operations["createGradingRubric"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/grading/rubrics/{rubricId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One rubric the caller may use. 404 grading.rubric_not_found */
+        get: operations["getGradingRubric"];
+        /** Replaces a rubric of the caller (a grading manager: any). 409 grading.rubric_in_use once an assessment uses it; 403 grading.not_allowed for a rubric only shared with the caller */
+        put: operations["updateGradingRubric"];
+        post?: never;
+        /** Deletes a rubric of the caller (a grading manager: any) that no assessment uses. 409 grading.rubric_in_use */
+        delete: operations["deleteGradingRubric"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/grading/schemes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's grading schemes (the default first) and the default templates of the school's country, each with its bands (highest first). A mark is scaled to the scheme's scale and belongs to the band with the highest minimum at or below it. Members of the school */
+        get: operations["listGradingSchemes"];
+        put?: never;
+        /** A new grading scheme of the school (school.grading.manage). 400 grading.band_invalid / grading.bands_overlap; 409 grading.scheme_name_taken */
+        post: operations["createGradingScheme"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/grading/schemes/from-template/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copies a template of the school's country, bands included, into a scheme of the school that it can change (school.grading.manage). 404 grading.scheme_not_found; 409 grading.scheme_name_taken */
+        post: operations["copyGradingSchemeTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/grading/schemes/{schemeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One scheme of the school or template of its country. 404 grading.scheme_not_found */
+        get: operations["getGradingScheme"];
+        /** Replaces the name, type, scale and bands of one of the school's schemes (school.grading.manage). What was already marked keeps its labels. 409 grading.template_read_only for a template */
+        put: operations["updateGradingScheme"];
+        post?: never;
+        /** Deletes a scheme of the school that no assessment uses (school.grading.manage). 409 grading.scheme_in_use / grading.template_read_only */
+        delete: operations["deleteGradingScheme"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/grading/schemes/{schemeId}/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Makes one of the school's schemes its default: used by assessments that name none and by period grades (school.grading.manage) */
+        post: operations["setDefaultGradingScheme"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/schools/{schoolId}/guardian-invitations/{invitationId}/revoke": {
@@ -7536,6 +8075,180 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutors/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the tutor directory is on for the caller's country, whether the caller has a tutor profile and may create one. Always answers; enabled=false means: show nothing about tutors */
+        get: operations["getTutorCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own tutor profile with its subjects, languages and qualifications. 404 tutor.profile_not_found */
+        get: operations["getMyTutorProfile"];
+        put?: never;
+        /** Create the caller's tutor profile. Needs an adult account (a plain, active, phone-verified account that is not and never was a student) and the declaration adultConfirmed=true. 403 tutor.directory_disabled / tutor.not_eligible, 400 tutor.country_not_available / tutor.adult_confirmation_required, 409 tutor.profile_exists */
+        post: operations["createTutorProfile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change headline, bio, years of experience, photo (an AVATAR upload of the caller) or, before a first submission, the country. A change of headline, bio or photo sends a LISTED listing back to review. 409 tutor.country_locked */
+        patch: operations["updateMyTutorProfile"];
+        trace?: never;
+    };
+    "/api/v1/tutors/me/languages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the list of languages (at most 10, enabled languages only). 400 tutor.language_invalid */
+        put: operations["replaceMyTutorLanguages"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/listing/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the listing text and photo for review (verified tutors only, headline and bio filled). 409 tutor.not_verified / tutor.listing_incomplete / tutor.listing_already_submitted / tutor.listing_not_draft */
+        post: operations["submitMyTutorListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/qualifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a qualification (at most 20), optionally with its document (a READY VERIFICATION_DOC upload of the caller). A verified tutor goes back to review (returnedToReview in the answer). 409 tutor.qualification_limit / tutor.document_in_use */
+        post: operations["addMyTutorQualification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/qualifications/{qualificationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a qualification; a verified tutor goes back to review */
+        delete: operations["deleteMyTutorQualification"];
+        options?: never;
+        head?: never;
+        /** Change a qualification (absent fields stay); its review status returns to PENDING and a verified tutor goes back to review */
+        patch: operations["updateMyTutorQualification"];
+        trace?: never;
+    };
+    "/api/v1/tutors/me/subjects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the list of subjects (at most 20, unique ignoring case). 400 tutor.subject_invalid */
+        put: operations["replaceMyTutorSubjects"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The country's verification requirements with the caller's documents, the open (or last) request, its status and reason code, and what is left to do. Never the reviewer's notes or identity */
+        get: operations["getMyTutorVerification"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/verification/documents/{requirementCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put a document (a READY VERIFICATION_DOC upload of the caller, uploaded into the caller's own account context) into the open request for one requirement; a replaced document goes back to PENDING. 409 tutor.request_locked while the request waits for review, media.scan_pending / media.quarantined for a file that is not READY, tutor.document_in_use; 403 tutor.suspended */
+        put: operations["attachMyTutorDocument"];
+        post?: never;
+        /** Take the document of one requirement out of the open request (draft or asked-for-more only). 404 tutor.document_not_found, 409 tutor.request_locked */
+        delete: operations["detachMyTutorDocument"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/verification/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the open request to the platform's reviewers. Every mandatory requirement needs its document and no document may still be rejected. 409 tutor.nothing_to_submit / tutor.documents_missing / tutor.documents_rejected; rate limited */
+        post: operations["submitMyTutorVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8079,6 +8792,10 @@ export interface components {
             /** Format: uuid */
             studentId: string;
             studentName: string;
+        };
+        AttachTutorDocumentRequest: {
+            /** Format: uuid */
+            mediaId: string;
         };
         AttachmentView: {
             media?: components["schemas"]["MediaSummary"];
@@ -9441,6 +10158,14 @@ export interface components {
             color?: string;
             name: string;
         };
+        CreateTutorProfileRequest: {
+            adultConfirmed: boolean;
+            bio?: string;
+            countryCode: string;
+            headline?: string;
+            /** Format: int32 */
+            yearsExperience?: number;
+        };
         CreateUserRequest: {
             country?: string;
             displayName?: string;
@@ -9751,6 +10476,16 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageGradingAssessment: {
+            items: components["schemas"]["GradingAssessment"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageGradingFamilyResult: {
+            items: components["schemas"]["GradingFamilyResult"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageGuardianInvoiceSummary: {
             items: components["schemas"]["GuardianInvoiceSummary"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -9923,6 +10658,16 @@ export interface components {
         };
         CursorPageTimelineItem: {
             items: components["schemas"]["TimelineItem"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutorListingReviewItem: {
+            items: components["schemas"]["TutorListingReviewItem"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutorReviewQueueItem: {
+            items: components["schemas"]["TutorReviewQueueItem"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -10337,6 +11082,428 @@ export interface components {
             name: string;
             /** Format: int32 */
             sequence: number;
+        };
+        GradingAssessment: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** Format: date */
+            assessedOn?: string;
+            /** @enum {string} */
+            assessmentType: "QUIZ" | "EXAM" | "ASSIGNMENT" | "PROJECT" | "PARTICIPATION" | "CUSTOM";
+            /** Format: uuid */
+            classId: string;
+            counts: components["schemas"]["GradingAssessmentCounts"];
+            /** Format: uuid */
+            gradingSchemeId?: string;
+            /** Format: uuid */
+            id: string;
+            maxScore?: number;
+            /** Format: date-time */
+            resultsPublishedAt?: string;
+            /** Format: uuid */
+            rubricId?: string;
+            /** @enum {string} */
+            status: "DRAFT" | "OPEN" | "GRADING" | "PUBLISHED";
+            /** Format: uuid */
+            subjectId?: string;
+            title: string;
+            /** Format: int32 */
+            version: number;
+            weight?: number;
+        };
+        /** @description How the class stands: students of the class, marks entered, absent, excused */
+        GradingAssessmentCounts: {
+            /** Format: int32 */
+            absent: number;
+            /** Format: int32 */
+            excused: number;
+            /** Format: int32 */
+            marked: number;
+            /** Format: int32 */
+            students: number;
+        };
+        /** @description An assessment of a class: an offline EXAM, a PROJECT, PARTICIPATION or a CUSTOM task (QUIZ and ASSIGNMENT are created by their own modules). maxScore is required (or taken from the rubric); weight is its share in the period grade (null or 0: not counted). subjectId is one of the class's subjects (none: only the class's lead and co-teachers and managers may grade it, and the period grade does not count it). gradingSchemeId is a scheme of the school (none: the school's default, else the country's). */
+        GradingAssessmentRequest: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** Format: date */
+            assessedOn?: string;
+            /** @enum {string} */
+            assessmentType: "QUIZ" | "EXAM" | "ASSIGNMENT" | "PROJECT" | "PARTICIPATION" | "CUSTOM";
+            /** Format: uuid */
+            gradingSchemeId?: string;
+            maxScore?: number;
+            /** Format: uuid */
+            rubricId?: string;
+            /** Format: uuid */
+            subjectId?: string;
+            title: string;
+            weight?: number;
+        };
+        /** @description An assessment with the results of every ACTIVE student of its class, in roster order; a student with no result yet has none in the list */
+        GradingAssessmentResults: {
+            assessment: components["schemas"]["GradingAssessment"];
+            /** @description The caller may enter marks for this assessment */
+            canWrite: boolean;
+            results: components["schemas"]["GradingResult"][];
+            students: components["schemas"]["GradingGradebookStudent"][];
+        };
+        /** @description Changes an assessment that is not published; absent fields stay. The maximum, the scheme and the rubric can change only while no mark is entered. weight 0 takes the assessment out of the period grade. */
+        GradingAssessmentUpdateRequest: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** Format: date */
+            assessedOn?: string;
+            /** Format: uuid */
+            gradingSchemeId?: string;
+            maxScore?: number;
+            /** Format: uuid */
+            rubricId?: string;
+            title?: string;
+            weight?: number;
+        };
+        GradingBand: {
+            gpaValue?: number;
+            /** Format: uuid */
+            id: string;
+            label: string;
+            maxValue: number;
+            minValue: number;
+            /** Format: int32 */
+            sortOrder: number;
+        };
+        /** @description One band: the label shown (A, B+, Excellent), the lowest and highest value on the scheme's scale, and optional points */
+        GradingBandRequest: {
+            gpaValue?: number;
+            label: string;
+            maxValue: number;
+            minValue: number;
+        };
+        /** @description What the caller may do with grading in the school, for menus (the API decides again on every call) */
+        GradingCapabilities: {
+            /** @description Holds school.grading.manage: schemes, rubrics, any class, unpublishing */
+            canManage: boolean;
+            /** @description Holds school.grading.read or manage: reads every class's marks */
+            canReadAll: boolean;
+            enabled: boolean;
+            /** @description Guards an ACTIVE student of the school (ACTIVE link, not custody-restricted, academics allowed) */
+            guardian: boolean;
+            /** @description Is an ACTIVE student of the school: reads own published results */
+            student: boolean;
+            /** @description Is an ACTIVE LEAD, CO_TEACHER or SUBJECT_TEACHER of a class of the school: the gradebook */
+            teaches: boolean;
+        };
+        /** @description A published period line of the child: the score that counts and its label */
+        GradingFamilyPeriodGrade: {
+            /** Format: uuid */
+            academicPeriodId: string;
+            /** Format: uuid */
+            classId: string;
+            className?: string;
+            gradeLabel?: string;
+            periodName?: string;
+            /** Format: date-time */
+            publishedAt: string;
+            score?: number;
+            /** Format: uuid */
+            subjectId: string;
+            subjectName?: string;
+            teacherComment?: string;
+        };
+        /** @description A published result of the child (never a classmate's, never an average or a rank) */
+        GradingFamilyResult: {
+            absent: boolean;
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** Format: date */
+            assessedOn?: string;
+            /** Format: uuid */
+            assessmentId: string;
+            /** @enum {string} */
+            assessmentType: "QUIZ" | "EXAM" | "ASSIGNMENT" | "PROJECT" | "PARTICIPATION" | "CUSTOM";
+            /** Format: uuid */
+            classId: string;
+            className?: string;
+            excused: boolean;
+            feedback?: string;
+            gradeLabel?: string;
+            maxScore?: number;
+            /** Format: date-time */
+            publishedAt: string;
+            rubricScores: components["schemas"]["GradingFamilyRubricScore"][];
+            score?: number;
+            /** Format: uuid */
+            subjectId?: string;
+            subjectName?: string;
+            title: string;
+        };
+        GradingFamilyRubricScore: {
+            comment?: string;
+            criterionTitle?: string;
+            levelLabel?: string;
+            points: number;
+        };
+        /** @description The grid of a class: its ACTIVE students, the assessments (of one subject and period when asked; a subject teacher sees only their own subjects), every result and the period grades of the same subject and period. canWrite per assessment says which columns the caller may edit. */
+        GradingGradebook: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            assessments: components["schemas"]["GradingGradebookAssessment"][];
+            /** Format: uuid */
+            classId: string;
+            periodGrades: components["schemas"]["GradingPeriodGrade"][];
+            results: components["schemas"]["GradingResult"][];
+            students: components["schemas"]["GradingGradebookStudent"][];
+            /** Format: uuid */
+            subjectId?: string;
+        };
+        GradingGradebookAssessment: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** Format: date */
+            assessedOn?: string;
+            /** @enum {string} */
+            assessmentType: "QUIZ" | "EXAM" | "ASSIGNMENT" | "PROJECT" | "PARTICIPATION" | "CUSTOM";
+            canWrite: boolean;
+            /** Format: uuid */
+            id: string;
+            maxScore?: number;
+            /** @enum {string} */
+            status: "DRAFT" | "OPEN" | "GRADING" | "PUBLISHED";
+            /** Format: uuid */
+            subjectId?: string;
+            title: string;
+            weight?: number;
+        };
+        GradingGradebookStudent: {
+            displayName: string;
+            /** Format: uuid */
+            studentId: string;
+        };
+        /** @description Makes the assessment's learning objectives exactly these (empty removes them all); at most 50, from an ACTIVE curriculum version in force that the school's education system allows */
+        GradingObjectivesRequest: {
+            objectiveIds: string[];
+        };
+        /** @description The teacher's own score for the period (a percentage, 0 to 100) with a reason code; the computed score stays and is recomputed, the override stays until it is taken back */
+        GradingOverrideRequest: {
+            /** Format: int32 */
+            expectedVersion?: number;
+            finalScore: number;
+            /** @enum {string} */
+            reasonCode: "CORRECTION" | "MODERATION" | "EXTRA_WORK" | "POLICY" | "OTHER";
+        };
+        /** @description The teacher's comment on the period line (empty clears it) */
+        GradingPeriodCommentRequest: {
+            teacherComment: string;
+        };
+        /** @description The result of a computation: the lines (every ACTIVE student of the class) and how many assessments counted */
+        GradingPeriodComputed: {
+            /** Format: int32 */
+            countedAssessments: number;
+            periodGrades: components["schemas"]["GradingPeriodGrade"][];
+        };
+        /** @description A student's line for a subject and period: computed score, the teacher's override, the label of the score that counts */
+        GradingPeriodGrade: {
+            /** Format: uuid */
+            academicPeriodId: string;
+            computedScore?: number;
+            finalScore?: number;
+            gradeLabel?: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            overrideReasonCode?: "CORRECTION" | "MODERATION" | "EXTRA_WORK" | "POLICY" | "OTHER";
+            /** Format: date-time */
+            publishedAt?: string;
+            /** @description The score that counts: the override, else the computed one */
+            score?: number;
+            /** @enum {string} */
+            status: "DRAFT" | "FINAL" | "PUBLISHED";
+            /** Format: uuid */
+            studentId: string;
+            /** Format: uuid */
+            subjectId: string;
+            teacherComment?: string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @description A subject of a class in an academic period: the group a period grade is computed and published for */
+        GradingPeriodRequest: {
+            /** Format: uuid */
+            academicPeriodId: string;
+            /** Format: uuid */
+            subjectId: string;
+        };
+        GradingPeriodUnpublishRequest: {
+            /** Format: uuid */
+            academicPeriodId: string;
+            /** @enum {string} */
+            reasonCode: "ENTERED_IN_ERROR" | "CORRECTION" | "OTHER";
+            /** Format: uuid */
+            subjectId: string;
+        };
+        /** @description One student's result of one assessment, as the gradebook shows it to the people who may grade the class */
+        GradingResult: {
+            absent: boolean;
+            /** Format: uuid */
+            assessmentId: string;
+            excused: boolean;
+            feedback?: string;
+            gradeLabel?: string;
+            /** Format: date-time */
+            gradedAt?: string;
+            rubricScores: components["schemas"]["GradingRubricScore"][];
+            score?: number;
+            /** @enum {string} */
+            status: "DRAFT" | "FINAL" | "PUBLISHED";
+            /** Format: uuid */
+            studentId: string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @description The state of one student's result. A mark is a score from 0 to the assessment's maximum (at most two decimals), or absent, or excused, or none yet (all empty: clears the mark). With a rubric the score is computed from rubricScores and must not be sent. feedback: absent = unchanged, empty = cleared. expectedVersion is the version the editor saw (absent when the student had no result yet): a result that changed since is a CONFLICT and nothing is overwritten. */
+        GradingResultEntry: {
+            absent?: boolean;
+            excused?: boolean;
+            /** Format: int32 */
+            expectedVersion?: number;
+            feedback?: string;
+            rubricScores?: components["schemas"]["GradingRubricScoreEntry"][];
+            score?: number;
+            /** Format: uuid */
+            studentId: string;
+        };
+        /** @description What happened to one entry. SAVED and UNCHANGED carry the stored result; CONFLICT carries the result as it is now (version and all); REJECTED carries the code of the reason (grading.score_out_of_range, grading.score_invalid, grading.student_not_in_class, grading.result_invalid, grading.rubric_score_invalid) */
+        GradingResultOutcome: {
+            code?: string;
+            /** @enum {string} */
+            outcome: "SAVED" | "UNCHANGED" | "CONFLICT" | "REJECTED";
+            result?: components["schemas"]["GradingResult"];
+            /** Format: uuid */
+            studentId: string;
+        };
+        /** @description Up to 200 results of one assessment, saved together; each is answered on its own (a conflict or a refusal does not stop the others) */
+        GradingResultsRequest: {
+            entries: components["schemas"]["GradingResultEntry"][];
+        };
+        GradingResultsWritten: {
+            assessment: components["schemas"]["GradingAssessment"];
+            /** Format: int32 */
+            conflicts: number;
+            outcomes: components["schemas"]["GradingResultOutcome"][];
+            /** Format: int32 */
+            rejected: number;
+            /** Format: int32 */
+            saved: number;
+            /** Format: int32 */
+            unchanged: number;
+        };
+        GradingRubric: {
+            criteria: components["schemas"]["GradingRubricCriterion"][];
+            description?: string;
+            /** Format: uuid */
+            id: string;
+            /** @description An assessment uses it: its criteria and levels can no longer change */
+            inUse: boolean;
+            /** @description The most points the rubric can give */
+            maxPoints: number;
+            /** @description The caller owns it (and may change it) */
+            mine: boolean;
+            /** Format: uuid */
+            ownerId: string;
+            title: string;
+            /** @enum {string} */
+            visibility: "PRIVATE" | "SCHOOL";
+        };
+        GradingRubricCriterion: {
+            description?: string;
+            /** Format: uuid */
+            id: string;
+            levels: components["schemas"]["GradingRubricLevel"][];
+            /** Format: int32 */
+            sortOrder: number;
+            title: string;
+            weight: number;
+        };
+        GradingRubricCriterionRequest: {
+            description?: string;
+            levels: components["schemas"]["GradingRubricLevelRequest"][];
+            title: string;
+            weight?: number;
+        };
+        GradingRubricLevel: {
+            description?: string;
+            /** Format: uuid */
+            id: string;
+            label: string;
+            points: number;
+            /** Format: int32 */
+            sortOrder: number;
+        };
+        GradingRubricLevelRequest: {
+            description?: string;
+            label: string;
+            points: number;
+        };
+        /** @description A rubric: criteria (1 to 20), each with 2 to 10 levels worth points. The points of a mark are the level's points times the criterion's weight (default 1), summed; the most a rubric can give is the sum of each criterion's best level times its weight. PRIVATE rubrics are the owner's; SCHOOL rubrics may be used by every teacher of the school. */
+        GradingRubricRequest: {
+            criteria: components["schemas"]["GradingRubricCriterionRequest"][];
+            description?: string;
+            title: string;
+            /** @enum {string} */
+            visibility?: "PRIVATE" | "SCHOOL";
+        };
+        GradingRubricScore: {
+            comment?: string;
+            /** Format: uuid */
+            criterionId: string;
+            criterionTitle?: string;
+            /** Format: uuid */
+            levelId: string;
+            levelLabel?: string;
+            points: number;
+        };
+        /** @description The level chosen for one criterion of the assessment's rubric */
+        GradingRubricScoreEntry: {
+            comment?: string;
+            /** Format: uuid */
+            criterionId: string;
+            /** Format: uuid */
+            levelId: string;
+        };
+        GradingScheme: {
+            bands: components["schemas"]["GradingBand"][];
+            /** Format: uuid */
+            copiedFromId?: string;
+            /** @description The country of a template */
+            countryCode?: string;
+            /** @description The school's default scheme (or the country's default template): used when an assessment names none */
+            defaultScheme: boolean;
+            /** Format: uuid */
+            id: string;
+            maxValue: number;
+            name: string;
+            /** @enum {string} */
+            schemeType: "PERCENTAGE" | "NUMERIC" | "LETTER" | "GPA" | "PASS_FAIL" | "CUSTOM";
+            /** @description A country template (read only; copy it to change it) */
+            template: boolean;
+        };
+        /** @description Copies a country template into a scheme of the school; name defaults to the template's */
+        GradingSchemeCopyRequest: {
+            name?: string;
+        };
+        /** @description A grading scheme of the school: a name, a type, the scale of its bands (maxValue, default 100: a mark is scaled to it, so 34 of 40 is 85 on a scale of 100) and its bands. A value belongs to the band with the highest minimum at or below it; bands never overlap. makeDefault makes it the school's default scheme. */
+        GradingSchemeRequest: {
+            bands?: components["schemas"]["GradingBandRequest"][];
+            makeDefault?: boolean;
+            maxValue?: number;
+            name: string;
+            /** @enum {string} */
+            schemeType: "PERCENTAGE" | "NUMERIC" | "LETTER" | "GPA" | "PASS_FAIL" | "CUSTOM";
+        };
+        /** @description Takes published results back (school.grading.manage): the reason is a code, kept in the audit log */
+        GradingUnpublishRequest: {
+            /** @enum {string} */
+            reasonCode: "ENTERED_IN_ERROR" | "CORRECTION" | "OTHER";
         };
         /** @description A group as moderators and proposers see it: metadata only, never messages */
         GroupAdminView: {
@@ -14419,6 +15586,253 @@ export interface components {
             targetLanguage: string;
             text: string;
         };
+        /** @description What the caller's clients may offer. enabled=false means the directory is off for the caller's country: show nothing */
+        TutorCapabilities: {
+            countryCode?: string;
+            eligible?: boolean;
+            enabled?: boolean;
+            hasProfile?: boolean;
+        };
+        /** @description Accept or reject one document or qualification; a rejection needs a reason code */
+        TutorItemDecisionRequest: {
+            /** @enum {string} */
+            decision: "ACCEPTED" | "REJECTED";
+            /** @enum {string} */
+            reasonCode?: "INCOMPLETE" | "UNREADABLE" | "MISMATCH" | "EXPIRED" | "NOT_ACCEPTED" | "NOT_ELIGIBLE" | "OTHER";
+        };
+        TutorLanguageEntry: {
+            languageCode: string;
+            /** @enum {string} */
+            proficiency: "NATIVE" | "FLUENT" | "CONVERSATIONAL";
+        };
+        TutorLanguageView: {
+            languageCode?: string;
+            /** @enum {string} */
+            proficiency?: "NATIVE" | "FLUENT" | "CONVERSATIONAL";
+        };
+        /** @description The whole list of languages (at most 10; a language once) */
+        TutorLanguagesRequest: {
+            languages: components["schemas"]["TutorLanguageEntry"][];
+        };
+        /** @description Approve or reject the listing text and photo of one revision (409 tutor.listing_changed when the tutor changed it meanwhile); a rejection needs a reason code */
+        TutorListingDecisionRequest: {
+            /** Format: int32 */
+            contentRev: number;
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT";
+            /** @enum {string} */
+            reasonCode?: "INCOMPLETE" | "UNREADABLE" | "MISMATCH" | "EXPIRED" | "NOT_ACCEPTED" | "NOT_ELIGIBLE" | "OTHER";
+        };
+        /** @description A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name */
+        TutorListingReviewItem: {
+            bio?: string;
+            /** Format: int32 */
+            contentRev?: number;
+            countryCode?: string;
+            displayName?: string;
+            headline?: string;
+            /** Format: uuid */
+            photoMediaId?: string;
+            subjects?: string[];
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: uuid */
+            tutorId?: string;
+            /** @enum {string} */
+            verificationStatus?: "UNVERIFIED" | "PENDING_REVIEW" | "VERIFIED" | "SUSPENDED" | "REJECTED";
+            /** Format: int32 */
+            yearsExperience?: number;
+        };
+        /** @description The tutor's own profile. It never carries the reviewer's notes or identity, only reason codes */
+        TutorProfileView: {
+            bio?: string;
+            /** Format: int32 */
+            contentRev?: number;
+            countryCode?: string;
+            headline?: string;
+            languages?: components["schemas"]["TutorLanguageView"][];
+            /** Format: date-time */
+            listedAt?: string;
+            listingReasonCode?: string;
+            /** @enum {string} */
+            listingStatus?: "DRAFT" | "PENDING_REVIEW" | "LISTED" | "PAUSED" | "EXPIRED" | "SUSPENDED";
+            /** Format: uuid */
+            photoMediaId?: string;
+            qualifications?: components["schemas"]["TutorQualificationView"][];
+            returnedToReview?: boolean;
+            subjects?: components["schemas"]["TutorSubjectView"][];
+            /** Format: uuid */
+            tutorId?: string;
+            /** @enum {string} */
+            verificationStatus?: "UNVERIFIED" | "PENDING_REVIEW" | "VERIFIED" | "SUSPENDED" | "REJECTED";
+            /** Format: date-time */
+            verifiedAt?: string;
+            /** Format: int32 */
+            yearsExperience?: number;
+        };
+        TutorQualificationRequest: {
+            /** Format: uuid */
+            documentMediaId?: string;
+            institution?: string;
+            title: string;
+            /** @enum {string} */
+            type: "DEGREE" | "DIPLOMA" | "CERTIFICATE" | "TEACHING_LICENSE" | "EXPERIENCE";
+            /** Format: int32 */
+            yearAwarded?: number;
+        };
+        /** @description Changes a qualification; absent fields stay. clearDocument removes the document */
+        TutorQualificationUpdateRequest: {
+            clearDocument?: boolean;
+            /** Format: uuid */
+            documentMediaId?: string;
+            institution?: string;
+            title?: string;
+            /** @enum {string} */
+            type?: "DEGREE" | "DIPLOMA" | "CERTIFICATE" | "TEACHING_LICENSE" | "EXPERIENCE";
+            /** Format: int32 */
+            yearAwarded?: number;
+        };
+        /** @description A qualification of the tutor; status and reasonCode are the reviewer's decision (a code, never text) */
+        TutorQualificationView: {
+            /** Format: uuid */
+            documentMediaId?: string;
+            /** Format: uuid */
+            id?: string;
+            institution?: string;
+            reasonCode?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "VERIFIED" | "REJECTED";
+            title?: string;
+            /** @enum {string} */
+            type?: "DEGREE" | "DIPLOMA" | "CERTIFICATE" | "TEACHING_LICENSE" | "EXPERIENCE";
+            /** Format: int32 */
+            yearAwarded?: number;
+        };
+        /** @description Decide a request. VERIFY needs every mandatory document accepted; NEEDS_INFO and REJECT need a reason code. The note (at most 500 characters) is internal: the tutor never sees it */
+        TutorRequestDecisionRequest: {
+            /** @enum {string} */
+            decision: "VERIFY" | "NEEDS_INFO" | "REJECT";
+            note?: string;
+            /** @enum {string} */
+            reasonCode?: "INCOMPLETE" | "UNREADABLE" | "MISMATCH" | "EXPIRED" | "NOT_ACCEPTED" | "NOT_ELIGIBLE" | "OTHER";
+        };
+        /** @description One thing the country asks for, with the tutor's document for it */
+        TutorRequirementView: {
+            code?: string;
+            document?: components["schemas"]["TutorVerificationDocumentView"];
+            mandatory?: boolean;
+            name?: string;
+            requiresDocument?: boolean;
+        };
+        /** @description A submitted verification request as a reviewer sees it. Every read is audited and rate limited */
+        TutorReviewDetail: {
+            countryCode?: string;
+            displayName?: string;
+            documents?: components["schemas"]["TutorReviewDocumentView"][];
+            headline?: string;
+            /** @enum {string} */
+            listingStatus?: "DRAFT" | "PENDING_REVIEW" | "LISTED" | "PAUSED" | "EXPIRED" | "SUSPENDED";
+            maskedPhone?: string;
+            /** @enum {string} */
+            origin?: "NEW" | "CHANGE";
+            /** @enum {string} */
+            profileStatus?: "UNVERIFIED" | "PENDING_REVIEW" | "VERIFIED" | "SUSPENDED" | "REJECTED";
+            qualifications?: components["schemas"]["TutorReviewQualificationView"][];
+            reasonCode?: string;
+            /** Format: uuid */
+            requestId?: string;
+            /** Format: date-time */
+            reviewedAt?: string;
+            reviewerNotes?: string;
+            /** @enum {string} */
+            status?: "DRAFT" | "PENDING_REVIEW" | "NEEDS_INFO" | "VERIFIED" | "REJECTED";
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: uuid */
+            tutorId?: string;
+        };
+        TutorReviewDocumentView: {
+            mandatory?: boolean;
+            /** Format: uuid */
+            mediaId?: string;
+            mimeType?: string;
+            reasonCode?: string;
+            requirementCode?: string;
+            requirementName?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "ACCEPTED" | "REJECTED";
+        };
+        TutorReviewQualificationView: {
+            /** Format: uuid */
+            documentMediaId?: string;
+            documentMimeType?: string;
+            /** Format: uuid */
+            id?: string;
+            institution?: string;
+            reasonCode?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "VERIFIED" | "REJECTED";
+            title?: string;
+            /** @enum {string} */
+            type?: "DEGREE" | "DIPLOMA" | "CERTIFICATE" | "TEACHING_LICENSE" | "EXPERIENCE";
+            /** Format: int32 */
+            yearAwarded?: number;
+        };
+        TutorReviewQueueItem: {
+            countryCode?: string;
+            displayName?: string;
+            /** Format: int32 */
+            documentCount?: number;
+            /** @enum {string} */
+            origin?: "NEW" | "CHANGE";
+            /** Format: uuid */
+            requestId?: string;
+            /** @enum {string} */
+            status?: "DRAFT" | "PENDING_REVIEW" | "NEEDS_INFO" | "VERIFIED" | "REJECTED";
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: uuid */
+            tutorId?: string;
+        };
+        TutorSubjectView: {
+            /** Format: uuid */
+            id?: string;
+            subjectName?: string;
+        };
+        /** @description The whole list of subjects (at most 20; names are unique ignoring case) */
+        TutorSubjectsRequest: {
+            subjects: string[];
+        };
+        TutorSuspendRequest: {
+            /** @enum {string} */
+            reasonCode: "INCOMPLETE" | "UNREADABLE" | "MISMATCH" | "EXPIRED" | "NOT_ACCEPTED" | "NOT_ELIGIBLE" | "OTHER";
+        };
+        TutorVerificationDocumentView: {
+            /** Format: uuid */
+            mediaId?: string;
+            reasonCode?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "ACCEPTED" | "REJECTED";
+        };
+        /** @description The tutor's verification: the country's requirements, the open or last request and what is left to do */
+        TutorVerificationView: {
+            canEditDocuments?: boolean;
+            canSubmit?: boolean;
+            /** @enum {string} */
+            origin?: "NEW" | "CHANGE";
+            /** @enum {string} */
+            profileStatus?: "UNVERIFIED" | "PENDING_REVIEW" | "VERIFIED" | "SUSPENDED" | "REJECTED";
+            reasonCode?: string;
+            /** Format: uuid */
+            requestId?: string;
+            /** @enum {string} */
+            requestStatus?: "DRAFT" | "PENDING_REVIEW" | "NEEDS_INFO" | "VERIFIED" | "REJECTED";
+            requirements?: components["schemas"]["TutorRequirementView"][];
+            /** Format: date-time */
+            reviewedAt?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+        };
         TypeView: {
             canBeUrgent: boolean;
             channels: components["schemas"]["ChannelView"][];
@@ -14551,6 +15965,17 @@ export interface components {
             code?: string;
             color?: string;
             name?: string;
+        };
+        /** @description Changes the profile; absent fields stay. photoMediaId is an AVATAR upload of the tutor (clearPhoto removes it). countryCode only before a first submission */
+        UpdateTutorProfileRequest: {
+            bio?: string;
+            clearPhoto?: boolean;
+            countryCode?: string;
+            headline?: string;
+            /** Format: uuid */
+            photoMediaId?: string;
+            /** Format: int32 */
+            yearsExperience?: number;
         };
         UpdateVersionRequest: {
             content?: string;
@@ -19816,6 +21241,304 @@ export interface operations {
             };
         };
     };
+    listTutorListingReviews: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutorListingReviewItem"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTutorVerificationRequests: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "PENDING_REVIEW" | "NEEDS_INFO" | "VERIFIED" | "REJECTED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutorReviewQueueItem"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutorVerificationRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorReviewDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    decideTutorVerificationRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorRequestDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorReviewDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    decideTutorDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+                requirementCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorItemDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorReviewDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    decideTutorQualification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+                qualificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorItemDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorReviewDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    decideTutorListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tutorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorListingDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reinstateTutor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tutorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    suspendTutor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tutorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorSuspendRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     createUser: {
         parameters: {
             query?: never;
@@ -23231,6 +24954,391 @@ export interface operations {
             };
         };
     };
+    listAssessments: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "OPEN" | "GRADING" | "PUBLISHED";
+                subjectId?: string;
+                academicPeriodId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageGradingAssessment"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createAssessment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingAssessmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingAssessment"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getAssessment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                assessmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingAssessment"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteAssessment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                assessmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateAssessment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                assessmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingAssessmentUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingAssessment"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getAssessmentObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                assessmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putAssessmentObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                assessmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingObjectivesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    publishAssessmentResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                assessmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingAssessment"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getAssessmentResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                assessmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingAssessmentResults"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putAssessmentResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                assessmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingResultsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingResultsWritten"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    unpublishAssessmentResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                assessmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingUnpublishRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingAssessment"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listClassAssignments: {
         parameters: {
             query?: {
@@ -23552,6 +25660,41 @@ export interface operations {
             };
         };
     };
+    getGradebook: {
+        parameters: {
+            query?: {
+                subjectId?: string;
+                academicPeriodId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingGradebook"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     createClassGroupSet: {
         parameters: {
             query?: never;
@@ -23846,6 +25989,256 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IssuedParentCode"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPeriodGrades: {
+        parameters: {
+            query: {
+                subjectId: string;
+                academicPeriodId: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPeriodGrade"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    computePeriodGrades: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingPeriodRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPeriodComputed"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    publishPeriodGrades: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingPeriodRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPeriodComputed"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    unpublishPeriodGrades: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingPeriodUnpublishRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPeriodComputed"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    commentPeriodGrade: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                periodGradeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingPeriodCommentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPeriodGrade"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    overridePeriodGrade: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                periodGradeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingOverrideRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPeriodGrade"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    clearPeriodGradeOverride: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                periodGradeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPeriodGrade"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -26814,6 +29207,506 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GradeLevelView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getGradingCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingCapabilities"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPublishedPeriodGrades: {
+        parameters: {
+            query?: {
+                studentId?: string;
+                academicPeriodId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingFamilyPeriodGrade"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPublishedResults: {
+        parameters: {
+            query?: {
+                studentId?: string;
+                subjectId?: string;
+                academicPeriodId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageGradingFamilyResult"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listGradingRubrics: {
+        parameters: {
+            query?: {
+                mine?: boolean;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingRubric"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createGradingRubric: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingRubricRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingRubric"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getGradingRubric: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                rubricId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingRubric"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateGradingRubric: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                rubricId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingRubricRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingRubric"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteGradingRubric: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                rubricId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listGradingSchemes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingScheme"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createGradingScheme: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingSchemeRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingScheme"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    copyGradingSchemeTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GradingSchemeCopyRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingScheme"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getGradingScheme: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                schemeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingScheme"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateGradingScheme: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                schemeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingSchemeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingScheme"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteGradingScheme: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                schemeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setDefaultGradingScheme: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                schemeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingScheme"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -33335,6 +36228,446 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SyncBatchResponse"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutorCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorCapabilities"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMyTutorProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorProfileView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createTutorProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTutorProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorProfileView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateMyTutorProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTutorProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorProfileView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    replaceMyTutorLanguages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorLanguagesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorProfileView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    submitMyTutorListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorProfileView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    addMyTutorQualification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorQualificationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorProfileView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteMyTutorQualification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qualificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateMyTutorQualification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qualificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorQualificationUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorProfileView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    replaceMyTutorSubjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorSubjectsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorProfileView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMyTutorVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorVerificationView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    attachMyTutorDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requirementCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachTutorDocumentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorVerificationView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    detachMyTutorDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requirementCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorVerificationView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    submitMyTutorVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorVerificationView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

@@ -41,12 +41,17 @@ insert into permissions (code, module, description) values
   ('platform.moderation.manage',     'moderation',    'Work the platform moderation queue (cases about school administrators and platform-scope targets, escalations) and set a legal hold on cases'),
   ('platform.users.lock',            'identity',      'Lock and unlock an account platform-wide (all sessions end at once)'),
   ('school.portfolios.review',      'portfolio',     'Review, comment on, archive and delete student portfolio items of the school (administrator oversight; class teachers review through their class)'),
+  -- t1 grading (M18a)
+  ('school.grading.read',           'grading',       'Read every assessment, unpublished result, gradebook and period grade of the school, whatever the class (teachers read their own classes through their class membership)'),
+  ('school.grading.manage',         'grading',       'Manage the school''s grading schemes and rubrics, enter and publish results and period grades in any class, and take published results back with a reason'),
   ('platform.users.search',         'identity',      'Find one account by an exact phone, email or id (masked summary; no listing or partial match; rate limited; every search audited)'),
   ('platform.support.view',         'platformadmin', 'Open a time-boxed, audited, read-only support view of one account with a mandatory reason (never content, children''s names or secrets)'),
   ('platform.health.read',          'platformadmin', 'Read the system health overview: readiness, scheduled jobs, the event outbox, failed notification deliveries and failed imports (no personal data)'),
   ('platform.analytics.read',        'analytics',     'Read the release-gate analytics of any school or of the whole platform: weekly counts and rates per school, never a person, a child or text'),
+  -- t4 tutors (M25)
+  ('platform.tutors.review',        'tutors',        'Review tutor verification requests and listings: read the identity documents of submitted requests (every read audited), accept or reject documents and qualifications, verify, ask for more, reject, suspend and reinstate a tutor'),
   -- t2 timetable (M37a)
-  ('school.timetable.manage',       'timetable',     'Build, publish and override the school''s timetable: bell schedules, rooms, weekly period requirements, versions and lessons, substitutions and cancellations (the published timetable is read through class membership)')
+  ('school.timetable.manage',       'timetable',    'Build, publish and override the school''s timetable: bell schedules, rooms, weekly period requirements, versions and lessons, substitutions and cancellations (the published timetable is read through class membership)')
 on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
@@ -244,6 +249,10 @@ insert into declared_role_permissions (role_code, permission_code) values
   -- The four school-operations permissions (M3a) are held by every administrator who may grant SCHOOL_ADMIN
   -- (platform, country, organization): granting needs every permission of the role (no escalation), so withholding
   -- them would only move the data access to a school administrator they appoint.
+  -- t4 tutors (M25): platform reviewers only. Platform administrators hold it like every platform permission (they grant the
+  -- moderator role, which needs every permission of the role); no school, campus, organization or country role ever does.
+  ('PLATFORM_ADMIN', 'platform.tutors.review'),
+  ('PLATFORM_MODERATOR', 'platform.tutors.review'),
   -- t2 timetable (M37a): every administrator who may grant SCHOOL_ADMIN (the same no-escalation rule as above)
   ('PLATFORM_ADMIN', 'school.timetable.manage'),
   ('COUNTRY_ADMIN', 'school.timetable.manage'),
@@ -260,6 +269,15 @@ insert into declared_role_permissions (role_code, permission_code) values
   -- cannot lock accounts, read health or the audit log.
   ('SUPPORT_AGENT', 'platform.users.search'),
   ('SUPPORT_AGENT', 'platform.support.view'),
+  -- t1 grading (M18a): every administrator who may grant SCHOOL_ADMIN (the no-escalation rule); teachers act through their class membership
+  ('PLATFORM_ADMIN', 'school.grading.read'),
+  ('PLATFORM_ADMIN', 'school.grading.manage'),
+  ('COUNTRY_ADMIN', 'school.grading.read'),
+  ('COUNTRY_ADMIN', 'school.grading.manage'),
+  ('ORGANIZATION_ADMIN', 'school.grading.read'),
+  ('ORGANIZATION_ADMIN', 'school.grading.manage'),
+  ('SCHOOL_ADMIN', 'school.grading.read'),
+  ('SCHOOL_ADMIN', 'school.grading.manage'),
   ('SAFEGUARDING_LEAD', 'school.read'),
   ('SAFEGUARDING_LEAD', 'school.messaging.review'),
   ('SAFEGUARDING_LEAD', 'school.moderation.manage'),

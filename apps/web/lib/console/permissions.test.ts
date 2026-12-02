@@ -36,6 +36,12 @@ describe("visibleSections", () => {
     expect(ids([P.supportView, P.auditRead])).toEqual(["audit", "support"]);
   });
 
+  it("opens the release-gate analytics with platform.analytics.read only", () => {
+    expect(ids([P.analyticsRead])).toEqual(["releaseGates"]);
+    expect(ids([P.healthRead, P.auditRead])).not.toContain("releaseGates");
+    expect(P.analyticsRead).toBe("platform.analytics.read");
+  });
+
   it("groups the visible sections and leaves out empty groups", () => {
     const groups = (permissions: string[]) => visibleGroups(new Set(permissions)).map((g) => [g.id, g.sections.map((s) => s.id)]);
     expect(groups([])).toEqual([]);
@@ -44,7 +50,7 @@ describe("visibleSections", () => {
     expect(groups(Object.values(P))).toEqual([
       ["configuration", ["schools", "organizations", "featureFlags", "settings"]],
       ["safety", ["moderation", "safeguarding", "users"]],
-      ["operations", ["audit", "support", "health"]],
+      ["operations", ["audit", "support", "health", "releaseGates"]],
     ]);
   });
 
@@ -60,6 +66,7 @@ describe("visibleSections", () => {
       "users",
       "support",
       "health",
+      "releaseGates",
     ]);
   });
 });

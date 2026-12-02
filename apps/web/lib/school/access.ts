@@ -32,6 +32,7 @@ export const SP = {
   safeguardingRead: "school.safeguarding.read",
   feesRead: "school.fees.read",
   feesManage: "school.fees.manage",
+  timetableManage: "school.timetable.manage",
 } as const;
 
 export interface ScopeLike {
@@ -100,10 +101,16 @@ export type NavId =
   | "concern"
   | "calendar"
   | "fees"
+  | "timetable"
   | "policies";
 
+/** What the menu needs to know beyond `/me`: whether the school has the timetable on (its capabilities say so; the feature ships off). */
+export interface NavOptions {
+  timetableEnabled?: boolean;
+}
+
 /** The workspace menu for this access, in display order. */
-export function navItems(access: SchoolAccess): NavId[] {
+export function navItems(access: SchoolAccess, options: NavOptions = {}): NavId[] {
   const can = (p: string) => access.permissions.has(p);
   const items: NavId[] = ["dashboard"];
   if (can(SP.classManage)) items.push("classes");
@@ -138,6 +145,8 @@ export function navItems(access: SchoolAccess): NavId[] {
   // Fees: holders of `school.fees.read` (administrators, bursars, finance managers). The menu hides the item while the school
   // has the feature off (`useFeesAvailable`): the API answers 403 `fee.feature_disabled` then. Teachers never see balances.
   if (can(SP.feesRead)) items.push("fees");
+  // The timetable: members who work at the school, and only where the school has it on (`GET .../timetable/capabilities`).
+  if (options.timetableEnabled && canOpenTimetable(access)) items.push("timetable");
   if (can(SP.policies)) items.push("policies");
   if (can(SP.settings)) items.push("settings");
   if (can(SP.read)) items.push("features");
@@ -177,6 +186,11 @@ export function canReviewMessages(access: Pick<SchoolAccess, "permissions">): bo
 /** The school's calendar page: teachers, other staff and calendar managers (families and students use the top-level calendar). */
 export function canOpenCalendar(access: SchoolAccess): boolean {
   return access.isTeacher || access.isStaff || access.permissions.has(SP.calendarManage);
+}
+
+/** The school's timetable pages: teachers, other staff and timetable managers (families read it through their children's pages). */
+export function canOpenTimetable(access: SchoolAccess): boolean {
+  return access.isTeacher || access.isStaff || access.permissions.has(SP.timetableManage);
 }
 
 /** School-wide, campus and grade events: the calendar manager permission (teachers' class events and meetings come from the API's capabilities). */
@@ -241,5 +255,6 @@ export const NAV_PATH: Record<NavId, string> = {
   concern: "concern",
   calendar: "calendar",
   fees: "fees",
+  timetable: "timetable",
   policies: "policies",
 };
