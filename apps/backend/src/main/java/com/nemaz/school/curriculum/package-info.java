@@ -1,8 +1,8 @@
 /**
  * National curriculum and learning standards (Implementation Plan M16, Database_Design 4.21, spec section 127, decisions R-15, D42,
  * D45). <b>M16a is the contract slice</b>: the tables, the tagging port, the objective picker and the permissions, all behind the
- * {@code curriculum} feature, which ships <em>off</em>. M16b adds the platform editor, the CSV import, adoption by a school and
- * mastery.
+ * {@code curriculum} feature, which ships <em>off</em>. <b>M16b</b> adds the platform editor, the CSV import, adoption by a school,
+ * the mapping of its grades and subjects, mastery and the evidence read side (see the last bullets).
  * <ul>
  * <li><b>Content</b> ({@code education_systems} > {@code curriculum_versions} > levels, subjects > topics > learning objectives)
  * is global reference data owned by the platform. An education system belongs to a country through data
@@ -25,10 +25,37 @@
  * {@code school.curriculum.manage}; 404 for somebody who cannot see the school, 403 feature off or not staff. Drafts are never
  * shown to a school. {@code GET /api/v1/platform/curriculum/versions} (permission {@code platform.curriculum.manage}) lists every
  * version with its source, owner and licence.</li>
- * <li><b>Learning evidence</b> ({@link com.nemaz.school.curriculum.LearningEvidence}, write port only): later modules record that a
+ * <li><b>Learning evidence</b> ({@link com.nemaz.school.curriculum.LearningEvidence}, write port): later modules record that a
  * student touched an objective (result, quiz attempt, portfolio item). Evidence is <em>not</em> mastery (only a teacher decides
- * that, M16b) and is never shown to classmates: there is no read endpoint. One row per (student, objective, source), so a
+ * that) and is never shown to classmates (the read side is {@code Mastery}, below). One row per (student, objective, source), so a
  * listener that runs twice updates it. While a school has the feature off the call writes nothing and returns empty.</li>
+ * <li><b>Platform editor</b> ({@code CurriculumEditor}, {@code ContentEditor}, {@code /api/v1/platform/curriculum/...},
+ * {@code platform.curriculum.manage}, platform administrators only; it needs no school feature because it edits platform reference
+ * data). A version is DRAFT (everything editable, invisible to schools), ACTIVE (schools adopt and tag it) or RETIRED (kept for
+ * historical alignment). <b>The content of an ACTIVE or RETIRED version is immutable</b> (409
+ * {@code curriculum.version_not_editable}): levels, subjects, topics and objectives change only in a DRAFT, and a syllabus changes by
+ * cloning a version into a new draft, editing that and activating it, so tags, evidence and mastery always mean what they meant. Of
+ * an ACTIVE version only its name, provenance (source, owner, licence) and the end of its effective window can still change. Codes
+ * name rows for the import and never change; a topic keeps its subject, level and parent (at most 8 deep). Audit rows carry ids and
+ * kinds, never text.</li>
+ * <li><b>CSV import</b> ({@code VersionImport}, pure parts in {@code domain.CsvReader} and {@code domain.ImportPlanner}): one file
+ * of LEVEL, SUBJECT, TOPIC and OBJECTIVE rows (names by code, any order, a {@code label_<language>} column per language that exists
+ * in the {@code languages} table) into a DRAFT version. A dry run reports what a commit would create, update and leave alone; a
+ * commit writes everything in one transaction or, when any row has a problem, nothing. Idempotent by code (the same file again
+ * changes nothing), never deletes, records the file's SHA-256 and counts (never the file). Nothing is seeded: the files are the
+ * platform administrators' own and the national syllabus waits for its source and licence (owner item).</li>
+ * <li><b>Adoption and mapping</b> ({@code Adoptions}, {@code /api/v1/schools/{id}/curriculum/adoptions|education-system(s)|mappings},
+ * {@code school.curriculum.manage}, feature on): a school adopts only an ACTIVE version of an education system available to it
+ * (periods never overlap for one version; ending keeps the history) and maps its grades and subjects only to levels and subjects of
+ * a version it follows today. Mappings survive the end of an adoption.</li>
+ * <li><b>Mastery</b> ({@code Mastery}, {@code /api/v1/schools/{id}/curriculum/mastery} and {@code .../students/{id}/mastery|evidence}):
+ * <b>written only by a teacher</b> of the student for that subject (an ACTIVE LEAD, CO_TEACHER or the SUBJECT_TEACHER of it, never an
+ * assistant or an administrator, for a school subject mapped to the objective's subject); a decision is a new row, the newest is
+ * the current level; nothing is automatic. <b>Read only by</b> the student, the ACTIVE teachers of their classes and their
+ * guardians ({@code GuardianAccess}, {@code view_academics}); everybody else, classmates and administrators included, gets the same
+ * 404 as for an unknown student. The teacher's note and who decided are staff-only; reads by others than the student are audited.</li>
+ * <li><b>Governance</b>: {@code CurriculumDataSubject} (export of the student's own evidence and mastery without the note; erasure)
+ * and {@code CurriculumRetention} (categories {@code LEARNING_EVIDENCE} and {@code MASTERY_RECORDS}, placeholder 1825 days).</li>
  * <li><b>Feature and permissions:</b> feature {@code curriculum} (default off, entitled from SCHOOL_BASIC), permissions
  * {@code platform.curriculum.manage} (platform administrators) and {@code school.curriculum.manage} (platform, country,
  * organization and school administrators).</li>
