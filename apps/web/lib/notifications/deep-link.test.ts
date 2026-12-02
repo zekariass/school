@@ -79,6 +79,20 @@ describe("resolveDeepLink", () => {
     });
   });
 
+  describe("assignment links", () => {
+    const schoolId = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f01";
+    const id = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f0b";
+
+    it("opens the assignment under the notification's school (the page works out who is looking)", () => {
+      expect(resolveDeepLink({ path: `/assignments/${id}` }, { schoolId })).toBe(`/assignments/${schoolId}/${id}`);
+    });
+
+    it("needs the school and a strict id, otherwise just marks the item read", () => {
+      expect(resolveDeepLink({ path: `/assignments/${id}` })).toBeNull();
+      expect(resolveDeepLink({ path: `/assignments/${id}` }, { schoolId: "../x" })).toBeNull();
+    });
+  });
+
   describe("announcement links", () => {
     const schoolId = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f01";
     const id = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f09";
