@@ -125,6 +125,22 @@ export const getWorkspaceSchool = cache(async (slug: string): Promise<WorkspaceS
   };
 });
 
+/**
+ * Whether the school has the timetable switched on, for the workspace menu (the feature ships off). Any failure (the API
+ * down, a school that does not answer) is "no menu item": the menu must never break the workspace, and the pages ask again.
+ */
+export const getTimetableEnabled = cache(async (schoolId: string): Promise<boolean> => {
+  await connection();
+  try {
+    const api = await createServerApi();
+    const { data } = await api.GET("/api/v1/schools/{schoolId}/timetable/capabilities", { params: { path: { schoolId } } });
+    return data?.enabled === true;
+  } catch (error) {
+    unstable_rethrow(error);
+    return false;
+  }
+});
+
 /** Permission codes the user holds at any scope. */
 export function permissionsOf(me: Me): Set<string> {
   return new Set(me.scopes.flatMap((s) => s.permissions));

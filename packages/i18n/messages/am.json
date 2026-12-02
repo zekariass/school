@@ -256,7 +256,8 @@
     "moderation": "ቁጥጥር",
     "safeguarding": "ጥበቃ",
     "concern": "ስጋት አቅርብ",
-    "safety": "የደህንነት መረጃ"
+    "safety": "የደህንነት መረጃ",
+    "timetable": "የጊዜ ሰሌዳ"
   },
   "locale": {
     "label": "ቋንቋ"
@@ -7907,6 +7908,444 @@
         "removed": "{name} ተወግዷል።",
         "removeFailed": "ይህን ግቤት ማስወገድ አልተቻለም።",
         "removedBadge": "ተወግዷል"
+      }
+    },
+    "timetable": {
+      "page": {
+        "title": "የጊዜ ሰሌዳ",
+        "subtitle": "ትምህርቶች በቀንና በክፍለ ጊዜ፦ የእርስዎ፣ የአንድ ክፍል፣ እንዲሁም ሰሌዳውን ለሚያዘጋጁ ሰዎች የመላው ትምህርት ቤት።"
+      },
+      "tabs": {
+        "my": "የእኔ ትምህርቶች",
+        "class": "የክፍል ሳምንት",
+        "teachers": "መምህራን",
+        "rooms": "ቦታዎች",
+        "changes": "ለውጦች",
+        "versions": "የጊዜ ሰሌዳዎች",
+        "setup": "ዝግጅት"
+      },
+      "gate": {
+        "loadFailed": "የጊዜ ሰሌዳው መኖሩን ማረጋገጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "off": "የጊዜ ሰሌዳው ለዚህ ትምህርት ቤት ገና አልበራም።",
+        "managersOnly": "ይህን ገጽ መክፈት የሚችሉት የጊዜ ሰሌዳውን የሚያዘጋጁ ሰዎች ብቻ ናቸው።"
+      },
+      "validation": {
+        "required": "ይህ መስክ ያስፈልጋል።",
+        "invalid": "ይህ እሴት ትክክል አይደለም።",
+        "tooLong": "ይህ በጣም ረጅም ነው።",
+        "order": "መጨረሻው ከመጀመሪያው በኋላ መሆን አለበት።",
+        "taken": "ይህ ቁጥር በሌላ ክፍለ ጊዜ ተይዟል።",
+        "overlap": "ይህ ሰዓት ከሌላ ክፍለ ጊዜ ጋር ይደራረባል።",
+        "range": "ይህ ቁጥር ከተፈቀደው ክልል ውጭ ነው።",
+        "past": "ዛሬን ወይም ወደፊት ያለ ቀን ይምረጡ።",
+        "outsideYear": "በትምህርት ዘመኑ ውስጥ ያለ ቀን ይምረጡ።",
+        "teachersMax": "አንድ ትምህርት ቢበዛ አራት መምህራን ሊኖሩት ይችላል።",
+        "teachersDuplicate": "አንድ መምህር አንድ ጊዜ ብቻ መጨመር ይቻላል።",
+        "teachersLead": "ትምህርቱን የሚመራው አንድ መምህር ብቻ ነው።",
+        "substituteNeeded": "ትምህርቱን የሚወስደውን መምህር ይምረጡ።",
+        "roomNeeded": "አዲሱን ቦታ ይምረጡ።"
+      },
+      "week": {
+        "period": "ክፍለ ጊዜ {n}",
+        "unknownSubject": "ትምህርት",
+        "room": "ቦታ",
+        "substitute": "ተተኪ መምህር",
+        "teachers": "መምህራን",
+        "status": {
+          "SCHEDULED": "እንደታቀደው",
+          "CANCELLED": "ተሰርዟል",
+          "SUBSTITUTED": "ተተኪ መምህር",
+          "ROOM_CHANGED": "ቦታ ተቀይሯል"
+        },
+        "today": "ዛሬ",
+        "noLessonsDay": "ትምህርት የለም።",
+        "navLabel": "ሳምንቱን ይምረጡ",
+        "previous": "ያለፈው ሳምንት",
+        "thisWeek": "ይህ ሳምንት",
+        "next": "የሚቀጥለው ሳምንት",
+        "range": "ከ{from} እስከ {to}",
+        "loadFailed": "ትምህርቶቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "truncated": "ይህ ሳምንት ማሳየት ከሚቻለው በላይ ትምህርቶች አሉት። አንዳንዶቹ አልታዩም።",
+        "changes": "{count, plural, one {በዚህ ሳምንት # ትምህርት ከጊዜ ሰሌዳው የተለየ ነው።} other {በዚህ ሳምንት # ትምህርቶች ከጊዜ ሰሌዳው የተለዩ ናቸው።}}",
+        "change": "ይህን ትምህርት ቀይር"
+      },
+      "my": {
+        "empty": "በዚህ ሳምንት ምንም ትምህርት የለዎትም።",
+        "emptyChild": "በዚህ ሳምንት ለልጅዎ ምንም ትምህርት የለም።"
+      },
+      "classWeek": {
+        "class": "ክፍል",
+        "noClasses": "የሚታዩ ክፍሎች የሉም።",
+        "loadFailed": "ክፍሎቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "empty": "ይህ ክፍል በዚህ ሳምንት ምንም ትምህርት የለውም።"
+      },
+      "teacherWeek": {
+        "teacher": "መምህር",
+        "noTeachers": "የሚታዩ መምህራን የሉም።",
+        "empty": "ይህ መምህር በዚህ ሳምንት ምንም ትምህርት የለውም።"
+      },
+      "roomWeek": {
+        "room": "ቦታ",
+        "noRooms": "ገና ምንም ቦታ የለም። በዝግጅት ውስጥ ይጨምሩ።",
+        "empty": "በዚህ ሳምንት በዚህ ቦታ ምንም አይካሄድም።"
+      },
+      "family": {
+        "title": "የጊዜ ሰሌዳ",
+        "child": "ልጅ",
+        "school": "ትምህርት ቤት",
+        "none": "የሚታዩ ትምህርቶች የሉም። ግንኙነትዎ የትምህርት መረጃ ሲፈቅድ ልጅ እዚህ ይታያል።",
+        "off": "ይህ ትምህርት ቤት የጊዜ ሰሌዳውን ገና አላበራም።",
+        "loadFailed": "ልጆችዎን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "link": "የጊዜ ሰሌዳ"
+      },
+      "setup": {
+        "bell": "የደወል ሰሌዳዎች",
+        "rooms": "ቦታዎች",
+        "requirements": "በሳምንት ክፍለ ጊዜዎች",
+        "loadFailed": "ክፍሎቹንና ትምህርቶቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "bell": {
+        "intro": "የደወል ሰሌዳ የትምህርት ቀኑ እያንዳንዱ ክፍለ ጊዜ መቼ እንደሚጀምርና እንደሚያልቅ ይነግራል። አንድ የጊዜ ሰሌዳ አንድ የደወል ሰሌዳ ይጠቀማል።",
+        "add": "አዲስ የደወል ሰሌዳ",
+        "empty": "ገና የደወል ሰሌዳ የለም። አንድ ይጨምሩ፣ ከዚያ ክፍለ ጊዜዎቹን ይጨምሩ።",
+        "loadFailed": "የደወል ሰሌዳዎቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "saveFailed": "ይህን ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "default": "ነባሪ",
+        "archived": "በማህደር",
+        "frozen": "በአገልግሎት ላይ",
+        "frozenHint": "የታተመ የጊዜ ሰሌዳ ይህን ሰሌዳ ይጠቀማል፣ ስለዚህ ክፍለ ጊዜዎቹ ከዚህ በኋላ መቀየር አይችሉም።",
+        "addPeriod": "ክፍለ ጊዜ ጨምር",
+        "editSchedule": "{name}ን አርም",
+        "noPeriods": "ይህ ሰሌዳ ገና ክፍለ ጊዜ የለውም።",
+        "periodsOf": "የ{name} ክፍለ ጊዜዎች",
+        "number": "ቁ.",
+        "kindLabel": "ዓይነት",
+        "time": "ሰዓት",
+        "name": "ስም",
+        "actions": "እርምጃዎች",
+        "kinds": {
+          "LESSON": "ትምህርት",
+          "BREAK": "እረፍት",
+          "LUNCH": "ምሳ",
+          "ASSEMBLY": "ጉባኤ"
+        },
+        "editPeriod": "ክፍለ ጊዜ {n}ን አርም",
+        "deletePeriod": "ክፍለ ጊዜ {n}ን ሰርዝ",
+        "deletePeriodTitle": "ክፍለ ጊዜ {n} ይሰረዝ?",
+        "deletePeriodBody": "ክፍለ ጊዜው ከሰሌዳው ይወገዳል። አንድ ትምህርት እየተጠቀመበት ከሆነ ይህ አይቻልም።",
+        "deletePeriodConfirm": "ክፍለ ጊዜ ሰርዝ",
+        "periodDeleted": "ክፍለ ጊዜው ተሰርዟል።",
+        "periodSaved": "ክፍለ ጊዜው ተቀምጧል።",
+        "saved": "የደወል ሰሌዳው ተቀምጧል።",
+        "createTitle": "አዲስ የደወል ሰሌዳ",
+        "editTitle": "የደወል ሰሌዳ አርም",
+        "scheduleName": "ስም",
+        "status": "ሁኔታ",
+        "statusActive": "ንቁ",
+        "statusArchived": "በማህደር",
+        "makeDefault": "እንደ ነባሪ ሰሌዳ ተጠቀም",
+        "makeDefaultHint": "አዳዲስ የጊዜ ሰሌዳዎች ነባሪውን ሰሌዳ ይጠቁማሉ።",
+        "addPeriodTitle": "ወደ {name} ክፍለ ጊዜ ጨምር",
+        "editPeriodTitle": "ክፍለ ጊዜ {n}ን አርም",
+        "kindHint": "ትምህርት የሚይዙት የትምህርት ክፍለ ጊዜዎች ብቻ ናቸው፤ እረፍት፣ ምሳና ጉባኤ እንደ ጭረት ይታያሉ።",
+        "starts": "ይጀምራል",
+        "ends": "ያልቃል",
+        "periodName": "ስም ({language})",
+        "periodNameHint": "አማራጭ፣ ለምሳሌ እረፍት።"
+      },
+      "rooms": {
+        "intro": "ትምህርቶች የሚካሄዱባቸው ቦታዎች።",
+        "add": "ቦታ ጨምር",
+        "empty": "ገና ምንም ቦታ የለም።",
+        "loadFailed": "ቦታዎቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "saveFailed": "ይህን ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "seats": "{count} መቀመጫዎች",
+        "inactive": "በአገልግሎት ላይ አይደለም",
+        "edit": "{name}ን አርም",
+        "saved": "ቦታው ተቀምጧል።",
+        "createTitle": "ቦታ ጨምር",
+        "editTitle": "ቦታ አርም",
+        "name": "ስም",
+        "type": "የቦታ ዓይነት",
+        "capacity": "መቀመጫዎች (አማራጭ)",
+        "active": "በአገልግሎት ላይ",
+        "activeHint": "በአገልግሎት ላይ ያልሆነ ቦታ ለአዳዲስ ትምህርቶች መምረጥ አይቻልም። የቆዩ ትምህርቶች ይዘውት ይቆያሉ።",
+        "types": {
+          "CLASSROOM": "የመማሪያ ክፍል",
+          "LAB": "ላቦራቶሪ",
+          "LIBRARY": "ቤተ መጻሕፍት",
+          "HALL": "አዳራሽ",
+          "SPORTS": "ስፖርት",
+          "OTHER": "ሌላ"
+        }
+      },
+      "requirements": {
+        "intro": "የአንድ ክፍል እያንዳንዱ ትምህርት በሳምንት ስንት ክፍለ ጊዜ እንደሚያስፈልገው። የጊዜ ሰሌዳው ሽፋን የሚፈተሸው በዚህ ነው።",
+        "class": "ክፍል",
+        "noClasses": "ገና ምንም ክፍል የለም።",
+        "noSubjects": "ይህ ክፍል ገና ትምህርት የለውም።",
+        "loadFailed": "ክፍለ ጊዜዎቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "saveFailed": "ይህን ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "perWeekValue": "በሳምንት {count}",
+        "maxPerDayValue": "በቀን ቢበዛ {count}",
+        "double": "ድርብ ክፍለ ጊዜ",
+        "notSet": "አልተወሰነም",
+        "set": "ወስን",
+        "change": "ቀይር",
+        "remove": "የ{name} መስፈርትን አስወግድ",
+        "removeTitle": "የ{name} መስፈርት ይወገድ?",
+        "removeBody": "ትምህርቱ ከሳምንታዊ የክፍለ ጊዜ ብዛት ጋር ከዚህ በኋላ አይፈተሽም።",
+        "removeConfirm": "አስወግድ",
+        "removed": "መስፈርቱ ተወግዷል።",
+        "saved": "መስፈርቱ ተቀምጧል።",
+        "dialogTitle": "በሳምንት ክፍለ ጊዜዎች፦ {name}",
+        "perWeek": "በሳምንት ክፍለ ጊዜዎች",
+        "maxPerDay": "በአንድ ቀን ከፍተኛ ክፍለ ጊዜዎች",
+        "needsDouble": "ድርብ ክፍለ ጊዜ ያስፈልገዋል",
+        "needsDoubleHint": "የትምህርቱ ሁለት ትምህርቶች በአንድ ቀን ተከታትለው።",
+        "roomType": "የቦታ ዓይነት",
+        "anyRoom": "ማንኛውም ቦታ",
+        "teacher": "የተለመደ መምህር",
+        "anyTeacher": "አልተወሰነም",
+        "teacherHint": "አማራጭ። ለአዘጋጁ ማስታወሻ ብቻ ነው።"
+      },
+      "versions": {
+        "intro": "የጊዜ ሰሌዳ በረቂቅ ይዘጋጃል፣ ከዚያ ከአንድ ቀን ጀምሮ ይታተማል። የታተመ ሰሌዳ ፈጽሞ አይለወጥም፤ ለመቀየር ይቅዱት።",
+        "new": "አዲስ የጊዜ ሰሌዳ",
+        "newTitle": "አዲስ የጊዜ ሰሌዳ",
+        "newHint": "ለአንድ የትምህርት ዘመን ባዶ ረቂቅ፣ አንድ የደወል ሰሌዳ የሚጠቀም።",
+        "create": "ረቂቅ ፍጠር",
+        "name": "ስም",
+        "year": "የትምህርት ዘመን",
+        "schedule": "የደወል ሰሌዳ",
+        "scheduleHint": "ሰሌዳው በኋላ መቀየር አይቻልም።",
+        "noSchedule": "በመጀመሪያ በዝግጅት ውስጥ ክፍለ ጊዜዎች ያሉት የደወል ሰሌዳ ይጨምሩ።",
+        "unknownYear": "የትምህርት ዘመን",
+        "empty": "ገና የጊዜ ሰሌዳ የለም። ለመጀመር ረቂቅ ይፍጠሩ።",
+        "loadFailed": "የጊዜ ሰሌዳዎቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "saveFailed": "ይህን ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "status": {
+          "DRAFT": "ረቂቅ",
+          "PUBLISHED": "የታተመ",
+          "SUPERSEDED": "የተተካ",
+          "ARCHIVED": "በማህደር"
+        },
+        "lessons": "{count, plural, one {# ትምህርት} other {# ትምህርቶች}}",
+        "effective": "ከ{from} እስከ {to}",
+        "build": "አዘጋጅ",
+        "view": "ክፈት",
+        "copy": "ቅዳ",
+        "copyTitle": "{name}ን ቅዳ",
+        "copyHint": "ቅጂው ተመሳሳይ ትምህርቶችና መምህራን ያሉት አዲስ ረቂቅ ነው።",
+        "copied": "ረቂቁ ተፈጥሯል።",
+        "created": "ረቂቁ ተፈጥሯል።",
+        "renameTitle": "የጊዜ ሰሌዳውን ስም ቀይር",
+        "renamed": "የጊዜ ሰሌዳው ስም ተቀይሯል።",
+        "deleteLabel": "{name}ን ሰርዝ",
+        "deleteTitle": "{name} ይሰረዝ?",
+        "deleteBody": "ረቂቁና {count, plural, one {# ትምህርቱ} other {# ትምህርቶቹ}} ይሰረዛሉ። ይህ መመለስ አይቻልም።",
+        "deleteConfirm": "ረቂቁን ሰርዝ",
+        "deleted": "ረቂቁ ተሰርዟል።"
+      },
+      "publish": {
+        "title": "{name}ን አትም",
+        "hint": "ከዚህ ቀን ጀምሮ የጊዜ ሰሌዳው ተፈጻሚ ይሆናል። የሚተካው ሰሌዳ ከዚህ ቀን በፊት ባለው ቀን ያበቃል፣ መምህራኑም ይነገራቸዋል።",
+        "effectiveFrom": "የመጀመሪያ ቀን",
+        "zoneNote": "በትምህርት ቤቱ የሰዓት ሰቅ ({zone}) ውስጥ ያለ ቀን።",
+        "year": "የትምህርት ዘመን {name}፦ ከ{from} እስከ {to}።",
+        "incomplete": "{count, plural, one {# ክፍል ሁሉም ሳምንታዊ ክፍለ ጊዜዎች ገና የሉትም።} other {# ክፍሎች ሁሉም ሳምንታዊ ክፍለ ጊዜዎች ገና የላቸውም።}} አሁንም ማተም ይችላሉ።",
+        "immutable": "የታተመ የጊዜ ሰሌዳ ማረም አይቻልም። ለመቀየር ይቅዱት፣ ወይም አንድን ትምህርት ለአንድ ቀን ብቻ ይቀይሩ።",
+        "confirm": "አትም",
+        "published": "የጊዜ ሰሌዳው ታትሟል።",
+        "saveFailed": "ይህን ማተም አልቻልንም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "editor": {
+        "back": "ሁሉም የጊዜ ሰሌዳዎች",
+        "loadFailed": "ይህን የጊዜ ሰሌዳ መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "effective": "ከ{from} እስከ {to} ተፈጻሚ",
+        "status": {
+          "DRAFT": "ረቂቅ",
+          "PUBLISHED": "የታተመ",
+          "SUPERSEDED": "የተተካ",
+          "ARCHIVED": "በማህደር"
+        },
+        "rename": "ስም ቀይር",
+        "copy": "ቅዳ",
+        "delete": "ሰርዝ",
+        "publish": "አትም",
+        "notDraft": "ይህ የጊዜ ሰሌዳ ታትሟል፣ ስለዚህ መቀየር አይቻልም። አዲስ ረቂቅ ለማድረግ ይቅዱት።",
+        "emptyDraft": "ይህ ረቂቅ ገና ትምህርት የለውም። ክፍል ይምረጡና በነጻ ሕዋስ ውስጥ ትምህርት ይጨምሩ።",
+        "noPeriods": "የዚህ የጊዜ ሰሌዳ የደወል ሰሌዳ ክፍለ ጊዜ የለውም።",
+        "tabs": {
+          "grid": "ሠንጠረዥ",
+          "coverage": "ሽፋን"
+        }
+      },
+      "grid": {
+        "view": "የሚታየው በ",
+        "modes": {
+          "class": "ክፍል",
+          "teacher": "መምህር",
+          "room": "ቦታ"
+        },
+        "pick": {
+          "class": "ክፍል",
+          "teacher": "መምህር",
+          "room": "ቦታ"
+        },
+        "none": {
+          "class": "ገና ምንም ክፍል የለም።",
+          "teacher": "ገና ምንም መምህር የለም።",
+          "room": "ገና ምንም ቦታ የለም።"
+        },
+        "weekend": "ቅዳሜና እሑድን አሳይ",
+        "readOnlyMode": "የመምህርና የቦታ እይታዎች ትምህርቶችን ብቻ ያሳያሉ። ለመቀየር ወደ ክፍል ይለውጡ።",
+        "dragHint": "በነጻ ሕዋስ ውስጥ ባለው ፕላስ ትምህርት ይጨምሩ፣ ለመቀየር ወይም ለማስወገድ ትምህርቱን ይክፈቱ፣ ወይም ወደ ሌላ ሕዋስ ይጎትቱት። መጎተት በመጀመሪያ ግጭት ይፈትሻል።",
+        "caption": "የ{name} የጊዜ ሰሌዳ ሠንጠረዥ",
+        "period": "ክፍለ ጊዜ",
+        "periodNo": "ክፍለ ጊዜ {n}",
+        "unknownSubject": "ትምህርት",
+        "kinds": {
+          "LESSON": "ትምህርት",
+          "BREAK": "እረፍት",
+          "LUNCH": "ምሳ",
+          "ASSEMBLY": "ጉባኤ"
+        },
+        "add": "በ{day}፣ {period} ትምህርት ጨምር",
+        "open": "ትምህርቱን ቀይር፦ {subject} {detail}",
+        "moved": "ትምህርቱ ተንቀሳቅሷል።",
+        "moveFailed": "ትምህርቱን ማንቀሳቀስ አልቻልንም።",
+        "moveClash": "ትምህርቱ አልተንቀሳቀሰም፣ ምክንያቱም ይጋጫል፦"
+      },
+      "entry": {
+        "placeTitle": "ትምህርት ጨምር",
+        "changeTitle": "ትምህርቱን ቀይር",
+        "forClass": "ክፍል {name}",
+        "weekday": "ቀን",
+        "period": "ክፍለ ጊዜ",
+        "periodNo": "ክፍለ ጊዜ {n}",
+        "choose": "ይምረጡ…",
+        "subject": "ትምህርት",
+        "noSubjects": "ይህ ክፍል ትምህርት የለውም። በክፍሉ ቅንብሮች ውስጥ ይጨምሩ።",
+        "room": "ቦታ",
+        "noRoom": "ቦታ የለም",
+        "teachers": "መምህራን",
+        "teacherN": "መምህር {n}",
+        "roleN": "የመምህር {n} ሚና",
+        "noTeacher": "ገና መምህር የለም",
+        "roles": {
+          "LEAD": "ይመራል",
+          "CO": "ያግዛል"
+        },
+        "removeTeacher": "መምህር {n}ን አስወግድ",
+        "addTeacher": "መምህር ጨምር",
+        "clashTitle": "ይህ ይጋጫል",
+        "noClash": "ግጭት የለም።",
+        "place": "ትምህርት ጨምር",
+        "save": "አስቀምጥ",
+        "placed": "ትምህርቱ ተጨምሯል።",
+        "changed": "ትምህርቱ ተቀይሯል።",
+        "remove": "ይህን ትምህርት አስወግድ",
+        "removeTitle": "ይህ ትምህርት ይወገድ?",
+        "removeBody": "{day} ላይ ያለው {subject} ከረቂቁ ይወገዳል።",
+        "removeConfirm": "ትምህርቱን አስወግድ",
+        "removed": "ትምህርቱ ተወግዷል።",
+        "saveFailed": "ይህን ትምህርት ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "clash": {
+        "title": "ይህ ይጋጫል",
+        "generic": {
+          "CLASS": "ክፍሉ በዚያ ጊዜ ቀድሞ ትምህርት አለው።",
+          "TEACHER": "አንድ መምህር በዚያ ጊዜ ቀድሞ እያስተማረ ነው።",
+          "ROOM": "ቦታው በዚያ ጊዜ ቀድሞ ተይዟል።"
+        },
+        "detail": {
+          "CLASS": "{class} በዚያ ጊዜ ቀድሞ {subject} አለው ({day}፣ {period})።",
+          "TEACHER": "{teacher} በዚያ ጊዜ ቀድሞ {class}ን እያስተማረ ነው ({day}፣ {period})።",
+          "ROOM": "{room} በዚያ ጊዜ በ{class} ተይዟል ({day}፣ {period})።"
+        },
+        "someClass": "ሌላ ክፍል",
+        "someSubject": "ሌላ ትምህርት",
+        "someTeacher": "አንድ መምህር",
+        "someRoom": "ቦታው",
+        "somePeriod": "ያ ክፍለ ጊዜ",
+        "periodNo": "ክፍለ ጊዜ {n}"
+      },
+      "coverage": {
+        "loadFailed": "ሽፋኑን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "empty": "ገና የሚፈተሹ ክፍሎች የሉም።",
+        "tiles": {
+          "complete": "የተሟሉ ክፍሎች",
+          "incomplete": "የሚቀራቸው ክፍሎች",
+          "missing": "የሚቀሩ ክፍለ ጊዜዎች",
+          "noTeacher": "መምህር የሌላቸው ትምህርቶች"
+        },
+        "allComplete": "እያንዳንዱ ክፍል ሁሉም ሳምንታዊ ክፍለ ጊዜዎች አሉት።",
+        "onlyIncomplete": "የሚቀራቸውን ክፍሎች ብቻ አሳይ",
+        "unknownClass": "ክፍል",
+        "complete": "የተሟላ",
+        "incomplete": "የሚቀረው",
+        "withoutTeacher": "{count, plural, one {መምህር የሌለው # ትምህርት} other {መምህር የሌላቸው # ትምህርቶች}}",
+        "noSubjects": "ይህ ክፍል ትምህርት የለውም።",
+        "tableOf": "የ{name} ሽፋን",
+        "subject": "ትምህርት",
+        "placed": "የተቀመጠ",
+        "status": "ሁኔታ",
+        "unknownSubject": "ትምህርት",
+        "placedOf": "{placed} ከ{required}",
+        "rowStatus": {
+          "COMPLETE": "የተሟላ",
+          "SHORT": "በጣም ጥቂት",
+          "EXTRA": "በጣም ብዙ"
+        },
+        "issues": {
+          "OVER_MAX_PER_DAY": "በአንድ ቀን ከ{max} በላይ",
+          "DOUBLE_MISSING": "ድርብ ክፍለ ጊዜ የለም"
+        }
+      },
+      "overrides": {
+        "intro": "በሚቀጥሉት {days} ቀናት ውስጥ በነጠላ ትምህርቶች ላይ የተደረጉ ለውጦች። ቤተሰቦችና ተተኪው መምህር ትምህርት መቀየሩን ይነገራቸዋል፣ ምክንያቱን ግን አይነገራቸውም።",
+        "add": "ትምህርት ቀይር",
+        "empty": "በሚቀጥሉት ቀናት ምንም ትምህርት አልተቀየረም።",
+        "loadFailed": "ለውጦቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "saveFailed": "ይህን ለውጥ ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "types": {
+          "SUBSTITUTE": "ተተኪ መምህር",
+          "CANCELLED": "ተሰርዟል",
+          "ROOM_CHANGE": "ሌላ ቦታ"
+        },
+        "reasons": {
+          "ABSENCE": "አለመገኘት",
+          "EXAM": "ፈተና",
+          "EVENT": "ዝግጅት",
+          "OTHER": "ሌላ"
+        },
+        "by": "{name} ትምህርቱን ይወስዳል",
+        "in": "በ{name}",
+        "someTeacher": "አንድ መምህር",
+        "someRoom": "ሌላ ቦታ",
+        "takeBack": "መልስ",
+        "takeBackTitle": "ይህ ለውጥ ይመለስ?",
+        "takeBackBody": "ትምህርቱ እንደታተመው ይሆናል። ትምህርት መቀየሩ ለተመሳሳይ ሰዎች ይነገራል።",
+        "takeBackConfirm": "መልስ",
+        "takenBack": "ለውጡ ተመልሷል።",
+        "dialogTitle": "ትምህርት ቀይር",
+        "dialogHint": "በአንድ ቀን አንድ ትምህርት፦ ተተኪ፣ መሰረዝ ወይም ሌላ ቦታ።",
+        "class": "ክፍል",
+        "date": "ቀን",
+        "lesson": "ትምህርት",
+        "choose": "ይምረጡ…",
+        "loadingLessons": "በመጫን ላይ…",
+        "noLessons": "በዚህ ቀን ትምህርት የለም።",
+        "alreadyCancelled": "ተሰርዟል",
+        "type": "ለውጥ",
+        "substitute": "ትምህርቱን የሚወስደው መምህር",
+        "room": "አዲስ ቦታ",
+        "reason": "ምክንያት (አማራጭ)",
+        "noReason": "ምክንያት የለም",
+        "reasonHint": "በትምህርት ቤቱ መዝገብ ውስጥ ይቀመጣል። ለቤተሰቦች አይታይም፣ በማሳወቂያም አይላክም።",
+        "save": "ለውጡን አስቀምጥ",
+        "saved": "ትምህርቱ ተቀይሯል።"
       }
     }
   },
