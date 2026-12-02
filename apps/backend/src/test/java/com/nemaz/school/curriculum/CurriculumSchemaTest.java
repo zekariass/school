@@ -12,7 +12,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** The constraints of the curriculum tables (V25_01): versions with effective dates, one version per hierarchy, the label shapes. */
+/** The constraints of the curriculum tables (`…__curriculum_contract.sql`): versions with effective dates, one version per hierarchy, the label shapes. */
 @IntegrationTest
 class CurriculumSchemaTest extends CurriculumTestSupport {
 

@@ -167,14 +167,6 @@ consent,PUT,/api/v1/schools/{schoolId}/policies/{documentId}/versions/{versionId
 consent,POST,/api/v1/schools/{schoolId}/policies/{documentId}/versions/{versionId}/publish,main,POST publish school policy version,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
 consent,GET,/api/v1/schools/{schoolId}/students/{studentId}/consents,main,GET student A1 consents,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
 consent,POST,/api/v1/schools/{schoolId}/students/{studentId}/consents,main,POST paper consent,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
-curriculum,GET,/api/v1/platform/curriculum/versions,main,GET platform curriculum versions,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
-curriculum,GET,/api/v1/schools/{schoolId}/curriculum/capabilities,main,GET curriculum capabilities,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,401
-curriculum,GET,/api/v1/schools/{schoolId}/curriculum/objectives/search,main,GET curriculum objective search,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,401
-curriculum,GET,/api/v1/schools/{schoolId}/curriculum/versions,main,GET curriculum versions of a school,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,401
-curriculum,GET,/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/levels,main,GET curriculum levels,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,401
-curriculum,GET,/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/objectives,main,GET curriculum objectives of a topic,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,401
-curriculum,GET,/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/subjects,main,GET curriculum subjects,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,401
-curriculum,GET,/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/topics,main,GET curriculum topics,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,401
 engagement,GET,/api/v1/schools/{schoolId}/activity-templates,main,GET activity templates,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,401
 engagement,POST,/api/v1/schools/{schoolId}/activity-templates,main,POST activity template,201,201,404,201,201,404,403,404,401,201,201,201,403,403,403,404,404,404,404,404,404,404,,,,,,401
 engagement,DELETE,/api/v1/schools/{schoolId}/activity-templates/{templateId},main,DELETE activity template (owner or points manager),204,204,404,204,204,404,403,404,401,403,403,204,403,403,403,404,404,404,404,404,404,404,,,,,,401
@@ -485,3 +477,39 @@ tenancy,PUT,/api/v1/platform/settings,main,PUT ET setting,200,200,403,403,403,40
 tenancy,PUT,/api/v1/platform/settings,main,PUT school A setting,200,200,403,200,200,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
 tenancy,GET,/api/v1/schools/by-slug/{slug},main,GET school A by slug,200,200,404,200,200,404,200,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,401
 tenancy,GET,/api/v1/schools/by-slug/{slug},main,GET unknown school by slug,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/classes/{classId}/timetable,main,GET class timetable (class 8A),200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/bell-schedules,main,GET bell schedules,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,401
+timetable,POST,/api/v1/schools/{schoolId}/timetable/bell-schedules,main,POST bell schedule,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/bell-schedules/{scheduleId},main,GET bell schedule,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,401
+timetable,PATCH,/api/v1/schools/{schoolId}/timetable/bell-schedules/{scheduleId},main,PATCH bell schedule,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,POST,/api/v1/schools/{schoolId}/timetable/bell-schedules/{scheduleId}/periods,main,POST bell period,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,DELETE,/api/v1/schools/{schoolId}/timetable/bell-schedules/{scheduleId}/periods/{periodId},main,DELETE bell period,204,204,404,204,204,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,PATCH,/api/v1/schools/{schoolId}/timetable/bell-schedules/{scheduleId}/periods/{periodId},main,PATCH bell period,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/capabilities,main,GET timetable capabilities,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,200,404,404,404,200,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/my,main,GET my timetable,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/my,main,GET my timetable of a child,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,200,404,404,404,404,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/overrides,main,GET timetable overrides,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,POST,/api/v1/schools/{schoolId}/timetable/overrides,main,POST timetable override,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,DELETE,/api/v1/schools/{schoolId}/timetable/overrides/{overrideId},main,DELETE timetable override,204,204,404,204,204,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/requirements,main,GET period requirements,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,401
+timetable,PUT,/api/v1/schools/{schoolId}/timetable/requirements,main,PUT period requirement,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,DELETE,/api/v1/schools/{schoolId}/timetable/requirements/{requirementId},main,DELETE period requirement,204,204,404,204,204,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/rooms,main,GET timetable rooms,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,401
+timetable,POST,/api/v1/schools/{schoolId}/timetable/rooms,main,POST timetable room,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,PATCH,/api/v1/schools/{schoolId}/timetable/rooms/{roomId},main,PATCH timetable room,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/rooms/{roomId}/lessons,main,GET room timetable,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/teachers/{teacherId},main,GET teacher timetable (the lead of 8A),200,200,404,200,200,404,403,404,401,200,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/versions,main,GET timetable versions,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,POST,/api/v1/schools/{schoolId}/timetable/versions,main,POST timetable version,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,DELETE,/api/v1/schools/{schoolId}/timetable/versions/{versionId},main,DELETE timetable version,204,204,404,204,204,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/versions/{versionId},main,GET timetable version,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,PATCH,/api/v1/schools/{schoolId}/timetable/versions/{versionId},main,PATCH timetable version,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,POST,/api/v1/schools/{schoolId}/timetable/versions/{versionId}/copy,main,POST copy timetable version,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/versions/{versionId}/coverage,main,GET timetable coverage,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries,main,GET timetable entries,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,POST,/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries,main,POST timetable entry,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,POST,/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries/check,main,POST check timetable entry,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,DELETE,/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries/{entryId},main,DELETE timetable entry,204,204,404,204,204,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries/{entryId},main,GET timetable entry,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,PUT,/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries/{entryId},main,PUT timetable entry,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+timetable,POST,/api/v1/schools/{schoolId}/timetable/versions/{versionId}/publish,main,POST publish timetable version (empty draft),409,409,404,409,409,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401

@@ -4107,66 +4107,6 @@
         "tags" : [ "platform-audit" ]
       }
     },
-    "/api/v1/platform/curriculum/versions" : {
-      "get" : {
-        "operationId" : "listPlatformCurriculumVersions",
-        "parameters" : [ {
-          "in" : "query",
-          "name" : "educationSystemId",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "query",
-          "name" : "status",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "cursor",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "limit",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CursorPageCurriculumPlatformVersion"
-                }
-              }
-            },
-            "description" : "OK"
-          },
-          "default" : {
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            },
-            "description" : "Error (RFC 9457 problem details)"
-          }
-        },
-        "summary" : "Every curriculum version whatever its status (DRAFT, ACTIVE, RETIRED), newest first, with its source, owner, licence and the number of levels, subjects, topics and objectives. Optional educationSystemId and status filters. platform.curriculum.manage (platform administrators)",
-        "tags" : [ "curriculum" ]
-      }
-    },
     "/api/v1/platform/definitions" : {
       "get" : {
         "operationId" : "getConfigurationDefinitions",
@@ -12167,6 +12107,60 @@
         "tags" : [ "classes" ]
       }
     },
+    "/api/v1/schools/{schoolId}/classes/{classId}/timetable" : {
+      "get" : {
+        "operationId" : "getClassTimetable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableWeek"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The week (Monday to Sunday) containing date (default today) of a class, as lessons of real dates after the day's override. Whoever may view the class (its teachers and students, class managers, guardians of its students) or manages the timetable. 404 class.not_found, 403 timetable.feature_disabled",
+        "tags" : [ "timetable" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/contributions/pending" : {
       "get" : {
         "operationId" : "listPendingContributions",
@@ -12337,429 +12331,6 @@
         },
         "summary" : "Reject a pending contribution with a reason the contributor sees (moderators). The photos are deleted. Audited; the contributor is notified",
         "tags" : [ "feed" ]
-      }
-    },
-    "/api/v1/schools/{schoolId}/curriculum/capabilities" : {
-      "get" : {
-        "operationId" : "getCurriculumCapabilities",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "schoolId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CurriculumCapabilities"
-                }
-              }
-            },
-            "description" : "OK"
-          },
-          "default" : {
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            },
-            "description" : "Error (RFC 9457 problem details)"
-          }
-        },
-        "summary" : "What the signed-in person may do with the curriculum of this school: enabled is false while the school has the feature off. 404 for somebody who cannot see the school",
-        "tags" : [ "curriculum" ]
-      }
-    },
-    "/api/v1/schools/{schoolId}/curriculum/objectives/search" : {
-      "get" : {
-        "operationId" : "searchCurriculumObjectives",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "schoolId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "query",
-          "name" : "q",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "versionId",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "query",
-          "name" : "subjectId",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "query",
-          "name" : "levelId",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "query",
-          "name" : "cursor",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "limit",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CursorPageCurriculumObjective"
-                }
-              }
-            },
-            "description" : "OK"
-          },
-          "default" : {
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            },
-            "description" : "Error (RFC 9457 problem details)"
-          }
-        },
-        "summary" : "Search objectives by text (2 to 100 characters, matched against the code, the standard reference and every language of the description) in the versions that are in force today, so every hit can be used for a tag. Optional versionId, subjectId and levelId narrow it. 422 curriculum.search_invalid for a query that is too short or too long",
-        "tags" : [ "curriculum" ]
-      }
-    },
-    "/api/v1/schools/{schoolId}/curriculum/versions" : {
-      "get" : {
-        "operationId" : "listCurriculumVersions",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "schoolId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "query",
-          "name" : "includeRetired",
-          "required" : false,
-          "schema" : {
-            "type" : "boolean",
-            "default" : false
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/CurriculumVersion"
-                  }
-                }
-              }
-            },
-            "description" : "OK"
-          },
-          "default" : {
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            },
-            "description" : "Error (RFC 9457 problem details)"
-          }
-        },
-        "summary" : "The curriculum versions this school may browse, newest first: ACTIVE ones, plus RETIRED ones with includeRetired=true. A version is available when it belongs to the school's education system, or (when the school has none) to an international system or one of its country; effectiveToday tells which accept new tags. School staff and school.curriculum.manage holders of a school with the feature on; 404 unseen school, 403 feature off or not staff",
-        "tags" : [ "curriculum" ]
-      }
-    },
-    "/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/levels" : {
-      "get" : {
-        "operationId" : "listCurriculumLevels",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "schoolId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "path",
-          "name" : "versionId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/CurriculumLevel"
-                  }
-                }
-              }
-            },
-            "description" : "OK"
-          },
-          "default" : {
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            },
-            "description" : "Error (RFC 9457 problem details)"
-          }
-        },
-        "summary" : "The academic levels (national grades) of a version in teaching order (at most 200). 404 curriculum.version_not_found for a version the school may not browse",
-        "tags" : [ "curriculum" ]
-      }
-    },
-    "/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/objectives" : {
-      "get" : {
-        "operationId" : "listCurriculumObjectives",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "schoolId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "path",
-          "name" : "versionId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "query",
-          "name" : "topicId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "query",
-          "name" : "cursor",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "limit",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CursorPageCurriculumObjective"
-                }
-              }
-            },
-            "description" : "OK"
-          },
-          "default" : {
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            },
-            "description" : "Error (RFC 9457 problem details)"
-          }
-        },
-        "summary" : "The learning objectives directly under one topic, in teaching order, a page at a time",
-        "tags" : [ "curriculum" ]
-      }
-    },
-    "/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/subjects" : {
-      "get" : {
-        "operationId" : "listCurriculumSubjects",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "schoolId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "path",
-          "name" : "versionId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/CurriculumSubject"
-                  }
-                }
-              }
-            },
-            "description" : "OK"
-          },
-          "default" : {
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            },
-            "description" : "Error (RFC 9457 problem details)"
-          }
-        },
-        "summary" : "The subjects of a version (at most 200). 404 curriculum.version_not_found",
-        "tags" : [ "curriculum" ]
-      }
-    },
-    "/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/topics" : {
-      "get" : {
-        "operationId" : "listCurriculumTopics",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "schoolId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "path",
-          "name" : "versionId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "query",
-          "name" : "subjectId",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "query",
-          "name" : "levelId",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "query",
-          "name" : "parentTopicId",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "query",
-          "name" : "cursor",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "limit",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CursorPageCurriculumTopic"
-                }
-              }
-            },
-            "description" : "OK"
-          },
-          "default" : {
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            },
-            "description" : "Error (RFC 9457 problem details)"
-          }
-        },
-        "summary" : "Topics of a version in teaching order, a page at a time. Without parentTopicId the top-level topics, with it the children of that topic; subjectId and levelId narrow it. hasChildren and objectiveCount let a tree picker decide what to open next",
-        "tags" : [ "curriculum" ]
       }
     },
     "/api/v1/schools/{schoolId}/events" : {
@@ -21319,6 +20890,1769 @@
         "tags" : [ "school-summary" ]
       }
     },
+    "/api/v1/schools/{schoolId}/timetable/bell-schedules" : {
+      "get" : {
+        "operationId" : "listBellSchedules",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TimetableBellSchedule"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's bell schedules with their periods; frozen says that a published timetable uses the schedule (members of the school)",
+        "tags" : [ "timetable" ]
+      },
+      "post" : {
+        "operationId" : "createBellSchedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableBellScheduleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableBellSchedule"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Create a bell schedule, optionally with its periods; makeDefault makes it the default of its campus (or of the school). 400 timetable.period_times_invalid / campus_invalid / academic_year_invalid, 409 timetable.period_no_taken / period_overlap",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/bell-schedules/{scheduleId}" : {
+      "get" : {
+        "operationId" : "getBellSchedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "scheduleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableBellSchedule"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One bell schedule with its periods",
+        "tags" : [ "timetable" ]
+      },
+      "patch" : {
+        "operationId" : "updateBellSchedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "scheduleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableBellScheduleUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableBellSchedule"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Rename, make default or archive a bell schedule (absent fields stay)",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/bell-schedules/{scheduleId}/periods" : {
+      "post" : {
+        "operationId" : "addBellPeriod",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "scheduleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableBellPeriodRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableBellSchedule"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Add a period (number 1 to 20, unique in the schedule; it may not overlap another period). 409 timetable.bell_schedule_in_use once a published timetable uses the schedule",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/bell-schedules/{scheduleId}/periods/{periodId}" : {
+      "delete" : {
+        "operationId" : "deleteBellPeriod",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "scheduleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "periodId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Delete a period; 409 timetable.period_in_use when a lesson uses it",
+        "tags" : [ "timetable" ]
+      },
+      "patch" : {
+        "operationId" : "updateBellPeriod",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "scheduleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "periodId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableBellPeriodUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableBellSchedule"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Change a period (same rules as adding one; absent fields stay)",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/capabilities" : {
+      "get" : {
+        "operationId" : "getTimetableCapabilities",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableCapabilities"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Whether the school has the timetable switched on, whether the caller manages it, and the school's time zone, for menus. 404 unless the caller belongs to the school or guards one of its students; a school without the timetable answers enabled=false",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/my" : {
+      "get" : {
+        "operationId" : "getMyTimetable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableWeek"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The caller's own lessons between two dates (default: the next 7 days; at most 42): those they teach or take over as a substitute and those of the classes they study in. A guardian names a child (studentId: ACTIVE link, not custody-restricted, academics allowed) and gets that child's classes only; anything else is 404 timetable.student_not_found",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/overrides" : {
+      "get" : {
+        "operationId" : "listTimetableOverrides",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "classId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TimetableOverride"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The overrides between two dates (default: today and the next 30 days; at most 92 days), optionally of one class, by date",
+        "tags" : [ "timetable" ]
+      },
+      "post" : {
+        "operationId" : "createTimetableOverride",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableOverrideRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableOverride"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Change one lesson on one date: SUBSTITUTE (substituteTeacherId), CANCELLED, or ROOM_CHANGE (roomId). The date is today or later, inside the days the lesson's version applies to, on the lesson's weekday. Tells the substitute and the class's guardians that a lesson changed (never why; reasonCode stays in the school's records). 404 timetable.entry_not_found; 409 timetable.version_not_published / override_in_past / override_outside_effect / override_exists / substitute_busy / room_busy; 400 timetable.substitute_invalid / room_invalid / override_invalid / override_weekday_mismatch",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/overrides/{overrideId}" : {
+      "delete" : {
+        "operationId" : "deleteTimetableOverride",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "overrideId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Take an override back (today or a later date): the lesson is as published again. Tells the same people that a lesson changed. 409 timetable.override_in_past",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/requirements" : {
+      "get" : {
+        "operationId" : "listPeriodRequirements",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "classId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TimetableRequirement"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The weekly periods each class needs per subject, optionally of one class (members of the school)",
+        "tags" : [ "timetable" ]
+      },
+      "put" : {
+        "operationId" : "setPeriodRequirement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableRequirementRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableRequirement"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Set the weekly periods a class needs for one of its subjects (replaces the earlier one for that class and subject). 400 timetable.class_invalid / subject_invalid / teacher_invalid",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/requirements/{requirementId}" : {
+      "delete" : {
+        "operationId" : "deletePeriodRequirement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "requirementId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Remove a requirement",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/rooms" : {
+      "get" : {
+        "operationId" : "listTimetableRooms",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TimetableRoom"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's rooms, active first (members of the school)",
+        "tags" : [ "timetable" ]
+      },
+      "post" : {
+        "operationId" : "createTimetableRoom",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableRoomRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableRoom"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Add a room (the name is unique among the active rooms). 409 timetable.room_name_taken",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/rooms/{roomId}" : {
+      "patch" : {
+        "operationId" : "updateTimetableRoom",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableRoomUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableRoom"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Change a room or deactivate it (active=false); rooms are never deleted",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/rooms/{roomId}/lessons" : {
+      "get" : {
+        "operationId" : "getRoomTimetable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableWeek"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The lessons held in one room between two dates (default: the next 7 days; at most 42), room changes included: timetable managers",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/teachers/{teacherId}" : {
+      "get" : {
+        "operationId" : "getTeacherTimetable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "teacherId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableWeek"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One teacher's lessons and substitutions between two dates (default: the next 7 days; at most 42): the teacher themself or a timetable manager",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/versions" : {
+      "get" : {
+        "operationId" : "listTimetableVersions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "SUPERSEDED", "ARCHIVED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "academicYearId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TimetableVersion"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's timetable versions, newest first within each academic year, optionally by status or academic year",
+        "tags" : [ "timetable" ]
+      },
+      "post" : {
+        "operationId" : "createTimetableVersion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableVersionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableVersion"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Create an empty DRAFT version for an academic year with the bell schedule it will use. 400 timetable.bell_schedule_invalid / academic_year_invalid / academic_period_invalid / campus_invalid",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}" : {
+      "delete" : {
+        "operationId" : "deleteTimetableVersion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Delete a DRAFT version with its lessons. 409 timetable.version_not_draft (a published version is never deleted)",
+        "tags" : [ "timetable" ]
+      },
+      "get" : {
+        "operationId" : "getTimetableVersion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableVersion"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One version with its lesson count",
+        "tags" : [ "timetable" ]
+      },
+      "patch" : {
+        "operationId" : "renameTimetableVersion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableVersionRenameRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableVersion"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Rename a DRAFT version. 409 timetable.version_not_draft",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/copy" : {
+      "post" : {
+        "operationId" : "copyTimetableVersion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableCopyRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableVersion"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Copy a version of any status, with its lessons and teachers, into a new DRAFT: the way to change a published timetable",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/coverage" : {
+      "get" : {
+        "operationId" : "getTimetableCoverage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "classId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TimetableClassCoverage"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The coverage check: per class (or the given one), the periods placed per subject against the weekly periods required, the daily limit, a missing double period, and lessons without a teacher",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries" : {
+      "get" : {
+        "operationId" : "listTimetableEntries",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "classId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "teacherId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "roomId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "weekday",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TimetableEntry"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The lessons of a version (any status), by weekday and period, optionally of one class, teacher, room or weekday",
+        "tags" : [ "timetable" ]
+      },
+      "post" : {
+        "operationId" : "createTimetableEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableEntry"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Place a lesson in a DRAFT version. 409 timetable.clash_class / clash_teacher / clash_room (the clashes are in the problem's 'clashes' member), timetable.version_not_draft; 400 timetable.class_invalid / subject_invalid / period_invalid / room_invalid / teacher_invalid / teachers_invalid",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries/check" : {
+      "post" : {
+        "operationId" : "checkTimetableEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableEntryCheckRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableEntryCheck"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Ask what a lesson would collide with (the class, a teacher or the room in the same weekday and period) without writing anything; entryId names the lesson being moved. Same validation errors as placing a lesson, but a clash is the answer (ok=false), not an error",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries/{entryId}" : {
+      "delete" : {
+        "operationId" : "deleteTimetableEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "entryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Remove a lesson from a DRAFT version",
+        "tags" : [ "timetable" ]
+      },
+      "get" : {
+        "operationId" : "getTimetableEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "entryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableEntry"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One lesson with its teachers",
+        "tags" : [ "timetable" ]
+      },
+      "put" : {
+        "operationId" : "replaceTimetableEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "entryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetableEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableEntry"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Replace a lesson of a DRAFT version: move it to another weekday or period, change its subject, room or teachers (same rules and clashes as placing one)",
+        "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/publish" : {
+      "post" : {
+        "operationId" : "publishTimetableVersion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimetablePublishRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimetableVersion"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Publish a DRAFT from effectiveFrom (a date in the school's zone: today or later, inside the academic year, later than the version it replaces). The version it replaces becomes SUPERSEDED and ends the day before; a published version never changes again. Tells the teachers of the version. 409 timetable.version_not_draft / version_empty / effective_in_past / effective_outside_year / effective_date_conflict / campus_scope_conflict",
+        "tags" : [ "timetable" ]
+      }
+    },
     "/api/v1/sync" : {
       "post" : {
         "operationId" : "syncOperations",
@@ -25880,276 +27214,6 @@
         },
         "required" : [ "code", "minorUnits", "name" ]
       },
-      "CurriculumCapabilities" : {
-        "type" : "object",
-        "description" : "What the signed-in person may do with the curriculum of a school: enabled is false while the school has the feature off (then nothing else is true); canBrowse for school staff and school.curriculum.manage holders",
-        "properties" : {
-          "canBrowse" : {
-            "type" : "boolean"
-          },
-          "canManage" : {
-            "type" : "boolean"
-          },
-          "enabled" : {
-            "type" : "boolean"
-          }
-        },
-        "required" : [ "canBrowse", "canManage", "enabled" ]
-      },
-      "CurriculumEducationSystem" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "countryCode" : {
-            "type" : "string",
-            "description" : "ISO 3166-1 alpha-2; absent for an international system"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "name" : {
-            "type" : "string"
-          }
-        },
-        "required" : [ "code", "id", "name" ]
-      },
-      "CurriculumLevel" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "name" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          },
-          "sequence" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "typicalAgeMax" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "typicalAgeMin" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        },
-        "required" : [ "code", "id", "name", "sequence" ]
-      },
-      "CurriculumObjective" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "description" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "levelId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "objectiveType" : {
-            "type" : "string",
-            "enum" : [ "OBJECTIVE", "COMPETENCY", "STANDARD" ]
-          },
-          "standardReference" : {
-            "type" : "string"
-          },
-          "subjectId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "topicId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "topicTitle" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          },
-          "versionId" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        },
-        "required" : [ "description", "id", "levelId", "objectiveType", "subjectId", "topicId", "topicTitle", "versionId" ]
-      },
-      "CurriculumPlatformVersion" : {
-        "type" : "object",
-        "description" : "A version as the platform administrator sees it, whatever its status",
-        "properties" : {
-          "educationSystem" : {
-            "$ref" : "#/components/schemas/CurriculumEducationSystem"
-          },
-          "effectiveFrom" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "effectiveTo" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "levelCount" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "license" : {
-            "type" : "string"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "objectiveCount" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "owner" : {
-            "type" : "string"
-          },
-          "source" : {
-            "type" : "string"
-          },
-          "status" : {
-            "type" : "string",
-            "enum" : [ "DRAFT", "ACTIVE", "RETIRED" ]
-          },
-          "subjectCount" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "topicCount" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "versionLabel" : {
-            "type" : "string"
-          }
-        },
-        "required" : [ "educationSystem", "effectiveFrom", "id", "levelCount", "name", "objectiveCount", "status", "subjectCount", "topicCount", "versionLabel" ]
-      },
-      "CurriculumSubject" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "name" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          }
-        },
-        "required" : [ "code", "id", "name" ]
-      },
-      "CurriculumTopic" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "hasChildren" : {
-            "type" : "boolean",
-            "description" : "Has child topics (browse them with parentTopicId)"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "levelId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "objectiveCount" : {
-            "type" : "integer",
-            "format" : "int64",
-            "description" : "Objectives directly under this topic"
-          },
-          "parentTopicId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "sequence" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "subjectId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "title" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          }
-        },
-        "required" : [ "hasChildren", "id", "levelId", "objectiveCount", "sequence", "subjectId", "title" ]
-      },
-      "CurriculumVersion" : {
-        "type" : "object",
-        "properties" : {
-          "educationSystem" : {
-            "$ref" : "#/components/schemas/CurriculumEducationSystem"
-          },
-          "effectiveFrom" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "effectiveTo" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "effectiveToday" : {
-            "type" : "boolean",
-            "description" : "ACTIVE and in force today (the school's date): only these accept new tags"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "status" : {
-            "type" : "string",
-            "enum" : [ "DRAFT", "ACTIVE", "RETIRED" ]
-          },
-          "versionLabel" : {
-            "type" : "string"
-          }
-        },
-        "required" : [ "educationSystem", "effectiveFrom", "effectiveToday", "id", "name", "status", "versionLabel" ]
-      },
       "CursorPageAbsenceReportView" : {
         "type" : "object",
         "properties" : {
@@ -26349,54 +27413,6 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ConversationSummaryView"
-            }
-          },
-          "nextCursor" : {
-            "type" : "string",
-            "description" : "Opaque cursor of the next page; absent on the last page"
-          }
-        },
-        "required" : [ "items" ]
-      },
-      "CursorPageCurriculumObjective" : {
-        "type" : "object",
-        "properties" : {
-          "items" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/CurriculumObjective"
-            }
-          },
-          "nextCursor" : {
-            "type" : "string",
-            "description" : "Opaque cursor of the next page; absent on the last page"
-          }
-        },
-        "required" : [ "items" ]
-      },
-      "CursorPageCurriculumPlatformVersion" : {
-        "type" : "object",
-        "properties" : {
-          "items" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/CurriculumPlatformVersion"
-            }
-          },
-          "nextCursor" : {
-            "type" : "string",
-            "description" : "Opaque cursor of the next page; absent on the last page"
-          }
-        },
-        "required" : [ "items" ]
-      },
-      "CursorPageCurriculumTopic" : {
-        "type" : "object",
-        "properties" : {
-          "items" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/CurriculumTopic"
             }
           },
           "nextCursor" : {
@@ -34660,6 +35676,946 @@
           }
         },
         "required" : [ "awarderRole", "categoryId", "categoryName", "context", "createdAt", "id", "polarity", "type" ]
+      },
+      "TimetableBellPeriod" : {
+        "type" : "object",
+        "properties" : {
+          "endsAt" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "LESSON", "BREAK", "LUNCH", "ASSEMBLY" ]
+          },
+          "labels" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "periodNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "time-local"
+          }
+        },
+        "required" : [ "endsAt", "id", "kind", "labels", "periodNo", "startsAt" ]
+      },
+      "TimetableBellPeriodRequest" : {
+        "type" : "object",
+        "description" : "One period of a bell schedule: its number (1 to 20, unique in the schedule), kind, start and end as wall-clock times in the school's (or campus's) zone, and optional names per language",
+        "properties" : {
+          "endsAt" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "LESSON", "BREAK", "LUNCH", "ASSEMBLY" ]
+          },
+          "labels" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "periodNo" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "time-local"
+          }
+        },
+        "required" : [ "endsAt", "periodNo", "startsAt" ]
+      },
+      "TimetableBellPeriodUpdateRequest" : {
+        "type" : "object",
+        "description" : "Changes a period; absent fields stay",
+        "properties" : {
+          "endsAt" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "LESSON", "BREAK", "LUNCH", "ASSEMBLY" ]
+          },
+          "labels" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "periodNo" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "time-local"
+          }
+        }
+      },
+      "TimetableBellSchedule" : {
+        "type" : "object",
+        "properties" : {
+          "academicYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "campusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "defaultSchedule" : {
+            "type" : "boolean"
+          },
+          "frozen" : {
+            "type" : "boolean",
+            "description" : "True when a published timetable uses it: its periods cannot change any more"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "periods" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableBellPeriod"
+            }
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "ARCHIVED" ]
+          }
+        },
+        "required" : [ "defaultSchedule", "frozen", "id", "name", "periods", "status" ]
+      },
+      "TimetableBellScheduleRequest" : {
+        "type" : "object",
+        "description" : "A new bell schedule, optionally with its periods. campusId narrows it to a campus; makeDefault makes it the default of its campus (or of the whole school)",
+        "properties" : {
+          "academicYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "campusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "makeDefault" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "periods" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableBellPeriodRequest"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "TimetableBellScheduleUpdateRequest" : {
+        "type" : "object",
+        "description" : "Renames, makes default or archives a bell schedule; absent fields stay",
+        "properties" : {
+          "makeDefault" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "ARCHIVED" ]
+          }
+        }
+      },
+      "TimetableCapabilities" : {
+        "type" : "object",
+        "properties" : {
+          "canManage" : {
+            "type" : "boolean",
+            "description" : "The caller builds, publishes and overrides (school.timetable.manage)"
+          },
+          "enabled" : {
+            "type" : "boolean",
+            "description" : "The school has the timetable switched on"
+          },
+          "timeZone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "canManage", "enabled", "timeZone" ]
+      },
+      "TimetableClash" : {
+        "type" : "object",
+        "description" : "What a lesson would collide with: another lesson of the class, a teacher or the room in the same weekday and period",
+        "properties" : {
+          "entryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "CLASS", "TEACHER", "ROOM" ]
+          },
+          "teacherId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "entryId", "kind" ]
+      },
+      "TimetableClassCoverage" : {
+        "type" : "object",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "className" : {
+            "type" : "string"
+          },
+          "complete" : {
+            "type" : "boolean",
+            "description" : "Every requirement complete, no extra lessons, no limit broken, no lesson without a teacher"
+          },
+          "lessonsWithoutTeacher" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Lessons of the class without any teacher"
+          },
+          "subjects" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableCoverageRow"
+            }
+          }
+        },
+        "required" : [ "classId", "complete", "lessonsWithoutTeacher", "subjects" ]
+      },
+      "TimetableCopyRequest" : {
+        "type" : "object",
+        "description" : "Copies a version (any status) with all its lessons into a new DRAFT; name defaults to the source's name",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }
+      },
+      "TimetableCoverageRow" : {
+        "type" : "object",
+        "properties" : {
+          "busiestDay" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The most lessons of the subject on one day"
+          },
+          "doubleMissing" : {
+            "type" : "boolean",
+            "description" : "The requirement needs a double period and no two consecutive lessons of the subject exist on one day"
+          },
+          "maxPerDay" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "overMaxPerDay" : {
+            "type" : "boolean",
+            "description" : "More lessons on one day than maxPerDay allows"
+          },
+          "placed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "required" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Periods per week the requirement asks for (0 when the subject has no requirement)"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "COMPLETE", "SHORT", "EXTRA" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "busiestDay", "doubleMissing", "maxPerDay", "overMaxPerDay", "placed", "required", "status", "subjectId" ]
+      },
+      "TimetableEntry" : {
+        "type" : "object",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "roomId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "teachers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableEntryTeacher"
+            }
+          },
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "weekday" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "classId", "id", "periodId", "subjectId", "teachers", "versionId", "weekday" ]
+      },
+      "TimetableEntryCheck" : {
+        "type" : "object",
+        "properties" : {
+          "clashes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableClash"
+            }
+          },
+          "ok" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "clashes", "ok" ]
+      },
+      "TimetableEntryCheckRequest" : {
+        "type" : "object",
+        "description" : "The same as a lesson, plus the id of the lesson being moved (it does not clash with itself). Writes nothing",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "entryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "roomId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "teachers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableEntryTeacherRequest"
+            },
+            "maxItems" : 4,
+            "minItems" : 0
+          },
+          "weekday" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "classId", "periodId", "subjectId", "weekday" ]
+      },
+      "TimetableEntryRequest" : {
+        "type" : "object",
+        "description" : "A lesson of a DRAFT version: a class has a subject in a period (a LESSON period of the version's bell schedule) on a weekday (1 = Monday to 7), optionally in a room and with up to four teachers (at most one LEAD; the first is the LEAD when no role is given). A class, a teacher and a room can each be in one place per weekday and period: a clash is 409 timetable.clash_class, timetable.clash_teacher or timetable.clash_room, with the clashes in the problem's 'clashes' member. PUT replaces the lesson (this is how a lesson is moved).",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "roomId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "teachers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableEntryTeacherRequest"
+            },
+            "maxItems" : 4,
+            "minItems" : 0
+          },
+          "weekday" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "classId", "periodId", "subjectId", "weekday" ]
+      },
+      "TimetableEntryTeacher" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "LEAD", "CO" ]
+          },
+          "teacherId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "role", "teacherId" ]
+      },
+      "TimetableEntryTeacherRequest" : {
+        "type" : "object",
+        "properties" : {
+          "role" : {
+            "type" : "string",
+            "enum" : [ "LEAD", "CO" ]
+          },
+          "teacherId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "teacherId" ]
+      },
+      "TimetableLesson" : {
+        "type" : "object",
+        "description" : "One lesson on one date, after the date's override (if any). Times are in the school's (or campus's) zone",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "className" : {
+            "type" : "string"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "endAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "entryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "entryId@date, stable for the lesson on that date"
+          },
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodLabels" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "periodNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "roomId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "roomName" : {
+            "type" : "string"
+          },
+          "startAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULED", "CANCELLED", "SUBSTITUTED", "ROOM_CHANGED" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "substituteName" : {
+            "type" : "string"
+          },
+          "substituteTeacherId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "SUBSTITUTED lessons: who takes the lesson on this date"
+          },
+          "teachers" : {
+            "type" : "array",
+            "description" : "The teachers of the lesson in the timetable (not the substitute)",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableEntryTeacher"
+            }
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "weekday" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "1 = Monday"
+          }
+        },
+        "required" : [ "classId", "date", "endAt", "endsAt", "entryId", "id", "periodId", "periodLabels", "periodNo", "startAt", "startsAt", "status", "subjectId", "teachers", "timeZone", "versionId", "weekday" ]
+      },
+      "TimetableOverride" : {
+        "type" : "object",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "entryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "onDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "ABSENCE", "EVENT", "EXAM", "OTHER" ]
+          },
+          "roomId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "substituteTeacherId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "SUBSTITUTE", "CANCELLED", "ROOM_CHANGE" ]
+          }
+        },
+        "required" : [ "classId", "entryId", "id", "onDate", "subjectId", "type" ]
+      },
+      "TimetableOverrideRequest" : {
+        "type" : "object",
+        "description" : "Changes one lesson on one date (today or later, a date the lesson's version applies to and on the lesson's weekday): a SUBSTITUTE (substituteTeacherId), a CANCELLED lesson, or a ROOM_CHANGE (roomId). reasonCode is a code for the school's records and is never shown to families. Notifies the substitute and the class's guardians that a lesson changed (never why).",
+        "properties" : {
+          "entryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "onDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "ABSENCE", "EVENT", "EXAM", "OTHER" ]
+          },
+          "roomId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "substituteTeacherId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "SUBSTITUTE", "CANCELLED", "ROOM_CHANGE" ]
+          }
+        },
+        "required" : [ "entryId", "onDate", "type" ]
+      },
+      "TimetablePublishRequest" : {
+        "type" : "object",
+        "description" : "Publishes a DRAFT. effectiveFrom is a date in the school's zone, not before today and inside the academic year, and later than the effective date of the version it replaces",
+        "properties" : {
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "effectiveFrom" ]
+      },
+      "TimetableRequirement" : {
+        "type" : "object",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "maxPerDay" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "needsDouble" : {
+            "type" : "boolean"
+          },
+          "periodsPerWeek" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "roomType" : {
+            "type" : "string",
+            "enum" : [ "CLASSROOM", "LAB", "LIBRARY", "HALL", "SPORTS", "OTHER" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "teacherId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "classId", "id", "maxPerDay", "needsDouble", "periodsPerWeek", "subjectId" ]
+      },
+      "TimetableRequirementRequest" : {
+        "type" : "object",
+        "description" : "Sets the weekly periods a class needs for a subject (one row per class and subject: a second call replaces it). maxPerDay defaults to 2",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "maxPerDay" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 8,
+            "minimum" : 1
+          },
+          "needsDouble" : {
+            "type" : "boolean"
+          },
+          "periodsPerWeek" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1
+          },
+          "roomType" : {
+            "type" : "string",
+            "enum" : [ "CLASSROOM", "LAB", "LIBRARY", "HALL", "SPORTS", "OTHER" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "teacherId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "classId", "periodsPerWeek", "subjectId" ]
+      },
+      "TimetableRoom" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "campusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "capacity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "roomType" : {
+            "type" : "string",
+            "enum" : [ "CLASSROOM", "LAB", "LIBRARY", "HALL", "SPORTS", "OTHER" ]
+          }
+        },
+        "required" : [ "active", "id", "name", "roomType" ]
+      },
+      "TimetableRoomRequest" : {
+        "type" : "object",
+        "properties" : {
+          "campusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "capacity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2000,
+            "minimum" : 1
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "roomType" : {
+            "type" : "string",
+            "enum" : [ "CLASSROOM", "LAB", "LIBRARY", "HALL", "SPORTS", "OTHER" ]
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "TimetableRoomUpdateRequest" : {
+        "type" : "object",
+        "description" : "Changes a room; absent fields stay. A room is deactivated (active=false), never deleted",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "campusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "capacity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2000,
+            "minimum" : 1
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "roomType" : {
+            "type" : "string",
+            "enum" : [ "CLASSROOM", "LAB", "LIBRARY", "HALL", "SPORTS", "OTHER" ]
+          }
+        }
+      },
+      "TimetableVersion" : {
+        "type" : "object",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "academicYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bellScheduleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "campusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "First day it applies (school-local date); absent on a DRAFT"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Last day it applies; the end of the academic year until a later version supersedes it"
+          },
+          "entryCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "publishedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "SUPERSEDED", "ARCHIVED" ]
+          },
+          "versionNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "academicYearId", "bellScheduleId", "entryCount", "id", "name", "status", "versionNo" ]
+      },
+      "TimetableVersionRenameRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "TimetableVersionRequest" : {
+        "type" : "object",
+        "description" : "A new DRAFT version for an academic year with the bell schedule it uses (the schedule cannot change later). campusId limits it to one campus: its classes only",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "academicYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bellScheduleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "campusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "academicYearId", "bellScheduleId", "name" ]
+      },
+      "TimetableWeek" : {
+        "type" : "object",
+        "description" : "The lessons of a window of dates (inclusive), ordered by date, start time and class",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "className" : {
+            "type" : "string"
+          },
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lessons" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimetableLesson"
+            }
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "truncated" : {
+            "type" : "boolean",
+            "description" : "The window held more lessons than the server returns: ask for a shorter one"
+          }
+        },
+        "required" : [ "from", "lessons", "timeZone", "to", "truncated" ]
       },
       "TokenResponse" : {
         "type" : "object",

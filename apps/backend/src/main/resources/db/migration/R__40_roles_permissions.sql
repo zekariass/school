@@ -44,7 +44,9 @@ insert into permissions (code, module, description) values
   ('platform.users.search',         'identity',      'Find one account by an exact phone, email or id (masked summary; no listing or partial match; rate limited; every search audited)'),
   ('platform.support.view',         'platformadmin', 'Open a time-boxed, audited, read-only support view of one account with a mandatory reason (never content, children''s names or secrets)'),
   ('platform.health.read',          'platformadmin', 'Read the system health overview: readiness, scheduled jobs, the event outbox, failed notification deliveries and failed imports (no personal data)'),
-  ('platform.analytics.read',        'analytics',     'Read the release-gate analytics of any school or of the whole platform: weekly counts and rates per school, never a person, a child or text')
+  ('platform.analytics.read',        'analytics',     'Read the release-gate analytics of any school or of the whole platform: weekly counts and rates per school, never a person, a child or text'),
+  -- t2 timetable (M37a)
+  ('school.timetable.manage',       'timetable',     'Build, publish and override the school''s timetable: bell schedules, rooms, weekly period requirements, versions and lessons, substitutions and cancellations (the published timetable is read through class membership)')
 on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
@@ -203,6 +205,11 @@ insert into declared_role_permissions (role_code, permission_code) values
   -- The four school-operations permissions (M3a) are held by every administrator who may grant SCHOOL_ADMIN
   -- (platform, country, organization): granting needs every permission of the role (no escalation), so withholding
   -- them would only move the data access to a school administrator they appoint.
+  -- t2 timetable (M37a): every administrator who may grant SCHOOL_ADMIN (the same no-escalation rule as above)
+  ('PLATFORM_ADMIN', 'school.timetable.manage'),
+  ('COUNTRY_ADMIN', 'school.timetable.manage'),
+  ('ORGANIZATION_ADMIN', 'school.timetable.manage'),
+  ('SCHOOL_ADMIN', 'school.timetable.manage'),
   -- Campus: reads its school and manages the classes (rosters, teachers, login codes) of its own campus.
   -- Staff, student and academic-year management stay school-wide, because those rows are not campus-bound.
   ('CAMPUS_ADMIN', 'school.read'),
