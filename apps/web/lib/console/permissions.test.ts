@@ -54,13 +54,19 @@ describe("visibleSections", () => {
     expect(P.dataGovernanceManage).toBe("platform.data_governance.manage");
   });
 
+  it("opens the curriculum editor with platform.curriculum.manage only", () => {
+    expect(ids([P.curriculumManage])).toEqual(["curriculum"]);
+    expect(ids([P.settingsManage, P.featuresManage, P.tutorsReview])).not.toContain("curriculum");
+    expect(P.curriculumManage).toBe("platform.curriculum.manage");
+  });
+
   it("groups the visible sections and leaves out empty groups", () => {
     const groups = (permissions: string[]) => visibleGroups(new Set(permissions)).map((g) => [g.id, g.sections.map((s) => s.id)]);
     expect(groups([])).toEqual([]);
     expect(groups([P.auditRead])).toEqual([["operations", ["audit", "support"]]]);
     expect(groups([P.usersSearch])).toEqual([["safety", ["users"]]]);
     expect(groups(Object.values(P))).toEqual([
-      ["configuration", ["schools", "organizations", "featureFlags", "settings"]],
+      ["configuration", ["schools", "organizations", "featureFlags", "settings", "curriculum"]],
       ["safety", ["moderation", "safeguarding", "users", "tutors", "dataGovernance"]],
       ["operations", ["audit", "support", "health", "releaseGates"]],
     ]);
@@ -72,6 +78,7 @@ describe("visibleSections", () => {
       "organizations",
       "featureFlags",
       "settings",
+      "curriculum",
       "audit",
       "moderation",
       "safeguarding",

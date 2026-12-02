@@ -5,12 +5,13 @@ import { SchoolShell, SchoolShellSkeleton } from "@/components/app-shell/school-
 import { placeForSchool } from "@school/validation/country";
 import { SchoolPlaceProvider } from "@/components/display-place";
 import { IssuedCardsProvider } from "@/components/attendance/qr/issued-cards-context";
+import { IssuedIdCardsProvider } from "@/components/idcards/issued-id-cards-context";
 import { PointsProvider } from "@/components/points/points-provider";
 import { IssuedCodesProvider } from "@/components/school/issued-codes-context";
 import { SchoolProvider } from "@/components/school/school-context";
 import { roleNamesForSchool } from "@/lib/roles";
-import { canManageGrading, canOpenLibrary, canOpenTimetable, isStudentOnly, navItems, schoolAccess } from "@/lib/school/access";
-import { getGradingManageEnabled, getLibraryEnabled, getTimetableEnabled, getWorkspaceSchool, requireSession } from "@/lib/server/dal";
+import { canManageGrading, canOpenLibrary, canOpenTimetable, isStudentOnly, navItems, schoolAccess, SP } from "@/lib/school/access";
+import { getCurriculumEnabled, getGradingManageEnabled, getLibraryEnabled, getTimetableEnabled, getWorkspaceSchool, requireSession } from "@/lib/server/dal";
 
 export default function SchoolLayout({ children, params }: LayoutProps<"/[locale]/s/[school]">) {
   // `school` is runtime data (not in generateStaticParams), so it's read inside
@@ -45,6 +46,8 @@ async function Workspace({
 
   // Grading ships off too: the schemes and rubrics page is offered to the managers of a school that has it on.
   const gradingEnabled = canManageGrading(access) ? await getGradingManageEnabled(school.id) : false;
+  // The curriculum ships off as well; only the people who manage it are asked.
+  const curriculumEnabled = access.permissions.has(SP.curriculumManage) ? await getCurriculumEnabled(school.id) : false;
 
   const tRoles = await getTranslations("roles");
   const roles = roleNamesForSchool(me.roleAssignments, school.slug);
@@ -62,16 +65,18 @@ async function Workspace({
       >
         <IssuedCodesProvider>
           <IssuedCardsProvider>
-            <PointsProvider>
-              <SchoolShell
-                slug={school.slug}
-                schoolName={school.name}
-                items={navItems(access, { timetableEnabled, libraryEnabled, gradingEnabled })}
-                user={{ name: me.displayName, detail: roles.join(", ") || undefined }}
-              >
-                {children}
-              </SchoolShell>
-            </PointsProvider>
+            <IssuedIdCardsProvider>
+              <PointsProvider>
+                <SchoolShell
+                  slug={school.slug}
+                  schoolName={school.name}
+                  items={navItems(access, { timetableEnabled, libraryEnabled, gradingEnabled, curriculumEnabled })}
+                  user={{ name: me.displayName, detail: roles.join(", ") || undefined }}
+                >
+                  {children}
+                </SchoolShell>
+              </PointsProvider>
+            </IssuedIdCardsProvider>
           </IssuedCardsProvider>
         </IssuedCodesProvider>
       </SchoolProvider>

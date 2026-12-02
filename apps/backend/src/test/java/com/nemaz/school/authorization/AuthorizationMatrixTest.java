@@ -423,6 +423,8 @@ class AuthorizationMatrixTest {
 		cases.addAll(paymentCases());
 		// t2 idcards (M35)
 		cases.addAll(idcardCases());
+		// t0 rollover (U-13)
+		cases.addAll(rolloverCases());
 		return cases;
 	}
 
@@ -4903,6 +4905,53 @@ class AuthorizationMatrixTest {
 		cases.add(new Case("GET my ID cards", HttpMethod.GET, (f) -> "/api/v1/me/id-cards", null, allow(200, EVERY_ACTIVE_PERSONA)));
 		cases.add(new Case("GET the ID cards of a child (guardian only)", HttpMethod.GET,
 				(f) -> "/api/v1/me/children/" + userOf(STUDENT_A1) + "/id-cards", null, allow(200, GUARDIAN_A1), 404));
+		return cases;
+	}
+
+	// ---- t0 rollover (U-13): the year-end rollover and bulk login codes ------------------------------------------------------
+
+	private static final String NO_OPTIONS = "{\"heldBackStudentIds\": [], \"copyLeadTeacher\": false, \"classOverrides\": []}";
+
+	private static final String NO_TOTALS = "{\"sourceClasses\": 0, \"classesToCreate\": 0, \"classesToReuse\": 0, \"promoted\": 0, "
+			+ "\"heldBack\": 0, \"graduating\": 0, \"skippedStudents\": 0, \"conflicts\": 0}";
+
+	/** A rollover job of school A between two fresh years (so it has nothing to move), in the given status. */
+	private UUID freshRollover(Fixture f, String status) {
+		UUID from = Ids.newId();
+		UUID to = Ids.newId();
+		this.jdbc.update("""
+				insert into academic_years (id, school_id, name, starts_on, ends_on) values (?, ?, 'Matrix from', date '2031-01-01', date '2031-12-31')""",
+				from, f.schoolA());
+		this.jdbc.update("""
+				insert into academic_years (id, school_id, name, starts_on, ends_on) values (?, ?, 'Matrix to', date '2032-01-01', date '2032-12-31')""",
+				to, f.schoolA());
+		UUID job = Ids.newId();
+		this.jdbc.update("""
+				insert into rollover_jobs (id, school_id, from_year_id, to_year_id, status, options, plan_fingerprint, plan_summary, created_by)
+				values (?, ?, ?, ?, ?, cast(? as jsonb), ?, cast(? as jsonb), ?)""", job, f.schoolA(), from, to, status, NO_OPTIONS,
+				"a".repeat(64), NO_TOTALS, userOf(SCHOOL_ADMIN_A));
+		return job;
+	}
+
+	List<Case> rolloverCases() {
+		List<Case> cases = new ArrayList<>();
+		// school-wide academic administrators only: a campus administrator, a teacher or a student is a member and gets 403
+		cases.add(school("POST preview a rollover", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + "/rollovers/preview",
+				(f) -> Map.of("fromYearId", f.yearA(), "toYearId", freshYear(f)), 201, SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS,
+				SCHOOL_A_MEMBERS));
+		cases.add(school("POST commit a rollover", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + "/rollovers/" + freshRollover(f, "COMMITTING") + "/commit", null, 200,
+				SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("GET a rollover", HttpMethod.GET,
+				(f) -> SCHOOLS + f.schoolA() + "/rollovers/" + freshRollover(f, "PREVIEWED"), null, 200, SCHOOL_A_MANAGERS,
+				SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("GET rollovers", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + "/rollovers", null, 200,
+				SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		// the class sheets: the teachers of every class named and the administrators; a student or guardian who sees the class may not
+		cases.add(school("POST login codes for several classes", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + "/login-codes/bulk", (f) -> Map.of("classIds", List.of(freshClass(f)), "type", "TEXT"),
+				200, concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A }),
+				new Name[] { STUDENT_A1, GUARDIAN_A1 }));
 		return cases;
 	}
 

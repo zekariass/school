@@ -43,8 +43,14 @@ public record IdentityProperties(@DefaultValue Jwt jwt, @DefaultValue Otp otp, @
 			@DefaultValue("P7D") Duration loginCodeAbsoluteTtl, @DefaultValue("P2D") Duration loginCodeIdleTtl) {
 	}
 
-	/** Password lockout: after {@code maxFailures} consecutive failures, refuse for {@code lockDuration}. */
-	public record Password(@DefaultValue("5") int maxFailures, @DefaultValue("PT15M") Duration lockDuration) {
+	/**
+	 * Password lockout: after {@code maxFailures} consecutive failures, refuse for {@code lockDuration}.
+	 * {@code enforceMustChange} (U-13, off until the clients have a change-password screen): while a password that an administrator
+	 * chose is still unchanged ({@code must_change}), every request except {@code GET /me}, {@code PUT /me/password} and
+	 * {@code POST /auth/logout-all} answers 403 {@code auth.password_change_required}.
+	 */
+	public record Password(@DefaultValue("5") int maxFailures, @DefaultValue("PT15M") Duration lockDuration,
+			@DefaultValue("false") boolean enforceMustChange) {
 	}
 
 }
