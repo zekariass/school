@@ -615,6 +615,44 @@ class DeploymentConfigValidatorTest {
 		processor.postProcessEnvironment(local, null);
 	}
 
+	// t3 payments (M22a) ----------------------------------------------------------------------------------
+
+	@Test
+	void theSimulatedPaymentProviderIsRefusedInEveryProfileButLocalAndTest() {
+		for (String value : new String[] { "true", "TRUE", "on", "yes", "1" }) {
+			assertSingleProblem(problems("staging", (env) -> env.setProperty("school.payments.simulated.enabled", value)),
+					"SCHOOL_PAYMENTS_SIMULATED_ENABLED must be false");
+			assertSingleProblem(problems("prod", (env) -> env.setProperty("school.payments.simulated.enabled", value)),
+					"SCHOOL_PAYMENTS_SIMULATED_ENABLED must be false");
+		}
+		// a bare `docker run` without a profile is not development either
+		MockEnvironment bare = new MockEnvironment();
+		bare.setProperty("spring.datasource.url", "jdbc:postgresql://db:5432/school");
+		bare.setProperty("spring.datasource.username", "u");
+		bare.setProperty("spring.datasource.password", "p");
+		bare.setProperty("spring.data.redis.url", "redis://redis:6379");
+		bare.setProperty("school.payments.simulated.enabled", "true");
+		assertSingleProblem(problems(bare), "SCHOOL_PAYMENTS_SIMULATED_ENABLED");
+		bare.setProperty("school.payments.simulated.enabled", "false");
+		assertThat(problems(bare)).isEmpty();
+		// explicitly off is fine; local and test are not checked
+		assertThat(problems("staging", (env) -> env.setProperty("school.payments.simulated.enabled", "false"))).isEmpty();
+		MockEnvironment test = new MockEnvironment();
+		test.setActiveProfiles("test");
+		test.setProperty("school.payments.simulated.enabled", "true");
+		assertThat(problems(test)).isEmpty();
+	}
+
+	@Test
+	void thePaymentReturnUrlMustBeHttpsAndPublic() {
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.payments.return-url", "http://app.example.org/pay")),
+				"SCHOOL_PAYMENTS_RETURN_URL must be an https");
+		assertSingleProblem(problems("staging", (env) -> env.setProperty("school.payments.return-url", "https://localhost:3100/pay")),
+				"SCHOOL_PAYMENTS_RETURN_URL points at localhost");
+		assertThat(problems("prod", (env) -> env.setProperty("school.payments.return-url", "https://app.example.org/payments/return")))
+			.isEmpty();
+	}
+
 	// ----------------------------------------------------------------- fixtures
 
 	private static ECKey newKey(boolean withPrivate) {

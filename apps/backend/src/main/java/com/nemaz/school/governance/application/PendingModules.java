@@ -32,6 +32,8 @@ public final class PendingModules {
 			Map.entry("media", "uploads and their uploader; files are erased through their owning module's hook"),
 			Map.entry("messaging", "conversations, messages and their edits, reads, reactions, blocks (moderation evidence holds)"),
 			Map.entry("moderation", "reports a person filed and warnings; kept for the case's retention period by rule"),
+			Map.entry("payments", "payments and their append-only transactions (payer ids, references, amounts): financial records, "
+					+ "counsel decides their period (M22a)"),
 			Map.entry("people", "student and staff profiles and school memberships: school records, never erased without the school"),
 			Map.entry("platformadmin", "support access sessions (reason text) and the lock history (U-45 (6))"),
 			Map.entry("safeguarding", "incidents and notes: kept for their retention period by rule, never exported (S4)"),

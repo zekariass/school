@@ -4086,6 +4086,129 @@
         "tags" : [ "notifications" ]
       }
     },
+    "/api/v1/payments" : {
+      "post" : {
+        "operationId" : "initiatePayment",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/InitiatePaymentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Starts paying one payable (201), or resumes the payer's own open attempt for it (200): the answer carries the provider's checkout link while it is open. The amount and currency come from the module that owns the payable, never from the request. 404 payment.payable_not_found when the payable does not exist, the caller may not pay it or payments are off for its school; 422 payment.no_provider when its country enables no provider for its currency; 409 payment.in_progress while somebody else's attempt is open, payment.already_paid; 503 payment.provider_unavailable (retry with the same Idempotency-Key); rate limited per payer (429 payment.rate_limited, 503 rate_limit.unavailable)",
+        "tags" : [ "payments" ]
+      }
+    },
+    "/api/v1/payments/{paymentId}" : {
+      "get" : {
+        "operationId" : "getPayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "paymentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The caller's own payment as it is stored (no provider call). Anybody else: 404 payment.not_found",
+        "tags" : [ "payments" ]
+      }
+    },
+    "/api/v1/payments/{paymentId}/confirm" : {
+      "post" : {
+        "operationId" : "confirmPayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "paymentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Call when the payer is back from the provider's checkout: the server asks the provider for the payment's status and records the outcome (a payment succeeds only when the provider confirms the amount, currency and reference); the parameters of the provider's redirect are never used. The payer only (404 payment.not_found); 503 payment.provider_unavailable (the server keeps asking in the background); rate limited per payer",
+        "tags" : [ "payments" ]
+      }
+    },
     "/api/v1/platform/analytics/release-gates" : {
       "get" : {
         "operationId" : "getReleaseGateAnalytics",
@@ -5274,6 +5397,59 @@
         },
         "summary" : "Use a READY BRANDING upload made for this organization as its logo (the previous file is deleted)",
         "tags" : [ "platform-organizations" ]
+      }
+    },
+    "/api/v1/platform/payments/reconciliation.csv" : {
+      "get" : {
+        "operationId" : "exportPaymentReconciliation",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "providerCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Every payment opened from..to (UTC calendar days, inclusive, at most 93) as a CSV file to compare with a provider's settlement report by hand: references, status, verification, amount, currency, payable and school ids; no payer, name or checkout link. providerCode narrows it. platform.payments.read; audited; rate limited (10 per 10 minutes, 429 payment.export_rate_limited, 503 rate_limit.unavailable); at most 50000 rows (422 payment.export_too_large); 400 payment.reconciliation_range_invalid, payment.reconciliation_range_too_long",
+        "tags" : [ "platform-payments" ]
       }
     },
     "/api/v1/platform/plans" : {
@@ -30643,6 +30819,25 @@
         },
         "required" : [ "fields", "label", "requiredFields", "type" ]
       },
+      "InitiatePaymentRequest" : {
+        "type" : "object",
+        "description" : "Start or resume paying one payable; the amount comes from the payable's owner, never from the client",
+        "properties" : {
+          "payableId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "payableType" : {
+            "type" : "string",
+            "description" : "The payable type, an upper-case code (for example SCHOOL_INVOICE)"
+          },
+          "providerCode" : {
+            "type" : "string",
+            "description" : "A provider code offered for the payable's country; omitted: the country's first"
+          }
+        },
+        "required" : [ "payableId", "payableType" ]
+      },
       "InvitationAcceptRequest" : {
         "type" : "object",
         "description" : "Set exactly one of token or code, and the same phone or email the code was sent to.",
@@ -32420,6 +32615,58 @@
           }
         },
         "required" : [ "identifier", "password" ]
+      },
+      "PaymentView" : {
+        "type" : "object",
+        "description" : "A payment as its payer sees it",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "checkoutUrl" : {
+            "type" : "string",
+            "description" : "Where to complete the payment, while it is open (never stored by clients)"
+          },
+          "completedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "initiatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "needsReview" : {
+            "type" : "boolean",
+            "description" : "The provider's answer did not match the payment: a person checks it; nothing is charged twice"
+          },
+          "payableId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "payableType" : {
+            "type" : "string"
+          },
+          "providerCode" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "INITIATED, PENDING, SUCCEEDED, FAILED, CANCELLED or REVERSED"
+          }
+        },
+        "required" : [ "currencyCode", "expiresAt", "id", "initiatedAt", "payableId", "payableType", "providerCode", "status" ]
       },
       "PendingLink" : {
         "type" : "object",
