@@ -1,0 +1,72 @@
+"use client";
+
+import { ReceiptTextIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
+import { PageHeader, pageContainerClass } from "@/components/school/page-header";
+import { RequirePermission } from "@/components/school/require-permission";
+import { useSchool } from "@/components/school/school-context";
+import { Link, usePathname } from "@/i18n/navigation";
+import { errorMessage } from "@/lib/console/errors";
+import { activeFeesTab, canReadFees, FEES_TAB_PATH, feesTabs } from "@/lib/fees/access";
+import { SP } from "@/lib/school/access";
+import { cn } from "@/lib/utils";
+import { useFeesAvailable } from "./fees-ui";
+
+/**
+ * The frame of every fee page of a school: the header, the row of sections and the "not switched on" notice. Holders of
+ * `school.fees.read` look the feature up with one cheap read (the API answers 403 `fee.feature_disabled` while it is off);
+ * the sections open only when the school has it. The roles section alone needs only the staff permission, which the API
+ * answers for itself.
+ */
+export function FeesShell({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("school.fees");
+  const { school, permissions } = useSchool();
+  const pathname = usePathname();
+  const tabs = feesTabs(permissions);
+  const reads = canReadFees(permissions);
+  const available = useFeesAvailable();
+  const base = `/s/${school.slug}/fees`;
+  const current = activeFeesTab(pathname, base);
+
+  return (
+    <RequirePermission anyOf={[SP.feesRead, SP.staff]}>
+      <div className={pageContainerClass("wide")}>
+        <PageHeader icon={ReceiptTextIcon} title={t("title")} description={t("subtitle")} />
+        {reads && available.isPending ? (
+          <LoadingRows rows={3} />
+        ) : reads && available.isError ? (
+          <ErrorNotice message={errorMessage(available.error, t("loadFailed"))} onRetry={() => void available.refetch()} />
+        ) : reads && available.data === false ? (
+          <EmptyNotice icon={ReceiptTextIcon}>{t("notEnabled")}</EmptyNotice>
+        ) : (
+          <>
+            <nav aria-label={t("tabsLabel")} className="-mx-1 overflow-x-auto px-1">
+              <ul className="flex flex-nowrap gap-1">
+                {tabs.map((id) => {
+                  const slug = FEES_TAB_PATH[id];
+                  const active = id === current;
+                  return (
+                    <li key={id} className="shrink-0">
+                      <Link
+                        href={slug ? `${base}/${slug}` : base}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "flex min-h-11 items-center rounded-full px-4 text-[0.95rem] font-semibold transition-colors",
+                          active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                        )}
+                      >
+                        {t(`tabs.${id}`)}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+            {children}
+          </>
+        )}
+      </div>
+    </RequirePermission>
+  );
+}

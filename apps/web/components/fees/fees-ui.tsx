@@ -1,0 +1,127 @@
+"use client";
+
+import { useInfiniteQuery, useQuery, type UseInfiniteQueryResult } from "@tanstack/react-query";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback } from "react";
+import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "@/components/console/states";
+import { useSchool } from "@/components/school/school-context";
+import { TILE_TONES } from "@/components/school/stat-tile";
+import { Badge } from "@/components/ui/badge";
+import { errorMessage, hasProblemCode } from "@/lib/console/errors";
+import { canReadFees } from "@/lib/fees/access";
+import { formatMoney } from "@/lib/fees/money";
+import { FEES_GC_MS, fetchFeesAvailable, fk, type InvoiceStatus } from "@/lib/fees/queries";
+import { invoiceTone, type Tone } from "@/lib/fees/view";
+import { cn } from "@/lib/utils";
+import type { LucideIcon } from "lucide-react";
+
+/** The amount formatter of the viewer's language: the currency always comes with the amount (from the API). */
+export function useMoney(): (minor: number, currency: string) => string {
+  const locale = useLocale();
+  return useCallback((minor, currency) => formatMoney(minor, currency, locale), [locale]);
+}
+
+/** An amount of money, in the number style of the viewer. */
+export function Money({ minor, currency, className }: { minor: number; currency: string; className?: string }) {
+  const money = useMoney();
+  return <span className={cn("tabular-nums", className)}>{money(minor, currency)}</span>;
+}
+
+const TONE_CLASS: Record<Tone, string> = {
+  neutral: "border-border bg-background text-foreground",
+  good: `border-transparent ${TILE_TONES.meadow}`,
+  warn: `border-transparent ${TILE_TONES.sunshine}`,
+  bad: `border-transparent ${TILE_TONES.coral}`,
+};
+
+/** A soft status pill; the colour never carries the meaning alone (the word is always there). */
+export function ToneBadge({ tone, children }: { tone: Tone; children: React.ReactNode }) {
+  return (
+    <Badge variant="outline" className={cn("px-2.5 py-0.5 text-[0.8rem] font-semibold", TONE_CLASS[tone])}>
+      {children}
+    </Badge>
+  );
+}
+
+export function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {
+  const tStatus = useTranslations("school.fees.invoiceStatus");
+  return <ToneBadge tone={invoiceTone(status)}>{tStatus(status)}</ToneBadge>;
+}
+
+/** Whether the school has fees on (and the viewer may look): the menu and the section use the same answer. */
+export function useFeesAvailable(options: { enabled?: boolean } = {}) {
+  const { school, permissions } = useSchool();
+  return useQuery({
+    queryKey: fk.availability(school.id),
+    queryFn: () => fetchFeesAvailable(school.id),
+    enabled: (options.enabled ?? true) && canReadFees(permissions),
+    staleTime: 5 * 60_000,
+    gcTime: FEES_GC_MS,
+    retry: false,
+  });
+}
+
+type Page = { items: readonly unknown[]; nextCursor?: string | null };
+
+/** A keyset-paged fee list: all the pages loaded so far as one array. Kept in memory for a short time only. */
+export function useFeeList<P extends Page>(queryKey: readonly unknown[], fetchPage: (cursor: string | undefined) => Promise<P>, options: { refetchInterval?: number | false } = {}) {
+  const query = useInfiniteQuery({
+    queryKey,
+    queryFn: ({ pageParam }) => fetchPage(pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+    gcTime: FEES_GC_MS,
+    ...(options.refetchInterval !== undefined ? { refetchInterval: options.refetchInterval } : {}),
+  });
+  const rows = (query.data?.pages.flatMap((page) => page.items) ?? []) as P["items"][number][];
+  return { query, rows };
+}
+
+/** Loading, error, empty and "Load more" around the rows of a paged list. */
+export function ListBody<T>({
+  list,
+  loadFailed,
+  empty,
+  emptyIcon,
+  emptyAction,
+  children,
+}: {
+  list: { query: UseInfiniteQueryResult<unknown>; rows: T[] };
+  loadFailed: string;
+  empty: string;
+  emptyIcon?: LucideIcon;
+  emptyAction?: React.ReactNode;
+  children: (rows: T[]) => React.ReactNode;
+}) {
+  const { query, rows } = list;
+  if (query.isPending) return <LoadingRows rows={4} />;
+  if (query.isError) return <ErrorNotice message={errorMessage(query.error, loadFailed)} onRetry={() => void query.refetch()} />;
+  if (rows.length === 0) {
+    return (
+      <EmptyNotice icon={emptyIcon} action={emptyAction}>
+        {empty}
+      </EmptyNotice>
+    );
+  }
+  return (
+    <>
+      {children(rows)}
+      <LoadMore hasMore={query.hasNextPage} loading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} />
+    </>
+  );
+}
+
+/**
+ * The API's sentence for a failed fee action, as one string for a dialog's inline error. A refusal for the two-person rule
+ * gets one more sentence saying what to do; the first sentence is the API's own (the rule is never derived on the client).
+ */
+export function useProblemMessage(): (error: unknown, fallback: string) => string {
+  const t = useTranslations("school.fees");
+  return useCallback(
+    (error, fallback) => {
+      const sentence = errorMessage(error, fallback);
+      return hasProblemCode(error, "fee.second_person_required") ? `${sentence} ${t("secondPersonHelp")}` : sentence;
+    },
+    [t],
+  );
+}
