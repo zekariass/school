@@ -256,7 +256,11 @@
     "moderation": "ቁጥጥር",
     "safeguarding": "ጥበቃ",
     "concern": "ስጋት አቅርብ",
-    "safety": "የደህንነት መረጃ"
+    "safety": "የደህንነት መረጃ",
+    "timetable": "የጊዜ ሰሌዳ",
+    "fees": "ክፍያዎች",
+    "assignments": "የክፍል ሥራዎች",
+    "library": "ቤተ መጻሕፍት"
   },
   "locale": {
     "label": "ቋንቋ"
@@ -2773,6 +2777,257 @@
     },
     "network": {
       "noConnection": "ግንኙነት የለም፣ ወይም በጣም ቀርፋፋ ነው። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።"
+    },
+    "timetable": {
+      "title": "የእኔ ትምህርቶች",
+      "classTitle": "የክፍል ሳምንት",
+      "entry": {
+        "title": "የእኔ ትምህርቶች",
+        "body": "በትምህርት ቤት የሚያሳልፉት ሳምንት፣ ቀን በቀን።"
+      },
+      "classOpen": "የጊዜ ሰሌዳ",
+      "childOpen": "የ{name} ትምህርቶች",
+      "nav": {
+        "label": "ሳምንቱን ይምረጡ",
+        "previous": "ያለፈው ሳምንት",
+        "next": "የሚቀጥለው ሳምንት",
+        "thisWeek": "ይህ ሳምንት"
+      },
+      "range": "{from} – {to}",
+      "school": {
+        "label": "ትምህርት ቤት"
+      },
+      "child": {
+        "label": "ልጅ"
+      },
+      "today": "ዛሬ",
+      "noLessonsDay": "ትምህርት የለም።",
+      "changes": "በዚህ ሳምንት የተለወጡ ትምህርቶች፦ {count}",
+      "truncated": "ይህ ሳምንት ማሳየት ከሚቻለው በላይ ትምህርቶች አሉት። አንዳንዶቹ አልታዩም።",
+      "empty": {
+        "title": "በዚህ ሳምንት ትምህርት የለም",
+        "titleChild": "በዚህ ሳምንት ለልጅዎ ትምህርት የለም",
+        "body": "በቀስቶቹ ሌላ ሳምንት ይሞክሩ።"
+      },
+      "unavailable": {
+        "title": "የጊዜ ሰሌዳው ገና አይገኝም",
+        "body": "ከትምህርት ቤቶችዎ አንዳቸውም የጊዜ ሰሌዳውን አላበሩም።"
+      },
+      "classNotFound": {
+        "title": "የዚህ ክፍል ሳምንት ሊታይ አይችልም",
+        "body": "ክፍሉ አልተገኘም፣ ወይም የጊዜ ሰሌዳውን ማየት አይችሉም።"
+      },
+      "loadFailed": {
+        "title": "ትምህርቶቹን መጫን አልቻልንም",
+        "body": "ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።"
+      },
+      "status": {
+        "SCHEDULED": "እንደታቀደው",
+        "CANCELLED": "ተሰርዟል",
+        "SUBSTITUTED": "ተተኪ መምህር",
+        "ROOM_CHANGED": "ቦታ ተቀይሯል"
+      },
+      "lesson": {
+        "period": "ክፍለ ጊዜ {number}",
+        "room": "ቦታ {name}",
+        "teachers": "ከ{names} ጋር",
+        "substitute": "የሚያስተምረው፦ {names}",
+        "zone": "የ{zone} ሰዓት",
+        "unknownSubject": "ትምህርት"
+      }
+    },
+    "assignments": {
+      "entry": {
+        "title": "የእኔ ሥራ",
+        "body": "አስተማሪዎችዎ የሰጡት እና ያስረከቡት ሥራ።"
+      },
+      "mine": {
+        "title": "የእኔ ሥራ",
+        "school": "ትምህርት ቤት",
+        "noSchoolTitle": "ገና ትምህርት ቤት የለም",
+        "noSchoolBody": "የትምህርት ቤት ተማሪ ሲሆኑ ሥራዎ እዚህ ይታያል።"
+      },
+      "child": {
+        "title": "ሥራ",
+        "titleFor": "የ{name} ሥራ",
+        "open": "የ{name} ሥራ",
+        "hint": "አስተማሪዎች የሰጡት እና የተረከበው ሥራ። ትምህርት ቤቱ ከፈቀደ ትንሽ ልጅ ሥራውን እንዲያስረክብ መርዳት ይችላሉ።",
+        "noAccessTitle": "መዳረሻ የለም",
+        "noAccessBody": "ከዚህ ልጅ ጋር ያለዎት ግንኙነት የትምህርት ቤት ሥራውን አያካትትም።"
+      },
+      "class": {
+        "title": "ምደባዎች",
+        "open": "ምደባዎች",
+        "filter": "አሳይ",
+        "all": "ሁሉም",
+        "emptyTitle": "እዚህ ምደባ የለም",
+        "emptyBody": "ለዚህ ክፍል የተሰጠ ሥራ እዚህ ይታያል።",
+        "webNote": "እዚህ ሥራን ማንበብና መገምገም ይቻላል። አዲስ ሥራ መስጠት በድር ላይ ነው።"
+      },
+      "item": {
+        "title": "ምደባ",
+        "notFoundTitle": "እዚህ ምንም የለም",
+        "notFoundBody": "ይህ ምደባ ለእርስዎ አይገኝም።",
+        "child": "ልጅ",
+        "forChild": "የ{name} ሥራ"
+      },
+      "type": {
+        "homework": "የቤት ሥራ",
+        "classwork": "የክፍል ሥራ",
+        "project": "ፕሮጀክት",
+        "revision": "ክለሳ",
+        "other": "ሌላ"
+      },
+      "status": {
+        "draft": "ረቂቅ",
+        "scheduled": "የተያዘለት",
+        "published": "የታተመ",
+        "closed": "የተዘጋ",
+        "archived": "በማህደር የተቀመጠ"
+      },
+      "state": {
+        "notStarted": "አልተጀመረም",
+        "draft": "ረቂቅ",
+        "submitted": "ተረክቧል",
+        "returned": "ተመልሷል",
+        "resubmitRequested": "እንደገና ይሞክሩ",
+        "excused": "ይቅር ተብሏል",
+        "missing": "ጎድሏል"
+      },
+      "stateHint": {
+        "notStarted": "እስካሁን ምንም አልተረከበም።",
+        "draft": "ገና ያልተረከበ ረቂቅ።",
+        "submitted": "ተረክቧል። አስተማሪውን በመጠባበቅ ላይ።",
+        "returned": "አስተማሪው አይቶ መልሶታል።",
+        "resubmitRequested": "አስተማሪው እንደገና እንዲሞክሩ ጠይቋል።",
+        "excused": "አስተማሪው ይህን ሥራ ይቅር ብሏል።",
+        "missing": "አስተማሪው እንደጎደለ ምልክት አድርጓል።"
+      },
+      "group": {
+        "todo": "የሚሠራ",
+        "waiting": "ተረክቧል",
+        "done": "ተጠናቋል",
+        "todoEmpty": "የሚሠራ ምንም የለም። ጎበዝ!",
+        "waitingEmpty": "አስተማሪውን የሚጠባበቅ ምንም የለም።",
+        "doneEmpty": "እስካሁን የተጠናቀቀ የለም።"
+      },
+      "dueOn": "የሚያበቃው {when}",
+      "noDue": "ማብቂያ ቀን የለም",
+      "more": "ተጨማሪ አሳይ",
+      "late": {
+        "off": "ዘግይቶ የሚመጣ ሥራ አይቀበልም።",
+        "on": "ዘግይቶ የሚመጣ ሥራ ይቀበላል፤ እንደዘገየ ምልክት ይደረግበታል።",
+        "until": "ዘግይቶ የሚመጣ ሥራ እስከ {when} ድረስ ይቀበላል።"
+      },
+      "attemptsAllowed": "እስከ {max} ጊዜ መሞከር ይችላሉ።",
+      "notAccepting": "ይህ ምደባ አሁን ሥራ አይቀበልም።",
+      "closedNote": "ይህ ምደባ ተዘግቷል።",
+      "instructions": "መመሪያ",
+      "emptyTitle": "እስካሁን ምደባ የለም",
+      "emptyBody": "አስተማሪ ሥራ ሲሰጥ እዚህ ይታያል።",
+      "loadFailedTitle": "ይህን መጫን አልቻልንም",
+      "loadFailedBody": "እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ።",
+      "offline": {
+        "title": "ግንኙነት ያስፈልጋል",
+        "body": "የትምህርት ቤት ሥራ የልጆች የራሳቸው ሥራ ስለሆነ በስልኩ ላይ አይቀመጥም። ለማየት ከበይነመረብ ጋር ይገናኙ።"
+      },
+      "off": {
+        "title": "ምደባዎች አልበሩም",
+        "body": "ይህ ትምህርት ቤት ምደባዎችን አላበራም።"
+      },
+      "file": {
+        "label": "ፎቶ {n} ከ{total}",
+        "document": "ሰነድ",
+        "documentHint": "ይህን ሰነድ በድር ላይ ይክፈቱ።"
+      },
+      "attempts": {
+        "title": "የተረከቡ ሥራዎች",
+        "attempt": "ሙከራ {n}",
+        "submittedOn": "የተረከበው {when}",
+        "submittedLate": "ዘግይቶ የተረከበው {when}",
+        "byGuardian": "በወላጅ ወይም በአሳዳጊ የተረከበ።",
+        "feedback": "የአስተማሪ አስተያየት"
+      },
+      "handIn": {
+        "title": "ሥራዎን ያስረክቡ",
+        "finishTitle": "ጨርሰው ያስረክቡ",
+        "offlineHint": "ያለ በይነመረብ ፎቶ ማንሳት ይችላሉ። ሥራዎ ስልኩ እንደገና ሲገናኝ ይላካል፤ በጊዜ መድረሱን የሚወስነው የትምህርት ቤቱ ሰዓት ነው።",
+        "textLabel": "መልስዎ",
+        "textPlaceholder": "መልስዎን እዚህ ይጻፉ",
+        "counter": "{used} ከ{max}",
+        "photos": "ፎቶዎች",
+        "photosHint": "የሥራዎ እስከ {max} ፎቶዎች።",
+        "onPhone": "በዚህ ስልክ ላይ ያለ ፎቶ",
+        "keptPhoto": "ቀድሞ የተጨመረ ፎቶ",
+        "remove": "አስወግድ",
+        "submit": "አስረክብ",
+        "needSomething": "ለማስረከብ መልስ ይጻፉ ወይም ፎቶ ይጨምሩ።",
+        "tooLong": "ይህ በጣም ረጅም ነው። ገደቡ {max} ፊደላት ነው።",
+        "tooManyFiles": "በጣም ብዙ ፎቶዎች። ገደቡ {max} ነው።",
+        "textNotAccepted": "ይህ ምደባ የጽሑፍ መልስ አይቀበልም።",
+        "photosNotAccepted": "ይህ ምደባ ፎቶ አይቀበልም።",
+        "needsPdf": "ይህ ምደባ PDF ይጠይቃል። በድር ላይ ያስረክቡት።",
+        "discardTitle": "ሳያስረክቡ ይውጡ?",
+        "discardBody": "መልስዎ እና ፎቶዎችዎ አልተቀመጡም፤ ይጠፋሉ።",
+        "keepEditing": "መሥራት ቀጥል",
+        "discard": "ውጣ"
+      },
+      "outbox": {
+        "uploading": "ፎቶዎችዎን በመላክ ላይ…",
+        "sending": "በማስረከብ ላይ…",
+        "sent": "ተረክቧል።",
+        "waitingTitle": "ለመላክ በመጠባበቅ ላይ",
+        "waitingBody": "እስካሁን ግንኙነት የለም። ሥራዎ በመተግበሪያው ውስጥ ተይዟል፤ እንደገና ሲገናኙ ይላካል።",
+        "gaveUpTitle": "ገና አልተላከም",
+        "gaveUpBody": "ሥራዎን መላክ አልቻልንም። ግንኙነትዎን አይተው እንደገና ይሞክሩ።",
+        "failedTitle": "ትምህርት ቤቱ ይህን ሥራ መቀበል አልቻለም",
+        "failed": "ሥራው ሊረከብ አልቻለም። ቀይረው እንደገና መሞከር ይችላሉ።",
+        "memoryNote": "ሥራዎ የሚቀመጠው በመተግበሪያው ማህደረ ትውስታ ውስጥ ብቻ ነው። ከመላኩ በፊት መተግበሪያውን ከዘጉ ይጠፋል።",
+        "sendNow": "አሁን ላክ",
+        "change": "ቀይረው እንደገና ሞክር",
+        "giveUp": "ተው",
+        "giveUpTitle": "ይህን ማስረከብ ይተዉት?",
+        "giveUpBody": "መልስዎ እና ፎቶዎችዎ ከዚህ ስልክ ይሰረዛሉ፤ ምንም አይላክም።",
+        "cardWaiting": "ለመላክ በመጠባበቅ ላይ",
+        "cardFailed": "አልተረከበም"
+      },
+      "pending": {
+        "title": "ለመላክ የሚጠባበቁ ሥራዎች፦ {count}",
+        "body": "ስልኩ ሲገናኝ ይላካሉ። እስኪላኩ ድረስ መተግበሪያውን ክፍት ያድርጉ።"
+      },
+      "review": {
+        "title": "የ{name} ሥራ",
+        "choose": "ምን ይደረግ",
+        "return": "መልስ",
+        "again": "እንደገና እንዲሞክር ጠይቅ",
+        "returnHint": "ሥራውን ከአስተያየትዎ ጋር መልሱ።",
+        "againHint": "ሙከራዎች እስካሉ ድረስ ተማሪው ሌላ ሙከራ ማስረከብ ይችላል።",
+        "feedbackLabel": "አስተያየት",
+        "feedbackHint": "ተማሪው እና አሳዳጊዎቹ ይህን ያነባሉ።",
+        "sendReturn": "ከአስተያየት ጋር መልስ",
+        "sendAgain": "ሌላ ሙከራ ጠይቅ",
+        "offline": "ግንኙነት የለም። ሲገናኙ እንደገና ይሞክሩ።",
+        "failed": "ያንን ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "roster": {
+        "title": "ተማሪዎች",
+        "summary": "{handedIn} ከ{total} አስረክበዋል፣ {toReview} ለመገምገም",
+        "empty": "ይህ ምደባ ምንም ተማሪ አልያዘም።",
+        "unnamed": "ተማሪ",
+        "attemptsMade": "እስካሁን የተሞከረ፦ {n}",
+        "showWork": "ሥራውን አሳይ",
+        "hideWork": "ሥራውን ደብቅ",
+        "review": "ገምግም",
+        "markExcused": "ይቅር በል",
+        "markMissing": "እንደጎደለ ምልክት አድርግ",
+        "takeBack": "ምልክቱን መልስ",
+        "more": "ተጨማሪ ተማሪዎችን አሳይ",
+        "excuseTitle": "{name} ይቅር ይባል?",
+        "missingTitle": "{name} እንደጎደለ ምልክት ይደረግ?",
+        "markBody": "ተማሪው ይህን ያያል። በኋላ መመለስ ይችላሉ።",
+        "takeBackTitle": "የ{name} ምልክት ይመለስ?",
+        "takeBackBody": "ተማሪው ሥራውን እንደገና ማስረከብ ይችላል።"
+      }
     }
   },
   "schoolPicker": {
@@ -2813,7 +3068,9 @@
         "safety": "ደህንነት",
         "operations": "ሥራዎች"
       },
-      "badge": "የመድረክ ኮንሶል"
+      "badge": "የመድረክ ኮንሶል",
+      "releaseGates": "የመልቀቂያ መስፈርቶች",
+      "tutors": "አስተማሪዎች"
     },
     "overview": {
       "schools": "ትምህርት ቤቶችን ይፍጠሩ፣ እቅዳቸውን ይወስኑ እና የሚያስተዳድሯቸውን ይምረጡ።",
@@ -2825,7 +3082,9 @@
       "safeguarding": "የትምህርት ቤቶች የጥበቃ ክስተቶች፣ ለመድረኩ የጥበቃ ሃላፊዎች።",
       "users": "አንድን መለያ በትክክለኛ ስልክ ቁጥሩ፣ በኢሜይል አድራሻው ወይም በመታወቂያው ያግኙ፤ ይቆልፉት ወይም ይክፈቱት።",
       "support": "አንድን ችግር ለመርዳት የአንድ መለያ ጊዜ ገደብ ያለው የንባብ-ብቻ እይታ ይክፈቱ። እያንዳንዱ መክፈት ይመዘገባል።",
-      "health": "መድረኩ ዝግጁ መሆኑን፣ የታቀዱ ሥራዎች እንዴት እንደሄዱ እና የተጣበቀ ወይም የወደቀ ነገር ካለ።"
+      "health": "መድረኩ ዝግጁ መሆኑን፣ የታቀዱ ሥራዎች እንዴት እንደሄዱ እና የተጣበቀ ወይም የወደቀ ነገር ካለ።",
+      "releaseGates": "የሙከራ ጊዜው ዝግጁ መሆኑን የሚያሳዩ ሳምንታዊ አሃዞች፦ አጠቃቀም፣ የቤተሰብ ተሳትፎ፣ የክፍል ሥራ፣ ትምህርትና ደህንነት። በትምህርት ቤት ደረጃ ቁጥሮችና ምጣኔዎች ብቻ፣ የግል መረጃ የለም።",
+      "tutors": "ለመዘረዝ የሚያመለክቱ አስተማሪዎችን ይገምግሙ፦ የመታወቂያ ሰነዶች፣ ብቃቶች እና የዝርዝር ጽሑፍ። እያንዳንዱ የጥያቄ መክፈት ይመዘገባል።"
     },
     "filters": {
       "status": "ሁኔታ",
@@ -3272,12 +3531,253 @@
       "runs": "ሩጫዎች",
       "failures": "ውድቀቶች"
     },
+    "releaseGates": {
+      "title": "የመልቀቂያ መስፈርቶች",
+      "subtitle": "ለመላው መድረክ ወይም ለአንድ ትምህርት ቤት ሳምንታዊ አሃዞች።",
+      "noPeople": "እዚህ ቁጥሮችና ምጣኔዎች ብቻ ይታያሉ። ማንኛውም ሰው፣ ልጅ ወይም መልዕክት በፍጹም አይታይም።",
+      "loadFailed": "የመልቀቂያ መስፈርቶቹን መጫን አልተቻለም።",
+      "school": "ትምህርት ቤት",
+      "allSchools": "ሁሉም ትምህርት ቤቶች",
+      "loadingSchools": "ትምህርት ቤቶች በመጫን ላይ…",
+      "scopePlatform": "የሁሉም ትምህርት ቤቶች ድምር። የእያንዳንዱ ትምህርት ቤት ሳምንታት የራሱ የአካባቢ ISO ሳምንታት (ከሰኞ እስከ እሁድ) ናቸው፤ ድምሩ እነዚህን ሳምንታት ያጣምራል።",
+      "scopeSchool": "አንድ ትምህርት ቤት፣ በራሱ የአካባቢ ሳምንታት (ከሰኞ እስከ እሁድ)።",
+      "notesPlatform": "መድረኩ አሃዞቹን በየሌሊቱ ያሰላል፤ ምጣኔዎቹም ከእነሱ ይሰላሉ። ሰረዝ ማለት ለዚያ ሳምንት ምንም አሃዝ አልተቀመጠም ማለት ነው።",
+      "notesSchool": "መድረኩ አሃዞቹን በየሌሊቱ ያሰላል፤ ምጣኔዎቹም ከእነሱ ይሰላሉ። ሰረዝ ማለት ለዚያ ሳምንት ምንም አሃዝ አልተቀመጠም ማለት ነው።"
+    },
     "branding": {
       "title": "ምልክትና ገጽታ",
       "logo": "አርማ",
       "logoHint": "በራስጌዎችና በትምህርት ቤት ዝርዝሮች ውስጥ ይታያል። ባለ አራት ማዕዘን (ካሬ) ምስል ተመራጭ ነው።",
       "cover": "የሽፋን ምስል",
       "coverHint": "በትምህርት ቤቱ ገጽ አናት ላይ የሚታይ ሰፊ ምስል።"
+    },
+    "tutors": {
+      "title": "አስተማሪዎች",
+      "subtitle": "የማረጋገጫ ጥያቄዎችን እና ዝርዝሮችን ይገምግሙ፣ አስተማሪን ያግዱ ወይም መልሰው ያስገቡ። እዚህ የሚከፍቱት ሁሉ ይመዘገባል።",
+      "tabsLabel": "የአስተማሪ ግምገማ",
+      "tabs": {
+        "requests": "የማረጋገጫ ጥያቄዎች",
+        "listings": "ዝርዝሮች"
+      },
+      "filters": {
+        "status": "ሁኔታ"
+      },
+      "status": {
+        "PENDING_REVIEW": "በመጠባበቅ ላይ",
+        "NEEDS_INFO": "ተጨማሪ መረጃ ያስፈልጋል",
+        "VERIFIED": "ተረጋግጧል",
+        "REJECTED": "ውድቅ ተደርጓል",
+        "DRAFT": "ረቂቅ"
+      },
+      "origin": {
+        "NEW": "አዲስ ጥያቄ",
+        "CHANGE": "በተረጋገጠ አስተማሪ የተደረገ ለውጥ"
+      },
+      "reason": {
+        "INCOMPLETE": "ያልተሟላ",
+        "UNREADABLE": "ሊነበብ የማይችል",
+        "MISMATCH": "አይመሳሰልም",
+        "EXPIRED": "ጊዜው ያለፈበት",
+        "NOT_ACCEPTED": "ተቀባይነት የሌለው ሰነድ",
+        "NOT_ELIGIBLE": "ብቁ አይደለም",
+        "OTHER": "ሌላ"
+      },
+      "reasonChoose": "ምክንያት ይምረጡ",
+      "reasonLabel": "ምክንያት",
+      "reasonRequired": "ምክንያት ይምረጡ።",
+      "empty": "እዚህ የሚገመገም ነገር የለም።",
+      "emptyListings": "ግምገማ የሚጠብቅ ዝርዝር የለም።",
+      "loadFailed": "ይህን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+      "row": {
+        "documents": "ሰነዶች፦ {count}",
+        "submitted": "የተላከው {when}",
+        "open": "ጥያቄውን ክፈት"
+      },
+      "back": "ወደ አስተማሪዎች ተመለስ",
+      "request": {
+        "openedNote": "ይህ መክፈት ተመዝግቧል። ሰነዶቹ በአዲስ ትር ይከፈታሉ እና እዚህ አይቀመጡም።",
+        "tutor": "አስተማሪ",
+        "country": "አገር",
+        "phone": "ስልክ",
+        "profileStatus": "መገለጫ",
+        "listingStatus": "ዝርዝር",
+        "submitted": "የተላከው",
+        "reviewed": "የተገመገመው",
+        "headline": "ርዕስ",
+        "notes": "ቀደም ያለ የውስጥ ማስታወሻ",
+        "documents": "ሰነዶች",
+        "qualifications": "ብቃቶች",
+        "noDocuments": "በዚህ ጥያቄ ውስጥ ሰነድ የለም።",
+        "noQualifications": "ብቃት የለም።",
+        "mandatory": "ግዴታ",
+        "optional": "አማራጭ",
+        "documentStatus": {
+          "PENDING": "በመጠባበቅ ላይ",
+          "ACCEPTED": "ተቀባይነት አግኝቷል",
+          "REJECTED": "ውድቅ ተደርጓል"
+        },
+        "qualificationStatus": {
+          "PENDING": "በመጠባበቅ ላይ",
+          "VERIFIED": "ተቀባይነት አግኝቷል",
+          "REJECTED": "ውድቅ ተደርጓል"
+        },
+        "awaiting": "አሁንም የሚጠብቁ ንጥሎች፦ {count}",
+        "mandatoryOpen": "ገና ተቀባይነት ያላገኙ ግዴታ ሰነዶች፦ {count}",
+        "notWaiting": "ይህ ጥያቄ ውሳኔ እየጠበቀ አይደለም፤ ስለዚህ እዚህ መቀየር አይቻልም።",
+        "noFile": "ፋይል የለም",
+        "year": "ዓመት {year}"
+      },
+      "document": {
+        "open": "ፋይሉን ክፈት",
+        "openFailed": "ፋይሉን መክፈት አልተቻለም።",
+        "pdf": "PDF",
+        "image": "ምስል"
+      },
+      "item": {
+        "accept": "ተቀበል",
+        "reject": "ውድቅ አድርግ",
+        "rejectTitle": "ይህን ንጥል ውድቅ አድርግ",
+        "rejectBody": "አስተማሪው የሚያየው የምክንያቱን ኮድ ብቻ ነው፤ ማስታወሻ በጭራሽ አያይም።",
+        "rejectConfirm": "ውድቅ አድርግ"
+      },
+      "decide": {
+        "title": "ውሳኔ",
+        "hint": "ለማረጋገጥ እያንዳንዱ ግዴታ ሰነድ ተቀባይነት ማግኘት አለበት። ተጨማሪ መጠየቅ ወይም ውድቅ ማድረግ ምክንያት ያስፈልጋል፤ አስተማሪው የሚያየው ምክንያቱን ብቻ ነው፣ ማስታወሻዎን አያይም።",
+        "VERIFY": "አረጋግጥ",
+        "NEEDS_INFO": "ተጨማሪ ጠይቅ",
+        "REJECT": "ውድቅ አድርግ",
+        "dialogVerify": "ይህን አስተማሪ አረጋግጥ",
+        "dialogNeedsInfo": "አስተማሪውን ተጨማሪ ጠይቅ",
+        "dialogReject": "ይህን ጥያቄ ውድቅ አድርግ",
+        "dialogBody": "ይህ ውሳኔ ጥያቄውን ይቆልፋል እና አስተማሪውን ያሳውቃል።",
+        "note": "የውስጥ ማስታወሻ (አማራጭ)",
+        "noteHint": "ገምጋሚዎች ብቻ ያዩታል ({count} ከ {max} ፊደላት)።",
+        "noteTooLong": "ማስታወሻው በጣም ረጅም ነው።",
+        "confirm": "ውሳኔውን አስቀምጥ",
+        "done": "ውሳኔው ተቀምጧል።"
+      },
+      "account": {
+        "title": "የአስተማሪ መለያ",
+        "suspend": "እገድ",
+        "reinstate": "መልሰው አስገባ",
+        "suspendTitle": "ይህን አስተማሪ እገድ",
+        "suspendBody": "የታገደ አስተማሪ ሊረጋገጥ ወይም ሊገኝ አይችልም። ምክንያቱ እንደ ኮድ ይመዘገባል።",
+        "suspendConfirm": "እገድ",
+        "reinstateTitle": "ይህን አስተማሪ መልሰው ያስገቡ?",
+        "reinstateBody": "አስተማሪው ወደ መጨረሻው ግምገማ ሁኔታ ይመለሳል።",
+        "reinstateConfirm": "መልሰው አስገባ"
+      },
+      "listing": {
+        "revision": "ክለሳ {rev}",
+        "submitted": "የተላከው {when}",
+        "years": "የልምድ ዓመታት፦ {years}",
+        "subjects": "የትምህርት ዓይነቶች",
+        "noPhoto": "ፎቶ የለም",
+        "photoAlt": "የአስተማሪው ፎቶ",
+        "approve": "አጽድቅ",
+        "reject": "ውድቅ አድርግ",
+        "rejectTitle": "ይህን ዝርዝር ውድቅ አድርግ",
+        "rejectBody": "አስተማሪው የምክንያቱን ኮድ ያያል፤ ጽሑፉን ቀይሮ እንደገና መላክ ይችላል።",
+        "rejectConfirm": "ውድቅ አድርግ",
+        "approveTitle": "ይህን ዝርዝር ያጽድቁ?",
+        "approveBody": "ይህ የዚህን ክለሳ ጽሑፍ እና ፎቶ ብቻ ያጸድቃል።",
+        "approveConfirm": "አጽድቅ",
+        "changed": "አስተማሪው በዚህ መሃል ዝርዝሩን ቀይሯል። ዝርዝሩ ታድሷል፤ መጀመሪያ አዲሱን ጽሑፍ ያንብቡ።"
+      }
+    }
+  },
+  "analytics": {
+    "empty": "ለእነዚህ ሳምንታት እስካሁን ምንም አሃዝ የለም። መድረኩ በየሌሊቱ ያሰላቸዋል።",
+    "rates": {
+      "title": "ምጣኔዎች",
+      "hint": "መድረኩ ለእያንዳንዱ ሳምንት እንዳሰላቸው፣ ከተሰሉበት ቁጥሮች ጋር። ሰረዝ ማለት የሚለካ ነገር አልነበረም ማለት ነው።",
+      "rate": "ምጣኔ"
+    },
+    "figures": {
+      "metric": "አሃዝ"
+    },
+    "areas": {
+      "adoption": "አጠቃቀም",
+      "family": "የቤተሰብ ተሳትፎ",
+      "classroom": "የክፍል ሥራዎች",
+      "learning": "ትምህርት",
+      "safety": "ደህንነት",
+      "other": "ሌላ"
+    },
+    "week": {
+      "runs": "ከ{start} እስከ {end} ያለው ሳምንት",
+      "schools": "አሃዝ ያላቸው ትምህርት ቤቶች"
+    },
+    "cell": {
+      "none": "ለዚህ ሳምንት አሃዝ የለም",
+      "nothingMeasured": "የሚለካ ነገር የለም",
+      "of": "{numerator} ከ{denominator}",
+      "measured": "{count} ተለክቷል",
+      "total": "በጠቅላላው {value}"
+    },
+    "range": {
+      "label": "የሚታዩ ሳምንታት",
+      "from": "የመጀመሪያ ሳምንት",
+      "to": "የመጨረሻ ሳምንት",
+      "default": "ያለፉት {count} ሳምንታት (ነባሪ)",
+      "apply": "አሳይ",
+      "reset": "ወደ ነባሪው ተመለስ",
+      "order": "የመጨረሻው ሳምንት ከመጀመሪያው ሳምንት በፊት ሊሆን አይችልም።",
+      "tooLong": "ቢበዛ {max} ሳምንታትን ይምረጡ።",
+      "presets": "ፈጣን ክልሎች",
+      "last": "ያለፉት {count} ሳምንታት",
+      "showing": "ከ{from} እስከ {to} ይታያል።",
+      "showingDefault": "ያለፉት {count} ሳምንታት ይታያሉ።"
+    },
+    "notes": {
+      "attendance": "የስም ጥሪ ጊዜ የሚለካው ከመጀመሪያው ምልክት እስከ መጨረሻው ምልክት በመጀመሪያው ሰዓት ውስጥ ነው። በአንድ ጥያቄ የተላከ የስም ጥሪ 0 ሰከንድ ይቆጠራል፤ ስለዚህ እንደ ግምታዊ መለኪያ ይመልከቱት።"
+    },
+    "metric": {
+      "teachers_active": "ንቁ መምህራን (በያለፉት 7 ቀናት ውስጥ የጻፉ)",
+      "teachers_enrolled": "በሠራተኞች ዝርዝር ውስጥ ያሉ መምህራን",
+      "students_enrolled": "የተመዘገቡ ተማሪዎች",
+      "classes_created": "የተፈጠሩ ክፍሎች",
+      "import_completed": "የተጠናቀቁ የስም ዝርዝር ማስገባቶች",
+      "import_failed": "የወደቁ የስም ዝርዝር ማስገባቶች",
+      "guardian_link_requested": "የተጠየቁ የአሳዳጊ ግንኙነቶች",
+      "guardian_link_completed": "የተጠናቀቁ የአሳዳጊ ግንኙነቶች",
+      "announcement_published": "የታተሙ ማስታወቂያዎች",
+      "announcement_recipients": "የማስታወቂያ ተቀባዮች",
+      "announcement_delivered": "ማሳወቂያ የደረሳቸው ተቀባዮች",
+      "announcement_read": "ማስታወቂያውን የከፈቱ ተቀባዮች",
+      "attendance_rolls_completed": "የተያዙ የስም ጥሪዎች",
+      "attendance_completion_seconds": "ጊዜያቸው የተለካ የስም ጥሪዎች (ከመጀመሪያ እስከ መጨረሻ ምልክት)",
+      "sync_operations_applied": "የተተገበሩ ከመስመር ውጭ ሥራዎች",
+      "sync_operations_duplicate": "ቀድሞ የተተገበሩ ከመስመር ውጭ ሥራዎች",
+      "sync_operations_rejected": "ውድቅ የሆኑ ከመስመር ውጭ ሥራዎች",
+      "sync_operations_conflict": "የተጋጩ ከመስመር ውጭ ሥራዎች",
+      "portfolio_items_submitted": "የገቡ የፖርትፎሊዮ ሥራዎች",
+      "portfolio_items_approved": "የጸደቁ የፖርትፎሊዮ ሥራዎች",
+      "portfolio_participating_students": "የፖርትፎሊዮ ሥራ ያላቸው ተማሪዎች (ያለፉት 7 ቀናት)",
+      "report_received": "የደረሱ ሪፖርቶች",
+      "report_first_response_seconds": "የመጀመሪያ ምላሽ ያገኙ ሪፖርቶች",
+      "report_backlog": "ክፍት የቁጥጥር ጉዳዮች"
+    },
+    "rate": {
+      "teachers_weekly_active_rate": "ሳምንታዊ ንቁ መምህራን",
+      "import_success_rate": "የስም ዝርዝር ማስገባት ስኬት",
+      "guardian_link_completion_rate": "የአሳዳጊ ግንኙነት መጠናቀቅ",
+      "announcement_delivery_rate": "የማስታወቂያ አቅርቦት",
+      "announcement_guardian_read_rate": "ማስታወቂያ ያነበቡ አሳዳጊዎች",
+      "attendance_mean_completion_seconds": "የስም ጥሪ ጊዜ (አማካይ)",
+      "sync_success_rate": "ከመስመር ውጭ ማመሳሰል ስኬት",
+      "report_mean_first_response_seconds": "ለሪፖርት የመጀመሪያ ምላሽ ጊዜ (አማካይ)",
+      "portfolio_participation_rate": "የፖርትፎሊዮ ተሳትፎ"
+    },
+    "dimension": {
+      "GUARDIAN": "አሳዳጊዎች",
+      "STUDENT": "ተማሪዎች",
+      "STAFF": "ሠራተኞች",
+      "TEACHER": "መምህራን",
+      "INVITE_LINK": "የግብዣ አገናኝ",
+      "PARENT_CODE": "የወላጅ ኮድ",
+      "ADMIN": "በአስተዳዳሪ የተጨመሩ",
+      "OTHER": "ሌላ"
     }
   },
   "media": {
@@ -3415,7 +3915,8 @@
         "MESSAGE": "ይህን መልዕክት ሪፖርት ያድርጉ",
         "USER": "ይህን ሰው ሪፖርት ያድርጉ",
         "PORTFOLIO_ITEM": "ይህን የስብስብ ሥራ ሪፖርት ያድርጉ",
-        "ANNOUNCEMENT": "ይህን ማስታወቂያ ሪፖርት ያድርጉ"
+        "ANNOUNCEMENT": "ይህን ማስታወቂያ ሪፖርት ያድርጉ",
+        "LIBRARY_RESOURCE": "ይህን የቤተ መጻሕፍት ጽሑፍ ሪፖርት ያድርጉ"
       },
       "description": "ችግሩ ምን እንደሆነ ይንገሩን። ሪፖርት ያደረጉት ሰው እርስዎ ሪፖርት እንዳደረጉ አይነገረውም።",
       "reasonLabel": "ችግሩ ምንድን ነው?",
@@ -3486,7 +3987,8 @@
         "MESSAGE": "መልዕክት",
         "USER": "ሰው",
         "PORTFOLIO_ITEM": "የስብስብ ሥራ",
-        "ANNOUNCEMENT": "ማስታወቂያ"
+        "ANNOUNCEMENT": "ማስታወቂያ",
+        "LIBRARY_RESOURCE": "የቤተ መጻሕፍት ጽሑፍ"
       },
       "reason": {
         "INAPPROPRIATE": "ተገቢ አይደለም",
@@ -3515,7 +4017,8 @@
         "MESSAGE": "ሪፖርት የተደረገ መልዕክት",
         "USER": "ሪፖርት የተደረገ ሰው",
         "PORTFOLIO_ITEM": "ሪፖርት የተደረገ የስብስብ ሥራ",
-        "ANNOUNCEMENT": "ሪፖርት የተደረገ ማስታወቂያ"
+        "ANNOUNCEMENT": "ሪፖርት የተደረገ ማስታወቂያ",
+        "LIBRARY_RESOURCE": "ሪፖርት የተደረገ የቤተ መጻሕፍት ጽሑፍ"
       },
       "platformQueue": "የመድረኩ ወረፋ",
       "assignedToYou": "ለእርስዎ ተመድቧል",
@@ -3591,7 +4094,8 @@
         "COMMENT": "አስተያየት",
         "STORY": "ታሪክ",
         "PORTFOLIO_ITEM": "የስብስብ ሥራ",
-        "ANNOUNCEMENT": "ማስታወቂያ"
+        "ANNOUNCEMENT": "ማስታወቂያ",
+        "LIBRARY_RESOURCE": "የቤተ መጻሕፍት ጽሑፍ"
       },
       "status": {
         "PUBLISHED": "ታትሟል",
@@ -3605,7 +4109,9 @@
         "APPROVED": "ተፈቅዷል",
         "REJECTED": "አልተቀበለም",
         "ARCHIVED": "ተቀምጧል",
-        "WITHDRAWN": "የተሰረዘ"
+        "WITHDRAWN": "የተሰረዘ",
+        "PENDING_REVIEW": "ግምገማ በመጠበቅ ላይ",
+        "TAKEN_DOWN": "ተነስቷል"
       },
       "reported": "ሪፖርት የተደረገ",
       "photos": "ፎቶዎች",
@@ -4332,7 +4838,8 @@
         "attendance": "ተገኝነት",
         "absences": "መቅረቶች",
         "feed": "ዜና",
-        "portfolio": "የሥራ ስብስብ"
+        "portfolio": "የሥራ ስብስብ",
+        "assignments": "የክፍል ሥራዎች"
       },
       "tabsLabel": "የክፍል ክፍሎች"
     },
@@ -4497,7 +5004,15 @@
       "noMatches": "የሚዛመድ ቅንብር የለም። ፍለጋውን ወይም ማጣሪያውን ያጽዱ።",
       "sectionsLabel": "ክፍሎች",
       "groupCount": "{count, plural, one {# ቅንብር} other {# ቅንብሮች}}፣ {own} ለትምህርት ቤትዎ የተዘጋጀ",
-      "ownCount": "{count} ለትምህርት ቤትዎ የተዘጋጀ"
+      "ownCount": "{count} ለትምህርት ቤትዎ የተዘጋጀ",
+      "numbersLink": "የእርስዎ ቁጥሮች"
+    },
+    "numbers": {
+      "title": "የእርስዎ ቁጥሮች",
+      "subtitle": "ትምህርት ቤትዎ መድረኩን እንዴት እንደሚጠቀም፣ ሳምንት በሳምንት።",
+      "noPeople": "እዚህ ቁጥሮችና ምጣኔዎች ብቻ ይታያሉ። ማንኛውም ሰው፣ ልጅ ወይም መልዕክት በፍጹም አይታይም።",
+      "loadFailed": "ቁጥሮችዎን መጫን አልተቻለም።",
+      "notes": "አሃዞቹ በየሌሊቱ ከትምህርት ቤትዎ የራሱ መዝገቦች ይሰላሉ። ሳምንታት ከሰኞ እስከ እሁድ በትምህርት ቤትዎ የሰዓት ሰቅ ይሄዳሉ። ሰረዝ ማለት ለዚያ ሳምንት ምንም አሃዝ አልተቀመጠም ማለት ነው።"
     },
     "features": {
       "title": "ባህሪያት",
@@ -7908,6 +8423,1624 @@
         "removeFailed": "ይህን ግቤት ማስወገድ አልተቻለም።",
         "removedBadge": "ተወግዷል"
       }
+    },
+    "timetable": {
+      "page": {
+        "title": "የጊዜ ሰሌዳ",
+        "subtitle": "ትምህርቶች በቀንና በክፍለ ጊዜ፦ የእርስዎ፣ የአንድ ክፍል፣ እንዲሁም ሰሌዳውን ለሚያዘጋጁ ሰዎች የመላው ትምህርት ቤት።"
+      },
+      "tabs": {
+        "my": "የእኔ ትምህርቶች",
+        "class": "የክፍል ሳምንት",
+        "teachers": "መምህራን",
+        "rooms": "ቦታዎች",
+        "changes": "ለውጦች",
+        "versions": "የጊዜ ሰሌዳዎች",
+        "setup": "ዝግጅት"
+      },
+      "gate": {
+        "loadFailed": "የጊዜ ሰሌዳው መኖሩን ማረጋገጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "off": "የጊዜ ሰሌዳው ለዚህ ትምህርት ቤት ገና አልበራም።",
+        "managersOnly": "ይህን ገጽ መክፈት የሚችሉት የጊዜ ሰሌዳውን የሚያዘጋጁ ሰዎች ብቻ ናቸው።"
+      },
+      "validation": {
+        "required": "ይህ መስክ ያስፈልጋል።",
+        "invalid": "ይህ እሴት ትክክል አይደለም።",
+        "tooLong": "ይህ በጣም ረጅም ነው።",
+        "order": "መጨረሻው ከመጀመሪያው በኋላ መሆን አለበት።",
+        "taken": "ይህ ቁጥር በሌላ ክፍለ ጊዜ ተይዟል።",
+        "overlap": "ይህ ሰዓት ከሌላ ክፍለ ጊዜ ጋር ይደራረባል።",
+        "range": "ይህ ቁጥር ከተፈቀደው ክልል ውጭ ነው።",
+        "past": "ዛሬን ወይም ወደፊት ያለ ቀን ይምረጡ።",
+        "outsideYear": "በትምህርት ዘመኑ ውስጥ ያለ ቀን ይምረጡ።",
+        "teachersMax": "አንድ ትምህርት ቢበዛ አራት መምህራን ሊኖሩት ይችላል።",
+        "teachersDuplicate": "አንድ መምህር አንድ ጊዜ ብቻ መጨመር ይቻላል።",
+        "teachersLead": "ትምህርቱን የሚመራው አንድ መምህር ብቻ ነው።",
+        "substituteNeeded": "ትምህርቱን የሚወስደውን መምህር ይምረጡ።",
+        "roomNeeded": "አዲሱን ቦታ ይምረጡ።"
+      },
+      "week": {
+        "period": "ክፍለ ጊዜ {n}",
+        "unknownSubject": "ትምህርት",
+        "room": "ቦታ",
+        "substitute": "ተተኪ መምህር",
+        "teachers": "መምህራን",
+        "status": {
+          "SCHEDULED": "እንደታቀደው",
+          "CANCELLED": "ተሰርዟል",
+          "SUBSTITUTED": "ተተኪ መምህር",
+          "ROOM_CHANGED": "ቦታ ተቀይሯል"
+        },
+        "today": "ዛሬ",
+        "noLessonsDay": "ትምህርት የለም።",
+        "navLabel": "ሳምንቱን ይምረጡ",
+        "previous": "ያለፈው ሳምንት",
+        "thisWeek": "ይህ ሳምንት",
+        "next": "የሚቀጥለው ሳምንት",
+        "range": "ከ{from} እስከ {to}",
+        "loadFailed": "ትምህርቶቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "truncated": "ይህ ሳምንት ማሳየት ከሚቻለው በላይ ትምህርቶች አሉት። አንዳንዶቹ አልታዩም።",
+        "changes": "{count, plural, one {በዚህ ሳምንት # ትምህርት ከጊዜ ሰሌዳው የተለየ ነው።} other {በዚህ ሳምንት # ትምህርቶች ከጊዜ ሰሌዳው የተለዩ ናቸው።}}",
+        "change": "ይህን ትምህርት ቀይር"
+      },
+      "my": {
+        "empty": "በዚህ ሳምንት ምንም ትምህርት የለዎትም።",
+        "emptyChild": "በዚህ ሳምንት ለልጅዎ ምንም ትምህርት የለም።"
+      },
+      "classWeek": {
+        "class": "ክፍል",
+        "noClasses": "የሚታዩ ክፍሎች የሉም።",
+        "loadFailed": "ክፍሎቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "empty": "ይህ ክፍል በዚህ ሳምንት ምንም ትምህርት የለውም።"
+      },
+      "teacherWeek": {
+        "teacher": "መምህር",
+        "noTeachers": "የሚታዩ መምህራን የሉም።",
+        "empty": "ይህ መምህር በዚህ ሳምንት ምንም ትምህርት የለውም።"
+      },
+      "roomWeek": {
+        "room": "ቦታ",
+        "noRooms": "ገና ምንም ቦታ የለም። በዝግጅት ውስጥ ይጨምሩ።",
+        "empty": "በዚህ ሳምንት በዚህ ቦታ ምንም አይካሄድም።"
+      },
+      "family": {
+        "title": "የጊዜ ሰሌዳ",
+        "child": "ልጅ",
+        "school": "ትምህርት ቤት",
+        "none": "የሚታዩ ትምህርቶች የሉም። ግንኙነትዎ የትምህርት መረጃ ሲፈቅድ ልጅ እዚህ ይታያል።",
+        "off": "ይህ ትምህርት ቤት የጊዜ ሰሌዳውን ገና አላበራም።",
+        "loadFailed": "ልጆችዎን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "link": "የጊዜ ሰሌዳ"
+      },
+      "setup": {
+        "bell": "የደወል ሰሌዳዎች",
+        "rooms": "ቦታዎች",
+        "requirements": "በሳምንት ክፍለ ጊዜዎች",
+        "loadFailed": "ክፍሎቹንና ትምህርቶቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "bell": {
+        "intro": "የደወል ሰሌዳ የትምህርት ቀኑ እያንዳንዱ ክፍለ ጊዜ መቼ እንደሚጀምርና እንደሚያልቅ ይነግራል። አንድ የጊዜ ሰሌዳ አንድ የደወል ሰሌዳ ይጠቀማል።",
+        "add": "አዲስ የደወል ሰሌዳ",
+        "empty": "ገና የደወል ሰሌዳ የለም። አንድ ይጨምሩ፣ ከዚያ ክፍለ ጊዜዎቹን ይጨምሩ።",
+        "loadFailed": "የደወል ሰሌዳዎቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "saveFailed": "ይህን ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "default": "ነባሪ",
+        "archived": "በማህደር",
+        "frozen": "በአገልግሎት ላይ",
+        "frozenHint": "የታተመ የጊዜ ሰሌዳ ይህን ሰሌዳ ይጠቀማል፣ ስለዚህ ክፍለ ጊዜዎቹ ከዚህ በኋላ መቀየር አይችሉም።",
+        "addPeriod": "ክፍለ ጊዜ ጨምር",
+        "editSchedule": "{name}ን አርም",
+        "noPeriods": "ይህ ሰሌዳ ገና ክፍለ ጊዜ የለውም።",
+        "periodsOf": "የ{name} ክፍለ ጊዜዎች",
+        "number": "ቁ.",
+        "kindLabel": "ዓይነት",
+        "time": "ሰዓት",
+        "name": "ስም",
+        "actions": "እርምጃዎች",
+        "kinds": {
+          "LESSON": "ትምህርት",
+          "BREAK": "እረፍት",
+          "LUNCH": "ምሳ",
+          "ASSEMBLY": "ጉባኤ"
+        },
+        "editPeriod": "ክፍለ ጊዜ {n}ን አርም",
+        "deletePeriod": "ክፍለ ጊዜ {n}ን ሰርዝ",
+        "deletePeriodTitle": "ክፍለ ጊዜ {n} ይሰረዝ?",
+        "deletePeriodBody": "ክፍለ ጊዜው ከሰሌዳው ይወገዳል። አንድ ትምህርት እየተጠቀመበት ከሆነ ይህ አይቻልም።",
+        "deletePeriodConfirm": "ክፍለ ጊዜ ሰርዝ",
+        "periodDeleted": "ክፍለ ጊዜው ተሰርዟል።",
+        "periodSaved": "ክፍለ ጊዜው ተቀምጧል።",
+        "saved": "የደወል ሰሌዳው ተቀምጧል።",
+        "createTitle": "አዲስ የደወል ሰሌዳ",
+        "editTitle": "የደወል ሰሌዳ አርም",
+        "scheduleName": "ስም",
+        "status": "ሁኔታ",
+        "statusActive": "ንቁ",
+        "statusArchived": "በማህደር",
+        "makeDefault": "እንደ ነባሪ ሰሌዳ ተጠቀም",
+        "makeDefaultHint": "አዳዲስ የጊዜ ሰሌዳዎች ነባሪውን ሰሌዳ ይጠቁማሉ።",
+        "addPeriodTitle": "ወደ {name} ክፍለ ጊዜ ጨምር",
+        "editPeriodTitle": "ክፍለ ጊዜ {n}ን አርም",
+        "kindHint": "ትምህርት የሚይዙት የትምህርት ክፍለ ጊዜዎች ብቻ ናቸው፤ እረፍት፣ ምሳና ጉባኤ እንደ ጭረት ይታያሉ።",
+        "starts": "ይጀምራል",
+        "ends": "ያልቃል",
+        "periodName": "ስም ({language})",
+        "periodNameHint": "አማራጭ፣ ለምሳሌ እረፍት።"
+      },
+      "rooms": {
+        "intro": "ትምህርቶች የሚካሄዱባቸው ቦታዎች።",
+        "add": "ቦታ ጨምር",
+        "empty": "ገና ምንም ቦታ የለም።",
+        "loadFailed": "ቦታዎቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "saveFailed": "ይህን ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "seats": "{count} መቀመጫዎች",
+        "inactive": "በአገልግሎት ላይ አይደለም",
+        "edit": "{name}ን አርም",
+        "saved": "ቦታው ተቀምጧል።",
+        "createTitle": "ቦታ ጨምር",
+        "editTitle": "ቦታ አርም",
+        "name": "ስም",
+        "type": "የቦታ ዓይነት",
+        "capacity": "መቀመጫዎች (አማራጭ)",
+        "active": "በአገልግሎት ላይ",
+        "activeHint": "በአገልግሎት ላይ ያልሆነ ቦታ ለአዳዲስ ትምህርቶች መምረጥ አይቻልም። የቆዩ ትምህርቶች ይዘውት ይቆያሉ።",
+        "types": {
+          "CLASSROOM": "የመማሪያ ክፍል",
+          "LAB": "ላቦራቶሪ",
+          "LIBRARY": "ቤተ መጻሕፍት",
+          "HALL": "አዳራሽ",
+          "SPORTS": "ስፖርት",
+          "OTHER": "ሌላ"
+        }
+      },
+      "requirements": {
+        "intro": "የአንድ ክፍል እያንዳንዱ ትምህርት በሳምንት ስንት ክፍለ ጊዜ እንደሚያስፈልገው። የጊዜ ሰሌዳው ሽፋን የሚፈተሸው በዚህ ነው።",
+        "class": "ክፍል",
+        "noClasses": "ገና ምንም ክፍል የለም።",
+        "noSubjects": "ይህ ክፍል ገና ትምህርት የለውም።",
+        "loadFailed": "ክፍለ ጊዜዎቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "saveFailed": "ይህን ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "perWeekValue": "በሳምንት {count}",
+        "maxPerDayValue": "በቀን ቢበዛ {count}",
+        "double": "ድርብ ክፍለ ጊዜ",
+        "notSet": "አልተወሰነም",
+        "set": "ወስን",
+        "change": "ቀይር",
+        "remove": "የ{name} መስፈርትን አስወግድ",
+        "removeTitle": "የ{name} መስፈርት ይወገድ?",
+        "removeBody": "ትምህርቱ ከሳምንታዊ የክፍለ ጊዜ ብዛት ጋር ከዚህ በኋላ አይፈተሽም።",
+        "removeConfirm": "አስወግድ",
+        "removed": "መስፈርቱ ተወግዷል።",
+        "saved": "መስፈርቱ ተቀምጧል።",
+        "dialogTitle": "በሳምንት ክፍለ ጊዜዎች፦ {name}",
+        "perWeek": "በሳምንት ክፍለ ጊዜዎች",
+        "maxPerDay": "በአንድ ቀን ከፍተኛ ክፍለ ጊዜዎች",
+        "needsDouble": "ድርብ ክፍለ ጊዜ ያስፈልገዋል",
+        "needsDoubleHint": "የትምህርቱ ሁለት ትምህርቶች በአንድ ቀን ተከታትለው።",
+        "roomType": "የቦታ ዓይነት",
+        "anyRoom": "ማንኛውም ቦታ",
+        "teacher": "የተለመደ መምህር",
+        "anyTeacher": "አልተወሰነም",
+        "teacherHint": "አማራጭ። ለአዘጋጁ ማስታወሻ ብቻ ነው።"
+      },
+      "versions": {
+        "intro": "የጊዜ ሰሌዳ በረቂቅ ይዘጋጃል፣ ከዚያ ከአንድ ቀን ጀምሮ ይታተማል። የታተመ ሰሌዳ ፈጽሞ አይለወጥም፤ ለመቀየር ይቅዱት።",
+        "new": "አዲስ የጊዜ ሰሌዳ",
+        "newTitle": "አዲስ የጊዜ ሰሌዳ",
+        "newHint": "ለአንድ የትምህርት ዘመን ባዶ ረቂቅ፣ አንድ የደወል ሰሌዳ የሚጠቀም።",
+        "create": "ረቂቅ ፍጠር",
+        "name": "ስም",
+        "year": "የትምህርት ዘመን",
+        "schedule": "የደወል ሰሌዳ",
+        "scheduleHint": "ሰሌዳው በኋላ መቀየር አይቻልም።",
+        "noSchedule": "በመጀመሪያ በዝግጅት ውስጥ ክፍለ ጊዜዎች ያሉት የደወል ሰሌዳ ይጨምሩ።",
+        "unknownYear": "የትምህርት ዘመን",
+        "empty": "ገና የጊዜ ሰሌዳ የለም። ለመጀመር ረቂቅ ይፍጠሩ።",
+        "loadFailed": "የጊዜ ሰሌዳዎቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "saveFailed": "ይህን ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "status": {
+          "DRAFT": "ረቂቅ",
+          "PUBLISHED": "የታተመ",
+          "SUPERSEDED": "የተተካ",
+          "ARCHIVED": "በማህደር"
+        },
+        "lessons": "{count, plural, one {# ትምህርት} other {# ትምህርቶች}}",
+        "effective": "ከ{from} እስከ {to}",
+        "build": "አዘጋጅ",
+        "view": "ክፈት",
+        "copy": "ቅዳ",
+        "copyTitle": "{name}ን ቅዳ",
+        "copyHint": "ቅጂው ተመሳሳይ ትምህርቶችና መምህራን ያሉት አዲስ ረቂቅ ነው።",
+        "copied": "ረቂቁ ተፈጥሯል።",
+        "created": "ረቂቁ ተፈጥሯል።",
+        "renameTitle": "የጊዜ ሰሌዳውን ስም ቀይር",
+        "renamed": "የጊዜ ሰሌዳው ስም ተቀይሯል።",
+        "deleteLabel": "{name}ን ሰርዝ",
+        "deleteTitle": "{name} ይሰረዝ?",
+        "deleteBody": "ረቂቁና {count, plural, one {# ትምህርቱ} other {# ትምህርቶቹ}} ይሰረዛሉ። ይህ መመለስ አይቻልም።",
+        "deleteConfirm": "ረቂቁን ሰርዝ",
+        "deleted": "ረቂቁ ተሰርዟል።"
+      },
+      "publish": {
+        "title": "{name}ን አትም",
+        "hint": "ከዚህ ቀን ጀምሮ የጊዜ ሰሌዳው ተፈጻሚ ይሆናል። የሚተካው ሰሌዳ ከዚህ ቀን በፊት ባለው ቀን ያበቃል፣ መምህራኑም ይነገራቸዋል።",
+        "effectiveFrom": "የመጀመሪያ ቀን",
+        "zoneNote": "በትምህርት ቤቱ የሰዓት ሰቅ ({zone}) ውስጥ ያለ ቀን።",
+        "year": "የትምህርት ዘመን {name}፦ ከ{from} እስከ {to}።",
+        "incomplete": "{count, plural, one {# ክፍል ሁሉም ሳምንታዊ ክፍለ ጊዜዎች ገና የሉትም።} other {# ክፍሎች ሁሉም ሳምንታዊ ክፍለ ጊዜዎች ገና የላቸውም።}} አሁንም ማተም ይችላሉ።",
+        "immutable": "የታተመ የጊዜ ሰሌዳ ማረም አይቻልም። ለመቀየር ይቅዱት፣ ወይም አንድን ትምህርት ለአንድ ቀን ብቻ ይቀይሩ።",
+        "confirm": "አትም",
+        "published": "የጊዜ ሰሌዳው ታትሟል።",
+        "saveFailed": "ይህን ማተም አልቻልንም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "editor": {
+        "back": "ሁሉም የጊዜ ሰሌዳዎች",
+        "loadFailed": "ይህን የጊዜ ሰሌዳ መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "effective": "ከ{from} እስከ {to} ተፈጻሚ",
+        "status": {
+          "DRAFT": "ረቂቅ",
+          "PUBLISHED": "የታተመ",
+          "SUPERSEDED": "የተተካ",
+          "ARCHIVED": "በማህደር"
+        },
+        "rename": "ስም ቀይር",
+        "copy": "ቅዳ",
+        "delete": "ሰርዝ",
+        "publish": "አትም",
+        "notDraft": "ይህ የጊዜ ሰሌዳ ታትሟል፣ ስለዚህ መቀየር አይቻልም። አዲስ ረቂቅ ለማድረግ ይቅዱት።",
+        "emptyDraft": "ይህ ረቂቅ ገና ትምህርት የለውም። ክፍል ይምረጡና በነጻ ሕዋስ ውስጥ ትምህርት ይጨምሩ።",
+        "noPeriods": "የዚህ የጊዜ ሰሌዳ የደወል ሰሌዳ ክፍለ ጊዜ የለውም።",
+        "tabs": {
+          "grid": "ሠንጠረዥ",
+          "coverage": "ሽፋን"
+        }
+      },
+      "grid": {
+        "view": "የሚታየው በ",
+        "modes": {
+          "class": "ክፍል",
+          "teacher": "መምህር",
+          "room": "ቦታ"
+        },
+        "pick": {
+          "class": "ክፍል",
+          "teacher": "መምህር",
+          "room": "ቦታ"
+        },
+        "none": {
+          "class": "ገና ምንም ክፍል የለም።",
+          "teacher": "ገና ምንም መምህር የለም።",
+          "room": "ገና ምንም ቦታ የለም።"
+        },
+        "weekend": "ቅዳሜና እሑድን አሳይ",
+        "readOnlyMode": "የመምህርና የቦታ እይታዎች ትምህርቶችን ብቻ ያሳያሉ። ለመቀየር ወደ ክፍል ይለውጡ።",
+        "dragHint": "በነጻ ሕዋስ ውስጥ ባለው ፕላስ ትምህርት ይጨምሩ፣ ለመቀየር ወይም ለማስወገድ ትምህርቱን ይክፈቱ፣ ወይም ወደ ሌላ ሕዋስ ይጎትቱት። መጎተት በመጀመሪያ ግጭት ይፈትሻል።",
+        "caption": "የ{name} የጊዜ ሰሌዳ ሠንጠረዥ",
+        "period": "ክፍለ ጊዜ",
+        "periodNo": "ክፍለ ጊዜ {n}",
+        "unknownSubject": "ትምህርት",
+        "kinds": {
+          "LESSON": "ትምህርት",
+          "BREAK": "እረፍት",
+          "LUNCH": "ምሳ",
+          "ASSEMBLY": "ጉባኤ"
+        },
+        "add": "በ{day}፣ {period} ትምህርት ጨምር",
+        "open": "ትምህርቱን ቀይር፦ {subject} {detail}",
+        "moved": "ትምህርቱ ተንቀሳቅሷል።",
+        "moveFailed": "ትምህርቱን ማንቀሳቀስ አልቻልንም።",
+        "moveClash": "ትምህርቱ አልተንቀሳቀሰም፣ ምክንያቱም ይጋጫል፦"
+      },
+      "entry": {
+        "placeTitle": "ትምህርት ጨምር",
+        "changeTitle": "ትምህርቱን ቀይር",
+        "forClass": "ክፍል {name}",
+        "weekday": "ቀን",
+        "period": "ክፍለ ጊዜ",
+        "periodNo": "ክፍለ ጊዜ {n}",
+        "choose": "ይምረጡ…",
+        "subject": "ትምህርት",
+        "noSubjects": "ይህ ክፍል ትምህርት የለውም። በክፍሉ ቅንብሮች ውስጥ ይጨምሩ።",
+        "room": "ቦታ",
+        "noRoom": "ቦታ የለም",
+        "teachers": "መምህራን",
+        "teacherN": "መምህር {n}",
+        "roleN": "የመምህር {n} ሚና",
+        "noTeacher": "ገና መምህር የለም",
+        "roles": {
+          "LEAD": "ይመራል",
+          "CO": "ያግዛል"
+        },
+        "removeTeacher": "መምህር {n}ን አስወግድ",
+        "addTeacher": "መምህር ጨምር",
+        "clashTitle": "ይህ ይጋጫል",
+        "noClash": "ግጭት የለም።",
+        "place": "ትምህርት ጨምር",
+        "save": "አስቀምጥ",
+        "placed": "ትምህርቱ ተጨምሯል።",
+        "changed": "ትምህርቱ ተቀይሯል።",
+        "remove": "ይህን ትምህርት አስወግድ",
+        "removeTitle": "ይህ ትምህርት ይወገድ?",
+        "removeBody": "{day} ላይ ያለው {subject} ከረቂቁ ይወገዳል።",
+        "removeConfirm": "ትምህርቱን አስወግድ",
+        "removed": "ትምህርቱ ተወግዷል።",
+        "saveFailed": "ይህን ትምህርት ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "clash": {
+        "title": "ይህ ይጋጫል",
+        "generic": {
+          "CLASS": "ክፍሉ በዚያ ጊዜ ቀድሞ ትምህርት አለው።",
+          "TEACHER": "አንድ መምህር በዚያ ጊዜ ቀድሞ እያስተማረ ነው።",
+          "ROOM": "ቦታው በዚያ ጊዜ ቀድሞ ተይዟል።"
+        },
+        "detail": {
+          "CLASS": "{class} በዚያ ጊዜ ቀድሞ {subject} አለው ({day}፣ {period})።",
+          "TEACHER": "{teacher} በዚያ ጊዜ ቀድሞ {class}ን እያስተማረ ነው ({day}፣ {period})።",
+          "ROOM": "{room} በዚያ ጊዜ በ{class} ተይዟል ({day}፣ {period})።"
+        },
+        "someClass": "ሌላ ክፍል",
+        "someSubject": "ሌላ ትምህርት",
+        "someTeacher": "አንድ መምህር",
+        "someRoom": "ቦታው",
+        "somePeriod": "ያ ክፍለ ጊዜ",
+        "periodNo": "ክፍለ ጊዜ {n}"
+      },
+      "coverage": {
+        "loadFailed": "ሽፋኑን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "empty": "ገና የሚፈተሹ ክፍሎች የሉም።",
+        "tiles": {
+          "complete": "የተሟሉ ክፍሎች",
+          "incomplete": "የሚቀራቸው ክፍሎች",
+          "missing": "የሚቀሩ ክፍለ ጊዜዎች",
+          "noTeacher": "መምህር የሌላቸው ትምህርቶች"
+        },
+        "allComplete": "እያንዳንዱ ክፍል ሁሉም ሳምንታዊ ክፍለ ጊዜዎች አሉት።",
+        "onlyIncomplete": "የሚቀራቸውን ክፍሎች ብቻ አሳይ",
+        "unknownClass": "ክፍል",
+        "complete": "የተሟላ",
+        "incomplete": "የሚቀረው",
+        "withoutTeacher": "{count, plural, one {መምህር የሌለው # ትምህርት} other {መምህር የሌላቸው # ትምህርቶች}}",
+        "noSubjects": "ይህ ክፍል ትምህርት የለውም።",
+        "tableOf": "የ{name} ሽፋን",
+        "subject": "ትምህርት",
+        "placed": "የተቀመጠ",
+        "status": "ሁኔታ",
+        "unknownSubject": "ትምህርት",
+        "placedOf": "{placed} ከ{required}",
+        "rowStatus": {
+          "COMPLETE": "የተሟላ",
+          "SHORT": "በጣም ጥቂት",
+          "EXTRA": "በጣም ብዙ"
+        },
+        "issues": {
+          "OVER_MAX_PER_DAY": "በአንድ ቀን ከ{max} በላይ",
+          "DOUBLE_MISSING": "ድርብ ክፍለ ጊዜ የለም"
+        }
+      },
+      "overrides": {
+        "intro": "በሚቀጥሉት {days} ቀናት ውስጥ በነጠላ ትምህርቶች ላይ የተደረጉ ለውጦች። ቤተሰቦችና ተተኪው መምህር ትምህርት መቀየሩን ይነገራቸዋል፣ ምክንያቱን ግን አይነገራቸውም።",
+        "add": "ትምህርት ቀይር",
+        "empty": "በሚቀጥሉት ቀናት ምንም ትምህርት አልተቀየረም።",
+        "loadFailed": "ለውጦቹን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "saveFailed": "ይህን ለውጥ ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "types": {
+          "SUBSTITUTE": "ተተኪ መምህር",
+          "CANCELLED": "ተሰርዟል",
+          "ROOM_CHANGE": "ሌላ ቦታ"
+        },
+        "reasons": {
+          "ABSENCE": "አለመገኘት",
+          "EXAM": "ፈተና",
+          "EVENT": "ዝግጅት",
+          "OTHER": "ሌላ"
+        },
+        "by": "{name} ትምህርቱን ይወስዳል",
+        "in": "በ{name}",
+        "someTeacher": "አንድ መምህር",
+        "someRoom": "ሌላ ቦታ",
+        "takeBack": "መልስ",
+        "takeBackTitle": "ይህ ለውጥ ይመለስ?",
+        "takeBackBody": "ትምህርቱ እንደታተመው ይሆናል። ትምህርት መቀየሩ ለተመሳሳይ ሰዎች ይነገራል።",
+        "takeBackConfirm": "መልስ",
+        "takenBack": "ለውጡ ተመልሷል።",
+        "dialogTitle": "ትምህርት ቀይር",
+        "dialogHint": "በአንድ ቀን አንድ ትምህርት፦ ተተኪ፣ መሰረዝ ወይም ሌላ ቦታ።",
+        "class": "ክፍል",
+        "date": "ቀን",
+        "lesson": "ትምህርት",
+        "choose": "ይምረጡ…",
+        "loadingLessons": "በመጫን ላይ…",
+        "noLessons": "በዚህ ቀን ትምህርት የለም።",
+        "alreadyCancelled": "ተሰርዟል",
+        "type": "ለውጥ",
+        "substitute": "ትምህርቱን የሚወስደው መምህር",
+        "room": "አዲስ ቦታ",
+        "reason": "ምክንያት (አማራጭ)",
+        "noReason": "ምክንያት የለም",
+        "reasonHint": "በትምህርት ቤቱ መዝገብ ውስጥ ይቀመጣል። ለቤተሰቦች አይታይም፣ በማሳወቂያም አይላክም።",
+        "save": "ለውጡን አስቀምጥ",
+        "saved": "ትምህርቱ ተቀይሯል።"
+      }
+    },
+    "fees": {
+      "title": "ክፍያዎች",
+      "subtitle": "ትምህርት ቤቱ የሚያስከፍለው፣ ማን ምን እንደሚከፍል እና የሚወጡት የክፍያ መጠየቂያዎች።",
+      "notEnabled": "ክፍያዎች ለዚህ ትምህርት ቤት አልተከፈቱም። ዝግጁ ሲሆኑ እንዲከፍቱልዎ የመድረኩን ቡድን ይጠይቁ።",
+      "tabsLabel": "የክፍያ ክፍሎች",
+      "loadFailed": "ክፍያዎችን መጫን አልተቻለም።",
+      "secondPersonHelp": "ክፍያዎችን የሚያስተዳድር ሌላ ሰው ይህንን ደረጃ እንዲያከናውን ይጠይቁ።",
+      "tabs": {
+        "invoices": "መጠየቂያዎች",
+        "runs": "ዙሮች",
+        "schedules": "መርሐ ግብሮች",
+        "structures": "መዋቅሮች",
+        "assignments": "ምደባዎች",
+        "discounts": "ቅናሾች",
+        "items": "የክፍያ ዓይነቶች",
+        "plans": "የክፍያ እቅዶች",
+        "roles": "የፋይናንስ ቡድን"
+      },
+      "invoiceStatus": {
+        "DRAFT": "ረቂቅ",
+        "ISSUED": "የወጣ",
+        "PARTIALLY_PAID": "በከፊል የተከፈለ",
+        "PAID": "የተከፈለ",
+        "OVERDUE": "ጊዜው ያለፈበት",
+        "VOID": "ዋጋ ቢስ",
+        "CANCELLED": "የተሰረዘ"
+      },
+      "validation": {
+        "required": "ይህ መሞላት አለበት።",
+        "amount": "እንደ 1250.50 ያለ መጠን ያስገቡ።",
+        "percent": "ከ0 በላይ እስከ 100 የሆነ በመቶኛ ያስገቡ፤ ቢበዛ ሁለት የአስርዮሽ ቦታዎች።",
+        "number": "ሙሉ ቁጥር ያስገቡ።",
+        "range": "ይህ ቁጥር ከተፈቀደው ክልል ውጭ ነው።",
+        "date": "ትክክለኛ ቀን ያስገቡ።",
+        "order": "ይህ ቀን ከመጀመሪያው ቀን በፊት መሆን የለበትም።",
+        "sharesTotal": "ክፍሎቹ በትክክል 100% መሆን አለባቸው።",
+        "tooMany": "አንድ እቅድ ቢበዛ 12 ክፍሎች ሊኖሩት ይችላል።",
+        "duplicate": "ተመሳሳዩ የክፍያ ዓይነት ሁለት ጊዜ ተዘርዝሯል።",
+        "pickOne": "አንዱን ይምረጡ።"
+      },
+      "studentSelect": {
+        "clear": "ከ{name} ሌላ ተማሪ ይምረጡ",
+        "search": "በስም ይፈልጉ",
+        "loading": "በመፈለግ ላይ...",
+        "failed": "ተማሪዎችን መፈለግ አልተቻለም።",
+        "none": "ተማሪ አልተገኘም።"
+      },
+      "invoices": {
+        "filters": {
+          "status": "ሁኔታ",
+          "allStatuses": "ማንኛውም ሁኔታ",
+          "dueFrom": "መክፈያ ቀን ከ",
+          "dueTo": "መክፈያ ቀን እስከ",
+          "student": "ተማሪ",
+          "ofRun": "የአንድ ዙር መጠየቂያዎች ይታያሉ",
+          "clearRun": "ሁሉንም መጠየቂያዎች አሳይ"
+        },
+        "statementOf": "የ{name} የሂሳብ መግለጫ ክፈት",
+        "columns": {
+          "number": "መጠየቂያ",
+          "student": "ተማሪ",
+          "due": "የመክፈያ ቀን",
+          "total": "ጠቅላላ",
+          "balance": "ቀሪ ሂሳብ",
+          "status": "ሁኔታ"
+        },
+        "loadFailed": "መጠየቂያዎችን መጫን አልተቻለም።",
+        "empty": "እስካሁን መጠየቂያ የለም። መርሐ ግብር ወይም በእጅ የሚደረግ ዙር ተማሪዎችን ሲያስከፍል ይታያሉ።",
+        "emptyFiltered": "ከእነዚህ ማጣሪያዎች ጋር የሚዛመድ መጠየቂያ የለም።"
+      },
+      "invoice": {
+        "back": "ወደ መጠየቂያዎች ተመለስ",
+        "title": "መጠየቂያ {number}",
+        "issued": "የወጣው {date}",
+        "due": "የመክፈያ ቀን {date}",
+        "ofRun": "ይህንን መጠየቂያ ያወጣውን ዙር ተመልከት",
+        "loadFailed": "ይህንን መጠየቂያ መጫን አልተቻለም።",
+        "lines": "መስመሮች",
+        "description": "መግለጫ",
+        "quantity": "ብዛት",
+        "unitAmount": "ዋጋ",
+        "discount": "ቅናሽ",
+        "lineTotal": "መጠን",
+        "subtotal": "ንዑስ ድምር",
+        "discounts": "ቅናሾች",
+        "total": "ጠቅላላ",
+        "paid": "የተከፈለ",
+        "balance": "ቀሪ ሂሳብ",
+        "installments": "ክፍሎች",
+        "installmentNumber": "ቁ.",
+        "dueDate": "የመክፈያ ቀን",
+        "amount": "መጠን",
+        "cancel": "መጠየቂያውን ሰርዝ",
+        "cancelled": "መጠየቂያው ተሰርዟል።",
+        "cancelFailed": "መጠየቂያውን መሰረዝ አልተቻለም።",
+        "cancelTitle": "ይህ መጠየቂያ ይሰረዝ?",
+        "cancelBody": "በእሱ ላይ ምንም አልተከፈለም። የሂሳብ ወቅቱ እንደተወሰደ ይቆያል፤ ስለዚህ በኋላ የሚደረግ ዙር ተማሪውን ለዚሁ ዳግም አያስከፍልም።",
+        "cancelConfirm": "መጠየቂያውን ሰርዝ",
+        "reason": "ምክንያት",
+        "reasons": {
+          "ERROR": "በስህተት የወጣ",
+          "DUPLICATE": "ተደጋግሞ የወጣ",
+          "WITHDRAWN": "ተማሪው ለቋል",
+          "OTHER": "ሌላ ምክንያት"
+        }
+      },
+      "statement": {
+        "back": "ወደ መጠየቂያዎች ተመለስ",
+        "title": "የ{name} የሂሳብ መግለጫ",
+        "loadFailed": "የሂሳብ መግለጫውን መጫን አልተቻለም።",
+        "empty": "ይህ ተማሪ መጠየቂያ የለውም።",
+        "totals": {
+          "total": "የተጠየቀ",
+          "paid": "የተከፈለ",
+          "balance": "ክፍት ቀሪ ሂሳብ",
+          "overdue": "ጊዜው ያለፈበት"
+        },
+        "columns": {
+          "number": "መጠየቂያ",
+          "issued": "የወጣበት",
+          "due": "የመክፈያ ቀን",
+          "total": "ጠቅላላ",
+          "paid": "የተከፈለ",
+          "balance": "ቀሪ ሂሳብ",
+          "status": "ሁኔታ"
+        }
+      },
+      "items": {
+        "intro": "ትምህርት ቤቱ የሚያስከፍላቸው ነገሮች። ዋጋ መቀየር ቀደም ሲል የወጣን መጠየቂያ አይቀይርም።",
+        "add": "የክፍያ ዓይነት ጨምር",
+        "showRetired": "ጡረታ የወጡትን አሳይ",
+        "loadFailed": "የክፍያ ዓይነቶችን መጫን አልተቻለም።",
+        "empty": "እስካሁን የክፍያ ዓይነት የለም። የትምህርት፣ የትራንስፖርት፣ የምግብ እና የመሳሰሉትን ጨምረው ወደ መዋቅር ያስገቡ።",
+        "columns": {
+          "name": "ስም",
+          "category": "ምድብ",
+          "amount": "መጠን",
+          "status": "ሁኔታ",
+          "actions": "እርምጃዎች"
+        },
+        "categories": {
+          "TUITION": "የትምህርት ክፍያ",
+          "TRANSPORT": "ትራንስፖርት",
+          "MEALS": "ምግብ",
+          "REGISTRATION": "ምዝገባ",
+          "UNIFORM": "ዩኒፎርም",
+          "OTHER": "ሌላ"
+        },
+        "active": "በሥራ ላይ",
+        "retired": "ጡረታ የወጣ",
+        "edit": "{name}ን አርም",
+        "editTitle": "የክፍያ ዓይነት አርም",
+        "retire": "ጡረታ አውጣ",
+        "restore": "መልስ",
+        "saved": "ተቀምጧል።",
+        "saveFailed": "የክፍያ ዓይነቱን ማስቀመጥ አልተቻለም።",
+        "fields": {
+          "name": "ስም",
+          "amount": "መጠን ({currency})",
+          "amountHint": "በሙሉ አሃድ እና በአስርዮሽ፤ ለምሳሌ 1250.50።",
+          "category": "ምድብ",
+          "year": "የትምህርት ዘመን",
+          "yearHint": "አማራጭ። ከአንድ ዘመን ጋር ላልተያያዘ ዓይነት ባዶ ይተዉ።",
+          "noYear": "ከዘመን ጋር ያልተያያዘ"
+        }
+      },
+      "plans": {
+        "intro": "የክፍያ እቅድ አንድን መጠየቂያ ወደ ክፍሎች ይከፍላል። ድርሻዎቹ ድምራቸው 100% ነው።",
+        "add": "የክፍያ እቅድ ጨምር",
+        "dialogHint": "እያንዳንዱ ክፍል መጠየቂያው ከወጣ ከተወሰኑ ቀናት በኋላ ይከፈላል።",
+        "showRetired": "ጡረታ የወጡትን አሳይ",
+        "loadFailed": "የክፍያ እቅዶችን መጫን አልተቻለም።",
+        "empty": "እስካሁን የክፍያ እቅድ የለም። እቅድ ከሌለ መጠየቂያ በአንድ ጊዜ ይከፈላል።",
+        "active": "በሥራ ላይ",
+        "retired": "ጡረታ የወጣ",
+        "installment": "ክፍል {number}፣ ከወጣ በኋላ ቀን {days}",
+        "retire": "ጡረታ አውጣ",
+        "restore": "መልስ",
+        "saved": "ተቀምጧል።",
+        "saveFailed": "የክፍያ እቅዱን ማስቀመጥ አልተቻለም።",
+        "fields": {
+          "name": "ስም",
+          "installments": "ክፍሎች",
+          "days": "ክፍል {number}፡ ከወጣ በኋላ ያሉ ቀናት",
+          "percent": "ክፍል {number}፡ ድርሻ በ%"
+        },
+        "removeInstallment": "ክፍል {number}ን አስወግድ",
+        "addInstallment": "ክፍል ጨምር",
+        "total": "ድምር፡ {percent}%"
+      },
+      "structures": {
+        "intro": "አንድ የክፍል ደረጃ በአንድ የትምህርት ዘመን የሚከፍለው፣ በዓይነት፣ እያንዳንዱ ከራሱ የክፍያ ዑደት ጋር። መዋቅር ከመመደብ ወይም ከማስከፈሉ በፊት ንቁ መሆን አለበት።",
+        "add": "የክፍያ መዋቅር ጨምር",
+        "loadFailed": "የክፍያ መዋቅሮችን መጫን አልተቻለም።",
+        "empty": "እስካሁን የክፍያ መዋቅር የለም። ከክፍያ ዓይነቶችዎ አንድ ይፍጠሩ።",
+        "allGrades": "ሁሉም የክፍል ደረጃዎች",
+        "allCampuses": "ሁሉም ቅርንጫፎች",
+        "status": {
+          "DRAFT": "ረቂቅ",
+          "ACTIVE": "ንቁ",
+          "ARCHIVED": "በማህደር የተቀመጠ"
+        },
+        "noItems": "በዚህ መዋቅር ውስጥ እስካሁን ምንም ዓይነት የለም።",
+        "noItemsYet": "መጀመሪያ የክፍያ ዓይነቶችን ይጨምሩ (የክፍያ ዓይነቶች ክፍልን ይመልከቱ)።",
+        "cycles": {
+          "ONCE": "አንድ ጊዜ",
+          "MONTHLY": "በየወሩ",
+          "TERMLY": "በየክፍለ ዘመኑ",
+          "YEARLY": "በየዓመቱ"
+        },
+        "optional": "አማራጭ",
+        "edit": "{name}ን አርም",
+        "editButton": "አርም",
+        "editTitle": "የክፍያ መዋቅር አርም",
+        "activate": "አንቃ",
+        "archive": "በማህደር አስቀምጥ",
+        "activateNamed": "{name}ን አንቃ",
+        "archiveNamed": "{name}ን በማህደር አስቀምጥ",
+        "activateTitle": "{name} ይነቃ?",
+        "activateBody": "ዓይነቶቹ ከዚያ በኋላ መቀየር አይችሉም። ከዚያ ተማሪዎች ሊመደቡበት እና መርሐ ግብሮችና ዙሮች ሊያስከፍሉበት ይችላሉ።",
+        "activateDone": "መዋቅሩ ንቁ ሆኗል።",
+        "archiveTitle": "{name} በማህደር ይቀመጥ?",
+        "archiveBody": "አዲስ ምደባ፣ መርሐ ግብር ወይም ዙር ሊጠቀምበት አይችልም። ቀደም ሲል የወጡ መጠየቂያዎች እንዳሉ ይቆያሉ።",
+        "archiveDone": "መዋቅሩ በማህደር ተቀምጧል።",
+        "saved": "ተቀምጧል።",
+        "saveFailed": "የክፍያ መዋቅሩን ማስቀመጥ አልተቻለም።",
+        "fields": {
+          "name": "ስም",
+          "year": "የትምህርት ዘመን",
+          "pick": "ይምረጡ",
+          "grade": "የክፍል ደረጃ",
+          "gradeHint": "ለሁሉም የክፍል ደረጃዎች ለሚሠራ መዋቅር ባዶ ይተዉ።",
+          "campus": "ቅርንጫፍ",
+          "items": "ዓይነቶች",
+          "item": "ዓይነት {number}",
+          "cycle": "የዓይነት {number} የክፍያ ዑደት",
+          "optional": "አማራጭ (ቤተሰቡ ይመርጠዋል፣ ለምሳሌ ትራንስፖርት)"
+        },
+        "removeItem": "ዓይነት {number}ን አስወግድ",
+        "remove": "አስወግድ",
+        "addItem": "ዓይነት ጨምር"
+      },
+      "assignments": {
+        "intro": "እያንዳንዱ ተማሪ የሚከፍልበት መዋቅር። አንድ ተማሪ በአንድ የትምህርት ዘመን አንድ ንቁ ምደባ ብቻ ይኖረዋል።",
+        "add": "ተማሪ መድብ",
+        "addMany": "የክፍል ደረጃ ወይም ክፍል መድብ",
+        "addHint": "ተማሪው ከአሁን ጀምሮ በዚህ መዋቅር መርሐ ግብሮችና ዙሮች ይከፍላል።",
+        "addManyHint": "መዋቅሩን ለዘመኑ ንቁ ምደባ ለሌላቸው የክፍል ደረጃው ወይም ክፍሉ ንቁ ተማሪዎች ሁሉ ይመድባል። ቀድሞ ምደባ ያላቸው እንዳሉ ይቆያሉ።",
+        "assign": "መድብ",
+        "filters": {
+          "structure": "መዋቅር",
+          "allStructures": "ማንኛውም መዋቅር",
+          "status": "ሁኔታ",
+          "allStatuses": "ማንኛውም ሁኔታ"
+        },
+        "status": {
+          "ACTIVE": "ንቁ",
+          "ENDED": "የተጠናቀቀ"
+        },
+        "loadFailed": "ምደባዎችን መጫን አልተቻለም።",
+        "empty": "እስካሁን ምደባ የለም።",
+        "columns": {
+          "student": "ተማሪ",
+          "structure": "መዋቅር",
+          "plan": "የክፍያ እቅድ",
+          "since": "ከ",
+          "status": "ሁኔታ",
+          "actions": "እርምጃዎች"
+        },
+        "withOptional": "{count} አማራጭ",
+        "noPlan": "በአንድ ጊዜ የሚከፈል",
+        "optionalItems": "አማራጭ ዓይነቶች",
+        "optionalTitle": "የ{name} አማራጭ ዓይነቶች",
+        "optionalHint": "ቀደም ሲል የወጡ መጠየቂያዎች አይቀየሩም።",
+        "noOptional": "ይህ መዋቅር አማራጭ ዓይነቶች የሉትም።",
+        "end": "አጠናቅ",
+        "endTitle": "የ{name} ምደባ ይጠናቀቅ?",
+        "endBody": "ተማሪው በኋላ በሚደረጉ ዙሮች አይከፍልም። ቀደም ሲል የወጡ መጠየቂያዎች እንዳሉ ይቆያሉ።",
+        "ended": "ምደባው ተጠናቋል።",
+        "saved": "ተቀምጧል።",
+        "saveFailed": "ምደባውን ማስቀመጥ አልተቻለም።",
+        "fields": {
+          "student": "ተማሪ",
+          "structure": "መዋቅር",
+          "pick": "ይምረጡ",
+          "plan": "የክፍያ እቅድ",
+          "planHint": "አማራጭ። እቅድ ከሌለ እያንዳንዱ መጠየቂያ በአንድ ጊዜ ይከፈላል።",
+          "effectiveOn": "ከዚህ ቀን ጀምሮ",
+          "effectiveOnHint": "አማራጭ። ከዛሬ ለመጀመር ባዶ ይተዉ።",
+          "optional": "ተማሪው የሚወስዳቸው አማራጭ ዓይነቶች",
+          "target": "የሚመደብለት",
+          "grade": "የክፍል ደረጃ",
+          "class": "ክፍል"
+        },
+        "target": {
+          "grade": "ሙሉ የክፍል ደረጃ",
+          "class": "አንድ ክፍል"
+        },
+        "bulkDoneTitle": "ምደባው ተጠናቋል",
+        "bulkDone": "የተመደቡ፡ {assigned}። ቀድሞ የተመደቡ፡ {already}። የታዩ ተማሪዎች፡ {considered}።",
+        "done": "ተጠናቋል"
+      },
+      "discounts": {
+        "intro": "ከተማሪ መጠየቂያዎች የሚቀነስ በመቶኛ ወይም ቋሚ መጠን፣ በአንድ የክፍያ ዓይነት ላይ ወይም በእያንዳንዱ መስመር ላይ። ምክንያቱ የሚታየው ለፋይናንስ ሠራተኞች ብቻ ነው።",
+        "add": "ቅናሽ ጨምር",
+        "addHint": "እርስዎ እንደ አጽዳቂ ይመዘገባሉ።",
+        "filters": {
+          "status": "ሁኔታ",
+          "all": "ማንኛውም ሁኔታ"
+        },
+        "status": {
+          "ACTIVE": "ንቁ",
+          "ENDED": "የተጠናቀቀ"
+        },
+        "loadFailed": "ቅናሾችን መጫን አልተቻለም።",
+        "empty": "ቅናሽ የለም።",
+        "columns": {
+          "student": "ተማሪ",
+          "value": "ቅናሽ",
+          "appliesTo": "የሚተገበርበት",
+          "reason": "ምክንያት",
+          "valid": "ዘመን",
+          "status": "ሁኔታ",
+          "actions": "እርምጃዎች"
+        },
+        "everyLine": "እያንዳንዱ መስመር",
+        "openEnded": "የመጨረሻ ቀን የለም",
+        "reasons": {
+          "SIBLING": "ወንድም ወይም እህት",
+          "SCHOLARSHIP": "ስኮላርሺፕ",
+          "STAFF_CHILD": "የሠራተኛ ልጅ",
+          "HARDSHIP": "የኑሮ ችግር",
+          "OTHER": "ሌላ"
+        },
+        "types": {
+          "PERCENT": "በመቶኛ",
+          "FIXED": "ቋሚ መጠን"
+        },
+        "end": "አጠናቅ",
+        "endTitle": "የ{name} ቅናሽ ይጠናቀቅ?",
+        "endBody": "በኋላ የሚወጡ መጠየቂያዎች በእሱ አይቀነሱም። ቀደም ሲል የወጡት እንዳሉ ይቆያሉ።",
+        "ended": "ቅናሹ ተጠናቋል።",
+        "saved": "ተቀምጧል።",
+        "saveFailed": "ቅናሹን ማስቀመጥ አልተቻለም።",
+        "fields": {
+          "student": "ተማሪ",
+          "type": "የቅናሽ ዓይነት",
+          "percent": "በመቶኛ",
+          "amount": "መጠን ({currency})",
+          "amountHint": "ከመጠየቂያው የሚቀነስ፣ ለምሳሌ 100.00።",
+          "item": "የሚተገበርበት",
+          "itemHint": "አንድ የክፍያ ዓይነት ወይም የመጠየቂያው እያንዳንዱ መስመር።",
+          "reason": "ምክንያት",
+          "validFrom": "ከዚህ ቀን ጀምሮ",
+          "validTo": "እስከዚህ ቀን",
+          "validToHint": "አማራጭ። የመጨረሻ ቀን ከሌለ ባዶ ይተዉ።"
+        }
+      },
+      "schedules": {
+        "intro": "መርሐ ግብር የመዋቅሩን ከዑደቱ ጋር የሚመሳሰሉ ዓይነቶች በትክክለኛው ቀን በራሱ ያስከፍላል። አዲስ መርሐ ግብር ረቂቅ ነው፤ ማስከፈል ከመጀመሩ በፊት ሁለተኛ ሰው ማንቃት አለበት።",
+        "add": "የክፍያ መርሐ ግብር ጨምር",
+        "addHint": "በአንድ መዋቅር እና ዑደት አንድ ንቁ መርሐ ግብር። ከተነቃበት ቀን ጀምሮ ያስከፍላል፤ ቀደምት ወቅቶችን አያስከፍልም።",
+        "loadFailed": "መርሐ ግብሮችን መጫን አልተቻለም።",
+        "empty": "እስካሁን የክፍያ መርሐ ግብር የለም።",
+        "structureUnknown": "የክፍያ መዋቅር",
+        "cycles": {
+          "ONCE": "አንድ ጊዜ",
+          "MONTHLY": "በየወሩ",
+          "TERMLY": "በየክፍለ ዘመኑ",
+          "YEARLY": "በየዓመቱ"
+        },
+        "onDay": "በወሩ ቀን {day}",
+        "dueAfter": "ከወጣ በኋላ በ{days} ቀናት ውስጥ ይከፈላል",
+        "status": {
+          "DRAFT": "ረቂቅ",
+          "ACTIVE": "ንቁ",
+          "PAUSED": "ለጊዜው የቆመ",
+          "ENDED": "የተጠናቀቀ"
+        },
+        "startsOn": "ይጀምራል",
+        "endsOn": "ያበቃል",
+        "nextRun": "ቀጣይ መጠየቂያዎች",
+        "openEnded": "የመጨረሻ ቀን የለም",
+        "approvedByOne": "ትምህርት ቤቱ እንደሚፈቅደው፣ በፈጠረው ሰው ራሱ ነቅቷል።",
+        "edit": "አርም",
+        "editTitle": "የክፍያ መርሐ ግብር አርም",
+        "activate": "አንቃ",
+        "pause": "ለጊዜው አቁም",
+        "resume": "ቀጥል",
+        "end": "አጠናቅ",
+        "activateTitle": "የ{name} መርሐ ግብር ይነቃ?",
+        "activateBody": "ከአሁን ጀምሮ መጠየቂያዎች በእያንዳንዱ የክፍያ ቀን ተጨማሪ ፈቃድ ሳይጠየቅ በራሳቸው ይወጣሉ። ይህንን መርሐ ግብሩን ከፈጠረው ሰው ሌላ ሰው ማድረግ አለበት።",
+        "activateDone": "መርሐ ግብሩ ንቁ ሆኗል።",
+        "endTitle": "የ{name} መርሐ ግብር ይጠናቀቅ?",
+        "endBody": "ለዘላለም ይቆማል። ቀደም ሲል የወጡ መጠየቂያዎች እንዳሉ ይቆያሉ።",
+        "endDone": "መርሐ ግብሩ ተጠናቋል።",
+        "saved": "ተቀምጧል።",
+        "saveFailed": "መርሐ ግብሩን ማስቀመጥ አልተቻለም።",
+        "fields": {
+          "structure": "የክፍያ መዋቅር",
+          "pick": "ይምረጡ",
+          "cycle": "የክፍያ ዑደት",
+          "cycleHint": "መርሐ ግብሩ የመዋቅሩን ይህ ዑደት ያላቸውን ዓይነቶች ያስከፍላል።",
+          "dayOfMonth": "የወሩ ቀን ({min} እስከ {max})",
+          "dueAfterDays": "ለመክፈል የሚፈቀዱ ቀናት",
+          "dueAfterDaysHint": "አማራጭ። መጠየቂያ ከወጣ ከስንት ቀን በኋላ እንደሚከፈል።",
+          "startsOn": "የሚጀምርበት ቀን",
+          "endsOn": "የሚያበቃበት ቀን",
+          "endsOnHint": "አማራጭ።"
+        }
+      },
+      "runs": {
+        "intro": "የመጠየቂያ ዙር የአንድ ወቅት መጠየቂያዎችን ያወጣል። መርሐ ግብሮች በራሳቸው ይሠራሉ፤ እዚህ ደግሞ አንድን ወቅት በእጅ ማስከፈል ይችላሉ፣ መጀመሪያ የሚቆጥር ብቻ የሆነ ሙከራ ካደረጉ በኋላ።",
+        "new": "በእጅ የሚደረግ ዙር ቁጠር",
+        "newHint": "ይህ ሙከራ ነው፦ ምንም አይጠየቅም፤ ዙሩ ስንት መጠየቂያ እንደሚያወጣና የትኞቹ ተማሪዎች ሊጠየቁ እንደማይችሉ ብቻ ያያሉ።",
+        "realTitle": "በእውነት አስከፍል",
+        "realHint": "የሙከራውን ወቅት ያስከፍላል። ትምህርት ቤቱ አንድ ሰው ሁለቱንም እንዲያደርግ ካልፈቀደ፣ ከመሥራቱ በፊት ሌላ ሰው ማጽደቅ አለበት።",
+        "preview": "መጠየቂያዎቹን ቁጠር",
+        "billForReal": "በእውነት አስከፍል",
+        "filters": {
+          "kind": "ዓይነት",
+          "all": "ሁሉም ዙሮች"
+        },
+        "kind": {
+          "SCHEDULE": "በመርሐ ግብር",
+          "MANUAL": "በእጅ",
+          "DRY": "ሙከራ (መቁጠር ብቻ)"
+        },
+        "loadFailed": "ዙሮችን መጫን አልተቻለም።",
+        "empty": "እስካሁን ዙር የለም።",
+        "columns": {
+          "date": "ቀን",
+          "structure": "መዋቅር",
+          "kind": "ዓይነት",
+          "billed": "መጠየቂያዎች",
+          "skipped": "የተዘለሉ",
+          "status": "ሁኔታ"
+        },
+        "cycles": {
+          "ONCE": "አንድ ጊዜ",
+          "MONTHLY": "በየወሩ",
+          "TERMLY": "በየክፍለ ዘመኑ",
+          "YEARLY": "በየዓመቱ"
+        },
+        "stage": {
+          "preview": "መቁጠር ብቻ",
+          "awaiting": "ፈቃድ በመጠበቅ ላይ",
+          "queued": "ተራ በመጠበቅ ላይ",
+          "running": "በመሥራት ላይ",
+          "done": "ተጠናቋል",
+          "failed": "አልተሳካም",
+          "cancelled": "ተሰርዟል"
+        },
+        "fields": {
+          "structure": "የክፍያ መዋቅር",
+          "pick": "ይምረጡ",
+          "cycle": "የክፍያ ዑደት",
+          "periodDate": "በወቅቱ ውስጥ ያለ ቀን",
+          "periodDateHint": "ይህን ቀን የያዘው ወቅት ይጠየቃል (ለወርሃዊ ዑደት ወሩ)።",
+          "dueAfterDays": "ለመክፈል የሚፈቀዱ ቀናት",
+          "dueAfterDaysHint": "አማራጭ። መጠየቂያ ከወጣ ከስንት ቀን በኋላ እንደሚከፈል።"
+        },
+        "back": "ወደ ዙሮች ተመለስ",
+        "detail": {
+          "title": "የመጠየቂያ ዙር",
+          "previewTitle": "ሙከራ",
+          "considered": "የታዩ ተማሪዎች",
+          "wouldCreate": "ሊያወጣቸው የነበሩ መጠየቂያዎች",
+          "created": "የወጡ መጠየቂያዎች",
+          "skipped": "የተዘለሉ",
+          "exceptions": "ያልተጠየቁ ተማሪዎች",
+          "kind": "ዓይነት",
+          "started": "የተጀመረው",
+          "finished": "የተጠናቀቀው",
+          "approval": "ፈቃድ",
+          "approvedByOne": "ትምህርት ቤቱ እንደሚፈቅደው፣ በጠየቀው ሰው ራሱ ጸድቋል።",
+          "awaiting": "ይህ ዙር ፈቃድ እየጠበቀ ነው። ክፍያዎችን የሚያስተዳድር ሌላ ሰው ሊያጸድቀው ይችላል፤ እስከዚያ ምንም መጠየቂያ አይወጣም።",
+          "previewNote": "ምንም አልተጠየቀም። ይህንን ወቅት ለማስከፈል በ24 ሰዓት ውስጥ «በእውነት አስከፍል» ይጠቀሙ።",
+          "seeInvoices": "የዚህን ዙር መጠየቂያዎች ተመልከት"
+        },
+        "approve": "አጽድቅና አሂድ",
+        "approveTitle": "ይህ ዙር ይጽደቅ?",
+        "approveBody": "የወቅቱ መጠየቂያዎች አሁን ይወጣሉ።",
+        "approveDone": "ዙሩ ጸድቋል።",
+        "cancel": "ዙሩን ሰርዝ",
+        "cancelTitle": "ይህ ዙር ይሰረዝ?",
+        "cancelBody": "አይሠራም፤ ምንም መጠየቂያም አይወጣም።",
+        "cancelDone": "ዙሩ ተሰርዟል።",
+        "saveFailed": "ይህንን ደረጃ ማጠናቀቅ አልተቻለም።",
+        "exceptions": {
+          "title": "ያልተጠየቁ ተማሪዎች",
+          "intro": "እነዚህ ተማሪዎች ከዙሩ ውጭ ቀርተዋል። የሚዘረዘሩት እዚህ ብቻ ነው።",
+          "loadFailed": "ዝርዝሩን መጫን አልተቻለም።",
+          "empty": "ምንም የለም።",
+          "student": "ተማሪ",
+          "reason": "ምክንያት",
+          "reasons": {
+            "NO_ASSIGNMENT": "ንቁ የክፍያ ምደባ የለም",
+            "OTHER": "አልተጠየቀም"
+          }
+        }
+      },
+      "roles": {
+        "intro": "ከአስተዳዳሪዎች ሌላ የትምህርት ቤቱን ገንዘብ የሚያስተዳድሩ ሰዎች። ገንዘብ ያዥ ክፍያዎችን ይመዘግባል፤ የፋይናንስ ሥራ አስኪያጅ ክፍያዎችን ያዘጋጃል፣ ያረጋግጣል እና ሪፖርት ያደርጋል። ሁለቱን ሚናዎች ለተለያዩ ሰዎች ይስጡ።",
+        "add": "የፋይናንስ ሚና ስጥ",
+        "addHint": "የትምህርት ቤቱ ንቁ ሠራተኞች ብቻ ሊመረጡ ይችላሉ። ለራስዎ ሚና መስጠት አይችሉም።",
+        "loadFailed": "የፋይናንስ ቡድኑን መጫን አልተቻለም።",
+        "empty": "የፋይናንስ ሚና ያለው ሰው የለም።",
+        "columns": {
+          "person": "ሰው",
+          "role": "ሚና",
+          "since": "ከ",
+          "actions": "እርምጃዎች"
+        },
+        "roleNames": {
+          "BURSAR": "ገንዘብ ያዥ",
+          "FINANCE_MANAGER": "የፋይናንስ ሥራ አስኪያጅ"
+        },
+        "roleHints": {
+          "BURSAR": "ትምህርት ቤቱ የሚቀበለውን ገንዘብ ይመዘግባል፤ ክፍያዎችን ያነባል።",
+          "FINANCE_MANAGER": "ክፍያዎችን ያዘጋጃል፣ ክፍያዎችን ያረጋግጣል ወይም ዋጋ ቢስ ያደርጋል፣ ሪፖርቶችን ያነባል።"
+        },
+        "remove": "አስወግድ",
+        "removeNamed": "{name}ን ከ{role} ሚና አስወግድ",
+        "removeTitle": "{name} ይወገድ?",
+        "removeBody": "ከዚህ በኋላ የ{role} ሚና አይኖረውም።",
+        "removed": "ሚናው ተወግዷል።",
+        "added": "ሚናው ተሰጥቷል።",
+        "saveFailed": "ሚናውን ማስቀመጥ አልተቻለም።",
+        "fields": {
+          "search": "ሠራተኛን በስም ፈልግ",
+          "person": "ሰው",
+          "pick": "ይምረጡ",
+          "role": "ሚና"
+        }
+      }
+    },
+    "assignments": {
+      "pageTitle": "የክፍል ሥራዎች",
+      "off": "የክፍል ሥራዎች በዚህ ትምህርት ቤት ገና አልበሩም።",
+      "nothingHere": "እዚህ ምንም የለም።",
+      "loadFailed": "የክፍል ሥራው አልተጫነም።",
+      "attemptsFailed": "ሥራው አልተጫነም።",
+      "actionFailed": "አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
+      "backToClass": "ወደ {name} ተመለስ",
+      "status": {
+        "DRAFT": "ረቂቅ",
+        "SCHEDULED": "ለኋላ የተያዘ",
+        "PUBLISHED": "የታተመ",
+        "CLOSED": "የተዘጋ",
+        "ARCHIVED": "በማህደር የተቀመጠ"
+      },
+      "state": {
+        "notStarted": "አልተጀመረም",
+        "DRAFT": "በሂደት ላይ",
+        "SUBMITTED": "ገብቷል",
+        "RETURNED": "ተመልሷል",
+        "RESUBMIT_REQUESTED": "ማስተካከያ ተጠይቋል",
+        "EXCUSED": "ይቅርታ የተደረገለት",
+        "MISSING": "ያልገባ",
+        "late": "ዘግይቷል"
+      },
+      "due": {
+        "overdue": "ጊዜው አልፏል",
+        "soon": "በቅርቡ ይገባል"
+      },
+      "types": {
+        "HOMEWORK": "የቤት ሥራ",
+        "CLASSWORK": "የክፍል ሥራ",
+        "PROJECT": "ፕሮጀክት",
+        "REVISION": "ክለሳ",
+        "OTHER": "ሌላ"
+      },
+      "submissionTypes": {
+        "TEXT": "የተጻፈ ጽሑፍ",
+        "PHOTO": "ፎቶዎች",
+        "FILE": "የPDF ፋይሎች"
+      },
+      "card": {
+        "due": "የሚገባበት ጊዜ፦ {when}",
+        "noDue": "የመጨረሻ ቀን የለም",
+        "wholeClass": "ሙሉ ክፍል",
+        "someStudents": "{count, plural, one {# ተማሪ} other {# ተማሪዎች}}"
+      },
+      "tab": {
+        "title": "የክፍል ሥራዎች",
+        "help": "ለዚህ ክፍል የተሰጡ ሥራዎች፦ መመሪያዎች፣ የመጨረሻ ቀኖችና ተማሪዎች ያስገቡት።",
+        "new": "አዲስ የክፍል ሥራ",
+        "filter": "የሚታዩ የክፍል ሥራዎች",
+        "all": "ሁሉም",
+        "loadFailed": "የክፍል ሥራዎቹ አልተጫኑም።",
+        "empty": "እስካሁን ምንም የክፍል ሥራ የለም። ለክፍሉ የሚያስገባው ነገር ለመስጠት የመጀመሪያውን ይስጡ።",
+        "emptyFiltered": "በዚህ ሁኔታ ላይ ያለ የክፍል ሥራ የለም።"
+      },
+      "form": {
+        "newTitle": "አዲስ የክፍል ሥራ",
+        "editTitle": "የክፍል ሥራን ያርሙ",
+        "help": "ሲታተም ተማሪዎችና ወላጆቻቸው ይነገራቸዋል። ቀንና ሰዓቶች በትምህርት ቤቱ ሰዓት ናቸው።",
+        "lockedHelp": "ይህ የክፍል ሥራ ታትሟል፦ ዓይነቱ፣ የትምህርት ዓይነቱ፣ የሚቀበለው ሥራና ተቀባዮቹ ተወስነዋል። ጽሑፉን፣ ቀኖቹን፣ የሙከራዎቹን ብዛትና ፋይሎቹን አሁንም መቀየር ይችላሉ።",
+        "title": "ርዕስ",
+        "instructions": "መመሪያዎች",
+        "instructionsHint": "ግልጽ ጽሑፍ። ምን ማድረግ እንዳለባቸውና ጥሩ መልስ ምን እንደሚመስል ይግለጹ።",
+        "type": "ዓይነት",
+        "subject": "የትምህርት ዓይነት",
+        "noSubject": "የትምህርት ዓይነት የለም",
+        "subjectHint": "የዚህ ክፍል የትምህርት ዓይነቶች ብቻ።",
+        "submissionTypes": "ተማሪዎች ማስገባት የሚችሉት",
+        "submissionTypesHint": "ቢያንስ አንዱን ይምረጡ።",
+        "due": "የመጨረሻ ቀን",
+        "dueHint": "የመጨረሻ ቀን ከሌለ ባዶ ይተዉት።",
+        "attempts": "ሙከራዎች",
+        "attemptsHint": "አንድ ተማሪ ስንት ጊዜ መሞከር እንደሚችል (ከ1 እስከ 10)። አዲስ ሙከራ የሚጀምረው እርስዎ ሲጠይቁ ብቻ ነው።",
+        "allowLate": "የዘገየ ሥራ ይቀበሉ",
+        "allowLateHint": "ከመጨረሻ ቀን በኋላ የገባ ሥራ የዘገየ ተብሎ ይመዘገባል።",
+        "lateUntil": "የዘገየ ሥራ የሚቀበሉበት እስከ",
+        "lateUntilHint": "የክፍል ሥራው እስከተከፈተ ድረስ ለመቀበል ባዶ ይተዉት።",
+        "zoneNote": "ሰዓቶች በትምህርት ቤቱ ሰዓት ({zone}) ናቸው።",
+        "audience": "ለማን ይሰጣል",
+        "audienceChoice": {
+          "all": "ለሙሉ ክፍል",
+          "some": "ለተመረጡ ተማሪዎች"
+        },
+        "rosterLoading": "ክፍሉ በመጫን ላይ…",
+        "rosterFailed": "ክፍሉ አልተጫነም።",
+        "chosenCount": "{count} ከ{max} ተመርጧል",
+        "files": "ለተማሪዎች የሚሰጡ ፋይሎች",
+        "publishing": "ማተም",
+        "publishChoice": {
+          "draft": "እንደ ረቂቅ አስቀምጥ",
+          "now": "አሁን አትም",
+          "later": "በኋላ አትም"
+        },
+        "publishAt": "የሚታተምበት ጊዜ",
+        "save": "ለውጦችን አስቀምጥ",
+        "saveDraft": "ረቂቅ አስቀምጥ",
+        "publishNow": "አትም",
+        "schedule": "ለኋላ አስይዝ",
+        "saved": "የክፍል ሥራው ተቀምጧል።",
+        "created": "ረቂቁ ተቀምጧል።",
+        "published": "የክፍል ሥራው ታትሟል።",
+        "failed": "የክፍል ሥራው አልተቀመጠም።"
+      },
+      "problems": {
+        "titleRequired": "ለክፍል ሥራው ርዕስ ይስጡ።",
+        "titleTooLong": "ርዕሱ በጣም ረጅም ነው (ቢበዛ {max} ፊደላት)።",
+        "instructionsTooLong": "መመሪያዎቹ በጣም ረጅም ናቸው (ቢበዛ {max} ፊደላት)።",
+        "typesRequired": "ተማሪዎች ማስገባት የሚችሉትን ቢያንስ አንድ ዓይነት ይምረጡ።",
+        "dueInvalid": "ይህ የመጨረሻ ቀን በትምህርት ቤቱ ሰዓት ትክክል አይደለም።",
+        "lateUntilInvalid": "ይህ ጊዜ በትምህርት ቤቱ ሰዓት ትክክል አይደለም።",
+        "attemptsInvalid": "የሙከራዎች ብዛት ከ1 እስከ 10 ያለ ሙሉ ቁጥር መሆን አለበት።",
+        "studentsRequired": "ቢያንስ አንድ ተማሪ ይምረጡ።",
+        "tooManyStudents": "ቢበዛ {max} ተማሪዎችን መምረጥ ይችላሉ።",
+        "tooManyFiles": "ቢበዛ {max} ፋይሎችን ማያያዝ ይችላሉ።",
+        "publishInvalid": "ትክክለኛ የሚታተምበት ጊዜ ይምረጡ።",
+        "handIn": {
+          "empty": "መጀመሪያ አንድ ነገር ይጻፉ ወይም ፋይል ይጨምሩ።",
+          "textTooLong": "ጽሑፉ በጣም ረጅም ነው (ቢበዛ {max} ፊደላት)።",
+          "tooManyFiles": "ቢበዛ {max} ፋይሎችን ማከል ይችላሉ።",
+          "typeNotAccepted": "ይህ የክፍል ሥራ ይህን ዓይነት ሥራ አይቀበልም።"
+        }
+      },
+      "fileField": {
+        "fileAlt": "ፋይል {number}",
+        "pdf": "PDF",
+        "removeFile": "ፋይል {number}ን አስወግድ",
+        "remove": "አስወግድ",
+        "add": "ፋይል ጨምር",
+        "limit": "ቢበዛ {max} ፋይሎችን ማከል ይችላሉ።"
+      },
+      "files": {
+        "pictures": "{count, plural, one {# ሥዕል} other {# ሥዕሎች}}",
+        "open": "ሥዕል {number} ከ{total} ክፈት",
+        "alt": "ሥዕል {number} ከ{total}",
+        "viewer": "ሥዕል",
+        "document": "ሰነድ {number} ከ{total}",
+        "openDocument": "ክፈት",
+        "openFailed": "ሰነዱ አልተከፈተም።"
+      },
+      "actions": {
+        "edit": "አርም",
+        "publish": "አትም",
+        "close": "ዝጋ",
+        "reopen": "እንደገና ክፈት",
+        "archive": "በማህደር አስቀምጥ",
+        "delete": "ሰርዝ"
+      },
+      "done": {
+        "publish": "የክፍል ሥራው ታትሟል።",
+        "close": "የክፍል ሥራው ተዘግቷል።",
+        "reopen": "የክፍል ሥራው እንደገና ተከፍቷል።",
+        "archive": "የክፍል ሥራው በማህደር ተቀምጧል።",
+        "delete": "የክፍል ሥራው ተሰርዟል።"
+      },
+      "confirm": {
+        "deleteTitle": "ይህን የክፍል ሥራ ይሰረዝ?",
+        "deleteBody": "እስካሁን ማንም አላየውም። ከፋይሎቹ ጋር ይሰረዛል፤ መመለስ አይቻልም።",
+        "archiveTitle": "ይህ የክፍል ሥራ በማህደር ይቀመጥ?",
+        "archiveBody": "ተማሪዎችና ወላጆች ከዚህ በኋላ አያዩትም። የክፍሉ መምህራን አሁንም ያዩታል።",
+        "closeTitle": "ይህ የክፍል ሥራ ይዘጋ?",
+        "closeBody": "ተማሪዎች ከዚህ በኋላ ሥራ ማስገባት አይችሉም። በኋላ እንደገና መክፈት ይችላሉ።"
+      },
+      "detail": {
+        "about": "ስለዚህ የክፍል ሥራ",
+        "due": "የመጨረሻ ቀን",
+        "publishAt": "የሚታተመው",
+        "late": "የዘገየ ሥራ",
+        "lateUntil": "እስከ {when} ይቀበላል",
+        "lateAllowed": "ይቀበላል፤ የዘገየ ተብሎ ይመዘገባል",
+        "lateNot": "አይቀበልም",
+        "attempts": "ሙከራዎች",
+        "audience": "የተሰጠው ለ",
+        "accepts": "የሚቀበለው",
+        "instructions": "መመሪያዎች",
+        "files": "ከመምህሩ የተሰጡ ፋይሎች",
+        "closedNote": "ይህ የክፍል ሥራ ተዘግቷል።"
+      },
+      "roster": {
+        "title": "ተማሪዎች",
+        "loadFailed": "ተማሪዎቹ አልተጫኑም።",
+        "empty": "ይህ የክፍል ሥራ እስካሁን የተሰጠው ለማንም ተማሪ አይደለም።",
+        "summary": {
+          "total": "ተማሪዎች",
+          "handedIn": "ያስገቡ",
+          "toReview": "የሚመረመሩ",
+          "notStarted": "ያልጀመሩ"
+        },
+        "student": "ተማሪ",
+        "handedInAt": "የገባው {when}",
+        "review": "መርምር",
+        "markExcused": "ይቅርታ አድርግ",
+        "markMissing": "እንዳላስገባ አመልክት",
+        "unmark": "መልስ",
+        "markFailed": "ምልክቱ አልተቀመጠም።"
+      },
+      "review": {
+        "title": "ምርመራ፦ {name}",
+        "help": "ሥራውን ያንብቡ፤ ከዚያ በአስተያየት ይመልሱት ወይም ሌላ ሙከራ ይጠይቁ።",
+        "student": "ተማሪው",
+        "attempt": "ሙከራ {number}",
+        "work": "የተጻፈ ሥራ",
+        "files": "የገቡ ፋይሎች",
+        "nothing": "ምንም አልተጻፈም ወይም አልተያያዘም።",
+        "decision": "ውሳኔዎ",
+        "choice": {
+          "RETURN": "መልሰው",
+          "REQUEST_RESUBMISSION": "ሌላ ሙከራ ጠይቅ"
+        },
+        "choiceHelp": {
+          "RETURN": "ተማሪውና ወላጆቹ አስተያየትዎን ያያሉ። ይህ ሙከራ የመጨረሻ ነው።",
+          "REQUEST_RESUBMISSION": "ሙከራዎች እስካሉ ድረስ ተማሪው እንደገና ማስገባት ይችላል። ምን መቀየር እንዳለበት ይጻፉ።"
+        },
+        "feedback": "አስተያየት",
+        "feedbackHint": "ግልጽ ጽሑፍ። ተማሪውና ወላጆቹ ያነቡታል።",
+        "tooLong": "አስተያየቱ በጣም ረጅም ነው (ቢበዛ {max} ፊደላት)።",
+        "submit": {
+          "RETURN": "መልስ",
+          "REQUEST_RESUBMISSION": "ሌላ ሙከራ ጠይቅ"
+        },
+        "done": {
+          "RETURN": "ሥራው ተመልሷል።",
+          "REQUEST_RESUBMISSION": "ሌላ ሙከራ ተጠይቋል።"
+        },
+        "failed": "ምርመራው አልተቀመጠም።"
+      },
+      "objectives": {
+        "title": "የትምህርት ዓላማዎች",
+        "edit": "ዓላማዎችን አርም",
+        "none": "እስካሁን የትምህርት ዓላማ የለም።",
+        "dialogTitle": "የትምህርት ዓላማዎች",
+        "dialogHelp": "የክፍል ሥራውን የሚያለማምዳቸውን ዓላማዎች ያያይዙ።",
+        "chosen": "የተመረጡ፦ {count} ከ{max}",
+        "remove": "ዓላማውን አስወግድ",
+        "search": "ዓላማዎችን ፈልግ",
+        "searchHint": "ቢያንስ {min} ፊደላት ይጻፉ፦ ኮድ ወይም ከመግለጫው ቃላት።",
+        "searching": "በመፈለግ ላይ…",
+        "searchFailed": "ፍለጋው አልሰራም።",
+        "noResults": "ምንም ዓላማ አልተገኘም።",
+        "add": "ጨምር",
+        "added": "ተጨምሯል",
+        "saved": "ዓላማዎቹ ተቀምጠዋል።",
+        "failed": "ዓላማዎቹ አልተቀመጡም።"
+      },
+      "handIn": {
+        "title": "ሥራዎ",
+        "titleForChild": "ለልጅዎ ያስገቡ",
+        "continueTitle": "ሥራዎን ይቀጥሉ",
+        "text": "መልስዎ",
+        "textHint": "እዚህ ይጻፉ። ረቂቅ አስቀምጠው በኋላ መመለስ ይችላሉ።",
+        "files": {
+          "photo": "ፎቶዎች",
+          "file": "የPDF ፋይሎች",
+          "both": "ፎቶዎች ወይም የPDF ፋይሎች"
+        },
+        "handIn": "አስገባ",
+        "saveDraft": "ረቂቅ አስቀምጥ",
+        "saved": "ረቂቅዎ ተቀምጧል።",
+        "handedIn": "ሥራዎ ገብቷል።",
+        "failed": "ሥራዎ አልተቀመጠም። የጻፉት እዚሁ አለ።",
+        "lateNote": "የመጨረሻው ቀን ካለፈ ስታስገቡ መልዕክት ያያሉ።"
+      },
+      "work": {
+        "feedback": "ከመምህርዎ",
+        "resubmitAsked": "መምህርዎ ሌላ ሙከራ ጠይቀዋል።",
+        "nothingYet": "እስካሁን ምንም አልገባም።",
+        "cannotHandIn": "ለዚህ የክፍል ሥራ ከዚህ በኋላ ሥራ ማስገባት አይቻልም።",
+        "attempts": "የገቡ",
+        "attempt": "ሙከራ {number}",
+        "handedInAt": "የገባው {when}",
+        "byGuardian": "በወላጅ የገባ",
+        "files": "ፋይሎች",
+        "groups": "የሚታዩ ሥራዎች",
+        "group": {
+          "todo": "የሚሠሩ ({count})",
+          "waiting": "የገቡ ({count})",
+          "done": "የተጠናቀቁ ({count})"
+        },
+        "empty": {
+          "todo": "አሁን የሚሠራ ምንም ነገር የለም።",
+          "waiting": "መምህርዎን የሚጠብቅ ምንም ነገር የለም።",
+          "done": "እስካሁን የተጠናቀቀ ምንም የለም።"
+        },
+        "listFailed": "ሥራዎቹ አልተጫኑም።"
+      }
+    },
+    "library": {
+      "title": "ቤተ መጻሕፍት",
+      "subtitle": "በትምህርት ቤትዎ የተጋሩ የማስተማሪያ ቁሳቁሶች፦ ማስታወሻዎች፣ መጻሕፍት፣ የልምምድ ወረቀቶች፣ ቅጂዎችና አገናኞች።",
+      "featureOff": "ቤተ መጻሕፍቱ ለዚህ ትምህርት ቤት አልበራም።",
+      "failed": "ቤተ መጻሕፍቱን መክፈት አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+      "listFailed": "ጽሑፎቹን መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+      "new": "አዲስ ጽሑፍ",
+      "categories": {
+        "title": "ምድቦች",
+        "help": "የትምህርት ቤቱን ጽሑፎች በቡድን ይከፋፍሉ። እያንዳንዱ ምድብ በትምህርት ቤቱ ቋንቋዎች ስም አለው፤ አንድ ቋንቋ በቂ ነው።",
+        "none": "እስካሁን ምንም ምድብ የለም።",
+        "loadFailed": "ምድቦቹን መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "rename": "{name}ን እንደገና ሰይም",
+        "delete": "{name}ን ሰርዝ",
+        "newTitle": "አዲስ ምድብ",
+        "renameTitle": "ምድብን እንደገና ሰይም",
+        "name": "ስም ({language})",
+        "nameRequired": "እባክዎ ለምድቡ ቢያንስ በአንድ ቋንቋ ስም ይስጡት።",
+        "parent": "በውስጥ",
+        "noParent": "ከፍተኛ ደረጃ",
+        "new": "አዲስ ምድብ",
+        "save": "አስቀምጥ",
+        "saved": "ምድቡ ተቀምጧል",
+        "deleted": "ምድቡ ተሰርዟል",
+        "failed": "ምድቡን ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "deleteFailed": "ምድቡን መሰረዝ አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "listLabel": "ጽሑፎች",
+      "empty": "እስካሁን ምንም የተጋራልዎት ነገር የለም።",
+      "emptyContributor": "ቤተ መጻሕፍቱ ባዶ ነው። የመጀመሪያውን ጽሑፍ ያክሉ፦ ማስታወሻ፣ የልምምድ ወረቀት ወይም አገናኝ።",
+      "noMatch": "የሚስማማ ነገር የለም። ሌሎች ቃላትን ይሞክሩ ወይም ማጣሪያዎቹን ያጽዱ።",
+      "tabs": {
+        "label": "የቤተ መጻሕፍት ክፍሎች",
+        "resources": "ጽሑፎች",
+        "collections": "ስብስቦች"
+      },
+      "filters": {
+        "label": "ጽሑፎችን ፈልግ",
+        "search": "በርዕስ ፈልግ",
+        "searchHint": "ቢያንስ {min} ፊደላት ይጻፉ።",
+        "searchShort": "ለመፈለግ ቢያንስ {min} ፊደላት ይጻፉ።",
+        "grade": "ክፍል ደረጃ",
+        "allGrades": "ሁሉም ክፍል ደረጃዎች",
+        "subject": "ትምህርት",
+        "allSubjects": "ሁሉም ትምህርቶች",
+        "category": "ምድብ",
+        "allCategories": "ሁሉም ምድቦች",
+        "type": "የጽሑፍ ዓይነት",
+        "allTypes": "ሁሉም ዓይነቶች",
+        "language": "ቋንቋ",
+        "allLanguages": "ሁሉም ቋንቋዎች",
+        "status": "ሁኔታ",
+        "mine": "እኔ ያከልኳቸው ብቻ",
+        "clear": "ማጣሪያዎችን አጽዳ"
+      },
+      "card": {
+        "mine": "በእርስዎ የተጨመረ"
+      },
+      "status": {
+        "DRAFT": "ረቂቅ",
+        "PENDING_REVIEW": "ግምገማ በመጠበቅ ላይ",
+        "PUBLISHED": "ታትሟል",
+        "TAKEN_DOWN": "ተነስቷል",
+        "ARCHIVED": "ተቀምጧል"
+      },
+      "types": {
+        "BOOK": "መጽሐፍ",
+        "NOTES": "ማስታወሻ",
+        "PDF": "የPDF ሰነድ",
+        "DOCUMENT": "ሰነድ",
+        "PRESENTATION": "አቀራረብ",
+        "AUDIO": "የድምፅ ቅጂ",
+        "VIDEO": "የቪዲዮ አገናኝ",
+        "REVISION": "የክለሳ ቁሳቁስ",
+        "EXAM_PAPER": "የፈተና ወረቀት",
+        "LINK": "የድር አገናኝ"
+      },
+      "licenses": {
+        "OWNED": "የራሳችን ሥራ",
+        "CC_BY": "Creative Commons BY",
+        "CC_BY_SA": "Creative Commons BY-SA",
+        "CC_BY_NC": "Creative Commons BY-NC",
+        "PUBLIC_DOMAIN": "የሕዝብ ንብረት",
+        "LICENSED": "ከሌላ ወገን ፈቃድ የተገኘ",
+        "UNKNOWN": "ፈቃዱ አይታወቅም"
+      },
+      "meta": {
+        "type": "ዓይነት",
+        "grade": "ክፍል ደረጃ",
+        "subject": "ትምህርት",
+        "category": "ምድብ",
+        "language": "ቋንቋ",
+        "author": "ደራሲ",
+        "publisher": "አሳታሚ",
+        "isbn": "ISBN",
+        "owner": "ባለቤት",
+        "ownerSchool": "ትምህርት ቤቱ",
+        "ownerTeacher": "መምህር",
+        "published": "የታተመበት"
+      },
+      "form": {
+        "newTitle": "አዲስ ጽሑፍ",
+        "editTitle": "ጽሑፍ አርም",
+        "help": "መጀመሪያ እንደ ረቂቅ ይቀመጣል። ማን ማንበብ እንደሚችል ይመርጣሉ፤ ከዚያም ያትማሉ።",
+        "saveDraft": "ረቂቅ አስቀምጥ",
+        "save": "አስቀምጥ",
+        "title": "ርዕስ",
+        "type": "የጽሑፍ ዓይነት",
+        "description": "መግለጫ",
+        "content": "ምን እያጋሩ ነው?",
+        "content_file": "ፋይል ስቀል",
+        "content_link": "አገናኝ",
+        "link": "የድር አድራሻ",
+        "linkHint": "ተራ http ወይም https አድራሻ። ሰዎች በሌላ ድር ጣቢያ ላይ ይከፍቱታል።",
+        "linkOnlyHint": "ቪዲዮዎች እንደ አገናኝ ይጋራሉ። ቤተ መጻሕፍቱ ቪዲዮ አያስተናግድም።",
+        "license": "ፈቃድ",
+        "licenseDetails": "የፈቃዱ ዝርዝር",
+        "licenseDetailsHint": "ለምሳሌ ምንጩ ወይም ደንቦቹ።",
+        "downloadable": "ሰዎች ፋይሉን ማውረድ ይችላሉ",
+        "downloadableHint": "አንባቢዎች ቅድመ እይታውን ብቻ ሳይሆን ዋናውን ፋይል ያገኛሉ።",
+        "downloadableNeedsOpen": "ማውረድ መፍቀድ የሚችለው ትምህርት ቤቱ ፋይሉን እንዲያስተላልፍ የሚፈቅድ ፈቃድ ብቻ ነው፤ ፋይሉም መጀመሪያ መሰቀል አለበት።",
+        "grade": "ክፍል ደረጃ",
+        "subject": "ትምህርት",
+        "category": "ምድብ",
+        "language": "ቋንቋ",
+        "none": "አልተመረጠም",
+        "author": "ደራሲ",
+        "publisher": "አሳታሚ",
+        "isbn": "ISBN",
+        "owner": "ባለቤት",
+        "ownerMine": "እኔ",
+        "ownerSchool": "ትምህርት ቤቱ",
+        "ownerHint": "በትምህርት ቤቱ ባለቤትነት የተያዘ ጽሑፍ ደራሲው ቢለቅም ይቆያል።",
+        "rightsTitle": "የማጋራት መብት",
+        "rights": "ይህን ሥራ እኔ ሠርቼዋለሁ፣ ወይም ለመረጥኳቸው ሰዎች የማጋራት መብት አለኝ፤ ማጋራቴም የማንንም የቅጂ መብት አይጥስም።",
+        "rightsHint": "ጽሑፉ ከመታተሙ በፊት ይህን ማረጋገጥ አለብዎት። ማን እንዳረጋገጠና መቼ እንደሆነ እንመዘግባለን።",
+        "rightsAlready": "ይህን ከዚህ በፊት አረጋግጠዋል። ፋይሉን፣ አገናኙን ወይም ፈቃዱን ከቀየሩ ብቻ እንደገና ያረጋግጡ።",
+        "rightsAgain": "የታተመ ጽሑፍ ፋይል፣ አገናኝ ወይም ፈቃድ ቀይረዋል፤ ስለዚህ እባክዎ እንደገና ያረጋግጡ።",
+        "created": "ጽሑፉ እንደ ረቂቅ ተቀምጧል",
+        "saved": "ተቀምጧል",
+        "failed": "ጽሑፉን ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "problems": {
+        "titleRequired": "እባክዎ ርዕስ ይስጡት።",
+        "titleTooLong": "ርዕሱ ቢበዛ {max} ፊደላት ሊኖረው ይችላል።",
+        "typeRequired": "እባክዎ የጽሑፍ ዓይነት ይምረጡ።",
+        "descriptionTooLong": "መግለጫው ቢበዛ {max} ፊደላት ሊኖረው ይችላል።",
+        "urlInvalid": "በ http:// ወይም https:// የሚጀምር የድር አድራሻ ያስገቡ።",
+        "urlTooLong": "ይህ የድር አድራሻ በጣም ረጅም ነው።",
+        "textTooLong": "ከጽሑፎቹ አንዱ በጣም ረጅም ነው።",
+        "downloadNeedsOpenLicense": "ማውረድ ትምህርት ቤቱ ፋይሉን እንዲያስተላልፍ የሚፈቅድ ፈቃድ ያስፈልገዋል።",
+        "downloadNeedsFile": "ማውረድ የተሰቀለ ፋይል ያስፈልገዋል።",
+        "rightsRequired": "እባክዎ ይህን ሥራ የማጋራት መብት እንዳለዎት ያረጋግጡ።"
+      },
+      "fileField": {
+        "legend": "ፋይል",
+        "pictureAlt": "የሰቀሉት ምስል",
+        "audio": "ድምፅ",
+        "document": "ሰነድ",
+        "choose": "ፋይል ይምረጡ",
+        "replace": "ሌላ ፋይል ይምረጡ",
+        "remove": "አስወግድ"
+      },
+      "viewer": {
+        "pictureAlt": "የዚህ ጽሑፍ ምስል",
+        "pdfAlt": "የሰነዱ የመጀመሪያ ገጽ",
+        "pdfTitle": "የPDF ሰነድ",
+        "noPreview": "ለዚህ ፋይል ቅድመ እይታ የለም።",
+        "saverHint": "የውሂብ ቆጣቢ ሲበራ ቅድመ እይታው አይጫንም።",
+        "showPreview": "የመጀመሪያውን ገጽ አሳይ",
+        "firstPageOnly": "ይህ የመጀመሪያው ገጽ ብቻ ነው።",
+        "download": "ፋይሉን አውርድ",
+        "downloadFailed": "ፋይሉን መክፈት አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "play": "ቅጂውን አጫውት",
+        "audioFailed": "ይህን ቅጂ ማጫወት አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "audioNotShared": "ይህ ቅጂ እዚህ ሊጫወት አይችልም።",
+        "linkInvalid": "ይህ አገናኝ ሊከፈት አይችልም።",
+        "linkNotice": "ይህ ሌላ ድር ጣቢያ ({host}) ይከፍታል። ቤተ መጻሕፍቱ እዚያ ያለውን ነገር አይመረምርም።",
+        "openLink": "አገናኙን ክፈት"
+      },
+      "resource": {
+        "back": "ወደ ቤተ መጻሕፍቱ ተመለስ",
+        "edit": "አርም",
+        "publish": "አትም",
+        "access": "ማን ማንበብ ይችላል",
+        "unpublish": "ወደ ረቂቅ መልስ",
+        "archive": "አስቀምጥ",
+        "reinstate": "መልሰህ አምጣ",
+        "takeDown": "አንሳ",
+        "addToCollection": "ወደ ስብስብ ጨምር",
+        "delete": "ሰርዝ",
+        "report": "ሪፖርት አድርግ",
+        "moved": {
+          "unpublish": "ወደ ረቂቅ ተመልሷል",
+          "archive": "ተቀምጧል",
+          "reinstate": "ተመልሷል"
+        },
+        "moveFailed": "ይህን ጽሑፍ መቀየር አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "deleted": "ጽሑፉ ተሰርዟል",
+        "deleteTitle": "ይህ ጽሑፍ ይሰረዝ?",
+        "deleteBody": "ጽሑፉ ከቤተ መጻሕፍቱና ከሁሉም ስብስቦች ይወገዳል። ይህ ሊመለስ አይችልም።",
+        "deleteFailed": "መሰረዝ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "failed": "ይህን ጽሑፍ መክፈት አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "held": "ሪፖርት እስኪታይ ድረስ ይህ ጽሑፍ ተይዟል። ለጊዜው እርስዎ ብቻ ማየት ይችላሉ።",
+        "takenDown": "ይህ ጽሑፍ ተነስቷል። ባለቤቱና የቤተ መጻሕፍት አስተዳዳሪዎች ብቻ ማየት ይችላሉ።",
+        "about": "ስለዚህ ጽሑፍ",
+        "rightsConfirmed": "ደራሲው ይህን ሥራ የማጋራት መብት እንዳለው አረጋግጧል።",
+        "rightsMissing": "ይህን ሥራ የማጋራት መብት እስካሁን አልተረጋገጠም።"
+      },
+      "publish": {
+        "title": "ይህን ጽሑፍ አትም",
+        "help": "“ማን ማንበብ ይችላል” ውስጥ በተመረጡ ሰዎች ሊነበብ ይችላል። ማንም ካልተመረጠ እርስዎና የቤተ መጻሕፍት አስተዳዳሪዎች ብቻ ያዩታል።",
+        "submit": "አትም",
+        "done": "ታትሟል",
+        "failed": "ማተም አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "rightsKept": "ይህን ሥራ የማጋራት መብት እንዳለዎት አስቀድመው አረጋግጠዋል።",
+        "rightsRequired": "እባክዎ ይህን ሥራ የማጋራት መብት እንዳለዎት ያረጋግጡ።"
+      },
+      "takedown": {
+        "title": "ይህን ጽሑፍ አንሳ",
+        "help": "ከዚያ በኋላ ባለቤቱና የቤተ መጻሕፍት አስተዳዳሪዎች ብቻ ማየት ይችላሉ። በኋላ መልሰው ማምጣት ይችላሉ።",
+        "reason": "ምክንያት",
+        "reasonHint": "ቢበዛ {max} ፊደላት። ባለቤቱና የቤተ መጻሕፍት አስተዳዳሪዎች ብቻ ያነቡታል።",
+        "reasonRequired": "እባክዎ ምክንያቱን ይጻፉ።",
+        "reasonTooLong": "ምክንያቱ ቢበዛ {max} ፊደላት ሊኖረው ይችላል።",
+        "submit": "አንሳ",
+        "done": "ተነስቷል",
+        "failed": "ማንሳት አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "access": {
+        "title": "ማን ማንበብ ይችላል",
+        "help": "ጽሑፉ ከታተመ በኋላ ሊያዩት የሚገቡ ክፍሎችን፣ ክፍል ደረጃዎችን ወይም ቡድኖችን ያክሉ።",
+        "none": "እስካሁን ማንም አልተመረጠም። እርስዎና የቤተ መጻሕፍት አስተዳዳሪዎች ብቻ ይህን ጽሑፍ ማየት ይችላሉ።",
+        "rolesLegend": "በዚህ ቡድን ውስጥ ማን",
+        "roles": {
+          "STUDENT": "ተማሪዎች",
+          "TEACHER": "መምህራንና ሠራተኞች",
+          "GUARDIAN": "ወላጆችና አሳዳጊዎች"
+        },
+        "ruleTypes": {
+          "PUBLIC": "ሕዝብ",
+          "SCHOOL": "መላው ትምህርት ቤት",
+          "GRADE_LEVEL": "አንድ ክፍል ደረጃ",
+          "CLASS": "አንድ ክፍል",
+          "USER": "አንድ ሰው"
+        },
+        "aGrade": "አንድ ክፍል ደረጃ",
+        "aClass": "አንድ ክፍል",
+        "aPerson": "አንድ ሰው",
+        "removeRule": "ይህን ደንብ አስወግድ",
+        "rolesRequired": "ለእያንዳንዱ ደንብ ቢያንስ አንድ የሰዎች ቡድን ይምረጡ።",
+        "publicNote": "ለሕዝብ የተጋራ ጽሑፍ ትምህርት ቤቱ እንዲያስተላልፈው የሚፈቅድ ፈቃድ ያስፈልገዋል።",
+        "addTitle": "ደንብ ያክሉ",
+        "addType": "ለማን ይጋራ",
+        "pickGrade": "የትኛው ክፍል ደረጃ",
+        "pickClass": "የትኛው ክፍል",
+        "pick": "ይምረጡ…",
+        "add": "ጨምር",
+        "save": "አስቀምጥ",
+        "saved": "ተቀምጧል",
+        "failed": "ማን ማንበብ እንደሚችል ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "loadFailed": "ማን ማንበብ እንደሚችል መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "objectives": {
+        "title": "የሥርዓተ ትምህርት ዓላማዎች",
+        "edit": "ዓላማዎችን ምልክት አድርግ",
+        "none": "እስካሁን ምንም ዓላማ የለም።",
+        "dialogTitle": "በሥርዓተ ትምህርት ዓላማዎች ምልክት አድርግ",
+        "dialogHelp": "ሥርዓተ ትምህርቱን ፈልጉ፣ ይህ ጽሑፍ የሚረዳባቸውን ዓላማዎች ያክሉ፤ ከዚያ ያስቀምጡ።",
+        "chosen": "{count} ከ {max} ተመርጠዋል",
+        "remove": "ይህን ዓላማ አስወግድ",
+        "search": "ሥርዓተ ትምህርቱን ፈልግ",
+        "searchHint": "ቢያንስ {min} ፊደላት ይጻፉ።",
+        "searching": "በመፈለግ ላይ…",
+        "searchFailed": "ሥርዓተ ትምህርቱን መፈለግ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "noResults": "ምንም አልተገኘም።",
+        "add": "ጨምር",
+        "added": "ተጨምሯል",
+        "saved": "ዓላማዎቹ ተቀምጠዋል",
+        "failed": "ዓላማዎቹን ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "filter": "የሥርዓተ ትምህርት ዓላማ",
+        "pick": "ዓላማ ይምረጡ",
+        "chosenOne": "ዓላማ ተመርጧል",
+        "clearFilter": "ዓላማውን አጽዳ",
+        "filterTitle": "በዓላማ ፈልግ",
+        "filterHelp": "ሥርዓተ ትምህርቱን ፈልገው አንድ ዓላማ ይምረጡ።",
+        "done": "ተጠናቋል",
+        "use": "ይህን ተጠቀም"
+      },
+      "collections": {
+        "new": "አዲስ ስብስብ",
+        "failed": "ስብስቦቹን መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "empty": "እስካሁን ምንም ስብስብ የለም።",
+        "listLabel": "ስብስቦች",
+        "count": "ጽሑፎች፦ {count}",
+        "mine": "የእርስዎ"
+      },
+      "collectionForm": {
+        "newTitle": "አዲስ ስብስብ",
+        "editTitle": "ስብስብ አርም",
+        "help": "ስብስብ በመረጡት ቅደም ተከተል የተደረደረ የጽሑፎች ዝርዝር ነው።",
+        "title": "ርዕስ",
+        "description": "መግለጫ",
+        "titleRequired": "እባክዎ ርዕስ ይስጡት።",
+        "titleTooLong": "ርዕሱ ቢበዛ {max} ፊደላት ሊኖረው ይችላል።",
+        "descriptionTooLong": "መግለጫው ቢበዛ {max} ፊደላት ሊኖረው ይችላል።",
+        "visibility": "ማን ሊያየው ይችላል",
+        "private": "እኔ ብቻ",
+        "school": "መላው ትምህርት ቤት",
+        "visibilityHint": "አንባቢዎች ማንበብ የሚፈቀድላቸውን በውስጡ ያሉ ጽሑፎች ብቻ ያያሉ።",
+        "created": "ስብስቡ ተፈጥሯል",
+        "saved": "ተቀምጧል",
+        "failed": "ስብስቡን ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "collection": {
+        "back": "ወደ ቤተ መጻሕፍቱ ተመለስ",
+        "edit": "አርም",
+        "delete": "ሰርዝ",
+        "count": "ጽሑፎች፦ {count}",
+        "add": "ጽሑፎችን ጨምር",
+        "saveOrder": "ለውጦችን አስቀምጥ",
+        "discard": "ለውጦችን ተው",
+        "saved": "ስብስቡ ተቀምጧል",
+        "saveFailed": "ስብስቡን ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "deleted": "ስብስቡ ተሰርዟል",
+        "deleteFailed": "ስብስቡን መሰረዝ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "failed": "ይህን ስብስብ መክፈት አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "empty": "ይህ ስብስብ እስካሁን የሚያነቡት ምንም ነገር የለውም።",
+        "emptyOwner": "ስብስቡን ለመጀመር ጽሑፎችን ያክሉ።",
+        "listLabel": "በዚህ ስብስብ ውስጥ ያሉ ጽሑፎች",
+        "moveUp": "{number}ኛውን ንጥል ወደ ላይ አንቀሳቅስ",
+        "moveDown": "{number}ኛውን ንጥል ወደ ታች አንቀሳቅስ",
+        "removeItem": "{number}ኛውን ንጥል አስወግድ",
+        "deleteTitle": "ይህ ስብስብ ይሰረዝ?",
+        "deleteBody": "ጽሑፎቹ በቤተ መጻሕፍቱ ውስጥ ይቆያሉ።",
+        "pickTitle": "ጽሑፎችን ጨምር",
+        "pickHelp": "በርዕስ ፈልገው ጽሑፎችን ወደዚህ ስብስብ ያክሉ፤ ከዚያ ያስቀምጡ።",
+        "pickSearch": "በርዕስ ፈልግ",
+        "pickNone": "ምንም ጽሑፍ አልተገኘም።",
+        "pickFailed": "ጽሑፎቹን መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "pickAdd": "ጨምር",
+        "pickAdded": "ተጨምሯል",
+        "pickDone": "ተጠናቋል"
+      },
+      "addToCollection": {
+        "title": "ወደ ስብስብ ጨምር",
+        "help": "ከስብስቦችዎ አንዱን ይምረጡ።",
+        "none": "እስካሁን ምንም ስብስብ የለዎትም።",
+        "new": "አዲስ ስብስብ",
+        "added": "ወደ ስብስቡ ተጨምሯል",
+        "already": "ቀድሞውኑ በዚያ ስብስብ ውስጥ አለ",
+        "full": "አንድ ስብስብ ቢበዛ {max} ጽሑፎችን ይይዛል።",
+        "failed": "መጨመር አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "manageCategories": "ምድቦች"
     }
   },
   "family": {
@@ -8333,7 +10466,44 @@
       "loadFailed": "ልጆችዎ አልተጫኑም።",
       "noChildren": "ምንም የልጅ የሥራ ስብስብ አይገኝልዎትም።"
     },
-    "portfolioLink": "የ{name} የሥራ ስብስብ"
+    "portfolioLink": "የ{name} የሥራ ስብስብ",
+    "fees": {
+      "title": "ክፍያዎች",
+      "subtitle": "የልጆችዎ ትምህርት ቤቶች ያወጧቸው መጠየቂያዎች።",
+      "open": "መከፈል ያለበት",
+      "nothingOpen": "አሁን ምንም ክፍት ነገር የለም።",
+      "totalOpen": "ጠቅላላ መከፈል ያለበት",
+      "invoices": "መጠየቂያዎች",
+      "filter": "የሚታዩት የማን መጠየቂያዎች",
+      "allChildren": "ሁሉም ልጆች",
+      "loadFailed": "ክፍያዎችን መጫን አልተቻለም።",
+      "empty": "እስካሁን መጠየቂያ የለም።",
+      "due": "የመክፈያ ቀን {date}",
+      "ofTotal": "ከ{total}",
+      "nextDue": "ቀጣይ የመክፈያ ቀን {date}",
+      "noDueDate": "የመክፈያ ቀን የለም",
+      "pastDue": "የተወሰነው ክፍል የመክፈያ ቀኑ አልፏል",
+      "back": "ወደ ክፍያዎች ተመለስ",
+      "invoiceFailed": "ይህንን መጠየቂያ መጫን አልተቻለም።",
+      "invoiceTitle": "መጠየቂያ {number}",
+      "issued": "የወጣው {date}"
+    },
+    "assignments": {
+      "title": "የክፍል ሥራዎች",
+      "subtitle": "የልጆችዎ መምህራን የሰጧቸው ሥራዎች፣ የገቡትና የተሰጡ አስተያየቶች።",
+      "loadFailed": "ልጆችዎ አልተጫኑም።",
+      "noChildren": "ምንም የክፍል ሥራ አይገኝልዎትም።",
+      "noSchools": "ይህ ልጅ እስካሁን በትምህርት ቤት ውስጥ አይደለም።",
+      "filter": "የሚታየው የማን ሥራ",
+      "back": "ወደ የክፍል ሥራዎች ተመለስ",
+      "student": {
+        "title": "ሥራዎቼ",
+        "subtitle": "መምህራንዎ እንዲሠሩ የጠየቁዎትና ስለሱ የተናገሩት።",
+        "school": "ትምህርት ቤት",
+        "notStudent": "ይህ ገጽ ለተማሪዎች ነው። ወላጆች የልጆቻቸውን ሥራ ከ\"ልጆቼ\" ስር ያያሉ።",
+        "back": "ወደ ሥራዎቼ ተመለስ"
+      }
+    }
   },
   "invite": {
     "pageTitle": "ከልጅዎ ትምህርት ቤት ጋር ይገናኙ",
@@ -8432,5 +10602,217 @@
     "openCount": "የሚያስፈልጉ ውሳኔዎች",
     "close": "ዝጋ",
     "reloadText": "አዲሱን ጽሑፍ ጫን"
+  },
+  "tutors": {
+    "title": "የአስተማሪ መገለጫ",
+    "subtitle": "የአስተማሪ መገለጫዎን ያዘጋጁ፣ ይረጋገጡ እና ዝርዝርዎን ለግምገማ ይላኩ። አንድ ገምጋሚ እስኪያጸድቀው ድረስ ለቤተሰቦች ምንም አይታይም።",
+    "entry": {
+      "title": "ማስተማር",
+      "create": "ማስተማር ይጀምሩ፤ የአስተማሪ መገለጫ ይፍጠሩ፣ ይረጋገጡ እና ሲጸድቅ በቤተሰቦች ይገኙ።",
+      "has": "የአስተማሪ መገለጫዎ፣ ማረጋገጫዎ እና ዝርዝርዎ።",
+      "open": "የአስተማሪ ክፍሉን ክፈት"
+    },
+    "notEligible": "ይህ መለያ እንደ አስተማሪ ሊዘጋጅ አይችልም።",
+    "loadFailed": "ይህን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+    "saveFailed": "ለውጦችዎን ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+    "saved": "ተቀምጧል።",
+    "tabs": {
+      "label": "የአስተማሪ መገለጫ ክፍሎች",
+      "profile": "መገለጫ",
+      "qualifications": "ብቃቶች",
+      "verification": "ማረጋገጫ",
+      "listing": "ዝርዝር"
+    },
+    "returnedToReview": "እንደገና መፈተሽ ያለበት ነገር ስለቀየሩ መገለጫዎ ወደ ግምገማ ተመልሷል።",
+    "create": {
+      "title": "የአስተማሪ መገለጫዎን ይፍጠሩ",
+      "intro": "አስተማሪዎች ለቤተሰቦች ትምህርት የሚሰጡ አዋቂዎች ናቸው። መገለጫዎ እስኪረጋገጥና እስኪጸድቅ ድረስ ግላዊ ነው።",
+      "country": "አገር",
+      "countryHint": "የሚያስተምሩበት አገር። ሰነዶችዎን ከላኩ በኋላ መቀየር አይቻልም።",
+      "adult": "ዕድሜዬ 18 ወይም ከዚያ በላይ መሆኑን አረጋግጣለሁ።",
+      "adultHint": "አንድ ገምጋሚ ይህን ከመታወቂያ ሰነድዎ ጋር ያመሳስለዋል።",
+      "adultRequired": "እባክዎ ዕድሜዎ 18 ወይም ከዚያ በላይ መሆኑን ያረጋግጡ።",
+      "submit": "መገለጫ ፍጠር"
+    },
+    "details": {
+      "title": "ስለ እርስዎ",
+      "hint": "ዝርዝርዎ ሲጸድቅ ቤተሰቦች የሚያነቡት ጽሑፍ ይህ ነው። ተራ ጽሑፍ ብቻ።",
+      "headline": "ርዕስ",
+      "headlineHint": "አንድ መስመር፣ ለምሳሌ ምን እና ለማን እንደሚያስተምሩ ({count} ከ {max} ፊደላት)።",
+      "bio": "ስለ እኔ",
+      "bioHint": "ልምድዎ እና የአስተማሪነት መንገድዎ ({count} ከ {max} ፊደላት)።",
+      "years": "የልምድ ዓመታት",
+      "yearsHint": "ከ0 እስከ 70 ያለ ሙሉ ቁጥር።",
+      "save": "ለውጦችን አስቀምጥ",
+      "changeNote": "ርዕስዎን፣ ጽሑፍዎን ወይም ፎቶዎን መቀየር የተዘረዘረ መገለጫን ወደ ግምገማ ይመልሳል።"
+    },
+    "photo": {
+      "title": "ፎቶ",
+      "hint": "የፊትዎ ግልጽ ፎቶ። ገምጋሚ ካጸደቀው በኋላ በዝርዝርዎ ላይ ይታያል።",
+      "choose": "ፎቶ ይምረጡ",
+      "change": "ፎቶ ቀይር",
+      "remove": "ፎቶ አስወግድ",
+      "alt": "የዝርዝርዎ ፎቶ"
+    },
+    "subjects": {
+      "title": "የትምህርት ዓይነቶች",
+      "hint": "የሚያስተምሩት፣ ቢበዛ {max}።",
+      "add": "የትምህርት ዓይነት ጨምር",
+      "addButton": "ጨምር",
+      "remove": "{name} አስወግድ",
+      "empty": "እስካሁን የትምህርት ዓይነት የለም።",
+      "save": "የትምህርት ዓይነቶችን አስቀምጥ"
+    },
+    "languages": {
+      "title": "ቋንቋዎች",
+      "hint": "የሚያስተምሩባቸው ቋንቋዎች፣ ቢበዛ {max}።",
+      "language": "ቋንቋ",
+      "choose": "ቋንቋ ይምረጡ",
+      "level": "ደረጃ",
+      "addButton": "ጨምር",
+      "remove": "{name} አስወግድ",
+      "empty": "እስካሁን ቋንቋ የለም።",
+      "save": "ቋንቋዎችን አስቀምጥ"
+    },
+    "proficiency": {
+      "NATIVE": "የአፍ መፍቻ",
+      "FLUENT": "አቀላጣፊ",
+      "CONVERSATIONAL": "የውይይት ደረጃ"
+    },
+    "listProblem": {
+      "empty": "መጀመሪያ አንድ ነገር ይጻፉ።",
+      "tooLong": "ይህ በጣም ረጅም ነው።",
+      "duplicate": "ቀድሞውኑ በዝርዝሩ ውስጥ አለ።",
+      "tooMany": "ዝርዝሩ ሞልቷል።"
+    },
+    "qualifications": {
+      "title": "ብቃቶች",
+      "hint": "ዲግሪዎች፣ የምስክር ወረቀቶች፣ የማስተማር ፈቃድ ወይም ተዛማጅ ልምድ። ገምጋሚ እያንዳንዱን ይፈትሻል። አንዱን መጨመር፣ መቀየር ወይም ማስወገድ የተረጋገጠ መገለጫን ወደ ግምገማ ይመልሳል።",
+      "add": "ብቃት ጨምር",
+      "edit": "ቀይር",
+      "delete": "አስወግድ",
+      "empty": "እስካሁን ብቃት የለም።",
+      "withDocument": "ፋይል ተያይዟል",
+      "noDocument": "ፋይል አልተያያዘም",
+      "year": "የተሰጠበት ዓመት {year}",
+      "dialogAdd": "ብቃት ጨምር",
+      "dialogEdit": "ብቃት ቀይር",
+      "dialogHint": "ካለዎት የምስክር ወረቀቱን ስካን ወይም ፎቶ ያያይዙ። ገምጋሚዎች ብቻ ሊያዩት ይችላሉ።",
+      "type": "ዓይነት",
+      "typeChoose": "ዓይነት ይምረጡ",
+      "name": "ርዕስ",
+      "institution": "ተቋም",
+      "yearAwarded": "የተሰጠበት ዓመት",
+      "file": "ደጋፊ ፋይል",
+      "chooseFile": "ፋይል ይምረጡ",
+      "changeFile": "ፋይል ተካ",
+      "removeFile": "ፋይል አስወግድ",
+      "fileReady": "ፋይሉ ለመያያዝ ዝግጁ ነው።",
+      "submitAdd": "ጨምር",
+      "deleteTitle": "ይህን ብቃት ያስወግዱ?",
+      "deleteBody": "ከመገለጫዎ ይወገዳል። የተረጋገጡ ከሆኑ መገለጫዎ ወደ ግምገማ ይመለሳል።",
+      "deleteConfirm": "አስወግድ"
+    },
+    "qualificationType": {
+      "DEGREE": "ዲግሪ",
+      "DIPLOMA": "ዲፕሎማ",
+      "CERTIFICATE": "የምስክር ወረቀት",
+      "TEACHING_LICENSE": "የማስተማር ፈቃድ",
+      "EXPERIENCE": "ልምድ"
+    },
+    "qualificationProblem": {
+      "typeRequired": "ዓይነት ይምረጡ።",
+      "titleRequired": "ርዕስ ያስገቡ።",
+      "titleLong": "ርዕሱ በጣም ረጅም ነው።",
+      "institutionLong": "የተቋሙ ስም በጣም ረጅም ነው።",
+      "yearInvalid": "ባለአራት አሃዝ ዓመት ያስገቡ።"
+    },
+    "profileProblem": {
+      "headlineLong": "ርዕሱ በጣም ረጅም ነው።",
+      "bioLong": "ጽሑፉ በጣም ረጅም ነው።",
+      "yearsInvalid": "ከ0 እስከ 70 ያለ ሙሉ ቁጥር ያስገቡ።"
+    },
+    "verification": {
+      "title": "ማረጋገጫ",
+      "hint": "ቤተሰቦች የሚያገኙት የተረጋገጡ አስተማሪዎችን ብቻ ነው። አገርዎ የሚጠይቃቸውን ሰነዶች ይስቀሉ፣ ከዚያ ለግምገማ ይላኩ። ሰነዶችዎን ገምጋሚዎች ብቻ ሊያዩ ይችላሉ፤ ለቤተሰቦች አይታዩም።",
+      "stage": {
+        "collecting": "ከታች ሰነዶቹን ያክሉ፣ ከዚያ ለግምገማ ይላኩ።",
+        "waiting": "ሰነዶችዎ ከገምጋሚ ዘንድ ናቸው። ውሳኔ ሲኖር ማሳወቂያ ይደርስዎታል።",
+        "needsInfo": "ገምጋሚው ተጨማሪ ነገር ይፈልጋል። ከታች ምልክት የተደረገባቸውን ሰነዶች ይተኩ እና እንደገና ይላኩ።",
+        "verified": "ተረጋግጠዋል።",
+        "rejected": "ማረጋገጫዎ አልጸደቀም።",
+        "suspended": "መገለጫዎ ታግዷል። ጥያቄ ካለዎት ድጋፍን ያነጋግሩ።"
+      },
+      "reasonLabel": "ምክንያት",
+      "requirement": "የሚያስፈልግ ሰነድ",
+      "mandatory": "ግዴታ",
+      "optional": "አማራጭ",
+      "document": {
+        "missing": "አልተሰቀለም",
+        "pending": "ግምገማ በመጠባበቅ ላይ",
+        "accepted": "ተቀባይነት አግኝቷል",
+        "rejected": "መተካት አለበት"
+      },
+      "attached": "ፋይል ተያይዟል።",
+      "choose": "ፋይል ይምረጡ",
+      "replace": "ፋይል ተካ",
+      "remove": "ፋይል አስወግድ",
+      "locked": "ሰነዶቹ በግምገማ ላይ እያሉ መቀየር አይቻልም።",
+      "missingHint": "አሁንም የጎደለ፦ {names}",
+      "submit": "ለግምገማ ላክ",
+      "submitHint": "ከተላከ በኋላ ገምጋሚ እስኪወስን ድረስ ሰነዶችዎ ይቆለፋሉ።",
+      "submitted": "ለግምገማ ተልኳል።",
+      "noRequirements": "አገርዎ እስካሁን ምንም መስፈርት አልተዘጋጀም፤ ስለዚህ ማረጋገጫ አይገኝም።"
+    },
+    "listing": {
+      "title": "ዝርዝር",
+      "hint": "ርዕስዎ፣ ጽሑፍዎ እና ፎቶዎ ከመዘረዝዎ በፊት አንድ ጊዜ ይገመገማሉ፤ ሲቀይሯቸውም እንደገና።",
+      "preview": "ዝርዝርዎ እንዴት እንደሚነበብ",
+      "noHeadline": "እስካሁን ርዕስ የለም",
+      "noBio": "እስካሁን ጽሑፍ የለም",
+      "step": {
+        "needsVerification": "ከተረጋገጡ በኋላ ዝርዝርዎን ለግምገማ መላክ ይችላሉ።",
+        "needsText": "መጀመሪያ በመገለጫ ክፍል ርዕስ እና ጽሑፍ ይጻፉ።",
+        "ready": "ዝርዝርዎ ለግምገማ ለመላክ ዝግጁ ነው።",
+        "waiting": "ዝርዝርዎ ከገምጋሚ ዘንድ ነው።",
+        "listed": "ዝርዝርዎ ጸድቋል።",
+        "other": "ዝርዝርዎ ንቁ አይደለም።"
+      },
+      "rejected": "የመጨረሻው ዝርዝርዎ አልጸደቀም። ይቀይሩትና እንደገና ይላኩ።",
+      "submit": "ዝርዝሩን ለግምገማ ላክ",
+      "submitted": "ዝርዝርዎ ለግምገማ ተልኳል።",
+      "listedNote": "መጽደቅ ማለት ገምጋሚ ይህን ጽሑፍ ተቀብሏል ማለት ነው። በቤተሰቦች ለመገኘት ደግሞ መረጋገጥ እና በኋላ ደግሞ ምዝገባ ያስፈልጋል።"
+    },
+    "status": {
+      "verification": {
+        "UNVERIFIED": "አልተረጋገጠም",
+        "PENDING_REVIEW": "በግምገማ ላይ",
+        "VERIFIED": "ተረጋግጧል",
+        "REJECTED": "አልጸደቀም",
+        "SUSPENDED": "ታግዷል"
+      },
+      "listing": {
+        "DRAFT": "አልተዘረዘረም",
+        "PENDING_REVIEW": "ዝርዝር በግምገማ ላይ",
+        "LISTED": "ጸድቋል",
+        "PAUSED": "ቆሟል",
+        "EXPIRED": "ጊዜው አልፏል",
+        "SUSPENDED": "ታግዷል"
+      },
+      "qualification": {
+        "PENDING": "ግምገማ በመጠባበቅ ላይ",
+        "VERIFIED": "ተቀባይነት አግኝቷል",
+        "REJECTED": "ተቀባይነት አላገኘም"
+      }
+    },
+    "reasonSentence": {
+      "INCOMPLETE": "አንድ ነገር ጎድሎ ወይም ያልተሟላ ነበር።",
+      "UNREADABLE": "አንድ ፋይል ሊነበብ አልቻለም። ይበልጥ ግልጽ የሆነ ይስቀሉ።",
+      "MISMATCH": "ዝርዝሮቹ ከመገለጫዎ ጋር አልተመሳሰሉም።",
+      "EXPIRED": "አንድ ሰነድ ጊዜው አልፏል።",
+      "NOT_ACCEPTED": "ይህ ዓይነቱ ሰነድ ተቀባይነት የለውም።",
+      "NOT_ELIGIBLE": "ይህ መለያ ብቁ አይደለም።",
+      "OTHER": "ገምጋሚ ይህን ማጽደቅ አልቻለም።"
+    }
   }
 }

@@ -25,6 +25,8 @@ final class PurposeRules {
 
 	static final long VIDEO_MAX = 100 * MB;
 
+	static final long AUDIO_MAX = 50 * MB;
+
 	/** Roster import files (CSV and XLSX); the importer enforces 20,000 rows on top. */
 	static final long IMPORT_FILE_MAX = 10 * MB;
 
@@ -61,9 +63,13 @@ final class PurposeRules {
 		// Portfolios (M12a): images and PDFs only. Audio and video are deferred: there is no audio type, and videos are stored
 		// as uploaded (no re-encoding, no metadata stripping), which a child's portfolio must not rely on (rule book P1.3).
 		RULES.put(MediaPurpose.PORTFOLIO, new Rule(school, imagesAndPdf));
-		RULES.put(MediaPurpose.SUBMISSION, new Rule(school, everything));
+		// Assignments (M17a): the policies are the assignments module's. A submission is a child's work: images and PDFs only, like a
+		// portfolio (video is stored as uploaded, with its metadata, and is deferred), so SUBMISSION no longer lists video.
+		RULES.put(MediaPurpose.SUBMISSION, new Rule(school, imagesAndPdf));
 		RULES.put(MediaPurpose.ASSIGNMENT, new Rule(school, imagesAndPdf));
-		RULES.put(MediaPurpose.LIBRARY, new Rule(school, everything));
+		// Digital library (M19): images, PDFs and audio. No hosted video (D33): a video is a link.
+		RULES.put(MediaPurpose.LIBRARY, new Rule(school, merge(imagesAndPdf, mimeLimits(AUDIO_MAX, MimeCatalog.MP3, MimeCatalog.OGG,
+				MimeCatalog.WAV))));
 		RULES.put(MediaPurpose.COURSE, new Rule(school, everything));
 		RULES.put(MediaPurpose.RECORDING, new Rule(school, mimeLimits(VIDEO_MAX, MimeCatalog.MP4, MimeCatalog.WEBM)));
 		RULES.put(MediaPurpose.TRANSCRIPT, new Rule(school, mimeLimits(PDF_MAX, MimeCatalog.PDF)));
@@ -71,6 +77,8 @@ final class PurposeRules {
 		RULES.put(MediaPurpose.IMPORT_FILE, new Rule(school, mimeLimits(IMPORT_FILE_MAX, MimeCatalog.CSV,
 				MimeCatalog.TEXT_PLAIN, MimeCatalog.MS_EXCEL, MimeCatalog.XLSX)));
 		RULES.put(MediaPurpose.SAFEGUARDING, new Rule(school, imagesAndPdf));
+		// ID card photos (M35): images only, re-encoded variants (never the original), uploaded for a school.
+		RULES.put(MediaPurpose.ID_PHOTO, new Rule(school, images));
 		RULES.put(MediaPurpose.REPORT, new Rule(school, mimeLimits(PDF_MAX, MimeCatalog.PDF)));
 	}
 

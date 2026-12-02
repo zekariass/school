@@ -13,6 +13,7 @@ import { ProblemBanner } from '@/components/problem-banner';
 import { PushPromptCard } from '@/components/push-prompt-card';
 import { OfflineNote } from '@/components/sync/offline-note';
 import { TabHeader } from '@/components/tab-header';
+import { MyLessonsEntry } from '@/components/timetable/entries';
 import { Button, EmptyState, Screen } from '@/components/ui';
 import { useMyClasses } from '@/lib/people/queries';
 import { useSession } from '@/lib/session/session-provider';
@@ -53,6 +54,7 @@ function TeacherClasses() {
       contentStyle={{ gap: spacing[4] }}>
       <TabHeader title={t('mobile.classes.title')} icon={{ ios: 'books.vertical.fill', android: 'menu_book' }} />
       <PushPromptCard />
+      <MyLessonsEntry />
       <OfflineNote fromCache={classes.fromCache} fetchedAt={classes.fetchedAt} />
 
       {classes.isPending ? (

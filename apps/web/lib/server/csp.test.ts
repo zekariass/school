@@ -58,7 +58,7 @@ describe("the production policy", () => {
   it("reaches exactly this origin, the object store and the realtime gateway", () => {
     expect(d.get("connect-src")).toEqual(["'self'", "https://acct.r2.cloudflarestorage.com", "wss://api.example.org"]);
     expect(d.get("img-src")).toEqual(["'self'", "data:", "blob:", "https://acct.r2.cloudflarestorage.com"]);
-    expect(d.get("media-src")).toEqual(["'self'"]);
+    expect(d.get("media-src")).toEqual(["'self'", "https://acct.r2.cloudflarestorage.com"]);
     expect(d.get("worker-src")).toEqual(["'self'"]);
     expect(d.get("font-src")).toEqual(["'self'"]);
   });

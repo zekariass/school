@@ -60,8 +60,19 @@ insert into notification_types (code, category, default_channels, can_be_urgent,
   -- M15d: a password was set, changed or reset (to the account's owner; one generic text, never the password or who changed it)
   ('SIGN_IN_CHANGED',         'ACCOUNT',   '{IN_APP,PUSH}', false, false, 'A way to sign in to the account changed (a password was set, changed or reset; to the owner; generic text)', false, false),
   -- t2 timetable (M37a): generic texts, the school's name only: never a subject, a class, a child, the substitute or why
+  -- t1 grading (M18a): generic text, the school's name only: never a subject, a title, a mark or a child
+  ('RESULTS_PUBLISHED',       'LEARNING',  '{IN_APP,PUSH}', false, true,  'New results of a class were published (to the students and their guardians; the school''s name only, never a mark or a subject)', false, false),
   ('TIMETABLE_PUBLISHED',     'SCHOOL',    '{IN_APP,PUSH}', false, true,  'A new timetable was published (to the teachers who have lessons in it; the school''s name only)', true, false),
-  ('TIMETABLE_LESSON_CHANGED','SCHOOL',    '{IN_APP,PUSH}', false, true,  'A lesson was cancelled, given to a substitute or moved to another room for one date (to the substitute and the class''s guardians; it says that a lesson changed, never why)', true, false)
+  ('TIMETABLE_LESSON_CHANGED','SCHOOL',    '{IN_APP,PUSH}', false, true,  'A lesson was cancelled, given to a substitute or moved to another room for one date (to the substitute and the class''s guardians; it says that a lesson changed, never why)', true, false),
+  -- t4 tutors (M25): to the tutor; generic texts, never what was decided, a reason, a document or a reviewer
+  ('TUTOR_VERIFICATION_UPDATED','ACCOUNT',  '{IN_APP,PUSH}', false, true,  'The status of the tutor''s verification changed (to the tutor; generic text: never the reason, a document or a reviewer)', false, false),
+  ('TUTOR_LISTING_REVIEWED',   'ACCOUNT',   '{IN_APP,PUSH}', false, true,  'The tutor''s listing text and photo were reviewed (to the tutor; generic text: never the outcome or a reason)', false, false),
+  -- t1 assignments (M17a): generic texts, the school's name only: never the title, the instructions, the feedback or a child's name
+  ('NEW_ASSIGNMENT',          'LEARNING',  '{IN_APP,PUSH}', false, true,  'New work was set for a class (to the addressed students and their guardians; the school''s name only)', true, false),
+  ('ASSIGNMENT_RETURNED',     'LEARNING',  '{IN_APP,PUSH}', false, true,  'A teacher returned handed-in work or asked for a resubmission (to the student and their guardians; it never carries the feedback)', true, false),
+  ('ASSIGNMENT_DUE_SOON',     'LEARNING',  '{IN_APP,PUSH}', false, true,  'Work is due within a day and nothing was handed in yet (to the student and their guardians; once per assignment)', true, false),
+  -- t2 idcards (M35): a student was marked transferred or reinstated (to the guardians; the school's name only: never a destination, a date or a reason)
+  ('STUDENT_ENROLMENT_CHANGED','SCHOOL',    '{IN_APP,PUSH}', false, false, 'A child''s enrolment at a school changed (marked as transferred, or reinstated; to the guardians; the school''s name only)', false, false)
 on conflict (code) do update
   set category = excluded.category,
       default_channels = excluded.default_channels,

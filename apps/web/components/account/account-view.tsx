@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { TutorEntryCard } from "@/components/tutors/tutor-entry-card";
 import { Link } from "@/i18n/navigation";
 import { getBrowserApi } from "@/lib/api-client";
 import { unwrap } from "@/lib/api-error";
@@ -109,6 +110,8 @@ export function AccountView({ initial }: { initial: Me }) {
           </Button>
         </CardContent>
       </Card>
+
+      <TutorEntryCard />
 
       <Card>
         <CardContent className="flex flex-col gap-4">

@@ -2,6 +2,7 @@
 
 import {
   BookOpenIcon,
+  CalendarClockIcon,
   CalendarDaysIcon,
   CalendarRangeIcon,
   ClipboardCheckIcon,
@@ -9,7 +10,9 @@ import {
   FileTextIcon,
   HeartHandshakeIcon,
   ImagesIcon,
+  LibraryBigIcon,
   PaletteIcon,
+  ReceiptTextIcon,
   LayoutDashboardIcon,
   MegaphoneIcon,
   FlagIcon,
@@ -24,6 +27,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useFeesAvailable } from "@/components/fees/fees-ui";
 import { useUnreadCount } from "@/components/messaging/use-messaging";
 import { Link, usePathname } from "@/i18n/navigation";
 import { unreadBadge } from "@/lib/messaging/inbox";
@@ -52,13 +56,16 @@ const ICONS: Record<NavId, LucideIcon> = {
   safeguarding: ShieldCheckIcon,
   concern: FlagIcon,
   calendar: CalendarDaysIcon,
+  fees: ReceiptTextIcon,
+  timetable: CalendarClockIcon,
+  library: LibraryBigIcon,
   policies: FileTextIcon,
 };
 
 /** Vertical list in the desktop sidebar, horizontal scroller on small screens. Only the items the caller may use. */
 export function SidebarNav({
   school,
-  items,
+  items: allItems,
   orientation,
 }: {
   school: string;
@@ -68,6 +75,9 @@ export function SidebarNav({
   const t = useTranslations("nav");
   const tMessages = useTranslations("school.messaging.link");
   const pathname = usePathname();
+  // Fees ships off: the item appears only once the school has the feature (the API answers 403 `fee.feature_disabled` otherwise).
+  const feesAvailable = useFeesAvailable({ enabled: allItems.includes("fees") }).data === true;
+  const items = allItems.filter((id) => id !== "fees" || feesAvailable);
   const base = `/s/${encodeURIComponent(school)}`;
   const hasMessages = items.includes("messages");
   const unreadMessages = useUnreadCount(hasMessages).data?.unread ?? 0;

@@ -1,5 +1,6 @@
 import { GROUPS_PATH, conversationIdFromPath } from '@/lib/messaging/notifications';
 import { isModerationPath } from '@/lib/moderation/notifications';
+import { timetableRoute } from '@/lib/timetable/notifications';
 
 /**
  * Where a notification's `data.path` may take the user. The server sends relative in-app
@@ -31,6 +32,8 @@ const FEED_POST = new RegExp(`^/feed/posts/(${UUID})$`);
 const FEED_STORY = new RegExp(`^/feed/stories/(${UUID})$`);
 /** A portfolio item (PORTFOLIO_SUBMITTED, PORTFOLIO_REVIEWED, PORTFOLIO_NEW_ITEM, PORTFOLIO_COMMENT): `/portfolio/items/{id}`. */
 const PORTFOLIO_ITEM = new RegExp(`^/portfolio/items/(${UUID})$`);
+/** An assignment (NEW_ASSIGNMENT, ASSIGNMENT_RETURNED, ASSIGNMENT_DUE_SOON): `/assignments/{id}`. */
+const ASSIGNMENT = new RegExp(`^/assignments/(${UUID})$`);
 /** An announcement (ANNOUNCEMENT_PUBLISHED, ACK_REQUESTED, _UPDATED, _REMINDER, _WITHDRAWN, _PUBLISH_BLOCKED): `/announcements/{id}`. */
 const ANNOUNCEMENT = new RegExp(`^/announcements/(${UUID})$`);
 /** An event (EVENT_INVITATION, EVENT_UPDATED, EVENT_CANCELLED, UPCOMING_EVENT): `/calendar/events/{id}`. */
@@ -69,6 +72,13 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
     // the API (404 for anybody who may not see it), so no id is trusted here and nothing about the item is put in the route.
     return `/portfolio/item/${item[1]}${queryOf([['schoolId', idFrom(data, 'schoolId')]])}`;
   }
+  const assignment = ASSIGNMENT.exec(trimmed);
+  if (assignment) {
+    if (!homeRoute) return null;
+    // `data.schoolId` saves the lookup; without it the screen asks the caller's schools in turn. The assignment itself is checked by
+    // the API (404 for anybody who may not see it), so no id is trusted here and nothing about the work is put in the route.
+    return `/assignments/item/${assignment[1]}${queryOf([['schoolId', idFrom(data, 'schoolId')]])}`;
+  }
   const announcement = ANNOUNCEMENT.exec(trimmed);
   if (announcement) {
     if (!homeRoute) return null;
@@ -84,6 +94,8 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
     const occurrence = firstString(data, 'occurrenceId');
     return `/events/${event[1]}${queryOf([['schoolId', idFrom(data, 'schoolId')], ['occurrenceId', occurrence && OCCURRENCE_ID.test(occurrence) ? occurrence : null]])}`;
   }
+  // The timetable (TIMETABLE_PUBLISHED, TIMETABLE_LESSON_CHANGED): `/timetable[?date=]` and `/timetable/classes/{id}?date=`.
+  if (trimmed === '/timetable' || trimmed.startsWith('/timetable/')) return timetableRoute(path, trimmed, homeRoute, idFrom(data, 'schoolId'));
   const target = KNOWN_ROUTES[trimmed];
   if (!target) return null;
   if (target === 'points') return homeRoute?.startsWith('/(student)/') ? '/(student)/points' : homeRoute;
