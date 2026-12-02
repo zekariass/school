@@ -168,6 +168,50 @@ abstract class TutorTestSupport extends MediaTestSupport {
 		return s;
 	}
 
+	/** A tutor who is VERIFIED and whose listing (headline and bio from {@link #tutor}) a reviewer approved: in the directory. */
+	protected Persona listed(String label) throws Exception {
+		Submitted s = verified(label);
+		call(HttpMethod.POST, TUTORS + "/me/listing/submit", s.tutor(), null, 200);
+		approveListing(s.tutor());
+		return s.tutor();
+	}
+
+	/** Approves the revision the tutor's listing is at now (it must be waiting for review). */
+	protected void approveListing(Persona tutor) throws Exception {
+		int rev = call(HttpMethod.GET, TUTORS + "/me", tutor, null, 200).get("contentRev").asInt();
+		call(HttpMethod.POST, REVIEW + "/" + tutor.userId() + "/listing/decision", reviewer("approver-" + tutor.userId().toString().substring(0, 8)),
+				map("decision", "APPROVE", "contentRev", rev), 204);
+	}
+
+	/** A verified adult for the directory: a verified phone and a date of birth showing 40. */
+	protected Persona family(String label) {
+		Persona p = adult(label);
+		this.personas.setDateOfBirth(p.userId(), java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusYears(40));
+		return p;
+	}
+
+	/** An AVATAR upload of the owner in the given status (the tutor's listing photo is one). */
+	protected UUID avatar(Persona owner, String status) {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into media (id, owner_id, purpose, context_type, context_id, bucket, object_key, mime_type, media_kind, size_bytes, status, width, height)
+				values (?, ?, 'AVATAR', 'USER', ?, 'school-media-test', ?, 'image/jpeg', 'IMAGE', 1000, ?, 10, 10)""", id, owner.userId(), owner.userId(),
+				"users/" + owner.userId() + "/avatar/" + id + "/original", status);
+		return id;
+	}
+
+	/** An administrative area of the tutor country (level 3) with a unique code; {@code parent} may be null. */
+	protected UUID area(String name, UUID parent) {
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into administrative_areas (id, country_code, parent_id, level, code, name_i18n) values (?, ?, ?, 3, ?, ?::jsonb)", id, COUNTRY, parent,
+				"T" + id.toString().replace("-", "").substring(20), "{\"en\": \"" + name + "\"}");
+		return id;
+	}
+
+	protected UUID area(String name) {
+		return area(name, null);
+	}
+
 	protected String profileColumn(Persona tutor, String column) {
 		return this.jdbc.queryForObject("select " + column + "::text from tutor_profiles where user_id = ?", String.class, tutor.userId());
 	}

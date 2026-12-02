@@ -2787,6 +2787,10 @@ class AuthorizationMatrixTest {
 		this.m25Tutor = this.personas.createUser("matrix-tutor", "ACTIVE");
 		m25Profile(this.m25Tutor, "UNVERIFIED", "DRAFT");
 		personas.put("TUTOR", this.personas.personaFor("matrix-tutor", this.m25Tutor));
+		// a verified adult for the tutor directory (M26): a verified phone and a date of birth of 40 years ago, no link to any child
+		UUID directoryAdult = this.personas.createUser("matrix-directory-adult", "ACTIVE");
+		this.personas.setDateOfBirth(directoryAdult, java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusYears(40));
+		personas.put("DIRECTORY_ADULT", this.personas.personaFor("matrix-directory-adult", directoryAdult));
 		return personas;
 	}
 
@@ -2989,6 +2993,8 @@ class AuthorizationMatrixTest {
 
 	private static final String TUTOR_REVIEW = "/api/v1/platform/tutors";
 
+	private static final String TUTOR_DIRECTORY = "/api/v1/tutor-directory";
+
 	/** The directory is switched off by default: the cases that reach tutor endpoints turn it on (the matrix clears settings after each run). */
 	private void tutorsOn() {
 		this.settingsService.set("tutor_directory.enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true),
@@ -3148,6 +3154,56 @@ class AuthorizationMatrixTest {
 			m25Profile(tutor, "SUSPENDED", "DRAFT");
 			return TUTOR_REVIEW + "/" + tutor + "/reinstate";
 		}, null, m13(204, "PLATFORM_ADMIN", "PLATFORM_MODERATOR"), 403));
+		// --- the tutor directory (M26, t4 tutors): the tutor's own directory profile, then what families read
+		cases.add(new M13Case("PATCH my tutor directory settings", HttpMethod.PATCH, (f) -> {
+			m25Reset("fresh");
+			return me + "/directory";
+		}, (f) -> Map.of("acceptingLearners", true), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("PUT my tutor locations", HttpMethod.PUT, (f) -> {
+			m25Reset("fresh");
+			return me + "/locations";
+		}, (f) -> Map.of("locations", List.of()), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("PUT my tutor availability", HttpMethod.PUT, (f) -> {
+			m25Reset("fresh");
+			return me + "/availability";
+		}, (f) -> Map.of("slots", List.of()), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("PATCH my tutor subject details", HttpMethod.PATCH, (f) -> {
+			m25Reset("fresh");
+			UUID subject = Ids.newId();
+			this.jdbc.update("delete from tutor_subjects where tutor_id = ?", this.m25Tutor);
+			this.jdbc.update("insert into tutor_subjects (id, tutor_id, subject_name) values (?, ?, 'Matrix maths')", subject, this.m25Tutor);
+			return me + "/subjects/" + subject;
+		}, (f) -> Map.of("clearCurriculum", true), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("GET my tutor directory preview", HttpMethod.GET, (f) -> {
+			m25Reset("fresh");
+			return me + "/directory-preview";
+		}, null, m13(200, "TUTOR"), 404));
+		// families: verified adults only (a guardian with an ACTIVE link, an adult with a date of birth); a student has no directory at all (404);
+		// everybody else, whatever their role (administrators included), is refused (403)
+		Map<String, Integer> students = m13(404, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
+		Map<String, Integer> browsers = m13(m13(200, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT"), students);
+		cases.add(new M13Case("GET tutor directory capabilities", HttpMethod.GET, (f) -> {
+			tutorsOn();
+			return TUTOR_DIRECTORY + "/capabilities";
+		}, null, students, 200));
+		cases.add(new M13Case("GET tutor directory search", HttpMethod.GET, (f) -> {
+			tutorsOn();
+			return TUTOR_DIRECTORY + "/search?q=matrix";
+		}, null, browsers, 403));
+		cases.add(new M13Case("GET a tutor directory profile", HttpMethod.GET, (f) -> {
+			tutorsOn();
+			UUID listed = this.personas.createUser("m26-listed", "ACTIVE");
+			m25Profile(listed, "VERIFIED", "LISTED");
+			return TUTOR_DIRECTORY + "/tutors/" + listed;
+		}, null, browsers, 403));
+		cases.add(new M13Case("GET tutor directory areas", HttpMethod.GET, (f) -> {
+			tutorsOn();
+			return TUTOR_DIRECTORY + "/areas";
+		}, null, m13(m13(200, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT", "TUTOR"), students), 403));
+		cases.add(new M13Case("GET tutor directory curriculum", HttpMethod.GET, (f) -> {
+			tutorsOn();
+			return TUTOR_DIRECTORY + "/curriculum";
+		}, null, m13(m13(200, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT", "TUTOR"), students), 403));
 		// --- last, because every adult who calls it gets a profile: students are refused, the matrix's tutor already has one
 		Map<String, Integer> notAdults = m13(403, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
 		Map<String, Integer> adults = new HashMap<>();

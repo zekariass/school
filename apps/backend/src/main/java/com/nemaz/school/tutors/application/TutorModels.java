@@ -129,8 +129,8 @@ public final class TutorModels {
 			@Min(0) @Max(70) Integer yearsExperience, UUID photoMediaId, Boolean clearPhoto) {
 	}
 
-	@Schema(name = "TutorSubjectView")
-	public record SubjectView(UUID id, String subjectName) {
+	@Schema(name = "TutorSubjectView", description = "A listed subject; the curriculum subject and level range are the tutor's optional link (M26)")
+	public record SubjectView(UUID id, String subjectName, UUID curriculumSubjectId, UUID levelFromId, UUID levelToId) {
 	}
 
 	@Schema(name = "TutorSubjectsRequest", description = "The whole list of subjects (at most 20; names are unique ignoring case)")
@@ -172,7 +172,8 @@ public final class TutorModels {
 	public record ProfileView(UUID tutorId, String countryCode, String headline, String bio, Integer yearsExperience, UUID photoMediaId,
 			VerificationStatus verificationStatus, Instant verifiedAt, ListingStatus listingStatus, String listingReasonCode, Instant listedAt,
 			int contentRev, List<SubjectView> subjects, List<LanguageView> languages, List<QualificationView> qualifications,
-			boolean returnedToReview) {
+			boolean returnedToReview, TutorDirectoryModels.SettingsView settings, List<TutorDirectoryModels.LocationView> locations,
+			List<TutorDirectoryModels.AvailabilityView> availability) {
 	}
 
 	// --- tutor: verification ---------------------------------------------------------------------
@@ -228,7 +229,8 @@ public final class TutorModels {
 
 	@Schema(name = "TutorListingReviewItem", description = "A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name")
 	public record ListingReviewItem(UUID tutorId, String displayName, String countryCode, String headline, String bio, Integer yearsExperience,
-			UUID photoMediaId, List<String> subjects, Instant submittedAt, int contentRev, VerificationStatus verificationStatus) {
+			UUID photoMediaId, List<String> subjects, List<String> neighbourhoods, Instant submittedAt, int contentRev,
+			VerificationStatus verificationStatus) {
 	}
 
 	@Schema(name = "TutorListingDecisionRequest", description = "Approve or reject the listing text and photo of one revision (409 tutor.listing_changed when the tutor changed it meanwhile); a rejection needs a reason code")
