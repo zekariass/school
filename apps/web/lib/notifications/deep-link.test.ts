@@ -156,6 +156,30 @@ describe("resolveDeepLink", () => {
     });
   });
 
+  describe("timetable links", () => {
+    const classId = "11111111-2222-3333-4444-555555555555";
+
+    it("opens the workspace timetable of the notification's school, with the day when there is one", () => {
+      expect(deepLinkNeedsSchool({ path: "/timetable" })).toBe(true);
+      expect(deepLinkNeedsSchool({ path: "/timetable?date=2026-12-03" })).toBe(true);
+      expect(resolveDeepLink({ path: "/timetable" }, { schoolSlug: "sunrise" })).toBe("/s/sunrise/timetable");
+      expect(resolveDeepLink({ path: "/timetable?date=2026-12-03" }, { schoolSlug: "sunrise" })).toBe("/s/sunrise/timetable?date=2026-12-03");
+    });
+
+    it("has nowhere to go without the school's slug", () => {
+      expect(resolveDeepLink({ path: "/timetable" })).toBeNull();
+      expect(resolveDeepLink({ path: "/timetable" }, { schoolSlug: "Bad Slug!" })).toBeNull();
+    });
+
+    it("sends a guardian's class link to the family timetable and copies nothing but a plain date", () => {
+      expect(deepLinkNeedsSchool({ path: `/timetable/classes/${classId}?date=2026-12-03` })).toBe(false);
+      expect(resolveDeepLink({ path: `/timetable/classes/${classId}?date=2026-12-03` })).toBe("/family/timetable?date=2026-12-03");
+      expect(resolveDeepLink({ path: `/timetable/classes/${classId}` })).toBe("/family/timetable");
+      expect(resolveDeepLink({ path: `/timetable/classes/${classId}?date=x&next=//evil.example` })).toBe("/family/timetable");
+      expect(resolveDeepLink({ path: "/timetable?date=2026-12-03&x=1" }, { schoolSlug: "sunrise" })).toBe("/s/sunrise/timetable?date=2026-12-03");
+    });
+  });
+
   it("finds a school's slug from memberships first, then grants", () => {
     const me = {
       memberships: [{ schoolId: "s1", schoolSlug: "sunrise" }],

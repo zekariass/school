@@ -45,8 +45,10 @@ insert into permissions (code, module, description) values
   ('platform.support.view',         'platformadmin', 'Open a time-boxed, audited, read-only support view of one account with a mandatory reason (never content, children''s names or secrets)'),
   ('platform.health.read',          'platformadmin', 'Read the system health overview: readiness, scheduled jobs, the event outbox, failed notification deliveries and failed imports (no personal data)'),
   ('platform.analytics.read',        'analytics',     'Read the release-gate analytics of any school or of the whole platform: weekly counts and rates per school, never a person, a child or text'),
+  -- t4 tutors (M25)
+  ('platform.tutors.review',        'tutors',        'Review tutor verification requests and listings: read the identity documents of submitted requests (every read audited), accept or reject documents and qualifications, verify, ask for more, reject, suspend and reinstate a tutor'),
   -- t2 timetable (M37a)
-  ('school.timetable.manage',       'timetable',     'Build, publish and override the school''s timetable: bell schedules, rooms, weekly period requirements, versions and lessons, substitutions and cancellations (the published timetable is read through class membership)')
+  ('school.timetable.manage',       'timetable',    'Build, publish and override the school''s timetable: bell schedules, rooms, weekly period requirements, versions and lessons, substitutions and cancellations (the published timetable is read through class membership)')
 on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
@@ -244,6 +246,10 @@ insert into declared_role_permissions (role_code, permission_code) values
   -- The four school-operations permissions (M3a) are held by every administrator who may grant SCHOOL_ADMIN
   -- (platform, country, organization): granting needs every permission of the role (no escalation), so withholding
   -- them would only move the data access to a school administrator they appoint.
+  -- t4 tutors (M25): platform reviewers only. Platform administrators hold it like every platform permission (they grant the
+  -- moderator role, which needs every permission of the role); no school, campus, organization or country role ever does.
+  ('PLATFORM_ADMIN', 'platform.tutors.review'),
+  ('PLATFORM_MODERATOR', 'platform.tutors.review'),
   -- t2 timetable (M37a): every administrator who may grant SCHOOL_ADMIN (the same no-escalation rule as above)
   ('PLATFORM_ADMIN', 'school.timetable.manage'),
   ('COUNTRY_ADMIN', 'school.timetable.manage'),

@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardCheckIcon, ImagesIcon, MegaphoneIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, TrophyIcon, CalendarDaysIcon } from "lucide-react";
+import { ChartNoAxesColumnIcon, ClipboardCheckIcon, ImagesIcon, MegaphoneIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, TrophyIcon, CalendarDaysIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -22,6 +22,7 @@ import { ENGAGEMENT_MODULE, engagementSettingId } from "@/lib/points/settings";
 import { FEED_MODULE, feedSettingId } from "@/lib/feed/settings";
 import { ANNOUNCEMENTS_MODULE, announcementSettingId } from "@/lib/announcements/settings";
 import { CALENDAR_MODULE, calendarSettingId } from "@/lib/calendar/settings";
+import { Link } from "@/i18n/navigation";
 import { filterGroups, groupSettings, moduleAnchor, ownCount, type SchoolSetting, type SettingGroup } from "@/lib/school/settings";
 import { cn } from "@/lib/utils";
 import { definitionsKey, fetchConfiguration, fetchDefinitions, sk } from "@/lib/school/queries";
@@ -154,7 +155,19 @@ export function SchoolSettingsView() {
   return (
     <RequirePermission anyOf={[SP.settings]}>
       <div className={pageContainerClass("wide")}>
-        <PageHeader icon={SettingsIcon} title={t("title")} description={t("subtitle")} />
+        <PageHeader
+          icon={SettingsIcon}
+          title={t("title")}
+          description={t("subtitle")}
+          actions={
+            <Button asChild variant="outline">
+              <Link href={`/s/${encodeURIComponent(school.slug)}/settings/numbers`}>
+                <ChartNoAxesColumnIcon className="size-4" aria-hidden />
+                {t("numbersLink")}
+              </Link>
+            </Button>
+          }
+        />
         {body}
       </div>
     </RequirePermission>
