@@ -17,6 +17,8 @@ export const P = {
   usersLock: "platform.users.lock",
   supportView: "platform.support.view",
   healthRead: "platform.health.read",
+  // M14a (D44): the release-gate analytics, held at PLATFORM scope.
+  analyticsRead: "platform.analytics.read",
 } as const;
 
 export type SectionId =
@@ -29,7 +31,8 @@ export type SectionId =
   | "safeguarding"
   | "users"
   | "support"
-  | "health";
+  | "health"
+  | "releaseGates";
 
 /** The navigation groups, in the order they are shown. A group without a visible section is not shown. */
 export const NAV_GROUPS = ["configuration", "safety", "operations"] as const;
@@ -59,6 +62,8 @@ export const SECTIONS: readonly Section[] = [
   // The support view (agents and administrators) and, with `audit.read`, the oversight list of every support view.
   { id: "support", group: "operations", href: "/platform/support", anyOf: [P.supportView, P.auditRead] },
   { id: "health", group: "operations", href: "/platform/health", anyOf: [P.healthRead] },
+  // The weekly release-gate figures (spec section 133): school-level aggregates, no personal data.
+  { id: "releaseGates", group: "operations", href: "/platform/release-gates", anyOf: [P.analyticsRead] },
 ];
 
 /** The sections a user with these permissions (held at any scope) sees. The API still checks every call. */
