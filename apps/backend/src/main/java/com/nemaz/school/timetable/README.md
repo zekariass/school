@@ -18,7 +18,7 @@ gets no notification. `GET /schools/{id}/timetable/capabilities` answers `enable
 
 ## Rules every change must keep
 
-1. **Clash-freedom is the database's** (migration `V26_01__timetable.sql`): per version, a class, a teacher and a room are each in one
+1. **Clash-freedom is the database's** (the timetable migration, `…__timetable.sql`): per version, a class, a teacher and a room are each in one
    place per weekday and period (`ux_timetable_entry_class_slot`, `ux_timetable_entry_teacher_slot`, `ux_timetable_entry_room_slot`;
    a lesson without a room never clashes on rooms). `EntryService` asks the same question first (`check` and every write) so that the
    user sees the reason (409 `timetable.clash_class|teacher|room` with the clashes in the problem's `clashes` member); a race that
