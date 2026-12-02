@@ -2709,6 +2709,129 @@
         "tags" : [ "feed" ]
       }
     },
+    "/api/v1/me/fees/balances" : {
+      "get" : {
+        "operationId" : "listMyChildrenFeeBalances",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ChildBalanceView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What each of the caller's children owes, per school: the open invoices only (children with nothing open are not listed). canPay is the caller's own can_pay_fees flag",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/me/fees/invoices" : {
+      "get" : {
+        "operationId" : "listMyChildrenInvoices",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageGuardianInvoiceSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The invoices of the caller's children (ISSUED, PARTIALLY_PAID, PAID, OVERDUE), newest first, optionally of one child. A child the caller may not see fees of yields an empty list",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/me/fees/invoices/{invoiceId}" : {
+      "get" : {
+        "operationId" : "getMyChildInvoice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "invoiceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GuardianInvoiceView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One invoice of the caller's child with its lines and instalments (no discount reason). 404 fee.invoice_not_found for anybody who may not see it and for an unknown id alike",
+        "tags" : [ "fees" ]
+      }
+    },
     "/api/v1/me/guardian-links" : {
       "post" : {
         "operationId" : "redeemGuardianInvitation",
@@ -10838,6 +10961,1005 @@
         "tags" : [ "announcements" ]
       }
     },
+    "/api/v1/schools/{schoolId}/assignments" : {
+      "post" : {
+        "operationId" : "createAssignment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssignmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignmentView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Sets an assignment for a class: an ACTIVE LEAD or CO_TEACHER of the class (any of its subjects, or none), or its SUBJECT_TEACHER for their own subject only (403 assignments.not_allowed otherwise; 404 class.not_found when the class is not visible). mode DRAFT (default) or PUBLISH (SCHEDULED when publishAt is in the future). Text is plain text. Late policy: allowLate (default true) and lateUntil; maxAttempts (default 1). targetStudentIds names a subset of the class's ACTIVE students (400 assignments.target_invalid). Files are READY uploads of purpose ASSIGNMENT of the caller (409 media.scan_pending / media.quarantined while a document is scanned or was rejected). 400 assignments.* validation codes, 429 assignments.rate_limited",
+        "tags" : [ "assignments" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}" : {
+      "delete" : {
+        "operationId" : "deleteAssignment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Deletes a DRAFT or SCHEDULED assignment (nobody has seen it) with its files; a published one is closed or archived. 409 assignments.invalid_state",
+        "tags" : [ "assignments" ]
+      },
+      "get" : {
+        "operationId" : "getAssignment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignmentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One assignment as the caller may see it (see the list). targetStudentIds only for the class's reviewing teachers. 404 assignments.not_found for everybody else, classmates who are not addressed included",
+        "tags" : [ "assignments" ]
+      },
+      "patch" : {
+        "operationId" : "updateAssignment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssignmentUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignmentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Edits an assignment (its reviewing teachers). A DRAFT or SCHEDULED one changes in every field; a published one only title, instructions, dueAt, allowLate, lateUntil, maxAttempts (never lower: 409 assignments.attempts_lower) and files (409 assignments.published_locked for the rest). 409 assignments.invalid_state when ARCHIVED",
+        "tags" : [ "assignments" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/archive" : {
+      "post" : {
+        "operationId" : "archiveAssignment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignmentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Archives a PUBLISHED or CLOSED assignment: students and guardians no longer see it, its reviewers do. 409 assignments.invalid_state",
+        "tags" : [ "assignments" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/close" : {
+      "post" : {
+        "operationId" : "closeAssignment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignmentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Stops accepting work on a PUBLISHED assignment (CLOSED). 409 assignments.invalid_state",
+        "tags" : [ "assignments" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/objectives" : {
+      "get" : {
+        "operationId" : "listAssignmentObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumObjectiveTag"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The learning objectives of an assignment (curriculum tags), for whoever may read the assignment; empty while the school has the curriculum feature off. 404 assignments.not_found",
+        "tags" : [ "assignments" ]
+      },
+      "put" : {
+        "operationId" : "replaceAssignmentObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssignmentObjectivesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumObjectiveTag"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Makes the assignment's learning objectives exactly the given ones (its reviewing teachers; 403 curriculum.tag_denied for other readers, 403 curriculum.feature_disabled while the school has the curriculum off). 422 curriculum.too_many_tags / objective_unavailable",
+        "tags" : [ "assignments" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/publish" : {
+      "post" : {
+        "operationId" : "publishAssignment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssignmentPublishRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignmentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Publishes a DRAFT or SCHEDULED assignment now, or schedules it at publishAt when that is in the future. The addressed students and their guardians are told (generic text). 409 assignments.invalid_state, 400 assignments.due_in_past / due_before_publish",
+        "tags" : [ "assignments" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/reopen" : {
+      "post" : {
+        "operationId" : "reopenAssignment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignmentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Accepts work again on a CLOSED assignment (PUBLISHED). 409 assignments.invalid_state",
+        "tags" : [ "assignments" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/students/{studentId}/mark" : {
+      "delete" : {
+        "operationId" : "unmarkStudentSubmission",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Takes a MISSING or EXCUSED mark back. 404 assignments.submission_not_found when there is none",
+        "tags" : [ "assignments" ]
+      },
+      "put" : {
+        "operationId" : "markStudentSubmission",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubmissionMarkRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubmissionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A reviewing teacher marks an addressed student who handed nothing in as MISSING or EXCUSED (an unsubmitted draft of theirs is discarded). 409 assignments.mark_not_allowed once something was handed in, 404 assignments.student_not_found",
+        "tags" : [ "assignments" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/students/{studentId}/submissions" : {
+      "get" : {
+        "operationId" : "listStudentSubmissions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SubmissionView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The attempts of one student at the assignment, oldest first, as far as the caller may read them (the student and their guardians: every attempt; the reviewing teachers: those handed in). Nothing readable is an empty list",
+        "tags" : [ "assignments" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions" : {
+      "get" : {
+        "operationId" : "listAssignmentSubmissions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageSubmissionRosterEntry"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The assignment's addressed students with their latest handed-in attempt (state NOT_STARTED, SUBMITTED, RETURNED, RESUBMIT_REQUESTED, EXCUSED or MISSING; a draft is invisible to teachers), keyset paged by student: the assignment's reviewing teachers only (403 assignments.not_allowed for others who see the assignment)",
+        "tags" : [ "assignments" ]
+      },
+      "post" : {
+        "operationId" : "createSubmission",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubmissionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubmissionView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Starts an attempt for the caller (a student) or for the child studentId (a guardian with an ACTIVE, unrestricted link that allows academics; the attempt records who handed it in). Idempotent by clientOpId (no Idempotency-Key header): the same id again returns the attempt that already exists, whatever else was sent. mode DRAFT (default) or SUBMIT. Only while the assignment is PUBLISHED and before its deadline, or after it when late work is allowed (409 assignments.closed / past_due; the attempt is marked late). Only the first attempt, or a new one after the teacher asked for a resubmission and attempts are left (409 assignments.attempt_in_progress / already_submitted / attempt_closed / marked_by_teacher / no_attempts_left). Files are READY uploads of purpose SUBMISSION of the caller of the kinds the assignment accepts (409 media.scan_pending / media.quarantined for a document that is scanned or rejected). 403 assignments.not_allowed for everybody who is not that student or their guardian",
+        "tags" : [ "assignments" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}" : {
+      "get" : {
+        "operationId" : "getSubmission",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "submissionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubmissionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One attempt. 404 assignments.submission_not_found for everybody who may not read it, classmates included",
+        "tags" : [ "assignments" ]
+      },
+      "patch" : {
+        "operationId" : "updateSubmission",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "submissionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubmissionUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubmissionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Edits a DRAFT attempt (the student or their guardian; 409 assignments.not_draft otherwise, 409 assignments.closed / past_due when the assignment no longer accepts work)",
+        "tags" : [ "assignments" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}/review" : {
+      "post" : {
+        "operationId" : "reviewSubmission",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "submissionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubmissionReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubmissionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A reviewing teacher RETURNs a handed-in attempt with feedback, or asks for a resubmission (REQUEST_RESUBMISSION: a new attempt can then be started while attempts are left; 409 assignments.no_attempts_left raises with maxAttempts first). The student and their guardians are told (generic text). 409 assignments.not_submitted",
+        "tags" : [ "assignments" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}/submit" : {
+      "post" : {
+        "operationId" : "submitSubmission",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "submissionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubmissionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Hands a DRAFT attempt in (the student or their guardian). Handing in what is already handed in returns it unchanged. 400 assignments.submission_empty, 409 assignments.closed / past_due",
+        "tags" : [ "assignments" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/attendance/credentials" : {
       "get" : {
         "operationId" : "listAttendanceCredentials",
@@ -12168,6 +13290,75 @@
         },
         "summary" : "Archive a class: it stays readable and keeps its members, but its roster can no longer change",
         "tags" : [ "classes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/assignments" : {
+      "get" : {
+        "operationId" : "listClassAssignments",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SCHEDULED", "PUBLISHED", "CLOSED", "ARCHIVED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageAssignmentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The assignments of a class that the caller may see, newest first, keyset paged: the class's reviewing teachers every status (drafts only they), its other teachers and managers every status but DRAFT, the students addressed and their guardians only PUBLISHED and CLOSED ones. An optional status filter",
+        "tags" : [ "assignments" ]
       }
     },
     "/api/v1/schools/{schoolId}/classes/{classId}/attendance" : {
@@ -15809,6 +17000,2312 @@
         },
         "summary" : "What the caller may do in the feed of the school, or of one class when classId is given (for menus and buttons; the API stays the authority)",
         "tags" : [ "feed" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/assignments" : {
+      "get" : {
+        "operationId" : "listFeeAssignments",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "feeStructureId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "ENDED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageAssignmentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Fee assignments, newest first, optionally of one student, structure or status (school.fees.read)",
+        "tags" : [ "fees" ]
+      },
+      "post" : {
+        "operationId" : "createFeeAssignment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssignmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignmentView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Assigns an ACTIVE structure to an ACTIVE student for the structure's year (school.fees.manage). 404 fee.student_not_found, 409 fee.structure_not_active, fee.assignment_exists, fee.plan_inactive, 400 fee.optional_item_invalid",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/assignments/bulk" : {
+      "post" : {
+        "operationId" : "bulkAssignFeeStructure",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BulkAssignmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BulkAssignmentResult"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Assigns the structure to every ACTIVE student of a grade or class that has no ACTIVE assignment for the year (school.fees.manage); students already assigned are counted, not changed. 400 fee.bulk_target_invalid, fee.grade_invalid",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/assignments/{assignmentId}" : {
+      "get" : {
+        "operationId" : "getFeeAssignment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignmentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One fee assignment (school.fees.read). 404 fee.assignment_not_found",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/assignments/{assignmentId}/end" : {
+      "post" : {
+        "operationId" : "endFeeAssignment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignmentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Ends an assignment (school.fees.manage): the student is not billed by later runs; issued invoices stay. Idempotent",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/assignments/{assignmentId}/optional-items" : {
+      "put" : {
+        "operationId" : "setFeeAssignmentOptionalItems",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OptionalItemsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignmentView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Replaces the optional structure items (transport, meals) the student takes (school.fees.manage); invoices already issued are not touched. 409 fee.assignment_ended, 400 fee.optional_item_invalid",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/discounts" : {
+      "get" : {
+        "operationId" : "listFeeDiscounts",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageDiscountView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Discounts, newest first, optionally of one student or status ACTIVE or ENDED (school.fees.read). The reason code is shown to finance staff only",
+        "tags" : [ "fees" ]
+      },
+      "post" : {
+        "operationId" : "createFeeDiscount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DiscountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscountView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Gives a student a PERCENT or FIXED discount with a reason code, on one fee item or on every line (school.fees.manage); the creator is the approver. 400 fee.discount_invalid, 404 fee.student_not_found, fee.item_not_found",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/discounts/{discountId}/end" : {
+      "post" : {
+        "operationId" : "endFeeDiscount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "discountId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscountView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Ends a discount (school.fees.manage): later invoices are not reduced by it. Idempotent",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/invoices" : {
+      "get" : {
+        "operationId" : "listFeeInvoices",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE", "VOID", "CANCELLED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "runId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "dueFrom",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "dueTo",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageInvoiceSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's invoices, newest first, by student, status, run or due date (school.fees.read). Drafts are not listed",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/invoices/{invoiceId}" : {
+      "get" : {
+        "operationId" : "getFeeInvoice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "invoiceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InvoiceView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One invoice with its lines and instalments (school.fees.read). A discount shows as an amount, never its reason. 404 fee.invoice_not_found",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/invoices/{invoiceId}/cancel" : {
+      "post" : {
+        "operationId" : "cancelFeeInvoice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "invoiceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancelInvoiceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InvoiceView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Cancels an ISSUED or OVERDUE invoice that nothing was paid on, with a reason code (school.fees.manage). Its billing period stays used: a rerun does not bill it again. 409 fee.invoice_not_cancellable",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/items" : {
+      "get" : {
+        "operationId" : "listFeeItems",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "active",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageFeeItemView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's fee items, newest first (school.fees.read); active filters retired items",
+        "tags" : [ "fees" ]
+      },
+      "post" : {
+        "operationId" : "createFeeItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeItemView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Adds a fee item (school.fees.manage). The amount is in minor units of the school's currency (its country's). 400 fee.name_required, fee.amount_invalid, fee.year_invalid, fee.period_invalid",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/items/{itemId}" : {
+      "get" : {
+        "operationId" : "getFeeItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeItemView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One fee item (school.fees.read). 404 fee.item_not_found",
+        "tags" : [ "fees" ]
+      },
+      "patch" : {
+        "operationId" : "updateFeeItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeItemUpdate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeItemView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Renames, re-prices or retires a fee item (school.fees.manage). Invoices already issued keep their amounts",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/payment-plans" : {
+      "get" : {
+        "operationId" : "listPaymentPlans",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "active",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPagePaymentPlanView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's payment plans (instalments within one invoice), newest first (school.fees.read)",
+        "tags" : [ "fees" ]
+      },
+      "post" : {
+        "operationId" : "createPaymentPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaymentPlanRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentPlanView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Creates a payment plan of 1 to 12 instalments whose shares add up to 10,000 basis points (school.fees.manage). 400 fee.plan_invalid",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/payment-plans/{planId}" : {
+      "get" : {
+        "operationId" : "getPaymentPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentPlanView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One payment plan (school.fees.read). 404 fee.plan_not_found",
+        "tags" : [ "fees" ]
+      },
+      "patch" : {
+        "operationId" : "updatePaymentPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaymentPlanUpdate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentPlanView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Renames or retires a payment plan (school.fees.manage); its instalments cannot change (create a new plan)",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/roles" : {
+      "get" : {
+        "operationId" : "listFeeRoles",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FeeRoleView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's bursars and finance managers (school.staff.manage)",
+        "tags" : [ "fees" ]
+      },
+      "post" : {
+        "operationId" : "assignFeeRole",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeRoleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FeeRoleView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Gives an ACTIVE staff member of the school the BURSAR or FINANCE_MANAGER role (school.staff.manage); idempotent. 400 fee.role_staff_required",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/roles/{userId}/{role}" : {
+      "delete" : {
+        "operationId" : "removeFeeRole",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "role",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BURSAR", "FINANCE_MANAGER" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FeeRoleView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Takes a finance role away from a person (school.staff.manage); idempotent",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/runs" : {
+      "get" : {
+        "operationId" : "listInvoiceRuns",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "trigger",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULE", "MANUAL" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "dryRun",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "QUEUED", "RUNNING", "DONE", "FAILED", "CANCELLED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageRunView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Invoice runs, newest first: scheduled ones, manual ones and dry runs (school.fees.read)",
+        "tags" : [ "fees" ]
+      },
+      "post" : {
+        "operationId" : "createInvoiceRun",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ManualRunRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A manual invoice run for the period that contains periodDate (school.fees.manage). dryRun=true counts what would be billed and writes nothing; a real run needs dryRunId of such a dry run (same period, at most 24 hours old: 409 fee.run_dry_run_required) and waits for a second person's approval (awaitingApproval) unless the school allows one person to do both, in which case it runs at once. 409 fee.run_in_progress, fee.structure_not_active, fee.run_no_items, 400 fee.run_period_invalid",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/runs/{runId}" : {
+      "get" : {
+        "operationId" : "getInvoiceRun",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "runId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One invoice run with its counts (school.fees.read). 404 fee.run_not_found",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/runs/{runId}/approve" : {
+      "post" : {
+        "operationId" : "approveInvoiceRun",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "runId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Approves a queued manual run (school.fees.manage) by somebody other than the requester (403 fee.second_person_required, unless the school allows one person) and runs it. 409 fee.run_state_invalid",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/runs/{runId}/cancel" : {
+      "post" : {
+        "operationId" : "cancelInvoiceRun",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "runId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Cancels a manual run that still waits for its approval (school.fees.manage). 409 fee.run_state_invalid",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/runs/{runId}/exceptions" : {
+      "get" : {
+        "operationId" : "listInvoiceRunExceptions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "runId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageRunExceptionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The students a run could not bill (NO_ASSIGNMENT), listed here and never in a notification (school.fees.read)",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/schedules" : {
+      "get" : {
+        "operationId" : "listFeeSchedules",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "feeStructureId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "ACTIVE", "PAUSED", "ENDED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageScheduleView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Billing schedules, newest first (school.fees.read)",
+        "tags" : [ "fees" ]
+      },
+      "post" : {
+        "operationId" : "createFeeSchedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ScheduleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScheduleView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Creates a DRAFT billing schedule that bills the structure's items of the same cycle (school.fees.manage). One live schedule per structure and cycle (409 fee.schedule_exists). 400 fee.schedule_invalid",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/schedules/{scheduleId}" : {
+      "get" : {
+        "operationId" : "getFeeSchedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "scheduleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScheduleView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One billing schedule (school.fees.read). 404 fee.schedule_not_found",
+        "tags" : [ "fees" ]
+      },
+      "patch" : {
+        "operationId" : "updateFeeSchedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "scheduleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ScheduleUpdate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScheduleView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Edits a DRAFT schedule (school.fees.manage); an activated schedule cannot change. 409 fee.schedule_not_draft",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/schedules/{scheduleId}/activate" : {
+      "post" : {
+        "operationId" : "activateFeeSchedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "scheduleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScheduleView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Activates a DRAFT schedule (school.fees.manage) by somebody other than its creator: 403 fee.second_person_required otherwise, unless the school switched fees.single_person_mode on or fees.second_approval off (the audit row is flagged). 409 fee.structure_not_active, fee.schedule_no_items, fee.schedule_no_periods, fee.schedule_state. After this the job invoices every period by itself",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/schedules/{scheduleId}/end" : {
+      "post" : {
+        "operationId" : "endFeeSchedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "scheduleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScheduleView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Ends a schedule for good (school.fees.manage); issued invoices stay. Idempotent",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/schedules/{scheduleId}/pause" : {
+      "post" : {
+        "operationId" : "pauseFeeSchedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "scheduleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScheduleView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Pauses an ACTIVE schedule (school.fees.manage); periods that fall in the pause are not back-billed. 409 fee.schedule_state",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/schedules/{scheduleId}/resume" : {
+      "post" : {
+        "operationId" : "resumeFeeSchedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "scheduleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScheduleView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Resumes a PAUSED schedule (school.fees.manage) with the same approval it already had. 409 fee.schedule_state, fee.schedule_no_periods",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/structures" : {
+      "get" : {
+        "operationId" : "listFeeStructures",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "academicYearId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "ACTIVE", "ARCHIVED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageFeeStructureView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's fee structures with their items, newest first (school.fees.read)",
+        "tags" : [ "fees" ]
+      },
+      "post" : {
+        "operationId" : "createFeeStructure",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeStructureRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeStructureView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Creates a DRAFT fee structure of one academic year, optionally for one grade and campus, with its items and their billing cycles (school.fees.manage). 400 fee.year_invalid, fee.grade_invalid, fee.campus_invalid, fee.items_duplicate, 404 fee.item_not_found, 409 fee.item_inactive",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/structures/{structureId}" : {
+      "get" : {
+        "operationId" : "getFeeStructure",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "structureId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeStructureView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One fee structure with its items (school.fees.read). 404 fee.structure_not_found",
+        "tags" : [ "fees" ]
+      },
+      "patch" : {
+        "operationId" : "updateFeeStructure",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "structureId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeStructureUpdate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeStructureView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Renames a structure or replaces its items (school.fees.manage); the items only while it is DRAFT (409 fee.structure_not_draft)",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/structures/{structureId}/activate" : {
+      "post" : {
+        "operationId" : "activateFeeStructure",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "structureId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeStructureView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "DRAFT to ACTIVE (school.fees.manage): assignments, schedules and runs need an ACTIVE structure. 409 fee.structure_not_draft, fee.structure_empty",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/structures/{structureId}/archive" : {
+      "post" : {
+        "operationId" : "archiveFeeStructure",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "structureId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeStructureView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Retires a structure (school.fees.manage); refused while a live schedule uses it (409 fee.structure_in_use). Assignments and invoices stay",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/students/{studentId}/statement" : {
+      "get" : {
+        "operationId" : "getFeeStatement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StatementView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Every invoice of one student of the school with the totals of the open ones (school.fees.read). 404 fee.student_not_found",
+        "tags" : [ "fees" ]
       }
     },
     "/api/v1/schools/{schoolId}/grade-levels" : {
@@ -22752,6 +26249,75 @@
         "tags" : [ "absence-reports" ]
       }
     },
+    "/api/v1/schools/{schoolId}/students/{studentId}/assignments" : {
+      "get" : {
+        "operationId" : "listStudentAssignments",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SCHEDULED", "PUBLISHED", "CLOSED", "ARCHIVED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageStudentAssignmentEntry"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A student's assignments with their latest attempt of each, newest first: the student themself, or a guardian with an ACTIVE, unrestricted link that allows academics. Only PUBLISHED and CLOSED assignments addressed to the student. 404 assignments.student_not_found for everybody else",
+        "tags" : [ "assignments" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/students/{studentId}/attendance" : {
       "get" : {
         "operationId" : "listStudentAttendance",
@@ -27154,6 +30720,227 @@
         },
         "required" : [ "planCode" ]
       },
+      "AssignmentFileView" : {
+        "type" : "object",
+        "description" : "One file: ids and variant names, never URLs (ask GET /media/{id}/url for a signed link)",
+        "properties" : {
+          "height" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "IMAGE", "VIDEO", "AUDIO", "DOCUMENT", "OTHER" ]
+          },
+          "mediaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mimeType" : {
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "variants" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "THUMB", "SMALL", "MEDIUM", "LARGE", "HLS_MASTER", "POSTER", "PDF_PREVIEW" ]
+            }
+          },
+          "width" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "kind", "mediaId", "mimeType", "variants" ]
+      },
+      "AssignmentObjectivesRequest" : {
+        "type" : "object",
+        "description" : "Makes the assignment's learning objectives exactly these (an empty list removes them all; at most 50). A new tag needs an objective of an ACTIVE curriculum version in force that the school may use; one the assignment already has stays",
+        "properties" : {
+          "objectiveIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
+          }
+        }
+      },
+      "AssignmentPublishRequest" : {
+        "type" : "object",
+        "description" : "Publishes a DRAFT (or SCHEDULED) assignment now, or at publishAt when that is in the future",
+        "properties" : {
+          "publishAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "AssignmentRequest" : {
+        "type" : "object",
+        "description" : "Assigns an ACTIVE fee structure to an ACTIVE student of the school for the structure's academic year. optionalItemIds are the optional structure items the student takes (transport, meals)",
+        "properties" : {
+          "effectiveOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "feeStructureId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "optionalItemIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          },
+          "paymentPlanId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "feeStructureId", "studentId" ]
+      },
+      "AssignmentUpdateRequest" : {
+        "type" : "object",
+        "description" : "Edits an assignment. A null field is unchanged; an empty instruction clears it; clearDueAt and clearLateUntil remove a date; mediaIds replaces the files. Once published only title, instructions, dueAt, allowLate, lateUntil, maxAttempts (not lower) and the files change; type, subject, submission types and targets change while the assignment is a DRAFT or SCHEDULED",
+        "properties" : {
+          "allowLate" : {
+            "type" : "boolean"
+          },
+          "assignToAll" : {
+            "type" : "boolean"
+          },
+          "assignmentType" : {
+            "type" : "string",
+            "enum" : [ "HOMEWORK", "CLASSWORK", "PROJECT", "REVISION", "OTHER" ]
+          },
+          "clearDueAt" : {
+            "type" : "boolean"
+          },
+          "clearLateUntil" : {
+            "type" : "boolean"
+          },
+          "dueAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "instructions" : {
+            "type" : "string",
+            "maxLength" : 8000,
+            "minLength" : 0
+          },
+          "lateUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "maxAttempts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mediaIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "publishAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "submissionTypes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "TEXT", "PHOTO", "FILE" ]
+            },
+            "maxItems" : 3,
+            "minItems" : 0
+          },
+          "targetStudentIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 500,
+            "minItems" : 0
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 1
+          }
+        }
+      },
+      "AssignmentView" : {
+        "type" : "object",
+        "properties" : {
+          "academicYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "effectiveOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "endedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "feeStructureId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "optionalItemIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "paymentPlanId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "ENDED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "academicYearId", "effectiveOn", "feeStructureId", "id", "optionalItemIds", "status", "studentId", "studentName" ]
+      },
       "AttachmentView" : {
         "type" : "object",
         "properties" : {
@@ -28034,6 +31821,51 @@
         },
         "required" : [ "createdAt", "id" ]
       },
+      "BulkAssignmentRequest" : {
+        "type" : "object",
+        "description" : "Assigns the structure to every ACTIVE student of a grade (those in an ACTIVE class of the structure's year, of the structure's campus when it has one) or of one class that has no ACTIVE assignment for the year yet. Exactly one of gradeLevelId and classId",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "effectiveOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "feeStructureId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "gradeLevelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "paymentPlanId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "feeStructureId" ]
+      },
+      "BulkAssignmentResult" : {
+        "type" : "object",
+        "properties" : {
+          "alreadyAssigned" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "assigned" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "considered" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "alreadyAssigned", "assigned", "considered" ]
+      },
       "CalendarCancelRequest" : {
         "type" : "object",
         "properties" : {
@@ -28691,6 +32523,17 @@
         },
         "required" : [ "createdAt", "id", "name", "schoolId", "status", "updatedAt", "version" ]
       },
+      "CancelInvoiceRequest" : {
+        "type" : "object",
+        "description" : "Cancels an invoice that nothing was paid on; the reason is a code",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "ERROR", "DUPLICATE", "WITHDRAWN", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
+      },
       "CategoryPatchRequest" : {
         "type" : "object",
         "properties" : {
@@ -28981,6 +32824,49 @@
           }
         },
         "required" : [ "displayName", "givenName", "linkId", "permissions", "primary", "relationshipType", "schools", "studentId" ]
+      },
+      "ChildBalanceView" : {
+        "type" : "object",
+        "description" : "What a child owes: the open invoices of one school. canPay reflects the guardian's own can_pay_fees flag",
+        "properties" : {
+          "canPay" : {
+            "type" : "boolean"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "nextDueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "openInvoices" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "outstandingMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "overdueMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "schoolName" : {
+            "type" : "string"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "canPay", "currencyCode", "openInvoices", "outstandingMinor", "overdueMinor", "schoolId", "schoolName", "studentId", "studentName" ]
       },
       "ChildClass" : {
         "type" : "object",
@@ -31162,6 +35048,19 @@
         },
         "required" : [ "description", "id", "levelId", "objectiveType", "subjectId", "topicId", "topicTitle", "versionId" ]
       },
+      "CurriculumObjectiveTag" : {
+        "type" : "object",
+        "properties" : {
+          "objective" : {
+            "$ref" : "#/components/schemas/CurriculumObjective"
+          },
+          "taggedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "objective", "taggedAt" ]
+      },
       "CurriculumPlatformVersion" : {
         "type" : "object",
         "description" : "A version as the platform administrator sees it, whatever its status",
@@ -31443,6 +35342,22 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageAssignmentView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AssignmentView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageAttendanceCredentialView" : {
         "type" : "object",
         "properties" : {
@@ -31699,6 +35614,70 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageDiscountView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DiscountView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageFeeItemView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeItemView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageFeeStructureView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeStructureView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageGuardianInvoiceSummary" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GuardianInvoiceSummary"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageGuardianLinkView" : {
         "type" : "object",
         "properties" : {
@@ -31738,6 +35717,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ImportRowView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageInvoiceSummary" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InvoiceSummary"
             }
           },
           "nextCursor" : {
@@ -31818,6 +35813,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/OrganizationResponse"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPagePaymentPlanView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PaymentPlanView"
             }
           },
           "nextCursor" : {
@@ -31955,6 +35966,38 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageRunExceptionView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RunExceptionView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageRunView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RunView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageSafeguardingIncidentSummary" : {
         "type" : "object",
         "properties" : {
@@ -31962,6 +36005,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SafeguardingIncidentSummary"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageScheduleView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScheduleView"
             }
           },
           "nextCursor" : {
@@ -32067,6 +36126,22 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageStudentAssignmentEntry" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StudentAssignmentEntry"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageStudentView" : {
         "type" : "object",
         "properties" : {
@@ -32074,6 +36149,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/StudentView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageSubmissionRosterEntry" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SubmissionRosterEntry"
             }
           },
           "nextCursor" : {
@@ -32443,6 +36534,97 @@
         },
         "required" : [ "date1904", "format", "formulaCells", "mergedRegions", "sheetNames" ]
       },
+      "DiscountRequest" : {
+        "type" : "object",
+        "description" : "A discount for one student: PERCENT (valueBps, 1 to 10,000) or FIXED (amountMinor), on one fee item or on every line. The reason is a code only; the approver is the person who creates it",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "feeItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "SIBLING", "SCHOLARSHIP", "STAFF_CHILD", "HARDSHIP", "OTHER" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PERCENT", "FIXED" ]
+          },
+          "validFrom" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "validTo" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "valueBps" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "reasonCode", "studentId", "type", "validFrom" ]
+      },
+      "DiscountView" : {
+        "type" : "object",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "approvedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "feeItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "SIBLING", "SCHOLARSHIP", "STAFF_CHILD", "HARDSHIP", "OTHER" ]
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PERCENT", "FIXED" ]
+          },
+          "validFrom" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "validTo" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "valueBps" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "approvedBy", "id", "reasonCode", "status", "studentId", "studentName", "type", "validFrom" ]
+      },
       "Document" : {
         "type" : "object",
         "properties" : {
@@ -32629,6 +36811,212 @@
           }
         },
         "required" : [ "enabled", "entitled", "flagEnabled", "flagSource", "key" ]
+      },
+      "FeeItemRequest" : {
+        "type" : "object",
+        "description" : "A thing a school charges for. amountMinor is in minor units of the school's currency; changing it affects invoices issued afterwards only",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "academicYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "TUITION", "TRANSPORT", "MEALS", "REGISTRATION", "UNIFORM", "OTHER" ]
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "amountMinor", "category", "name" ]
+      },
+      "FeeItemUpdate" : {
+        "type" : "object",
+        "description" : "Absent fields stay unchanged; active=false retires the item for new structures",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          }
+        }
+      },
+      "FeeItemView" : {
+        "type" : "object",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "academicYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "TUITION", "TRANSPORT", "MEALS", "REGISTRATION", "UNIFORM", "OTHER" ]
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "amountMinor", "category", "currencyCode", "id", "name" ]
+      },
+      "FeeRoleRequest" : {
+        "type" : "object",
+        "description" : "Gives an ACTIVE staff member of the school the BURSAR or the FINANCE_MANAGER role",
+        "properties" : {
+          "role" : {
+            "type" : "string",
+            "enum" : [ "BURSAR", "FINANCE_MANAGER" ]
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "role", "userId" ]
+      },
+      "FeeRoleView" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "grantedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "BURSAR", "FINANCE_MANAGER" ]
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "displayName", "grantedAt", "role", "userId" ]
+      },
+      "FeeStructureRequest" : {
+        "type" : "object",
+        "description" : "A fee structure of one academic year, optionally for one grade and one campus. Starts as DRAFT; items can be edited only while DRAFT",
+        "properties" : {
+          "academicYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "campusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "gradeLevelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StructureItemRequest"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "academicYearId", "name" ]
+      },
+      "FeeStructureUpdate" : {
+        "type" : "object",
+        "description" : "Absent fields stay unchanged; items replaces the whole list (DRAFT structures only)",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StructureItemRequest"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          }
+        }
+      },
+      "FeeStructureView" : {
+        "type" : "object",
+        "properties" : {
+          "academicYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "campusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "gradeLevelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StructureItemView"
+            }
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "ACTIVE", "ARCHIVED" ]
+          }
+        },
+        "required" : [ "academicYearId", "currencyCode", "id", "items", "name", "status" ]
       },
       "FeedAuthor" : {
         "type" : "object",
@@ -32858,6 +37246,138 @@
           }
         },
         "required" : [ "createdAt", "groupKind", "id", "memberCount", "postingPolicy", "proposedByMe", "status", "type" ]
+      },
+      "GuardianInvoiceSummary" : {
+        "type" : "object",
+        "properties" : {
+          "balanceMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "issueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "paidMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "schoolName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE", "VOID", "CANCELLED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "totalMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "balanceMinor", "currencyCode", "dueDate", "id", "issueDate", "number", "paidMinor", "schoolId", "schoolName", "status", "studentId", "studentName", "totalMinor" ]
+      },
+      "GuardianInvoiceView" : {
+        "type" : "object",
+        "description" : "An invoice of the guardian's child (no run, no discount reason)",
+        "properties" : {
+          "balanceMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "canPay" : {
+            "type" : "boolean"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "discountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InstallmentView"
+            }
+          },
+          "issueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InvoiceLineView"
+            }
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "paidMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "schoolName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE", "VOID", "CANCELLED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "subtotalMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "balanceMinor", "canPay", "currencyCode", "discountMinor", "dueDate", "id", "installments", "issueDate", "lines", "number", "paidMinor", "schoolId", "schoolName", "status", "studentId", "studentName", "subtotalMinor", "totalMinor" ]
       },
       "GuardianLabel" : {
         "type" : "object",
@@ -33235,6 +37755,47 @@
         },
         "required" : [ "payableId", "payableType" ]
       },
+      "InstallmentShare" : {
+        "type" : "object",
+        "description" : "One instalment of a plan: its share of the invoice in basis points (10,000 = all) and when it falls due, in days after the issue date",
+        "properties" : {
+          "dueOffsetDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "shareBps" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "dueOffsetDays", "shareBps" ]
+      },
+      "InstallmentView" : {
+        "type" : "object",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "paidMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "amountMinor", "dueDate", "id", "number", "paidMinor" ]
+      },
       "InvitationAcceptRequest" : {
         "type" : "object",
         "description" : "Set exactly one of token or code, and the same phone or email the code was sent to.",
@@ -33434,6 +37995,158 @@
           }
         },
         "required" : [ "relationshipType" ]
+      },
+      "InvoiceLineView" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "discountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "feeItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unitAmountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "description", "discountMinor", "id", "quantity", "totalMinor", "unitAmountMinor" ]
+      },
+      "InvoiceSummary" : {
+        "type" : "object",
+        "properties" : {
+          "balanceMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "issueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "paidMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE", "VOID", "CANCELLED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "totalMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "balanceMinor", "currencyCode", "dueDate", "id", "issueDate", "number", "paidMinor", "status", "studentId", "studentName", "totalMinor" ]
+      },
+      "InvoiceView" : {
+        "type" : "object",
+        "description" : "An invoice as the school's finance staff see it (a discount shows as an amount, never its reason)",
+        "properties" : {
+          "balanceMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "discountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InstallmentView"
+            }
+          },
+          "issueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InvoiceLineView"
+            }
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "paidMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "runId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE", "VOID", "CANCELLED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "subtotalMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "balanceMinor", "currencyCode", "discountMinor", "dueDate", "id", "installments", "issueDate", "lines", "number", "paidMinor", "status", "studentId", "studentName", "subtotalMinor", "totalMinor" ]
       },
       "IssueCodesRequest" : {
         "type" : "object",
@@ -33718,14 +38431,20 @@
           "canMessageStaff" : {
             "type" : "boolean"
           },
+          "canPayFees" : {
+            "type" : "boolean"
+          },
           "canReceiveNotifications" : {
             "type" : "boolean"
           },
           "canViewAcademics" : {
             "type" : "boolean"
+          },
+          "canViewFees" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "canAwardPoints", "canBookAndPay", "canGiveConsent", "canMessageStaff", "canReceiveNotifications", "canViewAcademics" ]
+        "required" : [ "canAwardPoints", "canBookAndPay", "canGiveConsent", "canMessageStaff", "canPayFees", "canReceiveNotifications", "canViewAcademics", "canViewFees" ]
       },
       "LoginCodeInfo" : {
         "type" : "object",
@@ -33772,6 +38491,36 @@
           }
         },
         "required" : [ "code" ]
+      },
+      "ManualRunRequest" : {
+        "type" : "object",
+        "description" : "A manual invoice run for the period that contains periodDate (a month, a term, the year, or once). A dry run counts what would happen and writes nothing. A real run needs dryRunId (a dry run of the same period, at most 24 hours old) and, unless the school switched the exception on, a second person's approval",
+        "properties" : {
+          "billingCycle" : {
+            "type" : "string",
+            "enum" : [ "ONCE", "MONTHLY", "TERMLY", "YEARLY" ]
+          },
+          "dryRun" : {
+            "type" : "boolean"
+          },
+          "dryRunId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "dueAfterDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "feeStructureId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "billingCycle", "dryRun", "feeStructureId", "periodDate" ]
       },
       "MarkConversationReadRequest" : {
         "type" : "object",
@@ -34837,6 +39586,21 @@
           }
         }
       },
+      "OptionalItemsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "optionalItemIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "optionalItemIds" ]
+      },
       "OrganizationResponse" : {
         "type" : "object",
         "properties" : {
@@ -35013,6 +39777,61 @@
         },
         "required" : [ "identifier", "password" ]
       },
+      "PaymentPlanRequest" : {
+        "type" : "object",
+        "description" : "A plan splits an invoice into 1 to 12 instalments; the shares add up to 10,000 basis points and the due offsets do not go back",
+        "properties" : {
+          "installments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InstallmentShare"
+            },
+            "maxItems" : 12,
+            "minItems" : 1
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "installments", "name" ]
+      },
+      "PaymentPlanUpdate" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          }
+        }
+      },
+      "PaymentPlanView" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InstallmentShare"
+            }
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "id", "installments", "name" ]
+      },
       "PaymentView" : {
         "type" : "object",
         "description" : "A payment as its payer sees it",
@@ -35167,10 +39986,16 @@
           "canMessageStaff" : {
             "type" : "boolean"
           },
+          "canPayFees" : {
+            "type" : "boolean"
+          },
           "canReceiveNotifications" : {
             "type" : "boolean"
           },
           "canViewAcademics" : {
+            "type" : "boolean"
+          },
+          "canViewFees" : {
             "type" : "boolean"
           }
         }
@@ -37764,6 +42589,102 @@
         },
         "required" : [ "duplicates", "invalid", "total", "valid" ]
       },
+      "RunExceptionView" : {
+        "type" : "object",
+        "description" : "A student a run could not bill; NO_ASSIGNMENT means an ACTIVE student of the structure's grade without an assignment",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "reasonCode", "studentId", "studentName" ]
+      },
+      "RunView" : {
+        "type" : "object",
+        "properties" : {
+          "approvalMode" : {
+            "type" : "string",
+            "enum" : [ "SECOND_PERSON", "SINGLE_PERSON", "DISABLED" ]
+          },
+          "approvedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "awaitingApproval" : {
+            "type" : "boolean"
+          },
+          "billingCycle" : {
+            "type" : "string",
+            "enum" : [ "ONCE", "MONTHLY", "TERMLY", "YEARLY" ]
+          },
+          "billingKey" : {
+            "type" : "string"
+          },
+          "dryRun" : {
+            "type" : "boolean"
+          },
+          "exceptionsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "feeStructureId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "finishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "invoicesCreated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "invoicesSkipped" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "issueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "requestedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "scheduleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "QUEUED", "RUNNING", "DONE", "FAILED", "CANCELLED" ]
+          },
+          "studentsConsidered" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "trigger" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULE", "MANUAL" ]
+          }
+        },
+        "required" : [ "awaitingApproval", "billingCycle", "billingKey", "dryRun", "exceptionsCount", "feeStructureId", "id", "invoicesCreated", "invoicesSkipped", "issueDate", "status", "studentsConsidered", "trigger" ]
+      },
       "SafeguardingAssignRequest" : {
         "type" : "object",
         "description" : "The assignee must be a safeguarding lead of the school (or a platform lead)",
@@ -38153,6 +43074,117 @@
           }
         },
         "required" : [ "firstName" ]
+      },
+      "ScheduleRequest" : {
+        "type" : "object",
+        "description" : "A periodic payment set-up: it bills the structure's items of the same cycle. dayOfMonth (1 to 28) is the issue day of a MONTHLY schedule; dueAfterDays defaults to 14. Created as DRAFT",
+        "properties" : {
+          "cycle" : {
+            "type" : "string",
+            "enum" : [ "ONCE", "MONTHLY", "TERMLY", "YEARLY" ]
+          },
+          "dayOfMonth" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dueAfterDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "endsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "feeStructureId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startsOn" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "cycle", "feeStructureId", "startsOn" ]
+      },
+      "ScheduleUpdate" : {
+        "type" : "object",
+        "description" : "Edits a DRAFT schedule; absent fields stay unchanged",
+        "properties" : {
+          "dayOfMonth" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dueAfterDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "endsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "startsOn" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "ScheduleView" : {
+        "type" : "object",
+        "properties" : {
+          "activationMode" : {
+            "type" : "string",
+            "enum" : [ "SECOND_PERSON", "SINGLE_PERSON", "DISABLED" ]
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "approvedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "cycle" : {
+            "type" : "string",
+            "enum" : [ "ONCE", "MONTHLY", "TERMLY", "YEARLY" ]
+          },
+          "dayOfMonth" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dueAfterDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "endsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "feeStructureId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nextRunOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "startsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "ACTIVE", "PAUSED", "ENDED" ]
+          }
+        },
+        "required" : [ "createdBy", "cycle", "dayOfMonth", "dueAfterDays", "feeStructureId", "id", "startsOn", "status" ]
       },
       "SchoolConfigurationResponse" : {
         "type" : "object",
@@ -39313,6 +44345,54 @@
         },
         "required" : [ "recipientUserId" ]
       },
+      "StatementTotals" : {
+        "type" : "object",
+        "properties" : {
+          "balanceMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "overdueMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "paidMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "balanceMinor", "overdueMinor", "paidMinor", "totalMinor" ]
+      },
+      "StatementView" : {
+        "type" : "object",
+        "description" : "Every invoice of one student at the school (newest first) with the totals of the open ones",
+        "properties" : {
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "invoices" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InvoiceSummary"
+            }
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "totals" : {
+            "$ref" : "#/components/schemas/StatementTotals"
+          }
+        },
+        "required" : [ "invoices", "studentId", "studentName", "totals" ]
+      },
       "StaticScanRequest" : {
         "type" : "object",
         "description" : "A teacher scans a student's card for a class roll. status: PRESENT (default) or LATE; nothing else (a scan never marks absent). clientOpId: a UUID the app keeps per scan, so a retry or an offline replay applies once",
@@ -39451,6 +44531,76 @@
           }
         },
         "required" : [ "author", "expiresAt", "id", "publishedAt", "schoolId", "scope", "status", "tags" ]
+      },
+      "StructureItemRequest" : {
+        "type" : "object",
+        "properties" : {
+          "billingCycle" : {
+            "type" : "string",
+            "enum" : [ "ONCE", "MONTHLY", "TERMLY", "YEARLY" ]
+          },
+          "feeItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "optional" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "billingCycle", "feeItemId" ]
+      },
+      "StructureItemView" : {
+        "type" : "object",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "billingCycle" : {
+            "type" : "string",
+            "enum" : [ "ONCE", "MONTHLY", "TERMLY", "YEARLY" ]
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "TUITION", "TRANSPORT", "MEALS", "REGISTRATION", "UNIFORM", "OTHER" ]
+          },
+          "feeItemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "optional" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "amountMinor", "billingCycle", "category", "feeItemId", "id", "name", "optional" ]
+      },
+      "StudentAssignmentEntry" : {
+        "type" : "object",
+        "description" : "An assignment in a student's list with the student's latest attempt (null when nothing was started)",
+        "properties" : {
+          "assignment" : {
+            "$ref" : "#/components/schemas/AssignmentView"
+          },
+          "attempts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "canStartAttempt" : {
+            "type" : "boolean",
+            "description" : "Whether a new attempt can be started now (none open, attempts left or no attempt yet, not marked by a teacher)"
+          },
+          "latest" : {
+            "$ref" : "#/components/schemas/SubmissionView"
+          }
+        },
+        "required" : [ "assignment" ]
       },
       "StudentBadgeView" : {
         "type" : "object",
@@ -39772,6 +44922,193 @@
           }
         },
         "required" : [ "active", "id", "name" ]
+      },
+      "SubmissionCapabilities" : {
+        "type" : "object",
+        "description" : "What the caller may do with this attempt",
+        "properties" : {
+          "canEdit" : {
+            "type" : "boolean"
+          },
+          "canMark" : {
+            "type" : "boolean"
+          },
+          "canReview" : {
+            "type" : "boolean"
+          },
+          "canSubmit" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SubmissionMarkRequest" : {
+        "type" : "object",
+        "description" : "Marks a student who handed nothing in as MISSING or EXCUSED",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "MISSING", "EXCUSED" ]
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "SubmissionRequest" : {
+        "type" : "object",
+        "description" : "Starts a submission for the caller (a student) or for the child named by studentId (a guardian with an ACTIVE, unrestricted link that allows academics). clientOpId is the idempotency key of the user's action: the same id again returns the attempt that was already created, whatever the client sent this time. mode DRAFT (default) keeps the work private to the student and their guardians; SUBMIT hands it in. Files are READY uploads of purpose SUBMISSION (context SCHOOL) of the caller",
+        "properties" : {
+          "clientOpId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mediaIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMIT" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "textContent" : {
+            "type" : "string",
+            "maxLength" : 20000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "clientOpId" ]
+      },
+      "SubmissionReviewRequest" : {
+        "type" : "object",
+        "description" : "A teacher's decision on a SUBMITTED attempt: RETURN it with feedback, or REQUEST_RESUBMISSION (a new attempt can then be started while attempts are left; feedback tells what to change)",
+        "properties" : {
+          "action" : {
+            "type" : "string",
+            "enum" : [ "RETURN", "REQUEST_RESUBMISSION" ]
+          },
+          "feedback" : {
+            "type" : "string",
+            "maxLength" : 8000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "action" ]
+      },
+      "SubmissionRosterEntry" : {
+        "type" : "object",
+        "description" : "A student of an assignment as the teacher sees them: the latest attempt, or NOT_STARTED",
+        "properties" : {
+          "attempts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "latest" : {
+            "$ref" : "#/components/schemas/SubmissionView"
+          },
+          "state" : {
+            "type" : "string"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "state", "studentId" ]
+      },
+      "SubmissionUpdateRequest" : {
+        "type" : "object",
+        "description" : "Edits a DRAFT submission. A null field is unchanged; empty text clears it; mediaIds replaces the files",
+        "properties" : {
+          "mediaIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "textContent" : {
+            "type" : "string",
+            "maxLength" : 20000,
+            "minLength" : 0
+          }
+        }
+      },
+      "SubmissionView" : {
+        "type" : "object",
+        "description" : "One attempt of a student. Feedback is shown to the student, their guardians and the class's reviewing teachers; a DRAFT only to the student and their guardians",
+        "properties" : {
+          "assignmentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "attemptNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "capabilities" : {
+            "$ref" : "#/components/schemas/SubmissionCapabilities"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "feedback" : {
+            "type" : "string"
+          },
+          "files" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AssignmentFileView"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "late" : {
+            "type" : "boolean"
+          },
+          "returnedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMITTED", "RETURNED", "RESUBMIT_REQUESTED", "EXCUSED", "MISSING" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "submittedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "submittedByRole" : {
+            "type" : "string",
+            "description" : "Role of the person who handed it in: STUDENT or GUARDIAN"
+          },
+          "textContent" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "assignmentId", "capabilities", "createdAt", "files", "id", "status", "studentId" ]
       },
       "SubscriptionResponse" : {
         "type" : "object",

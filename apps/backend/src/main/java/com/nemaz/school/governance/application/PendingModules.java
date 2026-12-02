@@ -26,6 +26,8 @@ public final class PendingModules {
 			Map.entry("calendar", "events, participants and answers; personal events"),
 			Map.entry("communications", "announcements written, recipients, acknowledgements, SMS opt-outs"),
 			Map.entry("engagement", "the append-only points ledger, balances and badges of students"),
+			Map.entry("fees", "fee assignments, discounts, invoices and statements of students (financial records with a child's data, M31a; "
+					+ "counsel decides their period)"),
 			Map.entry("feed", "posts, comments, reactions, views, stories and tags (moderation evidence holds, U-27)"),
 			Map.entry("imports", "staged roster rows with children's data (already purged by imports.purge-rows)"),
 			Map.entry("media", "uploads and their uploader; files are erased through their owning module's hook"),

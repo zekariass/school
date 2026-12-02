@@ -20,6 +20,12 @@ public enum GuardianPermission {
 	GIVE_CONSENT,
 
 	/** Marketplace bookings and payments (P4/P5). */
-	BOOK_AND_PAY
+	BOOK_AND_PAY,
+
+	/** The child's school fee invoices and balances (M31a). */
+	VIEW_FEES,
+
+	/** Paying the child's school fees and claiming a payment made elsewhere (M31b, M31c). */
+	PAY_FEES
 
 }
