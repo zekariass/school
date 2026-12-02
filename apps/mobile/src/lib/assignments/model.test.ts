@@ -18,6 +18,7 @@ import {
   needsConnection,
   phoneCanHandIn,
   rosterActions,
+  studentRefs,
   summarizeRoster,
   viewerOf,
   workGroup,
@@ -161,6 +162,23 @@ describe('whose page it is', () => {
   });
   it('is only a reader otherwise', () => {
     expect(viewerOf(assignment(), [{ type: 'STAFF', schoolId: 'sc1' }], undefined)).toEqual({ kind: 'reader' });
+  });
+});
+
+describe('the schools of a student', () => {
+  it('lists each school once with the student id', () => {
+    expect(
+      studentRefs([
+        { type: 'STUDENT', schoolId: 'a', schoolName: 'A', studentId: 's1' },
+        { type: 'STUDENT', schoolId: 'a', schoolName: 'A', studentId: 's1' },
+        { type: 'TEACHER', schoolId: 'b', schoolName: 'B' },
+        { type: 'STUDENT', schoolId: 'c', schoolName: 'C' },
+        { type: 'STUDENT', schoolId: 'd', schoolName: 'D', studentId: 's4' },
+      ]),
+    ).toEqual([
+      { schoolId: 'a', schoolName: 'A', studentId: 's1' },
+      { schoolId: 'd', schoolName: 'D', studentId: 's4' },
+    ]);
   });
 });
 

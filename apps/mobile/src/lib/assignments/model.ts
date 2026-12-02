@@ -157,6 +157,24 @@ export interface MembershipLike {
   studentId?: string | undefined;
 }
 
+export interface StudentRef {
+  schoolId: string;
+  schoolName: string;
+  studentId: string;
+}
+
+/** The student's own (school, student id) pairs from `/me` memberships, each school once (a transfer may leave two). */
+export function studentRefs(memberships: readonly (MembershipLike & { schoolName?: string | undefined })[] | undefined): StudentRef[] {
+  const seen = new Set<string>();
+  const out: StudentRef[] = [];
+  for (const membership of memberships ?? []) {
+    if (membership.type !== 'STUDENT' || !membership.studentId || seen.has(membership.schoolId)) continue;
+    seen.add(membership.schoolId);
+    out.push({ schoolId: membership.schoolId, schoolName: membership.schoolName ?? '', studentId: membership.studentId });
+  }
+  return out;
+}
+
 export interface ChildLike {
   studentId: string;
   givenName: string;

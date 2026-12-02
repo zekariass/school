@@ -21,11 +21,10 @@
  * - One live hand-in per line (assignment and student): a second one is not queued behind it.
  */
 
-import { DEFAULT_MAX_AUTO_RETRY_MS, retryDelayMs, type SendProblem } from '@/lib/messaging/outbox';
+import { DEFAULT_MAX_AUTO_RETRY_MS, classifyFailure as classifyHttpFailure, retryDelayMs, type SendProblem } from '@/lib/messaging/outbox';
 
 import type { Submission } from './types';
 
-export { classifyFailure } from '@/lib/messaging/outbox';
 export type { SendProblem } from '@/lib/messaging/outbox';
 
 /** A picture on the device, already converted to JPEG, waiting for a connection to be uploaded. */
@@ -101,6 +100,14 @@ export type SendOutcome =
   | { kind: 'sent'; result: Submission }
   | { kind: 'retry'; retryAfterMs?: number | undefined; problem?: SendProblem | undefined }
   | { kind: 'final'; problem: SendProblem };
+
+/**
+ * Sorts a failed HTTP call into retry or final (the messaging outbox's rule, shared): `status` is undefined when there was no
+ * answer at all (offline, timeout).
+ */
+export function classifyFailure(failure: Parameters<typeof classifyHttpFailure>[0]): Exclude<SendOutcome, { kind: 'sent' }> {
+  return classifyHttpFailure(failure) as Exclude<SendOutcome, { kind: 'sent' }>;
+}
 
 /** What the transport tells the outbox while it works, so a retry skips what was already done. */
 export interface SendHooks {
@@ -353,6 +360,7 @@ export class HandInOutbox {
     } else {
       const delay = retryDelayMs(current.attempts, outcome.retryAfterMs, this.random);
       this.replace(entry.clientOpId, { status: 'waiting', stage: undefined, nextAttemptAt: this.now() + delay, problem: outcome.problem });
+      this.pump(this.find(entry.clientOpId)!);
     }
   }
 }

@@ -151,7 +151,7 @@ describe('offline: the same hand-in is repeated with the same clientOpId', () =>
   });
 
   it('gives up the automatic retries after the maximum age; a tap tries again', async () => {
-    const { outbox, harness, calls } = setup([{ kind: 'retry' }, { kind: 'sent', result: attempt() }], { maxAutoRetryMs: 60_000 });
+    const { outbox, harness, calls } = setup([{ kind: 'retry' }, { kind: 'retry' }, { kind: 'sent', result: attempt() }], { maxAutoRetryMs: 60_000 });
     outbox.enqueue(input);
     await flush();
     harness.advance(61_000);
@@ -161,7 +161,7 @@ describe('offline: the same hand-in is repeated with the same clientOpId', () =>
     expect(entry.gaveUp).toBe(true);
     outbox.retryNow('op1');
     await flush();
-    expect(calls.map((call) => call.clientOpId)).toEqual(['op1', 'op1']);
+    expect(calls.map((call) => call.clientOpId)).toEqual(['op1', 'op1', 'op1']);
     expect(outbox.getSnapshot()[0]!.status).toBe('sent');
   });
 });

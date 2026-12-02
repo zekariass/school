@@ -2832,6 +2832,199 @@
         "zone": "{zone} time",
         "unknownSubject": "Lesson"
       }
+    },
+    "assignments": {
+      "entry": {
+        "title": "My work",
+        "body": "What your teachers set, and what you handed in."
+      },
+      "mine": {
+        "title": "My work",
+        "school": "School",
+        "noSchoolTitle": "No school yet",
+        "noSchoolBody": "Your work appears here once you are a student of a school."
+      },
+      "child": {
+        "title": "Work",
+        "titleFor": "{name}'s work",
+        "open": "{name}'s work",
+        "hint": "What the teachers set and what was handed in. You can help a young child hand in work when the school allows it.",
+        "noAccessTitle": "No access",
+        "noAccessBody": "Your link to this child does not include their school work."
+      },
+      "class": {
+        "title": "Assignments",
+        "open": "Assignments",
+        "filter": "Show",
+        "all": "All",
+        "emptyTitle": "No assignments here",
+        "emptyBody": "Work set for this class will show up here.",
+        "webNote": "Read and review work here. Setting new work is done on the web."
+      },
+      "item": {
+        "title": "Assignment",
+        "notFoundTitle": "Nothing here",
+        "notFoundBody": "This assignment is not available to you.",
+        "child": "Child",
+        "forChild": "Work of {name}"
+      },
+      "type": {
+        "homework": "Homework",
+        "classwork": "Classwork",
+        "project": "Project",
+        "revision": "Revision",
+        "other": "Other"
+      },
+      "status": {
+        "draft": "Draft",
+        "scheduled": "Scheduled",
+        "published": "Published",
+        "closed": "Closed",
+        "archived": "Archived"
+      },
+      "state": {
+        "notStarted": "Not started",
+        "draft": "Draft",
+        "submitted": "Handed in",
+        "returned": "Returned",
+        "resubmitRequested": "Try again",
+        "excused": "Excused",
+        "missing": "Missing"
+      },
+      "stateHint": {
+        "notStarted": "Nothing has been handed in yet.",
+        "draft": "A draft that has not been handed in.",
+        "submitted": "Handed in. Waiting for the teacher.",
+        "returned": "The teacher looked at it and sent it back.",
+        "resubmitRequested": "The teacher asked for another try.",
+        "excused": "The teacher excused this work.",
+        "missing": "Marked as missing by the teacher."
+      },
+      "group": {
+        "todo": "To do",
+        "waiting": "Handed in",
+        "done": "Done",
+        "todoEmpty": "Nothing to do. Well done!",
+        "waitingEmpty": "Nothing is waiting for the teacher.",
+        "doneEmpty": "Nothing is finished yet."
+      },
+      "dueOn": "Due {when}",
+      "noDue": "No deadline",
+      "more": "Show more",
+      "late": {
+        "off": "Late work is not accepted.",
+        "on": "Late work is accepted and marked as late.",
+        "until": "Late work is accepted until {when}."
+      },
+      "attemptsAllowed": "You may try up to {max} times.",
+      "notAccepting": "This assignment is not taking work now.",
+      "closedNote": "This assignment is closed.",
+      "instructions": "Instructions",
+      "emptyTitle": "No assignments yet",
+      "emptyBody": "When a teacher sets work, it will show up here.",
+      "loadFailedTitle": "We couldn't load this",
+      "loadFailedBody": "Please try again in a moment.",
+      "offline": {
+        "title": "This needs a connection",
+        "body": "School work is children's own work, so it is never kept on the phone. Connect to the internet to see it."
+      },
+      "off": {
+        "title": "Assignments are not on",
+        "body": "This school has not turned assignments on."
+      },
+      "file": {
+        "label": "Photo {n} of {total}",
+        "document": "Document",
+        "documentHint": "Open this document on the web."
+      },
+      "attempts": {
+        "title": "Hand-ins",
+        "attempt": "Try {n}",
+        "submittedOn": "Handed in {when}",
+        "submittedLate": "Handed in late, {when}",
+        "byGuardian": "Handed in by a parent or guardian.",
+        "feedback": "Teacher's feedback"
+      },
+      "handIn": {
+        "title": "Hand in your work",
+        "finishTitle": "Finish and hand in",
+        "offlineHint": "You can take photos without internet. Your work is sent when the phone is online again, and the school's clock decides if it is on time.",
+        "textLabel": "Your answer",
+        "textPlaceholder": "Write your answer here",
+        "counter": "{used} of {max}",
+        "photos": "Photos",
+        "photosHint": "Up to {max} photos of your work.",
+        "onPhone": "Photo on this phone",
+        "keptPhoto": "Photo already added",
+        "remove": "Remove",
+        "submit": "Hand in",
+        "needSomething": "Write an answer or add a photo to hand in.",
+        "tooLong": "That is too long. The limit is {max} characters.",
+        "tooManyFiles": "Too many photos. The limit is {max}.",
+        "textNotAccepted": "This assignment does not take written answers.",
+        "photosNotAccepted": "This assignment does not take photos.",
+        "needsPdf": "This assignment asks for a PDF. Hand it in on the web.",
+        "discardTitle": "Leave without handing in?",
+        "discardBody": "Your answer and photos are not saved and will be lost.",
+        "keepEditing": "Keep working",
+        "discard": "Leave"
+      },
+      "outbox": {
+        "uploading": "Sending your photos…",
+        "sending": "Handing in…",
+        "sent": "Handed in.",
+        "waitingTitle": "Waiting to be sent",
+        "waitingBody": "There is no connection yet. Your work is kept in the app and will be sent when you are online again.",
+        "gaveUpTitle": "Not sent yet",
+        "gaveUpBody": "We could not send your work. Check your connection and try again.",
+        "failedTitle": "The school could not take this work",
+        "failed": "The work could not be handed in. You can change it and try again.",
+        "memoryNote": "Your work is kept only in the app's memory. If you close the app before it is sent, it is lost.",
+        "sendNow": "Send now",
+        "change": "Change and try again",
+        "giveUp": "Give up",
+        "giveUpTitle": "Give up this hand-in?",
+        "giveUpBody": "Your answer and photos will be deleted from this phone and nothing will be sent.",
+        "cardWaiting": "Waiting to be sent",
+        "cardFailed": "Not handed in"
+      },
+      "pending": {
+        "title": "Hand-ins waiting to be sent: {count}",
+        "body": "They are sent when the phone is online. Keep the app open until they are."
+      },
+      "review": {
+        "title": "{name}'s work",
+        "choose": "What to do",
+        "return": "Return",
+        "again": "Ask to try again",
+        "returnHint": "Send the work back with your feedback.",
+        "againHint": "The student can hand in another try, while tries are left.",
+        "feedbackLabel": "Feedback",
+        "feedbackHint": "The student and their guardians read this.",
+        "sendReturn": "Return with feedback",
+        "sendAgain": "Ask for another try",
+        "offline": "No connection. Try again when you are online.",
+        "failed": "We couldn't save that. Please try again."
+      },
+      "roster": {
+        "title": "Students",
+        "summary": "{handedIn} of {total} handed in, {toReview} to review",
+        "empty": "No students are addressed by this assignment.",
+        "unnamed": "Student",
+        "attemptsMade": "Tries so far: {n}",
+        "showWork": "Show work",
+        "hideWork": "Hide work",
+        "review": "Review",
+        "markExcused": "Excuse",
+        "markMissing": "Mark missing",
+        "takeBack": "Take back the mark",
+        "more": "Show more students",
+        "excuseTitle": "Excuse {name}?",
+        "missingTitle": "Mark {name} as missing?",
+        "markBody": "The student will see this. You can take it back later.",
+        "takeBackTitle": "Take back the mark for {name}?",
+        "takeBackBody": "The student can hand in work again."
+      }
     }
   },
   "schoolPicker": {
