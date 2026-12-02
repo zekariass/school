@@ -184,6 +184,21 @@ public final class Permissions {
 	 */
 	public static final String SCHOOL_PORTFOLIOS_REVIEW = "school.portfolios.review";
 
+	// --- t1 curriculum (M16a)
+
+	/**
+	 * Manage the national curriculum catalogue (education systems, versions, levels, subjects, topics, objectives; the editor
+	 * and the import are M16b) and read every version whatever its status. Platform administrators.
+	 */
+	public static final String PLATFORM_CURRICULUM_MANAGE = "platform.curriculum.manage";
+
+	/**
+	 * Manage how a school uses the curriculum (adoption and mapping of its grades and subjects, M16b) and browse the curriculum
+	 * of a school that has it switched on. Platform, country and organization administrators and school administrators; teachers
+	 * browse as school staff without it.
+	 */
+	public static final String SCHOOL_CURRICULUM_MANAGE = "school.curriculum.manage";
+
 	/** Every permission code, in seed order. */
 	public static final List<String> ALL = List.of(PLATFORM_ORGANIZATIONS_MANAGE, PLATFORM_SCHOOLS_MANAGE,
 			PLATFORM_SUBSCRIPTIONS_MANAGE, PLATFORM_FEATURES_MANAGE, PLATFORM_SETTINGS_MANAGE, PLATFORM_ROLES_MANAGE,
@@ -195,7 +210,7 @@ public final class Permissions {
 			SCHOOL_MODERATION_MANAGE, SCHOOL_SAFEGUARDING_READ, SCHOOL_SAFEGUARDING_MANAGE, PLATFORM_MODERATION_MANAGE,
 			PLATFORM_USERS_LOCK,
 			SCHOOL_PORTFOLIOS_REVIEW, PLATFORM_USERS_SEARCH, PLATFORM_SUPPORT_VIEW, PLATFORM_HEALTH_READ,
-			PLATFORM_ANALYTICS_READ, SCHOOL_TIMETABLE_MANAGE);
+			PLATFORM_ANALYTICS_READ, SCHOOL_TIMETABLE_MANAGE, PLATFORM_CURRICULUM_MANAGE, SCHOOL_CURRICULUM_MANAGE);
 
 	private Permissions() {
 	}
