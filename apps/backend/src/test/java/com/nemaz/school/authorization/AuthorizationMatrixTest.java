@@ -771,6 +771,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(calendarCases());
 		cases.addAll(portfolioCases());
 		cases.addAll(timetableCases());
+		cases.addAll(curriculumCases());
 		cases.addAll(assignmentCases());
 		return cases;
 	}
@@ -3152,6 +3153,93 @@ class AuthorizationMatrixTest {
 			this.jdbc.update("insert into rooms (id, school_id, name) values (?, ?, ?)", room, f.schoolA(), "Matrix room " + room);
 			return SCHOOLS + f.schoolA() + base + "/rooms/" + room + "/lessons";
 		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		return cases;
+	}
+
+	// ---- t1 curriculum: the objective picker and the platform catalogue (M16a) --------------------------------------
+
+	private UUID curriculumVersionA;
+
+	/**
+	 * School A gets SCHOOL_BASIC (which entitles the curriculum), the feature switched on for it and one small ACTIVE version of an
+	 * education system of its country (read from the school row). The plan and the override are removed after the run; the version
+	 * stays (reference data, only offered to schools whose feature is on).
+	 */
+	private UUID ensureCurriculum(Fixture f) {
+		boolean has = this.jdbc.queryForObject("select exists (select 1 from subscriptions where school_id = ? and status = 'ACTIVE')", Boolean.class,
+				f.schoolA());
+		if (!has) {
+			this.jdbc.update("insert into subscriptions (plan_id, subscriber_type, school_id, status) "
+					+ "select id, 'SCHOOL', ?, 'ACTIVE' from subscription_plans where code = 'SCHOOL_BASIC'", f.schoolA());
+			this.portfolioPlanAdded = true;
+		}
+		this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'curriculum', 'SCHOOL', ?, true "
+				+ "where not exists (select 1 from feature_overrides where feature_key = 'curriculum' and school_id = ?)", f.schoolA(), f.schoolA());
+		this.caches.getCache("school-configuration").clear();
+		if (this.curriculumVersionA == null) {
+			UUID system = Ids.newId();
+			this.jdbc.update("insert into education_systems (id, country_code, code, name) select ?, country_code, ?, 'Matrix system' from schools where id = ?",
+					system, "MATRIX_" + System.nanoTime(), f.schoolA());
+			UUID version = Ids.newId();
+			this.jdbc.update("insert into curriculum_versions (id, education_system_id, name, version_label, effective_from, status) "
+					+ "values (?, ?, 'Matrix curriculum', 'v1', current_date - 365, 'ACTIVE')", version, system);
+			UUID level = Ids.newId();
+			this.jdbc.update("insert into academic_levels (id, curriculum_version_id, code, name_i18n, sequence) values (?, ?, 'L1', '{\"en\":\"Level 1\"}'::jsonb, 1)",
+					level, version);
+			UUID subject = Ids.newId();
+			this.jdbc.update("insert into curriculum_subjects (id, curriculum_version_id, code, name_i18n) values (?, ?, 'S1', '{\"en\":\"Subject 1\"}'::jsonb)",
+					subject, version);
+			UUID topic = Ids.newId();
+			this.jdbc.update("insert into curriculum_topics (id, curriculum_version_id, curriculum_subject_id, academic_level_id, title_i18n, sequence) "
+					+ "values (?, ?, ?, ?, '{\"en\":\"Counting\"}'::jsonb, 1)", topic, version, subject, level);
+			this.jdbc.update("insert into learning_objectives (curriculum_version_id, curriculum_topic_id, code, description_i18n, sequence) "
+					+ "values (?, ?, 'O1', '{\"en\":\"Count to ten\"}'::jsonb, 1)", version, topic);
+			this.curriculumVersionA = version;
+		}
+		return this.curriculumVersionA;
+	}
+
+	private String curriculumUrl(Fixture f, String suffix) {
+		return SCHOOLS + f.schoolA() + "/curriculum" + suffix;
+	}
+
+	private UUID curriculumTopicA(UUID version) {
+		return this.jdbc.queryForObject("select id from curriculum_topics where curriculum_version_id = ?", UUID.class, version);
+	}
+
+	List<Case> curriculumCases() {
+		List<Case> cases = new ArrayList<>();
+		// who may browse: school staff (the three teachers) and the holders of school.curriculum.manage over school A (platform,
+		// country, organization and school administrators); a member who is not staff (students, the campus administrator, who only
+		// sees the school) gets 403; everybody who cannot see the school gets 404
+		Name[] browsers = { PLATFORM_ADMIN, COUNTRY_ADMIN_ET, ORG_ADMIN, SCHOOL_ADMIN_A, TEACHER_LEAD_A, TEACHER_SUBJECT_A, TEACHER_OTHER_A };
+		Name[] seeButCannotBrowse = { CAMPUS_ADMIN_A, STUDENT_A1, STUDENT_A2, STUDENT_FORMER_A };
+		Map<Name, Integer> browse = merge(allow(200, browsers), allow(403, seeButCannotBrowse));
+		cases.add(new Case("GET curriculum capabilities", HttpMethod.GET, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/capabilities");
+		}, null, allow(200, concat(browsers, seeButCannotBrowse)), 404));
+		cases.add(new Case("GET curriculum versions of a school", HttpMethod.GET, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/versions");
+		}, null, browse, 404));
+		cases.add(new Case("GET curriculum levels", HttpMethod.GET, (f) -> curriculumUrl(f, "/versions/" + ensureCurriculum(f) + "/levels"), null,
+				browse, 404));
+		cases.add(new Case("GET curriculum subjects", HttpMethod.GET, (f) -> curriculumUrl(f, "/versions/" + ensureCurriculum(f) + "/subjects"),
+				null, browse, 404));
+		cases.add(new Case("GET curriculum topics", HttpMethod.GET, (f) -> curriculumUrl(f, "/versions/" + ensureCurriculum(f) + "/topics"), null,
+				browse, 404));
+		cases.add(new Case("GET curriculum objectives of a topic", HttpMethod.GET, (f) -> {
+			UUID version = ensureCurriculum(f);
+			return curriculumUrl(f, "/versions/" + version + "/objectives?topicId=" + curriculumTopicA(version));
+		}, null, browse, 404));
+		cases.add(new Case("GET curriculum objective search", HttpMethod.GET, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/objectives/search?q=count");
+		}, null, browse, 404));
+		// the catalogue as the platform sees it, with drafts and licences: platform administrators only
+		cases.add(new Case("GET platform curriculum versions", HttpMethod.GET, (f) -> PLATFORM + "/curriculum/versions", null,
+				allow(200, PLATFORM_ADMIN)));
 		return cases;
 	}
 

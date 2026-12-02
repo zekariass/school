@@ -4107,6 +4107,66 @@
         "tags" : [ "platform-audit" ]
       }
     },
+    "/api/v1/platform/curriculum/versions" : {
+      "get" : {
+        "operationId" : "listPlatformCurriculumVersions",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "educationSystemId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageCurriculumPlatformVersion"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Every curriculum version whatever its status (DRAFT, ACTIVE, RETIRED), newest first, with its source, owner, licence and the number of levels, subjects, topics and objectives. Optional educationSystemId and status filters. platform.curriculum.manage (platform administrators)",
+        "tags" : [ "curriculum" ]
+      }
+    },
     "/api/v1/platform/definitions" : {
       "get" : {
         "operationId" : "getConfigurationDefinitions",
@@ -12331,6 +12391,429 @@
         },
         "summary" : "Reject a pending contribution with a reason the contributor sees (moderators). The photos are deleted. Audited; the contributor is notified",
         "tags" : [ "feed" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/curriculum/capabilities" : {
+      "get" : {
+        "operationId" : "getCurriculumCapabilities",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CurriculumCapabilities"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What the signed-in person may do with the curriculum of this school: enabled is false while the school has the feature off. 404 for somebody who cannot see the school",
+        "tags" : [ "curriculum" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/curriculum/objectives/search" : {
+      "get" : {
+        "operationId" : "searchCurriculumObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "versionId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subjectId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "levelId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageCurriculumObjective"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Search objectives by text (2 to 100 characters, matched against the code, the standard reference and every language of the description) in the versions that are in force today, so every hit can be used for a tag. Optional versionId, subjectId and levelId narrow it. 422 curriculum.search_invalid for a query that is too short or too long",
+        "tags" : [ "curriculum" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/curriculum/versions" : {
+      "get" : {
+        "operationId" : "listCurriculumVersions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "includeRetired",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumVersion"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The curriculum versions this school may browse, newest first: ACTIVE ones, plus RETIRED ones with includeRetired=true. A version is available when it belongs to the school's education system, or (when the school has none) to an international system or one of its country; effectiveToday tells which accept new tags. School staff and school.curriculum.manage holders of a school with the feature on; 404 unseen school, 403 feature off or not staff",
+        "tags" : [ "curriculum" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/levels" : {
+      "get" : {
+        "operationId" : "listCurriculumLevels",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumLevel"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The academic levels (national grades) of a version in teaching order (at most 200). 404 curriculum.version_not_found for a version the school may not browse",
+        "tags" : [ "curriculum" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/objectives" : {
+      "get" : {
+        "operationId" : "listCurriculumObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageCurriculumObjective"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The learning objectives directly under one topic, in teaching order, a page at a time",
+        "tags" : [ "curriculum" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/subjects" : {
+      "get" : {
+        "operationId" : "listCurriculumSubjects",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumSubject"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The subjects of a version (at most 200). 404 curriculum.version_not_found",
+        "tags" : [ "curriculum" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/topics" : {
+      "get" : {
+        "operationId" : "listCurriculumTopics",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subjectId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "levelId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "parentTopicId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageCurriculumTopic"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Topics of a version in teaching order, a page at a time. Without parentTopicId the top-level topics, with it the children of that topic; subjectId and levelId narrow it. hasChildren and objectiveCount let a tree picker decide what to open next",
+        "tags" : [ "curriculum" ]
       }
     },
     "/api/v1/schools/{schoolId}/events" : {
@@ -27214,6 +27697,276 @@
         },
         "required" : [ "code", "minorUnits", "name" ]
       },
+      "CurriculumCapabilities" : {
+        "type" : "object",
+        "description" : "What the signed-in person may do with the curriculum of a school: enabled is false while the school has the feature off (then nothing else is true); canBrowse for school staff and school.curriculum.manage holders",
+        "properties" : {
+          "canBrowse" : {
+            "type" : "boolean"
+          },
+          "canManage" : {
+            "type" : "boolean"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "canBrowse", "canManage", "enabled" ]
+      },
+      "CurriculumEducationSystem" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "countryCode" : {
+            "type" : "string",
+            "description" : "ISO 3166-1 alpha-2; absent for an international system"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "id", "name" ]
+      },
+      "CurriculumLevel" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "sequence" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typicalAgeMax" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typicalAgeMin" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "code", "id", "name", "sequence" ]
+      },
+      "CurriculumObjective" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "levelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "objectiveType" : {
+            "type" : "string",
+            "enum" : [ "OBJECTIVE", "COMPETENCY", "STANDARD" ]
+          },
+          "standardReference" : {
+            "type" : "string"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "topicId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "topicTitle" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "description", "id", "levelId", "objectiveType", "subjectId", "topicId", "topicTitle", "versionId" ]
+      },
+      "CurriculumPlatformVersion" : {
+        "type" : "object",
+        "description" : "A version as the platform administrator sees it, whatever its status",
+        "properties" : {
+          "educationSystem" : {
+            "$ref" : "#/components/schemas/CurriculumEducationSystem"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "levelCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "license" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "objectiveCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "owner" : {
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "ACTIVE", "RETIRED" ]
+          },
+          "subjectCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "topicCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "versionLabel" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "educationSystem", "effectiveFrom", "id", "levelCount", "name", "objectiveCount", "status", "subjectCount", "topicCount", "versionLabel" ]
+      },
+      "CurriculumSubject" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "code", "id", "name" ]
+      },
+      "CurriculumTopic" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "hasChildren" : {
+            "type" : "boolean",
+            "description" : "Has child topics (browse them with parentTopicId)"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "levelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "objectiveCount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Objectives directly under this topic"
+          },
+          "parentTopicId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sequence" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "hasChildren", "id", "levelId", "objectiveCount", "sequence", "subjectId", "title" ]
+      },
+      "CurriculumVersion" : {
+        "type" : "object",
+        "properties" : {
+          "educationSystem" : {
+            "$ref" : "#/components/schemas/CurriculumEducationSystem"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "effectiveTo" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "effectiveToday" : {
+            "type" : "boolean",
+            "description" : "ACTIVE and in force today (the school's date): only these accept new tags"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "ACTIVE", "RETIRED" ]
+          },
+          "versionLabel" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "educationSystem", "effectiveFrom", "effectiveToday", "id", "name", "status", "versionLabel" ]
+      },
       "CursorPageAbsenceReportView" : {
         "type" : "object",
         "properties" : {
@@ -27413,6 +28166,54 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ConversationSummaryView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageCurriculumObjective" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CurriculumObjective"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageCurriculumPlatformVersion" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CurriculumPlatformVersion"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageCurriculumTopic" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CurriculumTopic"
             }
           },
           "nextCursor" : {

@@ -310,3 +310,11 @@ on conflict (key) do update
       default_value = excluded.default_value,
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
+
+-- t1 curriculum (M16a): the curriculum module ships switched off (default false). A school gets it only when a platform
+-- administrator enables it for the school (feature override) and its plan entitles it (R__30_subscription_plans.sql).
+insert into feature_definitions (key, description, default_enabled) values
+  ('curriculum', 'National curriculum catalogue, objective tagging and learning evidence (P2, off until enabled per school)', false)
+on conflict (key) do update
+  set description = excluded.description,
+      default_enabled = excluded.default_enabled;
