@@ -85,7 +85,15 @@ public class Media extends BaseEntity {
 
 	private Instant originalPurgedAt;
 
+	/** t6 governance (M21a): set only by operators for now; a file under legal hold is never discarded. */
+	@jakarta.persistence.Column(name = "legal_hold", insertable = false, updatable = false)
+	private boolean legalHold;
+
 	protected Media() {
+	}
+
+	public boolean isLegalHold() {
+		return this.legalHold;
 	}
 
 	/** A new upload in PENDING_UPLOAD; the id is assigned when the entity is persisted. */

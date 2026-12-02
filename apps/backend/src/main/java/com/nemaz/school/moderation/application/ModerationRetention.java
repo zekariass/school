@@ -7,6 +7,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 
+import com.nemaz.school.governance.LegalHolds;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 
 import org.slf4j.Logger;
@@ -40,11 +41,14 @@ public class ModerationRetention {
 
 	private final Clock clock;
 
-	ModerationRetention(JdbcClient jdbc, ModerationSettings settings, TransactionTemplate tx, Clock clock) {
+	private final LegalHolds holds;
+
+	ModerationRetention(JdbcClient jdbc, ModerationSettings settings, TransactionTemplate tx, Clock clock, LegalHolds holds) {
 		this.jdbc = jdbc;
 		this.settings = settings;
 		this.tx = tx;
 		this.clock = clock;
+		this.holds = holds;
 	}
 
 	@Scheduled(cron = "0 15 3 * * *", zone = "UTC")
@@ -93,6 +97,15 @@ public class ModerationRetention {
 			.optional()
 			.orElse(false);
 		if (!Boolean.TRUE.equals(eligible)) {
+			return false;
+		}
+		// t6 governance (M21a): a legal hold on the case's school or on its subject stops the purge too
+		LegalHolds.Snapshot held = this.holds.inForce();
+		boolean governanceHeld = this.jdbc.sql("select school_id, subject_user_id from moderation_cases where id = :id")
+			.param("id", caseId)
+			.query((rs, i) -> held.schoolHeld(rs.getObject(1, UUID.class)) || held.userHeld(rs.getObject(2, UUID.class)))
+			.single();
+		if (governanceHeld) {
 			return false;
 		}
 		this.jdbc.sql("select set_config('school.retention_purge', 'on', true)").query().listOfRows();

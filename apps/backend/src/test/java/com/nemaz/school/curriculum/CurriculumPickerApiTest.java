@@ -346,8 +346,20 @@ class CurriculumPickerApiTest extends CurriculumTestSupport {
 
 		Call all = call("/api/v1/platform/curriculum/versions?educationSystemId=" + system, admin);
 		assertThat(all.status()).isEqualTo(200);
-		assertThat(ids(all.body().get("items"))).containsExactly(active.toString(), draft.toString());
-		JsonNode row = all.body().get("items").get(0);
+		// newest id first: two ids made in the same millisecond are ordered by their random bits, so compute the order the way
+		// Postgres compares uuids (byte by byte, which is the order of their lower-case text)
+		List<String> newestFirst = java.util.stream.Stream.of(active, draft)
+			.map(UUID::toString)
+			.sorted(java.util.Comparator.reverseOrder())
+			.toList();
+		assertThat(ids(all.body().get("items"))).containsExactlyElementsOf(newestFirst);
+		JsonNode row = null;
+		for (JsonNode item : all.body().get("items")) {
+			if (item.get("id").asString().equals(active.toString())) {
+				row = item;
+			}
+		}
+		assertThat(row).isNotNull();
 		assertThat(row.get("status").asString()).isEqualTo("ACTIVE");
 		assertThat(row.get("source").asString()).isEqualTo("Test source");
 		assertThat(row.get("license").asString()).isEqualTo("Test licence");
@@ -360,7 +372,7 @@ class CurriculumPickerApiTest extends CurriculumTestSupport {
 		JsonNode page = call("/api/v1/platform/curriculum/versions?educationSystemId=" + system + "&limit=1", admin).body();
 		assertThat(page.get("items")).hasSize(1);
 		assertThat(ids(call("/api/v1/platform/curriculum/versions?educationSystemId=" + system + "&limit=1&cursor="
-				+ page.get("nextCursor").asString(), admin).body().get("items"))).containsExactly(draft.toString());
+				+ page.get("nextCursor").asString(), admin).body().get("items"))).containsExactly(newestFirst.get(1));
 
 		UUID school = curriculumSchool("pick-platform");
 		Persona schoolAdmin = this.personas.schoolAdmin(school, "pick-platform-admin");

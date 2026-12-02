@@ -118,3 +118,9 @@ create table submission_attachments (
   unique (media_id),                               -- a file belongs to one submission
   foreign key (submission_id, school_id) references assignment_submissions (id, school_id) on delete cascade
 );
+
+-- Retention (M21a checklist): what children handed in goes after a long placeholder period once its assignment is CLOSED or
+-- ARCHIVED. Pending counsel (U-10); the purge does nothing while governance.retention.enabled is off.
+insert into retention_policies (scope_type, data_category, retention_days, action) values
+  ('PLATFORM', 'ASSIGNMENT_SUBMISSIONS', 1095, 'DELETE')
+on conflict do nothing;

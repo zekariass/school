@@ -15,6 +15,7 @@ Rule sources: `docs/Database_Design.md` §4.22 (assignments part, "As built (M17
 | Learning-objective tags (the M16a port): `AssignmentTagPolicy` is the `CurriculumTargetPolicy` for ASSIGNMENT, `AssignmentTags` calls `CurriculumTagging` | `GET|PUT /assignments/{id}/objectives` |
 | Media purposes `ASSIGNMENT`, `SUBMISSION` (images and PDFs, context SCHOOL) | `application.AssignmentMediaPolicies`, `media.application.PurposeRules` |
 | Jobs `assignments.publish-scheduled` (every minute), `assignments.due-soon` (every ten minutes) | `application.AssignmentMaintenance` |
+| Data-subject hook and retention purge (`ASSIGNMENT_SUBMISSIONS`, job `assignments.retention`; the platform default is seeded in the migration) | `application.AssignmentDataSubject`, `application.AssignmentRetention` |
 
 A school without the flag answers 403 `assignments.feature_disabled` (after the visibility check, so the flag is not revealed to
 strangers), contributes nothing to the calendar, offers no uploads of the two purposes and sends no notification.
@@ -70,10 +71,14 @@ strangers), contributes nothing to the calendar, offers no uploads of the two pu
 12. **Objectives:** whoever may read an assignment reads its tags, only its reviewers (not ARCHIVED) change them (`AssignmentTagPolicy`: the same
     predicates as the assignment's own rules, never a second copy); while the school's `curriculum` feature is off nothing is shown or written;
     a deleted assignment removes its tags (`removeAllTags`).
-13. **Rate limits** (`RateLimiter`, OPEN: a retry must not fail because Redis is down): `assignment-create` (100 a day) and
+13. **Data governance (M21a):** `AssignmentDataSubject` (export: the person's own attempts and authored assignments, never a classmate's or
+    a child's work handed in by a guardian; erasure: the person's attempts and files, their id from helpers' columns, a held school's rows
+    untouched) and `AssignmentRetention` (`ASSIGNMENT_SUBMISSIONS`, DELETE, job `assignments.retention`); a new table with a person's data
+    extends both.
+14. **Rate limits** (`RateLimiter`, OPEN: a retry must not fail because Redis is down): `assignment-create` (100 a day) and
     `assignment-submit` (200 a day) per user.
 
 ## Not built here (see `docs/as-built/M17a.md`)
 
 Tags inside the assignment views and lists, library resources as attachments (M19), the link to assessments (M18), offline drafts on
-the phone, retention and erasure hooks (M21), screens.
+the phone, screens.
