@@ -48,6 +48,12 @@ describe("visibleSections", () => {
     expect(P.tutorsReview).toBe("platform.tutors.review");
   });
 
+  it("opens data governance with platform.data_governance.manage only", () => {
+    expect(ids([P.dataGovernanceManage])).toEqual(["dataGovernance"]);
+    expect(ids([P.auditRead, P.settingsManage, P.usersLock])).not.toContain("dataGovernance");
+    expect(P.dataGovernanceManage).toBe("platform.data_governance.manage");
+  });
+
   it("opens the curriculum editor with platform.curriculum.manage only", () => {
     expect(ids([P.curriculumManage])).toEqual(["curriculum"]);
     expect(ids([P.settingsManage, P.featuresManage, P.tutorsReview])).not.toContain("curriculum");
@@ -61,7 +67,7 @@ describe("visibleSections", () => {
     expect(groups([P.usersSearch])).toEqual([["safety", ["users"]]]);
     expect(groups(Object.values(P))).toEqual([
       ["configuration", ["schools", "organizations", "featureFlags", "settings", "curriculum"]],
-      ["safety", ["moderation", "safeguarding", "users", "tutors"]],
+      ["safety", ["moderation", "safeguarding", "users", "tutors", "dataGovernance"]],
       ["operations", ["audit", "support", "health", "releaseGates"]],
     ]);
   });
@@ -78,6 +84,7 @@ describe("visibleSections", () => {
       "safeguarding",
       "users",
       "tutors",
+      "dataGovernance",
       "support",
       "health",
       "releaseGates",

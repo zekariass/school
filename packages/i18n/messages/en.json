@@ -265,7 +265,8 @@
     "grades": "Results",
     "idcards": "ID cards",
     "idcard": "ID card",
-    "curriculum": "Curriculum"
+    "curriculum": "Curriculum",
+    "dataGovernance": "Data governance"
   },
   "locale": {
     "label": "Language"
@@ -3076,7 +3077,8 @@
       "badge": "Platform console",
       "releaseGates": "Release gates",
       "tutors": "Tutors",
-      "curriculum": "Curriculum"
+      "curriculum": "Curriculum",
+      "dataGovernance": "Data governance"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -3091,7 +3093,8 @@
       "health": "Whether the platform is ready, how its scheduled jobs ran and what is stuck or failing.",
       "releaseGates": "Weekly figures that show whether the pilot is ready: adoption, family engagement, classroom use, learning and safety. Counts and rates per school, no personal data.",
       "tutors": "Review tutors who apply to be listed: identity documents, qualifications and listing text. Every opening of a request is recorded.",
-      "curriculum": "Education systems, their versions and content, and the CSV import of a syllabus. Drafts are edited; active versions are read-only."
+      "curriculum": "Education systems, their versions and content, and the CSV import of a syllabus. Drafts are edited; active versions are read-only.",
+      "dataGovernance": "Retention periods, legal holds and the requests of people to see or erase their data."
     },
     "filters": {
       "status": "Status",
@@ -3994,6 +3997,120 @@
           "rows": "{count, plural, one {# row} other {# rows}}"
         }
       }
+    },
+    "governance": {
+      "title": "Data governance",
+      "subtitle": "Retention periods, legal holds and the requests of people to see or erase their data.",
+      "tabsLabel": "Data governance sections",
+      "tabs": {
+        "requests": "Requests",
+        "holds": "Legal holds",
+        "retention": "Retention"
+      },
+      "retention": {
+        "intro": "One period per kind of data, for the whole platform, a country or one school. A school's own period wins, then its country's, then the platform's. Data without a period is never removed.",
+        "new": "Set a policy",
+        "loadFailed": "We could not load the policies.",
+        "off": "Automatic deletion is switched off for the platform. Policies can be prepared, but nothing is removed.",
+        "saved": "The policy was saved.",
+        "saveFailed": "We could not save the policy.",
+        "removed": "The policy was removed.",
+        "removeFailed": "We could not remove the policy.",
+        "removeTitle": "Remove this policy?",
+        "removeBody": "The policy that applies next will be used for {category}.",
+        "removeConfirm": "Remove",
+        "noPlatformPolicy": "No platform policy: this data is never removed.",
+        "scopePlatform": "Platform",
+        "scopeCountry": "Country {country}",
+        "scopeSchool": "School {school}",
+        "period": "{days} days",
+        "reviewed": "legally reviewed",
+        "notReviewed": "not yet reviewed",
+        "change": "Change",
+        "remove": "Remove"
+      },
+      "policy": {
+        "titleNew": "Set a retention policy",
+        "titleEdit": "Change the retention policy",
+        "description": "A new policy replaces the one for the same kind of data and scope.",
+        "submit": "Save policy",
+        "scope": "Applies to",
+        "scopes": {
+          "PLATFORM": "The whole platform",
+          "COUNTRY": "One country",
+          "SCHOOL": "One school"
+        },
+        "country": "Country",
+        "countryChoose": "Choose a country",
+        "school": "School",
+        "schoolChoose": "Choose a school",
+        "category": "Kind of data",
+        "categoryChoose": "Choose the kind of data",
+        "action": "What happens at the end: {action}",
+        "days": "Days to keep",
+        "daysHint": "A whole number from {min} to {max}.",
+        "reviewed": "Counsel has confirmed this period",
+        "reviewedHint": "Tick this only after the legal review. Periods that are not reviewed are placeholders.",
+        "errors": {
+          "required": "This is required.",
+          "invalid": "This is not valid."
+        }
+      },
+      "holds": {
+        "filter": "Show",
+        "filterActive": "In force",
+        "filterAll": "All",
+        "place": "Place a hold",
+        "intro": "A legal hold stops every removal and erasure of the data of a person or a school until it is lifted. Any hold can be lifted here, a school's too.",
+        "loadFailed": "We could not load the holds.",
+        "empty": "No legal holds.",
+        "placed": "The hold was placed.",
+        "placeFailed": "We could not place the hold.",
+        "lifted": "The hold was lifted.",
+        "liftFailed": "We could not lift the hold.",
+        "liftTitle": "Lift this hold?",
+        "liftBody": "Removal can resume. Requests that were held are not resumed by this: resume each one yourself.",
+        "liftConfirm": "Lift hold"
+      },
+      "requests": {
+        "filter": "Status",
+        "filterAll": "All",
+        "intro": "Every request of a person to copy or erase their data. Open one to see the approvals and what each part of the platform did.",
+        "loadFailed": "We could not load the requests.",
+        "empty": "No requests.",
+        "type": {
+          "EXPORT": "Copy of data",
+          "ERASURE": "Erasure"
+        },
+        "actingAs": {
+          "SELF": "by the person",
+          "GUARDIAN": "by a guardian"
+        },
+        "details": "Details",
+        "subject": "About account {id}",
+        "requester": "filed by {id}",
+        "filedOn": "sent {when}",
+        "attempts": "Attempts",
+        "downloads": "Downloads",
+        "expires": "Available until",
+        "finished": "Finished",
+        "refusal": "Refusal reason",
+        "approvals": "Approvals",
+        "noApprovals": "No approval is needed.",
+        "platform": "Platform",
+        "decision": {
+          "PENDING": "Waiting",
+          "APPROVED": "Approved",
+          "REFUSED": "Refused"
+        },
+        "outcomes": "What each part did",
+        "noOutcomes": "Nothing has run yet.",
+        "approve": "Approve for the platform",
+        "resume": "Resume",
+        "refuse": "Refuse",
+        "decided": "The decision was saved.",
+        "decideFailed": "We could not save the decision."
+      }
     }
   },
   "analytics": {
@@ -4159,6 +4276,89 @@
       "description": "Uses small pictures, does not preload other pages and checks for news less often. Good for slow or expensive connections. Saved on this device only.",
       "label": "Use data saver",
       "browserAsks": "Your browser asks to save data, so this starts on. Your choice here overrides it."
+    },
+    "data": {
+      "title": "Your data",
+      "description": "Ask for a copy of your data, or ask for it to be erased. You can also do this for a child you are a guardian of.",
+      "unavailable": "Requests about your data are not available yet.",
+      "exportButton": "Get a copy of my data",
+      "erasureButton": "Ask to erase my data",
+      "managedAccount": "This account is managed by a school. Ask your guardian or your school to make a request.",
+      "filed": "Your request was sent.",
+      "fileFailed": "We could not send the request. Try again.",
+      "cancelled": "The request was cancelled.",
+      "cancelFailed": "We could not cancel the request.",
+      "downloadFailed": "We could not download the file. Try again.",
+      "kept": {
+        "title": "What we always keep",
+        "intro": "When your data is erased, some records must stay, because the safety of children and the law ask for it:",
+        "items": {
+          "safeguarding": "Records of safety concerns, and the rules that say who may not see a child.",
+          "moderation": "Content that was reported and is still being looked at, until the review ends. It is hidden from everyone in the meantime.",
+          "consent": "The record of what you or your guardian agreed to, as proof that we acted correctly.",
+          "requests": "The record of this request itself, so we can show that it was handled.",
+          "administrators": "The account of a person who still holds an administrator role. The roles must be removed first.",
+          "law": "Anything else we are required to keep by law. We say nothing more about it."
+        },
+        "outro": "Your account is not deleted: your name, contact details and photo are removed from it and it is closed."
+      },
+      "dialog": {
+        "forWhom": "For whom",
+        "myself": "Myself",
+        "aChild": "A child",
+        "forChild": "This request is for {name}.",
+        "EXPORT": {
+          "title": "Get a copy of your data",
+          "body": "We collect the data we hold about the person into one file that you can save. The file is made when you download it and is not kept.",
+          "submit": "Send the request"
+        },
+        "ERASURE": {
+          "title": "Ask to erase the data",
+          "body": "The school or schools that hold records of this person must approve the erasure first. This cannot be undone once it runs.",
+          "submit": "Send the request",
+          "understood": "I understand that the data will be erased and cannot be recovered, except what is always kept.",
+          "understoodRequired": "Tick the box to continue."
+        }
+      },
+      "reauth": {
+        "body": "For your safety we ask you to sign in again before a request. You will come back to this page.",
+        "button": "Sign in again"
+      },
+      "requests": {
+        "title": "Your requests",
+        "loadFailed": "We could not load your requests.",
+        "empty": "You have not made a request yet.",
+        "type": {
+          "EXPORT": "Copy of data",
+          "ERASURE": "Erasure"
+        },
+        "forMe": "For you",
+        "forChild": "For {name}",
+        "statusHint": {
+          "IN_REVIEW": "Waiting for review. We will update this page when there is a decision.",
+          "IN_PROGRESS": "Approved. The data is being erased.",
+          "READY": "Ready. You can download the file.",
+          "COMPLETED": "Done.",
+          "REFUSED": "Not approved.",
+          "CANCELLED": "You cancelled this request.",
+          "EXPIRED": "The time to download the file has ended. You can ask again."
+        },
+        "filedOn": "Sent {when}",
+        "finishedOn": "finished {when}",
+        "availableUntil": "You can download it until {when}.",
+        "downloadsLeft": "Downloads left: {count}.",
+        "refusedBecause": "Reason: {reason}",
+        "download": "Download the file",
+        "downloading": "Preparing the file…",
+        "cancel": "Cancel request",
+        "cancelTitle": "Cancel this request?",
+        "cancelBody": "The request will stop. You can make a new one later.",
+        "cancelConfirm": "Cancel request"
+      },
+      "notYet": {
+        "title": "Not yet included",
+        "body": "These parts of the platform cannot yet be copied or erased by this page. They are handled by hand on request."
+      }
     }
   },
   "notifications": {
@@ -11270,6 +11470,77 @@
         "school": "School",
         "notStudent": "There is no student account here."
       }
+    },
+    "governance": {
+      "title": "Data governance",
+      "subtitle": "How long data is kept, legal holds, and the requests to erase people's data.",
+      "tabsLabel": "Data governance sections",
+      "tabs": {
+        "requests": "Erasure requests",
+        "holds": "Legal holds",
+        "retention": "Retention"
+      },
+      "retention": {
+        "intro": "How long each kind of data is kept at this school. The platform sets these periods; you can read them here.",
+        "loadFailed": "We could not load the retention periods.",
+        "off": "Automatic deletion is not switched on yet. Nothing is removed because of these periods.",
+        "never": "No period is set: this data is never removed automatically.",
+        "period": "Kept for {days} days",
+        "notReviewed": "Not yet reviewed",
+        "action": {
+          "DELETE": "Then deleted",
+          "ANONYMIZE": "Then made anonymous"
+        },
+        "source": {
+          "PLATFORM": "Platform period",
+          "COUNTRY": "Country period",
+          "SCHOOL": "This school's period"
+        }
+      },
+      "holds": {
+        "filter": "Show",
+        "filterActive": "In force",
+        "filterAll": "All",
+        "place": "Place a hold",
+        "intro": "A legal hold stops the removal of the data of a person, or of the whole school, until you lift it. Use it for a legal case or an investigation.",
+        "loadFailed": "We could not load the holds.",
+        "empty": "No legal holds.",
+        "placed": "The hold was placed.",
+        "placeFailed": "We could not place the hold.",
+        "lifted": "The hold was lifted.",
+        "liftFailed": "We could not lift the hold.",
+        "liftTitle": "Lift this hold?",
+        "liftBody": "The data can be removed again when its time comes. Requests that were waiting are resumed by the platform.",
+        "liftConfirm": "Lift hold"
+      },
+      "requests": {
+        "filter": "Show",
+        "filterPending": "Waiting for us",
+        "filterAll": "All",
+        "intro": "People who hold a record at this school can ask for their data to be erased. The school must approve or refuse. One refusal refuses the whole request.",
+        "loadFailed": "We could not load the requests.",
+        "emptyPending": "No request is waiting for this school.",
+        "empty": "No requests.",
+        "erasure": "Erasure",
+        "decision": {
+          "PENDING": "Waiting for us",
+          "APPROVED": "We approved",
+          "REFUSED": "We refused"
+        },
+        "actingAs": {
+          "SELF": "the person",
+          "GUARDIAN": "a guardian"
+        },
+        "about": "About account {id}",
+        "filedBy": "Filed by {who} (account {id})",
+        "filedOn": "sent {when}",
+        "decidedOn": "decided {when}",
+        "because": "Reason: {reason}",
+        "approve": "Approve",
+        "refuse": "Refuse",
+        "decided": "Your decision was saved.",
+        "decideFailed": "We could not save the decision."
+      }
     }
   },
   "family": {
@@ -12119,6 +12390,146 @@
       "NOT_ACCEPTED": "This kind of document is not accepted.",
       "NOT_ELIGIBLE": "This account is not eligible.",
       "OTHER": "A reviewer could not approve this."
+    }
+  },
+  "governance": {
+    "status": {
+      "public": {
+        "IN_REVIEW": "In review",
+        "IN_PROGRESS": "In progress",
+        "READY": "Ready",
+        "COMPLETED": "Completed",
+        "REFUSED": "Refused",
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Expired"
+      },
+      "stored": {
+        "AWAITING_APPROVAL": "Awaiting approval",
+        "HELD": "Held",
+        "APPROVED": "Approved",
+        "READY": "Ready",
+        "COMPLETED": "Completed",
+        "PARTIALLY_COMPLETED": "Partly completed",
+        "REFUSED": "Refused",
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Expired"
+      }
+    },
+    "reason": {
+      "SCHOOL_RECORD_REQUIRED": "The school must keep the record",
+      "LEGAL_OBLIGATION": "A legal duty to keep the data",
+      "IDENTITY_NOT_CONFIRMED": "The identity was not confirmed",
+      "OTHER": "Other reason"
+    },
+    "holdReason": {
+      "LITIGATION": "Legal case",
+      "INVESTIGATION": "Investigation",
+      "REGULATOR_REQUEST": "Request of an authority",
+      "SAFEGUARDING": "Child safety",
+      "OTHER": "Other reason"
+    },
+    "action": {
+      "DELETE": "Delete",
+      "ANONYMIZE": "Make anonymous"
+    },
+    "outcome": {
+      "ERASED": "Erased",
+      "PARTLY_RETAINED": "Partly kept",
+      "RETAINED": "Kept",
+      "NOTHING_HELD": "Nothing held",
+      "NOT_SUPPORTED": "Not supported yet",
+      "FAILED": "Failed, will retry"
+    },
+    "retained": {
+      "LEGAL_HOLD": "Legal hold",
+      "MODERATION_EVIDENCE": "Review evidence",
+      "SAFEGUARDING_RECORD": "Safeguarding record",
+      "LEGAL_RECORD": "Legal record",
+      "ACTIVE_ROLE": "Active role"
+    },
+    "category": {
+      "NOTIFICATIONS": "Notifications",
+      "PORTFOLIO_DELETED_ITEMS": "Deleted portfolio items",
+      "GUARDIAN_INVITATIONS": "Guardian invitations",
+      "DATA_SUBJECT_REQUESTS": "Requests about data"
+    },
+    "module": {
+      "academic": "Classes and years",
+      "attendance": "Attendance",
+      "audit": "Audit log",
+      "authorization": "Roles and access",
+      "calendar": "Calendar",
+      "communications": "Announcements",
+      "consent": "Consent",
+      "curriculum": "Curriculum and evidence",
+      "engagement": "Points and badges",
+      "feed": "Feed",
+      "governance": "Data requests",
+      "guardians": "Guardians",
+      "identity": "Account and sign-in",
+      "imports": "Imports",
+      "media": "Photos and files",
+      "messaging": "Messages",
+      "moderation": "Reports and review",
+      "notifications": "Notifications",
+      "people": "Students and staff",
+      "platformadmin": "Platform administration",
+      "portfolio": "Portfolio",
+      "safeguarding": "Safeguarding",
+      "sync": "Offline sync",
+      "system": "System records",
+      "timetable": "Timetable"
+    },
+    "decision": {
+      "reasonLabel": "Reason",
+      "reasonChoose": "Choose a reason",
+      "reasonRequired": "Choose a reason.",
+      "APPROVE": {
+        "title": "Approve the erasure?",
+        "body": "The data of this person that this part of the platform holds can be erased. Records that must be kept stay. This cannot be undone once it runs.",
+        "confirm": "Approve"
+      },
+      "REFUSE": {
+        "title": "Refuse the request?",
+        "body": "The request stops here. The person is told only that it was refused and the reason you choose.",
+        "confirm": "Refuse"
+      },
+      "RESUME": {
+        "title": "Resume the request?",
+        "body": "Check that no legal hold still applies. The request continues from where it stopped.",
+        "confirm": "Resume"
+      }
+    },
+    "hold": {
+      "title": "Place a legal hold",
+      "description": "Data under a hold is not removed or erased, and requests about it wait, until the hold is lifted.",
+      "submit": "Place hold",
+      "target": "Hold on",
+      "targetUser": "A person",
+      "targetSchool": "A school",
+      "targetThisSchool": "This school",
+      "personId": "Account id of the person",
+      "personIdHint": "The long id of the account, as shown on the person's record.",
+      "school": "School",
+      "schoolChoose": "Choose a school",
+      "reason": "Reason",
+      "reasonChoose": "Choose a reason",
+      "note": "Note (optional)",
+      "noteHint": "Plain text, only seen on this hold. {count} of {max} characters.",
+      "errors": {
+        "required": "This is required.",
+        "invalid": "This is not a valid id.",
+        "tooLong": "The note is too long."
+      },
+      "targetKind": {
+        "USER": "Person",
+        "SCHOOL": "School"
+      },
+      "inForce": "In force",
+      "lifted": "Lifted",
+      "placedOn": "placed {when}",
+      "liftedOn": "lifted {when}",
+      "lift": "Lift hold"
     }
   }
 }

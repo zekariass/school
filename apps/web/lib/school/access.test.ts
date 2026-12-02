@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canModerateMessages, canOpenMessages, canReviewMessages, canManageAnnouncements, canOpenAnnouncements, canOpenApprovals, canOpenFeed, canPostSchoolWide, canSendUrgentAnnouncements, isStudentOnly, isTeacherOnly, navItems, schoolAccess, type MeLike, canManageCalendar, canOpenCalendar, canOpenPortfolio } from "./access";
+import { canModerateMessages, canOpenMessages, canReviewMessages, canManageAnnouncements, canOpenAnnouncements, canOpenApprovals, canOpenFeed, canPostSchoolWide, canSendUrgentAnnouncements, isStudentOnly, isTeacherOnly, navItems, NAV_PATH, schoolAccess, type MeLike, canManageCalendar, canOpenCalendar, canOpenPortfolio } from "./access";
 
 const ADMIN = [
   "school.read",
@@ -32,6 +32,16 @@ describe("navItems", () => {
       "settings",
       "features",
     ]);
+  });
+
+  it("shows data governance only with school.data_governance.manage", () => {
+    const withGovernance: MeLike = {
+      scopes: [{ scope: { type: "SCHOOL" }, schoolSlug: "sunrise", permissions: ["school.data_governance.manage"] }],
+    };
+    expect(navItems(schoolAccess(withGovernance, "sunrise"))).toEqual(["dashboard", "dataGovernance"]);
+    expect(navItems(schoolAccess(withGovernance, "moon"))).not.toContain("dataGovernance");
+    expect(navItems(schoolAccess(teacher, "sunrise"))).not.toContain("dataGovernance");
+    expect(NAV_PATH.dataGovernance).toBe("data-governance");
   });
 
   it("shows the import section only with school.import.manage", () => {

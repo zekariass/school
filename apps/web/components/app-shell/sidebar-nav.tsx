@@ -13,6 +13,7 @@ import {
   IdCardIcon,
   ImagesIcon,
   LibraryBigIcon,
+  ScaleIcon,
   GraduationCapIcon,
   PaletteIcon,
   ReceiptTextIcon,
@@ -67,6 +68,7 @@ const ICONS: Record<NavId, LucideIcon> = {
   idcards: IdCardIcon,
   grading: GraduationCapIcon,
   policies: FileTextIcon,
+  dataGovernance: ScaleIcon,
 };
 
 /** Vertical list in the desktop sidebar, horizontal scroller on small screens. Only the items the caller may use. */
