@@ -16508,6 +16508,891 @@
         "tags" : [ "feed" ]
       }
     },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes" : {
+      "get" : {
+        "operationId" : "listQuizzes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageQuizSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The quizzes of a class, newest first (a subject teacher sees only their subjects)",
+        "tags" : [ "quizzes" ]
+      },
+      "post" : {
+        "operationId" : "createQuiz",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuizRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizDetail"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A new quiz (a DRAFT) of a class with its QUIZ assessment. 400 grading.subject_invalid / period_invalid / quiz.window_invalid; 403 grading.subject_not_allowed; 409 grading.class_archived",
+        "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}" : {
+      "delete" : {
+        "operationId" : "deleteQuiz",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Deletes a quiz that is still a DRAFT, with its assessment. 409 quiz.not_draft",
+        "tags" : [ "quizzes" ]
+      },
+      "get" : {
+        "operationId" : "getQuiz",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A quiz with its questions and answer keys (staff only). 404 quiz.not_found",
+        "tags" : [ "quizzes" ]
+      },
+      "patch" : {
+        "operationId" : "updateQuiz",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuizUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Changes the settings of a quiz that is still a DRAFT; absent fields stay. 409 quiz.not_draft",
+        "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/attempts" : {
+      "get" : {
+        "operationId" : "listQuizAttempts",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/QuizAttemptSummary"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The attempts of a quiz (at most 2,000), by student, with the number of answers waiting for a teacher",
+        "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/attempts/{attemptId}" : {
+      "get" : {
+        "operationId" : "getQuizAttempt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizAttemptDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One attempt with every answer, the key and the points (staff only). 404 quiz.attempt_not_found",
+        "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/attempts/{attemptId}/grades" : {
+      "put" : {
+        "operationId" : "gradeQuizAttempt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuizGradeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizAttemptDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Gives points (and feedback) to answers of a handed-in attempt, an essay always and any other answer to correct the machine. 409 quiz.attempt_in_progress / quiz.attempt_changed / grading.assessment_published; 400 quiz.points_out_of_range",
+        "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/close" : {
+      "post" : {
+        "operationId" : "closeQuiz",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Closes the quiz now: attempts still running end at this moment with what was saved. Idempotent. 409 quiz.not_open",
+        "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/open" : {
+      "post" : {
+        "operationId" : "openQuiz",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Gives the quiz to the students: the questions are frozen and the gradebook column opens (OPEN, its maximum the total of the points). 409 quiz.not_draft / quiz.no_questions / quiz.window_over",
+        "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/questions" : {
+      "put" : {
+        "operationId" : "putQuizQuestions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuizQuestionsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Makes the quiz's questions exactly the given ones, in order (a DRAFT only; an id keeps a question and its objectives). 400 quiz.question_invalid / quiz.key_invalid; 409 quiz.not_draft",
+        "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/questions/{questionId}/objectives" : {
+      "get" : {
+        "operationId" : "getQuizQuestionObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumObjectiveTag"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The learning objectives a question is tagged with (empty while the school's curriculum feature is off)",
+        "tags" : [ "quizzes" ]
+      },
+      "put" : {
+        "operationId" : "putQuizQuestionObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GradingObjectivesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumObjectiveTag"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Makes the question's learning objectives exactly the given ones. 409 grading.assessment_published; 403 curriculum.feature_disabled; 422 curriculum.objective_unavailable / curriculum.too_many_tags",
+        "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/release-answers" : {
+      "post" : {
+        "operationId" : "releaseQuizAnswers",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Lets students and guardians read the answers once the quiz is over and its marks are published (answersRelease MANUAL). 409 quiz.not_closed / quiz.answers_never_released",
+        "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/results/transfer" : {
+      "post" : {
+        "operationId" : "transferQuizResults",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizTransferResult"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Copies each student's counted score into the quiz's gradebook column through the gradebook's own write (it is published separately, as any assessment). 409 quiz.not_closed / quiz.grading_incomplete / grading.assessment_published",
+        "tags" : [ "quizzes" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/classes/{classId}/restore" : {
       "post" : {
         "operationId" : "restoreClass",
@@ -28433,6 +29318,349 @@
         },
         "summary" : "Record that the caller saw the post (once per viewer). Only a count is ever returned (seenCount), to the author and the class's staff; names are never exposed",
         "tags" : [ "feed" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/quizzes" : {
+      "get" : {
+        "operationId" : "listMyQuizzes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageQuizCard"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The quizzes given to the child's classes: the window, the time limit, the attempts used and whether the student may start. A student reads their own; a guardian passes studentId and sees only quizzes whose marks are published. 404 grading.student_not_found; 400 grading.student_required",
+        "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/quizzes/{quizId}/attempts" : {
+      "post" : {
+        "operationId" : "startQuizAttempt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuizStartRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizAttemptPaper"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Starts an attempt (the student only), or returns the one in progress or the one this clientOpId already started (no Idempotency-Key header). The server computes the deadline. 409 quiz.not_open_yet / quiz.closed / quiz.attempts_exhausted; 404 quiz.not_found",
+        "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/quizzes/{quizId}/attempts/{attemptId}" : {
+      "get" : {
+        "operationId" : "getMyQuizAttempt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizAttemptPaper"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The caller's own attempt: with the paper and the saved answers while it is in progress (an attempt whose time is over is ended first), its state afterwards. 404 quiz.attempt_not_found",
+        "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/quizzes/{quizId}/attempts/{attemptId}/answers" : {
+      "put" : {
+        "operationId" : "saveQuizAnswers",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuizSaveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizSaved"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Saves answers of an attempt in progress (idempotent by clientOpId; the answer says only how many were written and the server's clock). After the deadline the attempt ends with what was saved and this is 409 quiz.attempt_closed. 400 quiz.answer_invalid / quiz.question_invalid",
+        "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/quizzes/{quizId}/attempts/{attemptId}/submit" : {
+      "post" : {
+        "operationId" : "submitQuizAttempt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizAttemptPaper"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Hands the attempt in (idempotent: a handed-in attempt answers its state). After the deadline it is 409 quiz.attempt_closed and the attempt ended at its deadline. Marks are told only when the assessment is published",
+        "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/quizzes/{quizId}/review" : {
+      "get" : {
+        "operationId" : "getQuizReview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizReview"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The child's counted attempt with the answers, the key and the explanations: only after the quiz is over and released its answers, its marks are published and the child handed an attempt in; otherwise 403 quiz.review_unavailable (the same answer for every missing condition). A student reads their own; a guardian passes studentId",
+        "tags" : [ "quizzes" ]
       }
     },
     "/api/v1/schools/{schoolId}/rollovers" : {
@@ -43192,6 +44420,38 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageQuizCard" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizCard"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageQuizSummary" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizSummary"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageReportRow" : {
         "type" : "object",
         "properties" : {
@@ -51216,6 +52476,1161 @@
           }
         },
         "required" : [ "closesAt", "date", "id", "openedBy", "opensAt", "status", "subjectKind", "timeZone" ]
+      },
+      "QuizAnswer" : {
+        "type" : "object",
+        "description" : "What a student answered, typed by the question: SINGLE_CHOICE optionId; MULTI_CHOICE optionIds; TRUE_FALSE value; SHORT_TEXT and ESSAY text; NUMERIC number; MATCHING pairs; ORDERING order (the option ids, first to last). Fields that do not belong to the question's type must be absent.",
+        "properties" : {
+          "number" : {
+            "type" : "number"
+          },
+          "optionId" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "optionIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 40,
+              "minLength" : 0
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "order" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 40,
+              "minLength" : 0
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "pairs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizPair"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 10000,
+            "minLength" : 0
+          },
+          "value" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "QuizAnswerEntry" : {
+        "type" : "object",
+        "description" : "The answer to one question; an empty answer (no field set) clears it",
+        "properties" : {
+          "answer" : {
+            "$ref" : "#/components/schemas/QuizAnswer"
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "questionId" ]
+      },
+      "QuizAnswerKey" : {
+        "type" : "object",
+        "description" : "The answer key of one question, typed by the question's type: SINGLE_CHOICE optionId; MULTI_CHOICE optionIds (all of them and no other counts); TRUE_FALSE value; SHORT_TEXT acceptedAnswers (compared after trimming, collapsing spaces and, unless caseSensitive, ignoring case); NUMERIC number and an absolute tolerance (default 0); MATCHING pairs (one per left item); ORDERING order (every option id once). An ESSAY has no key. STAFF ONLY: never sent to a student or a guardian before release.",
+        "properties" : {
+          "acceptedAnswers" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 200,
+              "minLength" : 0
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "caseSensitive" : {
+            "type" : "boolean"
+          },
+          "number" : {
+            "type" : "number"
+          },
+          "optionId" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "optionIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 40,
+              "minLength" : 0
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "order" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 40,
+              "minLength" : 0
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "pairs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizPair"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "tolerance" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "value" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "QuizAttemptAnswerDetail" : {
+        "type" : "object",
+        "description" : "One question of an attempt: the answer, the machine's verdict and the points. STAFF ONLY (it carries the key)",
+        "properties" : {
+          "answer" : {
+            "$ref" : "#/components/schemas/QuizAnswer"
+          },
+          "explanation" : {
+            "type" : "string"
+          },
+          "feedback" : {
+            "type" : "string"
+          },
+          "gradedByTeacher" : {
+            "type" : "boolean",
+            "description" : "A teacher decided the points"
+          },
+          "isCorrect" : {
+            "type" : "boolean"
+          },
+          "key" : {
+            "$ref" : "#/components/schemas/QuizAnswerKey"
+          },
+          "needsGrading" : {
+            "type" : "boolean",
+            "description" : "Waiting for a teacher (an essay with text)"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizOption"
+            }
+          },
+          "points" : {
+            "type" : "number"
+          },
+          "pointsAwarded" : {
+            "type" : "number"
+          },
+          "prompt" : {
+            "type" : "string"
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "targets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizOption"
+            }
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "SINGLE_CHOICE", "MULTI_CHOICE", "TRUE_FALSE", "SHORT_TEXT", "NUMERIC", "ESSAY", "MATCHING", "ORDERING" ]
+          }
+        },
+        "required" : [ "gradedByTeacher", "needsGrading", "options", "points", "prompt", "questionId", "targets", "type" ]
+      },
+      "QuizAttemptCounts" : {
+        "type" : "object",
+        "description" : "Attempts so far: started, in progress, handed in and waiting for a teacher, graded",
+        "properties" : {
+          "graded" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "inProgress" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "submitted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "graded", "inProgress", "submitted", "total" ]
+      },
+      "QuizAttemptDetail" : {
+        "type" : "object",
+        "description" : "An attempt with every answer, as the teachers who grade the quiz read it. STAFF ONLY",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizAttemptAnswerDetail"
+            }
+          },
+          "attempt" : {
+            "$ref" : "#/components/schemas/QuizAttemptSummary"
+          }
+        },
+        "required" : [ "answers", "attempt" ]
+      },
+      "QuizAttemptPaper" : {
+        "type" : "object",
+        "description" : "An attempt of the caller. While it is IN_PROGRESS it carries the paper (questions without any answer key) and the answers saved so far; once it is SUBMITTED it carries neither (the marks are released with the assessment, the answers after the quiz releases them). deadlineAt and serverTime are the server's clock: show the countdown from them, the device clock decides nothing.",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizSavedAnswer"
+            }
+          },
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "attemptNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "autoSubmitted" : {
+            "type" : "boolean",
+            "description" : "The attempt ended because time ran out, not because the student handed it in"
+          },
+          "deadlineAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The last moment an answer is accepted (the quiz's closing time or the time limit, whichever is first); absent when there is none"
+          },
+          "instructions" : {
+            "type" : "string"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizPaperQuestion"
+            }
+          },
+          "quizId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serverTime" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The server's clock when this was answered"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "What a student may know about the stage of an attempt: it is in progress or handed in. Whether it is graded, and how, is not told",
+            "enum" : [ "IN_PROGRESS", "SUBMITTED" ]
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "answers", "attemptId", "attemptNumber", "questions", "quizId", "serverTime", "startedAt", "status", "title" ]
+      },
+      "QuizAttemptSummary" : {
+        "type" : "object",
+        "description" : "One attempt in the list of a quiz. pendingGrading counts the answers waiting for a teacher",
+        "properties" : {
+          "attemptNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "autoSubmitted" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "maxScore" : {
+            "type" : "number"
+          },
+          "pendingGrading" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "score" : {
+            "type" : "number"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "IN_PROGRESS", "SUBMITTED", "GRADED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "attemptNumber", "autoSubmitted", "id", "pendingGrading", "startedAt", "status", "studentId", "version" ]
+      },
+      "QuizCard" : {
+        "type" : "object",
+        "description" : "A quiz as a student (or, for resultsPublished quizzes only, a guardian) sees it in a list: the window, the time limit and how many attempts are used. Nothing of its questions.",
+        "properties" : {
+          "attemptsAllowed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "attemptsUsed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "canStart" : {
+            "type" : "boolean",
+            "description" : "The caller is the student and may start an attempt now"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "closesAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "inProgressAttemptId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The attempt in progress, if any (continue it with GET attempt)"
+          },
+          "opensAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "quizId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "resultsPublished" : {
+            "type" : "boolean",
+            "description" : "The marks of the quiz were published to families"
+          },
+          "reviewAvailable" : {
+            "type" : "boolean",
+            "description" : "GET review answers: the marks are published, the quiz released its answers and the child handed an attempt in"
+          },
+          "serverTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "NOT_OPEN (the window has not begun), OPEN (a student may start or continue) or CLOSED",
+            "enum" : [ "NOT_OPEN", "OPEN", "CLOSED" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "timeLimitMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Minutes; absent when there is no limit"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "attemptsAllowed", "attemptsUsed", "canStart", "classId", "quizId", "resultsPublished", "reviewAvailable", "serverTime", "state", "title" ]
+      },
+      "QuizDetail" : {
+        "type" : "object",
+        "description" : "A quiz of a class as its teachers read it: the settings, the state of the window, the questions with their answer keys and the attempt counts. STAFF ONLY. timeZone is the school's, to show opensAt and closesAt in.",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "answersRelease" : {
+            "type" : "string",
+            "enum" : [ "NEVER", "MANUAL", "AT_CLOSE" ]
+          },
+          "answersReleased" : {
+            "type" : "boolean",
+            "description" : "Students may now read their answers and the key (after publication of the marks)"
+          },
+          "answersReleasedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "assessmentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "assessmentStatus" : {
+            "type" : "string",
+            "description" : "The assessment's status in the gradebook: DRAFT, OPEN while taken, GRADING, PUBLISHED",
+            "enum" : [ "DRAFT", "OPEN", "GRADING", "PUBLISHED" ]
+          },
+          "attempts" : {
+            "$ref" : "#/components/schemas/QuizAttemptCounts"
+          },
+          "attemptsAllowed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "closed" : {
+            "type" : "boolean",
+            "description" : "The window is over (closing time passed or closed by the teacher)"
+          },
+          "closedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "closesAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "instructions" : {
+            "type" : "string"
+          },
+          "opensAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizQuestionDetail"
+            }
+          },
+          "scoringPolicy" : {
+            "type" : "string",
+            "enum" : [ "BEST", "LAST", "FIRST" ]
+          },
+          "shuffleOptions" : {
+            "type" : "boolean"
+          },
+          "shuffleQuestions" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "ARCHIVED" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "timeLimitMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "totalPoints" : {
+            "type" : "number",
+            "description" : "The total of the questions' points (the assessment's maximum once opened)"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "weight" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "answersRelease", "answersReleased", "assessmentId", "assessmentStatus", "attempts", "attemptsAllowed", "classId", "closed", "id", "questions", "scoringPolicy", "shuffleOptions", "shuffleQuestions", "status", "timeZone", "title", "totalPoints", "version" ]
+      },
+      "QuizGradeEntry" : {
+        "type" : "object",
+        "description" : "The points a teacher gives to one answer (0 to the question's points, at most two decimals) and optional feedback (absent: unchanged, empty: cleared)",
+        "properties" : {
+          "feedback" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "pointsAwarded" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "pointsAwarded", "questionId" ]
+      },
+      "QuizGradeRequest" : {
+        "type" : "object",
+        "description" : "Grades answers of a handed-in attempt (any question type: the machine's points can be corrected). expectedVersion is the attempt's version the teacher saw: a changed attempt is 409 quiz.attempt_changed",
+        "properties" : {
+          "expectedVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "grades" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizGradeEntry"
+            },
+            "maxItems" : 100,
+            "minItems" : 1
+          }
+        },
+        "required" : [ "expectedVersion", "grades" ]
+      },
+      "QuizOption" : {
+        "type" : "object",
+        "description" : "A choice, a left item, a right target or an item to put in order: an id and its text, never whether it is right",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 1
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 1
+          }
+        },
+        "required" : [ "id", "text" ]
+      },
+      "QuizPair" : {
+        "type" : "object",
+        "description" : "One left item matched to one right target",
+        "properties" : {
+          "leftId" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 1
+          },
+          "rightId" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 1
+          }
+        },
+        "required" : [ "leftId", "rightId" ]
+      },
+      "QuizPaperQuestion" : {
+        "type" : "object",
+        "description" : "One question as the student sees it, in the order of this attempt (shuffled by the attempt's seed when the quiz shuffles)",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "options" : {
+            "type" : "array",
+            "description" : "The choices (SINGLE_CHOICE, MULTI_CHOICE), the left items (MATCHING) or the items to order (ORDERING; always shuffled)",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizOption"
+            }
+          },
+          "points" : {
+            "type" : "number"
+          },
+          "prompt" : {
+            "type" : "string"
+          },
+          "targets" : {
+            "type" : "array",
+            "description" : "The right targets of a MATCHING question (always shuffled); empty for the other types",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizOption"
+            }
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "SINGLE_CHOICE", "MULTI_CHOICE", "TRUE_FALSE", "SHORT_TEXT", "NUMERIC", "ESSAY", "MATCHING", "ORDERING" ]
+          }
+        },
+        "required" : [ "id", "options", "points", "prompt", "targets", "type" ]
+      },
+      "QuizQuestionDetail" : {
+        "type" : "object",
+        "description" : "A question with its answer key and explanation. STAFF ONLY",
+        "properties" : {
+          "explanation" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "key" : {
+            "$ref" : "#/components/schemas/QuizAnswerKey"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizOption"
+            }
+          },
+          "points" : {
+            "type" : "number"
+          },
+          "prompt" : {
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizOption"
+            }
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "SINGLE_CHOICE", "MULTI_CHOICE", "TRUE_FALSE", "SHORT_TEXT", "NUMERIC", "ESSAY", "MATCHING", "ORDERING" ]
+          }
+        },
+        "required" : [ "id", "options", "points", "prompt", "sortOrder", "targets", "type" ]
+      },
+      "QuizQuestionRequest" : {
+        "type" : "object",
+        "description" : "One question. id keeps an existing question (its objectives stay); absent creates one. options: 2 to 10 for SINGLE_CHOICE, MULTI_CHOICE and ORDERING, the left items for MATCHING (2 to 10); targets: the right side of MATCHING (2 to 10, at least as many as options); none for the other types. An option's id is yours (letters, digits, - and _, at most 40) or assigned. key as in QuizAnswerKey; an ESSAY has none. points 0.01 to 1000.",
+        "properties" : {
+          "explanation" : {
+            "type" : "string",
+            "maxLength" : 4000,
+            "minLength" : 0
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "key" : {
+            "$ref" : "#/components/schemas/QuizAnswerKey"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizOption"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "points" : {
+            "type" : "number",
+            "maximum" : 1000,
+            "minimum" : 0.01
+          },
+          "prompt" : {
+            "type" : "string",
+            "maxLength" : 4000,
+            "minLength" : 0
+          },
+          "targets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizOption"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "SINGLE_CHOICE", "MULTI_CHOICE", "TRUE_FALSE", "SHORT_TEXT", "NUMERIC", "ESSAY", "MATCHING", "ORDERING" ]
+          }
+        },
+        "required" : [ "points", "prompt", "type" ]
+      },
+      "QuizQuestionsRequest" : {
+        "type" : "object",
+        "description" : "Makes the quiz's questions exactly these, in this order (1 to 100). Only while the quiz is a DRAFT",
+        "properties" : {
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizQuestionRequest"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "questions" ]
+      },
+      "QuizReleasedKey" : {
+        "type" : "object",
+        "description" : "The answer key of one question, shown after release (the same fields as the teacher's key)",
+        "properties" : {
+          "acceptedAnswers" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "caseSensitive" : {
+            "type" : "boolean"
+          },
+          "number" : {
+            "type" : "number"
+          },
+          "optionId" : {
+            "type" : "string"
+          },
+          "optionIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "order" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "pairs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizPair"
+            }
+          },
+          "tolerance" : {
+            "type" : "number"
+          },
+          "value" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "QuizRequest" : {
+        "type" : "object",
+        "description" : "A new quiz of a class: it creates the quiz and its QUIZ assessment (the gradebook column) together. subjectId is one of the class's subjects (none: only the lead, the co-teachers and managers may run it); weight is its share of the period grade. timeLimitMinutes (1 to 480) is per attempt; opensAt and closesAt are instants (show and pick them in the school's time zone); attemptsAllowed 1 to 10 (default 1); scoringPolicy BEST (default), LAST or FIRST; answersRelease NEVER, MANUAL (default) or AT_CLOSE.",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "answersRelease" : {
+            "type" : "string",
+            "enum" : [ "NEVER", "MANUAL", "AT_CLOSE" ]
+          },
+          "attemptsAllowed" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 1
+          },
+          "closesAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "instructions" : {
+            "type" : "string",
+            "maxLength" : 4000,
+            "minLength" : 0
+          },
+          "opensAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "scoringPolicy" : {
+            "type" : "string",
+            "enum" : [ "BEST", "LAST", "FIRST" ]
+          },
+          "shuffleOptions" : {
+            "type" : "boolean"
+          },
+          "shuffleQuestions" : {
+            "type" : "boolean"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "timeLimitMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 480,
+            "minimum" : 1
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "weight" : {
+            "type" : "number",
+            "maximum" : 100,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "title" ]
+      },
+      "QuizReview" : {
+        "type" : "object",
+        "description" : "The counted attempt of a child, question by question, after the quiz released its answers and the marks were published",
+        "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "attemptNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxScore" : {
+            "type" : "number"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizReviewQuestion"
+            }
+          },
+          "quizId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "score" : {
+            "type" : "number"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "attemptId", "attemptNumber", "questions", "quizId", "title" ]
+      },
+      "QuizReviewQuestion" : {
+        "type" : "object",
+        "description" : "One question of the counted attempt, with what the child answered, the key, the points and the teacher's words",
+        "properties" : {
+          "correct" : {
+            "type" : "boolean"
+          },
+          "correctAnswer" : {
+            "$ref" : "#/components/schemas/QuizReleasedKey"
+          },
+          "explanation" : {
+            "type" : "string"
+          },
+          "feedback" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizOption"
+            }
+          },
+          "points" : {
+            "type" : "number"
+          },
+          "pointsAwarded" : {
+            "type" : "number"
+          },
+          "prompt" : {
+            "type" : "string"
+          },
+          "targets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizOption"
+            }
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "SINGLE_CHOICE", "MULTI_CHOICE", "TRUE_FALSE", "SHORT_TEXT", "NUMERIC", "ESSAY", "MATCHING", "ORDERING" ]
+          },
+          "yourAnswer" : {
+            "$ref" : "#/components/schemas/QuizAnswer"
+          }
+        },
+        "required" : [ "id", "options", "points", "prompt", "targets", "type" ]
+      },
+      "QuizSaveRequest" : {
+        "type" : "object",
+        "description" : "Saves the answers of an attempt in progress (up to 100 questions; each entry replaces that question's saved answer). clientOpId makes a retry harmless: the last request that was applied, sent again, changes nothing. Send one save at a time and wait for its answer before the next.",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizAnswerEntry"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
+          "clientOpId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "answers", "clientOpId" ]
+      },
+      "QuizSaved" : {
+        "type" : "object",
+        "description" : "The answer to a save: how many answers were written and the server's clock and deadline (never a verdict on any answer). replayed: this request had been applied already",
+        "properties" : {
+          "deadlineAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "replayed" : {
+            "type" : "boolean"
+          },
+          "saved" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "serverTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "replayed", "saved", "serverTime" ]
+      },
+      "QuizSavedAnswer" : {
+        "type" : "object",
+        "description" : "The answer the student saved for one question of an attempt in progress",
+        "properties" : {
+          "answer" : {
+            "$ref" : "#/components/schemas/QuizAnswer"
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "answer", "questionId" ]
+      },
+      "QuizStartRequest" : {
+        "type" : "object",
+        "description" : "Starts an attempt. clientOpId makes it idempotent: the same id again returns the attempt that already exists",
+        "properties" : {
+          "clientOpId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "clientOpId" ]
+      },
+      "QuizSummary" : {
+        "type" : "object",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "assessmentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "attempts" : {
+            "$ref" : "#/components/schemas/QuizAttemptCounts"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "closed" : {
+            "type" : "boolean"
+          },
+          "closedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "closesAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "opensAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "questionCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "ARCHIVED" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "assessmentId", "attempts", "classId", "closed", "id", "questionCount", "status", "title" ]
+      },
+      "QuizTransferResult" : {
+        "type" : "object",
+        "description" : "The scores copied into the gradebook column of the quiz: how many students got a mark (saved), already had that mark (unchanged), could not be written (conflicts: the result changed meanwhile; rejected: for example a student who left the class) and how many students took the quiz but have no counted attempt yet.",
+        "properties" : {
+          "assessmentStatus" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "OPEN", "GRADING", "PUBLISHED" ]
+          },
+          "conflicts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rejected" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "saved" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unchanged" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "assessmentStatus", "conflicts", "rejected", "saved", "unchanged" ]
+      },
+      "QuizUpdateRequest" : {
+        "type" : "object",
+        "description" : "Changes a quiz that is still a DRAFT; absent fields stay. clearTimeLimit, clearOpensAt and clearClosesAt remove those settings (a time of null cannot be told from an absent one).",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "answersRelease" : {
+            "type" : "string",
+            "enum" : [ "NEVER", "MANUAL", "AT_CLOSE" ]
+          },
+          "attemptsAllowed" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 1
+          },
+          "clearClosesAt" : {
+            "type" : "boolean"
+          },
+          "clearOpensAt" : {
+            "type" : "boolean"
+          },
+          "clearTimeLimit" : {
+            "type" : "boolean"
+          },
+          "closesAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "instructions" : {
+            "type" : "string",
+            "maxLength" : 4000,
+            "minLength" : 0
+          },
+          "opensAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "scoringPolicy" : {
+            "type" : "string",
+            "enum" : [ "BEST", "LAST", "FIRST" ]
+          },
+          "shuffleOptions" : {
+            "type" : "boolean"
+          },
+          "shuffleQuestions" : {
+            "type" : "boolean"
+          },
+          "timeLimitMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 480,
+            "minimum" : 1
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "weight" : {
+            "type" : "number",
+            "maximum" : 100,
+            "minimum" : 0
+          }
+        }
       },
       "ReactionSummary" : {
         "type" : "object",

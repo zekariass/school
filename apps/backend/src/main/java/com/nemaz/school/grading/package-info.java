@@ -1,7 +1,7 @@
 /**
  * Assessment and grading (Implementation Plan M18a, Database_Design §4.22, spec §25 and §26, Spec_Review R-15 and D42), shipped switched
  * off (feature {@code grading}). This slice is the offline half: grading schemes and bands, rubrics, assessments, results, the
- * gradebook and publication to families. The quiz engine (M18b), the evidence feed (M16), the link from a graded assignment (M17) and
+ * gradebook and publication to families. The evidence feed (M16) is wired, the link from a graded assignment (M17) and
  * everything of M40 (assessment plans, marklists, ranking) come later and build on these tables.
  * <ul>
  * <li><b>Schemes:</b> country templates are data (a repeatable seed keyed by the country code; nothing here names a country) and a
@@ -18,6 +18,10 @@
  * <li><b>Objectives and evidence:</b> assessments are tagged through {@code curriculum.CurriculumTagging} ({@code AssessmentTargetPolicy} applies the
  * gradebook's own rule); publishing feeds one piece of learning evidence per mark and objective through {@code curriculum.LearningEvidence}
  * (evidence is not mastery).</li>
+ * <li><b>Quizzes (M18b):</b> a quiz of a class with its questions, a student's attempts and their answers, graded by machine and by hand
+ * and carried into the gradebook by the teacher. <b>Answer secrecy:</b> a student or guardian receives only {@code QuizPaperModels}
+ * records (no key, no explanation, no verdict) built by queries that select no key column, except the released review, which needs the
+ * quiz released after it closed, the marks published and a graded attempt. The server's clock decides every deadline.</li>
  * <li><b>Children's data:</b> marks, feedback, comments and names never appear in logs, events, audit metadata or notifications.</li>
  * </ul>
  * Other modules use the event {@link com.nemaz.school.grading.GradesPublished}, which carries ids only.
