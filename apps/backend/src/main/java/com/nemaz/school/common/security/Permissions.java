@@ -199,6 +199,15 @@ public final class Permissions {
 	 */
 	public static final String SCHOOL_CURRICULUM_MANAGE = "school.curriculum.manage";
 
+	// --- t5 library (M19)
+
+	/**
+	 * Manage the school's digital library (M19): see every resource of the school (drafts and taken-down ones too), edit, publish,
+	 * take down and delete any of them, share with the whole school or the public, manage categories. School staff contribute and
+	 * share with their own classes and grades without it. Platform, country, organization and school administrators.
+	 */
+	public static final String SCHOOL_LIBRARY_MANAGE = "school.library.manage";
+
 	/** Every permission code, in seed order. */
 	public static final List<String> ALL = List.of(PLATFORM_ORGANIZATIONS_MANAGE, PLATFORM_SCHOOLS_MANAGE,
 			PLATFORM_SUBSCRIPTIONS_MANAGE, PLATFORM_FEATURES_MANAGE, PLATFORM_SETTINGS_MANAGE, PLATFORM_ROLES_MANAGE,
@@ -210,7 +219,8 @@ public final class Permissions {
 			SCHOOL_MODERATION_MANAGE, SCHOOL_SAFEGUARDING_READ, SCHOOL_SAFEGUARDING_MANAGE, PLATFORM_MODERATION_MANAGE,
 			PLATFORM_USERS_LOCK,
 			SCHOOL_PORTFOLIOS_REVIEW, PLATFORM_USERS_SEARCH, PLATFORM_SUPPORT_VIEW, PLATFORM_HEALTH_READ,
-			PLATFORM_ANALYTICS_READ, SCHOOL_TIMETABLE_MANAGE, PLATFORM_CURRICULUM_MANAGE, SCHOOL_CURRICULUM_MANAGE);
+			PLATFORM_ANALYTICS_READ, SCHOOL_TIMETABLE_MANAGE, PLATFORM_CURRICULUM_MANAGE, SCHOOL_CURRICULUM_MANAGE,
+			SCHOOL_LIBRARY_MANAGE);
 
 	private Permissions() {
 	}

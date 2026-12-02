@@ -59,6 +59,13 @@ on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
 
+-- t5 library (M19): the permission of the digital library. Own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('school.library.manage',          'library',       'Manage the school''s digital library: see every resource of the school (drafts and taken-down ones too), edit, publish, take down and delete any of them, share with the whole school or the public, manage categories (school staff contribute and share with their own classes and grades without it)')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
 insert into roles (code, name_i18n, scope_level, is_system, description) values
   ('PLATFORM_ADMIN',     '{"en": "Platform administrator", "am": "የመድረክ አስተዳዳሪ"}',            'PLATFORM',     true, 'Operates the whole platform'),
   ('COUNTRY_ADMIN',      '{"en": "Country administrator", "am": "የአገር አስተዳዳሪ"}',               'COUNTRY',      true, 'Operates organizations and schools of one country'),
@@ -245,6 +252,13 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('COUNTRY_ADMIN', 'school.curriculum.manage'),
   ('ORGANIZATION_ADMIN', 'school.curriculum.manage'),
   ('SCHOOL_ADMIN', 'school.curriculum.manage');
+
+-- t5 library (M19): every administrator who may grant SCHOOL_ADMIN (the same no-escalation rule as above)
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'school.library.manage'),
+  ('COUNTRY_ADMIN', 'school.library.manage'),
+  ('ORGANIZATION_ADMIN', 'school.library.manage'),
+  ('SCHOOL_ADMIN', 'school.library.manage');
 
 insert into role_permissions (role_code, permission_code)
 select role_code, permission_code from declared_role_permissions
