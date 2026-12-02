@@ -794,6 +794,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(assignmentCases());
 		cases.addAll(gradingCases());
 		cases.addAll(libraryCases());
+		cases.addAll(quizCases()); // t1 quizzes (M18b)
 		return cases;
 	}
 
@@ -5077,6 +5078,144 @@ class AuthorizationMatrixTest {
 			return "/api/v1/payments";
 		}, (f) -> Map.of("payableType", "SCHOOL_INVOICE", "payableId", feeInvoiceFor(f, userOf(STUDENT_A1), 10000)), allow(201, GUARDIAN_A1),
 				404));
+		return cases;
+	}
+
+	// ---- t1 quizzes (M18b) ------------------------------------------------------------------------------------
+
+	private record QzState(UUID quiz, UUID assessment, UUID attempt, UUID trueFalse, UUID essay) {
+	}
+
+	/** The quiz made by the url function of the case being run (the body function of the same call reads it). */
+	private volatile QzState qzLast;
+
+	/**
+	 * A quiz of class 8A (Mathematics) of school A with a true/false and an essay question, in the state asked: DRAFT, OPEN (given to
+	 * the students, open another day) or CLOSED (closed, the column in GRADING); with no attempt of STUDENT_A1 or one IN_PROGRESS, SUBMITTED
+	 * (the essay waits for a teacher) or GRADED. Fresh per call.
+	 */
+	private QzState qzQuiz(Fixture f, String quizState, String attemptState) {
+		ensureGrading(f);
+		UUID quiz = Ids.newId();
+		UUID assessment = Ids.newId();
+		UUID tf = Ids.newId();
+		UUID essay = Ids.newId();
+		boolean open = !quizState.equals("DRAFT");
+		boolean closed = quizState.equals("CLOSED");
+		this.jdbc.update("""
+				insert into quizzes (id, owner_type, school_id, created_by, title, status, attempts_allowed, closes_at, published_at, closed_at)
+				values (?, 'SCHOOL', ?, ?, 'Matrix quiz', ?, 3, case when ? then now() + interval '1 day' end, case when ? then now() end, case when ? then now() end)""",
+				quiz, f.schoolA(), userOf(TEACHER_LEAD_A), open ? "PUBLISHED" : "DRAFT", open && !closed, open, closed);
+		this.jdbc.update("""
+				insert into assessments (id, school_id, class_id, subject_id, assessment_type, title, quiz_id, max_score, status, created_by)
+				values (?, ?, ?, ?, 'QUIZ', 'Matrix quiz', ?, case when ? then 6 end, ?, ?)""", assessment, f.schoolA(), f.class8A(), f.subjectA(), quiz, open,
+				closed ? "GRADING" : open ? "OPEN" : "DRAFT", userOf(TEACHER_LEAD_A));
+		this.jdbc.update("""
+				insert into quiz_questions (id, quiz_id, school_id, question_type, prompt, correct_answer, points, sort_order)
+				values (?, ?, ?, 'TRUE_FALSE', 'Is it true?', '{"value":true}'::jsonb, 1, 0)""", tf, quiz, f.schoolA());
+		this.jdbc.update("insert into quiz_questions (id, quiz_id, school_id, question_type, prompt, points, sort_order) values (?, ?, ?, 'ESSAY', 'Explain.', 5, 1)", essay,
+				quiz, f.schoolA());
+		UUID attempt = null;
+		if (!attemptState.equals("NONE")) {
+			attempt = Ids.newId();
+			this.jdbc.update("""
+					insert into quiz_attempts (id, school_id, quiz_id, student_id, assessment_id, attempt_number, status, shuffle_seed, started_at, submitted_at, score, max_score)
+					values (?, ?, ?, ?, ?, 1, ?, 5, now(), case when ? then null else now() end, case when ? then 6 end, case when ? then 6 end)""", attempt, f.schoolA(), quiz,
+					userOf(STUDENT_A1), assessment, attemptState, attemptState.equals("IN_PROGRESS"), attemptState.equals("GRADED"), !attemptState.equals("IN_PROGRESS"));
+			if (!attemptState.equals("IN_PROGRESS")) {
+				boolean graded = attemptState.equals("GRADED");
+				this.jdbc.update("""
+						insert into quiz_attempt_answers (attempt_id, question_id, school_id, answer, is_correct, points_awarded)
+						values (?, ?, ?, '{"value":true}'::jsonb, true, 1)""", attempt, tf, f.schoolA());
+				this.jdbc.update("""
+						insert into quiz_attempt_answers (attempt_id, question_id, school_id, answer, points_awarded)
+						values (?, ?, ?, '{"text":"An essay"}'::jsonb, case when ? then 5 end)""", attempt, essay, f.schoolA(), graded);
+			}
+		}
+		QzState state = new QzState(quiz, assessment, attempt, tf, essay);
+		this.qzLast = state;
+		return state;
+	}
+
+	List<Case> quizCases() {
+		List<Case> cases = new ArrayList<>();
+		String cls = "/classes/";
+		String quizzes = "/quizzes";
+		Name[] graders = concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A });
+		Name[] student = { STUDENT_A1 };
+
+		// --- staff (the gradebook's rules): the graders of class 8A; a student of the class 403; everybody else who is not a grader 404
+		cases.add(school("GET quizzes of a class", HttpMethod.GET, (f) -> {
+			ensureGrading(f);
+			return SCHOOLS + f.schoolA() + cls + f.class8A() + quizzes;
+		}, null, 200, graders, student));
+		cases.add(school("POST quiz in a class", HttpMethod.POST, (f) -> {
+			ensureGrading(f);
+			return SCHOOLS + f.schoolA() + cls + f.class8A() + quizzes;
+		}, (f) -> Map.of("title", "Matrix quiz", "subjectId", f.subjectA()), 201, graders, student));
+		cases.add(school("GET quiz (with its keys)", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + cls + f.class8A() + quizzes + "/" + qzQuiz(f, "OPEN", "NONE").quiz(), null,
+				200, graders, student));
+		cases.add(school("PATCH quiz", HttpMethod.PATCH, (f) -> SCHOOLS + f.schoolA() + cls + f.class8A() + quizzes + "/" + qzQuiz(f, "DRAFT", "NONE").quiz(),
+				(f) -> Map.of("title", "Renamed"), 200, graders, student));
+		cases.add(school("DELETE quiz", HttpMethod.DELETE, (f) -> SCHOOLS + f.schoolA() + cls + f.class8A() + quizzes + "/" + qzQuiz(f, "DRAFT", "NONE").quiz(), null, 204,
+				graders, student));
+		cases.add(school("PUT quiz questions", HttpMethod.PUT, (f) -> SCHOOLS + f.schoolA() + cls + f.class8A() + quizzes + "/" + qzQuiz(f, "DRAFT", "NONE").quiz() + "/questions",
+				(f) -> Map.of("questions", List.of(Map.of("type", "TRUE_FALSE", "prompt", "Yes?", "points", 1, "key", Map.of("value", true)))), 200, graders, student));
+		cases.add(school("POST open quiz", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + cls + f.class8A() + quizzes + "/" + qzQuiz(f, "DRAFT", "NONE").quiz() + "/open", null,
+				200, graders, student));
+		cases.add(school("POST close quiz", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + cls + f.class8A() + quizzes + "/" + qzQuiz(f, "OPEN", "NONE").quiz() + "/close", null,
+				200, graders, student));
+		cases.add(school("POST release quiz answers", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + cls + f.class8A() + quizzes + "/" + qzQuiz(f, "CLOSED", "NONE").quiz() + "/release-answers", null, 200, graders, student));
+		cases.add(school("GET attempts of a quiz", HttpMethod.GET,
+				(f) -> SCHOOLS + f.schoolA() + cls + f.class8A() + quizzes + "/" + qzQuiz(f, "CLOSED", "SUBMITTED").quiz() + "/attempts", null, 200, graders, student));
+		cases.add(school("GET attempt of a quiz (with the keys)", HttpMethod.GET, (f) -> {
+			QzState s = qzQuiz(f, "CLOSED", "SUBMITTED");
+			return SCHOOLS + f.schoolA() + cls + f.class8A() + quizzes + "/" + s.quiz() + "/attempts/" + s.attempt();
+		}, null, 200, graders, student));
+		cases.add(school("PUT grades of a quiz attempt", HttpMethod.PUT, (f) -> {
+			QzState s = qzQuiz(f, "CLOSED", "SUBMITTED");
+			return SCHOOLS + f.schoolA() + cls + f.class8A() + quizzes + "/" + s.quiz() + "/attempts/" + s.attempt() + "/grades";
+		}, (f) -> Map.of("expectedVersion", 0, "grades", List.of(Map.of("questionId", this.qzLast.essay(), "pointsAwarded", 3))), 200, graders, student));
+		cases.add(school("POST transfer quiz results to the gradebook", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + cls + f.class8A() + quizzes + "/" + qzQuiz(f, "CLOSED", "GRADED").quiz() + "/results/transfer", null, 200, graders, student));
+		cases.add(school("GET objectives of a quiz question", HttpMethod.GET, (f) -> {
+			QzState s = qzQuiz(f, "DRAFT", "NONE");
+			return SCHOOLS + f.schoolA() + cls + f.class8A() + quizzes + "/" + s.quiz() + "/questions/" + s.essay() + "/objectives";
+		}, null, 200, graders, student));
+		cases.add(school("PUT objectives of a quiz question", HttpMethod.PUT, (f) -> {
+			ensureCurriculum(f);
+			QzState s = qzQuiz(f, "DRAFT", "NONE");
+			return SCHOOLS + f.schoolA() + cls + f.class8A() + quizzes + "/" + s.quiz() + "/questions/" + s.essay() + "/objectives";
+		}, (f) -> Map.of("objectiveIds", List.of()), 200, graders, student));
+
+		// --- the student and the guardians: the child (ACTIVE in the class) takes the quiz; a guardian reads, never answers; nobody else
+		cases.add(new Case("GET quizzes of a child", HttpMethod.GET, (f) -> {
+			qzQuiz(f, "OPEN", "NONE");
+			return SCHOOLS + f.schoolA() + quizzes + "?studentId=" + userOf(STUDENT_A1);
+		}, null, allow(200, STUDENT_A1, GUARDIAN_A1), 404));
+		cases.add(new Case("POST start a quiz attempt", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + quizzes + "/" + qzQuiz(f, "OPEN", "NONE").quiz() + "/attempts",
+				(f) -> Map.of("clientOpId", Ids.newId()), allow(201, STUDENT_A1), 404));
+		cases.add(new Case("GET own quiz attempt (the paper)", HttpMethod.GET, (f) -> {
+			QzState s = qzQuiz(f, "OPEN", "IN_PROGRESS");
+			return SCHOOLS + f.schoolA() + quizzes + "/" + s.quiz() + "/attempts/" + s.attempt();
+		}, null, allow(200, STUDENT_A1), 404));
+		cases.add(new Case("PUT save answers of a quiz attempt", HttpMethod.PUT, (f) -> {
+			QzState s = qzQuiz(f, "OPEN", "IN_PROGRESS");
+			return SCHOOLS + f.schoolA() + quizzes + "/" + s.quiz() + "/attempts/" + s.attempt() + "/answers";
+		}, (f) -> Map.of("clientOpId", Ids.newId(), "answers", List.of(Map.of("questionId", this.qzLast.trueFalse(), "answer", Map.of("value", true)))), allow(200, STUDENT_A1),
+				404));
+		cases.add(new Case("POST submit a quiz attempt", HttpMethod.POST, (f) -> {
+			QzState s = qzQuiz(f, "OPEN", "IN_PROGRESS");
+			return SCHOOLS + f.schoolA() + quizzes + "/" + s.quiz() + "/attempts/" + s.attempt() + "/submit";
+		}, null, allow(200, STUDENT_A1), 404));
+		// the review needs the quiz released and closed and its marks published: then the child and the child's guardian read it, nobody else
+		cases.add(new Case("GET the released review of a child", HttpMethod.GET, (f) -> {
+			QzState s = qzQuiz(f, "CLOSED", "GRADED");
+			this.jdbc.update("update quizzes set answers_released_at = now() where id = ?", s.quiz());
+			this.jdbc.update("update assessments set status = 'PUBLISHED', results_published_at = now() where id = ?", s.assessment());
+			return SCHOOLS + f.schoolA() + quizzes + "/" + s.quiz() + "/review?studentId=" + userOf(STUDENT_A1);
+		}, null, allow(200, STUDENT_A1, GUARDIAN_A1), 404));
 		return cases;
 	}
 

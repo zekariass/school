@@ -1,8 +1,8 @@
-# Grading module (`com.nemaz.school.grading`, M18a)
+# Grading module (`com.nemaz.school.grading`, M18a, M18b)
 
 Grading schemes, rubrics, assessments, results, the gradebook, period grades and their publication to students and guardians, shipped
 **switched off**. Rule sources: `docs/Database_Design.md` §4.22 ("As built (M18a)"), spec §25 and §26, `docs/Spec_Review.md` R-15, D25, D26,
-D42, D45 and `docs/as-built/M18a.md`. M18b (the quiz engine), the graded-assignment link (M17) and M40 (plans,
+D42, D45, `docs/as-built/M18a.md` and `docs/as-built/M18b.md` (the quiz engine). The graded-assignment link (M17) and M40 (plans,
 marklists, ranks, amendments) build on these tables.
 
 ## Switches
@@ -62,8 +62,28 @@ A school without the flag answers 403 `grading.feature_disabled` (after the perm
     keeps them. `GradingRetention` purges the category `GRADING_RECORDS` for students whose school record ended, in a transaction that first
     reads `LegalHolds.inForce()`; its platform default is seeded in the migration (a placeholder).
 
+11. **Quizzes (M18b), answer secrecy first.** Everything a student or guardian receives before release is a record of `QuizPaperModels`: no
+    key, no per-option correctness (an option is `{id, text}`), no explanation, no verdict, no points, no `Map`/`Object`/JSON node. It is
+    built by `QuizPaperQueries`, which selects no key column; the key and explanation are read only by `QuizKeyedQueries` (staff, the
+    machine grader and the released review). The one student-facing endpoint with a key is `GET .../review` (`QuizReviewService`,
+    `QuizReleasedModels`): it needs the quiz over and released (NEVER never; MANUAL after a teacher released it, which needs the quiz
+    closed; AT_CLOSE once closed), the assessment PUBLISHED and a graded attempt of the child, checks all of it before reading a key, and
+    answers one 403 `quiz.review_unavailable` for any refusal. `QuizSecrecyArchitectureTest` (reflection over the student controller's
+    types plus a reading of the sources) and `QuizAnswerSecrecyTest` (canary strings through every student endpoint at every stage) fail the
+    build on a leak: a new student-facing record must pass them, and a new class that names `correct_answer` or `explanation` must be
+    added to the architecture test on purpose.
+12. **The server's clock decides** (`QuizAttemptService`): the deadline is `min(start + time limit, closing time)`, computed at the start;
+    a save or submit later than the deadline plus `school.quizzes.submit-grace-seconds` is 409 `quiz.attempt_closed` and the attempt ends
+    at its deadline with what was saved (the refusal commits that, `noRollbackFor`; `QuizMaintenance` ends the attempts nobody touched).
+    Start and save are idempotent by `clientOpId`; one attempt in progress per student and quiz (partial unique index plus an advisory lock).
+13. **Scores reach the gradebook only through `ResultService.write`** (`QuizAttemptGrading.transfer`, after the quiz is over and every
+    attempt graded); families read marks only through the published assessment. The quiz's assessment is created and deleted with the quiz
+    and its maximum is the total of the points (`grading.quiz_assessment_fixed` for edits on the assessment).
+14. Quiz text of children (answers, essay text, teacher feedback) and the keys never go to logs, events, audit metadata or notifications
+    (`QuizNoTextLeakTest`); a question is tagged through `CurriculumTagging` (`QuizQuestionTargetPolicy`).
+
 ## Not here (yet)
 
-The quiz engine and its answer-secrecy architecture test (M18b), the removal of evidence of results that were taken back (M16b), the link from a
+Question banks, exam sittings and integrity signals (M42, which builds on the quiz tables), the removal of evidence of results that were taken back (M16b), the link from a
 graded assignment (M17), assessment plans, marklists, ranking and amendments (M40), report cards (M41), and
 every web and phone screen.
