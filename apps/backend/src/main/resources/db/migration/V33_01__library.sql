@@ -151,3 +151,9 @@ create table resource_collection_items (
   foreign key (resource_id, school_id) references library_resources (id, school_id)
 );
 create index ix_resource_collection_items_resource on resource_collection_items (resource_id);
+
+-- Retention (M21a checklist, governance README): deleted resources are tombstones that the library's own retention job removes for
+-- good once their school's period has passed. A PLACEHOLDER pending counsel (U-10), long on purpose; the job does nothing while
+-- governance.retention.enabled is off.
+insert into retention_policies (scope_type, data_category, retention_days, action) values
+  ('PLATFORM', 'LIBRARY_DELETED_RESOURCES', 365, 'DELETE');

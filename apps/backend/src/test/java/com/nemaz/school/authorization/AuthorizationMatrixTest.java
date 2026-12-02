@@ -777,6 +777,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(portfolioCases());
 		cases.addAll(timetableCases());
 		cases.addAll(curriculumCases());
+		cases.addAll(libraryCases());
 		return cases;
 	}
 
@@ -3347,6 +3348,161 @@ class AuthorizationMatrixTest {
 				(f) -> governanceOn("/api/v1/me/data-requests/" + governanceRequest(null) + "/export"), null,
 				allow(404, EVERY_ACTIVE_PERSONA), 404));
 		return cases;
+	}
+
+	// ---- t5 library: resources, access rules, categories, collections and the public list (M19) -------------------------------
+
+	private String libraryUrl(Fixture f, String suffix) {
+		return SCHOOLS + f.schoolA() + "/library" + suffix;
+	}
+
+	/** School A gets SCHOOL_BASIC (which entitles the library) and the feature switched on (removed with the other overrides). */
+	private void ensureLibrary(Fixture f) {
+		boolean has = this.jdbc.queryForObject("select exists (select 1 from subscriptions where school_id = ? and status = 'ACTIVE')", Boolean.class,
+				f.schoolA());
+		if (!has) {
+			this.jdbc.update("insert into subscriptions (plan_id, subscriber_type, school_id, status) "
+					+ "select id, 'SCHOOL', ?, 'ACTIVE' from subscription_plans where code = 'SCHOOL_BASIC'", f.schoolA());
+			this.portfolioPlanAdded = true;
+		}
+		this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'library', 'SCHOOL', ?, true "
+				+ "where not exists (select 1 from feature_overrides where feature_key = 'library' and scope_type = 'SCHOOL' and school_id = ?)",
+				f.schoolA(), f.schoolA());
+		this.caches.getCache("school-configuration").clear();
+	}
+
+	/** A fresh link resource of school A made by the school administrator, shared with the whole school (roles all) when published. */
+	private UUID libraryResource(Fixture f, String status) {
+		ensureLibrary(f);
+		UUID id = Ids.newId();
+		UUID admin = userOf(SCHOOL_ADMIN_A);
+		this.jdbc.update("""
+				insert into library_resources (id, school_id, owner_type, title, resource_type, external_url, license_type, rights_confirmed_by,
+				       rights_confirmed_at, status, published_at, taken_down_by, taken_down_at, takedown_reason, created_by)
+				values (?, ?, 'SCHOOL', ?, 'LINK', 'https://example.org/matrix', 'OWNED', ?, now(), ?, case when ? = 'DRAFT' then null else now() end,
+				        case when ? = 'TAKEN_DOWN' then ? end, case when ? = 'TAKEN_DOWN' then now() end,
+				        case when ? = 'TAKEN_DOWN' then 'Matrix' end, ?)""", id, f.schoolA(), "Matrix resource " + id, admin, status, status, status,
+				admin, status, status, admin);
+		this.jdbc.update("insert into resource_access_rules (resource_id, school_id, rule_type) values (?, ?, 'SCHOOL')", id, f.schoolA());
+		return id;
+	}
+
+	private UUID libraryCollection(Fixture f) {
+		ensureLibrary(f);
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into resource_collections (id, school_id, owner_id, title, visibility) values (?, ?, ?, 'Matrix collection', 'SCHOOL')", id,
+				f.schoolA(), userOf(SCHOOL_ADMIN_A));
+		return id;
+	}
+
+	List<Case> libraryCases() {
+		List<Case> cases = new ArrayList<>();
+		Name[] managers = SCHOOL_A_MANAGERS;
+		// who can ask for the school's library at all: the administrators who see the school, its staff and students, and the
+		// guardians of its children with an ACTIVE, unrestricted link; everybody else gets 404, whatever the flag says
+		Name[] teachers = SCHOOL_A_TEACHERS;
+		Name[] students = SCHOOL_A_STUDENTS;
+		Name[] guardians = { GUARDIAN_A1, GUARDIAN_OF_A2 };
+		Name[] members = concat(managers, new Name[] { CAMPUS_ADMIN_A }, teachers, students, guardians);
+		// contribute: staff and library managers; the other members 403
+		Name[] contributors = concat(managers, teachers);
+		Map<Name, Integer> contribute = merge(allow(201, contributors), allow(403, concat(new Name[] { CAMPUS_ADMIN_A }, students, guardians)));
+		// read one resource shared with the whole school: the managers, staff, students and guardians (the campus administrator is a
+		// member who cannot read it: the resource is not found)
+		Name[] readers = concat(managers, teachers, students, guardians);
+		// change or manage a resource they can read: managers; the other readers 403
+		Name[] notManagers = concat(teachers, students, guardians);
+		// manager-only actions: the permission; staff, students and the campus administrator see the school (403), guardians do not (404)
+		Map<Name, Integer> managerOnly = merge(allow(200, managers), allow(403, concat(new Name[] { CAMPUS_ADMIN_A }, teachers, students)));
+
+		cases.add(new Case("GET library capabilities", HttpMethod.GET, (f) -> {
+			ensureLibrary(f);
+			return libraryUrl(f, "/capabilities");
+		}, null, allow(200, members), 404));
+		cases.add(new Case("GET library resources", HttpMethod.GET, (f) -> {
+			ensureLibrary(f);
+			return libraryUrl(f, "/resources");
+		}, null, allow(200, members), 404));
+		cases.add(new Case("POST library resource", HttpMethod.POST, (f) -> {
+			ensureLibrary(f);
+			return libraryUrl(f, "/resources");
+		}, (f) -> Map.of("title", "Matrix link", "resourceType", "LINK", "externalUrl", "https://example.org/a"), contribute, 404));
+		cases.add(new Case("GET library resource", HttpMethod.GET, (f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED")), null,
+				allow(200, readers), 404));
+		cases.add(new Case("PATCH library resource", HttpMethod.PATCH, (f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED")),
+				(f) -> Map.of("title", "Renamed"), merge(allow(200, managers), allow(403, notManagers)), 404));
+		cases.add(new Case("DELETE library resource", HttpMethod.DELETE, (f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED")), null,
+				merge(allow(204, managers), allow(403, notManagers)), 404));
+		cases.add(new Case("POST publish library resource", HttpMethod.POST, (f) -> libraryUrl(f, "/resources/" + libraryResource(f, "DRAFT") + "/publish"),
+				null, allow(200, managers), 404));
+		cases.add(new Case("POST unpublish library resource", HttpMethod.POST,
+				(f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED") + "/unpublish"), null,
+				merge(allow(200, managers), allow(403, notManagers)), 404));
+		cases.add(new Case("POST archive library resource", HttpMethod.POST,
+				(f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED") + "/archive"), null,
+				merge(allow(200, managers), allow(403, notManagers)), 404));
+		cases.add(new Case("POST take down library resource", HttpMethod.POST,
+				(f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED") + "/takedown"), (f) -> Map.of("reason", "Matrix"), managerOnly, 404));
+		cases.add(new Case("POST reinstate library resource", HttpMethod.POST,
+				(f) -> libraryUrl(f, "/resources/" + libraryResource(f, "TAKEN_DOWN") + "/reinstate"), null, managerOnly, 404));
+		cases.add(new Case("GET library resource access rules", HttpMethod.GET,
+				(f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED") + "/access"), null,
+				merge(allow(200, managers), allow(403, notManagers)), 404));
+		cases.add(new Case("PUT library resource access rules", HttpMethod.PUT,
+				(f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED") + "/access"), (f) -> Map.of("rules", List.of(Map.of("type", "SCHOOL"))),
+				merge(allow(200, managers), allow(403, notManagers)), 404));
+		cases.add(new Case("GET library resource objectives", HttpMethod.GET,
+				(f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED") + "/objectives"), null, allow(200, readers), 404));
+		cases.add(new Case("PUT library resource objectives", HttpMethod.PUT, (f) -> {
+			ensureCurriculum(f);
+			return libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED") + "/objectives");
+		}, (f) -> Map.of("objectiveIds", List.of()), merge(allow(200, managers), allow(403, notManagers)), 404));
+
+		cases.add(new Case("GET library categories", HttpMethod.GET, (f) -> {
+			ensureLibrary(f);
+			return libraryUrl(f, "/categories");
+		}, null, allow(200, members), 404));
+		cases.add(new Case("POST library category", HttpMethod.POST, (f) -> {
+			ensureLibrary(f);
+			return libraryUrl(f, "/categories");
+		}, (f) -> Map.of("name", Map.of("en", "Matrix")), merge(allow(201, managers), allow(403, concat(new Name[] { CAMPUS_ADMIN_A }, teachers, students))), 404));
+		cases.add(new Case("PATCH library category", HttpMethod.PATCH, (f) -> libraryUrl(f, "/categories/" + libraryCategory(f)),
+				(f) -> Map.of("sortOrder", 3), managerOnly, 404));
+		cases.add(new Case("DELETE library category", HttpMethod.DELETE, (f) -> libraryUrl(f, "/categories/" + libraryCategory(f)), null,
+				merge(allow(204, managers), allow(403, concat(new Name[] { CAMPUS_ADMIN_A }, teachers, students))), 404));
+
+		cases.add(new Case("GET library collections", HttpMethod.GET, (f) -> {
+			ensureLibrary(f);
+			return libraryUrl(f, "/collections");
+		}, null, allow(200, members), 404));
+		cases.add(new Case("POST library collection", HttpMethod.POST, (f) -> {
+			ensureLibrary(f);
+			return libraryUrl(f, "/collections");
+		}, (f) -> Map.of("title", "Matrix collection"), contribute, 404));
+		cases.add(new Case("GET library collection", HttpMethod.GET, (f) -> libraryUrl(f, "/collections/" + libraryCollection(f)), null,
+				allow(200, members), 404));
+		// only the owner (the school administrator) changes a collection; the other members read it
+		Name[] otherMembers = concat(new Name[] { PLATFORM_ADMIN, COUNTRY_ADMIN_ET, ORG_ADMIN, CAMPUS_ADMIN_A }, teachers, students, guardians);
+		cases.add(new Case("PATCH library collection", HttpMethod.PATCH, (f) -> libraryUrl(f, "/collections/" + libraryCollection(f)),
+				(f) -> Map.of("title", "Renamed"), merge(allow(200, SCHOOL_ADMIN_A), allow(403, otherMembers)), 404));
+		cases.add(new Case("PUT library collection items", HttpMethod.PUT, (f) -> libraryUrl(f, "/collections/" + libraryCollection(f) + "/items"),
+				(f) -> Map.of("resourceIds", List.of()), merge(allow(200, SCHOOL_ADMIN_A), allow(403, otherMembers)), 404));
+		cases.add(new Case("DELETE library collection", HttpMethod.DELETE, (f) -> libraryUrl(f, "/collections/" + libraryCollection(f)), null,
+				merge(allow(204, managers), allow(403, concat(new Name[] { CAMPUS_ADMIN_A }, teachers, students, guardians))), 404));
+
+		// the public list: any signed-in person; a single resource that does not exist or is not public is 404 for everybody
+		cases.add(new Case("GET public library resources", HttpMethod.GET, (f) -> "/api/v1/library/public/resources", null,
+				allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET a public library resource", HttpMethod.GET, (f) -> "/api/v1/library/public/resources/" + libraryResource(f, "PUBLISHED"),
+				null, allow(404, EVERY_ACTIVE_PERSONA), 404));
+		return cases;
+	}
+
+	private UUID libraryCategory(Fixture f) {
+		ensureLibrary(f);
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into resource_categories (id, school_id, name_i18n) values (?, ?, '{\"en\":\"Matrix\"}'::jsonb)", id, f.schoolA());
+		return id;
 	}
 
 }

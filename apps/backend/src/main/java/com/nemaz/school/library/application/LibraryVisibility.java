@@ -114,34 +114,44 @@ class LibraryVisibility {
 
 	/** True for the schools (column {@code schoolExpr}) whose library the user manages. */
 	SqlFragment managerOf(CurrentUser user, String schoolExpr) {
-		AccessibleScopes managed = this.access.accessible(user, Permissions.SCHOOL_LIBRARY_MANAGE);
+		return holders(user, schoolExpr, Permissions.SCHOOL_LIBRARY_MANAGE, "lv");
+	}
+
+	/** True for the schools (column {@code schoolExpr}) where the user holds {@code permission}; parameters are prefixed. */
+	private SqlFragment holders(CurrentUser user, String schoolExpr, String permission, String prefix) {
+		AccessibleScopes managed = this.access.accessible(user, permission);
 		if (managed.platform()) {
 			return SqlFragment.always();
 		}
 		Map<String, Object> params = new HashMap<>();
 		List<String> any = new ArrayList<>();
 		if (!managed.schoolIds().isEmpty()) {
-			any.add(schoolExpr + " in (:lv_schools)");
-			params.put("lv_schools", managed.schoolIds());
+			any.add(schoolExpr + " in (:" + prefix + "_schools)");
+			params.put(prefix + "_schools", managed.schoolIds());
 		}
 		if (!managed.organizationIds().isEmpty()) {
-			any.add(schoolExpr + " in (select lv_o.id from schools lv_o where lv_o.organization_id in (:lv_orgs))");
-			params.put("lv_orgs", managed.organizationIds());
+			any.add(schoolExpr + " in (select " + prefix + "_o.id from schools " + prefix + "_o where " + prefix
+					+ "_o.organization_id in (:" + prefix + "_orgs))");
+			params.put(prefix + "_orgs", managed.organizationIds());
 		}
 		if (!managed.countryCodes().isEmpty()) {
-			any.add(schoolExpr + " in (select lv_k.id from schools lv_k where lv_k.country_code in (:lv_countries))");
-			params.put("lv_countries", managed.countryCodes());
+			any.add(schoolExpr + " in (select " + prefix + "_k.id from schools " + prefix + "_k where " + prefix
+					+ "_k.country_code in (:" + prefix + "_countries))");
+			params.put(prefix + "_countries", managed.countryCodes());
 		}
 		return any.isEmpty() ? SqlFragment.never() : new SqlFragment("(" + String.join(" or ", any) + ")", params);
 	}
 
 	/**
 	 * True for the schools (column {@code schoolExpr}) the user belongs to as ACTIVE student or staff, as the guardian of an ACTIVE
-	 * student, or whose library they manage: whoever may ask for the school's library at all.
+	 * student, or can see as an administrator ({@code school.read}) or manage the library of: whoever may ask for the school's
+	 * library at all. Seeing the library is not reading its resources: that is the one predicate.
 	 */
 	SqlFragment schoolMember(CurrentUser user, String schoolExpr) {
 		SqlFragment manager = managerOf(user, schoolExpr);
+		SqlFragment reader = holders(user, schoolExpr, Permissions.SCHOOL_READ, "lr");
 		Map<String, Object> params = new HashMap<>(manager.params());
+		params.putAll(reader.params());
 		params.put("lm_user", user.userId());
 		String sql = "(exists (select 1 from school_students lm_ss where lm_ss.school_id = " + schoolExpr
 				+ " and lm_ss.student_id = :lm_user and lm_ss.status = 'ACTIVE')"
@@ -150,7 +160,7 @@ class LibraryVisibility {
 				+ " or exists (select 1 from student_guardians lm_sg join school_students lm_gs on lm_gs.student_id = lm_sg.student_id"
 				+ " and lm_gs.status = 'ACTIVE' where lm_sg.guardian_id = :lm_user and lm_sg.status = 'ACTIVE'"
 				+ " and not lm_sg.custody_restricted and lm_sg.can_view_academics and lm_gs.school_id = " + schoolExpr + ")"
-				+ " or " + manager.sql() + ")";
+				+ " or " + manager.sql() + " or " + reader.sql() + ")";
 		return new SqlFragment(sql, params);
 	}
 

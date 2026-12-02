@@ -60,7 +60,9 @@ class RolesAndPermissionsSeedTest {
 			Permissions.SCHOOL_MODERATION_MANAGE, Permissions.SCHOOL_PORTFOLIOS_REVIEW, Permissions.SCHOOL_TIMETABLE_MANAGE,
 				Permissions.SCHOOL_CURRICULUM_MANAGE,
 			// t6 governance (M21a)
-			Permissions.SCHOOL_DATA_GOVERNANCE_MANAGE);
+			Permissions.SCHOOL_DATA_GOVERNANCE_MANAGE,
+			// t5 library (M19)
+			Permissions.SCHOOL_LIBRARY_MANAGE);
 		// A campus administrator reads the school and manages the classes of its own campus (M3a).
 		assertThat(permissionsOf("CAMPUS_ADMIN")).containsExactlyInAnyOrder(Permissions.SCHOOL_READ,
 				Permissions.CLASS_MANAGE);

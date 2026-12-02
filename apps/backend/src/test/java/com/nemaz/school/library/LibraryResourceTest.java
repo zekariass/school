@@ -298,11 +298,12 @@ class LibraryResourceTest extends LibraryTestSupport {
 	}
 
 	@Test
-	void aTeacherWhoLeftTheSchoolStaffCannotEditTheirOldResources() throws Exception {
+	void aTeacherWhoLeftTheSchoolCannotEditTheirOldResources() throws Exception {
 		Lib l = lib("res-former");
 		UUID r = shared(l, l.teacher5(), "Old notes", rule("CLASS", "classId", l.class5A()));
 		this.jdbc.update("update school_staff set status = 'FORMER' where user_id = ? and school_id = ?", l.teacher5().userId(), l.schoolId());
-		assertThat(failure(HttpMethod.PATCH, l.base() + "/resources/" + r, l.teacher5(), Map.of("title", "Still me"), 403)).isEqualTo("library.edit_denied");
+		// no longer a member of the school: the school is simply not found
+		assertThat(failure(HttpMethod.PATCH, l.base() + "/resources/" + r, l.teacher5(), Map.of("title", "Still me"), 404)).isEqualTo("school.not_found");
 		// the audience still reads it; a manager can still manage it
 		assertThat(statusOf(HttpMethod.GET, l.base() + "/resources/" + r, l.s5A(), null)).isEqualTo(200);
 		call(HttpMethod.PATCH, l.base() + "/resources/" + r, l.admin(), Map.of("title", "Managed"), 200);

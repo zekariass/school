@@ -160,7 +160,7 @@ public abstract class LibraryTestSupport extends MediaTestSupport {
 
 	/** A link resource body with an open licence. */
 	protected static Map<String, Object> link(String title, Object... more) {
-		Map<String, Object> map = body("title", title, "resourceType", "LINK", "externalUrl", "https://example.org/" + title.replace(' ', '-'),
+		Map<String, Object> map = body("title", title, "resourceType", "LINK", "externalUrl", "https://example.org/" + title.replaceAll("[^A-Za-z0-9]", "-"),
 				"licenseType", "OWNED", "rightsConfirmed", true);
 		for (int i = 0; i < more.length; i += 2) {
 			map.put((String) more[i], more[i + 1]);
