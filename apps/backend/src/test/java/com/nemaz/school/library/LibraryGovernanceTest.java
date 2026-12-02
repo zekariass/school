@@ -135,6 +135,11 @@ class LibraryGovernanceTest extends LibraryTestSupport {
 		assertThat(get(l.base() + "/collections/" + others, l.admin()).get("resources").size()).isEqualTo(1);
 		assertThat(statusOf(HttpMethod.GET, l.base() + "/resources/" + theirs, l.s6A(), null)).isEqualTo(200);
 		assertThat(statusOf(HttpMethod.GET, l.base() + "/resources/" + adminsOwn, l.s5A(), null)).isEqualTo(200);
+		// a SCHOOL-owned resource the erased person created belongs to the school's library and stays
+		UUID schoolsByAdmin = shared(l, l.admin(), "Made by the administrator for the school", rule("SCHOOL"));
+		erase(l.admin().userId(), Set.of());
+		assertThat(exists(schoolsByAdmin)).isTrue();
+		assertThat(exists(adminsOwn)).isTrue();
 		// idempotent
 		assertThat(erase(l.teacher5().userId(), Set.of()).outcome()).isEqualTo(ErasureResult.Outcome.NOTHING_HELD);
 		assertThat(erase(l.s5A().userId(), Set.of()).outcome()).isEqualTo(ErasureResult.Outcome.NOTHING_HELD);

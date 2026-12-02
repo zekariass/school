@@ -118,9 +118,11 @@ class LibraryDataSubject implements PersonalDataHook {
 		UUID[] held = context.heldSchools().toArray(UUID[]::new);
 		record Row(UUID id, UUID schoolId, boolean held, boolean deleted) {
 		}
+		// only the person's own (TEACHER-owned) resources: a SCHOOL-owned resource belongs to the school's library and stays; its
+		// created_by then points at the anonymized account only (the account row is anonymized, never deleted)
 		List<Row> own = this.jdbc.sql("""
 				select id, school_id, moderation_case_id is not null, deleted_at is not null
-				from library_resources where created_by = :id order by id for update""")
+				from library_resources where created_by = :id and owner_type = 'TEACHER' order by id for update""")
 			.param("id", id)
 			.query((rs, i) -> new Row(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getBoolean(3), rs.getBoolean(4)))
 			.list();
