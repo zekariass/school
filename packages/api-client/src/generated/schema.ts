@@ -4318,6 +4318,197 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The quizzes of a class, newest first (a subject teacher sees only their subjects) */
+        get: operations["listQuizzes"];
+        put?: never;
+        /** A new quiz (a DRAFT) of a class with its QUIZ assessment. 400 grading.subject_invalid / period_invalid / quiz.window_invalid; 403 grading.subject_not_allowed; 409 grading.class_archived */
+        post: operations["createQuiz"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A quiz with its questions and answer keys (staff only). 404 quiz.not_found */
+        get: operations["getQuiz"];
+        put?: never;
+        post?: never;
+        /** Deletes a quiz that is still a DRAFT, with its assessment. 409 quiz.not_draft */
+        delete: operations["deleteQuiz"];
+        options?: never;
+        head?: never;
+        /** Changes the settings of a quiz that is still a DRAFT; absent fields stay. 409 quiz.not_draft */
+        patch: operations["updateQuiz"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The attempts of a quiz (at most 2,000), by student, with the number of answers waiting for a teacher */
+        get: operations["listQuizAttempts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/attempts/{attemptId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One attempt with every answer, the key and the points (staff only). 404 quiz.attempt_not_found */
+        get: operations["getQuizAttempt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/attempts/{attemptId}/grades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Gives points (and feedback) to answers of a handed-in attempt, an essay always and any other answer to correct the machine. 409 quiz.attempt_in_progress / quiz.attempt_changed / grading.assessment_published; 400 quiz.points_out_of_range */
+        put: operations["gradeQuizAttempt"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Closes the quiz now: attempts still running end at this moment with what was saved. Idempotent. 409 quiz.not_open */
+        post: operations["closeQuiz"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gives the quiz to the students: the questions are frozen and the gradebook column opens (OPEN, its maximum the total of the points). 409 quiz.not_draft / quiz.no_questions / quiz.window_over */
+        post: operations["openQuiz"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Makes the quiz's questions exactly the given ones, in order (a DRAFT only; an id keeps a question and its objectives). 400 quiz.question_invalid / quiz.key_invalid; 409 quiz.not_draft */
+        put: operations["putQuizQuestions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/questions/{questionId}/objectives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The learning objectives a question is tagged with (empty while the school's curriculum feature is off) */
+        get: operations["getQuizQuestionObjectives"];
+        /** Makes the question's learning objectives exactly the given ones. 409 grading.assessment_published; 403 curriculum.feature_disabled; 422 curriculum.objective_unavailable / curriculum.too_many_tags */
+        put: operations["putQuizQuestionObjectives"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/release-answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lets students and guardians read the answers once the quiz is over and its marks are published (answersRelease MANUAL). 409 quiz.not_closed / quiz.answers_never_released */
+        post: operations["releaseQuizAnswers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/results/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copies each student's counted score into the quiz's gradebook column through the gradebook's own write (it is published separately, as any assessment). 409 quiz.not_closed / quiz.grading_incomplete / grading.assessment_published */
+        post: operations["transferQuizResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/classes/{classId}/restore": {
         parameters: {
             query?: never;
@@ -6817,6 +7008,108 @@ export interface paths {
         put?: never;
         /** Record that the caller saw the post (once per viewer). Only a count is ever returned (seenCount), to the author and the class's staff; names are never exposed */
         post: operations["markPostSeen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/quizzes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The quizzes given to the child's classes: the window, the time limit, the attempts used and whether the student may start. A student reads their own; a guardian passes studentId and sees only quizzes whose marks are published. 404 grading.student_not_found; 400 grading.student_required */
+        get: operations["listMyQuizzes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/quizzes/{quizId}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts an attempt (the student only), or returns the one in progress or the one this clientOpId already started (no Idempotency-Key header). The server computes the deadline. 409 quiz.not_open_yet / quiz.closed / quiz.attempts_exhausted; 404 quiz.not_found */
+        post: operations["startQuizAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/quizzes/{quizId}/attempts/{attemptId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own attempt: with the paper and the saved answers while it is in progress (an attempt whose time is over is ended first), its state afterwards. 404 quiz.attempt_not_found */
+        get: operations["getMyQuizAttempt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/quizzes/{quizId}/attempts/{attemptId}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Saves answers of an attempt in progress (idempotent by clientOpId; the answer says only how many were written and the server's clock). After the deadline the attempt ends with what was saved and this is 409 quiz.attempt_closed. 400 quiz.answer_invalid / quiz.question_invalid */
+        put: operations["saveQuizAnswers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/quizzes/{quizId}/attempts/{attemptId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hands the attempt in (idempotent: a handed-in attempt answers its state). After the deadline it is 409 quiz.attempt_closed and the attempt ended at its deadline. Marks are told only when the assessment is published */
+        post: operations["submitQuizAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/quizzes/{quizId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The child's counted attempt with the answers, the key and the explanations: only after the quiz is over and released its answers, its marks are published and the child handed an attempt in; otherwise 403 quiz.review_unavailable (the same answer for every missing condition). A student reads their own; a guardian passes studentId */
+        get: operations["getQuizReview"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10622,6 +10915,16 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageQuizCard: {
+            items: components["schemas"]["QuizCard"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageQuizSummary: {
+            items: components["schemas"]["QuizSummary"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageReportRow: {
             items: components["schemas"]["ReportRow"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -13437,6 +13740,450 @@ export interface components {
             status: string;
             subjectKind: string;
             timeZone: string;
+        };
+        /** @description What a student answered, typed by the question: SINGLE_CHOICE optionId; MULTI_CHOICE optionIds; TRUE_FALSE value; SHORT_TEXT and ESSAY text; NUMERIC number; MATCHING pairs; ORDERING order (the option ids, first to last). Fields that do not belong to the question's type must be absent. */
+        QuizAnswer: {
+            number?: number;
+            optionId?: string;
+            optionIds?: string[];
+            order?: string[];
+            pairs?: components["schemas"]["QuizPair"][];
+            text?: string;
+            value?: boolean;
+        };
+        /** @description The answer to one question; an empty answer (no field set) clears it */
+        QuizAnswerEntry: {
+            answer?: components["schemas"]["QuizAnswer"];
+            /** Format: uuid */
+            questionId: string;
+        };
+        /** @description The answer key of one question, typed by the question's type: SINGLE_CHOICE optionId; MULTI_CHOICE optionIds (all of them and no other counts); TRUE_FALSE value; SHORT_TEXT acceptedAnswers (compared after trimming, collapsing spaces and, unless caseSensitive, ignoring case); NUMERIC number and an absolute tolerance (default 0); MATCHING pairs (one per left item); ORDERING order (every option id once). An ESSAY has no key. STAFF ONLY: never sent to a student or a guardian before release. */
+        QuizAnswerKey: {
+            acceptedAnswers?: string[];
+            caseSensitive?: boolean;
+            number?: number;
+            optionId?: string;
+            optionIds?: string[];
+            order?: string[];
+            pairs?: components["schemas"]["QuizPair"][];
+            tolerance?: number;
+            value?: boolean;
+        };
+        /** @description One question of an attempt: the answer, the machine's verdict and the points. STAFF ONLY (it carries the key) */
+        QuizAttemptAnswerDetail: {
+            answer?: components["schemas"]["QuizAnswer"];
+            explanation?: string;
+            feedback?: string;
+            /** @description A teacher decided the points */
+            gradedByTeacher: boolean;
+            isCorrect?: boolean;
+            key?: components["schemas"]["QuizAnswerKey"];
+            /** @description Waiting for a teacher (an essay with text) */
+            needsGrading: boolean;
+            options: components["schemas"]["QuizOption"][];
+            points: number;
+            pointsAwarded?: number;
+            prompt: string;
+            /** Format: uuid */
+            questionId: string;
+            targets: components["schemas"]["QuizOption"][];
+            /** @enum {string} */
+            type: "SINGLE_CHOICE" | "MULTI_CHOICE" | "TRUE_FALSE" | "SHORT_TEXT" | "NUMERIC" | "ESSAY" | "MATCHING" | "ORDERING";
+        };
+        /** @description Attempts so far: started, in progress, handed in and waiting for a teacher, graded */
+        QuizAttemptCounts: {
+            /** Format: int32 */
+            graded: number;
+            /** Format: int32 */
+            inProgress: number;
+            /** Format: int32 */
+            submitted: number;
+            /** Format: int32 */
+            total: number;
+        };
+        /** @description An attempt with every answer, as the teachers who grade the quiz read it. STAFF ONLY */
+        QuizAttemptDetail: {
+            answers: components["schemas"]["QuizAttemptAnswerDetail"][];
+            attempt: components["schemas"]["QuizAttemptSummary"];
+        };
+        /** @description An attempt of the caller. While it is IN_PROGRESS it carries the paper (questions without any answer key) and the answers saved so far; once it is SUBMITTED it carries neither (the marks are released with the assessment, the answers after the quiz releases them). deadlineAt and serverTime are the server's clock: show the countdown from them, the device clock decides nothing. */
+        QuizAttemptPaper: {
+            answers: components["schemas"]["QuizSavedAnswer"][];
+            /** Format: uuid */
+            attemptId: string;
+            /** Format: int32 */
+            attemptNumber: number;
+            /** @description The attempt ended because time ran out, not because the student handed it in */
+            autoSubmitted?: boolean;
+            /**
+             * Format: date-time
+             * @description The last moment an answer is accepted (the quiz's closing time or the time limit, whichever is first); absent when there is none
+             */
+            deadlineAt?: string;
+            instructions?: string;
+            questions: components["schemas"]["QuizPaperQuestion"][];
+            /** Format: uuid */
+            quizId: string;
+            /**
+             * Format: date-time
+             * @description The server's clock when this was answered
+             */
+            serverTime: string;
+            /** Format: date-time */
+            startedAt: string;
+            /**
+             * @description What a student may know about the stage of an attempt: it is in progress or handed in. Whether it is graded, and how, is not told
+             * @enum {string}
+             */
+            status: "IN_PROGRESS" | "SUBMITTED";
+            /** Format: date-time */
+            submittedAt?: string;
+            title: string;
+        };
+        /** @description One attempt in the list of a quiz. pendingGrading counts the answers waiting for a teacher */
+        QuizAttemptSummary: {
+            /** Format: int32 */
+            attemptNumber: number;
+            autoSubmitted: boolean;
+            /** Format: uuid */
+            id: string;
+            maxScore?: number;
+            /** Format: int32 */
+            pendingGrading: number;
+            score?: number;
+            /** Format: date-time */
+            startedAt: string;
+            /** @enum {string} */
+            status: "IN_PROGRESS" | "SUBMITTED" | "GRADED";
+            /** Format: uuid */
+            studentId: string;
+            studentName?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @description A quiz as a student (or, for resultsPublished quizzes only, a guardian) sees it in a list: the window, the time limit and how many attempts are used. Nothing of its questions. */
+        QuizCard: {
+            /** Format: int32 */
+            attemptsAllowed: number;
+            /** Format: int32 */
+            attemptsUsed: number;
+            /** @description The caller is the student and may start an attempt now */
+            canStart: boolean;
+            /** Format: uuid */
+            classId: string;
+            /** Format: date-time */
+            closesAt?: string;
+            /**
+             * Format: uuid
+             * @description The attempt in progress, if any (continue it with GET attempt)
+             */
+            inProgressAttemptId?: string;
+            /** Format: date-time */
+            opensAt?: string;
+            /** Format: uuid */
+            quizId: string;
+            /** @description The marks of the quiz were published to families */
+            resultsPublished: boolean;
+            /** @description GET review answers: the marks are published, the quiz released its answers and the child handed an attempt in */
+            reviewAvailable: boolean;
+            /** Format: date-time */
+            serverTime: string;
+            /**
+             * @description NOT_OPEN (the window has not begun), OPEN (a student may start or continue) or CLOSED
+             * @enum {string}
+             */
+            state: "NOT_OPEN" | "OPEN" | "CLOSED";
+            /** Format: uuid */
+            subjectId?: string;
+            subjectName?: string;
+            /**
+             * Format: int32
+             * @description Minutes; absent when there is no limit
+             */
+            timeLimitMinutes?: number;
+            title: string;
+        };
+        /** @description A quiz of a class as its teachers read it: the settings, the state of the window, the questions with their answer keys and the attempt counts. STAFF ONLY. timeZone is the school's, to show opensAt and closesAt in. */
+        QuizDetail: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** @enum {string} */
+            answersRelease: "NEVER" | "MANUAL" | "AT_CLOSE";
+            /** @description Students may now read their answers and the key (after publication of the marks) */
+            answersReleased: boolean;
+            /** Format: date-time */
+            answersReleasedAt?: string;
+            /** Format: uuid */
+            assessmentId: string;
+            /**
+             * @description The assessment's status in the gradebook: DRAFT, OPEN while taken, GRADING, PUBLISHED
+             * @enum {string}
+             */
+            assessmentStatus: "DRAFT" | "OPEN" | "GRADING" | "PUBLISHED";
+            attempts: components["schemas"]["QuizAttemptCounts"];
+            /** Format: int32 */
+            attemptsAllowed: number;
+            /** Format: uuid */
+            classId: string;
+            /** @description The window is over (closing time passed or closed by the teacher) */
+            closed: boolean;
+            /** Format: date-time */
+            closedAt?: string;
+            /** Format: date-time */
+            closesAt?: string;
+            /** Format: uuid */
+            id: string;
+            instructions?: string;
+            /** Format: date-time */
+            opensAt?: string;
+            /** Format: date-time */
+            publishedAt?: string;
+            questions: components["schemas"]["QuizQuestionDetail"][];
+            /** @enum {string} */
+            scoringPolicy: "BEST" | "LAST" | "FIRST";
+            shuffleOptions: boolean;
+            shuffleQuestions: boolean;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            /** Format: uuid */
+            subjectId?: string;
+            /** Format: int32 */
+            timeLimitMinutes?: number;
+            timeZone: string;
+            title: string;
+            /** @description The total of the questions' points (the assessment's maximum once opened) */
+            totalPoints: number;
+            /** Format: int32 */
+            version: number;
+            weight?: number;
+        };
+        /** @description The points a teacher gives to one answer (0 to the question's points, at most two decimals) and optional feedback (absent: unchanged, empty: cleared) */
+        QuizGradeEntry: {
+            feedback?: string;
+            pointsAwarded: number;
+            /** Format: uuid */
+            questionId: string;
+        };
+        /** @description Grades answers of a handed-in attempt (any question type: the machine's points can be corrected). expectedVersion is the attempt's version the teacher saw: a changed attempt is 409 quiz.attempt_changed */
+        QuizGradeRequest: {
+            /** Format: int32 */
+            expectedVersion: number;
+            grades: components["schemas"]["QuizGradeEntry"][];
+        };
+        /** @description A choice, a left item, a right target or an item to put in order: an id and its text, never whether it is right */
+        QuizOption: {
+            id: string;
+            text: string;
+        };
+        /** @description One left item matched to one right target */
+        QuizPair: {
+            leftId: string;
+            rightId: string;
+        };
+        /** @description One question as the student sees it, in the order of this attempt (shuffled by the attempt's seed when the quiz shuffles) */
+        QuizPaperQuestion: {
+            /** Format: uuid */
+            id: string;
+            /** @description The choices (SINGLE_CHOICE, MULTI_CHOICE), the left items (MATCHING) or the items to order (ORDERING; always shuffled) */
+            options: components["schemas"]["QuizOption"][];
+            points: number;
+            prompt: string;
+            /** @description The right targets of a MATCHING question (always shuffled); empty for the other types */
+            targets: components["schemas"]["QuizOption"][];
+            /** @enum {string} */
+            type: "SINGLE_CHOICE" | "MULTI_CHOICE" | "TRUE_FALSE" | "SHORT_TEXT" | "NUMERIC" | "ESSAY" | "MATCHING" | "ORDERING";
+        };
+        /** @description A question with its answer key and explanation. STAFF ONLY */
+        QuizQuestionDetail: {
+            explanation?: string;
+            /** Format: uuid */
+            id: string;
+            key?: components["schemas"]["QuizAnswerKey"];
+            options: components["schemas"]["QuizOption"][];
+            points: number;
+            prompt: string;
+            /** Format: int32 */
+            sortOrder: number;
+            targets: components["schemas"]["QuizOption"][];
+            /** @enum {string} */
+            type: "SINGLE_CHOICE" | "MULTI_CHOICE" | "TRUE_FALSE" | "SHORT_TEXT" | "NUMERIC" | "ESSAY" | "MATCHING" | "ORDERING";
+        };
+        /** @description One question. id keeps an existing question (its objectives stay); absent creates one. options: 2 to 10 for SINGLE_CHOICE, MULTI_CHOICE and ORDERING, the left items for MATCHING (2 to 10); targets: the right side of MATCHING (2 to 10, at least as many as options); none for the other types. An option's id is yours (letters, digits, - and _, at most 40) or assigned. key as in QuizAnswerKey; an ESSAY has none. points 0.01 to 1000. */
+        QuizQuestionRequest: {
+            explanation?: string;
+            /** Format: uuid */
+            id?: string;
+            key?: components["schemas"]["QuizAnswerKey"];
+            options?: components["schemas"]["QuizOption"][];
+            points: number;
+            prompt: string;
+            targets?: components["schemas"]["QuizOption"][];
+            /** @enum {string} */
+            type: "SINGLE_CHOICE" | "MULTI_CHOICE" | "TRUE_FALSE" | "SHORT_TEXT" | "NUMERIC" | "ESSAY" | "MATCHING" | "ORDERING";
+        };
+        /** @description Makes the quiz's questions exactly these, in this order (1 to 100). Only while the quiz is a DRAFT */
+        QuizQuestionsRequest: {
+            questions: components["schemas"]["QuizQuestionRequest"][];
+        };
+        /** @description The answer key of one question, shown after release (the same fields as the teacher's key) */
+        QuizReleasedKey: {
+            acceptedAnswers?: string[];
+            caseSensitive?: boolean;
+            number?: number;
+            optionId?: string;
+            optionIds?: string[];
+            order?: string[];
+            pairs?: components["schemas"]["QuizPair"][];
+            tolerance?: number;
+            value?: boolean;
+        };
+        /** @description A new quiz of a class: it creates the quiz and its QUIZ assessment (the gradebook column) together. subjectId is one of the class's subjects (none: only the lead, the co-teachers and managers may run it); weight is its share of the period grade. timeLimitMinutes (1 to 480) is per attempt; opensAt and closesAt are instants (show and pick them in the school's time zone); attemptsAllowed 1 to 10 (default 1); scoringPolicy BEST (default), LAST or FIRST; answersRelease NEVER, MANUAL (default) or AT_CLOSE. */
+        QuizRequest: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** @enum {string} */
+            answersRelease?: "NEVER" | "MANUAL" | "AT_CLOSE";
+            /** Format: int32 */
+            attemptsAllowed?: number;
+            /** Format: date-time */
+            closesAt?: string;
+            instructions?: string;
+            /** Format: date-time */
+            opensAt?: string;
+            /** @enum {string} */
+            scoringPolicy?: "BEST" | "LAST" | "FIRST";
+            shuffleOptions?: boolean;
+            shuffleQuestions?: boolean;
+            /** Format: uuid */
+            subjectId?: string;
+            /** Format: int32 */
+            timeLimitMinutes?: number;
+            title: string;
+            weight?: number;
+        };
+        /** @description The counted attempt of a child, question by question, after the quiz released its answers and the marks were published */
+        QuizReview: {
+            /** Format: uuid */
+            attemptId: string;
+            /** Format: int32 */
+            attemptNumber: number;
+            maxScore?: number;
+            questions: components["schemas"]["QuizReviewQuestion"][];
+            /** Format: uuid */
+            quizId: string;
+            score?: number;
+            /** Format: date-time */
+            submittedAt?: string;
+            title: string;
+        };
+        /** @description One question of the counted attempt, with what the child answered, the key, the points and the teacher's words */
+        QuizReviewQuestion: {
+            correct?: boolean;
+            correctAnswer?: components["schemas"]["QuizReleasedKey"];
+            explanation?: string;
+            feedback?: string;
+            /** Format: uuid */
+            id: string;
+            options: components["schemas"]["QuizOption"][];
+            points: number;
+            pointsAwarded?: number;
+            prompt: string;
+            targets: components["schemas"]["QuizOption"][];
+            /** @enum {string} */
+            type: "SINGLE_CHOICE" | "MULTI_CHOICE" | "TRUE_FALSE" | "SHORT_TEXT" | "NUMERIC" | "ESSAY" | "MATCHING" | "ORDERING";
+            yourAnswer?: components["schemas"]["QuizAnswer"];
+        };
+        /** @description Saves the answers of an attempt in progress (up to 100 questions; each entry replaces that question's saved answer). clientOpId makes a retry harmless: the last request that was applied, sent again, changes nothing. Send one save at a time and wait for its answer before the next. */
+        QuizSaveRequest: {
+            answers: components["schemas"]["QuizAnswerEntry"][];
+            /** Format: uuid */
+            clientOpId: string;
+        };
+        /** @description The answer to a save: how many answers were written and the server's clock and deadline (never a verdict on any answer). replayed: this request had been applied already */
+        QuizSaved: {
+            /** Format: date-time */
+            deadlineAt?: string;
+            replayed: boolean;
+            /** Format: int32 */
+            saved: number;
+            /** Format: date-time */
+            serverTime: string;
+        };
+        /** @description The answer the student saved for one question of an attempt in progress */
+        QuizSavedAnswer: {
+            answer: components["schemas"]["QuizAnswer"];
+            /** Format: uuid */
+            questionId: string;
+        };
+        /** @description Starts an attempt. clientOpId makes it idempotent: the same id again returns the attempt that already exists */
+        QuizStartRequest: {
+            /** Format: uuid */
+            clientOpId: string;
+        };
+        QuizSummary: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** Format: uuid */
+            assessmentId: string;
+            attempts: components["schemas"]["QuizAttemptCounts"];
+            /** Format: uuid */
+            classId: string;
+            closed: boolean;
+            /** Format: date-time */
+            closedAt?: string;
+            /** Format: date-time */
+            closesAt?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            opensAt?: string;
+            /** Format: int32 */
+            questionCount: number;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            /** Format: uuid */
+            subjectId?: string;
+            title: string;
+        };
+        /** @description The scores copied into the gradebook column of the quiz: how many students got a mark (saved), already had that mark (unchanged), could not be written (conflicts: the result changed meanwhile; rejected: for example a student who left the class) and how many students took the quiz but have no counted attempt yet. */
+        QuizTransferResult: {
+            /** @enum {string} */
+            assessmentStatus: "DRAFT" | "OPEN" | "GRADING" | "PUBLISHED";
+            /** Format: int32 */
+            conflicts: number;
+            /** Format: int32 */
+            rejected: number;
+            /** Format: int32 */
+            saved: number;
+            /** Format: int32 */
+            unchanged: number;
+        };
+        /** @description Changes a quiz that is still a DRAFT; absent fields stay. clearTimeLimit, clearOpensAt and clearClosesAt remove those settings (a time of null cannot be told from an absent one). */
+        QuizUpdateRequest: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** @enum {string} */
+            answersRelease?: "NEVER" | "MANUAL" | "AT_CLOSE";
+            /** Format: int32 */
+            attemptsAllowed?: number;
+            clearClosesAt?: boolean;
+            clearOpensAt?: boolean;
+            clearTimeLimit?: boolean;
+            /** Format: date-time */
+            closesAt?: string;
+            instructions?: string;
+            /** Format: date-time */
+            opensAt?: string;
+            /** @enum {string} */
+            scoringPolicy?: "BEST" | "LAST" | "FIRST";
+            shuffleOptions?: boolean;
+            shuffleQuestions?: boolean;
+            /** Format: int32 */
+            timeLimitMinutes?: number;
+            title?: string;
+            weight?: number;
         };
         ReactionSummary: {
             counts: {
@@ -26629,6 +27376,524 @@ export interface operations {
             };
         };
     };
+    listQuizzes: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageQuizSummary"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createQuiz: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getQuiz: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteQuiz: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateQuiz: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listQuizAttempts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizAttemptSummary"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getQuizAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizAttemptDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    gradeQuizAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizGradeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizAttemptDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    closeQuiz: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    openQuiz: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putQuizQuestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizQuestionsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getQuizQuestionObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putQuizQuestionObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingObjectivesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    releaseQuizAnswers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    transferQuizResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizTransferResult"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     restoreClass: {
         parameters: {
             query?: never;
@@ -32901,6 +34166,214 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listMyQuizzes: {
+        parameters: {
+            query?: {
+                studentId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageQuizCard"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    startQuizAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizStartRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizAttemptPaper"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMyQuizAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                quizId: string;
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizAttemptPaper"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    saveQuizAnswers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                quizId: string;
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizSaveRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizSaved"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    submitQuizAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                quizId: string;
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizAttemptPaper"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getQuizReview: {
+        parameters: {
+            query?: {
+                studentId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizReview"];
+                };
             };
             /** @description Error (RFC 9457 problem details) */
             default: {
