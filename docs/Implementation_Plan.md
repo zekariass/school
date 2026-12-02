@@ -203,7 +203,7 @@ PR numbers refer to `github.com/zekariass/school/pull/<n>`. The order in which t
 
 ## B2. Recommended order of the remaining work
 
-Work through the steps in order. A step may start when its **"Starts when"** condition holds, and the next step depends on its **"Done when"**. Steps marked **‖** run in parallel with the step above them, given a separate agent or engineer and, for backend work, a separate database and ports (A3 step 4). Owner decisions are listed in B3; start them now, because they take longer than the code. **Since D45 (1 December 2026) the "Starts when: Step 10" conditions of steps 11–18 are replaced by the dependency conditions and tracks of B2a: independent milestones are built in parallel, and what they build ships switched off.**
+Work through the steps in order. A step may start when its **"Starts when"** condition holds, and the next step depends on its **"Done when"**. Steps marked **‖** run in parallel with the step above them, given a separate agent or engineer and, for backend work, a separate database and ports (A3 step 4). Owner decisions are listed in B3; start them now, because they take longer than the code. **Since D45 (1 December 2026) the "Starts when: Step 10" conditions of steps 11–18 are replaced by the dependency conditions, tracks and lanes of B2a: independent milestones are built in parallel (the ready queue of B2a gives the order in which lanes take free slots), and what they build ships switched off. The step numbers below still give the order *inside* a chain.**
 
 | # | Step | Why here | Starts when | Done when | Model |
 |---|---|---|---|---|---|
@@ -246,25 +246,65 @@ Work through the steps in order. A step may start when its **"Starts when"** con
 
 **Two things do not change.** (1) What is built ahead **ships switched off**: every new product area has its own feature flag, entitlement and permissions, defaults to off, and shows no menu item, notification or API behaviour to a school that has not been given it, so the pilot schools see exactly what they see today. (2) Pilot evaluation (B2 step 10, §112) still decides **what is switched on for real schools**, and in which order.
 
-### The tracks
+**Revision of 2 December 2026 (coordinator proposal, the owner confirms in B3):** the tracks were split into **lanes** so that milestones that do not really depend on each other start together (M17, M18, M19 and M35 no longer wait for M16: only their tagging, evidence or link slices do), the frontends of one milestone run side by side, and two tracks were added (T0 leftovers of Phase 1, T6 data governance). Nothing else of D45 changed: everything ships off, one migration-carrying PR is merged at a time, the owner merges.
 
-Each track is one agent working through its milestones in order, one slice at a time (backend, then web, then mobile; each its own PR). At most **four tracks run at once**: the owner reviews and merges every PR, and CI is shared; more lanes only grow the review queue.
+### Three levels of parallelism
 
-| Track | Milestones, in order | May start | Waits for (sync points) | Ports and databases | Model |
+1. **Between tracks.** A track is a chain of milestones that depend on each other; different tracks never wait for each other except at the sync points below.
+2. **Between independent milestones inside a track (lanes).** Where the table below lists two milestones of one track on separate lanes, they are built at the same time in separate worktrees. A track has its own port range (10 ports) and its own database prefix, so up to five lanes of one track can run at once; a lane gives its ports back when its PR is merged.
+3. **Between the slices of one milestone.** The backend slice comes first and defines the API contract. As soon as the **backend PR is merged**, the **web slice and the mobile slice start at the same time** in two worktrees (`<track>-<milestone>-web`, `<track>-<milestone>-mobile`): they touch different apps and only share the generated client, which they regenerate and never edit. (To save a day, a frontend lane may branch from the still-open backend branch of the **same milestone**; it then rebases onto `main` and is merged after the backend PR, never before.)
+
+**Lane budget.** At most **four lanes run at once** (D45: review and CI capacity; **confirmed by the owner on 2 December 2026**). A web and a mobile slice each count as a lane, so when both run, only two other lanes can run beside them. Raising the number is an owner decision. The **ready queue** below says which lane takes the next free slot. The owner reviews and merges every PR.
+
+### The tracks and their lanes
+
+A **lane** is one agent, one worktree, one slice at a time (backend, then web ∥ mobile; each its own PR). "Lanes" lists what can run at the same time inside the track.
+
+| Track | Lanes (milestones that run side by side, in order inside a lane) | May start | Waits for (sync points) | Ports and databases | Model |
 |---|---|---|---|---|---|
-| **T1 Learning core** | M16 curriculum, then M17 assignments, then M18 assessment and quizzes; later M40, M41, M42, M20, M21 | **Now** (M16) | M17 needs M16's tagging contract merged (see below); M40, M42 need M18; M41 also needs the PDF-engine decision and the Ministry of Education format (B3); M20 needs M16 and M18; M21 needs M16 and M18 | API 8300–8309, web 3300–3309, Metro 8110–8114, databases `school_t1_*` | Sonnet high; M21 **Opus** |
-| **T2 School operations** | M35 student numbers and ID cards, M37 timetable and annual plan; later M39 lesson planning | **Now** (M35, M37 need only finished work: M7e, M7d) | M39 needs M37 **and** M16 merged, and the Ministry format (B3) | API 8310–8319, web 3310–3319, Metro 8115–8119, `school_t2_*` | Sonnet high |
-| **T3 Fees** | M31a fee structures and invoicing; later M22, M31b, M31c, M31d | **Now** (M31a needs no payment provider) | M22 needs the payment-provider decision (B3) and a deployed staging for webhooks; M31b needs M22 and M31a; M31c needs the Veritas terms (B3); all of M22, M31b, M31c are **Opus** | API 8320–8329, web 3320–3329, Metro 8120–8124, `school_t3_*` | Sonnet high for M31a, M31d; **Opus** for M22, M31b, M31c |
-| **T4 Tutor directory** | M25 onboarding and verification, M26 directory and search; later M27 | **Now** (M25, M26 need no payments) | M27 needs M22 (T3) merged, the listing price and the legal view (B3); **Opus** | API 8330–8339, web 3330–3339, Metro 8125–8129, `school_t4_*` | Sonnet high; M27 **Opus** |
-| **T5 Library and the rest** | M19 digital library; later M29 reconciliation and M31 school subscription billing | M19 once M16's tagging contract is merged | M29 and M31 need M22 merged and payments in use | API 8340–8349, web 3340–3349, Metro 8130–8134, `school_t5_*` | Sonnet high |
+| **T0 Phase 1 leftovers and follow-ups** | One lane for the **console screens for the analytics** (U-47, M14), one for **year-end rollover** (U-13), one for the **API gaps found by the clients** (U-18b, U-37, U-38, U-38b, U-42), one for **universal-link files** (U-15) | **Now** | Nothing, but each lane touches a module that is already built: follow the "file owned by another module" rule, keep to its own small PR, and do not run two lanes in the same module | API 8290–8299, web 3290–3299, Metro 8105–8109, databases `school_t0_*` | Sonnet; the security items (U-51, U-52, U-55) wait for the owner's decisions and **Opus**, and the items that need a deployment (U-24, U-58, U-61) wait for staging |
+| **T1 Learning core** | **Lane 1:** M16a (contract), then M16b. **Lane 2:** M17 assignments. **Lane 3:** M18 assessment and quizzes. After M18 merges: **lane 4:** M40, then M41. **Lane 5:** M42. **Lane 6:** M20 | Lanes 1, 2 and 3 **now** | **M17** builds everything except the objective tags, which wait for M16a. **M18** builds grading, assessments, the gradebook and the quiz engine; its **evidence feed** (M16) waits for M16a and its **graded-assignment link** waits for M17. M40 and M42 wait for M18; M41 also needs the PDF-engine decision and the Ministry of Education format (B3); M20 needs M16a and M18 | API 8300–8309, web 3300–3309, Metro 8110–8114, databases `school_t1_*` | Sonnet high |
+| **T2 School operations** | **Lane 1:** M37 timetable and annual plan, then M39 lesson planning. **Lane 2:** M35 student numbers, ID cards, transferred status | Both **now** (they need only finished work: M3, M7d, M7e, M11) | M39 needs M37 **and** M16a merged, and the Ministry format (B3) | API 8310–8319, web 3310–3319, Metro 8115–8119, `school_t2_*` | Sonnet high |
+| **T3 Fees** | **Lane 1:** M31a fee structures and invoicing; later M31d. **Lane 2:** M22a (simulated provider), later M22b (the real adapter), then M31b, then M31c | M31a **now**; M22a after the four starting lanes (Opus) | M22b (the real provider adapter and webhooks) needs the payment-provider decision (B3) and a deployed staging; M31b needs M22a and M31a; M31c needs the Veritas terms (B3); M31d needs M31a to M31c | API 8320–8329, web 3320–3329, Metro 8120–8124, `school_t3_*` | Sonnet high for M31a, M31d; **Opus** for M22, M31b, M31c |
+| **T4 Tutor directory** | **Lane 1:** M25 onboarding and verification, then M26 directory and search. **Lane 2 (later):** M27 | M25 **now** | M26 needs M25. M27 needs M26, M22 (T3) merged, the listing price and the legal view (B3) | API 8330–8339, web 3330–3339, Metro 8125–8129, `school_t4_*` | Sonnet high; M27 **Opus** |
+| **T5 Library and platform billing** | **Lane 1:** M19 digital library. **Lane 2 (later):** M29 reconciliation. **Lane 3 (later):** M31 school subscription billing | M19 **now** | M19 builds everything except the **curriculum-tag browse** (step 3), which waits for M16a. M29 and M31 need M22 merged and payments in use | API 8340–8349, web 3340–3349, Metro 8130–8134, `school_t5_*` | Sonnet high |
+| **T6 Data governance** | **Lane 1:** M21a, the framework (retention policies and jobs, legal holds, the export and erasure SPI, the request workflow) with the hooks of the modules that already exist. **Lane 2 (later):** M21b, the hooks of each later module | M21a **now**, **if the owner switches the session to Opus** | Every module built after M21a merges registers its own export and erase hook in its own slice (a rule for all tracks, see below); M21b only collects what is missing | API 8350–8359, web 3350–3359, Metro 8135–8139, `school_t6_*` | **Opus** |
 
-The coordinator (the owner, or the lead model) keeps web port 3200 and Metro port 8081 for its own checks. Before you start, check that your ports are free (`lsof -iTCP:<port> -sTCP:LISTEN`) and that your database does not exist.
+**Rule for every track once M21a is merged:** a new module that holds personal data registers its export and erase hook and its retention job in the same milestone, and says so in its as-built note. Until M21a is merged, write the retention and erasure notes in the as-built note under "Not done" (as M12a and M7e did), and M21b collects them.
 
-**Starting set today:** T1 (M16), T2 (M37 first: it is the larger; M35 after it, or by a second agent when a lane is free), T3 (M31a), T4 (M25). T5 waits for M16.
+The coordinator (the owner, or the lead model) keeps web port 3200 and Metro port 8081 for its own checks. Before you start, check that your ports are free (`lsof -iTCP:<port> -sTCP:LISTEN`) and that your database does not exist. Within a track, take the next free port of the range for each new lane and note it in the PR.
 
-### The one dependency that blocks others: M16's contract
+### Ready queue (which lane takes the next free slot)
 
-M17, M19 and M39 tag their objects with curriculum objectives. So **M16 is delivered in two slices**: **M16a (contract)** first and quickly: the tables, `curriculum_mappings`, the tagging port other modules call (`curriculum.CurriculumTagging`), the objective-picker endpoints and the permissions, all behind the flag; then **M16b**: the platform editor, the CSV import, adoption and mastery. Merge M16a before M17, M19 or M39 start their tagging steps. Until it is merged they build everything that does not tag, and leave tagging for a follow-up slice. **Never depend on another track's unmerged branch**; if you need something it has not delivered, build against a port interface in your own module and say so in your PR.
+The owner can reorder it. It is ordered by what it unblocks and by how little it depends on a decision.
+
+| # | Lane | Why first | Needs |
+|---|---|---|---|
+| 1 | **T1 lane 1: M16a** (contract only: tables, tagging port, picker endpoints, permissions, flag) | Unblocks the tagging slices of M17, M18, M19, M20, M39, M42 and is small | Nothing |
+| 2 | **T2 lane 1: M37** | The largest independent milestone; schools ask for a timetable | Nothing |
+| 3 | **T3 lane 1: M31a** | Needs no payment provider; schools ask for fees | Nothing |
+| 4 | **T1 lane 3: M18** or **T1 lane 2: M17** | The core of school learning; M18 is the base of M40 to M42 | Nothing (tagging, evidence and the assignment link are follow-up slices) |
+| 5 | **T4 lane 1: M25** | Independent product line, no payments | Nothing |
+| 6 | **T5 lane 1: M19**, **T2 lane 2: M35**, **T0 lanes** | Independent, smaller | Nothing |
+| 7 | **T6 lane 1: M21a** | Every later module then registers its erase hook as it is built, instead of a catch-up milestone | Owner switches to Opus |
+| 8 | After M18 merges: **M40 then M41**, **M42**, **M20** | They fan out as separate lanes | M18 (and M16a for M20, M42) |
+| 9 | After M16a and M37: **M39** | | M16a, M37 |
+| 10 | **T3 lane 2: M22a** (provider-neutral core, simulated provider), then M31b, M27, M29, M31 on it | Unblocks four milestones without waiting for the provider decision | Opus session; the real provider adapter (M22b) waits for the owner's provider decision and staging |
+
+**Starting set today (four lanes):** T1 lane 1 (M16a), T2 lane 1 (M37), T3 lane 1 (M31a), T1 lane 3 (M18). The next slots go to M17, M25, M19 and M35 in that order.
+
+### The one dependency that blocks others: M16a's contract
+
+M17, M18, M19, M20, M39 and M42 tag their objects with curriculum objectives. So **M16 is delivered in two slices**: **M16a (contract)** first and quickly: the tables, `curriculum_mappings`, the tagging port other modules call (`curriculum.CurriculumTagging`), the objective-picker endpoints and the permissions, all behind the flag; then **M16b**: the platform editor, the CSV import, adoption and mastery. Until M16a is merged, every other milestone builds **everything that does not tag** and leaves a clearly named follow-up slice ("tagging", "evidence feed") for after it; it does not wait to start. **Never depend on another track's unmerged branch**; if you need something it has not delivered, build against a port interface in your own module and say so in your PR.
+
+The same rule covers the other cross-track links: **M18's graded-assignment link** waits for M17, **M39's timetable link** waits for M37 and **M7d's period rolls from timetable entries** wait for M37.
+
+### What is not parallel, and why
+
+- **Migrations** are merged one at a time (below). Parallel agents therefore queue at the merge, not at the work.
+- **M22 and what depends on it** wait for the payment-provider decision, with one exception **approved by the owner on 2 December 2026**: **M22a**, a provider-neutral payment core with a simulated provider behind the `PaymentProvider` port, may be built now (T3 lane 2, **Opus**, after the four starting lanes), so that M31b, M27, M29 and M31 can be built and tested before the real provider is chosen. Only the real provider adapter, the webhook setup and the go-live of anything that moves money wait for the provider decision and for staging (U-24); until then the simulated provider is the only adapter that can be enabled, and never in a deployed profile (`DeploymentConfigValidator` refuses it).
+- **M15 launch steps** (staging load run, penetration test, deployment checks) need a deployed environment (U-24).
+- **M41's verify endpoint, M42's answer secrecy, M40's rank visibility** are reviewed by the lead before merge whatever the lane.
 
 ### Isolation rules (so that agents never step on each other)
 
@@ -302,7 +342,7 @@ CI (`scripts/ci/check-migrations-immutable.sh`) accepts a new migration only if 
 
 ### Brief for an agent starting a track (copy it into the prompt)
 
-> You are the agent of track **T<n> <name>**. Read `CLAUDE.md` fully, then `docs/Implementation_Plan.md` parts A and **B2a**, then your milestone's section in part D and the as-built notes it builds on. Work in your own worktree and ports (B2a), on one slice at a time, in the order of your track. Everything you build ships **off** (feature flag, entitlement, permissions). Number your migration in merge order and keep it descriptive. Do not edit part B of the plan or `CLAUDE.md`: write `docs/as-built/M<n><slice>.md` and the module README. Run `npm run lint typecheck test` (or the filtered commands) and the backend checks of A3 step 8 before the PR, and describe in the PR what you built, what you did not, the decisions you made and how you verified it. If a dependency has not merged, stop that step and say so instead of working around it.
+> You are the agent of track **T<n> <name>**, lane **<k>** (the milestone or slice you were given). Read `CLAUDE.md` fully, then `docs/Implementation_Plan.md` parts A and **B2a**, then your milestone's section in part D and the as-built notes it builds on. Work in your own worktree and ports (B2a), on one slice at a time, in the order of your lane. If you are a web or mobile slice, start only from the merged backend slice of your milestone (or its open branch, B2a level 3) and never edit the generated client by hand. Everything you build ships **off** (feature flag, entitlement, permissions). Number your migration in merge order and keep it descriptive. Do not edit part B of the plan or `CLAUDE.md`: write `docs/as-built/M<n><slice>.md` and the module README. Run `npm run lint typecheck test` (or the filtered commands) and the backend checks of A3 step 8 before the PR, and describe in the PR what you built, what you did not, the decisions you made and how you verified it. If a dependency has not merged, stop that step and say so instead of working around it.
 
 ## B3. Owner decisions needed, and by when
 
@@ -320,6 +360,7 @@ CI (`scripts/ci/check-migrations-immutable.sh`) accepts a new migration only if 
 | Veritas terms, privacy policy, plan and who pays | Step 16 (M31c) | Spec_Review open item 2 |
 | Tutor listing price and trial; legal view on a public directory of tutors for children; tutor terms | Step 17 (M27) | Spec_Review open items 4–5 |
 | Whether to bring fees forward (steps 15–16 before Phase 2) | After step 10 | D16, D37 |
+| ✅ **Decided (owner, 2 December 2026, "as recommended"):** the lane revision of B2a: the lane budget is four, the ready queue order stands, **M21a starts early** (when the session is on Opus), and **M22a is approved** (see B2a, what is not parallel) | — | B2a |
 
 ---
 
@@ -1848,10 +1889,11 @@ Step 4 of M13 and `docs/Safeguarding_Rules.md` S7:
 
 ## Phase 2 — School learning (⬜ To do, ≈ 4–5 months)
 
-Scope: §113, §124 (full) and §127. Tables: DB §4.21–4.23, the P2 parts of §4.16 and §4.18, plus the P2 columns `grade_levels.academic_level_id`, `subjects.curriculum_subject_id` and `schools.education_system_id`. Order: M16 first (tags are used everywhere), then M17 and M19 in parallel, then M18, M20 and M21.
+Scope: §113, §124 (full) and §127. Tables: DB §4.21–4.23, the P2 parts of §4.16 and §4.18, plus the P2 columns `grade_levels.academic_level_id`, `subjects.curriculum_subject_id` and `schools.education_system_id`. Order (revised for parallel lanes, B2a): **M16a (the tagging contract) first and small; M17, M18, M19 and M21a start at the same time** (each builds everything that does not tag and adds its tagging, evidence or link slice once M16a, or M17 for the assignment link, is merged); M16b beside them; **M20, M40, M41 and M42 fan out after M18**; M21b collects the hooks last.
 
 ### M16 Curriculum foundation (⬜ To do, ≈ 3 weeks, Sonnet high)
 **Goal:** a versioned national curriculum that schools adopt and that every learning object can be tagged against. **Read first:** §127, DB §4.21, R-15.
+**Delivered in two slices (B2a, T1 lane 1):** **M16a (contract)**: steps 1 and 4 (tables, `curriculum_mappings`, the `curriculum.CurriculumTagging` port, the objective-picker endpoints, permissions, flag; a seed of a few test objectives is enough) and, from step 5, the `learning_evidence` table and its write port. **M16b**: steps 2, 3 and the mastery part of 5 (platform editor, CSV import, adoption and mapping, mastery screens). M16a is small and merged first, so that M17, M18, M19, M20, M39 and M42 can add their tagging slices.
 1. **Module `curriculum`** with `education_systems`, `curriculum_versions` (effective dates), `academic_levels`, `curriculum_subjects`, `curriculum_topics`, `learning_objectives`, and the P2 columns above.
 2. **Platform-admin editor** (permission `platform.curriculum.manage`) and a **CSV import** of the Ethiopian national curriculum with source, licence and owner recorded per version (owner open item: the official source and licence).
 3. **Adoption and mapping:** `school_curriculum_adoptions` (a school adopts a version) and the mapping of the school's grades and subjects to curriculum levels and subjects (`school.curriculum.manage`, administrators).
@@ -1862,6 +1904,7 @@ Scope: §113, §124 (full) and §127. Tables: DB §4.21–4.23, the P2 parts of 
 
 ### M17 Assignments & submissions (⬜ To do, ≈ 3–4 weeks, Sonnet high; **needs U-11 malware scanning, done: the scan, the SCANNING and QUARANTINED states and their error codes are in the media pipeline, see "As built: U-11"**)
 **Goal:** homework and classwork with submissions and teacher review. **Read first:** §24, DB §4.22 (assignments part), R-15, `CLAUDE.md` media rules.
+**Parallel start (B2a, T1 lane 2):** starts now, in parallel with M16a and M18; no step above needs curriculum. Objective tags on assignments are a follow-up slice after M16a is merged.
 1. **Assignments** scoped to a class (`assignments`, `assignment_attachments`, `assignment_targets` for some students), with publish time, due date, late policy, attempts and submission types; created by the class's LEAD, CO and SUBJECT teachers (subject teachers for their subject).
 2. **Submissions** (`assignment_submissions`, `submission_attachments`): text, photos and documents (new media purposes `ASSIGNMENT` and `SUBMISSION` with policies owned by the module); `submitted_by` records a guardian helping a young child (ACTIVE, unrestricted link, `can_view_academics`); idempotent by `client_op_id`.
 3. **Teacher review:** return with feedback, request resubmission, mark missing or excused; notifications `NEW_ASSIGNMENT`, `ASSIGNMENT_RETURNED`, `ASSIGNMENT_DUE_SOON` (generic texts, never the title or a child's name).
@@ -1873,6 +1916,7 @@ Scope: §113, §124 (full) and §127. Tables: DB §4.21–4.23, the P2 parts of 
 
 ### M18 Assessment, grading & quizzes (⬜ To do, ≈ 4 weeks, Sonnet high)
 **Goal:** grading schemes, assessments, results, a gradebook and the shared quiz engine. **Read first:** §25–§26, DB §4.22 (grading, assessments, quizzes), R-15.
+**Parallel start (B2a, T1 lane 3):** starts now, in parallel with M16a and M17. Steps 1 to 4 and 6 need neither; step 5 (the `learning_evidence` feed) is a follow-up slice after M16a, and the link from a graded assignment to an assessment is a follow-up slice after M17. M40, M42 and M20 then start as their own lanes.
 1. **Grading schemes and bands** (templates per country seeded in a repeatable seed, overrides per school) and rubrics (`assessment_rubrics`, `rubric_criteria`, `rubric_levels`).
 2. **Assessments and results** (`assessments`, `assessment_results`, `assessment_result_rubric_scores`): offline exams, participation, graded assignments or quizzes; a **gradebook grid** on the web with keyboard entry; subject teachers limited to their subject; results stay unpublished by default.
 3. **Shared quiz engine** (`quizzes`, `quiz_questions`, `quiz_attempts`, `quiz_attempt_answers`): question types, attempts, auto-grading, manual grading of essays. **Correct answers are never sent to student or guardian clients before release**: a separate DTO and an architecture test that fails if a student-facing DTO has a `correctAnswer` property.
@@ -1883,6 +1927,7 @@ Scope: §113, §124 (full) and §127. Tables: DB §4.21–4.23, the P2 parts of 
 
 ### M19 Digital library (⬜ To do, ≈ 3 weeks, Sonnet high)
 **Goal:** shared classroom resources with ownership and access rules. **Read first:** §33–§35, §84, DB §4.23, R-06.
+**Parallel start (B2a, T5 lane 1):** starts now. Only the curriculum-tag browse of step 3 waits for M16a; grade and subject browse and the `pg_trgm` search do not.
 1. **Resources** (`library_resources`, `resource_categories`, `resource_collections`, `resource_collection_items`) with owner, licence and a **rights attestation** (§35); files are documents, images and audio (media purpose `LIBRARY`) or external links; **no hosted video** (D33).
 2. **Access rules** (`resource_access_rules`: PUBLIC, SCHOOL, GRADE_LEVEL, CLASS, USER, with audience roles), evaluated **in SQL** for lists and single reads (one predicate, like `FeedVisibility`).
 3. **Browse and search** by grade and subject (curriculum tags from M16), `pg_trgm` title search.
@@ -1904,7 +1949,7 @@ Scope: §113, §124 (full) and §127. Tables: DB §4.21–4.23, the P2 parts of 
 *(The lesson-preparation templates once planned here are replaced by M39 Lesson planning.)*
 
 ### M21 Data governance (⬜ To do, ≈ 3 weeks, **Opus**)
-**Goal:** retention, legal holds, and data-subject export and erasure across modules. **Read first:** §131, DB §4.18 (`retention_policies`, `legal_holds`, `data_subject_requests`), the retention notes in every as-built section (sync payloads, messages, portfolio tombstones, moderation evidence holds).
+**Goal:** retention, legal holds, and data-subject export and erasure across modules. **Parallel start (B2a, T6):** delivered as **M21a** (the framework and the hooks of the modules that already exist, steps 1 to 3 and 5 for them; needs only built work, **Opus**) at any time, and **M21b** (the hooks of the modules built later, which register them in their own milestone once M21a is merged). **Read first:** §131, DB §4.18 (`retention_policies`, `legal_holds`, `data_subject_requests`), the retention notes in every as-built section (sync payloads, messages, portfolio tombstones, moderation evidence holds).
 1. **Retention policies** per data category and country, with jobs per owning module (each module purges its own data; `@SchedulerLock`; returns `Integer`), all skipping anything under a legal hold or `media.legal_hold`.
 2. **Legal holds** set and lifted by authorized roles, honoured by every purge (moderation evidence holds release automatically when their case's retention ends: U-27).
 3. **Data-subject requests:** export (a machine-readable archive of a person's own data, assembled by an SPI each module implements) and erasure (each module's erase hook, e.g. `PortfolioItemService.erase`), with identity verification, a guardian acting for a child, a school's approval where the data is a school record, and an audit trail.
@@ -1924,9 +1969,9 @@ Scope: Spec §134.1–§134.4, §134.6. Tables: DB §4.30–§4.33, §4.35. Deci
 
 | Track | Milestones in order | Needs |
 |---|---|---|
-| A — Academic records | M16 → M17 → M18 → **M40 → M41** → M42 | M16 curriculum for tagging; M18 grading and quiz engine; M13 moderation for exam/question reports |
-| B — Timetable and planning | **M37 → M39** (M7d period rolls link to M37) | M3 classes and teachers; M11 calendar sources; M16 for objectives (M39) |
-| C — Identity and records | **M35** (the card's QR credential comes from M7e; number allocation and the transferred status can ship first) | M3 school people; M7e credentials |
+| A — Academic records | M16a, M17 and M18 start together; then **M40 → M41** and M42 as separate lanes | M16a for tagging; M18 grading and quiz engine; M13 moderation for exam/question reports |
+| B — Timetable and planning | **M37 → M39** (M7d period rolls link to M37); starts now | M3 classes and teachers; M11 calendar sources; M16a for objectives (M39 only) |
+| C — Identity and records | **M35**, its own lane beside M37 and starting now (the card's QR credential comes from M7e, which is done) | M3 school people; M7e credentials |
 
 **New permissions** of these milestones (`school.timetable.manage`, `school.lesson_plans.read/review`, `school.grading.*`, `school.exams.manage`, `school.idcards.manage`) are seeded in `R__40` for SCHOOL_ADMIN and the higher administrators unless the milestone says otherwise; teachers act through their class membership, as everywhere else.
 

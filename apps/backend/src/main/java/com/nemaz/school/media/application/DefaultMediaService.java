@@ -117,6 +117,8 @@ class DefaultMediaService implements MediaService {
 	public void discard(UUID mediaId) {
 		this.media.lockById(mediaId)
 			.filter((m) -> m.getStatus() != MediaStatus.DELETED)
+			// t6 governance (M21a): media under legal hold stays (Database_Design §6: purges skip media.legal_hold)
+			.filter((m) -> !m.isLegalHold())
 			.ifPresent((m) -> this.reads.release(m, "media.discard"));
 	}
 

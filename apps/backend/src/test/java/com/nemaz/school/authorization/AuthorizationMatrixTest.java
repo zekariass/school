@@ -123,6 +123,9 @@ class AuthorizationMatrixTest {
 		}
 		this.jdbc.update("delete from settings");
 		this.jdbc.update("delete from feature_overrides");
+		// t6 governance (M21a): holds and school policies the matrix placed must not stop other tests' purges
+		this.jdbc.update("update legal_holds set released_at = greatest(now(), placed_at), released_by = placed_by where released_at is null");
+		this.jdbc.update("delete from retention_policies where scope_type <> 'PLATFORM'");
 		this.caches.getCache("school-configuration").clear();
 	}
 
@@ -410,6 +413,8 @@ class AuthorizationMatrixTest {
 		// --- audit log: platform only
 		cases.add(new Case("GET audit logs", HttpMethod.GET, (f) -> PLATFORM + "/audit-logs?limit=5", null,
 				allow(200, PLATFORM_ADMIN)));
+		// t6 governance (M21a)
+		cases.addAll(governanceCases());
 		// t3 payments (M22a)
 		cases.addAll(paymentCases());
 		return cases;
@@ -772,6 +777,8 @@ class AuthorizationMatrixTest {
 		cases.addAll(messagingCases());
 		cases.addAll(calendarCases());
 		cases.addAll(portfolioCases());
+		cases.addAll(timetableCases());
+		cases.addAll(curriculumCases());
 		return cases;
 	}
 
@@ -2917,6 +2924,431 @@ class AuthorizationMatrixTest {
 		String stale = "the committed matrix is stale: run `" + MatrixDocument.REGENERATE + "` and commit docs/security";
 		assertThat(Files.readString(MATRIX_DOCUMENT, StandardCharsets.UTF_8)).as(stale).isEqualTo(markdown);
 		assertThat(Files.readString(MATRIX_GRID, StandardCharsets.UTF_8)).as(stale).isEqualTo(csv);
+	}
+
+	// ---- t2 timetable (M37a) ----------------------------------------------------------------------------------
+
+	/** The timetable is part of SCHOOL_BASIC and up and ships off: school A gets that plan and the flag for the cases (removed after the run). */
+	private void ensureTimetable(Fixture f) {
+		boolean has = this.jdbc.queryForObject("select exists (select 1 from subscriptions where school_id = ? and status = 'ACTIVE')", Boolean.class,
+				f.schoolA());
+		if (!has) {
+			this.jdbc.update("insert into subscriptions (plan_id, subscriber_type, school_id, status) "
+					+ "select id, 'SCHOOL', ?, 'ACTIVE' from subscription_plans where code = 'SCHOOL_BASIC'", f.schoolA());
+			this.portfolioPlanAdded = true;
+		}
+		this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'timetable', 'SCHOOL', ?, true "
+				+ "where not exists (select 1 from feature_overrides where feature_key = 'timetable' and scope_type = 'SCHOOL' and school_id = ?)", f.schoolA(),
+				f.schoolA());
+		this.caches.getCache("school-configuration").clear();
+	}
+
+	/** What one call needs: a bell schedule with two lesson periods, a draft (or published) version and one lesson of class 8A. */
+	private record TtFixture(UUID schedule, UUID period1, UUID period2, UUID version, UUID entry) {
+	}
+
+	private TtFixture ttCurrent;
+
+	private TtFixture tt(Fixture f, String status, boolean withLesson) {
+		ensureTimetable(f);
+		UUID schedule = Ids.newId();
+		this.jdbc.update("insert into bell_schedules (id, school_id, name) values (?, ?, 'Matrix')", schedule, f.schoolA());
+		UUID p1 = Ids.newId();
+		UUID p2 = Ids.newId();
+		this.jdbc.update("insert into bell_periods (id, bell_schedule_id, school_id, period_no, starts_at, ends_at) values (?, ?, ?, 1, '08:00', '08:45')", p1,
+				schedule, f.schoolA());
+		this.jdbc.update("insert into bell_periods (id, bell_schedule_id, school_id, period_no, starts_at, ends_at) values (?, ?, ?, 2, '08:50', '09:35')", p2,
+				schedule, f.schoolA());
+		this.jdbc.update("insert into class_subjects (class_id, subject_id, school_id) values (?, ?, ?) on conflict do nothing", f.class8A(), f.subjectA(),
+				f.schoolA());
+		UUID version = Ids.newId();
+		this.jdbc.update("""
+				insert into timetable_versions (id, school_id, academic_year_id, bell_schedule_id, version_no, name)
+				select ?, ?, ?, ?, coalesce(max(version_no), 0) + 1, 'Matrix' from timetable_versions where school_id = ? and academic_year_id = ?""", version,
+				f.schoolA(), f.yearA(), schedule, f.schoolA(), f.yearA());
+		UUID entry = null;
+		if (withLesson) {
+			entry = Ids.newId();
+			this.jdbc.update("""
+					insert into timetable_entries (id, timetable_version_id, school_id, class_id, subject_id, weekday, period_id)
+					values (?, ?, ?, ?, ?, 1, ?)""", entry, version, f.schoolA(), f.class8A(), f.subjectA(), p1);
+			this.jdbc.update("""
+					insert into timetable_entry_teachers (entry_id, school_id, timetable_version_id, teacher_id, weekday, period_id, role)
+					values (?, ?, ?, ?, 1, ?, 'LEAD')""", entry, f.schoolA(), version, userOf(TEACHER_LEAD_A), p1);
+		}
+		if (!"DRAFT".equals(status)) {
+			// SUPERSEDED rather than PUBLISHED: only one version of a year may be PUBLISHED, the cases make many; it is read like one
+			this.jdbc.update("""
+					update timetable_versions set status = 'SUPERSEDED', effective_from = date '2020-01-01', effective_to = date '2099-12-31',
+					       published_at = now() where id = ?""", version);
+		}
+		this.ttCurrent = new TtFixture(schedule, p1, p2, version, entry);
+		return this.ttCurrent;
+	}
+
+	private static String nextMonday() {
+		return java.time.LocalDate.now().plusDays(14).with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.MONDAY)).toString();
+	}
+
+	private UUID ttOverride(Fixture f) {
+		TtFixture t = tt(f, "SUPERSEDED", true);
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into timetable_overrides (id, school_id, entry_id, on_date, override_type, created_by)
+				values (?, ?, ?, cast(? as date), 'CANCELLED', ?)""", id, f.schoolA(), t.entry(), nextMonday(), userOf(SCHOOL_ADMIN_A));
+		return id;
+	}
+
+	List<Case> timetableCases() {
+		List<Case> cases = new ArrayList<>();
+		String base = "/timetable";
+		// the setup is read by the members of the school and its administrators, written by the managers of the timetable
+		Name[] readers = concat(SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		Name[] notManagers = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		Name[] guardians = { GUARDIAN_A1, GUARDIAN_OF_A2 };
+
+		// --- bell schedules
+		cases.add(school("GET bell schedules", HttpMethod.GET, (f) -> {
+			ensureTimetable(f);
+			return SCHOOLS + f.schoolA() + base + "/bell-schedules";
+		}, null, 200, readers));
+		cases.add(school("POST bell schedule", HttpMethod.POST, (f) -> {
+			ensureTimetable(f);
+			return SCHOOLS + f.schoolA() + base + "/bell-schedules";
+		}, (f) -> Map.of("name", "Matrix", "periods", List.of(Map.of("periodNo", 1, "startsAt", "08:00", "endsAt", "08:45"))), 201, SCHOOL_A_MANAGERS,
+				notManagers));
+		cases.add(school("GET bell schedule", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + base + "/bell-schedules/" + tt(f, "DRAFT", false).schedule(), null,
+				200, readers));
+		cases.add(school("PATCH bell schedule", HttpMethod.PATCH, (f) -> SCHOOLS + f.schoolA() + base + "/bell-schedules/" + tt(f, "DRAFT", false).schedule(),
+				(f) -> Map.of("name", "Renamed"), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST bell period", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + base + "/bell-schedules/" + tt(f, "DRAFT", false).schedule() + "/periods",
+				(f) -> Map.of("periodNo", 3, "startsAt", "10:00", "endsAt", "10:45"), 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("PATCH bell period", HttpMethod.PATCH, (f) -> {
+			TtFixture t = tt(f, "DRAFT", false);
+			return SCHOOLS + f.schoolA() + base + "/bell-schedules/" + t.schedule() + "/periods/" + t.period1();
+		}, (f) -> Map.of("kind", "BREAK"), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("DELETE bell period", HttpMethod.DELETE, (f) -> {
+			TtFixture t = tt(f, "DRAFT", false);
+			return SCHOOLS + f.schoolA() + base + "/bell-schedules/" + t.schedule() + "/periods/" + t.period2();
+		}, null, 204, SCHOOL_A_MANAGERS, notManagers));
+
+		// --- rooms
+		cases.add(school("GET timetable rooms", HttpMethod.GET, (f) -> {
+			ensureTimetable(f);
+			return SCHOOLS + f.schoolA() + base + "/rooms";
+		}, null, 200, readers));
+		cases.add(school("POST timetable room", HttpMethod.POST, (f) -> {
+			ensureTimetable(f);
+			return SCHOOLS + f.schoolA() + base + "/rooms";
+		}, (f) -> Map.of("name", "Matrix room " + Ids.newId()), 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("PATCH timetable room", HttpMethod.PATCH, (f) -> {
+			ensureTimetable(f);
+			UUID room = Ids.newId();
+			this.jdbc.update("insert into rooms (id, school_id, name) values (?, ?, ?)", room, f.schoolA(), "Matrix room " + room);
+			return SCHOOLS + f.schoolA() + base + "/rooms/" + room;
+		}, (f) -> Map.of("capacity", 30), 200, SCHOOL_A_MANAGERS, notManagers));
+
+		// --- requirements
+		cases.add(school("GET period requirements", HttpMethod.GET, (f) -> {
+			ensureTimetable(f);
+			return SCHOOLS + f.schoolA() + base + "/requirements";
+		}, null, 200, readers));
+		cases.add(school("PUT period requirement", HttpMethod.PUT, (f) -> {
+			tt(f, "DRAFT", false);
+			return SCHOOLS + f.schoolA() + base + "/requirements";
+		}, (f) -> Map.of("classId", f.class8A(), "subjectId", f.subjectA(), "periodsPerWeek", 4), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("DELETE period requirement", HttpMethod.DELETE, (f) -> {
+			ensureTimetable(f);
+			UUID id = Ids.newId();
+			this.jdbc.update("insert into class_subjects (class_id, subject_id, school_id) values (?, ?, ?) on conflict do nothing", f.class8A(), f.subjectA(),
+					f.schoolA());
+			this.jdbc.update("delete from subject_period_requirements where class_id = ? and subject_id = ?", f.class8A(), f.subjectA());
+			this.jdbc.update("insert into subject_period_requirements (id, school_id, class_id, subject_id, periods_per_week) values (?, ?, ?, ?, 3)", id,
+					f.schoolA(), f.class8A(), f.subjectA());
+			return SCHOOLS + f.schoolA() + base + "/requirements/" + id;
+		}, null, 204, SCHOOL_A_MANAGERS, notManagers));
+
+		// --- versions and lessons (the builder: managers only)
+		String versions = "/versions";
+		cases.add(school("GET timetable versions", HttpMethod.GET, (f) -> {
+			ensureTimetable(f);
+			return SCHOOLS + f.schoolA() + base + versions;
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST timetable version", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + base + versions,
+				(f) -> Map.of("name", "Matrix", "academicYearId", f.yearA(), "bellScheduleId", tt(f, "DRAFT", false).schedule()), 201, SCHOOL_A_MANAGERS,
+				notManagers));
+		cases.add(school("GET timetable version", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + base + versions + "/" + tt(f, "DRAFT", true).version(), null,
+				200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("PATCH timetable version", HttpMethod.PATCH, (f) -> SCHOOLS + f.schoolA() + base + versions + "/" + tt(f, "DRAFT", true).version(),
+				(f) -> Map.of("name", "Renamed"), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("DELETE timetable version", HttpMethod.DELETE,
+				(f) -> SCHOOLS + f.schoolA() + base + versions + "/" + tt(f, "DRAFT", true).version(), null, 204, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST copy timetable version", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + base + versions + "/" + tt(f, "SUPERSEDED", true).version() + "/copy", (f) -> Map.of("name", "Copy"), 201,
+				SCHOOL_A_MANAGERS, notManagers));
+		// an empty draft cannot be published: the managers are let in and refused for the lack of lessons (409), the others are not let in at all
+		cases.add(school("POST publish timetable version (empty draft)", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + base + versions + "/" + tt(f, "DRAFT", false).version() + "/publish",
+				(f) -> Map.of("effectiveFrom", nextMonday()), 409, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET timetable coverage", HttpMethod.GET,
+				(f) -> SCHOOLS + f.schoolA() + base + versions + "/" + tt(f, "DRAFT", true).version() + "/coverage", null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET timetable entries", HttpMethod.GET,
+				(f) -> SCHOOLS + f.schoolA() + base + versions + "/" + tt(f, "DRAFT", true).version() + "/entries", null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST timetable entry", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + base + versions + "/" + tt(f, "DRAFT", false).version() + "/entries",
+				(f) -> Map.of("classId", f.class8A(), "subjectId", f.subjectA(), "weekday", 2, "periodId", this.ttCurrent.period1(), "teachers",
+						List.of(Map.of("teacherId", userOf(TEACHER_LEAD_A)))),
+				201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST check timetable entry", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + base + versions + "/" + tt(f, "DRAFT", true).version() + "/entries/check",
+				(f) -> Map.of("classId", f.class8A(), "subjectId", f.subjectA(), "weekday", 1, "periodId", this.ttCurrent.period1()), 200, SCHOOL_A_MANAGERS,
+				notManagers));
+		cases.add(school("GET timetable entry", HttpMethod.GET, (f) -> {
+			TtFixture t = tt(f, "DRAFT", true);
+			return SCHOOLS + f.schoolA() + base + versions + "/" + t.version() + "/entries/" + t.entry();
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("PUT timetable entry", HttpMethod.PUT, (f) -> {
+			TtFixture t = tt(f, "DRAFT", true);
+			return SCHOOLS + f.schoolA() + base + versions + "/" + t.version() + "/entries/" + t.entry();
+		}, (f) -> Map.of("classId", f.class8A(), "subjectId", f.subjectA(), "weekday", 3, "periodId", this.ttCurrent.period2()), 200, SCHOOL_A_MANAGERS,
+				notManagers));
+		cases.add(school("DELETE timetable entry", HttpMethod.DELETE, (f) -> {
+			TtFixture t = tt(f, "DRAFT", true);
+			return SCHOOLS + f.schoolA() + base + versions + "/" + t.version() + "/entries/" + t.entry();
+		}, null, 204, SCHOOL_A_MANAGERS, notManagers));
+
+		// --- overrides (managers only)
+		cases.add(school("POST timetable override", HttpMethod.POST, (f) -> {
+			tt(f, "SUPERSEDED", true);
+			return SCHOOLS + f.schoolA() + base + "/overrides";
+		}, (f) -> Map.of("entryId", this.ttCurrent.entry(), "onDate", nextMonday(), "type", "CANCELLED"), 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET timetable overrides", HttpMethod.GET, (f) -> {
+			ensureTimetable(f);
+			return SCHOOLS + f.schoolA() + base + "/overrides";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("DELETE timetable override", HttpMethod.DELETE, (f) -> SCHOOLS + f.schoolA() + base + "/overrides/" + ttOverride(f), null, 204,
+				SCHOOL_A_MANAGERS, notManagers));
+
+		// --- the published timetable: capabilities for menus, a class's week, my lessons, a teacher's and a room's
+		cases.add(school("GET timetable capabilities", HttpMethod.GET, (f) -> {
+			ensureTimetable(f);
+			return SCHOOLS + f.schoolA() + base + "/capabilities";
+		}, null, 200, concat(readers, guardians)));
+		Name[] class8AReaders = concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A, STUDENT_A1, GUARDIAN_A1 });
+		cases.add(new Case("GET class timetable (class 8A)", HttpMethod.GET, (f) -> {
+			tt(f, "SUPERSEDED", true);
+			return SCHOOLS + f.schoolA() + "/classes/" + f.class8A() + "/timetable";
+		}, null, allow(200, class8AReaders), 404));
+		cases.add(school("GET my timetable", HttpMethod.GET, (f) -> {
+			tt(f, "SUPERSEDED", true);
+			return SCHOOLS + f.schoolA() + base + "/my";
+		}, null, 200, readers));
+		cases.add(new Case("GET my timetable of a child", HttpMethod.GET, (f) -> {
+			ensureTimetable(f);
+			return SCHOOLS + f.schoolA() + base + "/my?studentId=" + userOf(STUDENT_A1);
+		}, null, allow(200, GUARDIAN_A1), 404));
+		cases.add(new Case("GET teacher timetable (the lead of 8A)", HttpMethod.GET, (f) -> {
+			tt(f, "SUPERSEDED", true);
+			return SCHOOLS + f.schoolA() + base + "/teachers/" + userOf(TEACHER_LEAD_A);
+		}, null, merge(allow(200, concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A })),
+				allow(403, CAMPUS_ADMIN_A, TEACHER_SUBJECT_A, TEACHER_OTHER_A, STUDENT_A1, STUDENT_A2, STUDENT_FORMER_A)), 404));
+		cases.add(school("GET room timetable", HttpMethod.GET, (f) -> {
+			ensureTimetable(f);
+			UUID room = Ids.newId();
+			this.jdbc.update("insert into rooms (id, school_id, name) values (?, ?, ?)", room, f.schoolA(), "Matrix room " + room);
+			return SCHOOLS + f.schoolA() + base + "/rooms/" + room + "/lessons";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		return cases;
+	}
+
+	// ---- t1 curriculum: the objective picker and the platform catalogue (M16a) --------------------------------------
+
+	private UUID curriculumVersionA;
+
+	/**
+	 * School A gets SCHOOL_BASIC (which entitles the curriculum), the feature switched on for it and one small ACTIVE version of an
+	 * education system of its country (read from the school row). The plan and the override are removed after the run; the version
+	 * stays (reference data, only offered to schools whose feature is on).
+	 */
+	private UUID ensureCurriculum(Fixture f) {
+		boolean has = this.jdbc.queryForObject("select exists (select 1 from subscriptions where school_id = ? and status = 'ACTIVE')", Boolean.class,
+				f.schoolA());
+		if (!has) {
+			this.jdbc.update("insert into subscriptions (plan_id, subscriber_type, school_id, status) "
+					+ "select id, 'SCHOOL', ?, 'ACTIVE' from subscription_plans where code = 'SCHOOL_BASIC'", f.schoolA());
+			this.portfolioPlanAdded = true;
+		}
+		this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'curriculum', 'SCHOOL', ?, true "
+				+ "where not exists (select 1 from feature_overrides where feature_key = 'curriculum' and school_id = ?)", f.schoolA(), f.schoolA());
+		this.caches.getCache("school-configuration").clear();
+		if (this.curriculumVersionA == null) {
+			UUID system = Ids.newId();
+			this.jdbc.update("insert into education_systems (id, country_code, code, name) select ?, country_code, ?, 'Matrix system' from schools where id = ?",
+					system, "MATRIX_" + System.nanoTime(), f.schoolA());
+			UUID version = Ids.newId();
+			this.jdbc.update("insert into curriculum_versions (id, education_system_id, name, version_label, effective_from, status) "
+					+ "values (?, ?, 'Matrix curriculum', 'v1', current_date - 365, 'ACTIVE')", version, system);
+			UUID level = Ids.newId();
+			this.jdbc.update("insert into academic_levels (id, curriculum_version_id, code, name_i18n, sequence) values (?, ?, 'L1', '{\"en\":\"Level 1\"}'::jsonb, 1)",
+					level, version);
+			UUID subject = Ids.newId();
+			this.jdbc.update("insert into curriculum_subjects (id, curriculum_version_id, code, name_i18n) values (?, ?, 'S1', '{\"en\":\"Subject 1\"}'::jsonb)",
+					subject, version);
+			UUID topic = Ids.newId();
+			this.jdbc.update("insert into curriculum_topics (id, curriculum_version_id, curriculum_subject_id, academic_level_id, title_i18n, sequence) "
+					+ "values (?, ?, ?, ?, '{\"en\":\"Counting\"}'::jsonb, 1)", topic, version, subject, level);
+			this.jdbc.update("insert into learning_objectives (curriculum_version_id, curriculum_topic_id, code, description_i18n, sequence) "
+					+ "values (?, ?, 'O1', '{\"en\":\"Count to ten\"}'::jsonb, 1)", version, topic);
+			this.curriculumVersionA = version;
+		}
+		return this.curriculumVersionA;
+	}
+
+	private String curriculumUrl(Fixture f, String suffix) {
+		return SCHOOLS + f.schoolA() + "/curriculum" + suffix;
+	}
+
+	private UUID curriculumTopicA(UUID version) {
+		return this.jdbc.queryForObject("select id from curriculum_topics where curriculum_version_id = ?", UUID.class, version);
+	}
+
+	List<Case> curriculumCases() {
+		List<Case> cases = new ArrayList<>();
+		// who may browse: school staff (the three teachers) and the holders of school.curriculum.manage over school A (platform,
+		// country, organization and school administrators); a member who is not staff (students, the campus administrator, who only
+		// sees the school) gets 403; everybody who cannot see the school gets 404
+		Name[] browsers = { PLATFORM_ADMIN, COUNTRY_ADMIN_ET, ORG_ADMIN, SCHOOL_ADMIN_A, TEACHER_LEAD_A, TEACHER_SUBJECT_A, TEACHER_OTHER_A };
+		Name[] seeButCannotBrowse = { CAMPUS_ADMIN_A, STUDENT_A1, STUDENT_A2, STUDENT_FORMER_A };
+		Map<Name, Integer> browse = merge(allow(200, browsers), allow(403, seeButCannotBrowse));
+		cases.add(new Case("GET curriculum capabilities", HttpMethod.GET, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/capabilities");
+		}, null, allow(200, concat(browsers, seeButCannotBrowse)), 404));
+		cases.add(new Case("GET curriculum versions of a school", HttpMethod.GET, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/versions");
+		}, null, browse, 404));
+		cases.add(new Case("GET curriculum levels", HttpMethod.GET, (f) -> curriculumUrl(f, "/versions/" + ensureCurriculum(f) + "/levels"), null,
+				browse, 404));
+		cases.add(new Case("GET curriculum subjects", HttpMethod.GET, (f) -> curriculumUrl(f, "/versions/" + ensureCurriculum(f) + "/subjects"),
+				null, browse, 404));
+		cases.add(new Case("GET curriculum topics", HttpMethod.GET, (f) -> curriculumUrl(f, "/versions/" + ensureCurriculum(f) + "/topics"), null,
+				browse, 404));
+		cases.add(new Case("GET curriculum objectives of a topic", HttpMethod.GET, (f) -> {
+			UUID version = ensureCurriculum(f);
+			return curriculumUrl(f, "/versions/" + version + "/objectives?topicId=" + curriculumTopicA(version));
+		}, null, browse, 404));
+		cases.add(new Case("GET curriculum objective search", HttpMethod.GET, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/objectives/search?q=count");
+		}, null, browse, 404));
+		// the catalogue as the platform sees it, with drafts and licences: platform administrators only
+		cases.add(new Case("GET platform curriculum versions", HttpMethod.GET, (f) -> PLATFORM + "/curriculum/versions", null,
+				allow(200, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	// ---- t6 governance: retention policies, legal holds, data-subject requests (M21a) ------------------------------------
+
+	private static final String GOVERNANCE = PLATFORM + "/data-governance";
+
+	/** Data-subject requests switched on (the setting is removed after the matrix) and the personas' own requests cleared. */
+	private String governanceOn(String url) {
+		this.jdbc.update("insert into settings (key, scope_type, value) values ('governance.requests.enabled', 'PLATFORM', 'true') "
+				+ "on conflict do nothing");
+		for (Name name : Name.values()) {
+			this.jdbc.update("delete from data_subject_requests where requested_by = ?", userOf(name));
+		}
+		return url;
+	}
+
+	/** A fresh ERASURE request about a fresh person, waiting for the approval of {@code school} (null: the platform's). */
+	private UUID governanceRequest(UUID school) {
+		UUID subject = this.personas.createUser("matrix-dsr-subject", "ACTIVE");
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into data_subject_requests (id, subject_user_id, requested_by, acting_as, request_type, status, verification_method,
+				                                   verified_at)
+				values (?, ?, ?, 'SELF', 'ERASURE', 'AWAITING_APPROVAL', 'RECENT_SIGN_IN', now())""", id, subject, subject);
+		this.jdbc.update("insert into data_subject_request_approvals (request_id, school_id) values (?, ?)", id, school);
+		return id;
+	}
+
+	/** A fresh active hold on school A, placed by the school (or by the platform). */
+	private UUID governanceHold(Fixture f, boolean bySchool) {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into legal_holds (id, target_type, target_id, school_id, reason_code, placed_by, placed_at)
+				values (?, 'SCHOOL', ?, ?, 'OTHER', ?, now())""", id, f.schoolA(), bySchool ? f.schoolA() : null, userOf(SCHOOL_ADMIN_A));
+		return id;
+	}
+
+	private static final Name[] MANAGED_STUDENTS = { STUDENT_A1, STUDENT_A2, STUDENT_FORMER_A, STUDENT_B1 };
+
+	List<Case> governanceCases() {
+		List<Case> cases = new ArrayList<>();
+		String schoolBase = SCHOOLS + "%s/data-governance";
+		// platform: platform.data_governance.manage (platform administrators)
+		cases.add(new Case("GET retention policies", HttpMethod.GET, (f) -> GOVERNANCE + "/retention-policies", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("PUT a school's retention policy", HttpMethod.PUT, (f) -> GOVERNANCE + "/retention-policies",
+				(f) -> Map.of("scopeType", "SCHOOL", "schoolId", f.schoolA(), "category", "NOTIFICATIONS", "retentionDays", 3650, "action",
+						"DELETE"),
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("DELETE a country retention policy", HttpMethod.DELETE, (f) -> {
+			this.jdbc.update("delete from retention_policies where scope_type = 'COUNTRY' and country_code = 'KE' and data_category = 'NOTIFICATIONS'");
+			UUID id = this.jdbc.queryForObject("""
+					insert into retention_policies (scope_type, country_code, data_category, retention_days, action)
+					values ('COUNTRY', 'KE', 'NOTIFICATIONS', 3650, 'DELETE') returning id""", UUID.class);
+			return GOVERNANCE + "/retention-policies/" + id;
+		}, null, allow(204, PLATFORM_ADMIN)));
+		cases.add(new Case("GET platform legal holds", HttpMethod.GET, (f) -> GOVERNANCE + "/legal-holds?active=true", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST platform legal hold", HttpMethod.POST, (f) -> GOVERNANCE + "/legal-holds",
+				(f) -> Map.of("targetType", "USER", "targetId", this.personas.createUser("matrix-held", "ACTIVE"), "reasonCode", "LITIGATION"),
+				allow(201, PLATFORM_ADMIN)));
+		cases.add(new Case("POST release a legal hold (platform)", HttpMethod.POST,
+				(f) -> GOVERNANCE + "/legal-holds/" + governanceHold(f, false) + "/release", null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET platform data requests", HttpMethod.GET, (f) -> GOVERNANCE + "/requests", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("GET a platform data request", HttpMethod.GET, (f) -> GOVERNANCE + "/requests/" + governanceRequest(null),
+				null, allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST platform decision on a data request", HttpMethod.POST,
+				(f) -> GOVERNANCE + "/requests/" + governanceRequest(null) + "/decision", (f) -> Map.of("decision", "APPROVE"),
+				allow(200, PLATFORM_ADMIN)));
+		// school: school.data_governance.manage; members without it 403, everybody else (another school's admin too) 404
+		cases.add(school("GET school retention policies", HttpMethod.GET, (f) -> schoolBase.formatted(f.schoolA()) + "/retention-policies",
+				null, 200, SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("GET school legal holds", HttpMethod.GET, (f) -> schoolBase.formatted(f.schoolA()) + "/legal-holds", null, 200,
+				SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("POST school legal hold", HttpMethod.POST, (f) -> schoolBase.formatted(f.schoolA()) + "/legal-holds",
+				(f) -> Map.of("targetType", "SCHOOL", "targetId", f.schoolA(), "reasonCode", "INVESTIGATION"), 201, SCHOOL_A_MANAGERS,
+				SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("POST release a school legal hold", HttpMethod.POST,
+				(f) -> schoolBase.formatted(f.schoolA()) + "/legal-holds/" + governanceHold(f, true) + "/release", null, 200,
+				SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("GET school data requests", HttpMethod.GET, (f) -> schoolBase.formatted(f.schoolA()) + "/requests?pending=true",
+				null, 200, SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("POST school decision on a data request", HttpMethod.POST,
+				(f) -> schoolBase.formatted(f.schoolA()) + "/requests/" + governanceRequest(f.schoolA()) + "/decision",
+				(f) -> Map.of("decision", "APPROVE"), 200, SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		// the person's own requests: any signed-in person; a school-managed child account cannot file one itself
+		Name[] adults = java.util.Arrays.stream(EVERY_ACTIVE_PERSONA)
+			.filter((n) -> !java.util.Arrays.asList(MANAGED_STUDENTS).contains(n))
+			.toArray(Name[]::new);
+		cases.add(new Case("POST my data request (export of my own data)", HttpMethod.POST, (f) -> governanceOn("/api/v1/me/data-requests"),
+				(f) -> Map.of("type", "EXPORT"), merge(allow(201, adults), allow(403, MANAGED_STUDENTS))));
+		cases.add(new Case("GET my data requests", HttpMethod.GET, (f) -> "/api/v1/me/data-requests", null,
+				allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET a (somebody else's) data request", HttpMethod.GET,
+				(f) -> "/api/v1/me/data-requests/" + governanceRequest(null), null, allow(404, EVERY_ACTIVE_PERSONA), 404));
+		cases.add(new Case("POST cancel a (somebody else's) data request", HttpMethod.POST,
+				(f) -> "/api/v1/me/data-requests/" + governanceRequest(null) + "/cancel", null, allow(404, EVERY_ACTIVE_PERSONA), 404));
+		cases.add(new Case("GET the export of a (somebody else's) data request", HttpMethod.GET,
+				(f) -> governanceOn("/api/v1/me/data-requests/" + governanceRequest(null) + "/export"), null,
+				allow(404, EVERY_ACTIVE_PERSONA), 404));
+		return cases;
 	}
 
 	// ---- t3 payments (M22a): the payer's endpoints and the reconciliation report ---------------------------------------------
