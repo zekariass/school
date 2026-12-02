@@ -10,6 +10,7 @@ import {
   FileTextIcon,
   HeartHandshakeIcon,
   ImagesIcon,
+  LibraryBigIcon,
   PaletteIcon,
   ReceiptTextIcon,
   LayoutDashboardIcon,
@@ -57,6 +58,7 @@ const ICONS: Record<NavId, LucideIcon> = {
   calendar: CalendarDaysIcon,
   fees: ReceiptTextIcon,
   timetable: CalendarClockIcon,
+  library: LibraryBigIcon,
   policies: FileTextIcon,
 };
 
