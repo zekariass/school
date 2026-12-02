@@ -709,6 +709,17 @@ tenancy,PUT,/api/v1/platform/settings,main,PUT school A setting,200,200,403,200,
 tenancy,GET,/api/v1/schools/by-slug/{slug},main,GET school A by slug,200,200,404,200,200,404,200,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
 tenancy,GET,/api/v1/schools/by-slug/{slug},main,GET unknown school by slug,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
 timetable,GET,/api/v1/schools/{schoolId}/classes/{classId}/timetable,main,GET class timetable (class 8A),200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/academic-plans,main,GET academic plans,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+timetable,POST,/api/v1/schools/{schoolId}/timetable/academic-plans,main,POST academic plan,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+timetable,DELETE,/api/v1/schools/{schoolId}/timetable/academic-plans/{planId},main,DELETE academic plan,204,204,404,204,204,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+timetable,GET,/api/v1/schools/{schoolId}/timetable/academic-plans/{planId},main,GET academic plan,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+timetable,PATCH,/api/v1/schools/{schoolId}/timetable/academic-plans/{planId},main,PATCH academic plan,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+timetable,POST,/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/archive,main,POST archive academic plan,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+timetable,POST,/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/items,main,POST academic plan item,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+timetable,DELETE,/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/items/{itemId},main,DELETE academic plan item,204,204,404,204,204,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+timetable,PUT,/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/items/{itemId},main,PUT academic plan item,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+timetable,POST,/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/publish,main,POST publish academic plan,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+timetable,POST,/api/v1/schools/{schoolId}/timetable/academic-plans/{planId}/unpublish,main,POST unpublish academic plan,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 timetable,GET,/api/v1/schools/{schoolId}/timetable/bell-schedules,main,GET bell schedules,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,,,401
 timetable,POST,/api/v1/schools/{schoolId}/timetable/bell-schedules,main,POST bell schedule,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 timetable,GET,/api/v1/schools/{schoolId}/timetable/bell-schedules/{scheduleId},main,GET bell schedule,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,,,401

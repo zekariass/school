@@ -10,8 +10,8 @@ import { PointsProvider } from "@/components/points/points-provider";
 import { IssuedCodesProvider } from "@/components/school/issued-codes-context";
 import { SchoolProvider } from "@/components/school/school-context";
 import { roleNamesForSchool } from "@/lib/roles";
-import { canOpenLibrary, canOpenTimetable, isStudentOnly, navItems, schoolAccess } from "@/lib/school/access";
-import { getLibraryEnabled, getTimetableEnabled, getWorkspaceSchool, requireSession } from "@/lib/server/dal";
+import { canManageGrading, canOpenLibrary, canOpenTimetable, isStudentOnly, navItems, schoolAccess } from "@/lib/school/access";
+import { getGradingManageEnabled, getLibraryEnabled, getTimetableEnabled, getWorkspaceSchool, requireSession } from "@/lib/server/dal";
 
 export default function SchoolLayout({ children, params }: LayoutProps<"/[locale]/s/[school]">) {
   // `school` is runtime data (not in generateStaticParams), so it's read inside
@@ -44,6 +44,9 @@ async function Workspace({
   // The library ships off too: asked of the people who could open it, and any answer but success is "no menu item".
   const libraryEnabled = canOpenLibrary(access) ? await getLibraryEnabled(school.id) : false;
 
+  // Grading ships off too: the schemes and rubrics page is offered to the managers of a school that has it on.
+  const gradingEnabled = canManageGrading(access) ? await getGradingManageEnabled(school.id) : false;
+
   const tRoles = await getTranslations("roles");
   const roles = roleNamesForSchool(me.roleAssignments, school.slug);
   if (access.isTeacher && !roles.length) roles.push(tRoles("teacher"));
@@ -65,7 +68,7 @@ async function Workspace({
                 <SchoolShell
                   slug={school.slug}
                   schoolName={school.name}
-                  items={navItems(access, { timetableEnabled, libraryEnabled })}
+                  items={navItems(access, { timetableEnabled, libraryEnabled, gradingEnabled })}
                   user={{ name: me.displayName, detail: roles.join(", ") || undefined }}
                 >
                   {children}

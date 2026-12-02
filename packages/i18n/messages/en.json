@@ -261,6 +261,8 @@
     "fees": "Fees",
     "assignments": "Assignments",
     "library": "Library",
+    "grading": "Grading",
+    "grades": "Results",
     "idcards": "ID cards",
     "idcard": "ID card"
   },
@@ -4845,7 +4847,8 @@
         "absences": "Absences",
         "feed": "Feed",
         "portfolio": "Portfolio",
-        "assignments": "Assignments"
+        "assignments": "Assignments",
+        "grades": "Grades"
       },
       "tabsLabel": "Class sections"
     },
@@ -10049,6 +10052,453 @@
       },
       "manageCategories": "Categories"
     },
+    "grading": {
+      "tab": {
+        "title": "Grades",
+        "help": "Assessments, marks and the grades families will see. Nothing reaches a student or a parent before you publish it.",
+        "new": "New assessment",
+        "loadFailed": "Could not load the assessments."
+      },
+      "off": "Grading is not turned on for this school.",
+      "filters": {
+        "subject": "Subject",
+        "period": "Period",
+        "allSubjects": "All subjects",
+        "allPeriods": "All periods",
+        "locked": "Save or discard the marks you typed before changing the subject."
+      },
+      "views": {
+        "label": "View",
+        "grid": "Gradebook",
+        "assessments": "Assessments",
+        "period": "Period grades"
+      },
+      "types": {
+        "EXAM": "Exam",
+        "PROJECT": "Project",
+        "PARTICIPATION": "Participation",
+        "CUSTOM": "Custom",
+        "QUIZ": "Quiz",
+        "ASSIGNMENT": "Assignment"
+      },
+      "status": {
+        "DRAFT": "Draft",
+        "OPEN": "Open",
+        "GRADING": "Being marked",
+        "PUBLISHED": "Published"
+      },
+      "assessments": {
+        "filter": "Filter by status",
+        "all": "All",
+        "empty": "No assessments yet. Create one to start entering marks.",
+        "emptyFiltered": "No assessments with this status.",
+        "loadFailed": "Could not load the assessments.",
+        "max": "Out of {max}",
+        "weight": "Weight {weight}",
+        "progress": "{marked} of {total} marked"
+      },
+      "form": {
+        "newTitle": "New assessment",
+        "editTitle": "Edit assessment",
+        "help": "Choose what is marked, in which subject and period, and how much it counts towards the period grade.",
+        "title": "Title",
+        "type": "Kind",
+        "subject": "Subject",
+        "noSubject": "No subject",
+        "subjectHint": "Without a subject only the class's lead and co-teachers can mark it, and it does not count in a period grade.",
+        "period": "Period",
+        "noPeriod": "No period",
+        "periodHint": "The period grade counts only assessments of its period.",
+        "date": "Date",
+        "rubric": "Rubric",
+        "noRubric": "No rubric (enter a mark)",
+        "rubricHint": "With a rubric the mark is worked out from the levels you choose.",
+        "lockedAfterMarks": "Fixed once a mark is entered.",
+        "max": "Maximum mark",
+        "maxHint": "The highest mark a student can get.",
+        "maxFromRubric": "Taken from the rubric.",
+        "weight": "Weight",
+        "weightHint": "Its share of the period grade. Leave empty or 0 to keep it out.",
+        "scheme": "Grading scheme",
+        "defaultScheme": "The school's default",
+        "schemeHint": "The scale that gives each mark its grade label.",
+        "save": "Save",
+        "create": "Create assessment",
+        "saved": "Assessment saved.",
+        "created": "Assessment created.",
+        "failed": "Could not save the assessment.",
+        "problems": {
+          "titleRequired": "Enter a title.",
+          "titleTooLong": "The title can have at most {max} characters.",
+          "maxRequired": "Enter the maximum mark.",
+          "maxInvalid": "The maximum must be a number above 0, with at most two decimals.",
+          "weightInvalid": "The weight must be a number with at most two decimals.",
+          "dateInvalid": "Pick a valid date."
+        }
+      },
+      "dialog": {
+        "loading": "Assessment",
+        "loadFailed": "Could not load the assessment.",
+        "failed": "That did not work.",
+        "publishedNote": "Results are published.",
+        "publishedHelp": "Published results cannot be changed. A school manager can take them back.",
+        "facts": {
+          "max": "Maximum mark",
+          "weight": "Weight",
+          "date": "Date",
+          "marked": "Marked",
+          "markedValue": "{marked} of {total}",
+          "absent": "Absent",
+          "excused": "Excused"
+        },
+        "edit": "Edit",
+        "delete": "Delete",
+        "publish": "Publish results",
+        "unpublish": "Take results back",
+        "published": "Results published.",
+        "unpublished": "Results taken back.",
+        "deleted": "Assessment deleted.",
+        "confirmPublish": {
+          "title": "Publish these results?",
+          "body": "Students and their guardians will see the marks and be notified. A published result cannot be changed afterwards.",
+          "confirm": "Publish"
+        },
+        "confirmDelete": {
+          "title": "Delete this assessment?",
+          "body": "An assessment with marks cannot be deleted.",
+          "confirm": "Delete"
+        },
+        "confirmUnpublish": {
+          "title": "Take the results back?",
+          "body": "Students and guardians will no longer see them, and the period grades of this subject return to draft."
+        }
+      },
+      "unpublish": {
+        "reason": "Reason",
+        "reasonHint": "Kept in the school's audit log.",
+        "confirm": "Take back",
+        "reasons": {
+          "ENTERED_IN_ERROR": "Entered in error",
+          "CORRECTION": "Correction",
+          "OTHER": "Other"
+        }
+      },
+      "objectives": {
+        "title": "Learning objectives",
+        "edit": "Choose objectives",
+        "none": "No objectives chosen.",
+        "dialogTitle": "Learning objectives",
+        "dialogHelp": "Tag what this assessment measures. The objectives of the school's curriculum are searched by code or words.",
+        "chosen": "Chosen: {count} of {max}",
+        "remove": "Remove objective",
+        "search": "Search the curriculum",
+        "searchHint": "Type at least {min} characters.",
+        "searching": "Searching…",
+        "searchFailed": "The search failed.",
+        "noResults": "No objectives found.",
+        "added": "Added",
+        "add": "Add",
+        "saved": "Objectives saved.",
+        "failed": "Could not save the objectives."
+      },
+      "grid": {
+        "loadFailed": "Could not load the gradebook.",
+        "noStudents": "This class has no active students.",
+        "noAssessments": "There are no assessments for this subject and period yet.",
+        "legend": "Type a mark, A for absent, E for excused. Arrows, Enter and Tab move between cells, F2 opens the details of a mark, and a column pasted from a spreadsheet fills the cells below.",
+        "caption": "Marks of the class: students down, assessments across",
+        "student": "Student",
+        "outOf": "out of {max}",
+        "cellLabel": "{student}, {assessment}",
+        "details": "Details of the mark: {student}, {assessment}",
+        "absentShort": "Absent",
+        "excusedShort": "Excused",
+        "choose": "Choose…",
+        "noMark": "no mark",
+        "save": "Save marks",
+        "discard": "Discard changes",
+        "noChanges": "No changes",
+        "changes": "{count} unsaved",
+        "saveFailed": "Could not save the marks.",
+        "summary": "Saved: {saved}. Unchanged: {unchanged}. To settle: {conflicts}. Not accepted: {rejected}.",
+        "settle": {
+          "title": "Marks to settle",
+          "where": "{student}, {assessment}",
+          "conflict": "Someone else changed this mark while you were typing. Theirs: {theirs}. Yours: {mine}.",
+          "keepTheirs": "Keep theirs",
+          "useMine": "Use mine"
+        },
+        "rejected": {
+          "scoreOutOfRange": "The mark is outside the range of this assessment.",
+          "scoreInvalid": "The mark is not valid.",
+          "studentNotInClass": "This student is no longer in the class.",
+          "resultInvalid": "This combination of mark, absent and excused is not valid.",
+          "rubricScoreInvalid": "The rubric levels are not valid. Choose a level for every criterion.",
+          "other": "The mark was not accepted."
+        },
+        "invalid": {
+          "notNumber": "Type a number, A or E.",
+          "tooManyDecimals": "Use at most two decimals.",
+          "negative": "A mark cannot be negative.",
+          "rubricOnly": "This assessment uses a rubric. Open the details and choose the levels.",
+          "rubricIncomplete": "Choose a level for every criterion."
+        },
+        "cell": {
+          "saved": "Saved",
+          "unchanged": "Unchanged",
+          "conflict": "Needs a decision",
+          "rejected": "Not accepted"
+        }
+      },
+      "mark": {
+        "title": "Mark for {name}",
+        "subtitle": "{title}",
+        "apply": "Apply",
+        "status": "State of the mark",
+        "statuses": {
+          "marked": "Marked",
+          "absent": "Absent",
+          "excused": "Excused",
+          "none": "No mark yet"
+        },
+        "rubricFailed": "Could not load the rubric.",
+        "rubricMissing": "The rubric of this assessment is not available to you.",
+        "score": "Mark",
+        "scoreHint": "Out of {max}.",
+        "scoreInvalid": "Enter a mark with at most two decimals.",
+        "rubricIncomplete": "Choose a level for every criterion.",
+        "feedback": "Note for the student",
+        "feedbackHint": "Seen by the student and their guardians once the results are published.",
+        "feedbackTooLong": "The note can have at most {max} characters.",
+        "points": "{points} pt",
+        "criterionComment": "Comment on this criterion (optional)",
+        "preview": "Mark from the levels: {score} of {max}"
+      },
+      "period": {
+        "choose": "Choose a subject and a period to see its grades.",
+        "loadFailed": "Could not load the period grades.",
+        "failed": "That did not work.",
+        "computed": "Period grades worked out.",
+        "published": "Period grades published.",
+        "unpublished": "Period grades taken back.",
+        "compute": "Work out the grades",
+        "recompute": "Work them out again",
+        "publish": "Publish period grades",
+        "unpublish": "Take period grades back",
+        "state": {
+          "none": "Not worked out yet",
+          "draft": "Draft",
+          "published": "Published",
+          "mixed": "Partly published"
+        },
+        "help": "Each grade is the weighted result of the marks of this subject and period. It is worked out from the marks; you can set your own score with a reason.",
+        "noStudents": "This class has no active students.",
+        "caption": "Period grades of the class",
+        "columns": {
+          "student": "Student",
+          "computed": "Worked out",
+          "override": "Your score",
+          "counts": "Counts",
+          "status": "State",
+          "actions": "Actions"
+        },
+        "lineStatus": {
+          "DRAFT": "Draft",
+          "FINAL": "Final",
+          "PUBLISHED": "Published",
+          "NONE": "Not worked out"
+        },
+        "reasons": {
+          "CORRECTION": "Correction",
+          "MODERATION": "Moderation",
+          "EXTRA_WORK": "Extra work",
+          "POLICY": "School policy",
+          "OTHER": "Other"
+        },
+        "confirmPublish": {
+          "title": "Publish the period grades?",
+          "body": "The grades are worked out again from the marks, then students and guardians see them. Every assessment that counts must be published first.",
+          "confirm": "Publish"
+        },
+        "confirmUnpublish": {
+          "title": "Take the period grades back?",
+          "body": "Students and guardians will no longer see them."
+        },
+        "override": {
+          "open": "Set score",
+          "title": "Score for {name}",
+          "help": "Your score replaces the worked out one until you take it back. It is a percentage, with a reason.",
+          "computed": "Worked out: {score}",
+          "score": "Your score (percent)",
+          "scoreHint": "From 0 to 100, at most two decimals.",
+          "scoreInvalid": "Enter a number from 0 to 100.",
+          "reason": "Reason",
+          "clear": "Take my score back",
+          "save": "Save score",
+          "saved": "Score saved.",
+          "cleared": "Score taken back.",
+          "failed": "Could not save the score."
+        },
+        "comment": {
+          "open": "Comment",
+          "openFor": "Comment for {name}",
+          "title": "Comment for {name}",
+          "help": "Seen with the grade once it is published.",
+          "label": "Comment",
+          "tooLong": "The comment can have at most {max} characters.",
+          "save": "Save comment",
+          "saved": "Comment saved.",
+          "failed": "Could not save the comment."
+        }
+      },
+      "admin": {
+        "title": "Grading",
+        "subtitle": "Grading schemes and rubrics of the school.",
+        "off": "Grading is not turned on for this school.",
+        "loadFailed": "Could not load grading.",
+        "tabs": {
+          "label": "Grading setup",
+          "schemes": "Schemes",
+          "rubrics": "Rubrics"
+        }
+      },
+      "schemes": {
+        "loadFailed": "Could not load the schemes.",
+        "failed": "That did not work.",
+        "own": {
+          "title": "The school's schemes",
+          "empty": "The school has no scheme of its own yet. Copy a template or create one."
+        },
+        "new": "New scheme",
+        "edit": "Edit",
+        "makeDefault": "Make default",
+        "delete": "Delete",
+        "default": "Default",
+        "scale": "Scale: 0 to {max}",
+        "bands": "Bands",
+        "bandRange": "{min} to {max}",
+        "templates": {
+          "title": "Templates",
+          "help": "Starting points for your country. Copy one to change it.",
+          "empty": "There are no templates for your country."
+        },
+        "copy": "Copy",
+        "defaultSet": "Default scheme changed.",
+        "deleted": "Scheme deleted.",
+        "confirmDelete": {
+          "title": "Delete this scheme?",
+          "body": "A scheme that assessments use cannot be deleted.",
+          "confirm": "Delete"
+        },
+        "types": {
+          "PERCENTAGE": "Percentage",
+          "NUMERIC": "Numeric",
+          "LETTER": "Letters",
+          "GPA": "Grade points",
+          "PASS_FAIL": "Pass or fail",
+          "CUSTOM": "Custom"
+        },
+        "copyDialog": {
+          "title": "Copy a template",
+          "help": "Makes a scheme of the school from \"{name}\", which you can then edit.",
+          "name": "Name",
+          "submit": "Copy",
+          "done": "Scheme created.",
+          "failed": "Could not copy the template."
+        },
+        "form": {
+          "newTitle": "New scheme",
+          "editTitle": "Edit scheme",
+          "help": "A mark is scaled to the scheme's scale and gets the label of the band it falls in.",
+          "name": "Name",
+          "type": "Kind",
+          "scale": "Highest value of the scale",
+          "scaleHint": "For example 100. A mark of 34 out of 40 becomes 85.",
+          "bands": "Bands",
+          "bandsHint": "From the lowest to the highest. A value belongs to the band with the highest minimum at or below it.",
+          "band": {
+            "label": "Label",
+            "min": "From",
+            "max": "To",
+            "points": "Points (optional)",
+            "up": "Move band {number} up",
+            "down": "Move band {number} down",
+            "remove": "Remove band {number}",
+            "add": "Add a band"
+          },
+          "makeDefault": "Use as the school's default scheme",
+          "save": "Save scheme",
+          "saved": "Scheme saved.",
+          "created": "Scheme created.",
+          "failed": "Could not save the scheme.",
+          "problems": {
+            "nameRequired": "Enter a name.",
+            "nameTooLong": "The name can have at most {max} characters.",
+            "maxInvalid": "The scale must be a number above 0.",
+            "tooManyBands": "A scheme can have at most {bands} bands.",
+            "bandLabel": "Every band needs a label.",
+            "bandRange": "Every band needs a start and an end inside the scale, the start not above the end.",
+            "bandGpa": "Points must be numbers."
+          }
+        }
+      },
+      "rubrics": {
+        "loadFailed": "Could not load the rubrics.",
+        "failed": "That did not work.",
+        "help": "A rubric lists criteria, each with levels worth points. Teachers use it to mark an assessment.",
+        "new": "New rubric",
+        "empty": "There are no rubrics yet.",
+        "inUse": "In use",
+        "summary": "{criteria} criteria, {points} points at most",
+        "edit": "Edit",
+        "delete": "Delete",
+        "deleted": "Rubric deleted.",
+        "visibility": {
+          "PRIVATE": "Only me",
+          "SCHOOL": "Shared with teachers"
+        },
+        "confirmDelete": {
+          "title": "Delete this rubric?",
+          "body": "A rubric that an assessment uses cannot be deleted.",
+          "confirm": "Delete"
+        },
+        "form": {
+          "newTitle": "New rubric",
+          "editTitle": "Edit rubric",
+          "help": "Each criterion has two to ten levels. The mark is the points of the chosen levels times the weight of each criterion, added up.",
+          "inUseHelp": "An assessment already uses this rubric, so its criteria and levels can no longer change.",
+          "title": "Title",
+          "description": "Description (optional)",
+          "visibility": "Who can use it",
+          "visibilityHint": "Shared rubrics can be used by every teacher of the school.",
+          "criterion": "Criterion {number}",
+          "criterionTitle": "Criterion",
+          "weight": "Weight",
+          "removeCriterion": "Remove criterion {number}",
+          "levelLabel": "Level {number}",
+          "levelPoints": "Points",
+          "removeLevel": "Remove level {number} of criterion {criterion}",
+          "addLevel": "Add a level",
+          "addCriterion": "Add a criterion",
+          "maxPoints": "Most points: {points}",
+          "save": "Save rubric",
+          "saved": "Rubric saved.",
+          "created": "Rubric created.",
+          "failed": "Could not save the rubric.",
+          "problems": {
+            "titleRequired": "Enter a title.",
+            "titleTooLong": "The title can have at most {max} characters.",
+            "noCriteria": "Add at least one criterion.",
+            "tooManyCriteria": "A rubric can have at most {criteria} criteria.",
+            "criterionTitle": "Every criterion needs a title.",
+            "levelCount": "Every criterion needs {min} to {levels} levels.",
+            "levelLabel": "Every level needs a label.",
+            "levelPoints": "Points must be numbers with at most two decimals.",
+            "weightInvalid": "A weight must be a number above 0."
+          }
+        }
+      }
+    },
     "idcards": {
       "title": "ID cards",
       "subtitle": "Student and staff cards: print them, replace a lost one and keep the templates.",
@@ -10818,6 +11268,38 @@
         "school": "School",
         "notStudent": "This page is for students. Parents see their children's work under \"My children\".",
         "back": "Back to my work"
+      }
+    },
+    "grading": {
+      "title": "Results",
+      "subtitle": "The results your school has published.",
+      "loadFailed": "Could not load the results.",
+      "off": "The school has not turned results on.",
+      "empty": "No results have been published yet.",
+      "noChildren": "No child is linked to you with access to results.",
+      "noSchools": "No school to show for this child.",
+      "filter": "Child",
+      "noSubject": "Other",
+      "period": {
+        "badge": "Period grade",
+        "unnamed": "Period",
+        "score": "{score} percent"
+      },
+      "result": {
+        "absent": "Absent",
+        "excused": "Excused",
+        "noMark": "No mark",
+        "score": "{score} out of {max}",
+        "points": "{points} points",
+        "rubric": "Marked against",
+        "feedback": "Note from the teacher",
+        "published": "Published {when}"
+      },
+      "student": {
+        "title": "My results",
+        "subtitle": "The results your teachers have published.",
+        "school": "School",
+        "notStudent": "Results are shown to students of a school."
       }
     },
     "idcards": {

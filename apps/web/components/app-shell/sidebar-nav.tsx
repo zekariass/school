@@ -12,6 +12,7 @@ import {
   IdCardIcon,
   ImagesIcon,
   LibraryBigIcon,
+  GraduationCapIcon,
   PaletteIcon,
   ReceiptTextIcon,
   LayoutDashboardIcon,
@@ -62,6 +63,7 @@ const ICONS: Record<NavId, LucideIcon> = {
   timetable: CalendarClockIcon,
   library: LibraryBigIcon,
   idcards: IdCardIcon,
+  grading: GraduationCapIcon,
   policies: FileTextIcon,
 };
 
