@@ -1,0 +1,5 @@
+{
+  "message": "Transaction reference has been used before",
+  "status": "failed",
+  "data": null
+}

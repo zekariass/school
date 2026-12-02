@@ -2,6 +2,8 @@ package com.nemaz.school.payments.application;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
@@ -63,6 +65,10 @@ public class PaymentWebhooks {
 
 	private static final int MAX_HEADER_VALUE = 1024;
 
+	private static final int MAX_QUERY_LENGTH = 2048;
+
+	private static final int MAX_QUERY_PARAMETERS = 16;
+
 	/** What happened to a webhook (for the caller's answer and the tests). */
 	public enum Outcome {
 
@@ -114,7 +120,7 @@ public class PaymentWebhooks {
 		byte[] body = readBounded(request, this.props.webhookMaxBytes());
 		WebhookNotice notice;
 		try {
-			notice = adapter.verifyWebhook(new WebhookRequest(headers(request), body, this.clock.instant()));
+			notice = adapter.verifyWebhook(new WebhookRequest(headers(request), query(request), body, this.clock.instant()));
 		}
 		catch (InvalidWebhookException ex) {
 			log.warn("Payment webhook refused: provider={} reason={}", adapter.code(), ex.reason());
@@ -225,6 +231,36 @@ public class PaymentWebhooks {
 			}
 		}
 		return Collections.unmodifiableMap(headers);
+	}
+
+	/**
+	 * The query parameters of the URL, first value of each, bounded (M22b: a provider that signs nothing is authenticated by a
+	 * per-payment token in the notification URL we gave it). Parsed from the raw query string only, never through
+	 * {@code getParameter}, which would read a form-encoded body before the adapter has checked it.
+	 */
+	static Map<String, String> query(HttpServletRequest request) {
+		String raw = request.getQueryString();
+		if (raw == null || raw.isEmpty() || raw.length() > MAX_QUERY_LENGTH) {
+			return Map.of();
+		}
+		Map<String, String> query = new LinkedHashMap<>();
+		for (String pair : raw.split("&", MAX_QUERY_PARAMETERS + 1)) {
+			if (query.size() >= MAX_QUERY_PARAMETERS) {
+				break;
+			}
+			int equals = pair.indexOf('=');
+			try {
+				String name = URLDecoder.decode((equals >= 0) ? pair.substring(0, equals) : pair, StandardCharsets.UTF_8);
+				String value = (equals >= 0) ? URLDecoder.decode(pair.substring(equals + 1), StandardCharsets.UTF_8) : "";
+				if (!name.isEmpty()) {
+					query.putIfAbsent(name, value);
+				}
+			}
+			catch (IllegalArgumentException ex) {
+				// a malformed escape: the parameter is left out (the adapter then refuses a missing token)
+			}
+		}
+		return Collections.unmodifiableMap(query);
 	}
 
 	private static boolean blank(String value) {

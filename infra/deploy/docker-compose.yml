@@ -92,6 +92,23 @@ services:
       SCHOOL_MEDIA_SCANNER_ALLOW_NONE: ${SCHOOL_MEDIA_SCANNER_ALLOW_NONE:-false}
       SCHOOL_MEDIA_SCANNER_CLAMAV_HOST: ${SCHOOL_MEDIA_SCANNER_CLAMAV_HOST:-clamav}
       SCHOOL_MEDIA_SCANNER_CLAMAV_PORT: ${SCHOOL_MEDIA_SCANNER_CLAMAV_PORT:-3310}
+      # t3 payments (M22b): payment provider adapters, passed through ONLY when set in .env (all off by default). Switching an
+      # adapter on is not enough: a country uses it only once an operator enables it in country_payment_providers
+      # (docs/ops/Runbook.md, "Switch a payment provider on for a country").
+      SCHOOL_PAYMENTS_RETURN_URL:
+      SCHOOL_PAYMENTS_CHAPA_ENABLED:
+      SCHOOL_PAYMENTS_CHAPA_BASE_URL:
+      SCHOOL_PAYMENTS_CHAPA_SECRET_KEY:
+      SCHOOL_PAYMENTS_CHAPA_WEBHOOK_SECRET:
+      SCHOOL_PAYMENTS_CHAPA_CURRENCIES:
+      SCHOOL_PAYMENTS_CHAPA_EXPECTED_MODE:
+      SCHOOL_PAYMENTS_ARIFPAY_ENABLED:
+      SCHOOL_PAYMENTS_ARIFPAY_BASE_URL:
+      SCHOOL_PAYMENTS_ARIFPAY_API_KEY:
+      SCHOOL_PAYMENTS_ARIFPAY_WEBHOOK_SECRET:
+      SCHOOL_PAYMENTS_ARIFPAY_NOTIFY_URL:
+      SCHOOL_PAYMENTS_ARIFPAY_CURRENCIES:
+      SCHOOL_PAYMENTS_ARIFPAY_SANDBOX:
       # Behind the proxy (and Cloudflare): rate limits and audit use the real client address.
       SERVER_FORWARD_HEADERS_STRATEGY: native
       # Shared with the web service (the same value there): lets the web server name the real client address of a browser, so web

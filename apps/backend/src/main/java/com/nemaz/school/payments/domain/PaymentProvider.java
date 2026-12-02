@@ -83,8 +83,18 @@ public interface PaymentProvider {
 
 	}
 
-	/** The references a status query names. */
-	record StatusQuery(String merchantReference, String providerReference) {
+	/**
+	 * The references a status query names, and the currency the payment was opened in. The currency is there only so that an
+	 * adapter whose provider reports an amount in major units can express it in minor units when the answer does not name its
+	 * own currency; an adapter never reports it back as the provider's currency (an answer without a currency stays without
+	 * one, and {@link PaymentMatch} then refuses success).
+	 */
+	record StatusQuery(String merchantReference, String providerReference, String currencyCode) {
+
+		/** A query by references only. */
+		public StatusQuery(String merchantReference, String providerReference) {
+			this(merchantReference, providerReference, null);
+		}
 
 		@Override
 		public String toString() {
@@ -94,10 +104,21 @@ public interface PaymentProvider {
 	}
 
 	/**
-	 * A webhook as received: lower-case header names (first value of each) and the body bytes, at most the configured size.
-	 * Never logged ({@code toString} is redacted).
+	 * A webhook as received: lower-case header names (first value of each), the query parameters of the URL it was posted to
+	 * (first value of each, bounded: a provider that signs nothing is authenticated by a per-payment token in the notification
+	 * URL we gave it), and the body bytes, at most the configured size. Never logged ({@code toString} is redacted).
 	 */
-	record WebhookRequest(Map<String, String> headers, byte[] body, Instant receivedAt) {
+	record WebhookRequest(Map<String, String> headers, Map<String, String> query, byte[] body, Instant receivedAt) {
+
+		/** A webhook posted to a URL without query parameters. */
+		public WebhookRequest(Map<String, String> headers, byte[] body, Instant receivedAt) {
+			this(headers, Map.of(), body, receivedAt);
+		}
+
+		public WebhookRequest {
+			headers = (headers != null) ? headers : Map.of();
+			query = (query != null) ? query : Map.of();
+		}
 
 		@Override
 		public String toString() {

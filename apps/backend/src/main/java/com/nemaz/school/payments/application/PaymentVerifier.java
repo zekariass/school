@@ -92,7 +92,7 @@ class PaymentVerifier {
 		}
 		PaymentProvider adapter = this.providers.adapter(row.providerCode())
 			.orElseThrow(() -> new ProviderUnavailableException("adapter_not_configured"));
-		ProviderStatus answer = adapter.queryStatus(new StatusQuery(row.merchantReference(), row.providerReference()));
+		ProviderStatus answer = adapter.queryStatus(new StatusQuery(row.merchantReference(), row.providerReference(), row.currencyCode()));
 		return this.tx.execute((status) -> apply(paymentId, answer, trigger));
 	}
 

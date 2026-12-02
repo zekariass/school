@@ -2597,6 +2597,10 @@ create table payment_webhook_events (            -- idempotent webhook intake
 - **`platform_invoices`** is not created: it needs subscription billing (M31) and tutor profiles (M25); the core does not need it.
 - Permission `platform.payments.read` (PLATFORM_ADMIN): the manual reconciliation report.
 
+**As built (M22b, migration `payment_providers`, 2 December 2026).** The first real adapters, Chapa and ArifPay (`docs/as-built/M22b.md`); nothing is switched on.
+- **`payment_providers`** gains `CHAPA` and `ARIFPAY` (`AGGREGATOR`). **`country_payment_providers`** stays empty: an operator enables a provider for a country (Runbook §16); the enabled row with the lowest `sort_order` is the country's default, so a country switches providers by data. Its `config` stays unused (non-secret); the currencies a provider collects are the merchant account's, in the adapter's configuration.
+- **New `payment_provider_methods`** (`provider_code` → `payment_providers`, `method_code` → `payment_methods`, `is_enabled` default **false**, `sort_order`; primary key the pair; index on `method_code`): which methods of a country a provider collects, like `verification_provider_methods` for the verification service. Created empty, and no `payment_methods` row is seeded here (the hosted checkouts show the merchant account's methods themselves; M31c seeds the shared method codes).
+
 ### 4.27 Tutor directory (P4)
 
 *Replaces the tutor marketplace, 26 November 2026 (D32, D35, D36).* Tutors **list** themselves: subjects, levels, languages, area and a weekly availability pattern. Families **find** a tutor and **message** them through the platform. There are no services, bookings, sessions, payments for lessons, reviews, commissions, payouts, matching or video; lessons are arranged between the tutor and the family, outside the platform. A tutor **pays a listing subscription** (`TUTOR` subscriptions, §4.20) to stay listed. `tutor_profiles` is defined in §4.4.

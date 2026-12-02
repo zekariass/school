@@ -227,7 +227,7 @@ Met 18, Partly 1, Not met 0, Not applicable 6, To verify 5.
 | 5.2.3 | Input is sanitised before reaching mail systems | To verify | `SmtpEmailSender` builds messages from templates; header-injection cases not tested |
 | 5.2.4 | No `eval` or dynamic code execution | Met | No `eval`, `new Function` or `innerHTML` in `apps/web` app code (a search finds only the constant theme script); none in the backend; `MOB/lib/messaging/render-safety.test.ts` forbids them in messaging |
 | 5.2.5 | Template injection is prevented | Met | No server-side template engine renders user input; ICU messages receive user values only as arguments |
-| 5.2.6 | SSRF is prevented by allow lists of protocols, domains, paths and ports | Met | T-04, T-05, A-11: allow-listed BFF path, upload proxy origin list, fixed Expo URL, no fetch of user URLs |
+| 5.2.6 | SSRF is prevented by allow lists of protocols, domains, paths and ports | Met | T-04, T-05, A-11: allow-listed BFF path, upload proxy origin list, fixed Expo URL, no fetch of user URLs; payment adapters (M22b) call only their configured https base URL (deployed profiles), put only references matching a strict token pattern into a path and never follow a redirect (T-234) |
 | 5.2.7 | SVG scriptable content is sanitised or disabled | Met | SVG is not an accepted type (`BE/media/application/MimeCatalog.java`); images are re-encoded |
 | 5.2.8 | Scriptable template languages (Markdown, CSS, XSL, BBCode) are sanitised or disabled | Met | None rendered; links only through `linkify`/`messageSegments` (http and https) |
 | 5.3.1 | Output encoding fits the interpreter and context | Met | React for HTML, Jackson for JSON, bound parameters for SQL |
@@ -322,7 +322,7 @@ Met 1, Partly 2, Not met 0, Not applicable 0, To verify 5.
 | 9.1.3 | Only TLS 1.2 and 1.3 | To verify | Cloudflare minimum TLS version is an owner step (Runbook 9.2) |
 | 9.2.1 | Server connections use trusted certificates | To verify | Public CAs by default; no trust-all code; PostgreSQL `sslmode` is operator-set |
 | 9.2.2 | Encrypted communication for all inbound and outbound connections | Partly | Plain HTTP inside the Docker network, Redis and ClamAV without TLS, database TLS optional (T-51, T-65) |
-| 9.2.3 | Encrypted connections to external systems are authenticated | Met | Default certificate validation for Expo and the storage client; no override found |
+| 9.2.3 | Encrypted connections to external systems are authenticated | Met | Default certificate validation for Expo, the storage client and the payment adapters' `ProviderHttpClient` (M22b; https base URLs required in deployed profiles); no override found |
 | 9.2.4 | Certificate revocation (OCSP stapling) is configured | To verify | Cloudflare terminates public TLS |
 | 9.2.5 | Backend TLS failures are logged | Partly | `ExpoPushSender` logs request failures; no general handler |
 
