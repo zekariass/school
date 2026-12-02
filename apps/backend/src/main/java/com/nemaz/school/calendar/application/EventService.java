@@ -492,6 +492,10 @@ public class EventService {
 	// --- helpers shared with the occurrence service -------------------------------------------
 
 	void requireManage(CurrentUser user, EventRow row) {
+		if (row.managed() && this.access.mayManageIgnoringSource(user, row)) {
+			// made from another module's data (the academic plan): it is changed there, and the plan would only overwrite this
+			throw ApiException.conflict("event.managed_elsewhere");
+		}
 		if (!this.access.mayManage(user, row)) {
 			throw ApiException.forbidden("event.access_denied");
 		}

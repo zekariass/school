@@ -3159,6 +3159,79 @@ class AuthorizationMatrixTest {
 			this.jdbc.update("insert into rooms (id, school_id, name) values (?, ?, ?)", room, f.schoolA(), "Matrix room " + room);
 			return SCHOOLS + f.schoolA() + base + "/rooms/" + room + "/lessons";
 		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.addAll(academicPlanCases(notManagers));
+		return cases;
+	}
+
+	// ---- t2 academic plan (M37b) -------------------------------------------------------------------------------------
+
+	/** A plan of school A in the given status (a published one has no events here), fresh per call; returns its id. */
+	private UUID ttPlan(Fixture f, String status, boolean withItem) {
+		ensureTimetable(f);
+		UUID id = Ids.newId();
+		boolean published = "PUBLISHED".equals(status);
+		if (published) {
+			// one PUBLISHED plan per school and year: the ones that earlier calls left published are archived (they keep their events)
+			this.jdbc.update("update academic_plans set status = 'ARCHIVED' where school_id = ? and status = 'PUBLISHED'", f.schoolA());
+		}
+		this.jdbc.update("""
+				insert into academic_plans (id, school_id, academic_year_id, name, status, created_by, published_by, published_at)
+				values (?, ?, ?, 'Matrix plan', ?, ?, ?, case when ? then now() end)""", id, f.schoolA(), f.yearA(), status, userOf(SCHOOL_ADMIN_A),
+				published ? userOf(SCHOOL_ADMIN_A) : null, published);
+		if (withItem) {
+			this.jdbc.update("""
+					insert into academic_plan_items (plan_id, school_id, item_type, title, starts_on, ends_on)
+					select ?, ?, 'ACTIVITY', 'Matrix item', starts_on, starts_on from academic_years where id = ?""", id, f.schoolA(), f.yearA());
+		}
+		return id;
+	}
+
+	private UUID ttPlanItem(Fixture f, UUID plan) {
+		return this.jdbc.queryForObject("select id from academic_plan_items where plan_id = ? limit 1", UUID.class, plan);
+	}
+
+	private Map<String, Object> planItemBody(Fixture f) {
+		String day = this.jdbc.queryForObject("select (starts_on + 1)::text from academic_years where id = ?", String.class, f.yearA());
+		return Map.of("itemType", "ACTIVITY", "title", "Matrix item", "startsOn", day, "endsOn", day);
+	}
+
+	List<Case> academicPlanCases(Name[] notManagers) {
+		List<Case> cases = new ArrayList<>();
+		String plans = "/timetable/academic-plans";
+		cases.add(school("GET academic plans", HttpMethod.GET, (f) -> {
+			ensureTimetable(f);
+			return SCHOOLS + f.schoolA() + plans;
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST academic plan", HttpMethod.POST, (f) -> {
+			ensureTimetable(f);
+			return SCHOOLS + f.schoolA() + plans;
+		}, (f) -> Map.of("name", "Matrix plan", "academicYearId", f.yearA()), 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET academic plan", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + plans + "/" + ttPlan(f, "DRAFT", true), null, 200,
+				SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("PATCH academic plan", HttpMethod.PATCH, (f) -> SCHOOLS + f.schoolA() + plans + "/" + ttPlan(f, "DRAFT", false),
+				(f) -> Map.of("name", "Renamed"), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("DELETE academic plan", HttpMethod.DELETE, (f) -> SCHOOLS + f.schoolA() + plans + "/" + ttPlan(f, "DRAFT", true), null, 204,
+				SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST academic plan item", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + plans + "/" + ttPlan(f, "DRAFT", false) + "/items",
+				this::planItemBody, 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("PUT academic plan item", HttpMethod.PUT, (f) -> {
+			UUID plan = ttPlan(f, "DRAFT", true);
+			return SCHOOLS + f.schoolA() + plans + "/" + plan + "/items/" + ttPlanItem(f, plan);
+		}, this::planItemBody, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("DELETE academic plan item", HttpMethod.DELETE, (f) -> {
+			UUID plan = ttPlan(f, "DRAFT", true);
+			return SCHOOLS + f.schoolA() + plans + "/" + plan + "/items/" + ttPlanItem(f, plan);
+		}, null, 204, SCHOOL_A_MANAGERS, notManagers));
+		// publishing: one plan per school and year, so the plans that earlier calls published are archived first (they keep their events)
+		cases.add(school("POST publish academic plan", HttpMethod.POST, (f) -> {
+			UUID plan = ttPlan(f, "DRAFT", true);
+			this.jdbc.update("update academic_plans set status = 'ARCHIVED' where school_id = ? and status = 'PUBLISHED'", f.schoolA());
+			return SCHOOLS + f.schoolA() + plans + "/" + plan + "/publish";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST unpublish academic plan", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + plans + "/" + ttPlan(f, "PUBLISHED", true) + "/unpublish",
+				null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST archive academic plan", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + plans + "/" + ttPlan(f, "DRAFT", true) + "/archive",
+				null, 200, SCHOOL_A_MANAGERS, notManagers));
 		return cases;
 	}
 
