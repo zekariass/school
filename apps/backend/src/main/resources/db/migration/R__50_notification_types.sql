@@ -61,7 +61,9 @@ insert into notification_types (code, category, default_channels, can_be_urgent,
   ('SIGN_IN_CHANGED',         'ACCOUNT',   '{IN_APP,PUSH}', false, false, 'A way to sign in to the account changed (a password was set, changed or reset; to the owner; generic text)', false, false),
   -- t2 timetable (M37a): generic texts, the school's name only: never a subject, a class, a child, the substitute or why
   ('TIMETABLE_PUBLISHED',     'SCHOOL',    '{IN_APP,PUSH}', false, true,  'A new timetable was published (to the teachers who have lessons in it; the school''s name only)', true, false),
-  ('TIMETABLE_LESSON_CHANGED','SCHOOL',    '{IN_APP,PUSH}', false, true,  'A lesson was cancelled, given to a substitute or moved to another room for one date (to the substitute and the class''s guardians; it says that a lesson changed, never why)', true, false)
+  ('TIMETABLE_LESSON_CHANGED','SCHOOL',    '{IN_APP,PUSH}', false, true,  'A lesson was cancelled, given to a substitute or moved to another room for one date (to the substitute and the class''s guardians; it says that a lesson changed, never why)', true, false),
+  -- t2 idcards (M35): a student was marked transferred or reinstated (to the guardians; the school's name only: never a destination, a date or a reason)
+  ('STUDENT_ENROLMENT_CHANGED','SCHOOL',    '{IN_APP,PUSH}', false, false, 'A child''s enrolment at a school changed (marked as transferred, or reinstated; to the guardians; the school''s name only)', false, false)
 on conflict (code) do update
   set category = excluded.category,
       default_channels = excluded.default_channels,

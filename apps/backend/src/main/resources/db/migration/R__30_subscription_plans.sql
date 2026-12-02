@@ -69,3 +69,9 @@ from subscription_plans p
 where p.id = e.plan_id
   and e.feature_key = 'curriculum'
   and p.code in ('SCHOOL_BASIC', 'SCHOOL_STANDARD', 'SCHOOL_PREMIUM', 'ENTERPRISE');
+
+-- t2 idcards (M35): student numbers and ID cards are entitled from SCHOOL_BASIC up (the flag itself ships off, R__20).
+update plan_entitlements e set enabled = true
+from subscription_plans p
+where p.id = e.plan_id and e.feature_key = 'idcards'
+  and p.code in ('SCHOOL_BASIC', 'SCHOOL_STANDARD', 'SCHOOL_PREMIUM', 'ENTERPRISE');

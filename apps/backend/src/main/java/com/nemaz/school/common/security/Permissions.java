@@ -221,6 +221,14 @@ public final class Permissions {
 	 */
 	public static final String PLATFORM_PAYMENTS_READ = "platform.payments.read";
 
+	// t2 idcards (M35)
+	/**
+	 * Student numbers and ID cards (M35): the school's number format and the bulk numbering of existing students, card templates,
+	 * issuing, reissuing and revoking the cards of students and staff, and printing batches. The student and their guardians read
+	 * their own card without it. School administrators (and the administrators above them).
+	 */
+	public static final String SCHOOL_IDCARDS_MANAGE = "school.idcards.manage";
+
 	/** Every permission code, in seed order. */
 	public static final List<String> ALL = List.of(PLATFORM_ORGANIZATIONS_MANAGE, PLATFORM_SCHOOLS_MANAGE,
 			PLATFORM_SUBSCRIPTIONS_MANAGE, PLATFORM_FEATURES_MANAGE, PLATFORM_SETTINGS_MANAGE, PLATFORM_ROLES_MANAGE,
@@ -235,7 +243,9 @@ public final class Permissions {
 			PLATFORM_ANALYTICS_READ, SCHOOL_TIMETABLE_MANAGE, PLATFORM_CURRICULUM_MANAGE, SCHOOL_CURRICULUM_MANAGE,
 			PLATFORM_DATA_GOVERNANCE_MANAGE, SCHOOL_DATA_GOVERNANCE_MANAGE,
 			// t3 payments (M22a)
-			PLATFORM_PAYMENTS_READ);
+			PLATFORM_PAYMENTS_READ,
+			// t2 idcards (M35)
+			SCHOOL_IDCARDS_MANAGE);
 
 	private Permissions() {
 	}
