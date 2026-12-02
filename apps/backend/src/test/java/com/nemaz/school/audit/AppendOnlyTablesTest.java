@@ -218,7 +218,38 @@ class AppendOnlyTablesTest {
 				}
 			}).map((f) -> f.getFileName().toString()).sorted().toList();
 		}
-		assertThat(users).containsExactly("ModerationRetention.java", "SafeguardingRetention.java");
+		// t6 governance (M21a): the portfolio retention, which is also the portfolio erasure of a data-subject request
+		assertThat(users).containsExactly("ModerationRetention.java", "PortfolioRetention.java", "SafeguardingRetention.java");
+	}
+
+	/** t6 governance (M21a): portfolio_approvals refuses UPDATE and DELETE, and lets a retention transaction delete. */
+	@Test
+	void portfolioApprovalsRefuseUpdateAndDeleteButTheRetentionHatchDeletes() {
+		UUID schoolId = this.personas.newSchool("Approvals ledger school");
+		UUID student = this.personas.newStudent(schoolId, "Approvals Kid");
+		UUID portfolio = Ids.newId();
+		UUID item = Ids.newId();
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into portfolios (id, student_id, school_id) values (?, ?, ?)", portfolio, student, schoolId);
+		this.jdbc.update("""
+				insert into portfolio_items (id, portfolio_id, school_id, student_id, created_by, item_type, title)
+				values (?, ?, ?, ?, ?, 'TEXT', 'Ledger item')""", item, portfolio, schoolId, student, student);
+		this.jdbc.update("""
+				insert into portfolio_approvals (id, item_id, action, to_status, actor_id) values (?, ?, 'SUBMITTED', 'SUBMITTED', ?)""",
+				id, item, student);
+		try {
+			assertRefused("portfolio_approvals", "update portfolio_approvals set note = 'x' where id = ?", id);
+			assertRefused("portfolio_approvals", "delete from portfolio_approvals where id = ?", id);
+			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
+				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
+				this.jdbc.update("update portfolio_approvals set note = 'x' where id = ?", id);
+			})).hasMessageContaining("portfolio_approvals is append-only");
+		}
+		finally {
+			assertThat(purge("delete from portfolio_approvals where id = ?", id)).isEqualTo(1);
+			this.jdbc.update("delete from portfolio_items where id = ?", item);
+			this.jdbc.update("delete from portfolios where id = ?", portfolio);
+		}
 	}
 
 }

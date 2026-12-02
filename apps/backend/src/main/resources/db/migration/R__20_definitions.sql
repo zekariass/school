@@ -304,3 +304,24 @@ on conflict (key) do update
       default_value = excluded.default_value,
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
+
+-- t6 governance (M21a, docs/Database_Design.md §4.18): the two switches of data governance, both OFF until counsel has reviewed
+-- the retention periods and the request process (U-10, U-59). Retention can be switched on per country (a country whose review
+-- is done) or for the whole platform, never per school; data-subject requests only for the whole platform.
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values ('governance.retention.enabled', 'governance', '{"type": "boolean"}', 'false', array['PLATFORM', 'COUNTRY'],
+        'Retention purges run (off until counsel has confirmed the periods of retention_policies; while off every purge job does nothing)'),
+       ('governance.requests.enabled', 'governance', '{"type": "boolean"}', 'false', array['PLATFORM'],
+        'People may file data-subject requests (export and erasure of their own or their child''s data); off until the legal review'),
+       ('governance.requests.reauth_minutes', 'governance', '{"type": "integer", "minimum": 1, "maximum": 60}', '15', array['PLATFORM'],
+        'A data-subject request needs a sign-in made at most this many minutes ago (identity check)'),
+       ('governance.export.available_days', 'governance', '{"type": "integer", "minimum": 1, "maximum": 30}', '7', array['PLATFORM'],
+        'Days an export stays downloadable after it is ready (it is assembled at each download and never stored)'),
+       ('governance.export.max_downloads', 'governance', '{"type": "integer", "minimum": 1, "maximum": 20}', '5', array['PLATFORM'],
+        'Downloads of one export')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
