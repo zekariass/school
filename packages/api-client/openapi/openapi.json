@@ -49247,13 +49247,13 @@
           },
           "roundingMode" : {
             "type" : "string",
-            "description" : "How a computed period score is rounded (M40)",
+            "description" : "How a computed period score is rounded (M40; HALF_UP when absent)",
             "enum" : [ "HALF_UP", "HALF_EVEN", "CEILING", "FLOOR" ]
           },
           "roundingPlaces" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Decimals a computed period score keeps (M40)"
+            "description" : "Decimals a computed period score keeps (M40; 2 when absent)"
           },
           "schemeType" : {
             "type" : "string",
@@ -49264,7 +49264,7 @@
             "description" : "A country template (read only; copy it to change it)"
           }
         },
-        "required" : [ "bands", "defaultScheme", "id", "maxValue", "name", "roundingMode", "roundingPlaces", "schemeType", "template" ]
+        "required" : [ "bands", "defaultScheme", "id", "maxValue", "name", "schemeType", "template" ]
       },
       "GradingSchemeCopyRequest" : {
         "type" : "object",

@@ -133,8 +133,8 @@ public final class GradingModels {
 			@Schema(description = "A country template (read only; copy it to change it)", requiredMode = Schema.RequiredMode.REQUIRED) boolean template,
 			@Schema(description = "The country of a template") String countryCode, UUID copiedFromId,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<BandView> bands,
-			@Schema(description = "Decimals a computed period score keeps (M40)", requiredMode = Schema.RequiredMode.REQUIRED) int roundingPlaces,
-			@Schema(description = "How a computed period score is rounded (M40)", requiredMode = Schema.RequiredMode.REQUIRED) MarklistModels.SchemeRounding roundingMode) {
+			@Schema(description = "Decimals a computed period score keeps (M40; 2 when absent)") Integer roundingPlaces,
+			@Schema(description = "How a computed period score is rounded (M40; HALF_UP when absent)") MarklistModels.SchemeRounding roundingMode) {
 	}
 
 	// --- rubrics ---------------------------------------------------------------------------------------

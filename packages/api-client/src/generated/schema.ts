@@ -14519,15 +14519,15 @@ export interface components {
             maxValue: number;
             name: string;
             /**
-             * @description How a computed period score is rounded (M40)
+             * @description How a computed period score is rounded (M40; HALF_UP when absent)
              * @enum {string}
              */
-            roundingMode: "HALF_UP" | "HALF_EVEN" | "CEILING" | "FLOOR";
+            roundingMode?: "HALF_UP" | "HALF_EVEN" | "CEILING" | "FLOOR";
             /**
              * Format: int32
-             * @description Decimals a computed period score keeps (M40)
+             * @description Decimals a computed period score keeps (M40; 2 when absent)
              */
-            roundingPlaces: number;
+            roundingPlaces?: number;
             /** @enum {string} */
             schemeType: "PERCENTAGE" | "NUMERIC" | "LETTER" | "GPA" | "PASS_FAIL" | "CUSTOM";
             /** @description A country template (read only; copy it to change it) */
