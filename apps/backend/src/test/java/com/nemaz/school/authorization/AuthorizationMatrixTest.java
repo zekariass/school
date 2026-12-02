@@ -3418,6 +3418,14 @@ class AuthorizationMatrixTest {
 			return SCHOOLS + f.schoolA() + cls + f.class8A() + "/gradebook";
 		}, null, 200, graders, student));
 
+		// --- learning objectives of an assessment (the curriculum tagging port; the policy is the gradebook's own rule)
+		cases.add(school("GET assessment objectives", HttpMethod.GET,
+				(f) -> SCHOOLS + f.schoolA() + cls + f.class8A() + assessments + "/" + grAssessment(f, "DRAFT", false, null) + "/objectives", null, 200, graders, student));
+		cases.add(school("PUT assessment objectives", HttpMethod.PUT, (f) -> {
+			ensureCurriculum(f);
+			return SCHOOLS + f.schoolA() + cls + f.class8A() + assessments + "/" + grAssessment(f, "DRAFT", false, null) + "/objectives";
+		}, (f) -> Map.of("objectiveIds", List.of()), 200, graders, student));
+
 		// --- period grades
 		cases.add(school("GET period grades of a class", HttpMethod.GET, (f) -> {
 			UUID period = grPeriod(f);

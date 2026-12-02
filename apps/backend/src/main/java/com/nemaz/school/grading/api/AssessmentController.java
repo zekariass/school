@@ -5,7 +5,9 @@ import java.util.UUID;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.web.Idempotent;
+import com.nemaz.school.curriculum.ObjectiveTag;
 import com.nemaz.school.grading.application.AssessmentService;
+import com.nemaz.school.grading.application.AssessmentTags;
 import com.nemaz.school.grading.application.GradebookViews;
 import com.nemaz.school.grading.application.GradingModels.AssessmentRequest;
 import com.nemaz.school.grading.application.GradingModels.AssessmentResults;
@@ -13,6 +15,7 @@ import com.nemaz.school.grading.application.GradingModels.AssessmentStatus;
 import com.nemaz.school.grading.application.GradingModels.AssessmentUpdateRequest;
 import com.nemaz.school.grading.application.GradingModels.AssessmentView;
 import com.nemaz.school.grading.application.GradingModels.Gradebook;
+import com.nemaz.school.grading.application.GradingModels.ObjectivesRequest;
 import com.nemaz.school.grading.application.GradingModels.OverrideRequest;
 import com.nemaz.school.grading.application.GradingModels.PeriodCommentRequest;
 import com.nemaz.school.grading.application.GradingModels.PeriodComputed;
@@ -61,11 +64,15 @@ public class AssessmentController {
 
 	private final PeriodGradeService periods;
 
-	AssessmentController(AssessmentService assessments, ResultService results, GradebookViews views, PeriodGradeService periods) {
+	private final AssessmentTags tags;
+
+	AssessmentController(AssessmentService assessments, ResultService results, GradebookViews views, PeriodGradeService periods,
+			AssessmentTags tags) {
 		this.assessments = assessments;
 		this.results = results;
 		this.views = views;
 		this.periods = periods;
+		this.tags = tags;
 	}
 
 	// --- assessments -----------------------------------------------------------------------------------
@@ -109,6 +116,21 @@ public class AssessmentController {
 			summary = "Deletes an assessment that is not published and has no marks. 409 grading.assessment_published / grading.assessment_has_results")
 	public void delete(@PathVariable UUID schoolId, @PathVariable UUID classId, @PathVariable UUID assessmentId) {
 		this.assessments.delete(CurrentUser.require(), schoolId, classId, assessmentId);
+	}
+
+	@GetMapping("/assessments/{assessmentId}/objectives")
+	@Operation(operationId = "getAssessmentObjectives",
+			summary = "The learning objectives the assessment is tagged with (empty while the school's curriculum feature is off). Whoever may read the assessment")
+	public java.util.List<ObjectiveTag> getObjectives(@PathVariable UUID schoolId, @PathVariable UUID classId, @PathVariable UUID assessmentId) {
+		return this.tags.get(CurrentUser.require(), schoolId, classId, assessmentId);
+	}
+
+	@PutMapping("/assessments/{assessmentId}/objectives")
+	@Operation(operationId = "putAssessmentObjectives",
+			summary = "Makes the assessment's learning objectives exactly the given ones. When its results are published each mark becomes learning evidence (not mastery) for every objective. 409 grading.assessment_published; 403 curriculum.feature_disabled; 422 curriculum.objective_unavailable / curriculum.too_many_tags")
+	public java.util.List<ObjectiveTag> putObjectives(@PathVariable UUID schoolId, @PathVariable UUID classId, @PathVariable UUID assessmentId,
+			@Valid @RequestBody ObjectivesRequest r) {
+		return this.tags.replace(CurrentUser.require(), schoolId, classId, assessmentId, r.objectiveIds());
 	}
 
 	// --- results ---------------------------------------------------------------------------------------

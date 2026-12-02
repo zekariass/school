@@ -227,6 +227,10 @@ public final class GradingModels {
 	public record UnpublishRequest(@NotNull(message = "validation.required") UnpublishReason reasonCode) {
 	}
 
+	@Schema(name = "GradingObjectivesRequest", description = "Makes the assessment's learning objectives exactly these (empty removes them all); at most 50, from an ACTIVE curriculum version in force that the school's education system allows")
+	public record ObjectivesRequest(@NotNull(message = "validation.required") @Size(max = 50) List<@NotNull UUID> objectiveIds) {
+	}
+
 	// --- results (the gradebook) -----------------------------------------------------------------------------
 
 	@Schema(name = "GradingRubricScoreEntry", description = "The level chosen for one criterion of the assessment's rubric")

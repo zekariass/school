@@ -232,7 +232,7 @@ public class PeriodGradeService {
 			throw ApiException.conflict("grading.nothing_to_publish");
 		}
 		this.events.publishEvent(new GradesPublished(Ids.newId(), schoolId, classId, GradesPublished.Kind.PERIOD, null, r.subjectId(),
-				r.academicPeriodId(), now));
+				r.academicPeriodId(), java.util.List.of(), now));
 		this.audit.record(AuditEntry.of("grading.period.publish", AuditOutcome.SUCCESS)
 			.target("class", classId)
 			.school(schoolId)

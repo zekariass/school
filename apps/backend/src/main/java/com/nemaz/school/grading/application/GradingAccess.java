@@ -1,6 +1,7 @@
 package com.nemaz.school.grading.application;
 
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -145,12 +146,37 @@ public class GradingAccess {
 		if (ref == null || !(readAll || this.classes.canView(user, classId))) {
 			throw ApiException.notFound("class.not_found");
 		}
-		boolean manage = canManage(user, schoolId);
+		ClassRights rights = rightsOf(user, ref, readAll);
+		if (!rights.any()) {
+			throw ApiException.forbidden("grading.not_allowed");
+		}
+		requireEnabled(schoolId);
+		return rights;
+	}
+
+	/**
+	 * Like {@link #classRights} but without exceptions, for the people who decide questions (the curriculum tagging policy): empty
+	 * when the school is not visible, the class is not theirs to see, they hold no grading right over it or grading is off.
+	 */
+	Optional<ClassRights> findClassRights(CurrentUser user, UUID schoolId, UUID classId) {
+		if (!this.gate.canSee(user, schoolId) || !enabled(schoolId)) {
+			return Optional.empty();
+		}
+		ClassRef ref = this.classes.find(classId).filter((c) -> c.schoolId().equals(schoolId)).orElse(null);
+		boolean readAll = canReadAll(user, schoolId);
+		if (ref == null || !(readAll || this.classes.canView(user, classId))) {
+			return Optional.empty();
+		}
+		return Optional.of(rightsOf(user, ref, readAll)).filter(ClassRights::any);
+	}
+
+	private ClassRights rightsOf(CurrentUser user, ClassRef ref, boolean readAll) {
+		boolean manage = canManage(user, ref.schoolId());
 		boolean all = false;
 		Set<UUID> subjects = new HashSet<>();
 		for (Teaching t : this.jdbc.sql("""
 				select role, subject_id from class_teachers where class_id = :class and teacher_id = :user and status = 'ACTIVE'""")
-			.param("class", classId)
+			.param("class", ref.id())
 			.param("user", user.userId())
 			.query((rs, i) -> new Teaching(rs.getString("role"), Rows.uuid(rs, "subject_id")))
 			.list()) {
@@ -165,12 +191,7 @@ public class GradingAccess {
 				}
 			}
 		}
-		ClassRights rights = new ClassRights(ref, manage, readAll, all, Set.copyOf(subjects));
-		if (!rights.any()) {
-			throw ApiException.forbidden("grading.not_allowed");
-		}
-		requireEnabled(schoolId);
-		return rights;
+		return new ClassRights(ref, manage, readAll, all, Set.copyOf(subjects));
 	}
 
 	private record Teaching(String role, UUID subjectId) {

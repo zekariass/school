@@ -22,6 +22,8 @@ import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.text.PlainText;
+import com.nemaz.school.curriculum.CurriculumTagging;
+import com.nemaz.school.curriculum.CurriculumTargetType;
 import com.nemaz.school.grading.GradesPublished;
 import com.nemaz.school.grading.application.AssessmentService.Row;
 import com.nemaz.school.grading.application.GradingAccess.ClassRights;
@@ -80,8 +82,10 @@ public class ResultService {
 
 	private final Clock clock;
 
+	private final CurriculumTagging tagging;
+
 	ResultService(JdbcClient jdbc, AuditLog audit, GradingAccess access, AssessmentService assessments, RubricService rubrics,
-			GradingScales scales, ResultQueries queries, ApplicationEventPublisher events, Clock clock) {
+			GradingScales scales, ResultQueries queries, ApplicationEventPublisher events, Clock clock, CurriculumTagging tagging) {
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.access = access;
@@ -91,6 +95,7 @@ public class ResultService {
 		this.queries = queries;
 		this.events = events;
 		this.clock = clock;
+		this.tagging = tagging;
 	}
 
 	/** A stored result as the rules compare it. */
@@ -275,8 +280,9 @@ public class ResultService {
 			.param("at", java.sql.Timestamp.from(now))
 			.param("id", assessmentId)
 			.update();
+		List<UUID> objectives = this.tagging.tagsOf(user, CurriculumTargetType.ASSESSMENT, assessmentId).stream().map((t) -> t.objective().id()).toList();
 		this.events.publishEvent(new GradesPublished(Ids.newId(), schoolId, classId, GradesPublished.Kind.ASSESSMENT, assessmentId, row.subjectId(),
-				row.periodId(), now));
+				row.periodId(), objectives, now));
 		this.audit.record(AuditEntry.of("grading.assessment.publish", AuditOutcome.SUCCESS)
 			.target("assessment", assessmentId)
 			.school(schoolId)

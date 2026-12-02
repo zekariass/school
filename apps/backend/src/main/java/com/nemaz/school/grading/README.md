@@ -2,7 +2,7 @@
 
 Grading schemes, rubrics, assessments, results, the gradebook, period grades and their publication to students and guardians, shipped
 **switched off**. Rule sources: `docs/Database_Design.md` §4.22 ("As built (M18a)"), spec §25 and §26, `docs/Spec_Review.md` R-15, D25, D26,
-D42, D45 and `docs/as-built/M18a.md`. M18b (the quiz engine), the evidence feed (M16), the graded-assignment link (M17) and M40 (plans,
+D42, D45 and `docs/as-built/M18a.md`. M18b (the quiz engine), the graded-assignment link (M17) and M40 (plans,
 marklists, ranks, amendments) build on these tables.
 
 ## Switches
@@ -51,9 +51,14 @@ A school without the flag answers 403 `grading.feature_disabled` (after the perm
    notifications: the audit entries carry ids, counts and codes; `GradesPublished` carries ids and the time; the notification carries the
    school's name only; the request and view records redact their `toString`. `GradingNoTextLeakTest` is the canary.
 8. **Audit** (`grading.*`): ids, types, counts and codes only.
+9. **Objectives and evidence** (M16): an assessment is tagged only through `curriculum.CurriculumTagging`; `AssessmentTargetPolicy` is its
+   `CurriculumTargetPolicy` and asks `GradingAccess.findClassRights` (never a second rule). On publication the objective ids travel in
+   `GradesPublished`; `AssessmentEvidenceFeed` reads the published marks itself and calls `LearningEvidence.recordEvidence` once per mark with a
+   score and objective (absent, excused and blank feed nothing; the port upserts, so a repeat or a corrected mark leaves one row; off while the
+   school's `curriculum` feature is off). Evidence is not mastery.
 
 ## Not here (yet)
 
-The quiz engine and its answer-secrecy architecture test (M18b), the evidence feed into `learning_evidence` (needs `curriculum.LearningEvidence`
-of M16a), the link from a graded assignment (M17), assessment plans, marklists, ranking and amendments (M40), report cards (M41), retention
+The quiz engine and its answer-secrecy architecture test (M18b), the removal of evidence of results that were taken back (M16b), the link from a
+graded assignment (M17), assessment plans, marklists, ranking and amendments (M40), report cards (M41), retention
 and erasure hooks (M21), and every web and phone screen.

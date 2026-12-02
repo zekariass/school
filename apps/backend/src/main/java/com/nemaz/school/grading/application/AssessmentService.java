@@ -18,6 +18,8 @@ import com.nemaz.school.common.pagination.Cursors;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.text.PlainText;
+import com.nemaz.school.curriculum.CurriculumTagging;
+import com.nemaz.school.curriculum.CurriculumTargetType;
 import com.nemaz.school.grading.application.GradingAccess.ClassRights;
 import com.nemaz.school.grading.application.GradingModels.AssessmentRequest;
 import com.nemaz.school.grading.application.GradingModels.AssessmentStatus;
@@ -54,11 +56,14 @@ public class AssessmentService {
 
 	private final RubricService rubrics;
 
-	AssessmentService(JdbcClient jdbc, AuditLog audit, GradingAccess access, RubricService rubrics) {
+	private final CurriculumTagging tagging;
+
+	AssessmentService(JdbcClient jdbc, AuditLog audit, GradingAccess access, RubricService rubrics, CurriculumTagging tagging) {
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.access = access;
 		this.rubrics = rubrics;
+		this.tagging = tagging;
 	}
 
 	/** An assessment as the rules need it. */
@@ -274,6 +279,7 @@ public class AssessmentService {
 		if (hasMarks(assessmentId)) {
 			throw ApiException.conflict("grading.assessment_has_results");
 		}
+		this.tagging.removeAllTags(CurriculumTargetType.ASSESSMENT, assessmentId);
 		this.jdbc.sql("delete from assessments where id = :id").param("id", assessmentId).update();
 		this.audit.record(AuditEntry.of("grading.assessment.delete", AuditOutcome.SUCCESS)
 			.target("assessment", assessmentId)

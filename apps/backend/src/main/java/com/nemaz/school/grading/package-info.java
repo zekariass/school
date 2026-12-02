@@ -15,6 +15,9 @@
  * changed (amendments are M40); a manager can take it back with a reason code.</li>
  * <li><b>Period grades</b> are computed from the weights of the assessments of a subject and period, never by deltas, and the teacher
  * may override the score with a reason code.</li>
+ * <li><b>Objectives and evidence:</b> assessments are tagged through {@code curriculum.CurriculumTagging} ({@code AssessmentTargetPolicy} applies the
+ * gradebook's own rule); publishing feeds one piece of learning evidence per mark and objective through {@code curriculum.LearningEvidence}
+ * (evidence is not mastery).</li>
  * <li><b>Children's data:</b> marks, feedback, comments and names never appear in logs, events, audit metadata or notifications.</li>
  * </ul>
  * Other modules use the event {@link com.nemaz.school.grading.GradesPublished}, which carries ids only.
