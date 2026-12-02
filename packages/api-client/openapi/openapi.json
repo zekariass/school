@@ -34450,6 +34450,286 @@
         "tags" : [ "sync" ]
       }
     },
+    "/api/v1/tutor-directory/areas" : {
+      "get" : {
+        "operationId" : "listTutorDirectoryAreas",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "parentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorAreaOptions"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The areas of the caller's country to filter or place a tutor by: the top level, or the children of parentId (at most 200)",
+        "tags" : [ "tutor-directory" ]
+      }
+    },
+    "/api/v1/tutor-directory/capabilities" : {
+      "get" : {
+        "operationId" : "getTutorDirectoryCapabilities",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorDirectoryCapabilities"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Whether the directory is open in the caller's country and whether the caller may use it, with how results are ordered. enabled=false: show nothing. 404 for a student's account",
+        "tags" : [ "tutor-directory" ]
+      }
+    },
+    "/api/v1/tutor-directory/curriculum" : {
+      "get" : {
+        "operationId" : "listTutorDirectoryCurriculum",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorCurriculumOptions"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The subjects and levels of the national curriculum offered today in the caller's country (empty when none is published)",
+        "tags" : [ "tutor-directory" ]
+      }
+    },
+    "/api/v1/tutor-directory/search" : {
+      "get" : {
+        "operationId" : "searchTutorDirectory",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subjectId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "levelId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "areaId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "mode",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "IN_PERSON or ONLINE (with the tutor's own tools)",
+            "enum" : [ "IN_PERSON", "ONLINE" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "ageGroup",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PRIMARY", "LOWER_SECONDARY", "UPPER_SECONDARY", "ADULT" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "minRate",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "in" : "query",
+          "name" : "maxRate",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "in" : "query",
+          "name" : "currencyCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "rateUnit",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "HOUR", "SESSION", "WEEK", "MONTH" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "day",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "acceptingOnly",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorSearchResult"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Search the verified, listed tutors of the caller's country. Filters (all optional, all must hold): q (words of a name, headline or subject), subjectId and levelId (curriculum), language, areaId (the area and everything inside it), mode (IN_PERSON or ONLINE), ageGroup, minRate and maxRate in minor units of currencyCode (default: the country's currency) and rateUnit, day (ISO, 1 = Monday), acceptingOnly. Ordered by relevance of q, then the week of the tutor's latest change, then a daily rotation: never by payment (see ordering). Keyset paging, at most 20 a page, no total. Limited to 60 searches an hour and 300 a day. 400 tutor.search_invalid",
+        "tags" : [ "tutor-directory" ]
+      }
+    },
+    "/api/v1/tutor-directory/tutors/{tutorId}" : {
+      "get" : {
+        "operationId" : "getTutorDirectoryProfile",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "tutorId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorDirectoryProfile"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The public profile of one verified, listed tutor of the caller's country (the approved listing; no contact data). 404 tutor.directory_not_found for anybody who is not in the directory, whatever the reason",
+        "tags" : [ "tutor-directory" ]
+      }
+    },
     "/api/v1/tutors/capabilities" : {
       "get" : {
         "operationId" : "getTutorCapabilities",
@@ -34582,6 +34862,113 @@
         "tags" : [ "tutors" ]
       }
     },
+    "/api/v1/tutors/me/availability" : {
+      "put" : {
+        "operationId" : "replaceMyTutorAvailability",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutorAvailabilityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorProfileView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Replace the weekly pattern (at most 28 windows; ISO day, start and end in the given time zone, the country's by default; no overlap in a day). Informational: nothing is reserved. 400 tutor.availability_invalid",
+        "tags" : [ "tutors" ]
+      }
+    },
+    "/api/v1/tutors/me/directory" : {
+      "patch" : {
+        "operationId" : "updateMyTutorDirectorySettings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutorDirectorySettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorProfileView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Change delivery (online, in person, radius), the learners' age groups, the informational rate and whether new learners are accepted; absent fields stay. 400 tutor.delivery_required / tutor.rate_invalid",
+        "tags" : [ "tutors" ]
+      }
+    },
+    "/api/v1/tutors/me/directory-preview" : {
+      "get" : {
+        "operationId" : "getMyTutorDirectoryPreview",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorDirectoryPreview"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The caller's own listing as families would see it, whether it is in the directory and, if not, why not (verification, review, suspension)",
+        "tags" : [ "tutors" ]
+      }
+    },
     "/api/v1/tutors/me/languages" : {
       "put" : {
         "operationId" : "replaceMyTutorLanguages",
@@ -34647,6 +35034,45 @@
           }
         },
         "summary" : "Send the listing text and photo for review (verified tutors only, headline and bio filled). 409 tutor.not_verified / tutor.listing_incomplete / tutor.listing_already_submitted / tutor.listing_not_draft",
+        "tags" : [ "tutors" ]
+      }
+    },
+    "/api/v1/tutors/me/locations" : {
+      "put" : {
+        "operationId" : "replaceMyTutorLocations",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutorLocationsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorProfileView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Replace the places the tutor teaches: at most 5 areas of the tutor's country, each with an optional neighbourhood name of at most 80 characters, one primary. Never an address. A changed neighbourhood name sends a LISTED listing back to review. 400 tutor.location_invalid",
         "tags" : [ "tutors" ]
       }
     },
@@ -34802,6 +35228,54 @@
           }
         },
         "summary" : "Replace the list of subjects (at most 20, unique ignoring case). 400 tutor.subject_invalid",
+        "tags" : [ "tutors" ]
+      }
+    },
+    "/api/v1/tutors/me/subjects/{subjectId}" : {
+      "patch" : {
+        "operationId" : "updateMyTutorSubjectDetails",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "subjectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutorSubjectDetailsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorProfileView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Link a listed subject to a curriculum subject and a range of levels offered to the tutor's country (GET /tutor-directory/curriculum). 400 tutor.curriculum_invalid, 404 tutor.subject_not_found",
         "tags" : [ "tutors" ]
       }
     },
@@ -54947,6 +55421,139 @@
         },
         "required" : [ "targetLanguage", "text" ]
       },
+      "TutorAreaOption" : {
+        "type" : "object",
+        "description" : "An area to choose: a place of the caller's country, with its parent",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "parentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "TutorAreaOptions" : {
+        "type" : "object",
+        "description" : "The areas of the caller's country: the top level, or the children of parentId. At most 200 per list",
+        "properties" : {
+          "areas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorAreaOption"
+            }
+          },
+          "countryCode" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TutorAreaRef" : {
+        "type" : "object",
+        "description" : "An administrative area: its id, level and names by language code",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "TutorAvailabilityRequest" : {
+        "type" : "object",
+        "description" : "The whole weekly pattern (at most 28 windows). It is informational: nothing is reserved",
+        "properties" : {
+          "slots" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorAvailabilitySlotRequest"
+            },
+            "maxItems" : 28,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "slots" ]
+      },
+      "TutorAvailabilitySlotRequest" : {
+        "type" : "object",
+        "description" : "One weekly window (ISO day, 1 = Monday) in the tutor's time zone; end after start; windows of a day do not overlap",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "dayOfWeek" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1
+          },
+          "endTime" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "startTime" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "timeZone" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "dayOfWeek", "endTime", "startTime" ]
+      },
+      "TutorAvailabilityView" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "dayOfWeek" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "endTime" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startTime" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "timeZone" : {
+            "type" : "string"
+          }
+        }
+      },
       "TutorCapabilities" : {
         "type" : "object",
         "description" : "What the caller's clients may offer. enabled=false means the directory is off for the caller's country: show nothing",
@@ -54962,6 +55569,360 @@
           },
           "hasProfile" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "TutorCurriculumLevelOption" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "sequence" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "TutorCurriculumOptions" : {
+        "type" : "object",
+        "description" : "The subjects and levels of the national curriculum offered today in the caller's country (empty when none is published)",
+        "properties" : {
+          "countryCode" : {
+            "type" : "string"
+          },
+          "levels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorCurriculumLevelOption"
+            }
+          },
+          "subjects" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorCurriculumSubjectOption"
+            }
+          }
+        }
+      },
+      "TutorCurriculumSubjectOption" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "TutorCurriculumSubjectRef" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "TutorDirectoryCapabilities" : {
+        "type" : "object",
+        "description" : "Whether the caller may use the directory. enabled=false: show nothing. mayUse=false with a reason: the directory is open but the account is not a verified adult. A student's account gets 404 instead: there is no directory for students",
+        "properties" : {
+          "countryCode" : {
+            "type" : "string"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "maxPageSize" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mayUse" : {
+            "type" : "boolean"
+          },
+          "ordering" : {
+            "$ref" : "#/components/schemas/TutorSearchOrdering"
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TutorDirectoryCard" : {
+        "type" : "object",
+        "description" : "One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change",
+        "properties" : {
+          "acceptingLearners" : {
+            "type" : "boolean"
+          },
+          "activeWeek" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "areas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorAreaRef"
+            }
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "headline" : {
+            "type" : "string"
+          },
+          "languages" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "photoMediaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rate" : {
+            "$ref" : "#/components/schemas/TutorRateView"
+          },
+          "relevance" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "subjects" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "teachesInPerson" : {
+            "type" : "boolean"
+          },
+          "teachesOnline" : {
+            "type" : "boolean"
+          },
+          "tutorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "verified" : {
+            "type" : "boolean"
+          },
+          "yearsExperience" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "TutorDirectoryPreview" : {
+        "type" : "object",
+        "description" : "The tutor's own listing as families would see it, and whether (and, if not, why not) it is in the directory",
+        "properties" : {
+          "hiddenReasons" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "DIRECTORY_OFF", "NOT_VERIFIED", "SUSPENDED", "LISTING_NOT_APPROVED", "ACCOUNT_INACTIVE" ]
+            }
+          },
+          "profile" : {
+            "$ref" : "#/components/schemas/TutorDirectoryProfile"
+          },
+          "visible" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "TutorDirectoryProfile" : {
+        "type" : "object",
+        "description" : "The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate and the weekly pattern. Never a phone number, e-mail address, address, document or note",
+        "properties" : {
+          "availability" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorAvailabilityView"
+            }
+          },
+          "bio" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "headline" : {
+            "type" : "string"
+          },
+          "languages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorLanguageView"
+            }
+          },
+          "locations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorLocationView"
+            }
+          },
+          "photoMediaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "settings" : {
+            "$ref" : "#/components/schemas/TutorDirectorySettingsView"
+          },
+          "subjects" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorDirectorySubject"
+            }
+          },
+          "tutorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "verified" : {
+            "type" : "boolean"
+          },
+          "yearsExperience" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "TutorDirectorySettingsRequest" : {
+        "type" : "object",
+        "description" : "Delivery, learners and rate of the listing; absent fields stay. A rate is all three of rateFromMinor, rateUnit and currencyCode (clearRate removes it); the rate is informational. teachesOnline and teachesInPerson cannot both be false",
+        "properties" : {
+          "acceptingLearners" : {
+            "type" : "boolean"
+          },
+          "ageGroups" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "PRIMARY", "LOWER_SECONDARY", "UPPER_SECONDARY", "ADULT" ]
+            },
+            "maxItems" : 4,
+            "minItems" : 0
+          },
+          "clearAgeGroups" : {
+            "type" : "boolean"
+          },
+          "clearRate" : {
+            "type" : "boolean"
+          },
+          "clearServiceRadius" : {
+            "type" : "boolean"
+          },
+          "currencyCode" : {
+            "type" : "string",
+            "maxLength" : 3,
+            "minLength" : 3
+          },
+          "rateFromMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 1000000000,
+            "minimum" : 0
+          },
+          "rateUnit" : {
+            "type" : "string",
+            "enum" : [ "HOUR", "SESSION", "WEEK", "MONTH" ]
+          },
+          "serviceRadiusKm" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 200,
+            "minimum" : 1
+          },
+          "teachesInPerson" : {
+            "type" : "boolean"
+          },
+          "teachesOnline" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "TutorDirectorySettingsView" : {
+        "type" : "object",
+        "description" : "Delivery, learners and rate of the tutor's listing",
+        "properties" : {
+          "acceptingLearners" : {
+            "type" : "boolean"
+          },
+          "ageGroups" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "PRIMARY", "LOWER_SECONDARY", "UPPER_SECONDARY", "ADULT" ]
+            }
+          },
+          "rate" : {
+            "$ref" : "#/components/schemas/TutorRateView"
+          },
+          "serviceRadiusKm" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "teachesInPerson" : {
+            "type" : "boolean"
+          },
+          "teachesOnline" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "TutorDirectorySubject" : {
+        "type" : "object",
+        "description" : "A subject the tutor teaches, with the curriculum subject and level range when the tutor linked them",
+        "properties" : {
+          "curriculumSubject" : {
+            "$ref" : "#/components/schemas/TutorCurriculumSubjectRef"
+          },
+          "levelFrom" : {
+            "$ref" : "#/components/schemas/TutorLevelRef"
+          },
+          "levelTo" : {
+            "$ref" : "#/components/schemas/TutorLevelRef"
+          },
+          "name" : {
+            "type" : "string"
           }
         }
       },
@@ -55022,6 +55983,28 @@
         },
         "required" : [ "languages" ]
       },
+      "TutorLevelRef" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "sequence" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "TutorListingDecisionRequest" : {
         "type" : "object",
         "description" : "Approve or reject the listing text and photo of one revision (409 tutor.listing_changed when the tutor changed it meanwhile); a rejection needs a reason code",
@@ -55061,6 +56044,12 @@
           "headline" : {
             "type" : "string"
           },
+          "neighbourhoods" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "photoMediaId" : {
             "type" : "string",
             "format" : "uuid"
@@ -55089,10 +56078,75 @@
           }
         }
       },
+      "TutorLocationRequest" : {
+        "type" : "object",
+        "description" : "An area (a city, sub-city or woreda of the tutor's country) and an optional neighbourhood name of at most 80 characters. Never an address",
+        "properties" : {
+          "areaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "neighbourhood" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "primary" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "areaId" ]
+      },
+      "TutorLocationView" : {
+        "type" : "object",
+        "description" : "A place the tutor teaches: the area with its parents (nearest first) and an optional neighbourhood name",
+        "properties" : {
+          "area" : {
+            "$ref" : "#/components/schemas/TutorAreaRef"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "neighbourhood" : {
+            "type" : "string"
+          },
+          "parents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorAreaRef"
+            }
+          },
+          "primary" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "TutorLocationsRequest" : {
+        "type" : "object",
+        "description" : "The whole list of places (at most 5, each area once); exactly one is the primary one (the first when none is marked)",
+        "properties" : {
+          "locations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorLocationRequest"
+            },
+            "maxItems" : 5,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "locations" ]
+      },
       "TutorProfileView" : {
         "type" : "object",
         "description" : "The tutor's own profile. It never carries the reviewer's notes or identity, only reason codes",
         "properties" : {
+          "availability" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorAvailabilityView"
+            }
+          },
           "bio" : {
             "type" : "string"
           },
@@ -55123,6 +56177,12 @@
             "type" : "string",
             "enum" : [ "DRAFT", "PENDING_REVIEW", "LISTED", "PAUSED", "EXPIRED", "SUSPENDED" ]
           },
+          "locations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorLocationView"
+            }
+          },
           "photoMediaId" : {
             "type" : "string",
             "format" : "uuid"
@@ -55135,6 +56195,9 @@
           },
           "returnedToReview" : {
             "type" : "boolean"
+          },
+          "settings" : {
+            "$ref" : "#/components/schemas/TutorDirectorySettingsView"
           },
           "subjects" : {
             "type" : "array",
@@ -55255,6 +56318,23 @@
           "yearAwarded" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "TutorRateView" : {
+        "type" : "object",
+        "description" : "An informational rate: the platform takes no part in lesson payments",
+        "properties" : {
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "fromMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "unit" : {
+            "type" : "string",
+            "enum" : [ "HOUR", "SESSION", "WEEK", "MONTH" ]
           }
         }
       },
@@ -55467,10 +56547,78 @@
           }
         }
       },
+      "TutorSearchOrdering" : {
+        "type" : "object",
+        "description" : "How the results are ordered, shown with every page. paidPlacement is always false",
+        "properties" : {
+          "factors" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "RELEVANCE", "RECENT_ACTIVITY", "DAILY_ROTATION" ]
+            }
+          },
+          "paidPlacement" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "TutorSearchResult" : {
+        "type" : "object",
+        "description" : "One page of the directory: the cards, the cursor of the next page and how they are ordered",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorDirectoryCard"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          },
+          "ordering" : {
+            "$ref" : "#/components/schemas/TutorSearchOrdering"
+          }
+        }
+      },
+      "TutorSubjectDetailsRequest" : {
+        "type" : "object",
+        "description" : "The curriculum link and the level range of one listed subject (from GET /tutor-directory/curriculum). Absent fields stay; clearCurriculum removes the link and the levels. The levels belong to the subject's curriculum version; levelToId needs levelFromId and is not before it",
+        "properties" : {
+          "clearCurriculum" : {
+            "type" : "boolean"
+          },
+          "curriculumSubjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "levelFromId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "levelToId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "TutorSubjectView" : {
         "type" : "object",
+        "description" : "A listed subject; the curriculum subject and level range are the tutor's optional link (M26)",
         "properties" : {
+          "curriculumSubjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "levelFromId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "levelToId" : {
             "type" : "string",
             "format" : "uuid"
           },
