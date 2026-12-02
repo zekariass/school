@@ -14,7 +14,7 @@ import com.nemaz.school.support.Personas.Name;
 final class MatrixPersonas {
 
 	/** Personas that only the moderation and safeguarding cases add (they are made in {@code m13Personas}). */
-	static final List<String> EXTRA = List.of("LEAD_A", "LEAD_B", "PLATFORM_MODERATOR", "SUPPORT_AGENT", "PLATFORM_LEAD", "TUTOR");
+	static final List<String> EXTRA = List.of("LEAD_A", "LEAD_B", "PLATFORM_MODERATOR", "SUPPORT_AGENT", "PLATFORM_LEAD", "TUTOR", "DIRECTORY_ADULT");
 
 	/** name, then {role, scope, membership}. */
 	static final Map<String, String[]> LEGEND = new LinkedHashMap<>();
@@ -48,6 +48,7 @@ final class MatrixPersonas {
 		put("SUPPORT_AGENT", "SUPPORT_AGENT", "platform", "none (moderation cases only)");
 		put("PLATFORM_LEAD", "PLATFORM_SAFEGUARDING_LEAD", "platform", "none (moderation cases only)");
 		put("TUTOR", "none", "none", "an adult with a tutor profile, not yet verified (tutor cases only)");
+		put("DIRECTORY_ADULT", "none", "none", "a verified adult for the tutor directory: verified phone, date of birth 40 years ago, no link to a child (tutor directory cases only)");
 	}
 
 	private MatrixPersonas() {

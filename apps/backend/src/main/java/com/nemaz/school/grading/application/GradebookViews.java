@@ -64,7 +64,7 @@ public class GradebookViews {
 	public AssessmentResults assessmentResults(CurrentUser user, UUID schoolId, UUID classId, UUID assessmentId) {
 		ClassRights rights = this.access.classRights(user, schoolId, classId);
 		Row row = this.assessments.loadReadable(rights, assessmentId, false);
-		boolean canWrite = rights.canWrite(row.subjectId()) && !rights.ref().archived() && row.status() != AssessmentStatus.PUBLISHED;
+		boolean canWrite = rights.canWrite(row.subjectId()) && !rights.ref().archived() && row.status() != AssessmentStatus.PUBLISHED && row.status() != AssessmentStatus.OPEN;
 		return new AssessmentResults(this.assessments.view(row), roster(classId), this.queries.results(List.of(assessmentId), null), canWrite);
 	}
 
@@ -95,7 +95,7 @@ public class GradebookViews {
 		rows.sort(Comparator.comparing((Row r) -> (r.assessedOn() != null) ? r.assessedOn() : java.time.LocalDate.MIN).thenComparing(Row::id));
 		List<GradebookAssessment> columns = new ArrayList<>();
 		for (Row r : rows) {
-			boolean canWrite = rights.canWrite(r.subjectId()) && !rights.ref().archived() && r.status() != AssessmentStatus.PUBLISHED;
+			boolean canWrite = rights.canWrite(r.subjectId()) && !rights.ref().archived() && r.status() != AssessmentStatus.PUBLISHED && r.status() != AssessmentStatus.OPEN;
 			columns.add(new GradebookAssessment(r.id(), r.title(), r.subjectId(), r.periodId(), r.type(), r.maxScore(), r.weight(), r.assessedOn(), r.status(),
 					canWrite));
 		}

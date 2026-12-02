@@ -55,7 +55,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @Transactional
-public class PlanService {
+public class AssessmentPlanService {
 
 	private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
@@ -71,7 +71,7 @@ public class PlanService {
 
 	private final PeriodGradeService periods;
 
-	PlanService(JdbcClient jdbc, AuditLog audit, GradingAccess access, AssessmentService assessments, PlanQueries queries, PeriodGradeService periods) {
+	AssessmentPlanService(JdbcClient jdbc, AuditLog audit, GradingAccess access, AssessmentService assessments, PlanQueries queries, PeriodGradeService periods) {
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.access = access;

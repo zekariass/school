@@ -81,17 +81,26 @@ public class MyChildrenService {
 
 	private List<ChildSchool> schools(UUID studentId, boolean withClasses) {
 		List<ChildSchool> result = new ArrayList<>();
+		// ACTIVE enrollments, and (M35, D39) a school the child was TRANSFERRED from when they have no live enrollment there: the guardian
+		// sees "Transferred" on the child instead of the child vanishing; nothing else of that school (no classes) is offered.
 		List<Object[]> rows = this.jdbc.sql("""
-				select ss.school_id, s.slug, s.name, ss.student_number from school_students ss join schools s on s.id = ss.school_id
-				where ss.student_id = :st and ss.status = 'ACTIVE' order by ss.created_at, ss.id""")
+				select ss.school_id, s.slug, s.name, ss.student_number, ss.status, ss.left_on
+				from school_students ss join schools s on s.id = ss.school_id
+				where ss.student_id = :st and (ss.status = 'ACTIVE'
+				  or (ss.status = 'TRANSFERRED' and not exists (select 1 from school_students live where live.school_id = ss.school_id
+				        and live.student_id = ss.student_id and live.status in ('PENDING', 'ACTIVE'))
+				      and ss.id = (select t.id from school_students t where t.school_id = ss.school_id and t.student_id = ss.student_id
+				                   and t.status = 'TRANSFERRED' order by t.created_at desc, t.id desc limit 1)))
+				order by ss.created_at, ss.id""")
 			.param("st", studentId)
 			.query((rs, i) -> new Object[] { Rows.uuid(rs, "school_id"), rs.getString("slug"), rs.getString("name"),
-					rs.getString("student_number") })
+					rs.getString("student_number"), rs.getString("status"), Rows.date(rs, "left_on") })
 			.list();
 		for (Object[] row : rows) {
 			UUID schoolId = (UUID) row[0];
+			boolean transferred = "TRANSFERRED".equals(row[4]);
 			result.add(new ChildSchool(schoolId, (String) row[1], (String) row[2], (String) row[3],
-					withClasses ? classes(studentId, schoolId) : List.of()));
+					(withClasses && !transferred) ? classes(studentId, schoolId) : List.of(), (String) row[4], (LocalDate) row[5]));
 		}
 		return result;
 	}
@@ -176,7 +185,9 @@ public class MyChildrenService {
 
 	public record ChildSchool(@NotNull UUID schoolId, @NotNull String schoolSlug, @NotNull String schoolName,
 			String studentNumber,
-			@NotNull @Schema(description = "Empty unless the link allows viewing academics") List<ChildClass> classes) {
+			@NotNull @Schema(description = "Empty unless the link allows viewing academics (and always empty once the child transferred)") List<ChildClass> classes,
+			@NotNull @Schema(description = "ACTIVE, or TRANSFERRED: the school marked the child as transferred (a status only, D39); show \"Transferred\" and offer nothing of that school") String status,
+			@Schema(description = "The day the child left, for TRANSFERRED") LocalDate leftOn) {
 	}
 
 	public record ChildClass(@NotNull UUID classId, @NotNull String name, String icon, String color, UUID gradeLevelId,

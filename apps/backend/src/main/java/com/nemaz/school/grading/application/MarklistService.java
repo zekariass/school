@@ -77,7 +77,7 @@ public class MarklistService {
 
 	private final PlanQueries queries;
 
-	private final PlanService plans;
+	private final AssessmentPlanService plans;
 
 	private final PeriodGradeService periods;
 
@@ -95,7 +95,7 @@ public class MarklistService {
 
 	private final Clock clock;
 
-	MarklistService(JdbcClient jdbc, AuditLog audit, GradingAccess access, AssessmentService assessments, PlanQueries queries, PlanService plans,
+	MarklistService(JdbcClient jdbc, AuditLog audit, GradingAccess access, AssessmentService assessments, PlanQueries queries, AssessmentPlanService plans,
 			PeriodGradeService periods, PeriodResultService periodResults, GradebookViews gradebook, GradingScales scales, SettingsService settings,
 			CurriculumTagging tagging, ApplicationEventPublisher events, Clock clock) {
 		this.jdbc = jdbc;

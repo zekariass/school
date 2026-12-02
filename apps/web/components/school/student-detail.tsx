@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon, KeyRoundIcon, PencilIcon, PrinterIcon, QrCodeIcon, UserRoundXIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightLeftIcon, KeyRoundIcon, PencilIcon, PrinterIcon, QrCodeIcon, Undo2Icon, UserRoundXIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { PASSWORD_MIN } from "@school/validation/constants";
@@ -22,6 +22,10 @@ import { SP } from "@/lib/school/access";
 import type { CodeKind, CodeSheet } from "@/lib/school/codes";
 import { fetchStudent, fetchStudentCodes, sk, type StudentView } from "@/lib/school/queries";
 import { StudentCardSection } from "@/components/attendance/qr/student-card-section";
+import { IdCardPanel } from "@/components/idcards/id-card-panel";
+import { MarkTransferredDialog, ReinstateDialog } from "@/components/idcards/transfer-dialogs";
+import { hasLeft, transferAccess } from "@/lib/idcards/transfer";
+import { studentPagePath } from "@/lib/idcards/cards";
 import { ConfirmDialog } from "./confirm-dialog";
 import { StudentConsentCard } from "./consent-views";
 import { GuardiansPanel } from "./guardians-panel";
@@ -62,6 +66,7 @@ export function StudentDetail({ studentId }: { studentId: string }) {
       <StudentCard student={data} />
       {data.accessLevel === "FULL" && permissions.has(SP.students) ? <LoginCodesCard student={data} /> : null}
       <StudentCardSection student={data} />
+      {data.accessLevel === "FULL" ? <IdCardPanel subject={{ kind: "STUDENT", id: data.id }} name={data.displayName} backPath={studentPagePath(school.slug, data.id)} status={data.status} /> : null}
       <GuardiansPanel student={data} />
       <StudentConsentCard student={data} />
     </div>
@@ -78,10 +83,15 @@ export function StudentCard({ student, compact = false }: { student: StudentView
   const [editing, setEditing] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
   const [settingPassword, setSettingPassword] = useState(false);
+  const [transferring, setTransferring] = useState(false);
+  const [reinstating, setReinstating] = useState(false);
   const full = student.accessLevel === "FULL";
   const canManage = permissions.has(SP.students) && full;
   const passwordSetting = useSchoolSetting<boolean>("students.password_login.enabled");
   const withdrawn = student.status === "WITHDRAWN";
+  const left = hasLeft(student.status);
+  const transferred = student.status === "TRANSFERRED";
+  const transfer = transferAccess(student, permissions);
   const gender = student.gender
     ? ["FEMALE", "MALE", "OTHER"].includes(student.gender)
       ? tGender(student.gender as "FEMALE")
@@ -103,7 +113,10 @@ export function StudentCard({ student, compact = false }: { student: StudentView
             <h1 className={compact ? "truncate text-xl font-bold" : "truncate text-2xl font-bold"}>{student.displayName}</h1>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               {student.status ? (
-                <Badge variant={withdrawn ? "outline" : "default"}>{tStatus(student.status)}</Badge>
+                <Badge variant={withdrawn ? "outline" : transferred ? "secondary" : "default"} data-testid={transferred ? "transferred-badge" : undefined}>
+                  {transferred ? <ArrowRightLeftIcon aria-hidden /> : null}
+                  {tStatus(student.status)}
+                </Badge>
               ) : null}
               {(student.classes ?? []).map((c) => (
                 <Badge key={c.id} variant="secondary">
@@ -118,13 +131,25 @@ export function StudentCard({ student, compact = false }: { student: StudentView
                 <PencilIcon className="size-4" aria-hidden />
                 {t("edit")}
               </Button>
-              {passwordSetting.value === true && student.username && !withdrawn ? (
+              {passwordSetting.value === true && student.username && !left ? (
                 <Button variant="outline" onClick={() => setSettingPassword(true)}>
                   <KeyRoundIcon className="size-4" aria-hidden />
                   {t("setPassword")}
                 </Button>
               ) : null}
-              {!withdrawn ? (
+              {transfer.canMark ? (
+                <Button variant="outline" onClick={() => setTransferring(true)} data-testid="student-mark-transferred">
+                  <ArrowRightLeftIcon className="size-4" aria-hidden />
+                  {t("markTransferred")}
+                </Button>
+              ) : null}
+              {transfer.canReinstate ? (
+                <Button variant="outline" onClick={() => setReinstating(true)} data-testid="student-reinstate">
+                  <Undo2Icon className="size-4" aria-hidden />
+                  {t("reinstate")}
+                </Button>
+              ) : null}
+              {!left ? (
                 <Button variant="outline" className="text-destructive" onClick={() => setWithdrawing(true)}>
                   <UserRoundXIcon className="size-4" aria-hidden />
                   {t("withdraw")}
@@ -133,6 +158,12 @@ export function StudentCard({ student, compact = false }: { student: StudentView
             </div>
           ) : null}
         </div>
+
+        {transferred ? (
+          <p role="note" className="rounded-xl bg-muted p-3 text-sm font-medium" data-testid="transferred-note">
+            {student.leftOn ? t("transferredNoteOn", { date: format(student.leftOn) }) : t("transferredNote")}
+          </p>
+        ) : null}
 
         {full ? (
           <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
@@ -151,6 +182,8 @@ export function StudentCard({ student, compact = false }: { student: StudentView
       {editing ? <StudentFormDialog student={student} onClose={() => setEditing(false)} /> : null}
       {withdrawing ? <WithdrawDialog student={student} onClose={() => setWithdrawing(false)} /> : null}
       {settingPassword ? <PasswordDialog student={student} onClose={() => setSettingPassword(false)} /> : null}
+      {transferring ? <MarkTransferredDialog student={student} onClose={() => setTransferring(false)} /> : null}
+      {reinstating ? <ReinstateDialog student={student} onClose={() => setReinstating(false)} /> : null}
       <span className="sr-only">{school.name}</span>
     </Card>
   );
@@ -282,7 +315,7 @@ function LoginCodesCard({ student }: { student: StudentView }) {
   });
 
   const chosen = classes.find((c) => c.id === classId) ?? classes[0];
-  const withdrawn = student.status === "WITHDRAWN";
+  const withdrawn = hasLeft(student.status);
 
   return (
     <Card>

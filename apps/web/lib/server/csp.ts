@@ -106,8 +106,9 @@ export function buildContentSecurityPolicy(config: CspConfig): string {
     ["font-src", "'self'"],
     ["connect-src", "'self'", ...media, ...(realtime ? [realtime] : []), ...(devSocket ? [devSocket] : [])],
     // The QR scanner's <video> shows a camera stream (srcObject, which no fetch directive governs) and decodes on the main
-    // thread (jsQR, a same-origin chunk): no media or worker comes from anywhere else.
-    ["media-src", "'self'"],
+    // thread (jsQR, a same-origin chunk). The library's audio player (M19) plays a recording from the object store's signed
+    // link, so `media-src` names the same `MEDIA_ORIGINS` as `img-src` and nothing else; workers come from nowhere else.
+    ["media-src", "'self'", ...media],
     ["worker-src", "'self'"],
     ["manifest-src", "'self'"],
     ["frame-src", "'none'"],

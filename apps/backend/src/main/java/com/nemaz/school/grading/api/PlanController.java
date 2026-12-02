@@ -10,7 +10,7 @@ import com.nemaz.school.grading.application.MarklistModels.ComponentLinkRequest;
 import com.nemaz.school.grading.application.MarklistModels.PlanRequest;
 import com.nemaz.school.grading.application.MarklistModels.PlanUpdateRequest;
 import com.nemaz.school.grading.application.MarklistModels.PlanView;
-import com.nemaz.school.grading.application.PlanService;
+import com.nemaz.school.grading.application.AssessmentPlanService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -38,9 +38,9 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "grading-plans")
 public class PlanController {
 
-	private final PlanService plans;
+	private final AssessmentPlanService plans;
 
-	PlanController(PlanService plans) {
+	PlanController(AssessmentPlanService plans) {
 		this.plans = plans;
 	}
 

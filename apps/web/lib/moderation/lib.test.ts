@@ -74,6 +74,18 @@ describe("report form checks", () => {
     });
   });
 
+  it("can report a library resource, copyright included, and offers hide and remove for it", () => {
+    expect(REPORTABLE_TARGETS).toContain("LIBRARY_RESOURCE");
+    expect(QUEUE_TARGETS).toContain("LIBRARY_RESOURCE");
+    expect(reasonsFor("LIBRARY_RESOURCE")).toContain("COPYRIGHT");
+    expect(isContentTarget("LIBRARY_RESOURCE")).toBe(true);
+    expect(itemTypeKey("LIBRARY_RESOURCE")).toBe("LIBRARY_RESOURCE");
+    expect(checkReport({ type: "LIBRARY_RESOURCE", id: "r1" }, { reason: "COPYRIGHT", details: " mine " })).toEqual({
+      ok: true,
+      request: { targetType: "LIBRARY_RESOURCE", targetId: "r1", reasonCode: "COPYRIGHT", details: "mine" },
+    });
+  });
+
   it("offers hide and remove for them (the owner keeps the original)", () => {
     expect(isContentTarget("PORTFOLIO_ITEM")).toBe(true);
     expect(isContentTarget("ANNOUNCEMENT")).toBe(true);

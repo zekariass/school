@@ -7,7 +7,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /**
- * The one place that removes a student's marks for good: their results (with the rubric scores, which cascade) and period grades.
+ * The one place that removes a student's marks for good: their results (with the rubric scores, which cascade), period grades and quiz attempts (with their answers, which cascade).
  * Used by the data-subject erasure ({@link GradingDataSubject}) and by the retention purge ({@link GradingRetention}); both call it
  * inside a transaction that already read the legal holds under the shared hold lock and name the schools they must leave alone.
  */
@@ -28,6 +28,8 @@ class GradingRecords {
 				    or exists (select 1 from period_grades where student_id = :student and not (school_id = any(:skip))
 				                 and (cast(:only as uuid) is null or school_id = :only))
 				    or exists (select 1 from period_results where student_id = :student and not (school_id = any(:skip))
+				                 and (cast(:only as uuid) is null or school_id = :only))
+				    or exists (select 1 from quiz_attempts where student_id = :student and not (school_id = any(:skip))
 				                 and (cast(:only as uuid) is null or school_id = :only))""")
 			.param("student", studentId)
 			.param("only", onlySchool)
@@ -48,6 +50,14 @@ class GradingRecords {
 			.update();
 		this.jdbc.sql("""
 				delete from period_grades where student_id = :student and not (school_id = any(:skip))
+				  and (cast(:only as uuid) is null or school_id = :only)""")
+			.param("student", studentId)
+			.param("only", onlySchool)
+			.param("skip", skip)
+			.update();
+		// the quiz attempts (M18b); their answers go with them (on delete cascade)
+		this.jdbc.sql("""
+				delete from quiz_attempts where student_id = :student and not (school_id = any(:skip))
 				  and (cast(:only as uuid) is null or school_id = :only)""")
 			.param("student", studentId)
 			.param("only", onlySchool)

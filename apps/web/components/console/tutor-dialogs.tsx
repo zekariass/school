@@ -1,0 +1,94 @@
+"use client";
+
+import { GraduationCapIcon, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { FormDialog } from "@/components/school/form-dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { LIMITS, REASON_CODES, type ReasonCode } from "@/lib/tutors/types";
+import { FormField } from "./form-field";
+
+/**
+ * One decision of a tutor reviewer: a reason code from the API's list (never free text that a tutor could read), and,
+ * for a decision on a request, an internal note that only reviewers see. Everything typed stays in this dialog's state
+ * and goes nowhere but the one request.
+ */
+export function ReasonDialog({
+  title,
+  description,
+  confirmLabel,
+  showReason = true,
+  reasonRequired = true,
+  withNote = false,
+  icon = GraduationCapIcon,
+  pending,
+  error,
+  onSubmit,
+  onClose,
+}: {
+  title: string;
+  description: string;
+  confirmLabel: string;
+  /** False for a decision that needs no reason (VERIFY, an approval). */
+  showReason?: boolean;
+  reasonRequired?: boolean;
+  withNote?: boolean;
+  icon?: LucideIcon;
+  pending: boolean;
+  error: string | null;
+  onSubmit: (reasonCode: ReasonCode | "", note: string) => void;
+  onClose: () => void;
+}) {
+  const t = useTranslations("console.tutors");
+  const [reason, setReason] = useState<ReasonCode | "">("");
+  const [note, setNote] = useState("");
+  const [showErrors, setShowErrors] = useState(false);
+  const noteTooLong = note.trim().length > LIMITS.note;
+  const reasonMissing = showReason && reasonRequired && !reason;
+
+  return (
+    <FormDialog
+      icon={icon}
+      title={title}
+      description={description}
+      submitLabel={confirmLabel}
+      pending={pending}
+      error={error}
+      onClose={onClose}
+      onSubmit={() => {
+        setShowErrors(true);
+        if (reasonMissing || noteTooLong) return;
+        onSubmit(showReason ? reason : "", withNote ? note : "");
+      }}
+    >
+      {showReason ? (
+        <FormField label={t("reasonLabel")} error={showErrors && reasonMissing ? t("reasonRequired") : null}>
+          {(props) => (
+            <Select value={reason} onValueChange={(value) => setReason(value as ReasonCode)}>
+              <SelectTrigger {...props} className="w-full" data-testid="tutor-reason-select">
+                <SelectValue placeholder={t("reasonChoose")} />
+              </SelectTrigger>
+              <SelectContent>
+                {REASON_CODES.map((code) => (
+                  <SelectItem key={code} value={code}>
+                    {t(`reason.${code}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </FormField>
+      ) : null}
+      {withNote ? (
+        <FormField
+          label={t("decide.note")}
+          hint={t("decide.noteHint", { count: note.trim().length, max: LIMITS.note })}
+          error={noteTooLong ? t("decide.noteTooLong") : null}
+        >
+          {(props) => <Textarea {...props} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />}
+        </FormField>
+      ) : null}
+    </FormDialog>
+  );
+}

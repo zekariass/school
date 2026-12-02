@@ -1,7 +1,8 @@
-# Timetable module (`com.nemaz.school.timetable`, M37a)
+# Timetable module (`com.nemaz.school.timetable`, M37a and M37b)
 
-The school timetable, built by hand (D40: no generator), versioned, clash-free by database constraint and shipped **switched off**.
-Rule sources: `docs/Database_Design.md` §4.30, spec §134.1, `docs/Spec_Review.md` D29 and D40, `docs/as-built/M37a.md`.
+The school timetable, built by hand (D40: no generator), versioned, clash-free by database constraint and shipped **switched off**, and
+the annual academic plan (M37b, below). Rule sources: `docs/Database_Design.md` §4.30, spec §134.1, `docs/Spec_Review.md` D29 and D40,
+`docs/as-built/M37a.md` and `docs/as-built/M37b.md`.
 
 ## Switches
 
@@ -12,6 +13,7 @@ Rule sources: `docs/Database_Design.md` §4.30, spec §134.1, `docs/Spec_Review.
 | Setting `timetable.notify_guardians` (default on) | `R__20_definitions.sql` |
 | Notification types `TIMETABLE_PUBLISHED`, `TIMETABLE_LESSON_CHANGED` | `R__50_notification_types.sql`, both message bundles |
 | Calendar source `TIMETABLE` | `application.TimetableCalendarSource` |
+| Notification type `ACADEMIC_PLAN_PUBLISHED` (only when a plan asks for it) | `R__50_notification_types.sql` (`-- t2 academic plan`), both message bundles |
 
 A school without the flag answers 403 `timetable.feature_disabled` (after the permission check), contributes nothing to the calendar and
 gets no notification. `GET /schools/{id}/timetable/capabilities` answers `enabled=false` so that clients can hide menus.
@@ -50,7 +52,31 @@ gets no notification. `GET /schools/{id}/timetable/capabilities` answers `enable
    ACTIVE teachers of the version for a publication. Students are not pushed.
 8. **Audit** (`timetable.*`): ids, dates, types, codes and counts only.
 
+## The annual academic plan (M37b)
+
+`PlanService`, `AcademicPlanController` (`/schools/{id}/timetable/academic-plans`), `PlanNotifications`; tables `academic_plans` and
+`academic_plan_items`. Same switches as the timetable (feature `timetable`, permission `school.timetable.manage`, managers only: everybody
+else reads the plan through the calendar).
+
+1. **The plan is the source, the calendar module the only writer of `events`.** Publishing makes one all-day event per item through the
+   port `calendar.ManagedCalendarEvents` (`create`, `update`, `remove`, `audience`); never insert into `events` from here. The event's
+   zone is the plan's campus's (else the school's); items are inclusive Gregorian dates, never instants. The item's `event_id` is the link.
+2. **Idempotent.** Publishing a PUBLISHED plan reconciles: an item whose event exists is updated only when it differs (`Outcome.UNCHANGED`
+   writes nothing, no new row version), one without an event gets one. Editing, adding or removing an item of a PUBLISHED plan syncs its
+   event in the same transaction; unpublishing removes every event of the plan (soft delete, nobody is told) and clears the links;
+   archiving freezes the plan and keeps its events.
+3. **Events of a plan cannot be changed through the calendar** (`events.managed_by`, 409 `event.managed_elsewhere`, capabilities false):
+   the plan would only overwrite the change. Visibility is the calendar's own (`CalendarAccess.visible`): the school's staff, students and
+   guardians (ACTIVE link, not custody-restricted); a campus plan's events are CAMPUS events, a grade-level item's a GRADE_LEVEL event.
+4. **One PUBLISHED plan per school, academic year and campus** (`ux_academic_plan_one_published`, 409 `academic_plan.already_published`).
+5. **Notification: only when the plan asks** (`notify_on_publish`, default false) and only the first time it is published
+   (`AcademicPlanPublished`, ids only; `alreadyNotified` on the plan id, so unpublishing and publishing again tells nobody again):
+   `ACADEMIC_PLAN_PUBLISHED` with the school's name only, to the calendar's audience (guardians who allow notifications and active
+   staff, never students, never the publisher). The calendar's own `calendar.notify.*` settings are not used for these events.
+6. Audit `academic_plan.*` and `event.managed.*`: ids, types, dates and counts, never a title or a description. The plan tables hold no
+   personal data beyond the ids of the people who acted: the plan adds nothing to the module's M21b entry (`PersonalDataHooksGuardTest`).
+
 ## Not here (yet)
 
-The annual academic plan (M37b), rolls from timetable entries in `attendance` (`attendance_sessions.timetable_entry_id`), a home room
+Rolls from timetable entries in `attendance` (`attendance_sessions.timetable_entry_id`), a home room
 for a class, teacher and room constraints, a generator (D40), web and phone screens, and retention or erasure hooks (M21).

@@ -24,6 +24,8 @@ insert into feature_definitions (key, description, default_enabled) values
   ('grading',         'Grading: schemes, rubrics, assessments, results, the gradebook and period grades (P2)', false),
   -- t2 timetable (M37a): ships off, entitled from SCHOOL_BASIC (R__30)
   ('timetable',       'School timetable: bell schedules, rooms, weekly lessons, substitutions (P2)', false),
+  -- t2 idcards (M35): student numbers and ID cards; ships off, entitled from SCHOOL_BASIC (R__30)
+  ('idcards',         'Student numbers and ID cards: a number format, bulk numbering, card templates, cards with a QR credential (P2)', false),
   ('max_students',    'Capacity entitlement: maximum active students (limit_value)', true),
   ('storage_bytes',   'Capacity entitlement: media storage in bytes (limit_value)', true)
 on conflict (key) do update

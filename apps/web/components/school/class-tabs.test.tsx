@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Tabs, TabsList } from "@/components/ui/tabs";
 import { ClassTabTrigger, type ClassTabId } from "./class-tabs";
 
-const ALL: ClassTabId[] = ["points", "toolkit", "attendance", "absences", "feed", "portfolio", "roster", "teachers", "groups", "codes", "consent", "settings"];
+const ALL: ClassTabId[] = ["points", "toolkit", "attendance", "absences", "feed", "portfolio", "assignments", "grades", "roster", "teachers", "groups", "codes", "consent", "settings"];
 
 function render() {
   return renderToStaticMarkup(

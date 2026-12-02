@@ -66,6 +66,13 @@ on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
 
+-- t2 idcards (M35): own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('school.idcards.manage',          'idcards',       'Set the school''s student number format and number existing students, design ID card templates, issue, reissue and revoke student and staff cards, and print card batches (the student and their guardians read their own card without it)')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
 -- t5 library (M19): the permission of the digital library. Own statement so that other lanes' additions merge cleanly.
 insert into permissions (code, module, description) values
   ('school.library.manage',          'library',       'Manage the school''s digital library: see every resource of the school (drafts and taken-down ones too), edit, publish, take down and delete any of them, share with the whole school or the public, manage categories (school staff contribute and share with their own classes and grades without it)')
@@ -359,6 +366,13 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('COUNTRY_ADMIN', 'school.library.manage'),
   ('ORGANIZATION_ADMIN', 'school.library.manage'),
   ('SCHOOL_ADMIN', 'school.library.manage');
+
+-- t2 idcards (M35): every administrator who may grant SCHOOL_ADMIN (the same no-escalation rule as above)
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'school.idcards.manage'),
+  ('COUNTRY_ADMIN', 'school.idcards.manage'),
+  ('ORGANIZATION_ADMIN', 'school.idcards.manage'),
+  ('SCHOOL_ADMIN', 'school.idcards.manage');
 
 insert into role_permissions (role_code, permission_code)
 select role_code, permission_code from declared_role_permissions

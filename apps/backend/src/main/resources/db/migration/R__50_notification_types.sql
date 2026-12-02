@@ -72,7 +72,11 @@ insert into notification_types (code, category, default_channels, can_be_urgent,
   -- t1 assignments (M17a): generic texts, the school's name only: never the title, the instructions, the feedback or a child's name
   ('NEW_ASSIGNMENT',          'LEARNING',  '{IN_APP,PUSH}', false, true,  'New work was set for a class (to the addressed students and their guardians; the school''s name only)', true, false),
   ('ASSIGNMENT_RETURNED',     'LEARNING',  '{IN_APP,PUSH}', false, true,  'A teacher returned handed-in work or asked for a resubmission (to the student and their guardians; it never carries the feedback)', true, false),
-  ('ASSIGNMENT_DUE_SOON',     'LEARNING',  '{IN_APP,PUSH}', false, true,  'Work is due within a day and nothing was handed in yet (to the student and their guardians; once per assignment)', true, false)
+  ('ASSIGNMENT_DUE_SOON',     'LEARNING',  '{IN_APP,PUSH}', false, true,  'Work is due within a day and nothing was handed in yet (to the student and their guardians; once per assignment)', true, false),
+  -- t2 idcards (M35): a student was marked transferred or reinstated (to the guardians; the school's name only: never a destination, a date or a reason)
+  ('STUDENT_ENROLMENT_CHANGED','SCHOOL',    '{IN_APP,PUSH}', false, false, 'A child''s enrolment at a school changed (marked as transferred, or reinstated; to the guardians; the school''s name only)', false, false),
+  -- t2 academic plan (M37b): only when the plan asked for it, once, to the school's guardians and staff; the school's name only
+  ('ACADEMIC_PLAN_PUBLISHED', 'SCHOOL',    '{IN_APP,PUSH}', false, true,  'The school published its academic plan (to its guardians and staff, once, only when the plan asked for it; the school''s name only)', true, false)
 on conflict (code) do update
   set category = excluded.category,
       default_channels = excluded.default_channels,

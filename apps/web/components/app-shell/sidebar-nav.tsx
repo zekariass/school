@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpenCheckIcon,
   BookOpenIcon,
   CalendarClockIcon,
   CalendarDaysIcon,
@@ -9,7 +10,11 @@ import {
   FileUpIcon,
   FileTextIcon,
   HeartHandshakeIcon,
+  IdCardIcon,
   ImagesIcon,
+  LibraryBigIcon,
+  ScaleIcon,
+  GraduationCapIcon,
   PaletteIcon,
   ReceiptTextIcon,
   LayoutDashboardIcon,
@@ -27,6 +32,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFeesAvailable } from "@/components/fees/fees-ui";
+import { useIdCardsAvailable } from "@/components/idcards/use-idcards";
 import { useUnreadCount } from "@/components/messaging/use-messaging";
 import { Link, usePathname } from "@/i18n/navigation";
 import { unreadBadge } from "@/lib/messaging/inbox";
@@ -57,7 +63,12 @@ const ICONS: Record<NavId, LucideIcon> = {
   calendar: CalendarDaysIcon,
   fees: ReceiptTextIcon,
   timetable: CalendarClockIcon,
+  library: LibraryBigIcon,
+  curriculum: BookOpenCheckIcon,
+  idcards: IdCardIcon,
+  grading: GraduationCapIcon,
   policies: FileTextIcon,
+  dataGovernance: ScaleIcon,
 };
 
 /** Vertical list in the desktop sidebar, horizontal scroller on small screens. Only the items the caller may use. */
@@ -75,7 +86,9 @@ export function SidebarNav({
   const pathname = usePathname();
   // Fees ships off: the item appears only once the school has the feature (the API answers 403 `fee.feature_disabled` otherwise).
   const feesAvailable = useFeesAvailable({ enabled: allItems.includes("fees") }).data === true;
-  const items = allItems.filter((id) => id !== "fees" || feesAvailable);
+  // ID cards ship off too: the item appears once the school has the feature (403 `idcard.feature_disabled` otherwise).
+  const idcardsAvailable = useIdCardsAvailable({ enabled: allItems.includes("idcards") }).data === true;
+  const items = allItems.filter((id) => (id !== "fees" || feesAvailable) && (id !== "idcards" || idcardsAvailable));
   const base = `/s/${encodeURIComponent(school)}`;
   const hasMessages = items.includes("messages");
   const unreadMessages = useUnreadCount(hasMessages).data?.unread ?? 0;

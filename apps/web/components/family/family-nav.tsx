@@ -1,18 +1,27 @@
 "use client";
 
-import { CalendarDaysIcon, HomeIcon, ImagesIcon, MegaphoneIcon, MessageCircleIcon, ReceiptTextIcon, ShieldCheckIcon, type LucideIcon } from "lucide-react";
+import { CalendarDaysIcon, GraduationCapIcon, HomeIcon, ImagesIcon, MegaphoneIcon, MessageCircleIcon, NotebookPenIcon, ReceiptTextIcon, ShieldCheckIcon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAnnouncementSummary } from "@/components/announcements/use-announcements";
+import { useAssignmentsAvailable } from "@/components/assignments/use-assignments";
+import { useResultsAvailable } from "@/components/grading/use-grading";
 import { useFamilyHasFees } from "@/components/fees/use-family-has-fees";
 import { useUnreadCount } from "@/components/messaging/use-messaging";
+import { useQuery } from "@tanstack/react-query";
 import { Link, usePathname } from "@/i18n/navigation";
 import { badgeCount, badgeText } from "@/lib/announcements/view";
+import { familyKeys, fetchMyChildren } from "@/lib/family/queries";
+import { activeSchools } from "@/lib/family/schools";
 import { unreadBadge } from "@/lib/messaging/inbox";
 import { cn } from "@/lib/utils";
 
-const TABS: readonly { href: string; key: "family" | "portfolio" | "fees" | "announcements" | "messages" | "calendar" | "consent"; icon: LucideIcon }[] = [
+type TabKey = "family" | "portfolio" | "assignments" | "grades" | "fees" | "announcements" | "messages" | "calendar" | "consent";
+
+const TABS: readonly { href: string; key: TabKey; icon: LucideIcon }[] = [
   { href: "/family", key: "family", icon: HomeIcon },
   { href: "/family/portfolio", key: "portfolio", icon: ImagesIcon },
+  { href: "/family/assignments", key: "assignments", icon: NotebookPenIcon },
+  { href: "/family/grades", key: "grades", icon: GraduationCapIcon },
   { href: "/family/fees", key: "fees", icon: ReceiptTextIcon },
   { href: "/announcements", key: "announcements", icon: MegaphoneIcon },
   { href: "/messages", key: "messages", icon: MessageCircleIcon },
@@ -21,8 +30,10 @@ const TABS: readonly { href: string; key: "family" | "portfolio" | "fees" | "ann
 ];
 
 /**
- * Six pills (a seventh, Fees, only while the family has invoices): my children, the portfolio, announcements and messages (each with the number still unread), the calendar and
- * consent. It sits in the top bar (a row that scrolls sideways on a phone); the active pill is the soft brand colour.
+ * Six pills (up to eight where the school has assignments on and the family has invoices): my children, the portfolio, the
+ * children's work, fees, announcements and messages (each with the number still unread), the calendar and consent. It sits in
+ * the top bar (a row that scrolls sideways on a phone); the active pill is the soft brand colour. The work pill appears only
+ * when the API answered a child's list, the fees pill only while the family has invoices.
  */
 export function FamilyNav() {
   const t = useTranslations();
@@ -32,11 +43,18 @@ export function FamilyNav() {
   const messages = useUnreadCount();
   const unreadMessages = messages.data?.unread ?? 0;
   const messagesBadge = unreadBadge(unreadMessages);
+  // The children (and their schools) the guardian may see academics of: asked once, shared with the family pages.
+  const children = useQuery({ queryKey: familyKeys.children, queryFn: fetchMyChildren });
+  const targets = (children.data?.children ?? [])
+    .filter((c) => c.permissions.canViewAcademics)
+    .flatMap((c) => activeSchools(c).map((s) => ({ schoolId: s.schoolId, studentId: c.studentId })));
+  const assignmentsOn = useAssignmentsAvailable(targets);
+  const gradesOn = useResultsAvailable(targets.map((target) => target.schoolId));
   const hasFees = useFamilyHasFees();
   return (
     <nav aria-label={t("nav.primary")}>
       <ul className="flex flex-nowrap gap-1">
-        {TABS.filter((tab) => tab.key !== "fees" || hasFees).map((tab) => {
+        {TABS.filter((tab) => (tab.key !== "assignments" || assignmentsOn) && (tab.key !== "grades" || gradesOn) && (tab.key !== "fees" || hasFees)).map((tab) => {
           const active = tab.href === "/family" ? pathname === tab.href : pathname.startsWith(tab.href);
           return (
             <li key={tab.href} className="shrink-0">
@@ -49,7 +67,7 @@ export function FamilyNav() {
                 )}
               >
                 <tab.icon className={cn("size-5", active && "text-primary")} aria-hidden />
-                {tab.key === "family" ? t("nav.family") : tab.key === "portfolio" ? t("nav.portfolio") : tab.key === "fees" ? t("nav.fees") : tab.key === "announcements" ? t("nav.announcements") : tab.key === "messages" ? t("nav.messaging") : tab.key === "calendar" ? t("nav.calendar") : t("consent.title")}
+                {tab.key === "family" ? t("nav.family") : tab.key === "portfolio" ? t("nav.portfolio") : tab.key === "assignments" ? t("nav.assignments") : tab.key === "grades" ? t("nav.grades") : tab.key === "fees" ? t("nav.fees") : tab.key === "announcements" ? t("nav.announcements") : tab.key === "messages" ? t("nav.messaging") : tab.key === "calendar" ? t("nav.calendar") : t("consent.title")}
                 {tab.key === "announcements" && unread > 0 ? (
                   <span className="grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-xs leading-5 font-bold text-white" data-testid="family-announcements-badge">
                     {badgeText(unread)}

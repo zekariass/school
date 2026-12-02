@@ -225,6 +225,9 @@ public class AssessmentService {
 		if (row.status() == AssessmentStatus.PUBLISHED) {
 			throw ApiException.conflict("grading.assessment_published");
 		}
+		if (row.type() == AssessmentType.QUIZ && (r.maxScore() != null || r.rubricId() != null || r.gradingSchemeId() != null)) {
+			throw ApiException.conflict("grading.quiz_assessment_fixed"); // a quiz's maximum is the total of its questions
+		}
 		if (row.componentId() != null) {
 			requireMarksOpen(assessmentId);
 			if (r.academicPeriodId() != null && !r.academicPeriodId().equals(row.periodId())) {
@@ -282,6 +285,9 @@ public class AssessmentService {
 	public void delete(CurrentUser user, UUID schoolId, UUID classId, UUID assessmentId) {
 		ClassRights rights = this.access.classRights(user, schoolId, classId);
 		Row row = loadWritable(rights, assessmentId, true);
+		if (row.type() == AssessmentType.QUIZ) {
+			throw ApiException.conflict("grading.quiz_assessment_fixed"); // deleted with its quiz (DELETE quizzes/{id})
+		}
 		if (row.status() == AssessmentStatus.PUBLISHED) {
 			throw ApiException.conflict("grading.assessment_published");
 		}

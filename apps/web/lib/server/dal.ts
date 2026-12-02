@@ -141,6 +141,54 @@ export const getTimetableEnabled = cache(async (schoolId: string): Promise<boole
   }
 });
 
+/**
+ * Whether the school has the digital library switched on, for the workspace menu (the feature ships off: the API answers 403
+ * `library.feature_disabled` and no capabilities). Any failure is "no menu item", like the timetable's.
+ */
+export const getLibraryEnabled = cache(async (schoolId: string): Promise<boolean> => {
+  await connection();
+  try {
+    const api = await createServerApi();
+    const { data } = await api.GET("/api/v1/schools/{schoolId}/library/capabilities", { params: { path: { schoolId } } });
+    return data !== undefined;
+  } catch (error) {
+    unstable_rethrow(error);
+    return false;
+  }
+});
+
+/**
+ * Whether the school has grading switched on and the caller manages it, for the workspace menu (the feature ships off: the API
+ * answers 403 `grading.feature_disabled` or `enabled: false`). Any failure is "no menu item".
+ */
+export const getGradingManageEnabled = cache(async (schoolId: string): Promise<boolean> => {
+  await connection();
+  try {
+    const api = await createServerApi();
+    const { data } = await api.GET("/api/v1/schools/{schoolId}/grading/capabilities", { params: { path: { schoolId } } });
+    return data !== undefined && data.enabled && data.canManage;
+  } catch (error) {
+    unstable_rethrow(error);
+    return false;
+  }
+});
+
+/**
+ * Whether the school has the curriculum switched on, for the workspace menu (the feature ships off: `enabled` is false and
+ * other calls answer 403 `curriculum.feature_disabled`). Any failure is "no menu item".
+ */
+export const getCurriculumEnabled = cache(async (schoolId: string): Promise<boolean> => {
+  await connection();
+  try {
+    const api = await createServerApi();
+    const { data } = await api.GET("/api/v1/schools/{schoolId}/curriculum/capabilities", { params: { path: { schoolId } } });
+    return data?.enabled === true;
+  } catch (error) {
+    unstable_rethrow(error);
+    return false;
+  }
+});
+
 /** Permission codes the user holds at any scope. */
 export function permissionsOf(me: Me): Set<string> {
   return new Set(me.scopes.flatMap((s) => s.permissions));

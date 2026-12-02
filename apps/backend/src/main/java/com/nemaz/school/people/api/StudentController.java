@@ -100,6 +100,21 @@ public class StudentController {
 		return this.students.withdraw(CurrentUser.require(), schoolId, studentId, (r != null) ? r.reason() : null);
 	}
 
+	@PostMapping("/{studentId}/mark-transferred")
+	@Operation(operationId = "markStudentTransferred",
+			summary = "Marks the student TRANSFERRED (a status only, D39: the destination is not recorded; no request, consent or records package). In one transaction: the enrollment ends (leftOn, default today in the school's zone, not in the future; 400 student.invalid_left_date), class memberships end, login codes, the attendance credential and ID cards are revoked, the account is signed out everywhere, the guardians get one generic notification (the school's name only) and the audit row records who did it. Guardian links and the child's identity are untouched. 409 student.not_enrolled when the student is not enrolled. school.students.manage; unpaid fees never block it")
+	public StudentView markTransferred(@PathVariable UUID schoolId, @PathVariable UUID studentId,
+			@Valid @RequestBody(required = false) MarkTransferredRequest r) {
+		return this.students.markTransferred(CurrentUser.require(), schoolId, studentId, (r != null) ? r.leftOn() : null);
+	}
+
+	@PostMapping("/{studentId}/reinstate")
+	@Operation(operationId = "reinstateStudent",
+			summary = "Undoes a transfer: the student is ACTIVE again (audited). Class memberships, login codes and cards are added again by hand. 409 student.not_transferred, student.already_enrolled (another live enrollment in the school) or student.limit_reached. school.students.manage")
+	public StudentView reinstate(@PathVariable UUID schoolId, @PathVariable UUID studentId) {
+		return this.students.reinstate(CurrentUser.require(), schoolId, studentId);
+	}
+
 	@PostMapping("/{studentId}/password")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Operation(operationId = "setStudentPassword",
@@ -143,6 +158,10 @@ public class StudentController {
 			@Size(max = 64, message = "validation.tooLong") String studentNumber, UUID campusId,
 			@Size(max = 31, message = "validation.tooLong") String username, Map<String, Object> avatarConfig,
 			LocalDate admissionOn) {
+	}
+
+	public record MarkTransferredRequest(
+			@Schema(description = "The day the student left, in the school's calendar (default today; not in the future)") LocalDate leftOn) {
 	}
 
 	public record WithdrawRequest(@Size(max = 200, message = "validation.tooLong") String reason) {
