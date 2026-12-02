@@ -1,13 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeftIcon, PaletteIcon } from "lucide-react";
+import { ArrowLeftIcon, GaugeIcon, PaletteIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { AttendanceHistory } from "@/components/attendance/attendance-history";
 import { StudentAvatar } from "@/components/school/student-avatar";
 import { StudentPointsView } from "@/components/points/student-points-view";
 import { Link } from "@/i18n/navigation";
+import { familyProgressPath } from "@/lib/curriculum/paths";
 import { familyPortfolioPath } from "@/lib/portfolio/paths";
 import { errorMessage } from "@/lib/console/errors";
 import { fetchMyChildren, familyKeys } from "@/lib/family/queries";
@@ -71,6 +72,16 @@ export function ChildDetail({ studentId }: { studentId: string }) {
         >
           <PaletteIcon className="size-4" aria-hidden />
           {t("portfolioLink", { name: child.givenName || child.displayName })}
+        </Link>
+      ) : null}
+      {child.permissions.canViewAcademics ? (
+        <Link
+          href={familyProgressPath(child.studentId)}
+          className="inline-flex min-h-11 items-center gap-2 self-start rounded-xl border px-4 text-sm font-semibold hover:bg-accent"
+          data-testid="child-progress-link"
+        >
+          <GaugeIcon className="size-4" aria-hidden />
+          {t("progressLink", { name: child.givenName || child.displayName })}
         </Link>
       ) : null}
       {child.permissions.canViewAcademics ? <FamilyTimetableLink schoolIds={child.schools.map((s) => s.schoolId)} studentId={child.studentId} /> : null}

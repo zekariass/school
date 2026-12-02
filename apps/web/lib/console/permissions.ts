@@ -21,6 +21,8 @@ export const P = {
   analyticsRead: "platform.analytics.read",
   // M25 (T4): the review of tutor verification requests and listings, held at PLATFORM scope.
   tutorsReview: "platform.tutors.review",
+  // M16b (T1): the curriculum editor (education systems, versions, content, the CSV import), held at PLATFORM scope.
+  curriculumManage: "platform.curriculum.manage",
 } as const;
 
 export type SectionId =
@@ -28,6 +30,7 @@ export type SectionId =
   | "organizations"
   | "featureFlags"
   | "settings"
+  | "curriculum"
   | "audit"
   | "moderation"
   | "safeguarding"
@@ -55,6 +58,8 @@ export const SECTIONS: readonly Section[] = [
   { id: "organizations", group: "configuration", href: "/platform/organizations", anyOf: [P.organizationsManage] },
   { id: "featureFlags", group: "configuration", href: "/platform/feature-flags", anyOf: [P.featuresManage] },
   { id: "settings", group: "configuration", href: "/platform/settings", anyOf: [P.settingsManage, P.schoolSettingsManage] },
+  // The curriculum editor: education systems, their versions and content, and the CSV import (platform administrators).
+  { id: "curriculum", group: "configuration", href: "/platform/curriculum", anyOf: [P.curriculumManage] },
   { id: "audit", group: "operations", href: "/platform/audit-log", anyOf: [P.auditRead] },
   // The platform moderation queue: platform moderators (the API keeps the school queues apart).
   { id: "moderation", group: "safety", href: "/platform/moderation", anyOf: [P.moderationManage] },

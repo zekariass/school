@@ -34,6 +34,7 @@ export const SP = {
   feesManage: "school.fees.manage",
   timetableManage: "school.timetable.manage",
   libraryManage: "school.library.manage",
+  curriculumManage: "school.curriculum.manage",
   idcardsManage: "school.idcards.manage",
   gradingManage: "school.grading.manage",
 } as const;
@@ -106,6 +107,7 @@ export type NavId =
   | "fees"
   | "timetable"
   | "library"
+  | "curriculum"
   | "idcards"
   | "grading"
   | "policies";
@@ -115,6 +117,8 @@ export interface NavOptions {
   timetableEnabled?: boolean;
   /** Whether the school has the digital library on (`GET .../library/capabilities` answers 200; the feature ships off). */
   libraryEnabled?: boolean;
+  /** Whether the school has the curriculum on (`GET .../curriculum/capabilities` says `enabled`; the feature ships off). */
+  curriculumEnabled?: boolean;
   /** Whether the school has grading on (`GET .../grading/capabilities` says `enabled`; the feature ships off). */
   gradingEnabled?: boolean;
 }
@@ -159,6 +163,8 @@ export function navItems(access: SchoolAccess, options: NavOptions = {}): NavId[
   if (options.timetableEnabled && canOpenTimetable(access)) items.push("timetable");
   // The digital library: members who work at the school and library managers, and only where the school has it on.
   if (options.libraryEnabled && canOpenLibrary(access)) items.push("library");
+  // Curriculum settings (the system, the adopted versions, the mapping of grades and subjects): holders of `school.curriculum.manage`, where the school has it on.
+  if (options.curriculumEnabled && can(SP.curriculumManage)) items.push("curriculum");
   // ID cards and student numbers: holders of `school.idcards.manage`. The menu hides the item while the school has the feature off
   // (`useIdCardsAvailable`): the API answers 403 `idcard.feature_disabled` then.
   if (can(SP.idcardsManage)) items.push("idcards");
@@ -284,6 +290,7 @@ export const NAV_PATH: Record<NavId, string> = {
   fees: "fees",
   timetable: "timetable",
   library: "library",
+  curriculum: "curriculum",
   idcards: "id-cards",
   grading: "grading",
   policies: "policies",

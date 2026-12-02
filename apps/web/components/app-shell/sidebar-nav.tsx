@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpenCheckIcon,
   BookOpenIcon,
   CalendarClockIcon,
   CalendarDaysIcon,
@@ -62,6 +63,7 @@ const ICONS: Record<NavId, LucideIcon> = {
   fees: ReceiptTextIcon,
   timetable: CalendarClockIcon,
   library: LibraryBigIcon,
+  curriculum: BookOpenCheckIcon,
   idcards: IdCardIcon,
   grading: GraduationCapIcon,
   policies: FileTextIcon,
