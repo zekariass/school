@@ -84,8 +84,14 @@ public class TutorProfileService {
 
 	private final Clock clock;
 
+	private final TutorDirectoryData directory;
+
+	private final ListingRevision revisions;
+
 	TutorProfileService(JdbcClient jdbc, TutorAccess access, TutorVerificationService verification, MediaService media, RateLimiter limiter,
-			CountryResolver countries, AuditLog audit, Clock clock) {
+			CountryResolver countries, AuditLog audit, Clock clock, TutorDirectoryData directory, ListingRevision revisions) {
+		this.directory = directory;
+		this.revisions = revisions;
 		this.jdbc = jdbc;
 		this.access = access;
 		this.verification = verification;
@@ -208,7 +214,7 @@ public class TutorProfileService {
 		ListingStatus listing = (listingText && p.listing() == ListingStatus.LISTED) ? ListingStatus.PENDING_REVIEW : p.listing();
 		this.jdbc.sql("""
 				update tutor_profiles set country_code = :country, headline = :headline, bio = :bio, years_experience = :years, photo_media_id = :photo,
-				       listing_content_rev = listing_content_rev + :bump, listing_status = :listing,
+				       listing_content_rev = listing_content_rev + :bump, listing_status = :listing, last_active_at = :now,
 				       listing_submitted_at = case when :listing = 'PENDING_REVIEW' and listing_status <> 'PENDING_REVIEW' then :now else listing_submitted_at end,
 				       updated_at = :now, version = version + 1
 				 where user_id = :id""")
@@ -241,16 +247,36 @@ public class TutorProfileService {
 		if (names.size() > SUBJECTS_MAX) {
 			throw ApiException.badRequest("tutor.subject_invalid");
 		}
-		this.jdbc.sql("delete from tutor_subjects where tutor_id = :t").param("t", p.userId()).update();
-		for (String name : names.values()) {
-			this.jdbc.sql("insert into tutor_subjects (id, tutor_id, subject_name) values (:id, :t, :n)")
-				.param("id", Ids.newId())
-				.param("t", p.userId())
-				.param("n", name)
-				.update();
+		// rows with the same name (ignoring case) stay, with their curriculum link; only a change of the words reaches the reviewers
+		Map<String, DirectoryRow> existing = new LinkedHashMap<>();
+		for (TutorDirectoryData.SubjectRow row : this.directory.subjectRows(p.userId())) {
+			existing.put(row.name().toLowerCase(Locale.ROOT), new DirectoryRow(row.id(), row.name()));
+		}
+		boolean wordsChanged = false;
+		for (Map.Entry<String, String> e : names.entrySet()) {
+			DirectoryRow row = existing.remove(e.getKey());
+			if (row == null) {
+				this.jdbc.sql("insert into tutor_subjects (id, tutor_id, subject_name) values (:id, :t, :n)")
+					.param("id", Ids.newId())
+					.param("t", p.userId())
+					.param("n", e.getValue())
+					.update();
+				wordsChanged = true;
+			}
+			else if (!row.name().equals(e.getValue())) {
+				this.jdbc.sql("update tutor_subjects set subject_name = :n where id = :id").param("n", e.getValue()).param("id", row.id()).update();
+				wordsChanged = true;
+			}
+		}
+		for (DirectoryRow gone : existing.values()) {
+			this.jdbc.sql("delete from tutor_subjects where id = :id").param("id", gone.id()).update();
+			wordsChanged = true;
+		}
+		if (wordsChanged) {
+			this.revisions.textChanged(p.userId(), this.clock.instant());
 		}
 		this.audit.record(AuditEntry.of("tutor.subjects.update", AuditOutcome.SUCCESS).target("tutor", p.userId()).metadata("count", names.size()));
-		return view(p, false);
+		return view(this.access.require(p.userId(), false), false);
 	}
 
 	public ProfileView replaceLanguages(CurrentUser user, LanguagesRequest r) {
@@ -371,6 +397,9 @@ public class TutorProfileService {
 		}
 	}
 
+	private record DirectoryRow(UUID id, String name) {
+	}
+
 	private record QualificationRow(UUID id, QualificationType type, String title, String institution, Integer year, UUID documentMediaId) {
 	}
 
@@ -416,11 +445,16 @@ public class TutorProfileService {
 
 	// --- views -------------------------------------------------------------------------------------
 
+	/** The caller's own view of a profile (also used by the directory settings of {@link TutorListingService}). */
+	ProfileView viewOf(Profile p) {
+		return view(p, false);
+	}
+
 	private ProfileView view(Profile p, boolean returnedToReview) {
-		List<SubjectView> subjects = this.jdbc.sql("select id, subject_name from tutor_subjects where tutor_id = :t order by lower(subject_name), id")
-			.param("t", p.userId())
-			.query((rs, row) -> new SubjectView(Rows.uuid(rs, "id"), rs.getString("subject_name")))
-			.list();
+		List<SubjectView> subjects = this.directory.subjectRows(p.userId())
+			.stream()
+			.map((r) -> new SubjectView(r.id(), r.name(), r.curriculumSubjectId(), r.levelFromId(), r.levelToId()))
+			.toList();
 		List<LanguageView> languages = this.jdbc.sql("select language_code, proficiency from tutor_languages where tutor_id = :t order by language_code")
 			.param("t", p.userId())
 			.query((rs, row) -> new LanguageView(rs.getString("language_code"), Proficiency.valueOf(rs.getString("proficiency"))))
@@ -434,7 +468,8 @@ public class TutorProfileService {
 					QualificationStatus.valueOf(rs.getString("verification_status")), rs.getString("reason_code")))
 			.list();
 		return new ProfileView(p.userId(), p.countryCode(), p.headline(), p.bio(), p.yearsExperience(), p.photoMediaId(), p.verification(), p.verifiedAt(),
-				p.listing(), p.listingReasonCode(), p.listedAt(), p.contentRev(), subjects, languages, qualifications, returnedToReview);
+				p.listing(), p.listingReasonCode(), p.listedAt(), p.contentRev(), subjects, languages, qualifications, returnedToReview,
+				this.directory.settings(p.userId()), this.directory.locations(p.userId()), this.directory.availability(p.userId(), false));
 	}
 
 	// --- helpers -----------------------------------------------------------------------------------
