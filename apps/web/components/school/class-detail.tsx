@@ -15,6 +15,7 @@ import { fetchClass, sk } from "@/lib/school/queries";
 import { ClassAbsencesTab } from "@/components/attendance/class-absences-tab";
 import { ClassAttendanceTab } from "@/components/attendance/class-attendance-tab";
 import { ClassAssignmentsTab, useAssignmentsTab } from "@/components/assignments/class-assignments-tab";
+import { ClassGradesTab, useGradesTab } from "@/components/grading/class-grades-tab";
 import { ClassFeedTab } from "@/components/feed/class-feed-tab";
 import { ClassPortfolioTab } from "@/components/portfolio/class-portfolio-tab";
 import { ClassPointsTab } from "@/components/points/class-points-tab";
@@ -39,6 +40,8 @@ export function ClassDetail({ classId, initialTab, initialDate, initialSlot }: {
   const cls = useQuery({ queryKey: sk.classOne(school.id, classId), queryFn: () => fetchClass(school.id, classId) });
   // The Assignments tab exists only where the API says the school has assignments on (a 403 `assignments.feature_disabled` hides it).
   const assignmentsOn = useAssignmentsTab(school.id, classId);
+  // The Grades tab likewise exists only where the API says the school has grading on (a 403 `grading.feature_disabled` hides it).
+  const gradesOn = useGradesTab(school.id, classId);
 
   if (cls.isPending) return <LoadingRows rows={4} />;
   if (cls.isError) {
@@ -58,6 +61,7 @@ export function ClassDetail({ classId, initialTab, initialDate, initialSlot }: {
     "feed",
     "portfolio",
     ...(assignmentsOn ? ["assignments"] : []),
+    ...(gradesOn ? ["grades"] : []),
     ...(points.canUse ? ["points", "toolkit"] : []),
     ...(attendance.canView ? ["attendance", "absences"] : []),
     "roster",
@@ -103,6 +107,7 @@ export function ClassDetail({ classId, initialTab, initialDate, initialSlot }: {
           <ClassTabTrigger id="feed" label={t("tabs.feed")} testId="tab-feed" />
           <ClassTabTrigger id="portfolio" label={t("tabs.portfolio")} testId="tab-portfolio" />
           {assignmentsOn ? <ClassTabTrigger id="assignments" label={t("tabs.assignments")} testId="tab-assignments" /> : null}
+          {gradesOn ? <ClassTabTrigger id="grades" label={t("tabs.grades")} testId="tab-grades" /> : null}
           <ClassTabTrigger id="roster" label={t("tabs.roster")} />
           <ClassTabTrigger id="teachers" label={t("tabs.teachers")} />
           {abilities.canTeach ? <ClassTabTrigger id="groups" label={t("tabs.groups")} /> : null}
@@ -139,6 +144,11 @@ export function ClassDetail({ classId, initialTab, initialDate, initialSlot }: {
         {assignmentsOn ? (
           <TabsContent value="assignments" className="pt-4">
             <ClassAssignmentsTab classId={classId} subjectIds={data.subjectIds} membership={data} />
+          </TabsContent>
+        ) : null}
+        {gradesOn ? (
+          <TabsContent value="grades" className="pt-4">
+            <ClassGradesTab cls={data} />
           </TabsContent>
         ) : null}
         <TabsContent value="roster" className="pt-4">

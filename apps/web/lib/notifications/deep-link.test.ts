@@ -93,6 +93,19 @@ describe("resolveDeepLink", () => {
     });
   });
 
+  describe("results links", () => {
+    const schoolId = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f01";
+
+    it("opens the results of the notification's school (the page works out student or guardian)", () => {
+      expect(resolveDeepLink({ path: "/grades" }, { schoolId })).toBe(`/grades/${schoolId}`);
+    });
+
+    it("falls back to the student's own list without a valid school", () => {
+      expect(resolveDeepLink({ path: "/grades" })).toBe("/grades");
+      expect(resolveDeepLink({ path: "/grades" }, { schoolId: "../x" })).toBe("/grades");
+    });
+  });
+
   describe("fee links", () => {
     const id = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f0b";
 
