@@ -323,7 +323,7 @@ class AuthorizationMatrixTest {
 						"context", Map.of("type", "ORGANIZATION", "id", f.organization())),
 				allow(201, PLATFORM_ADMIN, COUNTRY_ADMIN_ET)));
 		cases.add(new Case("POST upload for a purpose without a policy", HttpMethod.POST, (f) -> "/api/v1/media/uploads",
-				(f) -> Map.of("purpose", "SUBMISSION", "filename", "x.jpg", "mimeType", "image/jpeg", "sizeBytes", 1000,
+				(f) -> Map.of("purpose", "LIBRARY", "filename", "x.jpg", "mimeType", "image/jpeg", "sizeBytes", 1000,
 						"context", Map.of("type", "SCHOOL", "id", f.schoolA())),
 				allow(403)));
 		cases.add(new Case("GET READY branding media", HttpMethod.GET,
@@ -781,6 +781,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(timetableCases());
 		cases.addAll(curriculumCases());
 		cases.addAll(feesCases());
+		cases.addAll(assignmentCases());
 		return cases;
 	}
 
@@ -3660,6 +3661,166 @@ class AuthorizationMatrixTest {
 				(f) -> "/api/v1/payments/" + paymentOfGuardianA1() + "/confirm", null, allow(200, GUARDIAN_A1), 404));
 		cases.add(new Case("GET payment reconciliation report", HttpMethod.GET,
 				(f) -> PLATFORM + "/payments/reconciliation.csv?from=2026-12-01&to=2026-12-01", null, allow(200, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	// ---- t1 assignments (M17a) --------------------------------------------------------------------------------
+
+	/** Assignments are part of SCHOOL_BASIC and up and ship off: school A gets that plan and the flag for the cases (removed after the run). */
+	private void ensureAssignments(Fixture f) {
+		boolean has = this.jdbc.queryForObject("select exists (select 1 from subscriptions where school_id = ? and status = 'ACTIVE')", Boolean.class,
+				f.schoolA());
+		if (!has) {
+			this.jdbc.update("insert into subscriptions (plan_id, subscriber_type, school_id, status) "
+					+ "select id, 'SCHOOL', ?, 'ACTIVE' from subscription_plans where code = 'SCHOOL_BASIC'", f.schoolA());
+			this.portfolioPlanAdded = true;
+		}
+		this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'assignments', 'SCHOOL', ?, true "
+				+ "where not exists (select 1 from feature_overrides where feature_key = 'assignments' and scope_type = 'SCHOOL' and school_id = ?)",
+				f.schoolA(), f.schoolA());
+		this.jdbc.update("insert into class_subjects (class_id, subject_id, school_id) values (?, ?, ?) on conflict do nothing", f.class8A(), f.subjectA(),
+				f.schoolA());
+		this.caches.getCache("school-configuration").clear();
+	}
+
+	/** A fresh assignment of class 8A (subject Mathematics, which the subject teacher reviews), due in ten days, in the given status. */
+	private UUID asg(Fixture f, String status) {
+		ensureAssignments(f);
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into assignments (id, school_id, class_id, subject_id, created_by, assignment_type, title, instructions, status, due_at, publish_at,
+				  published_at, max_attempts)
+				values (?, ?, ?, ?, ?, 'HOMEWORK', 'Matrix assignment', 'x', ?, now() + interval '10 days',
+				  case when ? = 'SCHEDULED' then now() + interval '1 day' end, case when ? in ('DRAFT', 'SCHEDULED') then null else now() end, 2)""", id,
+				f.schoolA(), f.class8A(), f.subjectA(), userOf(TEACHER_LEAD_A), status, status, status);
+		return id;
+	}
+
+	/** An attempt of student A1 at the assignment in the given status (SUBMITTED, DRAFT, MISSING). */
+	private UUID asgSubmission(Fixture f, UUID assignment, String status) {
+		UUID id = Ids.newId();
+		boolean draft = "DRAFT".equals(status);
+		this.jdbc.update("""
+				insert into assignment_submissions (id, assignment_id, school_id, student_id, status, text_content, created_by, submitted_by, submitted_at,
+				  marked_by)
+				values (?, ?, ?, ?, ?, 'matrix work', ?, ?, ?, ?)""", id, assignment, f.schoolA(), userOf(STUDENT_A1), status, userOf(STUDENT_A1),
+				draft ? null : userOf(STUDENT_A1), draft ? null : java.sql.Timestamp.from(java.time.Instant.now()),
+				"MISSING".equals(status) ? userOf(TEACHER_LEAD_A) : null);
+		return id;
+	}
+
+	List<Case> assignmentCases() {
+		List<Case> cases = new ArrayList<>();
+		String api = SCHOOLS;
+		Name[] teachers = { TEACHER_LEAD_A, TEACHER_SUBJECT_A };
+		// people who see a published assignment of class 8A without being able to change it: the managers, the student, the guardian
+		Name[] seeOnly = concat(SCHOOL_A_MANAGERS, new Name[] { STUDENT_A1, GUARDIAN_A1 });
+		Name[] seeAll = concat(teachers, seeOnly);
+
+		// --- setting assignments: the lead (any subject), the subject teacher (their subject only)
+		cases.add(school("POST create an assignment without a subject (the lead)", HttpMethod.POST, (f) -> {
+			ensureAssignments(f);
+			return api + f.schoolA() + "/assignments";
+		}, (f) -> Map.of("classId", f.class8A(), "assignmentType", "HOMEWORK", "title", "Matrix"), 201, new Name[] { TEACHER_LEAD_A },
+				new Name[] { TEACHER_SUBJECT_A }, seeOnly));
+		cases.add(school("POST create an assignment of the class's subject (the lead, the subject teacher)", HttpMethod.POST, (f) -> {
+			ensureAssignments(f);
+			return api + f.schoolA() + "/assignments";
+		}, (f) -> Map.of("classId", f.class8A(), "subjectId", f.subjectA(), "assignmentType", "HOMEWORK", "title", "Matrix", "mode", "PUBLISH"), 201,
+				teachers, seeOnly));
+		cases.add(school("PATCH an assignment (its reviewing teachers)", HttpMethod.PATCH,
+				(f) -> api + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED"), (f) -> Map.of("title", "Edited"), 200, teachers, seeOnly));
+		cases.add(school("POST publish a draft (its reviewing teachers; a draft is invisible to everybody else)", HttpMethod.POST,
+				(f) -> api + f.schoolA() + "/assignments/" + asg(f, "DRAFT") + "/publish", null, 200, teachers));
+		cases.add(school("POST close an assignment", HttpMethod.POST, (f) -> api + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED") + "/close", null, 200,
+				teachers, seeOnly));
+		cases.add(school("POST reopen an assignment", HttpMethod.POST, (f) -> api + f.schoolA() + "/assignments/" + asg(f, "CLOSED") + "/reopen", null, 200,
+				teachers, seeOnly));
+		cases.add(school("POST archive an assignment", HttpMethod.POST, (f) -> api + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED") + "/archive", null,
+				200, teachers, seeOnly));
+		cases.add(school("DELETE a draft assignment", HttpMethod.DELETE, (f) -> api + f.schoolA() + "/assignments/" + asg(f, "DRAFT"), null, 204, teachers));
+
+		// --- reading assignments: the teachers, the managers, the addressed students and their guardians; never classmates or other classes
+		cases.add(school("GET an assignment", HttpMethod.GET, (f) -> api + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED"), null, 200, seeAll));
+		cases.add(school("GET a draft assignment (its reviewing teachers only)", HttpMethod.GET, (f) -> api + f.schoolA() + "/assignments/" + asg(f, "DRAFT"),
+				null, 200, teachers));
+		cases.add(school("GET the assignments of a class", HttpMethod.GET, (f) -> {
+			ensureAssignments(f);
+			return api + f.schoolA() + "/classes/" + f.class8A() + "/assignments";
+		}, null, 200, seeAll));
+		cases.add(school("GET the assignments of a student (the student and their guardians)", HttpMethod.GET, (f) -> {
+			ensureAssignments(f);
+			return api + f.schoolA() + "/students/" + userOf(STUDENT_A1) + "/assignments";
+		}, null, 200, new Name[] { STUDENT_A1, GUARDIAN_A1 }));
+
+		// --- handing in work: the student, or their guardian for them
+		cases.add(school("POST hand in work for oneself (a student; a teacher or manager is told it is not theirs)", HttpMethod.POST, (f) -> {
+			return api + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED") + "/submissions";
+		}, (f) -> Map.of("clientOpId", Ids.newId(), "textContent", "matrix work", "mode", "SUBMIT"), 201, new Name[] { STUDENT_A1 },
+				new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A, GUARDIAN_A1 }, SCHOOL_A_MANAGERS));
+		cases.add(school("POST hand in work for a child (the child or their guardian)", HttpMethod.POST,
+				(f) -> api + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED") + "/submissions",
+				(f) -> Map.of("clientOpId", Ids.newId(), "studentId", userOf(STUDENT_A1), "textContent", "matrix work", "mode", "SUBMIT"), 201,
+				new Name[] { STUDENT_A1, GUARDIAN_A1 }, teachers, SCHOOL_A_MANAGERS));
+		cases.add(school("GET the roster of an assignment (its reviewing teachers)", HttpMethod.GET,
+				(f) -> api + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED") + "/submissions", null, 200, teachers, seeOnly));
+		cases.add(school("GET the attempts of a student (what the caller may read of them)", HttpMethod.GET,
+				(f) -> api + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED") + "/students/" + userOf(STUDENT_A1) + "/submissions", null, 200, seeAll));
+		cases.add(school("GET a handed-in attempt (the student, their guardian, the reviewing teachers)", HttpMethod.GET, (f) -> {
+			UUID a = asg(f, "PUBLISHED");
+			return api + f.schoolA() + "/assignments/" + a + "/submissions/" + asgSubmission(f, a, "SUBMITTED");
+		}, null, 200, new Name[] { STUDENT_A1, GUARDIAN_A1, TEACHER_LEAD_A, TEACHER_SUBJECT_A }));
+		cases.add(school("GET a draft attempt (the student and their guardian only)", HttpMethod.GET, (f) -> {
+			UUID a = asg(f, "PUBLISHED");
+			return api + f.schoolA() + "/assignments/" + a + "/submissions/" + asgSubmission(f, a, "DRAFT");
+		}, null, 200, new Name[] { STUDENT_A1, GUARDIAN_A1 }));
+		cases.add(school("PATCH a draft attempt (the student or their guardian)", HttpMethod.PATCH, (f) -> {
+			UUID a = asg(f, "PUBLISHED");
+			return api + f.schoolA() + "/assignments/" + a + "/submissions/" + asgSubmission(f, a, "DRAFT");
+		}, (f) -> Map.of("textContent", "edited"), 200, new Name[] { STUDENT_A1, GUARDIAN_A1 }));
+		cases.add(school("POST submit a draft attempt (the student or their guardian)", HttpMethod.POST, (f) -> {
+			UUID a = asg(f, "PUBLISHED");
+			return api + f.schoolA() + "/assignments/" + a + "/submissions/" + asgSubmission(f, a, "DRAFT") + "/submit";
+		}, null, 200, new Name[] { STUDENT_A1, GUARDIAN_A1 }));
+
+		// --- reviewing: the assignment's reviewing teachers
+		cases.add(school("POST review a handed-in attempt (its reviewing teachers)", HttpMethod.POST, (f) -> {
+			UUID a = asg(f, "PUBLISHED");
+			return api + f.schoolA() + "/assignments/" + a + "/submissions/" + asgSubmission(f, a, "SUBMITTED") + "/review";
+		}, (f) -> Map.of("action", "RETURN", "feedback", "well done"), 200, teachers, new Name[] { STUDENT_A1, GUARDIAN_A1 }, SCHOOL_A_MANAGERS));
+		cases.add(school("PUT mark a student as missing (the reviewing teachers)", HttpMethod.PUT,
+				(f) -> api + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED") + "/students/" + userOf(STUDENT_A1) + "/mark",
+				(f) -> Map.of("status", "MISSING"), 200, teachers, seeOnly));
+		cases.add(school("DELETE the mark of a student", HttpMethod.DELETE, (f) -> {
+			UUID a = asg(f, "PUBLISHED");
+			asgSubmission(f, a, "MISSING");
+			return api + f.schoolA() + "/assignments/" + a + "/students/" + userOf(STUDENT_A1) + "/mark";
+		}, null, 204, teachers, seeOnly));
+
+		// --- learning objectives (the curriculum tagging port; the assignment decides who reads and who tags)
+		cases.add(school("GET the objectives of an assignment (whoever reads the assignment)", HttpMethod.GET, (f) -> {
+			ensureAssignments(f);
+			return api + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED") + "/objectives";
+		}, null, 200, seeAll));
+		cases.add(school("PUT the objectives of an assignment (its reviewing teachers)", HttpMethod.PUT, (f) -> {
+			UUID a = asg(f, "PUBLISHED");
+			this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'curriculum', 'SCHOOL', ?, true "
+					+ "where not exists (select 1 from feature_overrides where feature_key = 'curriculum' and school_id = ?)", f.schoolA(), f.schoolA());
+			this.caches.getCache("school-configuration").clear();
+			return api + f.schoolA() + "/assignments/" + a + "/objectives";
+		}, (f) -> Map.of("objectiveIds", List.of()), 200, teachers, seeOnly));
+
+		// --- files: teachers who set work upload assignment files, students and guardians upload their work
+		cases.add(new Case("POST upload for an assignment (the school's teachers who set work)", HttpMethod.POST, (f) -> {
+			ensureAssignments(f);
+			return "/api/v1/media/uploads";
+		}, (f) -> Map.of("purpose", "ASSIGNMENT", "filename", "sheet.pdf", "mimeType", "application/pdf", "sizeBytes", 1000, "context",
+				Map.of("type", "SCHOOL", "id", f.schoolA())), allow(201, TEACHER_LEAD_A, TEACHER_SUBJECT_A, TEACHER_OTHER_A)));
+		cases.add(new Case("POST upload for a submission (the school's students and their guardians)", HttpMethod.POST, (f) -> {
+			ensureAssignments(f);
+			return "/api/v1/media/uploads";
+		}, (f) -> Map.of("purpose", "SUBMISSION", "filename", "work.jpg", "mimeType", "image/jpeg", "sizeBytes", 1000, "context",
+				Map.of("type", "SCHOOL", "id", f.schoolA())), allow(201, STUDENT_A1, STUDENT_A2, STUDENT_FORMER_A, GUARDIAN_A1, GUARDIAN_OF_A2)));
 		return cases;
 	}
 

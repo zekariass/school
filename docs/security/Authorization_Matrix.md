@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 536 |
-| Endpoints with at least one matrix case | 525 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 557 |
+| Endpoints with at least one matrix case | 546 |
 | Endpoints outside the matrix on the justified allow-list | 11 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 24 |
-| Matrix cases | 593 (547 in the main suite, 46 in the moderation and safeguarding suite) |
+| Matrix cases | 620 (574 in the main suite, 46 in the moderation and safeguarding suite) |
 | Personas | 27 (22 fixture personas, 5 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -122,6 +122,38 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `GET /api/v1/platform/analytics/release-gates` | GET the platform release-gate analytics | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | ″ | GET the platform release-gate analytics of one school | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/analytics/summary` | GET a school's analytics summary | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `LEAD_A`, `SUPPORT_AGENT`, `PLATFORM_LEAD`<br>**404**: all others<br>anonymous **401** |
+
+### assignments
+
+21 of 21 endpoints have a matrix case; 25 cases.
+
+| Endpoint | Case | Expected status |
+|---|---|---|
+| `POST /api/v1/schools/{schoolId}/assignments` | POST create an assignment of the class's subject (the lead, the subject teacher) | **201**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
+| ″ | POST create an assignment without a subject (the lead) | **201**: `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
+| `DELETE /api/v1/schools/{schoolId}/assignments/{assignmentId}` | DELETE a draft assignment | **204**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/assignments/{assignmentId}` | GET a draft assignment (its reviewing teachers only) | **200**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| ″ | GET an assignment | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `PATCH /api/v1/schools/{schoolId}/assignments/{assignmentId}` | PATCH an assignment (its reviewing teachers) | **200**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/schools/{schoolId}/assignments/{assignmentId}/archive` | POST archive an assignment | **200**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/schools/{schoolId}/assignments/{assignmentId}/close` | POST close an assignment | **200**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/assignments/{assignmentId}/objectives` | GET the objectives of an assignment (whoever reads the assignment) | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `PUT /api/v1/schools/{schoolId}/assignments/{assignmentId}/objectives` | PUT the objectives of an assignment (its reviewing teachers) | **200**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/schools/{schoolId}/assignments/{assignmentId}/publish` | POST publish a draft (its reviewing teachers; a draft is invisible to everybody else) | **200**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/schools/{schoolId}/assignments/{assignmentId}/reopen` | POST reopen an assignment | **200**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
+| `DELETE /api/v1/schools/{schoolId}/assignments/{assignmentId}/students/{studentId}/mark` | DELETE the mark of a student | **204**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
+| `PUT /api/v1/schools/{schoolId}/assignments/{assignmentId}/students/{studentId}/mark` | PUT mark a student as missing (the reviewing teachers) | **200**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/assignments/{assignmentId}/students/{studentId}/submissions` | GET the attempts of a student (what the caller may read of them) | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions` | GET the roster of an assignment (its reviewing teachers) | **200**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions` | POST hand in work for a child (the child or their guardian) | **201**: `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**404**: all others<br>anonymous **401** |
+| ″ | POST hand in work for oneself (a student; a teacher or manager is told it is not theirs) | **201**: `STUDENT_A1`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}` | GET a draft attempt (the student and their guardian only) | **200**: `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| ″ | GET a handed-in attempt (the student, their guardian, the reviewing teachers) | **200**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `PATCH /api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}` | PATCH a draft attempt (the student or their guardian) | **200**: `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}/review` | POST review a handed-in attempt (its reviewing teachers) | **200**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}/submit` | POST submit a draft attempt (the student or their guardian) | **200**: `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/classes/{classId}/assignments` | GET the assignments of a class | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/students/{studentId}/assignments` | GET the assignments of a student (the student and their guardians) | **200**: `STUDENT_A1`, `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 
 ### attendance
 
@@ -541,7 +573,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### media
 
-6 of 6 endpoints have a matrix case; 17 cases.
+6 of 6 endpoints have a matrix case; 19 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -551,6 +583,8 @@ committed file is out of date. The same data as a full grid (one column per pers
 | ″ | POST BRANDING upload for the organization | **201**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | ″ | POST upload for a portfolio (students and teachers of the school) | **201**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | ″ | POST upload for a purpose without a policy | **401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| ″ | POST upload for a submission (the school's students and their guardians) | **201**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `GUARDIAN_A1`, `GUARDIAN_OF_A2`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| ″ | POST upload for an assignment (the school's teachers who set work) | **201**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `DELETE /api/v1/media/{id}` | DELETE branding media | **204**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/media/{id}` | GET READY branding media | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | ″ | GET import file being scanned (uploader and managers only) | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
