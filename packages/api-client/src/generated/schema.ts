@@ -836,6 +836,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/fees/balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What each of the caller's children owes, per school: the open invoices only (children with nothing open are not listed). canPay is the caller's own can_pay_fees flag */
+        get: operations["listMyChildrenFeeBalances"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/fees/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The invoices of the caller's children (ISSUED, PARTIALLY_PAID, PAID, OVERDUE), newest first, optionally of one child. A child the caller may not see fees of yields an empty list */
+        get: operations["listMyChildrenInvoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/fees/invoices/{invoiceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One invoice of the caller's child with its lines and instalments (no discount reason). 404 fee.invoice_not_found for anybody who may not see it and for an unknown id alike */
+        get: operations["getMyChildInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/guardian-links": {
         parameters: {
             query?: never;
@@ -1400,6 +1451,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts paying one payable (201), or resumes the payer's own open attempt for it (200): the answer carries the provider's checkout link while it is open. The amount and currency come from the module that owns the payable, never from the request. 404 payment.payable_not_found when the payable does not exist, the caller may not pay it or payments are off for its school; 422 payment.no_provider when its country enables no provider for its currency; 409 payment.in_progress while somebody else's attempt is open, payment.already_paid; 503 payment.provider_unavailable (retry with the same Idempotency-Key); rate limited per payer (429 payment.rate_limited, 503 rate_limit.unavailable) */
+        post: operations["initiatePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{paymentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own payment as it is stored (no provider call). Anybody else: 404 payment.not_found */
+        get: operations["getPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{paymentId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Call when the payer is back from the provider's checkout: the server asks the provider for the payment's status and records the outcome (a payment succeeds only when the provider confirms the amount, currency and reference); the parameters of the provider's redirect are never used. The payer only (404 payment.not_found); 503 payment.provider_unavailable (the server keeps asking in the background); rate limited per payer */
+        post: operations["confirmPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/analytics/release-gates": {
         parameters: {
             query?: never;
@@ -1708,6 +1810,23 @@ export interface paths {
         post?: never;
         /** Remove the organization's logo and delete its file */
         delete: operations["clearOrganizationLogo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/payments/reconciliation.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every payment opened from..to (UTC calendar days, inclusive, at most 93) as a CSV file to compare with a provider's settlement report by hand: references, status, verification, amount, currency, payable and school ids; no payer, name or checkout link. providerCode narrows it. platform.payments.read; audited; rate limited (10 per 10 minutes, 429 payment.export_rate_limited, 503 rate_limit.unavailable); at most 50000 rows (422 payment.export_too_large); 400 payment.reconciliation_range_invalid, payment.reconciliation_range_too_long */
+        get: operations["exportPaymentReconciliation"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2038,159 +2157,6 @@ export interface paths {
         put?: never;
         /** Close the caller's own open support window (audited); 404 otherwise */
         post: operations["closeSupportSession"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/platform/tutors/listing-reviews": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Listings waiting for review (headline, bio, photo, subjects), oldest first, keyset paged */
-        get: operations["listTutorListingReviews"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/platform/tutors/verification-requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Submitted verification requests of one status (default PENDING_REVIEW; DRAFT is refused), oldest first, keyset paged */
-        get: operations["listTutorVerificationRequests"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/platform/tutors/verification-requests/{requestId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One submitted request with its documents (media ids: the files are read through the media API, which audits each read) and the tutor's qualifications. Rate limited and audited (tutor.review.read). 404 tutor.request_not_found (also for a draft); 403 tutor.review_own */
-        get: operations["getTutorVerificationRequest"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/platform/tutors/verification-requests/{requestId}/decision": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Verify, ask for more information or reject a pending request. VERIFY needs every mandatory document accepted (409 tutor.documents_not_accepted); NEEDS_INFO and REJECT need a reason code. The tutor learns the status and the code; the note is internal. 409 tutor.request_not_pending */
-        post: operations["decideTutorVerificationRequest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/platform/tutors/verification-requests/{requestId}/documents/{requirementCode}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Accept or reject one document of a pending request (a rejection needs a reason code). 409 tutor.request_not_pending */
-        put: operations["decideTutorDocument"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/platform/tutors/verification-requests/{requestId}/qualifications/{qualificationId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Verify or reject one qualification of the tutor of a pending request (a rejection needs a reason code). 409 tutor.request_not_pending */
-        put: operations["decideTutorQualification"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/platform/tutors/{tutorId}/listing/decision": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve (LISTED) or reject (back to DRAFT, with a reason code) the listing text and photo of one content revision. 409 tutor.listing_not_pending / tutor.not_verified / tutor.listing_changed */
-        post: operations["decideTutorListing"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/platform/tutors/{tutorId}/reinstate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** End a suspension: the tutor returns to what the last review said. 409 tutor.not_suspended */
-        post: operations["reinstateTutor"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/platform/tutors/{tutorId}/suspend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Take a tutor out of the directory at once (verification becomes SUSPENDED, audited with a reason code). 409 tutor.already_suspended */
-        post: operations["suspendTutor"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3041,6 +3007,233 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sets an assignment for a class: an ACTIVE LEAD or CO_TEACHER of the class (any of its subjects, or none), or its SUBJECT_TEACHER for their own subject only (403 assignments.not_allowed otherwise; 404 class.not_found when the class is not visible). mode DRAFT (default) or PUBLISH (SCHEDULED when publishAt is in the future). Text is plain text. Late policy: allowLate (default true) and lateUntil; maxAttempts (default 1). targetStudentIds names a subset of the class's ACTIVE students (400 assignments.target_invalid). Files are READY uploads of purpose ASSIGNMENT of the caller (409 media.scan_pending / media.quarantined while a document is scanned or was rejected). 400 assignments.* validation codes, 429 assignments.rate_limited */
+        post: operations["createAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One assignment as the caller may see it (see the list). targetStudentIds only for the class's reviewing teachers. 404 assignments.not_found for everybody else, classmates who are not addressed included */
+        get: operations["getAssignment"];
+        put?: never;
+        post?: never;
+        /** Deletes a DRAFT or SCHEDULED assignment (nobody has seen it) with its files; a published one is closed or archived. 409 assignments.invalid_state */
+        delete: operations["deleteAssignment"];
+        options?: never;
+        head?: never;
+        /** Edits an assignment (its reviewing teachers). A DRAFT or SCHEDULED one changes in every field; a published one only title, instructions, dueAt, allowLate, lateUntil, maxAttempts (never lower: 409 assignments.attempts_lower) and files (409 assignments.published_locked for the rest). 409 assignments.invalid_state when ARCHIVED */
+        patch: operations["updateAssignment"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archives a PUBLISHED or CLOSED assignment: students and guardians no longer see it, its reviewers do. 409 assignments.invalid_state */
+        post: operations["archiveAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stops accepting work on a PUBLISHED assignment (CLOSED). 409 assignments.invalid_state */
+        post: operations["closeAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/objectives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The learning objectives of an assignment (curriculum tags), for whoever may read the assignment; empty while the school has the curriculum feature off. 404 assignments.not_found */
+        get: operations["listAssignmentObjectives"];
+        /** Makes the assignment's learning objectives exactly the given ones (its reviewing teachers; 403 curriculum.tag_denied for other readers, 403 curriculum.feature_disabled while the school has the curriculum off). 422 curriculum.too_many_tags / objective_unavailable */
+        put: operations["replaceAssignmentObjectives"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publishes a DRAFT or SCHEDULED assignment now, or schedules it at publishAt when that is in the future. The addressed students and their guardians are told (generic text). 409 assignments.invalid_state, 400 assignments.due_in_past / due_before_publish */
+        post: operations["publishAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accepts work again on a CLOSED assignment (PUBLISHED). 409 assignments.invalid_state */
+        post: operations["reopenAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/students/{studentId}/mark": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** A reviewing teacher marks an addressed student who handed nothing in as MISSING or EXCUSED (an unsubmitted draft of theirs is discarded). 409 assignments.mark_not_allowed once something was handed in, 404 assignments.student_not_found */
+        put: operations["markStudentSubmission"];
+        post?: never;
+        /** Takes a MISSING or EXCUSED mark back. 404 assignments.submission_not_found when there is none */
+        delete: operations["unmarkStudentSubmission"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/students/{studentId}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The attempts of one student at the assignment, oldest first, as far as the caller may read them (the student and their guardians: every attempt; the reviewing teachers: those handed in). Nothing readable is an empty list */
+        get: operations["listStudentSubmissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The assignment's addressed students with their latest handed-in attempt (state NOT_STARTED, SUBMITTED, RETURNED, RESUBMIT_REQUESTED, EXCUSED or MISSING; a draft is invisible to teachers), keyset paged by student: the assignment's reviewing teachers only (403 assignments.not_allowed for others who see the assignment) */
+        get: operations["listAssignmentSubmissions"];
+        put?: never;
+        /** Starts an attempt for the caller (a student) or for the child studentId (a guardian with an ACTIVE, unrestricted link that allows academics; the attempt records who handed it in). Idempotent by clientOpId (no Idempotency-Key header): the same id again returns the attempt that already exists, whatever else was sent. mode DRAFT (default) or SUBMIT. Only while the assignment is PUBLISHED and before its deadline, or after it when late work is allowed (409 assignments.closed / past_due; the attempt is marked late). Only the first attempt, or a new one after the teacher asked for a resubmission and attempts are left (409 assignments.attempt_in_progress / already_submitted / attempt_closed / marked_by_teacher / no_attempts_left). Files are READY uploads of purpose SUBMISSION of the caller of the kinds the assignment accepts (409 media.scan_pending / media.quarantined for a document that is scanned or rejected). 403 assignments.not_allowed for everybody who is not that student or their guardian */
+        post: operations["createSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One attempt. 404 assignments.submission_not_found for everybody who may not read it, classmates included */
+        get: operations["getSubmission"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edits a DRAFT attempt (the student or their guardian; 409 assignments.not_draft otherwise, 409 assignments.closed / past_due when the assignment no longer accepts work) */
+        patch: operations["updateSubmission"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A reviewing teacher RETURNs a handed-in attempt with feedback, or asks for a resubmission (REQUEST_RESUBMISSION: a new attempt can then be started while attempts are left; 409 assignments.no_attempts_left raises with maxAttempts first). The student and their guardians are told (generic text). 409 assignments.not_submitted */
+        post: operations["reviewSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hands a DRAFT attempt in (the student or their guardian). Handing in what is already handed in returns it unchanged. 400 assignments.submission_empty, 409 assignments.closed / past_due */
+        post: operations["submitSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/attendance/credentials": {
         parameters: {
             query?: never;
@@ -3345,6 +3538,23 @@ export interface paths {
         put?: never;
         /** Archive a class: it stays readable and keeps its members, but its roster can no longer change */
         post: operations["archiveClass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The assignments of a class that the caller may see, newest first, keyset paged: the class's reviewing teachers every status (drafts only they), its other teachers and managers every status but DRAFT, the students addressed and their guardians only PUBLISHED and CLOSED ones. An optional status filter */
+        get: operations["listClassAssignments"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4183,6 +4393,562 @@ export interface paths {
         };
         /** What the caller may do in the feed of the school, or of one class when classId is given (for menus and buttons; the API stays the authority) */
         get: operations["getFeedCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fee assignments, newest first, optionally of one student, structure or status (school.fees.read) */
+        get: operations["listFeeAssignments"];
+        put?: never;
+        /** Assigns an ACTIVE structure to an ACTIVE student for the structure's year (school.fees.manage). 404 fee.student_not_found, 409 fee.structure_not_active, fee.assignment_exists, fee.plan_inactive, 400 fee.optional_item_invalid */
+        post: operations["createFeeAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/assignments/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assigns the structure to every ACTIVE student of a grade or class that has no ACTIVE assignment for the year (school.fees.manage); students already assigned are counted, not changed. 400 fee.bulk_target_invalid, fee.grade_invalid */
+        post: operations["bulkAssignFeeStructure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/assignments/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One fee assignment (school.fees.read). 404 fee.assignment_not_found */
+        get: operations["getFeeAssignment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/assignments/{assignmentId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ends an assignment (school.fees.manage): the student is not billed by later runs; issued invoices stay. Idempotent */
+        post: operations["endFeeAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/assignments/{assignmentId}/optional-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replaces the optional structure items (transport, meals) the student takes (school.fees.manage); invoices already issued are not touched. 409 fee.assignment_ended, 400 fee.optional_item_invalid */
+        put: operations["setFeeAssignmentOptionalItems"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/discounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Discounts, newest first, optionally of one student or status ACTIVE or ENDED (school.fees.read). The reason code is shown to finance staff only */
+        get: operations["listFeeDiscounts"];
+        put?: never;
+        /** Gives a student a PERCENT or FIXED discount with a reason code, on one fee item or on every line (school.fees.manage); the creator is the approver. 400 fee.discount_invalid, 404 fee.student_not_found, fee.item_not_found */
+        post: operations["createFeeDiscount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/discounts/{discountId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ends a discount (school.fees.manage): later invoices are not reduced by it. Idempotent */
+        post: operations["endFeeDiscount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's invoices, newest first, by student, status, run or due date (school.fees.read). Drafts are not listed */
+        get: operations["listFeeInvoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/invoices/{invoiceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One invoice with its lines and instalments (school.fees.read). A discount shows as an amount, never its reason. 404 fee.invoice_not_found */
+        get: operations["getFeeInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/invoices/{invoiceId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels an ISSUED or OVERDUE invoice that nothing was paid on, with a reason code (school.fees.manage). Its billing period stays used: a rerun does not bill it again. 409 fee.invoice_not_cancellable */
+        post: operations["cancelFeeInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's fee items, newest first (school.fees.read); active filters retired items */
+        get: operations["listFeeItems"];
+        put?: never;
+        /** Adds a fee item (school.fees.manage). The amount is in minor units of the school's currency (its country's). 400 fee.name_required, fee.amount_invalid, fee.year_invalid, fee.period_invalid */
+        post: operations["createFeeItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One fee item (school.fees.read). 404 fee.item_not_found */
+        get: operations["getFeeItem"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Renames, re-prices or retires a fee item (school.fees.manage). Invoices already issued keep their amounts */
+        patch: operations["updateFeeItem"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/payment-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's payment plans (instalments within one invoice), newest first (school.fees.read) */
+        get: operations["listPaymentPlans"];
+        put?: never;
+        /** Creates a payment plan of 1 to 12 instalments whose shares add up to 10,000 basis points (school.fees.manage). 400 fee.plan_invalid */
+        post: operations["createPaymentPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/payment-plans/{planId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One payment plan (school.fees.read). 404 fee.plan_not_found */
+        get: operations["getPaymentPlan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Renames or retires a payment plan (school.fees.manage); its instalments cannot change (create a new plan) */
+        patch: operations["updatePaymentPlan"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's bursars and finance managers (school.staff.manage) */
+        get: operations["listFeeRoles"];
+        put?: never;
+        /** Gives an ACTIVE staff member of the school the BURSAR or FINANCE_MANAGER role (school.staff.manage); idempotent. 400 fee.role_staff_required */
+        post: operations["assignFeeRole"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/roles/{userId}/{role}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Takes a finance role away from a person (school.staff.manage); idempotent */
+        delete: operations["removeFeeRole"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Invoice runs, newest first: scheduled ones, manual ones and dry runs (school.fees.read) */
+        get: operations["listInvoiceRuns"];
+        put?: never;
+        /** A manual invoice run for the period that contains periodDate (school.fees.manage). dryRun=true counts what would be billed and writes nothing; a real run needs dryRunId of such a dry run (same period, at most 24 hours old: 409 fee.run_dry_run_required) and waits for a second person's approval (awaitingApproval) unless the school allows one person to do both, in which case it runs at once. 409 fee.run_in_progress, fee.structure_not_active, fee.run_no_items, 400 fee.run_period_invalid */
+        post: operations["createInvoiceRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/runs/{runId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One invoice run with its counts (school.fees.read). 404 fee.run_not_found */
+        get: operations["getInvoiceRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/runs/{runId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approves a queued manual run (school.fees.manage) by somebody other than the requester (403 fee.second_person_required, unless the school allows one person) and runs it. 409 fee.run_state_invalid */
+        post: operations["approveInvoiceRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/runs/{runId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels a manual run that still waits for its approval (school.fees.manage). 409 fee.run_state_invalid */
+        post: operations["cancelInvoiceRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/runs/{runId}/exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The students a run could not bill (NO_ASSIGNMENT), listed here and never in a notification (school.fees.read) */
+        get: operations["listInvoiceRunExceptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Billing schedules, newest first (school.fees.read) */
+        get: operations["listFeeSchedules"];
+        put?: never;
+        /** Creates a DRAFT billing schedule that bills the structure's items of the same cycle (school.fees.manage). One live schedule per structure and cycle (409 fee.schedule_exists). 400 fee.schedule_invalid */
+        post: operations["createFeeSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/schedules/{scheduleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One billing schedule (school.fees.read). 404 fee.schedule_not_found */
+        get: operations["getFeeSchedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edits a DRAFT schedule (school.fees.manage); an activated schedule cannot change. 409 fee.schedule_not_draft */
+        patch: operations["updateFeeSchedule"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/schedules/{scheduleId}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Activates a DRAFT schedule (school.fees.manage) by somebody other than its creator: 403 fee.second_person_required otherwise, unless the school switched fees.single_person_mode on or fees.second_approval off (the audit row is flagged). 409 fee.structure_not_active, fee.schedule_no_items, fee.schedule_no_periods, fee.schedule_state. After this the job invoices every period by itself */
+        post: operations["activateFeeSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/schedules/{scheduleId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ends a schedule for good (school.fees.manage); issued invoices stay. Idempotent */
+        post: operations["endFeeSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/schedules/{scheduleId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pauses an ACTIVE schedule (school.fees.manage); periods that fall in the pause are not back-billed. 409 fee.schedule_state */
+        post: operations["pauseFeeSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/schedules/{scheduleId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resumes a PAUSED schedule (school.fees.manage) with the same approval it already had. 409 fee.schedule_state, fee.schedule_no_periods */
+        post: operations["resumeFeeSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/structures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's fee structures with their items, newest first (school.fees.read) */
+        get: operations["listFeeStructures"];
+        put?: never;
+        /** Creates a DRAFT fee structure of one academic year, optionally for one grade and campus, with its items and their billing cycles (school.fees.manage). 400 fee.year_invalid, fee.grade_invalid, fee.campus_invalid, fee.items_duplicate, 404 fee.item_not_found, 409 fee.item_inactive */
+        post: operations["createFeeStructure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/structures/{structureId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One fee structure with its items (school.fees.read). 404 fee.structure_not_found */
+        get: operations["getFeeStructure"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Renames a structure or replaces its items (school.fees.manage); the items only while it is DRAFT (409 fee.structure_not_draft) */
+        patch: operations["updateFeeStructure"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/structures/{structureId}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DRAFT to ACTIVE (school.fees.manage): assignments, schedules and runs need an ACTIVE structure. 409 fee.structure_not_draft, fee.structure_empty */
+        post: operations["activateFeeStructure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/structures/{structureId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retires a structure (school.fees.manage); refused while a live schedule uses it (409 fee.structure_in_use). Assignments and invoices stay */
+        post: operations["archiveFeeStructure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/students/{studentId}/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every invoice of one student of the school with the totals of the open ones (school.fees.read). 404 fee.student_not_found */
+        get: operations["getFeeStatement"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6004,6 +6770,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/students/{studentId}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A student's assignments with their latest attempt of each, newest first: the student themself, or a guardian with an ACTIVE, unrestricted link that allows academics. Only PUBLISHED and CLOSED assignments addressed to the student. 404 assignments.student_not_found for everybody else */
+        get: operations["listStudentAssignments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/students/{studentId}/attendance": {
         parameters: {
             query?: never;
@@ -6753,180 +7536,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tutors/capabilities": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Whether the tutor directory is on for the caller's country, whether the caller has a tutor profile and may create one. Always answers; enabled=false means: show nothing about tutors */
-        get: operations["getTutorCapabilities"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tutors/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The caller's own tutor profile with its subjects, languages and qualifications. 404 tutor.profile_not_found */
-        get: operations["getMyTutorProfile"];
-        put?: never;
-        /** Create the caller's tutor profile. Needs an adult account (a plain, active, phone-verified account that is not and never was a student) and the declaration adultConfirmed=true. 403 tutor.directory_disabled / tutor.not_eligible, 400 tutor.country_not_available / tutor.adult_confirmation_required, 409 tutor.profile_exists */
-        post: operations["createTutorProfile"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Change headline, bio, years of experience, photo (an AVATAR upload of the caller) or, before a first submission, the country. A change of headline, bio or photo sends a LISTED listing back to review. 409 tutor.country_locked */
-        patch: operations["updateMyTutorProfile"];
-        trace?: never;
-    };
-    "/api/v1/tutors/me/languages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Replace the list of languages (at most 10, enabled languages only). 400 tutor.language_invalid */
-        put: operations["replaceMyTutorLanguages"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tutors/me/listing/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send the listing text and photo for review (verified tutors only, headline and bio filled). 409 tutor.not_verified / tutor.listing_incomplete / tutor.listing_already_submitted / tutor.listing_not_draft */
-        post: operations["submitMyTutorListing"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tutors/me/qualifications": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Add a qualification (at most 20), optionally with its document (a READY VERIFICATION_DOC upload of the caller). A verified tutor goes back to review (returnedToReview in the answer). 409 tutor.qualification_limit / tutor.document_in_use */
-        post: operations["addMyTutorQualification"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tutors/me/qualifications/{qualificationId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Remove a qualification; a verified tutor goes back to review */
-        delete: operations["deleteMyTutorQualification"];
-        options?: never;
-        head?: never;
-        /** Change a qualification (absent fields stay); its review status returns to PENDING and a verified tutor goes back to review */
-        patch: operations["updateMyTutorQualification"];
-        trace?: never;
-    };
-    "/api/v1/tutors/me/subjects": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Replace the list of subjects (at most 20, unique ignoring case). 400 tutor.subject_invalid */
-        put: operations["replaceMyTutorSubjects"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tutors/me/verification": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The country's verification requirements with the caller's documents, the open (or last) request, its status and reason code, and what is left to do. Never the reviewer's notes or identity */
-        get: operations["getMyTutorVerification"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tutors/me/verification/documents/{requirementCode}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Put a document (a READY VERIFICATION_DOC upload of the caller, uploaded into the caller's own account context) into the open request for one requirement; a replaced document goes back to PENDING. 409 tutor.request_locked while the request waits for review, media.scan_pending / media.quarantined for a file that is not READY, tutor.document_in_use; 403 tutor.suspended */
-        put: operations["attachMyTutorDocument"];
-        post?: never;
-        /** Take the document of one requirement out of the open request (draft or asked-for-more only). 404 tutor.document_not_found, 409 tutor.request_locked */
-        delete: operations["detachMyTutorDocument"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tutors/me/verification/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send the open request to the platform's reviewers. Every mandatory requirement needs its document and no document may still be rejected. 409 tutor.nothing_to_submit / tutor.documents_missing / tutor.documents_rejected; rate limited */
-        post: operations["submitMyTutorVerification"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -7391,9 +8000,85 @@ export interface components {
             /** @enum {string} */
             status?: "TRIALING" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED";
         };
-        AttachTutorDocumentRequest: {
+        /** @description One file: ids and variant names, never URLs (ask GET /media/{id}/url for a signed link) */
+        AssignmentFileView: {
+            /** Format: int32 */
+            height?: number;
+            /** @enum {string} */
+            kind: "IMAGE" | "VIDEO" | "AUDIO" | "DOCUMENT" | "OTHER";
             /** Format: uuid */
             mediaId: string;
+            mimeType: string;
+            /** Format: int32 */
+            sortOrder?: number;
+            variants: ("THUMB" | "SMALL" | "MEDIUM" | "LARGE" | "HLS_MASTER" | "POSTER" | "PDF_PREVIEW")[];
+            /** Format: int32 */
+            width?: number;
+        };
+        /** @description Makes the assignment's learning objectives exactly these (an empty list removes them all; at most 50). A new tag needs an objective of an ACTIVE curriculum version in force that the school may use; one the assignment already has stays */
+        AssignmentObjectivesRequest: {
+            objectiveIds?: string[];
+        };
+        /** @description Publishes a DRAFT (or SCHEDULED) assignment now, or at publishAt when that is in the future */
+        AssignmentPublishRequest: {
+            /** Format: date-time */
+            publishAt?: string;
+        };
+        /** @description Assigns an ACTIVE fee structure to an ACTIVE student of the school for the structure's academic year. optionalItemIds are the optional structure items the student takes (transport, meals) */
+        AssignmentRequest: {
+            /** Format: date */
+            effectiveOn?: string;
+            /** Format: uuid */
+            feeStructureId: string;
+            optionalItemIds?: string[];
+            /** Format: uuid */
+            paymentPlanId?: string;
+            /** Format: uuid */
+            studentId: string;
+        };
+        /** @description Edits an assignment. A null field is unchanged; an empty instruction clears it; clearDueAt and clearLateUntil remove a date; mediaIds replaces the files. Once published only title, instructions, dueAt, allowLate, lateUntil, maxAttempts (not lower) and the files change; type, subject, submission types and targets change while the assignment is a DRAFT or SCHEDULED */
+        AssignmentUpdateRequest: {
+            allowLate?: boolean;
+            assignToAll?: boolean;
+            /** @enum {string} */
+            assignmentType?: "HOMEWORK" | "CLASSWORK" | "PROJECT" | "REVISION" | "OTHER";
+            clearDueAt?: boolean;
+            clearLateUntil?: boolean;
+            /** Format: date-time */
+            dueAt?: string;
+            instructions?: string;
+            /** Format: date-time */
+            lateUntil?: string;
+            /** Format: int32 */
+            maxAttempts?: number;
+            mediaIds?: string[];
+            /** Format: date-time */
+            publishAt?: string;
+            /** Format: uuid */
+            subjectId?: string;
+            submissionTypes?: ("TEXT" | "PHOTO" | "FILE")[];
+            targetStudentIds?: string[];
+            title?: string;
+        };
+        AssignmentView: {
+            /** Format: uuid */
+            academicYearId: string;
+            /** Format: date */
+            effectiveOn: string;
+            /** Format: date */
+            endedOn?: string;
+            /** Format: uuid */
+            feeStructureId: string;
+            /** Format: uuid */
+            id: string;
+            optionalItemIds: string[];
+            /** Format: uuid */
+            paymentPlanId?: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "ENDED";
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
         };
         AttachmentView: {
             media?: components["schemas"]["MediaSummary"];
@@ -7818,6 +8503,27 @@ export interface components {
             id: string;
             person?: components["schemas"]["ParticipantView"];
         };
+        /** @description Assigns the structure to every ACTIVE student of a grade (those in an ACTIVE class of the structure's year, of the structure's campus when it has one) or of one class that has no ACTIVE assignment for the year yet. Exactly one of gradeLevelId and classId */
+        BulkAssignmentRequest: {
+            /** Format: uuid */
+            classId?: string;
+            /** Format: date */
+            effectiveOn?: string;
+            /** Format: uuid */
+            feeStructureId: string;
+            /** Format: uuid */
+            gradeLevelId?: string;
+            /** Format: uuid */
+            paymentPlanId?: string;
+        };
+        BulkAssignmentResult: {
+            /** Format: int32 */
+            alreadyAssigned: number;
+            /** Format: int32 */
+            assigned: number;
+            /** Format: int32 */
+            considered: number;
+        };
         CalendarCancelRequest: {
             reason?: string;
         };
@@ -8105,6 +8811,11 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        /** @description Cancels an invoice that nothing was paid on; the reason is a code */
+        CancelInvoiceRequest: {
+            /** @enum {string} */
+            reasonCode: "ERROR" | "DUPLICATE" | "WITHDRAWN" | "OTHER";
+        };
         CategoryPatchRequest: {
             active?: boolean;
             color?: string;
@@ -8217,6 +8928,25 @@ export interface components {
             schools: components["schemas"]["ChildSchool"][];
             /** Format: uuid */
             studentId: string;
+        };
+        /** @description What a child owes: the open invoices of one school. canPay reflects the guardian's own can_pay_fees flag */
+        ChildBalanceView: {
+            canPay: boolean;
+            currencyCode: string;
+            /** Format: date */
+            nextDueDate?: string;
+            /** Format: int32 */
+            openInvoices: number;
+            /** Format: int64 */
+            outstandingMinor: number;
+            /** Format: int64 */
+            overdueMinor: number;
+            /** Format: uuid */
+            schoolId: string;
+            schoolName: string;
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
         };
         ChildClass: {
             /** Format: uuid */
@@ -8711,14 +9441,6 @@ export interface components {
             color?: string;
             name: string;
         };
-        CreateTutorProfileRequest: {
-            adultConfirmed: boolean;
-            bio?: string;
-            countryCode: string;
-            headline?: string;
-            /** Format: int32 */
-            yearsExperience?: number;
-        };
         CreateUserRequest: {
             country?: string;
             displayName?: string;
@@ -8843,6 +9565,11 @@ export interface components {
             /** Format: uuid */
             versionId: string;
         };
+        CurriculumObjectiveTag: {
+            objective: components["schemas"]["CurriculumObjective"];
+            /** Format: date-time */
+            taggedAt: string;
+        };
         /** @description A version as the platform administrator sees it, whatever its status */
         CurriculumPlatformVersion: {
             educationSystem: components["schemas"]["CurriculumEducationSystem"];
@@ -8939,6 +9666,11 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageAssignmentView: {
+            items: components["schemas"]["AssignmentView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageAttendanceCredentialView: {
             items: components["schemas"]["AttendanceCredentialView"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -9004,6 +9736,26 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageDiscountView: {
+            items: components["schemas"]["DiscountView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageFeeItemView: {
+            items: components["schemas"]["FeeItemView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageFeeStructureView: {
+            items: components["schemas"]["FeeStructureView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageGuardianInvoiceSummary: {
+            items: components["schemas"]["GuardianInvoiceSummary"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageGuardianLinkView: {
             items: components["schemas"]["GuardianLinkView"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -9016,6 +9768,11 @@ export interface components {
         };
         CursorPageImportRowView: {
             items: components["schemas"]["ImportRowView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageInvoiceSummary: {
+            items: components["schemas"]["InvoiceSummary"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -9041,6 +9798,11 @@ export interface components {
         };
         CursorPageOrganizationResponse: {
             items: components["schemas"]["OrganizationResponse"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPagePaymentPlanView: {
+            items: components["schemas"]["PaymentPlanView"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -9084,8 +9846,23 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageRunExceptionView: {
+            items: components["schemas"]["RunExceptionView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageRunView: {
+            items: components["schemas"]["RunView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageSafeguardingIncidentSummary: {
             items: components["schemas"]["SafeguardingIncidentSummary"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageScheduleView: {
+            items: components["schemas"]["ScheduleView"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -9119,8 +9896,18 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageStudentAssignmentEntry: {
+            items: components["schemas"]["StudentAssignmentEntry"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageStudentView: {
             items: components["schemas"]["StudentView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageSubmissionRosterEntry: {
+            items: components["schemas"]["SubmissionRosterEntry"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -9136,16 +9923,6 @@ export interface components {
         };
         CursorPageTimelineItem: {
             items: components["schemas"]["TimelineItem"][];
-            /** @description Opaque cursor of the next page; absent on the last page */
-            nextCursor?: string;
-        };
-        CursorPageTutorListingReviewItem: {
-            items: components["schemas"]["TutorListingReviewItem"][];
-            /** @description Opaque cursor of the next page; absent on the last page */
-            nextCursor?: string;
-        };
-        CursorPageTutorReviewQueueItem: {
-            items: components["schemas"]["TutorReviewQueueItem"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -9293,6 +10070,49 @@ export interface components {
             sheet?: string;
             sheetNames: string[];
         };
+        /** @description A discount for one student: PERCENT (valueBps, 1 to 10,000) or FIXED (amountMinor), on one fee item or on every line. The reason is a code only; the approver is the person who creates it */
+        DiscountRequest: {
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: uuid */
+            feeItemId?: string;
+            /** @enum {string} */
+            reasonCode: "SIBLING" | "SCHOLARSHIP" | "STAFF_CHILD" | "HARDSHIP" | "OTHER";
+            /** Format: uuid */
+            studentId: string;
+            /** @enum {string} */
+            type: "PERCENT" | "FIXED";
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validTo?: string;
+            /** Format: int32 */
+            valueBps?: number;
+        };
+        DiscountView: {
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: uuid */
+            approvedBy: string;
+            /** Format: uuid */
+            feeItemId?: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            reasonCode: "SIBLING" | "SCHOLARSHIP" | "STAFF_CHILD" | "HARDSHIP" | "OTHER";
+            status: string;
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            /** @enum {string} */
+            type: "PERCENT" | "FIXED";
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validTo?: string;
+            /** Format: int32 */
+            valueBps?: number;
+        };
         Document: {
             countryCode?: string;
             /** Format: uuid */
@@ -9366,6 +10186,87 @@ export interface components {
              * @description The plan's numeric limit; absent = unlimited
              */
             limit?: number;
+        };
+        /** @description A thing a school charges for. amountMinor is in minor units of the school's currency; changing it affects invoices issued afterwards only */
+        FeeItemRequest: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** Format: uuid */
+            academicYearId?: string;
+            /** Format: int64 */
+            amountMinor: number;
+            /** @enum {string} */
+            category: "TUITION" | "TRANSPORT" | "MEALS" | "REGISTRATION" | "UNIFORM" | "OTHER";
+            name: string;
+        };
+        /** @description Absent fields stay unchanged; active=false retires the item for new structures */
+        FeeItemUpdate: {
+            active?: boolean;
+            /** Format: int64 */
+            amountMinor?: number;
+            name?: string;
+        };
+        FeeItemView: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** Format: uuid */
+            academicYearId?: string;
+            active: boolean;
+            /** Format: int64 */
+            amountMinor: number;
+            /** @enum {string} */
+            category: "TUITION" | "TRANSPORT" | "MEALS" | "REGISTRATION" | "UNIFORM" | "OTHER";
+            currencyCode: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        /** @description Gives an ACTIVE staff member of the school the BURSAR or the FINANCE_MANAGER role */
+        FeeRoleRequest: {
+            /** @enum {string} */
+            role: "BURSAR" | "FINANCE_MANAGER";
+            /** Format: uuid */
+            userId: string;
+        };
+        FeeRoleView: {
+            displayName: string;
+            /** Format: date-time */
+            grantedAt: string;
+            /** @enum {string} */
+            role: "BURSAR" | "FINANCE_MANAGER";
+            /** Format: uuid */
+            userId: string;
+        };
+        /** @description A fee structure of one academic year, optionally for one grade and one campus. Starts as DRAFT; items can be edited only while DRAFT */
+        FeeStructureRequest: {
+            /** Format: uuid */
+            academicYearId: string;
+            /** Format: uuid */
+            campusId?: string;
+            /** Format: uuid */
+            gradeLevelId?: string;
+            items?: components["schemas"]["StructureItemRequest"][];
+            name: string;
+        };
+        /** @description Absent fields stay unchanged; items replaces the whole list (DRAFT structures only) */
+        FeeStructureUpdate: {
+            items?: components["schemas"]["StructureItemRequest"][];
+            name?: string;
+        };
+        FeeStructureView: {
+            /** Format: uuid */
+            academicYearId: string;
+            /** Format: uuid */
+            campusId?: string;
+            currencyCode: string;
+            /** Format: uuid */
+            gradeLevelId?: string;
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["StructureItemView"][];
+            name: string;
+            /** @enum {string} */
+            status: "DRAFT" | "ACTIVE" | "ARCHIVED";
         };
         /** @description Who wrote it. displayName (and userId, avatar) are present only when the viewer may know the person: staff names are visible to everybody who sees the post; a guardian or student is named only to the author themself, to the class's teachers and moderators, to the student's own guardians and, for students, to classmates. Everybody else gets the role label only */
         FeedAuthor: {
@@ -9455,6 +10356,62 @@ export interface components {
             title?: string;
             /** @enum {string} */
             type: "DIRECT" | "GROUP" | "CLASS" | "SCHOOL";
+        };
+        GuardianInvoiceSummary: {
+            /** Format: int64 */
+            balanceMinor: number;
+            currencyCode: string;
+            /** Format: date */
+            dueDate: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            issueDate: string;
+            number: string;
+            /** Format: int64 */
+            paidMinor: number;
+            /** Format: uuid */
+            schoolId: string;
+            schoolName: string;
+            /** @enum {string} */
+            status: "DRAFT" | "ISSUED" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "VOID" | "CANCELLED";
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            /** Format: int64 */
+            totalMinor: number;
+        };
+        /** @description An invoice of the guardian's child (no run, no discount reason) */
+        GuardianInvoiceView: {
+            /** Format: int64 */
+            balanceMinor: number;
+            canPay: boolean;
+            currencyCode: string;
+            /** Format: int64 */
+            discountMinor: number;
+            /** Format: date */
+            dueDate: string;
+            /** Format: uuid */
+            id: string;
+            installments: components["schemas"]["InstallmentView"][];
+            /** Format: date */
+            issueDate: string;
+            lines: components["schemas"]["InvoiceLineView"][];
+            number: string;
+            /** Format: int64 */
+            paidMinor: number;
+            /** Format: uuid */
+            schoolId: string;
+            schoolName: string;
+            /** @enum {string} */
+            status: "DRAFT" | "ISSUED" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "VOID" | "CANCELLED";
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            /** Format: int64 */
+            subtotalMinor: number;
+            /** Format: int64 */
+            totalMinor: number;
         };
         /** @description How a guardian is shown to others: relationshipType and studentGivenName are each present only when the viewer may know them (the child's teachers see "Abebe's mother"; other guardians see neither; a student sees the relationship of their own guardians) */
         GuardianLabel: {
@@ -9601,6 +10558,34 @@ export interface components {
             /** @enum {string} */
             type: "GRADE_LEVELS" | "SUBJECTS" | "CLASSES" | "STAFF" | "STUDENTS" | "ENROLLMENTS";
         };
+        /** @description Start or resume paying one payable; the amount comes from the payable's owner, never from the client */
+        InitiatePaymentRequest: {
+            /** Format: uuid */
+            payableId: string;
+            /** @description The payable type, an upper-case code (for example SCHOOL_INVOICE) */
+            payableType: string;
+            /** @description A provider code offered for the payable's country; omitted: the country's first */
+            providerCode?: string;
+        };
+        /** @description One instalment of a plan: its share of the invoice in basis points (10,000 = all) and when it falls due, in days after the issue date */
+        InstallmentShare: {
+            /** Format: int32 */
+            dueOffsetDays: number;
+            /** Format: int32 */
+            shareBps: number;
+        };
+        InstallmentView: {
+            /** Format: int64 */
+            amountMinor: number;
+            /** Format: date */
+            dueDate: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            number: number;
+            /** Format: int64 */
+            paidMinor: number;
+        };
         /** @description Set exactly one of token or code, and the same phone or email the code was sent to. */
         InvitationAcceptRequest: {
             code?: string;
@@ -9673,6 +10658,72 @@ export interface components {
             phone?: string;
             /** @enum {string} */
             relationshipType: "MOTHER" | "FATHER" | "GRANDPARENT" | "SIBLING" | "AUNT_UNCLE" | "LEGAL_GUARDIAN" | "OTHER";
+        };
+        InvoiceLineView: {
+            description: string;
+            /** Format: int64 */
+            discountMinor: number;
+            /** Format: uuid */
+            feeItemId?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int64 */
+            totalMinor: number;
+            /** Format: int64 */
+            unitAmountMinor: number;
+        };
+        InvoiceSummary: {
+            /** Format: int64 */
+            balanceMinor: number;
+            currencyCode: string;
+            /** Format: date */
+            dueDate: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            issueDate: string;
+            number: string;
+            /** Format: int64 */
+            paidMinor: number;
+            /** @enum {string} */
+            status: "DRAFT" | "ISSUED" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "VOID" | "CANCELLED";
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            /** Format: int64 */
+            totalMinor: number;
+        };
+        /** @description An invoice as the school's finance staff see it (a discount shows as an amount, never its reason) */
+        InvoiceView: {
+            /** Format: int64 */
+            balanceMinor: number;
+            currencyCode: string;
+            /** Format: int64 */
+            discountMinor: number;
+            /** Format: date */
+            dueDate: string;
+            /** Format: uuid */
+            id: string;
+            installments: components["schemas"]["InstallmentView"][];
+            /** Format: date */
+            issueDate: string;
+            lines: components["schemas"]["InvoiceLineView"][];
+            number: string;
+            /** Format: int64 */
+            paidMinor: number;
+            /** Format: uuid */
+            runId?: string;
+            /** @enum {string} */
+            status: "DRAFT" | "ISSUED" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "VOID" | "CANCELLED";
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            /** Format: int64 */
+            subtotalMinor: number;
+            /** Format: int64 */
+            totalMinor: number;
         };
         IssueCodesRequest: {
             studentIds?: string[];
@@ -9793,8 +10844,10 @@ export interface components {
             canBookAndPay: boolean;
             canGiveConsent: boolean;
             canMessageStaff: boolean;
+            canPayFees: boolean;
             canReceiveNotifications: boolean;
             canViewAcademics: boolean;
+            canViewFees: boolean;
         };
         LoginCodeInfo: {
             /** Format: uuid */
@@ -9817,6 +10870,20 @@ export interface components {
         LoginCodeRequest: {
             /** @description A QR token or a text code such as K7M2P-9XQ4T */
             code: string;
+        };
+        /** @description A manual invoice run for the period that contains periodDate (a month, a term, the year, or once). A dry run counts what would happen and writes nothing. A real run needs dryRunId (a dry run of the same period, at most 24 hours old) and, unless the school switched the exception on, a second person's approval */
+        ManualRunRequest: {
+            /** @enum {string} */
+            billingCycle: "ONCE" | "MONTHLY" | "TERMLY" | "YEARLY";
+            dryRun: boolean;
+            /** Format: uuid */
+            dryRunId?: string;
+            /** Format: int32 */
+            dueAfterDays?: number;
+            /** Format: uuid */
+            feeStructureId: string;
+            /** Format: date */
+            periodDate: string;
         };
         MarkConversationReadRequest: {
             /** Format: uuid */
@@ -10263,6 +11330,9 @@ export interface components {
              */
             lateAfterMinutes?: number;
         };
+        OptionalItemsRequest: {
+            optionalItemIds: string[];
+        };
         OrganizationResponse: {
             countryCode: string;
             /** Format: date-time */
@@ -10329,6 +11399,46 @@ export interface components {
             identifier: string;
             password: string;
         };
+        /** @description A plan splits an invoice into 1 to 12 instalments; the shares add up to 10,000 basis points and the due offsets do not go back */
+        PaymentPlanRequest: {
+            installments: components["schemas"]["InstallmentShare"][];
+            name: string;
+        };
+        PaymentPlanUpdate: {
+            active?: boolean;
+            name?: string;
+        };
+        PaymentPlanView: {
+            active: boolean;
+            /** Format: uuid */
+            id: string;
+            installments: components["schemas"]["InstallmentShare"][];
+            name: string;
+        };
+        /** @description A payment as its payer sees it */
+        PaymentView: {
+            /** Format: int64 */
+            amountMinor?: number;
+            /** @description Where to complete the payment, while it is open (never stored by clients) */
+            checkoutUrl?: string;
+            /** Format: date-time */
+            completedAt?: string;
+            currencyCode: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            initiatedAt: string;
+            /** @description The provider's answer did not match the payment: a person checks it; nothing is charged twice */
+            needsReview?: boolean;
+            /** Format: uuid */
+            payableId: string;
+            payableType: string;
+            providerCode: string;
+            /** @description INITIATED, PENDING, SUCCEEDED, FAILED, CANCELLED or REVERSED */
+            status: string;
+        };
         PendingLink: {
             childFirstName: string;
             /** Format: uuid */
@@ -10381,8 +11491,10 @@ export interface components {
             canBookAndPay?: boolean;
             canGiveConsent?: boolean;
             canMessageStaff?: boolean;
+            canPayFees?: boolean;
             canReceiveNotifications?: boolean;
             canViewAcademics?: boolean;
+            canViewFees?: boolean;
         };
         PlaceRequest: {
             note?: string;
@@ -11414,6 +12526,50 @@ export interface components {
             /** Format: int32 */
             valid: number;
         };
+        /** @description A student a run could not bill; NO_ASSIGNMENT means an ACTIVE student of the structure's grade without an assignment */
+        RunExceptionView: {
+            reasonCode: string;
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+        };
+        RunView: {
+            /** @enum {string} */
+            approvalMode?: "SECOND_PERSON" | "SINGLE_PERSON" | "DISABLED";
+            /** Format: uuid */
+            approvedBy?: string;
+            awaitingApproval: boolean;
+            /** @enum {string} */
+            billingCycle: "ONCE" | "MONTHLY" | "TERMLY" | "YEARLY";
+            billingKey: string;
+            dryRun: boolean;
+            /** Format: int32 */
+            exceptionsCount: number;
+            /** Format: uuid */
+            feeStructureId: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            invoicesCreated: number;
+            /** Format: int32 */
+            invoicesSkipped: number;
+            /** Format: date */
+            issueDate: string;
+            /** Format: uuid */
+            requestedBy?: string;
+            /** Format: uuid */
+            scheduleId?: string;
+            /** Format: date-time */
+            startedAt?: string;
+            /** @enum {string} */
+            status: "QUEUED" | "RUNNING" | "DONE" | "FAILED" | "CANCELLED";
+            /** Format: int32 */
+            studentsConsidered: number;
+            /** @enum {string} */
+            trigger: "SCHEDULE" | "MANUAL";
+        };
         /** @description The assignee must be a safeguarding lead of the school (or a platform lead) */
         SafeguardingAssignRequest: {
             /** Format: uuid */
@@ -11566,6 +12722,60 @@ export interface components {
             firstName: string;
             /** Format: uuid */
             personId?: string;
+        };
+        /** @description A periodic payment set-up: it bills the structure's items of the same cycle. dayOfMonth (1 to 28) is the issue day of a MONTHLY schedule; dueAfterDays defaults to 14. Created as DRAFT */
+        ScheduleRequest: {
+            /** @enum {string} */
+            cycle: "ONCE" | "MONTHLY" | "TERMLY" | "YEARLY";
+            /** Format: int32 */
+            dayOfMonth?: number;
+            /** Format: int32 */
+            dueAfterDays?: number;
+            /** Format: date */
+            endsOn?: string;
+            /** Format: uuid */
+            feeStructureId: string;
+            /** Format: date */
+            startsOn: string;
+        };
+        /** @description Edits a DRAFT schedule; absent fields stay unchanged */
+        ScheduleUpdate: {
+            /** Format: int32 */
+            dayOfMonth?: number;
+            /** Format: int32 */
+            dueAfterDays?: number;
+            /** Format: date */
+            endsOn?: string;
+            /** Format: date */
+            startsOn?: string;
+        };
+        ScheduleView: {
+            /** @enum {string} */
+            activationMode?: "SECOND_PERSON" | "SINGLE_PERSON" | "DISABLED";
+            /** Format: date-time */
+            approvedAt?: string;
+            /** Format: uuid */
+            approvedBy?: string;
+            /** Format: uuid */
+            createdBy: string;
+            /** @enum {string} */
+            cycle: "ONCE" | "MONTHLY" | "TERMLY" | "YEARLY";
+            /** Format: int32 */
+            dayOfMonth: number;
+            /** Format: int32 */
+            dueAfterDays: number;
+            /** Format: date */
+            endsOn?: string;
+            /** Format: uuid */
+            feeStructureId: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            nextRunOn?: string;
+            /** Format: date */
+            startsOn: string;
+            /** @enum {string} */
+            status: "DRAFT" | "ACTIVE" | "PAUSED" | "ENDED";
         };
         SchoolConfigurationResponse: {
             features: components["schemas"]["FeatureStateResponse"][];
@@ -12040,6 +13250,25 @@ export interface components {
              */
             studentId?: string;
         };
+        StatementTotals: {
+            /** Format: int64 */
+            balanceMinor: number;
+            /** Format: int64 */
+            overdueMinor: number;
+            /** Format: int64 */
+            paidMinor: number;
+            /** Format: int64 */
+            totalMinor: number;
+        };
+        /** @description Every invoice of one student at the school (newest first) with the totals of the open ones */
+        StatementView: {
+            currencyCode?: string;
+            invoices: components["schemas"]["InvoiceSummary"][];
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            totals: components["schemas"]["StatementTotals"];
+        };
         /** @description A teacher scans a student's card for a class roll. status: PRESENT (default) or LATE; nothing else (a scan never marks absent). clientOpId: a UUID the app keeps per scan, so a retry or an offline replay applies once */
         StaticScanRequest: {
             /** Format: uuid */
@@ -12100,6 +13329,36 @@ export interface components {
             status: "PUBLISHED" | "HIDDEN" | "EXPIRED" | "DELETED";
             tags: components["schemas"]["FeedStudentTag"][];
             viewedByMe?: boolean;
+        };
+        StructureItemRequest: {
+            /** @enum {string} */
+            billingCycle: "ONCE" | "MONTHLY" | "TERMLY" | "YEARLY";
+            /** Format: uuid */
+            feeItemId: string;
+            optional?: boolean;
+        };
+        StructureItemView: {
+            /** Format: int64 */
+            amountMinor: number;
+            /** @enum {string} */
+            billingCycle: "ONCE" | "MONTHLY" | "TERMLY" | "YEARLY";
+            /** @enum {string} */
+            category: "TUITION" | "TRANSPORT" | "MEALS" | "REGISTRATION" | "UNIFORM" | "OTHER";
+            /** Format: uuid */
+            feeItemId: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            optional: boolean;
+        };
+        /** @description An assignment in a student's list with the student's latest attempt (null when nothing was started) */
+        StudentAssignmentEntry: {
+            assignment: components["schemas"]["AssignmentView"];
+            /** Format: int32 */
+            attempts?: number;
+            /** @description Whether a new attempt can be started now (none open, attempts left or no attempt yet, not marked by a teacher) */
+            canStartAttempt?: boolean;
+            latest?: components["schemas"]["SubmissionView"];
         };
         StudentBadgeView: {
             /** Format: date-time */
@@ -12259,6 +13518,78 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        /** @description What the caller may do with this attempt */
+        SubmissionCapabilities: {
+            canEdit?: boolean;
+            canMark?: boolean;
+            canReview?: boolean;
+            canSubmit?: boolean;
+        };
+        /** @description Marks a student who handed nothing in as MISSING or EXCUSED */
+        SubmissionMarkRequest: {
+            /** @enum {string} */
+            status: "MISSING" | "EXCUSED";
+        };
+        /** @description Starts a submission for the caller (a student) or for the child named by studentId (a guardian with an ACTIVE, unrestricted link that allows academics). clientOpId is the idempotency key of the user's action: the same id again returns the attempt that was already created, whatever the client sent this time. mode DRAFT (default) keeps the work private to the student and their guardians; SUBMIT hands it in. Files are READY uploads of purpose SUBMISSION (context SCHOOL) of the caller */
+        SubmissionRequest: {
+            /** Format: uuid */
+            clientOpId: string;
+            mediaIds?: string[];
+            /** @enum {string} */
+            mode?: "DRAFT" | "SUBMIT";
+            /** Format: uuid */
+            studentId?: string;
+            textContent?: string;
+        };
+        /** @description A teacher's decision on a SUBMITTED attempt: RETURN it with feedback, or REQUEST_RESUBMISSION (a new attempt can then be started while attempts are left; feedback tells what to change) */
+        SubmissionReviewRequest: {
+            /** @enum {string} */
+            action: "RETURN" | "REQUEST_RESUBMISSION";
+            feedback?: string;
+        };
+        /** @description A student of an assignment as the teacher sees them: the latest attempt, or NOT_STARTED */
+        SubmissionRosterEntry: {
+            /** Format: int32 */
+            attempts?: number;
+            displayName?: string;
+            latest?: components["schemas"]["SubmissionView"];
+            state: string;
+            /** Format: uuid */
+            studentId: string;
+        };
+        /** @description Edits a DRAFT submission. A null field is unchanged; empty text clears it; mediaIds replaces the files */
+        SubmissionUpdateRequest: {
+            mediaIds?: string[];
+            textContent?: string;
+        };
+        /** @description One attempt of a student. Feedback is shown to the student, their guardians and the class's reviewing teachers; a DRAFT only to the student and their guardians */
+        SubmissionView: {
+            /** Format: uuid */
+            assignmentId: string;
+            /** Format: int32 */
+            attemptNumber?: number;
+            capabilities: components["schemas"]["SubmissionCapabilities"];
+            /** Format: date-time */
+            createdAt: string;
+            feedback?: string;
+            files: components["schemas"]["AssignmentFileView"][];
+            /** Format: uuid */
+            id: string;
+            late?: boolean;
+            /** Format: date-time */
+            returnedAt?: string;
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED" | "RETURNED" | "RESUBMIT_REQUESTED" | "EXCUSED" | "MISSING";
+            /** Format: uuid */
+            studentId: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: uuid */
+            submittedBy?: string;
+            /** @description Role of the person who handed it in: STUDENT or GUARDIAN */
+            submittedByRole?: string;
+            textContent?: string;
         };
         SubscriptionResponse: {
             /** Format: date-time */
@@ -13088,253 +14419,6 @@ export interface components {
             targetLanguage: string;
             text: string;
         };
-        /** @description What the caller's clients may offer. enabled=false means the directory is off for the caller's country: show nothing */
-        TutorCapabilities: {
-            countryCode?: string;
-            eligible?: boolean;
-            enabled?: boolean;
-            hasProfile?: boolean;
-        };
-        /** @description Accept or reject one document or qualification; a rejection needs a reason code */
-        TutorItemDecisionRequest: {
-            /** @enum {string} */
-            decision: "ACCEPTED" | "REJECTED";
-            /** @enum {string} */
-            reasonCode?: "INCOMPLETE" | "UNREADABLE" | "MISMATCH" | "EXPIRED" | "NOT_ACCEPTED" | "NOT_ELIGIBLE" | "OTHER";
-        };
-        TutorLanguageEntry: {
-            languageCode: string;
-            /** @enum {string} */
-            proficiency: "NATIVE" | "FLUENT" | "CONVERSATIONAL";
-        };
-        TutorLanguageView: {
-            languageCode?: string;
-            /** @enum {string} */
-            proficiency?: "NATIVE" | "FLUENT" | "CONVERSATIONAL";
-        };
-        /** @description The whole list of languages (at most 10; a language once) */
-        TutorLanguagesRequest: {
-            languages: components["schemas"]["TutorLanguageEntry"][];
-        };
-        /** @description Approve or reject the listing text and photo of one revision (409 tutor.listing_changed when the tutor changed it meanwhile); a rejection needs a reason code */
-        TutorListingDecisionRequest: {
-            /** Format: int32 */
-            contentRev: number;
-            /** @enum {string} */
-            decision: "APPROVE" | "REJECT";
-            /** @enum {string} */
-            reasonCode?: "INCOMPLETE" | "UNREADABLE" | "MISMATCH" | "EXPIRED" | "NOT_ACCEPTED" | "NOT_ELIGIBLE" | "OTHER";
-        };
-        /** @description A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name */
-        TutorListingReviewItem: {
-            bio?: string;
-            /** Format: int32 */
-            contentRev?: number;
-            countryCode?: string;
-            displayName?: string;
-            headline?: string;
-            /** Format: uuid */
-            photoMediaId?: string;
-            subjects?: string[];
-            /** Format: date-time */
-            submittedAt?: string;
-            /** Format: uuid */
-            tutorId?: string;
-            /** @enum {string} */
-            verificationStatus?: "UNVERIFIED" | "PENDING_REVIEW" | "VERIFIED" | "SUSPENDED" | "REJECTED";
-            /** Format: int32 */
-            yearsExperience?: number;
-        };
-        /** @description The tutor's own profile. It never carries the reviewer's notes or identity, only reason codes */
-        TutorProfileView: {
-            bio?: string;
-            /** Format: int32 */
-            contentRev?: number;
-            countryCode?: string;
-            headline?: string;
-            languages?: components["schemas"]["TutorLanguageView"][];
-            /** Format: date-time */
-            listedAt?: string;
-            listingReasonCode?: string;
-            /** @enum {string} */
-            listingStatus?: "DRAFT" | "PENDING_REVIEW" | "LISTED" | "PAUSED" | "EXPIRED" | "SUSPENDED";
-            /** Format: uuid */
-            photoMediaId?: string;
-            qualifications?: components["schemas"]["TutorQualificationView"][];
-            returnedToReview?: boolean;
-            subjects?: components["schemas"]["TutorSubjectView"][];
-            /** Format: uuid */
-            tutorId?: string;
-            /** @enum {string} */
-            verificationStatus?: "UNVERIFIED" | "PENDING_REVIEW" | "VERIFIED" | "SUSPENDED" | "REJECTED";
-            /** Format: date-time */
-            verifiedAt?: string;
-            /** Format: int32 */
-            yearsExperience?: number;
-        };
-        TutorQualificationRequest: {
-            /** Format: uuid */
-            documentMediaId?: string;
-            institution?: string;
-            title: string;
-            /** @enum {string} */
-            type: "DEGREE" | "DIPLOMA" | "CERTIFICATE" | "TEACHING_LICENSE" | "EXPERIENCE";
-            /** Format: int32 */
-            yearAwarded?: number;
-        };
-        /** @description Changes a qualification; absent fields stay. clearDocument removes the document */
-        TutorQualificationUpdateRequest: {
-            clearDocument?: boolean;
-            /** Format: uuid */
-            documentMediaId?: string;
-            institution?: string;
-            title?: string;
-            /** @enum {string} */
-            type?: "DEGREE" | "DIPLOMA" | "CERTIFICATE" | "TEACHING_LICENSE" | "EXPERIENCE";
-            /** Format: int32 */
-            yearAwarded?: number;
-        };
-        /** @description A qualification of the tutor; status and reasonCode are the reviewer's decision (a code, never text) */
-        TutorQualificationView: {
-            /** Format: uuid */
-            documentMediaId?: string;
-            /** Format: uuid */
-            id?: string;
-            institution?: string;
-            reasonCode?: string;
-            /** @enum {string} */
-            status?: "PENDING" | "VERIFIED" | "REJECTED";
-            title?: string;
-            /** @enum {string} */
-            type?: "DEGREE" | "DIPLOMA" | "CERTIFICATE" | "TEACHING_LICENSE" | "EXPERIENCE";
-            /** Format: int32 */
-            yearAwarded?: number;
-        };
-        /** @description Decide a request. VERIFY needs every mandatory document accepted; NEEDS_INFO and REJECT need a reason code. The note (at most 500 characters) is internal: the tutor never sees it */
-        TutorRequestDecisionRequest: {
-            /** @enum {string} */
-            decision: "VERIFY" | "NEEDS_INFO" | "REJECT";
-            note?: string;
-            /** @enum {string} */
-            reasonCode?: "INCOMPLETE" | "UNREADABLE" | "MISMATCH" | "EXPIRED" | "NOT_ACCEPTED" | "NOT_ELIGIBLE" | "OTHER";
-        };
-        /** @description One thing the country asks for, with the tutor's document for it */
-        TutorRequirementView: {
-            code?: string;
-            document?: components["schemas"]["TutorVerificationDocumentView"];
-            mandatory?: boolean;
-            name?: string;
-            requiresDocument?: boolean;
-        };
-        /** @description A submitted verification request as a reviewer sees it. Every read is audited and rate limited */
-        TutorReviewDetail: {
-            countryCode?: string;
-            displayName?: string;
-            documents?: components["schemas"]["TutorReviewDocumentView"][];
-            headline?: string;
-            /** @enum {string} */
-            listingStatus?: "DRAFT" | "PENDING_REVIEW" | "LISTED" | "PAUSED" | "EXPIRED" | "SUSPENDED";
-            maskedPhone?: string;
-            /** @enum {string} */
-            origin?: "NEW" | "CHANGE";
-            /** @enum {string} */
-            profileStatus?: "UNVERIFIED" | "PENDING_REVIEW" | "VERIFIED" | "SUSPENDED" | "REJECTED";
-            qualifications?: components["schemas"]["TutorReviewQualificationView"][];
-            reasonCode?: string;
-            /** Format: uuid */
-            requestId?: string;
-            /** Format: date-time */
-            reviewedAt?: string;
-            reviewerNotes?: string;
-            /** @enum {string} */
-            status?: "DRAFT" | "PENDING_REVIEW" | "NEEDS_INFO" | "VERIFIED" | "REJECTED";
-            /** Format: date-time */
-            submittedAt?: string;
-            /** Format: uuid */
-            tutorId?: string;
-        };
-        TutorReviewDocumentView: {
-            mandatory?: boolean;
-            /** Format: uuid */
-            mediaId?: string;
-            mimeType?: string;
-            reasonCode?: string;
-            requirementCode?: string;
-            requirementName?: string;
-            /** @enum {string} */
-            status?: "PENDING" | "ACCEPTED" | "REJECTED";
-        };
-        TutorReviewQualificationView: {
-            /** Format: uuid */
-            documentMediaId?: string;
-            documentMimeType?: string;
-            /** Format: uuid */
-            id?: string;
-            institution?: string;
-            reasonCode?: string;
-            /** @enum {string} */
-            status?: "PENDING" | "VERIFIED" | "REJECTED";
-            title?: string;
-            /** @enum {string} */
-            type?: "DEGREE" | "DIPLOMA" | "CERTIFICATE" | "TEACHING_LICENSE" | "EXPERIENCE";
-            /** Format: int32 */
-            yearAwarded?: number;
-        };
-        TutorReviewQueueItem: {
-            countryCode?: string;
-            displayName?: string;
-            /** Format: int32 */
-            documentCount?: number;
-            /** @enum {string} */
-            origin?: "NEW" | "CHANGE";
-            /** Format: uuid */
-            requestId?: string;
-            /** @enum {string} */
-            status?: "DRAFT" | "PENDING_REVIEW" | "NEEDS_INFO" | "VERIFIED" | "REJECTED";
-            /** Format: date-time */
-            submittedAt?: string;
-            /** Format: uuid */
-            tutorId?: string;
-        };
-        TutorSubjectView: {
-            /** Format: uuid */
-            id?: string;
-            subjectName?: string;
-        };
-        /** @description The whole list of subjects (at most 20; names are unique ignoring case) */
-        TutorSubjectsRequest: {
-            subjects: string[];
-        };
-        TutorSuspendRequest: {
-            /** @enum {string} */
-            reasonCode: "INCOMPLETE" | "UNREADABLE" | "MISMATCH" | "EXPIRED" | "NOT_ACCEPTED" | "NOT_ELIGIBLE" | "OTHER";
-        };
-        TutorVerificationDocumentView: {
-            /** Format: uuid */
-            mediaId?: string;
-            reasonCode?: string;
-            /** @enum {string} */
-            status?: "PENDING" | "ACCEPTED" | "REJECTED";
-        };
-        /** @description The tutor's verification: the country's requirements, the open or last request and what is left to do */
-        TutorVerificationView: {
-            canEditDocuments?: boolean;
-            canSubmit?: boolean;
-            /** @enum {string} */
-            origin?: "NEW" | "CHANGE";
-            /** @enum {string} */
-            profileStatus?: "UNVERIFIED" | "PENDING_REVIEW" | "VERIFIED" | "SUSPENDED" | "REJECTED";
-            reasonCode?: string;
-            /** Format: uuid */
-            requestId?: string;
-            /** @enum {string} */
-            requestStatus?: "DRAFT" | "PENDING_REVIEW" | "NEEDS_INFO" | "VERIFIED" | "REJECTED";
-            requirements?: components["schemas"]["TutorRequirementView"][];
-            /** Format: date-time */
-            reviewedAt?: string;
-            /** Format: date-time */
-            submittedAt?: string;
-        };
         TypeView: {
             canBeUrgent: boolean;
             channels: components["schemas"]["ChannelView"][];
@@ -13467,17 +14551,6 @@ export interface components {
             code?: string;
             color?: string;
             name?: string;
-        };
-        /** @description Changes the profile; absent fields stay. photoMediaId is an AVATAR upload of the tutor (clearPhoto removes it). countryCode only before a first submission */
-        UpdateTutorProfileRequest: {
-            bio?: string;
-            clearPhoto?: boolean;
-            countryCode?: string;
-            headline?: string;
-            /** Format: uuid */
-            photoMediaId?: string;
-            /** Format: int32 */
-            yearsExperience?: number;
         };
         UpdateVersionRequest: {
             content?: string;
@@ -15662,6 +16735,99 @@ export interface operations {
             };
         };
     };
+    listMyChildrenFeeBalances: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChildBalanceView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listMyChildrenInvoices: {
+        parameters: {
+            query?: {
+                studentId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageGuardianInvoiceSummary"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMyChildInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianInvoiceView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     redeemGuardianInvitation: {
         parameters: {
             query?: never;
@@ -16802,6 +17968,103 @@ export interface operations {
             };
         };
     };
+    initiatePayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InitiatePaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    confirmPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getReleaseGateAnalytics: {
         parameters: {
             query?: {
@@ -17608,6 +18871,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrganizationResponse"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    exportPaymentReconciliation: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                providerCode?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -18501,304 +19797,6 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    listTutorListingReviews: {
-        parameters: {
-            query?: {
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CursorPageTutorListingReviewItem"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    listTutorVerificationRequests: {
-        parameters: {
-            query?: {
-                status?: "DRAFT" | "PENDING_REVIEW" | "NEEDS_INFO" | "VERIFIED" | "REJECTED";
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CursorPageTutorReviewQueueItem"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    getTutorVerificationRequest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                requestId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorReviewDetail"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    decideTutorVerificationRequest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                requestId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TutorRequestDecisionRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorReviewDetail"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    decideTutorDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                requestId: string;
-                requirementCode: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TutorItemDecisionRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorReviewDetail"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    decideTutorQualification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                requestId: string;
-                qualificationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TutorItemDecisionRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorReviewDetail"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    decideTutorListing: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tutorId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TutorListingDecisionRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    reinstateTutor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tutorId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    suspendTutor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tutorId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TutorSuspendRequest"];
-            };
-        };
         responses: {
             /** @description No Content */
             204: {
@@ -20820,6 +21818,651 @@ export interface operations {
             };
         };
     };
+    createAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    archiveAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    closeAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listAssignmentObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    replaceAssignmentObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentObjectivesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    publishAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AssignmentPublishRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reopenAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    markStudentSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmissionMarkRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    unmarkStudentSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listStudentSubmissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listAssignmentSubmissions: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageSubmissionRosterEntry"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmissionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmissionUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reviewSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmissionReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    submitSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listAttendanceCredentials: {
         parameters: {
             query?: {
@@ -21575,6 +23218,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClassView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listClassAssignments: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "CLOSED" | "ARCHIVED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageAssignmentView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -23506,6 +25185,1503 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeedCapabilities"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listFeeAssignments: {
+        parameters: {
+            query?: {
+                studentId?: string;
+                feeStructureId?: string;
+                status?: "ACTIVE" | "ENDED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageAssignmentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createFeeAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    bulkAssignFeeStructure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkAssignmentResult"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    endFeeAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setFeeAssignmentOptionalItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionalItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listFeeDiscounts: {
+        parameters: {
+            query?: {
+                studentId?: string;
+                status?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageDiscountView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createFeeDiscount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    endFeeDiscount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                discountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listFeeInvoices: {
+        parameters: {
+            query?: {
+                studentId?: string;
+                status?: "DRAFT" | "ISSUED" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "VOID" | "CANCELLED";
+                runId?: string;
+                dueFrom?: string;
+                dueTo?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageInvoiceSummary"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelFeeInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelInvoiceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listFeeItems: {
+        parameters: {
+            query?: {
+                active?: boolean;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageFeeItemView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createFeeItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeItemRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeItemView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeItemView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateFeeItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeItemUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeItemView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPaymentPlans: {
+        parameters: {
+            query?: {
+                active?: boolean;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPagePaymentPlanView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createPaymentPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPlanView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPaymentPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPlanView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updatePaymentPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentPlanUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPlanView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listFeeRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeRoleView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    assignFeeRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeRoleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeRoleView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    removeFeeRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                userId: string;
+                role: "BURSAR" | "FINANCE_MANAGER";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeRoleView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listInvoiceRuns: {
+        parameters: {
+            query?: {
+                trigger?: "SCHEDULE" | "MANUAL";
+                dryRun?: boolean;
+                status?: "QUEUED" | "RUNNING" | "DONE" | "FAILED" | "CANCELLED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageRunView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createInvoiceRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getInvoiceRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    approveInvoiceRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelInvoiceRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listInvoiceRunExceptions: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageRunExceptionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listFeeSchedules: {
+        parameters: {
+            query?: {
+                feeStructureId?: string;
+                status?: "DRAFT" | "ACTIVE" | "PAUSED" | "ENDED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageScheduleView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createFeeSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateFeeSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    activateFeeSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    endFeeSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pauseFeeSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    resumeFeeSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listFeeStructures: {
+        parameters: {
+            query?: {
+                academicYearId?: string;
+                status?: "DRAFT" | "ACTIVE" | "ARCHIVED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageFeeStructureView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createFeeStructure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeStructureRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStructureView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeStructure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                structureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStructureView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateFeeStructure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                structureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeStructureUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStructureView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    activateFeeStructure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                structureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStructureView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    archiveFeeStructure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                structureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStructureView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeStatement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -28052,6 +31228,42 @@ export interface operations {
             };
         };
     };
+    listStudentAssignments: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "CLOSED" | "ARCHIVED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageStudentAssignmentEntry"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listStudentAttendance: {
         parameters: {
             query?: {
@@ -30123,446 +33335,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SyncBatchResponse"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    getTutorCapabilities: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorCapabilities"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    getMyTutorProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorProfileView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    createTutorProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateTutorProfileRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorProfileView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    updateMyTutorProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateTutorProfileRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorProfileView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    replaceMyTutorLanguages: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TutorLanguagesRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorProfileView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    submitMyTutorListing: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorProfileView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    addMyTutorQualification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TutorQualificationRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorProfileView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    deleteMyTutorQualification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                qualificationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    updateMyTutorQualification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                qualificationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TutorQualificationUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorProfileView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    replaceMyTutorSubjects: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TutorSubjectsRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorProfileView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    getMyTutorVerification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorVerificationView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    attachMyTutorDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                requirementCode: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AttachTutorDocumentRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorVerificationView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    detachMyTutorDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                requirementCode: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorVerificationView"];
-                };
-            };
-            /** @description Error (RFC 9457 problem details) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    submitMyTutorVerification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TutorVerificationView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

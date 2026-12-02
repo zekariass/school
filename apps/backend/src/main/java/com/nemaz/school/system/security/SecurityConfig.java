@@ -62,6 +62,15 @@ public class SecurityConfig {
 	 */
 	public static final String[] PUBLIC_GET_ENDPOINTS = { "/api/v1/policies/{policyType}", "/api/v1/safety/emergency-info" };
 
+	// t3 payments (M22a)
+	/**
+	 * Payment provider webhooks (POST only): the provider's signature is the credential, checked first by the payments module
+	 * (body size limit, rate limit, constant-time signature, replay-safe intake). Bearer headers are ignored on them.
+	 */
+	public static final String WEBHOOK_PATH_PREFIX = "/api/v1/payments/webhooks/";
+
+	public static final String[] PUBLIC_WEBHOOK_ENDPOINTS = { WEBHOOK_PATH_PREFIX + "*" };
+
 	@Bean
 	SecurityFilterChain apiSecurity(HttpSecurity http, ProblemSecurityHandlers handlers, SchoolProperties props,
 			JwtDecoder jwtDecoder, Converter<Jwt, AbstractAuthenticationToken> principalConverter) throws Exception {
@@ -81,6 +90,7 @@ public class SecurityConfig {
 				auth.requestMatchers(HttpMethod.GET, "/api/v1/meta").permitAll();
 				auth.requestMatchers(HttpMethod.POST, PUBLIC_AUTH_ENDPOINTS).permitAll();
 				auth.requestMatchers(HttpMethod.GET, PUBLIC_GET_ENDPOINTS).permitAll();
+				auth.requestMatchers(HttpMethod.POST, PUBLIC_WEBHOOK_ENDPOINTS).permitAll();
 				// WebSocket handshake: the credential is checked at STOMP CONNECT (realtime module)
 				auth.requestMatchers(HttpMethod.GET, "/ws", "/ws/**").permitAll();
 				auth.requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll();
@@ -97,14 +107,15 @@ public class SecurityConfig {
 		return http.build();
 	}
 
-	/** Reads {@code Authorization: Bearer}, except on the public sign-in, refresh, logout and public read endpoints. */
+	/** Reads {@code Authorization: Bearer}, except on the public sign-in, refresh, logout, public read and webhook endpoints. */
 	static BearerTokenResolver bearerTokenResolver() {
 		DefaultBearerTokenResolver header = new DefaultBearerTokenResolver();
 		List<String> publicPaths = List.of(PUBLIC_AUTH_ENDPOINTS);
 		return (HttpServletRequest request) -> {
 			String path = request.getRequestURI().substring(request.getContextPath().length());
 			if (publicPaths.contains(path) || ("GET".equals(request.getMethod())
-					&& (path.startsWith("/api/v1/policies/") || path.equals("/api/v1/safety/emergency-info")))) {
+					&& (path.startsWith("/api/v1/policies/") || path.equals("/api/v1/safety/emergency-info")))
+					|| ("POST".equals(request.getMethod()) && path.startsWith(WEBHOOK_PATH_PREFIX))) {
 				return null;
 			}
 			return header.resolve(request);

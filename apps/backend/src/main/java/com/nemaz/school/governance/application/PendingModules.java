@@ -27,11 +27,15 @@ public final class PendingModules {
 			Map.entry("curriculum", "learning evidence of students (a result or an attempt against an objective) and who tagged what (M16a)"),
 			Map.entry("communications", "announcements written, recipients, acknowledgements, SMS opt-outs"),
 			Map.entry("engagement", "the append-only points ledger, balances and badges of students"),
+			Map.entry("fees", "fee assignments, discounts, invoices and statements of students (financial records with a child's data, M31a; "
+					+ "counsel decides their period)"),
 			Map.entry("feed", "posts, comments, reactions, views, stories and tags (moderation evidence holds, U-27)"),
 			Map.entry("imports", "staged roster rows with children's data (already purged by imports.purge-rows)"),
 			Map.entry("media", "uploads and their uploader; files are erased through their owning module's hook"),
 			Map.entry("messaging", "conversations, messages and their edits, reads, reactions, blocks (moderation evidence holds)"),
 			Map.entry("moderation", "reports a person filed and warnings; kept for the case's retention period by rule"),
+			Map.entry("payments", "payments and their append-only transactions (payer ids, references, amounts): financial records, "
+					+ "counsel decides their period (M22a)"),
 			Map.entry("people", "student and staff profiles and school memberships: school records, never erased without the school"),
 			Map.entry("platformadmin", "support access sessions (reason text) and the lock history (U-45 (6))"),
 			Map.entry("safeguarding", "incidents and notes: kept for their retention period by rule, never exported (S4)"),

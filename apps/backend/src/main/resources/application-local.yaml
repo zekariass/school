@@ -68,6 +68,13 @@ school:
     admin:
       phone: "+251900000001"      # sign in locally with this phone; the code is in the log
       name: Dev Admin
+  payments:
+    simulated:
+      # DEVELOPMENT ONLY: the in-memory simulated payment provider and its webhook key (in the repository, not a secret). A deployed
+      # profile refuses to start with it on (DeploymentConfigValidator). No country enables a provider until a row of
+      # country_payment_providers says so.
+      enabled: true
+      webhook-secret: local-simulated-payments-webhook-key-not-a-secret
   security:
     public-api-docs: true
     public-metrics: true
