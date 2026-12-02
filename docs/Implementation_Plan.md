@@ -254,7 +254,7 @@ Work through the steps in order. A step may start when its **"Starts when"** con
 2. **Between independent milestones inside a track (lanes).** Where the table below lists two milestones of one track on separate lanes, they are built at the same time in separate worktrees. A track has its own port range (10 ports) and its own database prefix, so up to five lanes of one track can run at once; a lane gives its ports back when its PR is merged.
 3. **Between the slices of one milestone.** The backend slice comes first and defines the API contract. As soon as the **backend PR is merged**, the **web slice and the mobile slice start at the same time** in two worktrees (`<track>-<milestone>-web`, `<track>-<milestone>-mobile`): they touch different apps and only share the generated client, which they regenerate and never edit. (To save a day, a frontend lane may branch from the still-open backend branch of the **same milestone**; it then rebases onto `main` and is merged after the backend PR, never before.)
 
-**Lane budget.** At most **four lanes run at once** (D45: review and CI capacity; the owner may raise it, and six is sensible once web and mobile slices run side by side, because they are small PRs). The **ready queue** below says which lane takes the next free slot. The owner reviews and merges every PR.
+**Lane budget.** At most **four lanes run at once** (D45: review and CI capacity; **confirmed by the owner on 2 December 2026**). A web and a mobile slice each count as a lane, so when both run, only two other lanes can run beside them. Raising the number is an owner decision. The **ready queue** below says which lane takes the next free slot. The owner reviews and merges every PR.
 
 ### The tracks and their lanes
 
@@ -360,7 +360,7 @@ CI (`scripts/ci/check-migrations-immutable.sh`) accepts a new migration only if 
 | Veritas terms, privacy policy, plan and who pays | Step 16 (M31c) | Spec_Review open item 2 |
 | Tutor listing price and trial; legal view on a public directory of tutors for children; tutor terms | Step 17 (M27) | Spec_Review open items 4–5 |
 | Whether to bring fees forward (steps 15–16 before Phase 2) | After step 10 | D16, D37 |
-| **Confirm the lane revision of B2a (2 December 2026):** the lane budget (four, or six), the ready queue order, starting M21a early (needs a session on Opus), and the **M22a option** (a provider-neutral payment core with a simulated provider, so that M31b, M27, M29 and M31 can be built before the real provider is chosen) | Before the next lanes start | B2a |
+| **Confirm the rest of the lane revision of B2a (2 December 2026; the lane budget of four is confirmed):** the ready queue order, starting M21a early (needs a session on Opus), and the **M22a option** (a provider-neutral payment core with a simulated provider, so that M31b, M27, M29 and M31 can be built before the real provider is chosen) | Before the next lanes start | B2a |
 
 ---
 
