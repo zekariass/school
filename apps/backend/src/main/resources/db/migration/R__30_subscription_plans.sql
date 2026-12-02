@@ -60,3 +60,9 @@ update plan_entitlements e set enabled = true
 from subscription_plans p
 where p.id = e.plan_id and e.feature_key = 'timetable'
   and p.code in ('SCHOOL_BASIC', 'SCHOOL_STANDARD', 'SCHOOL_PREMIUM', 'ENTERPRISE');
+
+-- t1 grading (M18a): grading is entitled from SCHOOL_BASIC up (the flag itself ships off, R__20). Its own statement, like the timetable's.
+update plan_entitlements e set enabled = true
+from subscription_plans p
+where p.id = e.plan_id and e.feature_key = 'grading'
+  and p.code in ('SCHOOL_BASIC', 'SCHOOL_STANDARD', 'SCHOOL_PREMIUM', 'ENTERPRISE');

@@ -41,6 +41,9 @@ insert into permissions (code, module, description) values
   ('platform.moderation.manage',     'moderation',    'Work the platform moderation queue (cases about school administrators and platform-scope targets, escalations) and set a legal hold on cases'),
   ('platform.users.lock',            'identity',      'Lock and unlock an account platform-wide (all sessions end at once)'),
   ('school.portfolios.review',      'portfolio',     'Review, comment on, archive and delete student portfolio items of the school (administrator oversight; class teachers review through their class)'),
+  -- t1 grading (M18a)
+  ('school.grading.read',           'grading',       'Read every assessment, unpublished result, gradebook and period grade of the school, whatever the class (teachers read their own classes through their class membership)'),
+  ('school.grading.manage',         'grading',       'Manage the school''s grading schemes and rubrics, enter and publish results and period grades in any class, and take published results back with a reason'),
   ('platform.users.search',         'identity',      'Find one account by an exact phone, email or id (masked summary; no listing or partial match; rate limited; every search audited)'),
   ('platform.support.view',         'platformadmin', 'Open a time-boxed, audited, read-only support view of one account with a mandatory reason (never content, children''s names or secrets)'),
   ('platform.health.read',          'platformadmin', 'Read the system health overview: readiness, scheduled jobs, the event outbox, failed notification deliveries and failed imports (no personal data)'),
@@ -213,6 +216,15 @@ insert into declared_role_permissions (role_code, permission_code) values
   -- cannot lock accounts, read health or the audit log.
   ('SUPPORT_AGENT', 'platform.users.search'),
   ('SUPPORT_AGENT', 'platform.support.view'),
+  -- t1 grading (M18a): every administrator who may grant SCHOOL_ADMIN (the no-escalation rule); teachers act through their class membership
+  ('PLATFORM_ADMIN', 'school.grading.read'),
+  ('PLATFORM_ADMIN', 'school.grading.manage'),
+  ('COUNTRY_ADMIN', 'school.grading.read'),
+  ('COUNTRY_ADMIN', 'school.grading.manage'),
+  ('ORGANIZATION_ADMIN', 'school.grading.read'),
+  ('ORGANIZATION_ADMIN', 'school.grading.manage'),
+  ('SCHOOL_ADMIN', 'school.grading.read'),
+  ('SCHOOL_ADMIN', 'school.grading.manage'),
   ('SAFEGUARDING_LEAD', 'school.read'),
   ('SAFEGUARDING_LEAD', 'school.messaging.review'),
   ('SAFEGUARDING_LEAD', 'school.moderation.manage'),

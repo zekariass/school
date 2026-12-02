@@ -20,6 +20,8 @@ insert into feature_definitions (key, description, default_enabled) values
   ('library',         'Digital library (P2)', false),
   ('assignments',     'Assignments, assessment and grading (P2)', false),
   ('payments',        'Payments and school fees (P3, P5)', false),
+  -- t1 grading (M18a): ships off, entitled from SCHOOL_BASIC (R__30)
+  ('grading',         'Grading: schemes, rubrics, assessments, results, the gradebook and period grades (P2)', false),
   -- t2 timetable (M37a): ships off, entitled from SCHOOL_BASIC (R__30)
   ('timetable',       'School timetable: bell schedules, rooms, weekly lessons, substitutions (P2)', false),
   ('max_students',    'Capacity entitlement: maximum active students (limit_value)', true),
@@ -246,6 +248,13 @@ from (values
   ('classes.teachers_can_create', 'classes',
    '{"type": "boolean"}', 'true',
    'Teachers of the school may create their own classes (they become the lead teacher)'),
+  -- t1 grading (M18a)
+  ('grading.absent_counts_as_zero', 'grading',
+   '{"type": "boolean"}', 'true',
+   'An absent student scores zero in the period grade; when off an absent result is left out like an excused one and its weight is shared by the other assessments'),
+  ('grading.notify_on_publish', 'grading',
+   '{"type": "boolean"}', 'true',
+   'Tell the students and their guardians (once per publication) when results of their class are published; the text only says that new results are available, never the subject, the title or a mark'),
   ('students.login_code.ttl_days', 'students',
    '{"type": "integer", "minimum": 1, "maximum": 730}', '365',
    'Days a student QR or text login code stays valid when the issuer does not choose'),

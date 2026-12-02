@@ -239,6 +239,38 @@ feed,POST,/api/v1/schools/{schoolId}/stories,main,POST school story,201,201,404,
 feed,DELETE,/api/v1/schools/{schoolId}/stories/{storyId},main,DELETE story (author or moderator),204,204,404,204,204,404,404,404,401,204,403,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
 feed,GET,/api/v1/schools/{schoolId}/stories/{storyId},main,GET story,200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,401
 feed,POST,/api/v1/schools/{schoolId}/stories/{storyId}/view,main,POST story view,204,204,404,204,204,404,404,404,401,204,204,404,204,404,404,404,204,404,404,404,404,404,,,,,,401
+grading,GET,/api/v1/schools/{schoolId}/classes/{classId}/assessments,main,GET assessments of a class,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,POST,/api/v1/schools/{schoolId}/classes/{classId}/assessments,main,POST assessment in a class,201,201,404,201,201,404,404,404,401,201,201,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,DELETE,/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId},main,DELETE assessment,204,204,404,204,204,404,404,404,401,204,204,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,GET,/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId},main,GET assessment,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,PATCH,/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId},main,PATCH assessment,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,POST,/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId}/publish,main,POST publish assessment results,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,GET,/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId}/results,main,GET assessment results,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,PUT,/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId}/results,main,PUT assessment results,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,POST,/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId}/unpublish,main,POST unpublish assessment results (managers only),200,200,404,200,200,404,404,404,401,403,403,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,GET,/api/v1/schools/{schoolId}/classes/{classId}/gradebook,main,GET gradebook of a class,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,GET,/api/v1/schools/{schoolId}/classes/{classId}/period-grades,main,GET period grades of a class,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,POST,/api/v1/schools/{schoolId}/classes/{classId}/period-grades/compute,main,POST compute period grades,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,POST,/api/v1/schools/{schoolId}/classes/{classId}/period-grades/publish,main,POST publish period grades,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,POST,/api/v1/schools/{schoolId}/classes/{classId}/period-grades/unpublish,main,POST unpublish period grades (managers only),200,200,404,200,200,404,404,404,401,403,403,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,PUT,/api/v1/schools/{schoolId}/classes/{classId}/period-grades/{periodGradeId}/comment,main,PUT comment on a period grade,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,DELETE,/api/v1/schools/{schoolId}/classes/{classId}/period-grades/{periodGradeId}/override,main,DELETE the override of a period grade,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,PUT,/api/v1/schools/{schoolId}/classes/{classId}/period-grades/{periodGradeId}/override,main,PUT override a period grade,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
+grading,GET,/api/v1/schools/{schoolId}/grading/capabilities,main,GET grading capabilities,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,200,404,404,404,200,404,,,,,,401
+grading,GET,/api/v1/schools/{schoolId}/grading/period-grades,main,GET published period grades of a child,404,404,404,404,404,404,404,404,401,404,404,404,200,404,404,404,200,404,404,404,404,404,,,,,,401
+grading,GET,/api/v1/schools/{schoolId}/grading/results,main,GET published results of a child,404,404,404,404,404,404,404,404,401,404,404,404,200,404,404,404,200,404,404,404,404,404,,,,,,401
+grading,GET,/api/v1/schools/{schoolId}/grading/rubrics,main,GET grading rubrics,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,401
+grading,POST,/api/v1/schools/{schoolId}/grading/rubrics,main,POST grading rubric (teachers and managers),201,201,404,201,201,404,403,404,401,201,201,201,403,403,403,404,404,404,404,404,404,404,,,,,,401
+grading,DELETE,/api/v1/schools/{schoolId}/grading/rubrics/{rubricId},main,DELETE grading rubric (its owner and managers),204,204,404,204,204,404,403,404,401,204,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+grading,GET,/api/v1/schools/{schoolId}/grading/rubrics/{rubricId},main,GET grading rubric,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,401
+grading,PUT,/api/v1/schools/{schoolId}/grading/rubrics/{rubricId},main,PUT grading rubric (its owner and managers),200,200,404,200,200,404,403,404,401,200,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+grading,GET,/api/v1/schools/{schoolId}/grading/schemes,main,GET grading schemes,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,401
+grading,POST,/api/v1/schools/{schoolId}/grading/schemes,main,POST grading scheme,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+grading,POST,/api/v1/schools/{schoolId}/grading/schemes/from-template/{templateId},main,POST copy a grading scheme template,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+grading,DELETE,/api/v1/schools/{schoolId}/grading/schemes/{schemeId},main,DELETE grading scheme,204,204,404,204,204,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+grading,GET,/api/v1/schools/{schoolId}/grading/schemes/{schemeId},main,GET grading scheme,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,401
+grading,PUT,/api/v1/schools/{schoolId}/grading/schemes/{schemeId},main,PUT grading scheme,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+grading,POST,/api/v1/schools/{schoolId}/grading/schemes/{schemeId}/default,main,POST make a grading scheme the default,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
 guardians,POST,/api/v1/invitations/preview,main,POST invitation preview (public),200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,200
 guardians,GET,/api/v1/me/children,main,GET my children,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,401
 guardians,POST,/api/v1/me/guardian-links,main,POST redeem an invitation while signed in,200,200,200,200,200,200,200,200,401,200,200,200,403,403,403,403,200,200,200,200,200,200,,,,,,401
