@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 518 |
-| Endpoints with at least one matrix case | 508 |
-| Endpoints outside the matrix on the justified allow-list | 10 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 523 |
+| Endpoints with at least one matrix case | 512 |
+| Endpoints outside the matrix on the justified allow-list | 11 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 23 |
-| Matrix cases | 576 (530 in the main suite, 46 in the moderation and safeguarding suite) |
+| Matrix cases | 580 (534 in the main suite, 46 in the moderation and safeguarding suite) |
 | Personas | 27 (22 fixture personas, 5 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -640,6 +640,17 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `POST /api/v1/notifications/{id}/archive` | POST archive a (somebody else's) notification | **401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/notifications/{id}/read` | POST mark a (somebody else's) notification read | **401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 
+### payments
+
+4 of 5 endpoints have a matrix case; 4 cases.
+
+| Endpoint | Case | Expected status |
+|---|---|---|
+| `POST /api/v1/payments` | POST start a payment | **201**: `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/payments/{paymentId}` | GET a payment (payer only) | **200**: `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/payments/{paymentId}/confirm` | POST confirm a payment (payer only) | **200**: `GUARDIAN_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/payments/reconciliation.csv` | GET payment reconciliation report | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+
 ### people
 
 16 of 16 endpoints have a matrix case; 19 cases.
@@ -861,6 +872,7 @@ Allow-listed in `MatrixAllowList` with the reason; the coverage guard fails for 
 | `POST /api/v1/auth/refresh` | public by design (SecurityConfig.PUBLIC_AUTH_ENDPOINTS): it is how a person gets a token, so there is no persona to deny; refused input, lockout and rate limits are tested in TokenLifecycleTest (the refresh token is the credential, not a bearer token) |
 | `POST /api/v1/invitations/accept` | public by design (SecurityConfig): accepts an invitation with its token and a one-time code; tested in GuardianInvitationFlowTest and InvitationAccountSafetyTest |
 | `POST /api/v1/invitations/otp` | public by design (SecurityConfig): a guardian invited by a school proves a phone or e-mail before having an account; the invitation token is the credential; tested in GuardianInvitationFlowTest and InvitationAccountSafetyTest |
+| `POST /api/v1/payments/webhooks/{provider}` | public by design (SecurityConfig.PUBLIC_WEBHOOK_ENDPOINTS): a payment provider calls it server to server and its signature is the credential (bearer headers are ignored), so there is no persona to allow or deny; forged, replayed, stale, oversized and unknown-provider webhooks, the rate limit and a provider outage are tested in PaymentWebhookTest, leaks in PaymentNoSecretLeakTest |
 
 ## Endpoints whose cases expect no persona to succeed
 
