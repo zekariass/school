@@ -54,6 +54,11 @@ public class FeeRoleService {
 
 	public List<FeeRoleView> assign(CurrentUser user, UUID schoolId, FeeRoleRequest r) {
 		this.access.require(user, schoolId, Permissions.SCHOOL_STAFF_MANAGE);
+		if (user.userId().equals(r.userId())) {
+			// nobody gives themself a finance role: it would add the verify and void rights an administrator does not hold, and
+			// the two-person rules need two people
+			throw ApiException.forbidden("fee.role_self_assign");
+		}
 		boolean staff = this.jdbc.sql("select exists (select 1 from school_staff where school_id = :s and user_id = :u and status = 'ACTIVE')")
 			.param("s", schoolId)
 			.param("u", r.userId())

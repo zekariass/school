@@ -123,6 +123,11 @@ class FeeSettlementAndRolesTest extends FeesTestSupport {
 		assertThat(codeOf(HttpMethod.POST, url, manage, Map.of("userId", outsider, "role", "BURSAR"), 400)).isEqualTo("fee.role_staff_required");
 		assertThat(codeOf(HttpMethod.POST, url, manage, Map.of("userId", UUID.randomUUID(), "role", "BURSAR"), 400)).isEqualTo("fee.role_staff_required");
 		assertThat(statusOf(HttpMethod.POST, url, teacher, Map.of("userId", teacherId, "role", "BURSAR"))).isEqualTo(403);
+		// an administrator who is also on the staff cannot give a finance role to themself
+		this.jdbc.update("insert into school_staff (id, school_id, user_id, staff_type, status, started_on) "
+				+ "values (?, ?, ?, 'SUPPORT_STAFF', 'ACTIVE', current_date)", UUID.randomUUID(), f.schoolId(), manage.userId());
+		assertThat(codeOf(HttpMethod.POST, url, manage, Map.of("userId", manage.userId(), "role", "FINANCE_MANAGER"), 403))
+			.isEqualTo("fee.role_self_assign");
 		assertThat(statusOf(HttpMethod.POST, url, bursar, Map.of("userId", bursarId, "role", "BURSAR"))).isEqualTo(403);
 		assertThat(statusOf(HttpMethod.POST, url, other.admin(), Map.of("userId", bursarId, "role", "BURSAR"))).isEqualTo(404);
 		assertThat(statusOf(HttpMethod.GET, url, other.admin(), null)).isEqualTo(404);
