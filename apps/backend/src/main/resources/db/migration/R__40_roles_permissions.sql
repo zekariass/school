@@ -59,6 +59,14 @@ on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
 
+-- t6 governance (M21a): retention policies, legal holds and data-subject requests
+insert into permissions (code, module, description) values
+  ('platform.data_governance.manage', 'governance', 'Set retention policies (platform, country, school), place and lift legal holds on any person or school, decide data-subject requests nobody''s school decides and resume held ones'),
+  ('school.data_governance.manage',   'governance', 'Read the school''s retention policies, place and lift legal holds on the school and its people, approve or refuse erasure requests that touch the school''s records')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
 insert into roles (code, name_i18n, scope_level, is_system, description) values
   ('PLATFORM_ADMIN',     '{"en": "Platform administrator", "am": "የመድረክ አስተዳዳሪ"}',            'PLATFORM',     true, 'Operates the whole platform'),
   ('COUNTRY_ADMIN',      '{"en": "Country administrator", "am": "የአገር አስተዳዳሪ"}',               'COUNTRY',      true, 'Operates organizations and schools of one country'),
@@ -245,6 +253,16 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('COUNTRY_ADMIN', 'school.curriculum.manage'),
   ('ORGANIZATION_ADMIN', 'school.curriculum.manage'),
   ('SCHOOL_ADMIN', 'school.curriculum.manage');
+
+-- t6 governance (M21a): the platform's data governance stays with platform administrators; a school's with its administrators
+-- (and every administrator who may grant SCHOOL_ADMIN: no escalation). Campus administrators, staff and safeguarding leads do not
+-- hold it (safeguarding leads keep their own case and incident holds).
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'platform.data_governance.manage'),
+  ('PLATFORM_ADMIN', 'school.data_governance.manage'),
+  ('COUNTRY_ADMIN', 'school.data_governance.manage'),
+  ('ORGANIZATION_ADMIN', 'school.data_governance.manage'),
+  ('SCHOOL_ADMIN', 'school.data_governance.manage');
 
 insert into role_permissions (role_code, permission_code)
 select role_code, permission_code from declared_role_permissions

@@ -733,6 +733,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/data-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The requests the caller filed, newest first (public status only). */
+        get: operations["listMyDataRequests"];
+        put?: never;
+        /** Files an EXPORT or ERASURE request for oneself (subjectUserId absent or one's own id) or for one's child (an ACTIVE guardian link that is not custody-restricted and allows consent decisions; anybody else is 404 governance.subject_not_found). Needs a sign-in of the last governance.requests.reauth_minutes (403 governance.reauthentication_required); a school-managed child account cannot file (403 governance.managed_account); one open request per person and type (409 governance.request_already_open); 409 governance.requests_disabled while off. An export is READY at once; an erasure waits IN_REVIEW for the approval of every school that holds a record of the person */
+        post: operations["createDataRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/data-requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One request the caller filed; 404 governance.request_not_found otherwise. */
+        get: operations["getMyDataRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/data-requests/{requestId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels a request the caller filed while it is IN_REVIEW or READY (409 governance.request_not_cancellable once an erasure runs or the request ended). */
+        post: operations["cancelMyDataRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/data-requests/{requestId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The machine-readable archive (JSON) of a READY export: the person's own data from every module that can export, and the modules that cannot yet. Assembled now, never stored; the right to act for the person is checked again. 409 governance.export_not_ready, governance.export_expired, governance.export_download_limit, governance.request_in_review; 404 governance.request_not_found. Every download is audited. */
+        get: operations["downloadMyDataExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/events": {
         parameters: {
             query?: never;
@@ -1394,6 +1463,127 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/data-governance/legal-holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every legal hold (platform and school holds), newest first; active=true for the holds in force. platform.data_governance.manage */
+        get: operations["listPlatformLegalHolds"];
+        put?: never;
+        /** Places a legal hold on a person (USER) or a school (SCHOOL): every retention purge and every erasure of their data stops until it is lifted, and their data-subject requests wait for the platform. reasonCode is required, note optional (plain text, at most 500 characters, kept only on the hold: never audited). 404 governance.subject_not_found or school.not_found, 400 governance.hold_invalid or governance.note_too_long. platform.data_governance.manage */
+        post: operations["placePlatformLegalHold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/data-governance/legal-holds/{holdId}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lifts any legal hold (a school's too). 404 governance.hold_not_found, 409 governance.hold_already_released. Held data-subject requests are not resumed by this: resume them one by one. platform.data_governance.manage */
+        post: operations["releasePlatformLegalHold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/data-governance/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every data-subject request with its stored status (HELD included), approvals and per-module outcomes, newest first; optional status filter. platform.data_governance.manage */
+        get: operations["listPlatformDataRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/data-governance/requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One data-subject request with its approvals and per-module outcomes (codes only). 404 governance.request_not_found. platform.data_governance.manage */
+        get: operations["getPlatformDataRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/data-governance/requests/{requestId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** APPROVE or REFUSE (with reasonCode) the platform's own approval of an erasure that no school holds a record of; REFUSE (with reasonCode) any open request; RESUME a HELD request once no hold applies (409 governance.still_held, governance.request_not_held). 409 governance.request_already_decided, 400 governance.reason_required, 404 governance.request_not_found. Audited. platform.data_governance.manage */
+        post: operations["decidePlatformDataRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/data-governance/retention-policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every retention policy (platform, country and school rows), the data categories the modules register and whether purges run at platform level. Periods are placeholders until legallyReviewed (U-10). platform.data_governance.manage */
+        get: operations["listRetentionPolicies"];
+        /** Creates or replaces the policy of one category at one scope (PLATFORM; COUNTRY with countryCode; SCHOOL with schoolId). The action must be the one the category's purge performs. 400 governance.policy_invalid or governance.retention_days_invalid (1 to 36500), 422 governance.unknown_category, governance.action_not_supported or governance.unknown_country, 404 school.not_found. Audited (codes and the period only). platform.data_governance.manage */
+        put: operations["setRetentionPolicy"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/data-governance/retention-policies/{policyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Removes a country or school policy (the platform policy then applies). A platform policy cannot be removed (409 governance.platform_policy_required); 404 governance.policy_not_found. platform.data_governance.manage */
+        delete: operations["deleteRetentionPolicy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3686,6 +3876,92 @@ export interface paths {
         };
         /** Topics of a version in teaching order, a page at a time. Without parentTopicId the top-level topics, with it the children of that topic; subjectId and levelId narrow it. hasChildren and objectiveCount let a tree picker decide what to open next */
         get: operations["listCurriculumTopics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/data-governance/legal-holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The legal holds this school placed, newest first; active=true for those in force. school.data_governance.manage */
+        get: operations["listSchoolLegalHolds"];
+        put?: never;
+        /** Places a legal hold on this school (SCHOOL with targetId = the school) or on a person who holds a record in it (USER: current or former staff or student, or a guardian it verified; anybody else is 404 governance.subject_not_found). 403 governance.hold_other_school for another school. note: plain text, at most 500 characters, never audited. school.data_governance.manage */
+        post: operations["placeSchoolLegalHold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/data-governance/legal-holds/{holdId}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lifts a hold this school placed (a platform hold cannot be lifted here: 404 governance.hold_not_found). 409 governance.hold_already_released. school.data_governance.manage */
+        post: operations["releaseSchoolLegalHold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/data-governance/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The erasure requests that need this school's approval (pending=true: those still waiting for it), newest first: ids, type, who filed (SELF or GUARDIAN), the public status and this school's decision. A hold is never named (IN_REVIEW). school.data_governance.manage */
+        get: operations["listSchoolDataRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/data-governance/requests/{requestId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** APPROVE or REFUSE (with reasonCode) the erasure for this school's records. One refusal refuses the request; when every school approved, the erasure runs. 404 governance.request_not_found (not this school's to decide), 409 governance.request_already_decided, 400 governance.reason_required or governance.decision_invalid. Audited. school.data_governance.manage */
+        post: operations["decideSchoolDataRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/data-governance/retention-policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The retention period that applies to each data category for this school (its own policy, else its country's, else the platform's; none: never purged) and whether purges run. Read only: the platform sets policies. school.data_governance.manage */
+        get: operations["getSchoolRetentionPolicies"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8044,6 +8320,12 @@ export interface components {
             importType: "GRADE_LEVELS" | "SUBJECTS" | "CLASSES" | "STAFF" | "STUDENTS" | "ENROLLMENTS";
             name: string;
         };
+        CreateRequest: {
+            /** Format: uuid */
+            subjectUserId?: string;
+            /** @enum {string} */
+            type?: "EXPORT" | "ERASURE";
+        };
         CreateRoleAssignmentRequest: {
             roleCode: string;
             scope: components["schemas"]["RoleScope"];
@@ -8378,6 +8660,11 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageDataRequest: {
+            items: components["schemas"]["DataRequest"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageGuardianLinkView: {
             items: components["schemas"]["GuardianLinkView"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -8390,6 +8677,11 @@ export interface components {
         };
         CursorPageImportRowView: {
             items: components["schemas"]["ImportRowView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageLegalHold: {
+            items: components["schemas"]["LegalHold"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -8415,6 +8707,11 @@ export interface components {
         };
         CursorPagePeriodReportRow: {
             items: components["schemas"]["PeriodReportRow"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPagePlatformDataRequest: {
+            items: components["schemas"]["PlatformDataRequest"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -8450,6 +8747,11 @@ export interface components {
         };
         CursorPageSafeguardingIncidentSummary: {
             items: components["schemas"]["SafeguardingIncidentSummary"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageSchoolDataRequest: {
+            items: components["schemas"]["SchoolDataRequest"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -8560,6 +8862,68 @@ export interface components {
             /** Format: int32 */
             unmarked?: number;
         };
+        DataExport: {
+            /** Format: date-time */
+            generatedAt: string;
+            /** @description modules that cannot export yet */
+            notYetIncluded: string[];
+            /** Format: uuid */
+            requestId: string;
+            sections: components["schemas"]["ExportSection"][];
+            /** Format: uuid */
+            subjectUserId: string;
+        };
+        DataRequest: {
+            /** @enum {string} */
+            actingAs: "SELF" | "GUARDIAN";
+            /** Format: date-time */
+            completedAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: int32
+             * @description an export: downloads left
+             */
+            downloadsLeft?: number;
+            /**
+             * Format: date-time
+             * @description an export: until when it can be downloaded
+             */
+            expiresAt?: string;
+            /** Format: uuid */
+            id: string;
+            /** @description parts of the platform that cannot export or erase yet (they are handled by hand) */
+            notYetSupported: string[];
+            /** @enum {string} */
+            refusalCode?: "SCHOOL_RECORD_REQUIRED" | "LEGAL_OBLIGATION" | "IDENTITY_NOT_CONFIRMED" | "OTHER";
+            /** @enum {string} */
+            status: "IN_REVIEW" | "IN_PROGRESS" | "READY" | "COMPLETED" | "REFUSED" | "CANCELLED" | "EXPIRED";
+            /** Format: uuid */
+            subjectUserId: string;
+            /** @enum {string} */
+            type: "EXPORT" | "ERASURE";
+        };
+        DataRequestApproval: {
+            /** Format: date-time */
+            decidedAt?: string;
+            /** Format: uuid */
+            decidedBy?: string;
+            /** @enum {string} */
+            decision: "PENDING" | "APPROVED" | "REFUSED";
+            /** @enum {string} */
+            reasonCode?: "SCHOOL_RECORD_REQUIRED" | "LEGAL_OBLIGATION" | "IDENTITY_NOT_CONFIRMED" | "OTHER";
+            /**
+             * Format: uuid
+             * @description absent: the platform decides
+             */
+            schoolId?: string;
+        };
+        DataRequestOutcome: {
+            module: string;
+            /** @enum {string} */
+            outcome: "ERASED" | "PARTLY_RETAINED" | "RETAINED" | "NOTHING_HELD" | "NOT_SUPPORTED" | "FAILED";
+            retainedReasons: ("LEGAL_HOLD" | "MODERATION_EVIDENCE" | "SAFEGUARDING_RECORD" | "LEGAL_RECORD" | "ACTIVE_ROLE")[];
+        };
         DecisionRequest: {
             /** @description Internal to the school */
             note?: string;
@@ -8608,6 +8972,13 @@ export interface components {
              * @description Seconds in which the awarder may undo an award; 0 when the quick undo is off
              */
             undoWindowSeconds?: number;
+        };
+        ExportSection: {
+            data?: {
+                [key: string]: unknown;
+            };
+            empty?: boolean;
+            module?: string;
         };
         /** @description Why a job is FAILED: the phase (VALIDATE or COMMIT), the first failing row if any, and a localized message */
         Failure: {
@@ -9043,6 +9414,30 @@ export interface components {
             studentId: string;
             /** Format: int32 */
             total?: number;
+        };
+        LegalHold: {
+            /** Format: uuid */
+            id: string;
+            note?: string;
+            /** Format: date-time */
+            placedAt: string;
+            /** Format: uuid */
+            placedBy: string;
+            /**
+             * Format: uuid
+             * @description the school that placed the hold; absent for a platform hold
+             */
+            placedBySchoolId?: string;
+            /** @enum {string} */
+            reasonCode: "LITIGATION" | "INVESTIGATION" | "REGULATOR_REQUEST" | "SAFEGUARDING" | "OTHER";
+            /** Format: date-time */
+            releasedAt?: string;
+            /** Format: uuid */
+            releasedBy?: string;
+            /** Format: uuid */
+            targetId: string;
+            /** @enum {string} */
+            targetType: "USER" | "SCHOOL";
         };
         LinkPermissions: {
             canAwardPoints: boolean;
@@ -9640,9 +10035,46 @@ export interface components {
             canReceiveNotifications?: boolean;
             canViewAcademics?: boolean;
         };
+        PlaceRequest: {
+            note?: string;
+            /** @enum {string} */
+            reasonCode?: "LITIGATION" | "INVESTIGATION" | "REGULATOR_REQUEST" | "SAFEGUARDING" | "OTHER";
+            /** Format: uuid */
+            targetId?: string;
+            /** @enum {string} */
+            targetType?: "USER" | "SCHOOL";
+        };
         PlanInfo: {
             code: string;
             name: string;
+        };
+        PlatformDataRequest: {
+            /** @enum {string} */
+            actingAs: "SELF" | "GUARDIAN";
+            approvals: components["schemas"]["DataRequestApproval"][];
+            /** Format: int32 */
+            attempts: number;
+            /** Format: date-time */
+            completedAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            downloadCount: number;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: uuid */
+            id: string;
+            outcomes: components["schemas"]["DataRequestOutcome"][];
+            /** @enum {string} */
+            refusalCode?: "SCHOOL_RECORD_REQUIRED" | "LEGAL_OBLIGATION" | "IDENTITY_NOT_CONFIRMED" | "OTHER";
+            /** Format: uuid */
+            requestedBy: string;
+            /** @enum {string} */
+            status: "AWAITING_APPROVAL" | "HELD" | "APPROVED" | "READY" | "COMPLETED" | "PARTIALLY_COMPLETED" | "REFUSED" | "CANCELLED" | "EXPIRED";
+            /** Format: uuid */
+            subjectUserId: string;
+            /** @enum {string} */
+            type: "EXPORT" | "ERASURE";
         };
         /** @description Notification deliveries that failed, by channel */
         PlatformDeliveryFailures: {
@@ -9752,6 +10184,19 @@ export interface components {
         };
         PoliciesResponse: {
             purposes: components["schemas"]["PurposePolicy"][];
+        };
+        PolicyRequest: {
+            /** @enum {string} */
+            action?: "DELETE" | "ANONYMIZE";
+            category?: string;
+            countryCode?: string;
+            legallyReviewed?: boolean;
+            /** Format: int32 */
+            retentionDays?: number;
+            /** Format: uuid */
+            schoolId?: string;
+            /** @enum {string} */
+            scopeType?: "PLATFORM" | "COUNTRY" | "SCHOOL";
         };
         PolicyView: {
             content: string;
@@ -10438,6 +10883,35 @@ export interface components {
              */
             studentId?: string;
         };
+        RetentionCategory: {
+            /** @enum {string} */
+            action: "DELETE" | "ANONYMIZE";
+            code: string;
+            module: string;
+        };
+        RetentionPolicy: {
+            /** @enum {string} */
+            action: "DELETE" | "ANONYMIZE";
+            category: string;
+            countryCode?: string;
+            /** Format: uuid */
+            id: string;
+            legallyReviewed: boolean;
+            /** Format: int32 */
+            retentionDays: number;
+            /** Format: uuid */
+            schoolId?: string;
+            /** @enum {string} */
+            scopeType: "PLATFORM" | "COUNTRY" | "SCHOOL";
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        RetentionPolicyList: {
+            categories: components["schemas"]["RetentionCategory"][];
+            /** @description governance.retention.enabled at platform scope */
+            platformEnabled: boolean;
+            policies: components["schemas"]["RetentionPolicy"][];
+        };
         ReverseRequest: {
             /** Format: uuid */
             clientOpId?: string;
@@ -10770,6 +11244,31 @@ export interface components {
             /** Format: int64 */
             teachers: number;
         };
+        SchoolDataRequest: {
+            /** @enum {string} */
+            actingAs: "SELF" | "GUARDIAN";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            /**
+             * @description this school's decision
+             * @enum {string}
+             */
+            decision: "PENDING" | "APPROVED" | "REFUSED";
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            reasonCode?: "SCHOOL_RECORD_REQUIRED" | "LEGAL_OBLIGATION" | "IDENTITY_NOT_CONFIRMED" | "OTHER";
+            /** Format: uuid */
+            requestedBy: string;
+            /** @enum {string} */
+            status: "IN_REVIEW" | "IN_PROGRESS" | "READY" | "COMPLETED" | "REFUSED" | "CANCELLED" | "EXPIRED";
+            /** Format: uuid */
+            subjectUserId: string;
+            /** @enum {string} */
+            type: "EXPORT" | "ERASURE";
+        };
         SchoolLanguageResponse: {
             code: string;
             isDefault: boolean;
@@ -10827,6 +11326,28 @@ export interface components {
             /** Format: int32 */
             version: number;
             website?: string;
+        };
+        SchoolRetentionPolicies: {
+            /** @description whether purges run for the school's data (governance.retention.enabled) */
+            enabled: boolean;
+            policies: components["schemas"]["SchoolRetentionPolicy"][];
+        };
+        SchoolRetentionPolicy: {
+            /** @enum {string} */
+            action?: "DELETE" | "ANONYMIZE";
+            category: string;
+            legallyReviewed: boolean;
+            module: string;
+            /**
+             * Format: int32
+             * @description absent when the category has no policy (its data is never purged)
+             */
+            retentionDays?: number;
+            /**
+             * @description which policy applies: SCHOOL, COUNTRY or PLATFORM; absent without a policy
+             * @enum {string}
+             */
+            source?: "PLATFORM" | "COUNTRY" | "SCHOOL";
         };
         /** @description `timezone` is the school's own IANA zone: school dates and times are shown in it. `country` has the calendars and languages the school's country offers. */
         SchoolSummary: {
@@ -14308,6 +14829,164 @@ export interface operations {
             };
         };
     };
+    listMyDataRequests: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageDataRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createDataRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMyDataRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelMyDataRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    downloadMyDataExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataExport"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     createPersonalEvent: {
         parameters: {
             query?: never;
@@ -15644,6 +16323,293 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CursorPageCurriculumPlatformVersion"];
                 };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformLegalHolds: {
+        parameters: {
+            query?: {
+                active?: boolean;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageLegalHold"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    placePlatformLegalHold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalHold"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    releasePlatformLegalHold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                holdId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalHold"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformDataRequests: {
+        parameters: {
+            query?: {
+                status?: "AWAITING_APPROVAL" | "HELD" | "APPROVED" | "READY" | "COMPLETED" | "PARTIALLY_COMPLETED" | "REFUSED" | "CANCELLED" | "EXPIRED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPagePlatformDataRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformDataRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformDataRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    decidePlatformDataRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformDataRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listRetentionPolicies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionPolicyList"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setRetentionPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionPolicy"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteRetentionPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                policyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error (RFC 9457 problem details) */
             default: {
@@ -21295,6 +22261,210 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursorPageCurriculumTopic"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSchoolLegalHolds: {
+        parameters: {
+            query?: {
+                active?: boolean;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageLegalHold"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    placeSchoolLegalHold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalHold"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    releaseSchoolLegalHold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                holdId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalHold"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSchoolDataRequests: {
+        parameters: {
+            query?: {
+                pending?: boolean;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageSchoolDataRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    decideSchoolDataRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolDataRequest"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSchoolRetentionPolicies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolRetentionPolicies"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
