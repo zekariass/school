@@ -16,10 +16,8 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.mock.env.MockEnvironment;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Country-aware provider choice (M22b): which adapter a payment uses comes only from {@code country_payment_providers} (enabled
@@ -122,23 +120,14 @@ class PaymentProviderSelectionTest {
 	}
 
 	@Test
-	void aDeployedInstanceRefusesToStartWhenACountryEnablesAnUnconfiguredProvider(CapturedOutput output) {
+	void anInstanceReportsButStillStartsWhenACountryEnablesAnUnconfiguredProvider(CapturedOutput output) {
 		enable("CHAPA", true, 0);
 		PaymentProviders unconfigured = registry(new Stand("ARIFPAY", CURRENCY));
-		for (String profile : new String[] { "prod", "staging" }) {
-			MockEnvironment deployed = new MockEnvironment();
-			deployed.setActiveProfiles(profile);
-			assertThatThrownBy(() -> new PaymentProvidersCheck(unconfigured, deployed).run(null)).as(profile)
-				.isInstanceOf(IllegalStateException.class)
-				.hasMessageContaining("CHAPA");
-		}
-		MockEnvironment test = new MockEnvironment();
-		test.setActiveProfiles("test");
-		new PaymentProvidersCheck(unconfigured, test).run(null);
+		// one operator row must never take the platform down at the next deploy: reported loudly, the row is skipped
+		new PaymentProvidersCheck(unconfigured).run(null);
 		assertThat(output.getAll()).contains("not configured on this instance: CHAPA");
+		assertThat(chosen(unconfigured, null)).isNotEqualTo("CHAPA");
 		// configured: nothing to say
-		MockEnvironment prod = new MockEnvironment();
-		prod.setActiveProfiles("prod");
 		PaymentProviders configured = registry(new Stand("CHAPA", CURRENCY), new Stand("ARIFPAY", CURRENCY));
 		assertThat(configured.enabledWithoutAdapter()).doesNotContain("CHAPA", "ARIFPAY");
 	}

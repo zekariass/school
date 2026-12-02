@@ -69,7 +69,7 @@ with their credentials, and `SIMULATED` runs only in the `local` and `test` prof
   is refused (programming error, nothing opened). A platform charge uses the country its owner resolved.
 - **Switching a country between providers** (Ethiopia: Chapa or ArifPay) is a data change: `sort_order` or `is_enabled`
   (`docs/ops/Runbook.md` §16). There is no per-school choice: the platform holds one merchant account per provider.
-- `PaymentProvidersCheck` refuses to start a deployed instance when a country enables a provider whose adapter is not
+- `PaymentProvidersCheck` logs an ERROR at start (it never refuses to start: one operator row must not take the platform down) when a country enables a provider whose adapter is not
   configured. Methods (banks, wallets, cards) are rows of `payment_methods` linked to their provider by `payment_provider_methods`
   (both seeded by the operator; never a list in code).
 

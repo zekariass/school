@@ -426,13 +426,13 @@ on conflict (country_code, provider_code) do update set is_enabled = true, sort_
 
 - **Switch the country to the other provider:** enable it with `sort_order` 0 and give the old one `sort_order` 1 (both stay available: a payer may still name the second), or set the old one's `is_enabled = false` (a payment already open with it is still checked and settled through its adapter; only new payments move). Keep both adapters configured while any payment of the old one is open.
 - **Switch payments off for a country:** `update country_payment_providers set is_enabled = false where country_code = '<country>'`. New payments answer 422 `payment.no_provider`; open ones are still settled.
-- The change applies to the next payment (nothing is cached). A row enabled for an adapter that is **not** configured on the instance makes the next start fail (`PaymentProvidersCheck`): configure the adapter or disable the row.
+- The change applies to the next payment (nothing is cached). A row enabled for an adapter that is **not** configured on the instance is skipped (that country has one provider fewer) and logged as an ERROR at start (`PaymentProvidersCheck`); the instance still starts. Configure the adapter or disable the row.
 - Methods (banks, wallets, cards) for display: add rows of `payment_methods` for the country and link them with `payment_provider_methods` (`is_enabled = false` until the method is confirmed on the merchant account). Payments work without them (the provider's page offers the account's methods).
 - Schools also need the `payments` feature (default off, plan entitlement) before any school payable can be paid.
 
 ### 16.5 Staging smoke test (with the provider's sandbox or test keys)
 
-1. The backend starts; `GET /actuator/health/readiness` is UP; the log shows no `PaymentProvidersCheck` refusal.
+1. The backend starts; `GET /actuator/health/readiness` is UP; the log shows no `PaymentProvidersCheck` error.
 2. With a test payable (M31b) start a payment: the answer has a `checkoutUrl` on the provider's host; the payment row is `PENDING` with the provider's code.
 3. Pay on the provider's test page and come back: `POST /api/v1/payments/{id}/confirm` answers `SUCCEEDED` (Chapa). For ArifPay: until the currency question is settled, expect `needsReview`.
 4. The provider's notice arrives: `payment_webhook_events` has a `PROCESSED` row for it (`select status, failure_code from payment_webhook_events order by received_at desc limit 5`); a notice with a wrong signature (send one by hand with `curl`) is answered 401 and stores nothing.
