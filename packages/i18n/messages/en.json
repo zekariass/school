@@ -258,7 +258,8 @@
     "concern": "Raise a concern",
     "safety": "Safety information",
     "timetable": "Timetable",
-    "fees": "Fees"
+    "fees": "Fees",
+    "assignments": "Assignments"
   },
   "locale": {
     "label": "Language"
@@ -4694,7 +4695,8 @@
         "attendance": "Attendance",
         "absences": "Absences",
         "feed": "Feed",
-        "portfolio": "Portfolio"
+        "portfolio": "Portfolio",
+        "assignments": "Assignments"
       },
       "tabsLabel": "Class sections"
     },
@@ -9253,6 +9255,293 @@
           "role": "Role"
         }
       }
+    },
+    "assignments": {
+      "pageTitle": "Assignments",
+      "off": "Assignments are not turned on for this school yet.",
+      "nothingHere": "There is nothing here.",
+      "loadFailed": "The assignment could not be loaded.",
+      "attemptsFailed": "The work could not be loaded.",
+      "actionFailed": "That did not work. Please try again.",
+      "backToClass": "Back to {name}",
+      "status": {
+        "DRAFT": "Draft",
+        "SCHEDULED": "Scheduled",
+        "PUBLISHED": "Published",
+        "CLOSED": "Closed",
+        "ARCHIVED": "Archived"
+      },
+      "state": {
+        "notStarted": "Not started",
+        "DRAFT": "In progress",
+        "SUBMITTED": "Handed in",
+        "RETURNED": "Returned",
+        "RESUBMIT_REQUESTED": "Changes asked for",
+        "EXCUSED": "Excused",
+        "MISSING": "Missing",
+        "late": "Late"
+      },
+      "due": {
+        "overdue": "Past due",
+        "soon": "Due soon"
+      },
+      "types": {
+        "HOMEWORK": "Homework",
+        "CLASSWORK": "Classwork",
+        "PROJECT": "Project",
+        "REVISION": "Revision",
+        "OTHER": "Other"
+      },
+      "submissionTypes": {
+        "TEXT": "Written text",
+        "PHOTO": "Photos",
+        "FILE": "PDF files"
+      },
+      "card": {
+        "due": "Due {when}",
+        "noDue": "No deadline",
+        "wholeClass": "Whole class",
+        "someStudents": "{count, plural, one {# student} other {# students}}"
+      },
+      "tab": {
+        "title": "Assignments",
+        "help": "Work set for this class: instructions, deadlines and what students handed in.",
+        "new": "New assignment",
+        "filter": "Show assignments that are",
+        "all": "All",
+        "loadFailed": "The assignments could not be loaded.",
+        "empty": "No assignments yet. Set the first one to give the class something to hand in.",
+        "emptyFiltered": "No assignments with this status."
+      },
+      "form": {
+        "newTitle": "New assignment",
+        "editTitle": "Edit assignment",
+        "help": "Students and their parents are told when it is published. Dates are on the school's clock.",
+        "lockedHelp": "This assignment is published: its type, subject, accepted work and audience are fixed. You can still change the text, dates, attempts and files.",
+        "title": "Title",
+        "instructions": "Instructions",
+        "instructionsHint": "Plain text. Say what to do and what a good answer looks like.",
+        "type": "Type",
+        "subject": "Subject",
+        "noSubject": "No subject",
+        "subjectHint": "Only the subjects of this class.",
+        "submissionTypes": "What students can hand in",
+        "submissionTypesHint": "Choose at least one.",
+        "due": "Deadline",
+        "dueHint": "Leave empty for no deadline.",
+        "attempts": "Attempts",
+        "attemptsHint": "How many tries a student may have (1 to 10). A new try starts only when you ask for one.",
+        "allowLate": "Accept late work",
+        "allowLateHint": "Work handed in after the deadline is marked late.",
+        "lateUntil": "Accept late work until",
+        "lateUntilHint": "Leave empty to accept late work for as long as the assignment is open.",
+        "zoneNote": "Times are on the school's clock ({zone}).",
+        "audience": "Who gets it",
+        "audienceChoice": {
+          "all": "The whole class",
+          "some": "Chosen students"
+        },
+        "rosterLoading": "Loading the class…",
+        "rosterFailed": "The class could not be loaded.",
+        "chosenCount": "{count} of {max} chosen",
+        "files": "Files for students",
+        "publishing": "Publishing",
+        "publishChoice": {
+          "draft": "Save as draft",
+          "now": "Publish now",
+          "later": "Publish later"
+        },
+        "publishAt": "Publish at",
+        "save": "Save changes",
+        "saveDraft": "Save draft",
+        "publishNow": "Publish",
+        "schedule": "Schedule",
+        "saved": "The assignment was saved.",
+        "created": "The draft was saved.",
+        "published": "The assignment was published.",
+        "failed": "The assignment could not be saved."
+      },
+      "problems": {
+        "titleRequired": "Give the assignment a title.",
+        "titleTooLong": "The title is too long (at most {max} characters).",
+        "instructionsTooLong": "The instructions are too long (at most {max} characters).",
+        "typesRequired": "Choose at least one kind of work students can hand in.",
+        "dueInvalid": "That deadline is not a valid time on the school's clock.",
+        "lateUntilInvalid": "That time is not valid on the school's clock.",
+        "attemptsInvalid": "Attempts must be a whole number from 1 to 10.",
+        "studentsRequired": "Choose at least one student.",
+        "tooManyStudents": "You can choose at most {max} students.",
+        "tooManyFiles": "You can attach at most {max} files.",
+        "publishInvalid": "Pick a valid time to publish.",
+        "handIn": {
+          "empty": "Write something or add a file first.",
+          "textTooLong": "The text is too long (at most {max} characters).",
+          "tooManyFiles": "You can add at most {max} files.",
+          "typeNotAccepted": "This assignment does not take that kind of work."
+        }
+      },
+      "fileField": {
+        "fileAlt": "File {number}",
+        "pdf": "PDF",
+        "removeFile": "Remove file {number}",
+        "remove": "Remove",
+        "add": "Add a file",
+        "limit": "You can add at most {max} files."
+      },
+      "files": {
+        "pictures": "{count, plural, one {# picture} other {# pictures}}",
+        "open": "Open picture {number} of {total}",
+        "alt": "Picture {number} of {total}",
+        "viewer": "Picture",
+        "document": "Document {number} of {total}",
+        "openDocument": "Open",
+        "openFailed": "The document could not be opened."
+      },
+      "actions": {
+        "edit": "Edit",
+        "publish": "Publish",
+        "close": "Close",
+        "reopen": "Reopen",
+        "archive": "Archive",
+        "delete": "Delete"
+      },
+      "done": {
+        "publish": "The assignment was published.",
+        "close": "The assignment was closed.",
+        "reopen": "The assignment was reopened.",
+        "archive": "The assignment was archived.",
+        "delete": "The assignment was deleted."
+      },
+      "confirm": {
+        "deleteTitle": "Delete this assignment?",
+        "deleteBody": "Nobody has seen it yet. It is deleted with its files and cannot be brought back.",
+        "archiveTitle": "Archive this assignment?",
+        "archiveBody": "Students and parents will no longer see it. The teachers of the class still can.",
+        "closeTitle": "Close this assignment?",
+        "closeBody": "Students can no longer hand in work. You can reopen it later."
+      },
+      "detail": {
+        "about": "About this assignment",
+        "due": "Deadline",
+        "publishAt": "Publishes",
+        "late": "Late work",
+        "lateUntil": "Accepted until {when}",
+        "lateAllowed": "Accepted, marked late",
+        "lateNot": "Not accepted",
+        "attempts": "Attempts",
+        "audience": "Given to",
+        "accepts": "Accepts",
+        "instructions": "Instructions",
+        "files": "Files from the teacher",
+        "closedNote": "This assignment is closed."
+      },
+      "roster": {
+        "title": "Students",
+        "loadFailed": "The students could not be loaded.",
+        "empty": "No students are addressed by this assignment yet.",
+        "summary": {
+          "total": "Students",
+          "handedIn": "Handed in",
+          "toReview": "To review",
+          "notStarted": "Not started"
+        },
+        "student": "Student",
+        "handedInAt": "Handed in {when}",
+        "review": "Review",
+        "markExcused": "Excuse",
+        "markMissing": "Mark missing",
+        "unmark": "Take back",
+        "markFailed": "The mark could not be saved."
+      },
+      "review": {
+        "title": "Review: {name}",
+        "help": "Read the work, then return it with feedback or ask for another try.",
+        "student": "the student",
+        "attempt": "Attempt {number}",
+        "work": "Written work",
+        "files": "Files handed in",
+        "nothing": "Nothing was written or attached.",
+        "decision": "Your decision",
+        "choice": {
+          "RETURN": "Return it",
+          "REQUEST_RESUBMISSION": "Ask for another try"
+        },
+        "choiceHelp": {
+          "RETURN": "The student and their parents see your feedback. This attempt is final.",
+          "REQUEST_RESUBMISSION": "The student can hand in again while attempts are left. Say what to change."
+        },
+        "feedback": "Feedback",
+        "feedbackHint": "Plain text. The student and their parents read it.",
+        "tooLong": "The feedback is too long (at most {max} characters).",
+        "submit": {
+          "RETURN": "Return",
+          "REQUEST_RESUBMISSION": "Ask for another try"
+        },
+        "done": {
+          "RETURN": "The work was returned.",
+          "REQUEST_RESUBMISSION": "Another try was requested."
+        },
+        "failed": "The review could not be saved."
+      },
+      "objectives": {
+        "title": "Learning objectives",
+        "edit": "Edit objectives",
+        "none": "No learning objectives yet.",
+        "dialogTitle": "Learning objectives",
+        "dialogHelp": "Tag the assignment with the objectives it practises.",
+        "chosen": "Chosen: {count} of {max}",
+        "remove": "Remove objective",
+        "search": "Search objectives",
+        "searchHint": "Type at least {min} characters: a code or words from the description.",
+        "searching": "Searching…",
+        "searchFailed": "The search did not work.",
+        "noResults": "No objectives found.",
+        "add": "Add",
+        "added": "Added",
+        "saved": "The objectives were saved.",
+        "failed": "The objectives could not be saved."
+      },
+      "handIn": {
+        "title": "Your work",
+        "titleForChild": "Hand in for your child",
+        "continueTitle": "Continue your work",
+        "text": "Your answer",
+        "textHint": "Write here. You can save a draft and come back.",
+        "files": {
+          "photo": "Photos",
+          "file": "PDF files",
+          "both": "Photos or PDF files"
+        },
+        "handIn": "Hand in",
+        "saveDraft": "Save draft",
+        "saved": "Your draft was saved.",
+        "handedIn": "Your work was handed in.",
+        "failed": "Your work could not be saved. What you wrote is still here.",
+        "lateNote": "If the deadline has passed you will see a message when you hand in."
+      },
+      "work": {
+        "feedback": "From your teacher",
+        "resubmitAsked": "Your teacher asked for another try.",
+        "nothingYet": "Nothing has been handed in yet.",
+        "cannotHandIn": "Work can no longer be handed in for this assignment.",
+        "attempts": "Handed in",
+        "attempt": "Attempt {number}",
+        "handedInAt": "Handed in {when}",
+        "byGuardian": "Handed in by a parent",
+        "files": "Files",
+        "groups": "Show work that is",
+        "group": {
+          "todo": "To do ({count})",
+          "waiting": "Handed in ({count})",
+          "done": "Done ({count})"
+        },
+        "empty": {
+          "todo": "Nothing to do right now.",
+          "waiting": "Nothing is waiting for your teacher.",
+          "done": "Nothing is finished yet."
+        },
+        "listFailed": "The work could not be loaded."
+      }
     }
   },
   "family": {
@@ -9699,6 +9988,22 @@
       "invoiceFailed": "Could not load this invoice.",
       "invoiceTitle": "Invoice {number}",
       "issued": "Issued {date}"
+    },
+    "assignments": {
+      "title": "Assignments",
+      "subtitle": "The work your children's teachers set, what was handed in and the feedback.",
+      "loadFailed": "Your children could not be loaded.",
+      "noChildren": "No assignments are available to you.",
+      "noSchools": "This child is not in a school yet.",
+      "filter": "Show the work of",
+      "back": "Back to assignments",
+      "student": {
+        "title": "My work",
+        "subtitle": "What your teachers asked you to do, and what they said about it.",
+        "school": "School",
+        "notStudent": "This page is for students. Parents see their children's work under \"My children\".",
+        "back": "Back to my work"
+      }
     }
   },
   "invite": {
