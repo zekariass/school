@@ -53,3 +53,12 @@ left join (values
 on conflict (plan_id, feature_key) do update
   set enabled = excluded.enabled,
       limit_value = excluded.limit_value;
+
+-- t1 curriculum (M16a): SCHOOL_BASIC and up are entitled (the main statement above inserted every plan x feature row with
+-- enabled = false for the new feature; this one switches the paid plans on). The feature itself is still off by default.
+update plan_entitlements e
+set enabled = true
+from subscription_plans p
+where p.id = e.plan_id
+  and e.feature_key = 'curriculum'
+  and p.code in ('SCHOOL_BASIC', 'SCHOOL_STANDARD', 'SCHOOL_PREMIUM', 'ENTERPRISE');
