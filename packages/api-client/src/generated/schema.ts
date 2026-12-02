@@ -9012,6 +9012,16 @@ export interface components {
             /** @enum {string} */
             status?: "TRIALING" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED";
         };
+        /** @description What the caller may do with the assignment, decided by the server (a client never derives it from a role) */
+        AssignmentCapabilities: {
+            canArchive?: boolean;
+            canClose?: boolean;
+            canDelete?: boolean;
+            canEdit?: boolean;
+            canPublish?: boolean;
+            canReview?: boolean;
+            canSubmit?: boolean;
+        };
         /** @description One file: ids and variant names, never URLs (ask GET /media/{id}/url for a signed link) */
         AssignmentFileView: {
             /** Format: int32 */
@@ -9036,17 +9046,32 @@ export interface components {
             /** Format: date-time */
             publishAt?: string;
         };
-        /** @description Assigns an ACTIVE fee structure to an ACTIVE student of the school for the structure's academic year. optionalItemIds are the optional structure items the student takes (transport, meals) */
+        /** @description A new assignment for a class. Text is plain text. mode DRAFT (default) keeps it private to the class's teachers; PUBLISH publishes it now, or at publishAt when that is in the future (status SCHEDULED). submissionTypes defaults to TEXT, PHOTO and FILE. targetStudentIds names a subset of the class (omitted or empty: the whole class). mediaIds are READY uploads of purpose ASSIGNMENT (context SCHOOL) of the caller. maxAttempts defaults to 1; a later attempt is only started when the teacher requests a resubmission */
         AssignmentRequest: {
-            /** Format: date */
-            effectiveOn?: string;
             /** Format: uuid */
-            feeStructureId: string;
-            optionalItemIds?: string[];
+            academicPeriodId?: string;
+            allowLate?: boolean;
+            /** @enum {string} */
+            assignmentType: "HOMEWORK" | "CLASSWORK" | "PROJECT" | "REVISION" | "OTHER";
             /** Format: uuid */
-            paymentPlanId?: string;
+            classId: string;
+            /** Format: date-time */
+            dueAt?: string;
+            instructions?: string;
+            /** Format: date-time */
+            lateUntil?: string;
+            /** Format: int32 */
+            maxAttempts?: number;
+            mediaIds?: string[];
+            /** @enum {string} */
+            mode?: "DRAFT" | "PUBLISH";
+            /** Format: date-time */
+            publishAt?: string;
             /** Format: uuid */
-            studentId: string;
+            subjectId?: string;
+            submissionTypes?: ("TEXT" | "PHOTO" | "FILE")[];
+            targetStudentIds?: string[];
+            title: string;
         };
         /** @description Edits an assignment. A null field is unchanged; an empty instruction clears it; clearDueAt and clearLateUntil remove a date; mediaIds replaces the files. Once published only title, instructions, dueAt, allowLate, lateUntil, maxAttempts (not lower) and the files change; type, subject, submission types and targets change while the assignment is a DRAFT or SCHEDULED */
         AssignmentUpdateRequest: {
@@ -9072,25 +9097,51 @@ export interface components {
             targetStudentIds?: string[];
             title?: string;
         };
+        /** @description An assignment. Teachers of the class (LEAD, CO_TEACHER, the SUBJECT_TEACHER of its subject) see targetStudentIds and every status; students and guardians only see PUBLISHED and CLOSED assignments that are addressed to the child */
         AssignmentView: {
             /** Format: uuid */
-            academicYearId: string;
-            /** Format: date */
-            effectiveOn: string;
-            /** Format: date */
-            endedOn?: string;
+            academicPeriodId?: string;
+            /** @description Whether a submission would still be accepted right now (published, not closed, before the deadline or late work allowed) */
+            acceptingSubmissions?: boolean;
+            allowLate?: boolean;
+            assignedToAll?: boolean;
+            /** @enum {string} */
+            assignmentType: "HOMEWORK" | "CLASSWORK" | "PROJECT" | "REVISION" | "OTHER";
+            capabilities: components["schemas"]["AssignmentCapabilities"];
             /** Format: uuid */
-            feeStructureId: string;
+            classId: string;
+            className?: string;
+            /** Format: date-time */
+            closedAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            createdBy: string;
+            /** Format: date-time */
+            dueAt?: string;
+            files: components["schemas"]["AssignmentFileView"][];
             /** Format: uuid */
             id: string;
-            optionalItemIds: string[];
+            instructions?: string;
+            /** Format: date-time */
+            lateUntil?: string;
+            /** Format: int32 */
+            maxAttempts?: number;
+            /** Format: date-time */
+            publishAt?: string;
+            /** Format: date-time */
+            publishedAt?: string;
             /** Format: uuid */
-            paymentPlanId?: string;
+            schoolId: string;
             /** @enum {string} */
-            status: "ACTIVE" | "ENDED";
+            status: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "CLOSED" | "ARCHIVED";
             /** Format: uuid */
-            studentId: string;
-            studentName: string;
+            subjectId?: string;
+            subjectName?: string;
+            submissionTypes: ("TEXT" | "PHOTO" | "FILE")[];
+            /** @description The students the assignment is addressed to when it is not for the whole class; only for the class's teachers */
+            targetStudentIds?: string[];
+            title: string;
         };
         AttachTutorDocumentRequest: {
             /** Format: uuid */
@@ -10765,6 +10816,11 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageFeeAssignmentView: {
+            items: components["schemas"]["FeeAssignmentView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageFeeItemView: {
             items: components["schemas"]["FeeItemView"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -11098,6 +11154,12 @@ export interface components {
              */
             schoolId?: string;
         };
+        DataRequestDecisionRequest: {
+            /** @enum {string} */
+            decision?: "APPROVE" | "REFUSE" | "RESUME";
+            /** @enum {string} */
+            reasonCode?: "SCHOOL_RECORD_REQUIRED" | "LEGAL_OBLIGATION" | "IDENTITY_NOT_CONFIRMED" | "OTHER";
+        };
         DataRequestOutcome: {
             module: string;
             /** @enum {string} */
@@ -11240,6 +11302,38 @@ export interface components {
              * @description The plan's numeric limit; absent = unlimited
              */
             limit?: number;
+        };
+        /** @description Assigns an ACTIVE fee structure to an ACTIVE student of the school for the structure's academic year. optionalItemIds are the optional structure items the student takes (transport, meals) */
+        FeeAssignmentRequest: {
+            /** Format: date */
+            effectiveOn?: string;
+            /** Format: uuid */
+            feeStructureId: string;
+            optionalItemIds?: string[];
+            /** Format: uuid */
+            paymentPlanId?: string;
+            /** Format: uuid */
+            studentId: string;
+        };
+        FeeAssignmentView: {
+            /** Format: uuid */
+            academicYearId: string;
+            /** Format: date */
+            effectiveOn: string;
+            /** Format: date */
+            endedOn?: string;
+            /** Format: uuid */
+            feeStructureId: string;
+            /** Format: uuid */
+            id: string;
+            optionalItemIds: string[];
+            /** Format: uuid */
+            paymentPlanId?: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "ENDED";
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
         };
         /** @description A thing a school charges for. amountMinor is in minor units of the school's currency; changing it affects invoices issued afterwards only */
         FeeItemRequest: {
@@ -20393,7 +20487,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DecisionRequest"];
+                "application/json": components["schemas"]["DataRequestDecisionRequest"];
             };
         };
         responses: {
@@ -27991,7 +28085,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DecisionRequest"];
+                "application/json": components["schemas"]["DataRequestDecisionRequest"];
             };
         };
         responses: {
@@ -28205,7 +28299,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CursorPageAssignmentView"];
+                    "application/json": components["schemas"]["CursorPageFeeAssignmentView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -28230,7 +28324,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AssignmentRequest"];
+                "application/json": components["schemas"]["FeeAssignmentRequest"];
             };
         };
         responses: {
@@ -28240,7 +28334,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AssignmentView"];
+                    "application/json": components["schemas"]["FeeAssignmentView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -28307,7 +28401,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AssignmentView"];
+                    "application/json": components["schemas"]["FeeAssignmentView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -28339,7 +28433,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AssignmentView"];
+                    "application/json": components["schemas"]["FeeAssignmentView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -28375,7 +28469,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AssignmentView"];
+                    "application/json": components["schemas"]["FeeAssignmentView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

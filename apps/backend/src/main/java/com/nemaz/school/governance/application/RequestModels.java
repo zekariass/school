@@ -82,6 +82,7 @@ public final class RequestModels {
 	}
 
 	/** A decision of a school or of the platform. */
+	@Schema(name = "DataRequestDecisionRequest")
 	public record DecisionRequest(DecisionAction decision, ReasonCode reasonCode) {
 	}
 
