@@ -2478,6 +2478,15 @@ create table resource_collection_items (
 );
 ```
 
+**As built: M19 (backend slice).** The library migration creates `resource_categories`, `library_resources`, `resource_access_rules`, `resource_collections` and `resource_collection_items`, plus the retention policy `LIBRARY_DELETED_RESOURCES`. Deviations from the DDL above:
+
+- `school_id` is NOT NULL on every table and `owner_type` is `SCHOOL` or `TEACHER` (CHECK): the LIBRARY media purpose has only the SCHOOL context, so platform-, organization- and licensed-content owners are not built; `organization_id` and `owner_user_id` are not columns (`created_by` is the owner of a TEACHER resource). Widening is a later migration.
+- Composite foreign keys keep a resource's grade level, subject, category, rules, collection and collection items inside its school (`unique (id, school_id)` on resources, categories, collections); a rule's `school_id` is always the resource's.
+- `resource_access_rules.rule_type` shape is a CHECK (PUBLIC and SCHOOL carry no target; GRADE_LEVEL a grade; CLASS a class; USER a user); `audience_roles` is checked to be a non-empty subset of STUDENT, TEACHER, GUARDIAN.
+- `library_resources`: at most one of `media_id` and `external_url` (exactly one while PENDING_REVIEW or PUBLISHED); a unique index gives one file one resource; VIDEO and LINK types never have a file (no hosted video, D33); PUBLISHED needs `rights_confirmed_by/at` and a licence other than UNKNOWN; `is_downloadable` only with `OWNED`, `CC_BY`, `CC_BY_SA`, `CC_BY_NC` or `PUBLIC_DOMAIN` and a file; TAKEN_DOWN needs `taken_down_at`.
+- Added columns: `taken_down_by`, `taken_down_at` (a manager's takedown), `moderation_case_id`, `moderation_hidden_at`, `moderation_provisional` (the U-27 hold and hide; a copyright report hides provisionally until the case is decided) and `deleted_at`; `title` has a trigram index for the search (`pg_trgm` is in the extensions migration).
+- `resource_collections` carry `deleted_at`; `resource_collection_items.sort_order` is an int and the items table has `school_id` for the composite keys. `LIBRARY_RESOURCE` was already in the `moderation_cases` target CHECK.
+
 ### 4.24 Courses (removed)
 
 *Removed 26 November 2026 (D33).* There are no online courses, course sections, lessons, course enrollments, lesson progress or live sessions. Learning material for a class is the **digital library** (§4.23) plus **assignments** (§4.22); a student's progress is their assignments, assessments and portfolio. The tables `courses`, `course_instructors`, `course_audience_rules`, `course_sections`, `course_lessons`, `course_materials`, `course_enrollments`, `lesson_progress`, `course_live_sessions` and `course_live_participants`, and every `course_id` column and `COURSE` scope value in other sections, are not built.

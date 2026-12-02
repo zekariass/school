@@ -541,6 +541,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/library/public/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published resources shared with the public by any school that has the library on, newest first, keyset paged. Filters: q, resourceType, languageCode, categoryId, gradeLevelId and subjectId (ids of the owning school) */
+        get: operations["listPublicLibraryResources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/public/resources/{resourceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One publicly shared resource; 404 library.resource_not_found for anything else, whatever the reason */
+        get: operations["getPublicLibraryResource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -5876,6 +5910,271 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/library/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the signed-in person may do in this school's library: contribute (school staff, managers), manage, share publicly, and the vocabularies. 404 for a stranger, 403 library.feature_disabled while the library is off */
+        get: operations["getLibraryCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/library/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's categories as a flat list (parentId makes the tree), by sort order */
+        get: operations["listLibraryCategories"];
+        put?: never;
+        /** Add a category (school.library.manage): a name in at least one language, an optional parent. 422 library.category_name_invalid / category_parent_invalid / too_many_categories */
+        post: operations["createLibraryCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/library/categories/{categoryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a category nothing uses (school.library.manage); 409 library.category_in_use while resources or sub-categories use it */
+        delete: operations["deleteLibraryCategory"];
+        options?: never;
+        head?: never;
+        /** Rename, move or reorder a category (school.library.manage); a field left out stays */
+        patch: operations["updateLibraryCategory"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/library/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own collections and the school-visible ones, newest first, keyset paged; resourceCount counts only what the caller can read */
+        get: operations["listLibraryCollections"];
+        put?: never;
+        /** Create a collection (school staff and library managers), PRIVATE by default */
+        post: operations["createLibraryCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/library/collections/{collectionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A collection with its resources in order: only those the caller can read; 404 library.collection_not_found for somebody else's private collection */
+        get: operations["getLibraryCollection"];
+        put?: never;
+        post?: never;
+        /** Delete one's own collection (a library manager may also delete a school-visible one); the resources stay */
+        delete: operations["deleteLibraryCollection"];
+        options?: never;
+        head?: never;
+        /** Rename or change the visibility of one's own collection; a field left out stays */
+        patch: operations["updateLibraryCollection"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/library/collections/{collectionId}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Make the collection's resources exactly these, in this order (at most 200; each one the owner can read in this school). 422 library.item_invalid / too_many_items */
+        put: operations["setLibraryCollectionItems"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/library/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Browse the library: only the resources the caller may read (audience rules, status, takedown), newest first, keyset paged. Filters: q (title text, 2 to 100 characters, trigram match), gradeLevelId, subjectId, categoryId, resourceType, languageCode, objectiveId (curriculum objective; at most 200 resources), mine, status (default PUBLISHED; drafts, archived and taken-down resources show only to their creator and managers). Lists carry no curriculum objectives: read one resource for them */
+        get: operations["listLibraryResources"];
+        put?: never;
+        /** Add a resource as a DRAFT (school staff and library managers). A file (mediaId of a READY LIBRARY upload in this school's context, never used by another resource) or a link (http or https), not both; VIDEO and LINK resources are links only (no hosted video). 422 library.title_invalid / resource_type_invalid / license_invalid / url_invalid / content_conflict / link_only_type / media_kind_invalid / type_mismatch / download_not_allowed / download_needs_file / grade_level_invalid / subject_invalid / category_invalid / language_invalid; 403 library.owner_type_denied; 409 library.media_in_use and media.scan_pending / media.quarantined */
+        post: operations["createLibraryResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One resource with its curriculum objectives and what the caller may do with it; 404 library.resource_not_found for anything the caller may not read, whatever the reason */
+        get: operations["getLibraryResource"];
+        put?: never;
+        post?: never;
+        /** Delete a resource with its file and objectives; when a moderation case concerns it the file and objectives are kept as evidence */
+        delete: operations["deleteLibraryResource"];
+        options?: never;
+        head?: never;
+        /** Change a resource (its creator while still staff, or a manager). A new file, link or licence of a published resource needs rightsConfirmed true again (422 library.rights_required); a downloadable flag needs an open licence and a file. 409 library.version_conflict (expectedVersion), library.held_by_moderation; 403 library.edit_denied */
+        patch: operations["updateLibraryResource"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The access rules of a resource (its creator and managers only; 403 library.edit_denied for other readers) */
+        get: operations["getLibraryResourceAccess"];
+        /** Replace the access rules (PUBLIC, SCHOOL, GRADE_LEVEL, CLASS, USER, each with audience roles STUDENT, TEACHER, GUARDIAN). Staff share with the classes they teach and those classes' grades; managers also with the school, the public and people. Any matching rule grants access; no rules means only the owner and managers. 403 library.audience_denied / access_managed; 422 library.rule_invalid / too_many_rules / audience_role_invalid / public_needs_open_license */
+        put: operations["setLibraryResourceAccess"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive a resource: nobody but the owner and managers sees it; publish it again later */
+        post: operations["archiveLibraryResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}/objectives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The curriculum objectives of a resource the caller may read (empty while the school has the curriculum off) */
+        get: operations["getLibraryResourceObjectives"];
+        /** Make the resource's curriculum objectives exactly these (its creator and managers; at most 50). 403 curriculum.tag_denied / curriculum.feature_disabled; 422 curriculum.objective_unavailable */
+        put: operations["setLibraryResourceObjectives"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish a DRAFT or ARCHIVED resource to the audience of its access rules (none: only the owner and managers). Needs a file or link, a known licence and the rights attestation (rightsConfirmed true here or earlier), a READY file, and for an audio file a downloadable licence. 422 library.content_required / license_required / rights_required / audio_needs_download / public_needs_open_license; 409 library.status_conflict / file_not_ready */
+        post: operations["publishLibraryResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}/reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A library manager lifts a takedown: the resource is PUBLISHED again (DRAFT when it was never published). 409 library.status_conflict */
+        post: operations["reinstateLibraryResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}/takedown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A library manager takes a resource down with a reason (copyright, a complaint, a mistake): hidden from every audience, kept for its owner and managers (school.library.manage). 422 library.reason_required; 409 library.status_conflict */
+        post: operations["takeDownLibraryResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a published resource back to DRAFT (409 library.status_conflict otherwise) */
+        post: operations["unpublishLibraryResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/messaging/capabilities": {
         parameters: {
             query?: never;
@@ -10742,6 +11041,16 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageLibraryCollection: {
+            items: components["schemas"]["LibraryCollection"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageLibraryResource: {
+            items: components["schemas"]["LibraryResource"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageMessageItemView: {
             items: components["schemas"]["MessageItemView"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -12270,6 +12579,216 @@ export interface components {
             /** @enum {string} */
             targetType: "USER" | "SCHOOL";
         };
+        /** @description The complete list of rules: any matching rule grants access; none means only the owner and the school's library managers */
+        LibraryAccessRequest: {
+            rules?: components["schemas"]["LibraryAccessRuleRequest"][];
+        };
+        LibraryAccessRule: {
+            audienceRoles: string[];
+            /** Format: uuid */
+            classId?: string;
+            /** Format: uuid */
+            gradeLevelId?: string;
+            /** Format: uuid */
+            id: string;
+            type: string;
+            /** Format: uuid */
+            userId?: string;
+        };
+        LibraryAccessRuleRequest: {
+            /** @description STUDENT, TEACHER (school staff) and GUARDIAN; default all three */
+            audienceRoles?: string[];
+            /** Format: uuid */
+            classId?: string;
+            /** Format: uuid */
+            gradeLevelId?: string;
+            /** @enum {string} */
+            type?: "PUBLIC" | "SCHOOL" | "GRADE_LEVEL" | "CLASS" | "USER";
+            /** Format: uuid */
+            userId?: string;
+        };
+        LibraryCapabilities: {
+            canContribute: boolean;
+            canManage: boolean;
+            canSharePublicly: boolean;
+            licenseTypes: string[];
+            /** @description Licences under which a resource may be downloadable or public */
+            openLicenseTypes: string[];
+            resourceTypes: string[];
+        };
+        LibraryCategory: {
+            /** Format: uuid */
+            id: string;
+            name: {
+                [key: string]: string;
+            };
+            /** Format: uuid */
+            parentId?: string;
+            /** Format: int32 */
+            sortOrder: number;
+        };
+        LibraryCategoryRequest: {
+            /** @description Language code to text; at least one entry */
+            name?: {
+                [key: string]: string;
+            };
+            /** Format: uuid */
+            parentId?: string;
+            /** Format: int32 */
+            sortOrder?: number;
+        };
+        LibraryCollection: {
+            /** Format: date-time */
+            createdAt: string;
+            description?: string;
+            /** Format: uuid */
+            id: string;
+            mine: boolean;
+            /**
+             * Format: int32
+             * @description How many of its resources the signed-in person can read
+             */
+            resourceCount: number;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int32 */
+            version: number;
+            /** @enum {string} */
+            visibility: "PRIVATE" | "SCHOOL";
+        };
+        LibraryCollectionDetail: {
+            collection: components["schemas"]["LibraryCollection"];
+            resources: components["schemas"]["LibraryResource"][];
+        };
+        /** @description The collection's resources in order (at most 200); each must be one the editor can read */
+        LibraryCollectionItemsRequest: {
+            resourceIds?: string[];
+        };
+        LibraryCollectionRequest: {
+            description?: string;
+            title?: string;
+            /**
+             * @description Default PRIVATE
+             * @enum {string}
+             */
+            visibility?: "PRIVATE" | "SCHOOL";
+        };
+        /** @description Makes the resource's curriculum objectives exactly these (an empty list removes them) */
+        LibraryObjectivesRequest: {
+            objectiveIds?: string[];
+        };
+        LibraryResource: {
+            authorName?: string;
+            capabilities: components["schemas"]["LibraryResourceCapabilities"];
+            /** Format: uuid */
+            categoryId?: string;
+            /** Format: date-time */
+            createdAt: string;
+            description?: string;
+            /** @description The licence and the owner allow downloading the original file (media signs it only then) */
+            downloadable: boolean;
+            externalUrl?: string;
+            /** Format: uuid */
+            gradeLevelId?: string;
+            /** @description A moderation case holds this resource back; only its creator sees it */
+            heldByModeration: boolean;
+            /** Format: uuid */
+            id: string;
+            isbn?: string;
+            languageCode?: string;
+            licenseDetails?: string;
+            licenseType: string;
+            /** @description The file (open its renditions with GET /media/{id}/url); absent for a link */
+            media?: components["schemas"]["MediaSummary"];
+            mine: boolean;
+            objectives: components["schemas"]["CurriculumObjectiveTag"][];
+            ownerType: string;
+            /** Format: date-time */
+            publishedAt?: string;
+            publisher?: string;
+            resourceType: string;
+            rightsConfirmed: boolean;
+            /** Format: uuid */
+            schoolId: string;
+            /** @enum {string} */
+            status: "DRAFT" | "PENDING_REVIEW" | "PUBLISHED" | "TAKEN_DOWN" | "ARCHIVED";
+            /** Format: uuid */
+            subjectId?: string;
+            /** @description Only for people who may edit the resource */
+            takedownReason?: string;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @description What the signed-in person may do with this resource; the API decides again on every call */
+        LibraryResourceCapabilities: {
+            canDelete: boolean;
+            canDownload: boolean;
+            canEdit: boolean;
+            canPublish: boolean;
+            canReport: boolean;
+            canTakeDown: boolean;
+        };
+        /** @description A new resource, saved as a DRAFT. Give a mediaId (a READY file uploaded with purpose LIBRARY in this school's context) or an externalUrl (http or https), never both; a VIDEO or LINK resource is a link only. rightsConfirmed must be true to publish: it records that the author may share the work (spec section 35) */
+        LibraryResourceRequest: {
+            authorName?: string;
+            /** Format: uuid */
+            categoryId?: string;
+            description?: string;
+            downloadable?: boolean;
+            externalUrl?: string;
+            /** Format: uuid */
+            gradeLevelId?: string;
+            isbn?: string;
+            languageCode?: string;
+            licenseDetails?: string;
+            licenseType?: string;
+            /** Format: uuid */
+            mediaId?: string;
+            /**
+             * @description Default TEACHER; SCHOOL needs school.library.manage
+             * @enum {string}
+             */
+            ownerType?: "SCHOOL" | "TEACHER";
+            publisher?: string;
+            resourceType?: string;
+            rightsConfirmed?: boolean;
+            /** Format: uuid */
+            subjectId?: string;
+            title?: string;
+        };
+        /** @description Changes to a resource: a field left out stays as it is; name a field in clear to remove its value (only gradeLevelId, subjectId, categoryId, languageCode, description, authorName, publisher, isbn and licenseDetails can be cleared). Sending mediaId or externalUrl replaces the file or link. Changing the file, the link or the licence of a published resource needs rightsConfirmed true again */
+        LibraryResourceUpdate: {
+            authorName?: string;
+            /** Format: uuid */
+            categoryId?: string;
+            clear?: string[];
+            description?: string;
+            downloadable?: boolean;
+            /** Format: int32 */
+            expectedVersion?: number;
+            externalUrl?: string;
+            /** Format: uuid */
+            gradeLevelId?: string;
+            isbn?: string;
+            languageCode?: string;
+            licenseDetails?: string;
+            licenseType?: string;
+            /** Format: uuid */
+            mediaId?: string;
+            publisher?: string;
+            resourceType?: string;
+            rightsConfirmed?: boolean;
+            /** Format: uuid */
+            subjectId?: string;
+            title?: string;
+        };
+        LibraryTakedownRequest: {
+            reason?: string;
+        };
         LinkPermissions: {
             canAwardPoints: boolean;
             canBookAndPay: boolean;
@@ -13492,6 +14011,9 @@ export interface components {
             done: number;
             /** Format: int32 */
             total: number;
+        };
+        PublishRequest: {
+            rightsConfirmed?: boolean;
         };
         PurposePolicy: {
             contextTypes: ("USER" | "SCHOOL" | "ORGANIZATION" | "CLASS" | "CONVERSATION")[];
@@ -17940,6 +18462,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvitationPreview"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPublicLibraryResources: {
+        parameters: {
+            query?: {
+                q?: string;
+                gradeLevelId?: string;
+                subjectId?: string;
+                categoryId?: string;
+                resourceType?: string;
+                languageCode?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageLibraryResource"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPublicLibraryResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryResource"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -31040,6 +31631,852 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImportRowView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getLibraryCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryCapabilities"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listLibraryCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryCategory"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createLibraryCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryCategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryCategory"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteLibraryCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateLibraryCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryCategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryCategory"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listLibraryCollections: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageLibraryCollection"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createLibraryCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryCollectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryCollection"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getLibraryCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryCollectionDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteLibraryCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateLibraryCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryCollectionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryCollection"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setLibraryCollectionItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryCollectionItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryCollectionDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listLibraryResources: {
+        parameters: {
+            query?: {
+                q?: string;
+                gradeLevelId?: string;
+                subjectId?: string;
+                categoryId?: string;
+                resourceType?: string;
+                languageCode?: string;
+                objectiveId?: string;
+                mine?: boolean;
+                status?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageLibraryResource"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createLibraryResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryResourceRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryResource"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getLibraryResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryResource"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteLibraryResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateLibraryResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryResourceUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryResource"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getLibraryResourceAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryAccessRule"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setLibraryResourceAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryAccessRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryAccessRule"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    archiveLibraryResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryResource"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getLibraryResourceObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setLibraryResourceObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryObjectivesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    publishLibraryResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PublishRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryResource"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reinstateLibraryResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryResource"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    takeDownLibraryResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryTakedownRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryResource"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    unpublishLibraryResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryResource"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
