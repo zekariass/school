@@ -1,6 +1,7 @@
 package com.nemaz.school.identity.application;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -11,12 +12,14 @@ import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
 import com.nemaz.school.common.security.RoleGrant;
 import com.nemaz.school.common.security.ScopeLevel;
+import com.nemaz.school.identity.AvatarViewerRule;
 import com.nemaz.school.media.ContextType;
 import com.nemaz.school.media.MediaContext;
 import com.nemaz.school.media.MediaInfo;
 import com.nemaz.school.media.MediaPurpose;
 import com.nemaz.school.media.MediaPurposePolicy;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 /**
@@ -30,6 +33,9 @@ import org.springframework.stereotype.Component;
  * students they share a class with. Guardians arrive with M5.</li>
  * </ul>
  * A user without any role is visible only to themself and platform roles for now.
+ * <p>
+ * <b>Extra rules ({@link AvatarViewerRule}):</b> another module may let somebody read one named upload (the tutor directory: the
+ * photo of a listed tutor, nothing else of theirs). They are asked last and only add readers.
  */
 @Component
 class AvatarMediaPolicy implements MediaPurposePolicy {
@@ -40,11 +46,14 @@ class AvatarMediaPolicy implements MediaPurposePolicy {
 
 	private final com.nemaz.school.common.security.SchoolMemberships memberships;
 
+	private final List<AvatarViewerRule> viewerRules;
+
 	AvatarMediaPolicy(RoleAssignments assignments, AccessControl access,
-			com.nemaz.school.common.security.SchoolMemberships memberships) {
+			com.nemaz.school.common.security.SchoolMemberships memberships, ObjectProvider<AvatarViewerRule> viewerRules) {
 		this.assignments = assignments;
 		this.access = access;
 		this.memberships = memberships;
+		this.viewerRules = viewerRules.orderedStream().toList();
 	}
 
 	@Override
@@ -67,6 +76,9 @@ class AvatarMediaPolicy implements MediaPurposePolicy {
 			return true;
 		}
 		if (this.memberships.mayViewAvatar(user.userId(), subject)) {
+			return true;
+		}
+		if (this.viewerRules.stream().anyMatch((rule) -> rule.mayView(user, subject, media.id()))) {
 			return true;
 		}
 		Set<UUID> subjectSchools = schoolsOf(this.assignments.activeGrants(subject).stream().toList());
