@@ -82,7 +82,12 @@ class GuardianAccessTest extends GuardianTestSupport {
 			assertThat(get("/api/v1/me", p).get("memberships")).as(nobody.name()).isEmpty();
 			assertThat(this.guardians.isActiveGuardian(p.userId(), a1)).as(nobody.name()).isFalse();
 		}
-		assertThat(get("/api/v1/me/children", persona(Name.GUARDIAN_PENDING_A1)).get("pending")).hasSize(1);
+		// the pending persona's own link to A1 (the authorization matrix may leave it other pending links to children of its own)
+		List<String> pendingChildren = new java.util.ArrayList<>();
+		get("/api/v1/me/children", persona(Name.GUARDIAN_PENDING_A1)).get("pending")
+			.forEach((link) -> pendingChildren.add(link.get("childFirstName").asString()));
+		assertThat(pendingChildren).containsOnlyOnce("student-a1");
+		assertThat(pendingChildren).allMatch((name) -> name.equals("student-a1") || name.startsWith("matrix-"));
 		assertThat(get("/api/v1/me/children", persona(Name.GUARDIAN_RESTRICTED_A1)).get("pending")).isEmpty();
 		assertThat(get("/api/v1/me", guardian).get("memberships").get(0).get("type").asString()).isEqualTo("GUARDIAN");
 
