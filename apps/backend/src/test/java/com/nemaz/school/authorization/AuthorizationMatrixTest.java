@@ -410,6 +410,8 @@ class AuthorizationMatrixTest {
 		// --- audit log: platform only
 		cases.add(new Case("GET audit logs", HttpMethod.GET, (f) -> PLATFORM + "/audit-logs?limit=5", null,
 				allow(200, PLATFORM_ADMIN)));
+		// t3 payments (M22a)
+		cases.addAll(paymentCases());
 		return cases;
 	}
 
@@ -2915,6 +2917,48 @@ class AuthorizationMatrixTest {
 		String stale = "the committed matrix is stale: run `" + MatrixDocument.REGENERATE + "` and commit docs/security";
 		assertThat(Files.readString(MATRIX_DOCUMENT, StandardCharsets.UTF_8)).as(stale).isEqualTo(markdown);
 		assertThat(Files.readString(MATRIX_GRID, StandardCharsets.UTF_8)).as(stale).isEqualTo(csv);
+	}
+
+	// ---- t3 payments (M22a): the payer's endpoints and the reconciliation report ---------------------------------------------
+	// The provider webhook is public by design (MatrixAllowList, tested by PaymentWebhookTest).
+
+	@Autowired
+	com.nemaz.school.support.FakePayableSource fakePayables;
+
+	/** The simulated provider enabled for the fixture's country, as an operator would (nothing is enabled by default). */
+	private void paymentsProviderOn() {
+		this.jdbc.update("""
+				insert into country_payment_providers (country_code, provider_code, is_enabled, sort_order) values ('ET', 'SIMULATED', true, 0)
+				on conflict (country_code, provider_code) do update set is_enabled = true""");
+	}
+
+	/** A fresh open payment of GUARDIAN_A1 (a platform charge of the test-only payable type). */
+	private UUID paymentOfGuardianA1() {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into payments (id, payable_type, payable_id, country_code, payer_id, provider_code, amount_minor, currency_code,
+				                      status, merchant_reference, idempotency_key, initiated_at, expires_at, next_check_at)
+				values (?, 'TEST_CHARGE', ?, 'ET', ?, 'SIMULATED', 1000, 'ETB', 'PENDING', ?, ?, now(), now() + interval '30 minutes',
+				        now() + interval '1 day')""", id, UUID.randomUUID(), userOf(GUARDIAN_A1), "pMatrix" + id.toString().replace("-", ""),
+				"matrix:" + id);
+		return id;
+	}
+
+	List<Case> paymentCases() {
+		List<Case> cases = new ArrayList<>();
+		// the payable's owner decides who may pay it (here: only GUARDIAN_A1); everybody else is told it does not exist
+		cases.add(new Case("POST start a payment", HttpMethod.POST, (f) -> {
+			paymentsProviderOn();
+			return "/api/v1/payments";
+		}, (f) -> Map.of("payableType", "TEST_CHARGE", "payableId", this.fakePayables.payable(userOf(GUARDIAN_A1), null, "ET", 1000, "ETB")),
+				allow(201, GUARDIAN_A1), 404));
+		cases.add(new Case("GET a payment (payer only)", HttpMethod.GET, (f) -> "/api/v1/payments/" + paymentOfGuardianA1(), null,
+				allow(200, GUARDIAN_A1), 404));
+		cases.add(new Case("POST confirm a payment (payer only)", HttpMethod.POST,
+				(f) -> "/api/v1/payments/" + paymentOfGuardianA1() + "/confirm", null, allow(200, GUARDIAN_A1), 404));
+		cases.add(new Case("GET payment reconciliation report", HttpMethod.GET,
+				(f) -> PLATFORM + "/payments/reconciliation.csv?from=2026-12-01&to=2026-12-01", null, allow(200, PLATFORM_ADMIN)));
+		return cases;
 	}
 
 }

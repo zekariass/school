@@ -68,6 +68,7 @@ What this document is not: it is not a penetration test, and nothing in it was v
 | ClamAV | Malware scanner for non-image uploads, over the clamd protocol on the internal network | `BE/media/infrastructure/ClamAvScanner.java` |
 | Third parties | Cloudflare (TLS, tunnel, WAF), Expo push, an SMS provider (**not built**), a translation provider (**SPI only**), Sentry (optional, off) | see section 4.7 |
 | CI/CD | GitHub Actions, GHCR images, an SSH deploy to the VM | `.github/workflows` |
+| Payment providers | Per country, enabled by data (`country_payment_providers`, empty today); behind the `PaymentProvider` port. Only the in-memory simulated adapter exists (local and test profiles); the real adapter is M22b | `BE/payments` |
 
 ### 2.2 Data-flow diagram
 
@@ -98,6 +99,7 @@ flowchart LR
     SMS["SMS provider (not built)"]
     TR["Translation provider (SPI only)"]
     SE["Sentry (optional, off)"]
+    PP["Payment provider (M22a: simulated only)"]
   end
 
   subgraph CICD["Build and deploy"]
@@ -121,6 +123,8 @@ flowchart LR
   API -.->|"TB8 OTP and invitation text"| SMS
   API -.->|"TB8 masked text, off by default"| TR
   API -.->|"TB8 scrubbed errors"| SE
+  API -.->|"TB13 checkout and status query"| PP
+  PP -.->|"TB13 signed webhook, public endpoint"| CF
   GH -->|"TB9 SSH deploy, images by digest"| HOST
 ```
 
@@ -140,6 +144,7 @@ flowchart LR
 | TB10 | Privilege boundary inside the API: platform staff and support | Account search, locks, support views | Permissions, reason codes, time boxes, audit |
 | TB11 | **Tenant boundary** (school A, school B, family) inside the API and the database | Every school-owned row | `school_id` on rows, `SchoolGate`, `ClassAccess`, `GuardianAccess`, live SQL predicates |
 | TB12 | **Adult-to-child boundary** (messaging, feed, support, reviewers) | Messages, posts, comments, reports | Messaging rule book, safeguarding floor, consent gates |
+| TB13 | **Payment providers** (M22a; only the simulated provider exists) | Checkout requests (our merchant reference, amount, currency) and status queries out; signed webhooks in, unauthenticated | Signature first, the server's own status query decides, once per event id, body limit, fail-closed rate limit (T-150 to T-157) |
 
 ---
 
@@ -322,6 +327,7 @@ Each table row is one threat. Columns: **ID**, **S/T/R/I/D/E** category, **Threa
 | Idempotency records | `idempotency_keys` | Server only | Keyed by user | 24 hours (`Idempotent`); they store the **response body of every create call**, which can contain a child's name |
 | Notifications and push devices | `notifications`, `push_devices` | The recipient | Generic text; device tokens | None |
 | Audit log | `audit_logs` | Platform administrators (viewer, counts), school administrators for their school | Ids, codes, counts; phone and e-mail masked; no text | None; retention is a counsel decision (open) |
+| Payments (M22a core; no school uses it yet) | `payments`, `payment_transactions`, `payment_webhook_events` | The payer; platform administrators through the reconciliation report (no payer column) | Ids, amounts, codes and references only: no payer name or phone, no child's name, no provider body; `payment_transactions` append-only | None yet (financial records: retention to be set with counsel, M21) |
 | Analytics | `analytics_daily` | Platform administrators (all schools), school administrators (own school) | Aggregates only, no user columns (`AnalyticsSchemaTest`); no SDK in any app | 25 months |
 | Phone offline cache | SQLite on the teacher's phone | The person holding the unlocked phone | Owner-scoped, wiped at sign-out; **not encrypted by the app** | Maximum age per kind; a roll older than 3 days is read-only |
 | Backups | Encrypted objects in the backup bucket | Whoever holds the offline age private key | age encryption; restore drill documented | 14 days (Runbook 13): deleted data survives in backups until then |
@@ -401,6 +407,19 @@ QR check-in credentials:
 | T-143 | I | Location tracking | No latitude, longitude, address or network column exists (D38; schema test) | Low |
 | T-144 | I | A scan reveals whether a token belongs to another school | Unknown, malformed, expired and other-school tokens are the same `REJECTED_INVALID` | Low |
 | T-145 | D | Scan floods | Per-user, per-session rate limits (`CheckinService`: `attendance-scan`, `attendance-checkin`, `attendance-checkin-session`) | Low |
+
+Payment core (M22a, trust boundary TB13; added 2 December 2026). Only the simulated provider exists; the real adapter (M22b) adds its own rows when it is built. Rules: `BE/payments/README.md`.
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual |
+|---|---|---|---|---|
+| T-150 | S, T | A forged or tampered webhook marks a payment paid | The webhook is only a doorbell: its status and amount are never read. The adapter verifies the signature first, in constant time (`MessageDigest.isEqual`), before parsing; nothing is stored before it (`BE/payments/application/PaymentWebhooks.java`, `BE/payments/infrastructure/SimulatedPaymentProvider.java`). Success needs the provider's own status query, made by the server, to report SUCCEEDED for our merchant reference with the exact amount and currency (`BE/payments/domain/PaymentMatch.java`); a database CHECK refuses SUCCEEDED without verification (`ck_payments_success_verified`). Tests `BT/payments/PaymentWebhookTest.java`, `BT/payments/domain/PaymentMatchTest.java` | Low |
+| T-151 | T, R | A replayed webhook or parallel duplicates apply an outcome twice | Once per (provider, event id) (unique key; a PROCESSED or IGNORED event is answered 200 with no effect); signed timestamps older or newer than 5 minutes are refused; the outcome is applied under a row lock after re-reading the payment, so SUCCEEDED, its audit row and the `PaymentSucceeded` event happen once (`PaymentVerifier`); `PaymentWebhookTest` (replay, stale, eight parallel deliveries plus a confirm) | Low |
+| T-152 | T | A success for another amount, currency or payment is accepted | A provider answer that does not match exactly is a MISMATCH: never success, never automatic failure, sticky until a person decides; audited (`payment.mismatch`); the payer sees that a person checks it (`PaymentWebhookTest`) | Low |
+| T-153 | S | The client or the redirect claims success | No endpoint takes a status or an amount from a client; the amount comes from the payable's owner (`PayableSource`); the payer's return only triggers the server's status query (`POST /payments/{id}/confirm`); `PaymentFlowApiTest` | Low |
+| T-154 | D | Webhook floods or large bodies | Per provider and client address limit that fails closed (`payment-webhook-ip`); the body is read up to 64 KiB, larger is 413 before the signature is computed; unknown providers 404; a provider outage answers 503 so the provider retries, and the status poller asks about every open payment anyway (`PaymentStatusPoller`) | Low |
+| T-155 | I | Webhook bodies, signatures, checkout links or provider keys leak into logs, audit, events or tables | Bodies are never stored (the event keeps the normalized notice), exceptions carry codes only, records that hold a secret redact `toString`, checkout links are dropped when a payment ends; canary `BT/payments/PaymentNoSecretLeakTest.java` | Low |
+| T-156 | E | The simulated provider (it confirms payments without money) runs in a deployed environment | Three guards: the adapter bean exists only in the `local` and `test` profiles and only when switched on; the provider registry refuses a simulated adapter outside them; `DeploymentConfigValidator` refuses the switch in every other profile, a bare `docker run` included (`BT/payments/application/SimulatedProviderNeverDeployedTest.java`, `BT/system/startup/DeploymentConfigValidatorTest.java`) | Low |
+| T-157 | E, I | Somebody pays for, reads or confirms another person's payment | The payable's owner decides who may pay (404 otherwise, the same as "does not exist"); a payment is visible and confirmable by its payer only (404 for everybody else); one live attempt per payable; the reconciliation report is for platform administrators only (`platform.payments.read`), audited, rate limited, without payer data; `AuthorizationMatrixTest` payment cases | Low |
 
 ---
 
@@ -489,7 +508,7 @@ Two rows of the plan are both called U-46 (section 8, item 7); this milestone di
 
 **Not verified**: the GitHub workflows have never run (they were checked for YAML syntax only); no environment exists; no browser or device was used; Spring Security's default response headers are described from its documented behaviour, and no test in the repository asserts them; ClamAV, Cloudflare and the storage provider were not exercised; the number of authorization gaps (if any) is unknown by construction (that is T-60).
 
-**Out of scope of this version**: payments and school fees (M22, M31), tutors (M25 to M27), the AI assistant, curriculum and exams (M16 to M42). Each needs its own threat-model section when built; M22, M31b and M31c and M27 are marked **Opus** in the plan for that reason.
+**Out of scope of this version**: payments and school fees beyond the provider-neutral core of M22a (which has its own rows, T-150 to T-157, and boundary TB13; the real provider adapter M22b and M31 add theirs), tutors (M25 to M27), the AI assistant, curriculum and exams (M16 to M42). Each needs its own threat-model section when built; M22, M31b and M31c and M27 are marked **Opus** in the plan for that reason.
 
 **Re-check if the repository becomes public** (it is private now): the history for secrets and personal data (gitleaks over everything, plus a look at `docs/`, `infra/`, fixtures and the dev-only credentials in `application-local.yaml`); whether this directory, which lists known weaknesses, should be published before they are fixed; the `SECURITY.md` contact and private vulnerability reporting; branch protection; and the first dependency-review and CodeQL results.
 

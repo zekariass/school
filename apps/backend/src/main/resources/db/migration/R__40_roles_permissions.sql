@@ -44,7 +44,9 @@ insert into permissions (code, module, description) values
   ('platform.users.search',         'identity',      'Find one account by an exact phone, email or id (masked summary; no listing or partial match; rate limited; every search audited)'),
   ('platform.support.view',         'platformadmin', 'Open a time-boxed, audited, read-only support view of one account with a mandatory reason (never content, children''s names or secrets)'),
   ('platform.health.read',          'platformadmin', 'Read the system health overview: readiness, scheduled jobs, the event outbox, failed notification deliveries and failed imports (no personal data)'),
-  ('platform.analytics.read',        'analytics',     'Read the release-gate analytics of any school or of the whole platform: weekly counts and rates per school, never a person, a child or text')
+  ('platform.analytics.read',        'analytics',     'Read the release-gate analytics of any school or of the whole platform: weekly counts and rates per school, never a person, a child or text'),
+  -- t3 payments (M22a)
+  ('platform.payments.read',         'payments',      'Read the manual payment reconciliation report: payments of a date range with references, status, amount and currency (no payer or name)')
 on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
@@ -108,6 +110,8 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('PLATFORM_ADMIN', 'platform.support.view'),
   ('PLATFORM_ADMIN', 'platform.health.read'),
   ('PLATFORM_ADMIN', 'platform.analytics.read'),
+  -- t3 payments (M22a)
+  ('PLATFORM_ADMIN', 'platform.payments.read'),
   -- Country: organizations, schools and settings within the country; no plans or feature flags.
   ('COUNTRY_ADMIN', 'platform.organizations.manage'),
   ('COUNTRY_ADMIN', 'platform.schools.manage'),

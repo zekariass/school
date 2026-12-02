@@ -176,6 +176,13 @@ public final class Permissions {
 	 */
 	public static final String SCHOOL_PORTFOLIOS_REVIEW = "school.portfolios.review";
 
+	// t3 payments (M22a)
+	/**
+	 * Read the manual payment reconciliation report (M22a): every payment of a date range with its references, status, amount
+	 * and currency, no payer or name. Platform administrators only.
+	 */
+	public static final String PLATFORM_PAYMENTS_READ = "platform.payments.read";
+
 	/** Every permission code, in seed order. */
 	public static final List<String> ALL = List.of(PLATFORM_ORGANIZATIONS_MANAGE, PLATFORM_SCHOOLS_MANAGE,
 			PLATFORM_SUBSCRIPTIONS_MANAGE, PLATFORM_FEATURES_MANAGE, PLATFORM_SETTINGS_MANAGE, PLATFORM_ROLES_MANAGE,
@@ -187,7 +194,9 @@ public final class Permissions {
 			SCHOOL_MODERATION_MANAGE, SCHOOL_SAFEGUARDING_READ, SCHOOL_SAFEGUARDING_MANAGE, PLATFORM_MODERATION_MANAGE,
 			PLATFORM_USERS_LOCK,
 			SCHOOL_PORTFOLIOS_REVIEW, PLATFORM_USERS_SEARCH, PLATFORM_SUPPORT_VIEW, PLATFORM_HEALTH_READ,
-			PLATFORM_ANALYTICS_READ);
+			PLATFORM_ANALYTICS_READ,
+			// t3 payments (M22a)
+			PLATFORM_PAYMENTS_READ);
 
 	private Permissions() {
 	}

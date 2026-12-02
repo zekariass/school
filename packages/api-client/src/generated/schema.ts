@@ -1331,6 +1331,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts paying one payable (201), or resumes the payer's own open attempt for it (200): the answer carries the provider's checkout link while it is open. The amount and currency come from the module that owns the payable, never from the request. 404 payment.payable_not_found when the payable does not exist, the caller may not pay it or payments are off for its school; 422 payment.no_provider when its country enables no provider for its currency; 409 payment.in_progress while somebody else's attempt is open, payment.already_paid; 503 payment.provider_unavailable (retry with the same Idempotency-Key); rate limited per payer (429 payment.rate_limited, 503 rate_limit.unavailable) */
+        post: operations["initiatePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{paymentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own payment as it is stored (no provider call). Anybody else: 404 payment.not_found */
+        get: operations["getPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{paymentId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Call when the payer is back from the provider's checkout: the server asks the provider for the payment's status and records the outcome (a payment succeeds only when the provider confirms the amount, currency and reference); the parameters of the provider's redirect are never used. The payer only (404 payment.not_found); 503 payment.provider_unavailable (the server keeps asking in the background); rate limited per payer */
+        post: operations["confirmPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/analytics/release-gates": {
         parameters: {
             query?: never;
@@ -1501,6 +1552,23 @@ export interface paths {
         post?: never;
         /** Remove the organization's logo and delete its file */
         delete: operations["clearOrganizationLogo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/payments/reconciliation.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every payment opened from..to (UTC calendar days, inclusive, at most 93) as a CSV file to compare with a provider's settlement report by hand: references, status, verification, amount, currency, payable and school ids; no payer, name or checkout link. providerCode narrows it. platform.payments.read; audited; rate limited (10 per 10 minutes, 429 payment.export_rate_limited, 503 rate_limit.unavailable); at most 50000 rows (422 payment.export_too_large); 400 payment.reconciliation_range_invalid, payment.reconciliation_range_too_long */
+        get: operations["exportPaymentReconciliation"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -8206,6 +8274,15 @@ export interface components {
             /** @enum {string} */
             type: "GRADE_LEVELS" | "SUBJECTS" | "CLASSES" | "STAFF" | "STUDENTS" | "ENROLLMENTS";
         };
+        /** @description Start or resume paying one payable; the amount comes from the payable's owner, never from the client */
+        InitiatePaymentRequest: {
+            /** Format: uuid */
+            payableId: string;
+            /** @description The payable type, an upper-case code (for example SCHOOL_INVOICE) */
+            payableType: string;
+            /** @description A provider code offered for the payable's country; omitted: the country's first */
+            providerCode?: string;
+        };
         /** @description Set exactly one of token or code, and the same phone or email the code was sent to. */
         InvitationAcceptRequest: {
             code?: string;
@@ -8909,6 +8986,30 @@ export interface components {
             /** @description Email, phone or username */
             identifier: string;
             password: string;
+        };
+        /** @description A payment as its payer sees it */
+        PaymentView: {
+            /** Format: int64 */
+            amountMinor?: number;
+            /** @description Where to complete the payment, while it is open (never stored by clients) */
+            checkoutUrl?: string;
+            /** Format: date-time */
+            completedAt?: string;
+            currencyCode: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            initiatedAt: string;
+            /** @description The provider's answer did not match the payment: a person checks it; nothing is charged twice */
+            needsReview?: boolean;
+            /** Format: uuid */
+            payableId: string;
+            payableType: string;
+            providerCode: string;
+            /** @description INITIATED, PENDING, SUCCEEDED, FAILED, CANCELLED or REVERSED */
+            status: string;
         };
         PendingLink: {
             childFirstName: string;
@@ -14424,6 +14525,103 @@ export interface operations {
             };
         };
     };
+    initiatePayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InitiatePaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    confirmPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getReleaseGateAnalytics: {
         parameters: {
             query?: {
@@ -14909,6 +15107,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrganizationResponse"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    exportPaymentReconciliation: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                providerCode?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
                 };
             };
             /** @description Error (RFC 9457 problem details) */
