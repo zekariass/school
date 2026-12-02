@@ -210,3 +210,10 @@ create index ix_period_grades_school on period_grades (school_id);
 create index ix_period_grades_subject on period_grades (subject_id, school_id);
 create index ix_period_grades_period on period_grades (academic_period_id, school_id);
 create index ix_period_grades_overrider on period_grades (overridden_by) where overridden_by is not null;
+
+-- Retention (M21a, docs governance README): the marks and period grades of a student whose record in a school ended. A PLACEHOLDER
+-- default (10 years, not legally reviewed, long on purpose: nothing is deleted before counsel confirms, and the purge does nothing while
+-- governance.retention.enabled is off). The owning module registers the category (GradingRetention).
+insert into retention_policies (scope_type, data_category, retention_days, action) values
+  ('PLATFORM', 'GRADING_RECORDS', 3650, 'DELETE')
+on conflict (data_category) where scope_type = 'PLATFORM' do nothing;

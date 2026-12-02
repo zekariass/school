@@ -247,6 +247,26 @@ feed,POST,/api/v1/schools/{schoolId}/stories,main,POST school story,201,201,404,
 feed,DELETE,/api/v1/schools/{schoolId}/stories/{storyId},main,DELETE story (author or moderator),204,204,404,204,204,404,404,404,401,204,403,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
 feed,GET,/api/v1/schools/{schoolId}/stories/{storyId},main,GET story,200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,401
 feed,POST,/api/v1/schools/{schoolId}/stories/{storyId}/view,main,POST story view,204,204,404,204,204,404,404,404,401,204,204,404,204,404,404,404,204,404,404,404,404,404,,,,,,401
+governance,GET,/api/v1/me/data-requests,main,GET my data requests,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,401
+governance,POST,/api/v1/me/data-requests,main,POST my data request (export of my own data),201,201,201,201,201,201,201,201,401,201,201,201,403,403,403,403,201,201,201,201,201,201,,,,,,401
+governance,GET,/api/v1/me/data-requests/{requestId},main,GET a (somebody else's) data request,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,401
+governance,POST,/api/v1/me/data-requests/{requestId}/cancel,main,POST cancel a (somebody else's) data request,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,401
+governance,GET,/api/v1/me/data-requests/{requestId}/export,main,GET the export of a (somebody else's) data request,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,401
+governance,GET,/api/v1/platform/data-governance/legal-holds,main,GET platform legal holds,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
+governance,POST,/api/v1/platform/data-governance/legal-holds,main,POST platform legal hold,201,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
+governance,POST,/api/v1/platform/data-governance/legal-holds/{holdId}/release,main,POST release a legal hold (platform),200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
+governance,GET,/api/v1/platform/data-governance/requests,main,GET platform data requests,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
+governance,GET,/api/v1/platform/data-governance/requests/{requestId},main,GET a platform data request,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
+governance,POST,/api/v1/platform/data-governance/requests/{requestId}/decision,main,POST platform decision on a data request,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
+governance,GET,/api/v1/platform/data-governance/retention-policies,main,GET retention policies,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
+governance,PUT,/api/v1/platform/data-governance/retention-policies,main,PUT a school's retention policy,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
+governance,DELETE,/api/v1/platform/data-governance/retention-policies/{policyId},main,DELETE a country retention policy,204,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
+governance,GET,/api/v1/schools/{schoolId}/data-governance/legal-holds,main,GET school legal holds,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+governance,POST,/api/v1/schools/{schoolId}/data-governance/legal-holds,main,POST school legal hold,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+governance,POST,/api/v1/schools/{schoolId}/data-governance/legal-holds/{holdId}/release,main,POST release a school legal hold,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+governance,GET,/api/v1/schools/{schoolId}/data-governance/requests,main,GET school data requests,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+governance,POST,/api/v1/schools/{schoolId}/data-governance/requests/{requestId}/decision,main,POST school decision on a data request,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+governance,GET,/api/v1/schools/{schoolId}/data-governance/retention-policies,main,GET school retention policies,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
 grading,GET,/api/v1/schools/{schoolId}/classes/{classId}/assessments,main,GET assessments of a class,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
 grading,POST,/api/v1/schools/{schoolId}/classes/{classId}/assessments,main,POST assessment in a class,201,201,404,201,201,404,404,404,401,201,201,404,403,404,404,404,404,404,404,404,404,404,,,,,,401
 grading,DELETE,/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId},main,DELETE assessment,204,204,404,204,204,404,404,404,401,204,204,404,403,404,404,404,404,404,404,404,404,404,,,,,,401

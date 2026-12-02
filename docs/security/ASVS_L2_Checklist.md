@@ -303,13 +303,13 @@ Met 2, Partly 12, Not met 2, Not applicable 0, To verify 1.
 | 8.2.2 | No sensitive data or PII in browser storage | Partly | Web storage holds only the calendar display choice and the sound mute flag (`CLAUDE.md`); the phone's SQLite cache holds children's names for offline work by design (T-31) |
 | 8.2.3 | Authenticated data is cleared when the session ends | Met | `wipeOfflineData`, `clearMessagingMemory`, query cache cleared at sign-out (`MOB/lib/sync/runtime.ts`, `MOB/lib/session`) |
 | 8.3.1 | Sensitive data is not sent in the query string | **Not met** | `GET /platform/users/search?phone=&email=` puts a person's phone or e-mail in the URL (`BE/identity/api/PlatformUserController.java`); everywhere else ids only (U-51) |
-| 8.3.2 | Users can remove or export their data | **Not met** | No export or erasure endpoint (M21; manual procedure in Runbook 13) (U-59) |
+| 8.3.2 | Users can remove or export their data | Partly | M21a: export and erasure requests (`/api/v1/me/data-requests`, `BE/governance`) with hooks in identity, guardians, consent, notifications, portfolio and governance; switched off until the legal review; the other modules follow in M21b and are handled by the manual procedure of Runbook 13 meanwhile (U-59) |
 | 8.3.3 | Clear language on collection and use; opt-in consent | Partly | Versioned policies and consent records (`BE/consent`, `R__60_policies.sql`); texts are drafts awaiting legal review (U-10) |
 | 8.3.4 | All sensitive data identified, with a handling policy | Partly | Threat model section 5, `CLAUDE.md`, rule books; counsel pending |
 | 8.3.5 | Access to sensitive data is audited | Partly | Audited: support reads, safeguarding reads, message reviews, exports, report reads; ordinary reads of student profiles by staff are not |
 | 8.3.6 | Sensitive data is cleared from memory after use | To verify | Not examined; JVM and JavaScript runtimes do not guarantee it |
 | 8.3.7 | Required encryption uses approved algorithms with integrity | Met | AES-256-GCM for incidents and sealed card tokens |
-| 8.3.8 | Sensitive data has a retention class and is deleted on schedule | Partly | Imports, sync, analytics, stories, quarantined files and moderation have schedules; messages, audit, notifications and held evidence do not (U-59) |
+| 8.3.8 | Sensitive data has a retention class and is deleted on schedule | Partly | Imports, sync, analytics, stories, quarantined files and moderation have schedules; M21a adds policy-driven retention as data (`retention_policies`, legal holds honoured) for notifications, deleted portfolio items and their evidence holds, guardian invitations and data-subject requests, switched off until counsel confirms the periods; messages, audit and the remaining evidence holds follow in M21b (U-59) |
 
 ## V9 Communications
 

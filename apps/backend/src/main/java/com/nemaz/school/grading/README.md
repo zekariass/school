@@ -57,8 +57,13 @@ A school without the flag answers 403 `grading.feature_disabled` (after the perm
    score and objective (absent, excused and blank feed nothing; the port upserts, so a repeat or a corrected mark leaves one row; off while the
    school's `curriculum` feature is off). Evidence is not mastery.
 
+10. **Data governance (M21a):** `GradingDataSubject` exports the person's own published marks (never an unpublished or a classmate's mark) and
+    erases the student's results and period grades (`GradingRecords`, the one place that removes marks for good); a school under a legal hold
+    keeps them. `GradingRetention` purges the category `GRADING_RECORDS` for students whose school record ended, in a transaction that first
+    reads `LegalHolds.inForce()`; its platform default is seeded in the migration (a placeholder).
+
 ## Not here (yet)
 
 The quiz engine and its answer-secrecy architecture test (M18b), the removal of evidence of results that were taken back (M16b), the link from a
-graded assignment (M17), assessment plans, marklists, ranking and amendments (M40), report cards (M41), retention
-and erasure hooks (M21), and every web and phone screen.
+graded assignment (M17), assessment plans, marklists, ranking and amendments (M40), report cards (M41), and
+every web and phone screen.

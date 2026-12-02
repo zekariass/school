@@ -29,7 +29,10 @@ public interface MediaService {
 	 */
 	Optional<MediaContent> content(UUID mediaId);
 
-	/** Deletes media that is no longer referenced (soft delete, then its objects are removed). Unknown ids are ignored. */
+	/**
+	 * Deletes media that is no longer referenced (soft delete, then its objects are removed). Unknown ids are ignored, and so is
+	 * media under {@code legal_hold} (it stays until the hold is lifted).
+	 */
 	void discard(UUID mediaId);
 
 }
