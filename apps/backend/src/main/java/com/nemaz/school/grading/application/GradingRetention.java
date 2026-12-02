@@ -107,7 +107,8 @@ public class GradingRetention implements RetentionPurge {
 						  and not exists (select 1 from school_students a where a.school_id = ss.school_id and a.student_id = ss.student_id
 						                  and a.status in ('PENDING', 'ACTIVE'))
 						  and (exists (select 1 from assessment_results r where r.student_id = ss.student_id and r.school_id = ss.school_id)
-						    or exists (select 1 from period_grades p where p.student_id = ss.student_id and p.school_id = ss.school_id))
+						    or exists (select 1 from period_grades p where p.student_id = ss.student_id and p.school_id = ss.school_id)
+						    or exists (select 1 from quiz_attempts qa where qa.student_id = ss.student_id and qa.school_id = ss.school_id))
 						order by ss.student_id limit :n""")
 					.param("school", school)
 					.param("cutoff", cutoff)
