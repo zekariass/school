@@ -71,8 +71,8 @@ describe('every list request is bounded', () => {
 });
 
 describe('only the viewers ask for the MEDIUM rendition', () => {
-  /** Full-screen or one-picture-per-row viewers: the photo and story viewers and the portfolio gallery (and `Avatar`, which asks MEDIUM only above 160 pt, a profile page). */
-  const VIEWERS = new Set(['components/feed/photo-viewer.tsx', 'components/feed/story-viewer.tsx', 'components/portfolio/media-gallery.tsx', 'components/avatar.tsx']);
+  /** Full-screen or one-picture-per-row viewers: the photo and story viewers and the portfolio gallery, the assignment's files (and `Avatar`, which asks MEDIUM only above 160 pt, a profile page). */
+  const VIEWERS = new Set(['components/feed/photo-viewer.tsx', 'components/feed/story-viewer.tsx', 'components/portfolio/media-gallery.tsx', 'components/assignments/files-view.tsx', 'components/avatar.tsx']);
 
   it('no list cell requests MEDIUM', () => {
     const offenders = sources(SRC, /\.tsx?$/)

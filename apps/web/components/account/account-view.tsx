@@ -7,6 +7,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import type { components } from "@school/api-client";
 import { DataSaverCard } from "@/components/account/data-saver-card";
+import { YourDataCard } from "@/components/account/your-data-card";
 import { useSubmit } from "@/components/console/use-submit";
 import { MediaImage } from "@/components/media/media-image";
 import { ImageUploader } from "@/components/media/image-uploader";
@@ -14,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { TutorEntryCard } from "@/components/tutors/tutor-entry-card";
 import { Link } from "@/i18n/navigation";
 import { getBrowserApi } from "@/lib/api-client";
 import { unwrap } from "@/lib/api-error";
@@ -109,6 +111,10 @@ export function AccountView({ initial }: { initial: Me }) {
           </Button>
         </CardContent>
       </Card>
+
+      <TutorEntryCard />
+
+      <YourDataCard account={me} />
 
       <Card>
         <CardContent className="flex flex-col gap-4">

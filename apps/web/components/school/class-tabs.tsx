@@ -1,8 +1,11 @@
 import {
   ClipboardCheckIcon,
+  GraduationCapIcon,
+  GaugeIcon,
   ImagesIcon,
   KeyRoundIcon,
   LayersIcon,
+  NotebookPenIcon,
   PaletteIcon,
   SettingsIcon,
   ShieldCheckIcon,
@@ -14,7 +17,7 @@ import {
 } from "lucide-react";
 import { TabsTrigger } from "@/components/ui/tabs";
 
-export type ClassTabId = "points" | "toolkit" | "attendance" | "absences" | "feed" | "portfolio" | "roster" | "teachers" | "groups" | "codes" | "consent" | "settings";
+export type ClassTabId = "points" | "toolkit" | "attendance" | "absences" | "feed" | "portfolio" | "assignments" | "grades" | "curriculum" | "roster" | "teachers" | "groups" | "codes" | "consent" | "settings";
 
 const ICONS: Record<ClassTabId, LucideIcon> = {
   points: TrophyIcon,
@@ -23,6 +26,9 @@ const ICONS: Record<ClassTabId, LucideIcon> = {
   absences: UserRoundXIcon,
   feed: ImagesIcon,
   portfolio: PaletteIcon,
+  assignments: NotebookPenIcon,
+  grades: GraduationCapIcon,
+  curriculum: GaugeIcon,
   roster: UsersIcon,
   teachers: UsersIcon,
   groups: LayersIcon,

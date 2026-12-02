@@ -7,11 +7,12 @@ import { StudentAvatar } from "@/components/school/student-avatar";
 import { Link } from "@/i18n/navigation";
 import { badgeCount, badgeText } from "@/lib/announcements/view";
 import type { MyChild } from "@/lib/family/queries";
+import { activeSchools } from "@/lib/family/schools";
 import { cn } from "@/lib/utils";
 
 /** What a child's row says under the name: the first class the API listed for them (none when the link hides classes). */
 function classLine(child: MyChild): string | null {
-  for (const school of child.schools) {
+  for (const school of activeSchools(child)) {
     const first = school.classes[0];
     if (first) return first.name;
   }

@@ -22,10 +22,11 @@ import org.springframework.stereotype.Component;
 /**
  * The tutors module's part of data governance (M21a rules, registered in M25).
  * <ul>
- * <li><b>Export</b> (the person as a tutor): their own profile, subjects, languages, qualifications, and the state of each of their
+ * <li><b>Export</b> (the person as a tutor): their own profile (with delivery, rate and learners), subjects with their curriculum link,
+ * languages, places (area ids and the neighbourhood names they typed), the weekly pattern, qualifications, and the state of each of their
  * verification requests with the status and reason code of each document (a reason code is what the tutor was told). Never the
  * reviewer's notes or identity, and never another person's data. The files themselves are not part of the archive; their ids are.</li>
- * <li><b>Erasure:</b> the profile, its subjects, languages, qualifications, verification requests and documents are deleted, and
+ * <li><b>Erasure:</b> the profile, its subjects, languages, places, weekly pattern, qualifications, verification requests and documents are deleted, and
  * every file of purpose {@code VERIFICATION_DOC} of the account and the listing photo are discarded (a file under a media legal
  * hold is never discarded by {@link MediaService#discard}). <b>A SUSPENDED tutor's records are kept</b> (LEGAL_RECORD): the
  * suspension is the platform's decision about the person, and erasing it would let the account list again; an operator decides
@@ -54,7 +55,8 @@ class TutorDataSubject implements PersonalDataHook {
 		UUID id = subject.userId();
 		Map<String, Object> profile = this.jdbc.sql("""
 				select country_code, headline, bio, years_experience, photo_media_id, adult_confirmed_at, verification_status, verified_at, listing_status,
-				       listed_at, created_at from tutor_profiles where user_id = :id""")
+				       listed_at, created_at, teaches_online, teaches_in_person, service_radius_km, age_groups, rate_from_minor, rate_unit, currency_code,
+				       accepting_learners from tutor_profiles where user_id = :id""")
 			.param("id", id)
 			.query((rs, i) -> {
 				Map<String, Object> row = new LinkedHashMap<>();
@@ -69,6 +71,16 @@ class TutorDataSubject implements PersonalDataHook {
 				row.put("listingStatus", rs.getString("listing_status"));
 				put(row, "listedAt", (rs.getTimestamp("listed_at") != null) ? rs.getTimestamp("listed_at").toInstant().toString() : null);
 				row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+				row.put("teachesOnline", rs.getBoolean("teaches_online"));
+				row.put("teachesInPerson", rs.getBoolean("teaches_in_person"));
+				put(row, "serviceRadiusKm", rs.getObject("service_radius_km"));
+				if (rs.getArray("age_groups") != null) {
+					row.put("ageGroups", java.util.Arrays.asList((Object[]) rs.getArray("age_groups").getArray()));
+				}
+				put(row, "rateFromMinor", rs.getObject("rate_from_minor"));
+				put(row, "rateUnit", rs.getString("rate_unit"));
+				put(row, "rateCurrency", (rs.getString("currency_code") == null) ? null : rs.getString("currency_code").trim());
+				row.put("acceptingLearners", rs.getBoolean("accepting_learners"));
 				return row;
 			})
 			.optional()
@@ -81,6 +93,42 @@ class TutorDataSubject implements PersonalDataHook {
 		data.put("subjects", this.jdbc.sql("select subject_name from tutor_subjects where tutor_id = :id order by lower(subject_name)")
 			.param("id", id)
 			.query(String.class)
+			.list());
+		// the curriculum link and level range of each subject (ids), the places (area ids and the neighbourhood the tutor typed) and the weekly pattern
+		data.put("subjectLinks", this.jdbc.sql("""
+				select subject_name, curriculum_subject_id, level_from_id, level_to_id from tutor_subjects
+				 where tutor_id = :id and curriculum_version_id is not null order by lower(subject_name)""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("subject", rs.getString("subject_name"));
+				put(row, "curriculumSubjectId", rs.getObject("curriculum_subject_id"));
+				put(row, "levelFromId", rs.getObject("level_from_id"));
+				put(row, "levelToId", rs.getObject("level_to_id"));
+				return row;
+			})
+			.list());
+		data.put("locations", this.jdbc.sql("select administrative_area_id, neighbourhood, is_primary from tutor_locations where tutor_id = :id order by is_primary desc, created_at, id")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("areaId", rs.getObject("administrative_area_id").toString());
+				put(row, "neighbourhood", rs.getString("neighbourhood"));
+				row.put("primary", rs.getBoolean("is_primary"));
+				return row;
+			})
+			.list());
+		data.put("availability", this.jdbc.sql("select day_of_week, start_time, end_time, timezone, is_active from tutor_availability where tutor_id = :id order by day_of_week, start_time")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("dayOfWeek", rs.getInt("day_of_week"));
+				row.put("start", rs.getString("start_time"));
+				row.put("end", rs.getString("end_time"));
+				row.put("timeZone", rs.getString("timezone"));
+				row.put("active", rs.getBoolean("is_active"));
+				return row;
+			})
 			.list());
 		data.put("languages", this.jdbc.sql("select language_code, proficiency from tutor_languages where tutor_id = :id order by language_code")
 			.param("id", id)

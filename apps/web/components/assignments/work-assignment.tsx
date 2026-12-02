@@ -1,0 +1,157 @@
+"use client";
+
+import { ArrowLeftIcon, CalendarClockIcon, ClipboardListIcon, MessageSquareTextIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useFormatInstant } from "@/components/calendar-preference";
+import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
+import { Link } from "@/i18n/navigation";
+import { errorMessage } from "@/lib/console/errors";
+import type { Assignment, Submission } from "@/lib/assignments/types";
+import { editableDraft, isFeatureOff, isNothingHere, latestFeedback, mayStartAttempt } from "@/lib/assignments/view";
+import { AttemptBadge, DueBadge } from "./badges";
+import { FilesView } from "./files-view";
+import { HandInEditor } from "./handin-form";
+import { useAssignment, useAttempts } from "./use-assignments";
+
+/**
+ * One assignment for a student, or for a guardian looking at a child's work: the instructions, the person's attempts with the
+ * teacher's feedback, and the hand-in when the API allows one (`capabilities.canSubmit` on the assignment, the attempt's own
+ * `capabilities` for a draft). All of it lives in memory only and is rendered as plain text.
+ */
+export function WorkAssignment({
+  schoolId,
+  assignmentId,
+  studentId,
+  forChild,
+  backHref,
+  backLabel,
+}: {
+  schoolId: string;
+  assignmentId: string;
+  studentId: string;
+  forChild: boolean;
+  backHref: string;
+  backLabel: string;
+}) {
+  const t = useTranslations("school.assignments");
+  const assignment = useAssignment(schoolId, assignmentId);
+  const attempts = useAttempts(schoolId, assignmentId, studentId);
+
+  return (
+    <div className="flex flex-col gap-6" data-testid="work-assignment">
+      <Link href={backHref} className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-medium text-primary hover:underline">
+        <ArrowLeftIcon className="size-4" aria-hidden />
+        {backLabel}
+      </Link>
+      {assignment.isPending ? (
+        <LoadingRows rows={4} />
+      ) : assignment.isError ? (
+        isNothingHere(assignment.error) ? (
+          <EmptyNotice icon={ClipboardListIcon}>{t("nothingHere")}</EmptyNotice>
+        ) : isFeatureOff(assignment.error) ? (
+          <EmptyNotice icon={ClipboardListIcon}>{t("off")}</EmptyNotice>
+        ) : (
+          <ErrorNotice message={errorMessage(assignment.error, t("loadFailed"))} onRetry={() => void assignment.refetch()} />
+        )
+      ) : (
+        <>
+          <Details assignment={assignment.data} latest={attempts.data?.[attempts.data.length - 1]} />
+          {attempts.isPending ? (
+            <LoadingRows rows={2} />
+          ) : attempts.isError ? (
+            <ErrorNotice message={errorMessage(attempts.error, t("attemptsFailed"))} onRetry={() => void attempts.refetch()} />
+          ) : (
+            <Work schoolId={schoolId} assignment={assignment.data} attempts={attempts.data} studentId={studentId} forChild={forChild} />
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function Details({ assignment, latest }: { assignment: Assignment; latest: Submission | undefined }) {
+  const t = useTranslations("school.assignments");
+  const format = useFormatInstant();
+  return (
+    <header className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
+      <div className="flex flex-wrap items-center gap-2">
+        <AttemptBadge latest={latest} />
+        <DueBadge dueAt={assignment.dueAt} />
+        {!assignment.acceptingSubmissions && assignment.status === "CLOSED" ? <span className="text-sm font-medium text-muted-foreground">{t("detail.closedNote")}</span> : null}
+      </div>
+      <h1 className="text-2xl font-bold" data-testid="work-title">
+        {assignment.title}
+      </h1>
+      <p className="text-sm text-muted-foreground">{[t(`types.${assignment.assignmentType}`), assignment.subjectName, assignment.className].filter(Boolean).join(" · ")}</p>
+      <p className="inline-flex items-center gap-1.5 text-sm">
+        <CalendarClockIcon className="size-4" aria-hidden />
+        {assignment.dueAt ? t("card.due", { when: format(assignment.dueAt) }) : t("card.noDue")}
+      </p>
+      <p className="text-sm text-muted-foreground">
+        {assignment.allowLate ? (assignment.lateUntil ? t("detail.lateUntil", { when: format(assignment.lateUntil) }) : t("detail.lateAllowed")) : t("detail.lateNot")}
+      </p>
+      {assignment.instructions ? (
+        <p className="whitespace-pre-wrap" data-testid="work-instructions">
+          {assignment.instructions}
+        </p>
+      ) : null}
+      <FilesView files={assignment.files} label={t("detail.files")} />
+    </header>
+  );
+}
+
+function Work({ schoolId, assignment, attempts, studentId, forChild }: { schoolId: string; assignment: Assignment; attempts: Submission[]; studentId: string; forChild: boolean }) {
+  const t = useTranslations("school.assignments");
+  const draft = editableDraft(attempts);
+  const handed = attempts.filter((a) => a.status !== "DRAFT");
+  const feedback = latestFeedback(attempts);
+  const canStart = mayStartAttempt(assignment, attempts);
+
+  return (
+    <div className="flex flex-col gap-6">
+      {feedback ? (
+        <section aria-labelledby="work-feedback-title" className="flex flex-col gap-2 rounded-2xl border border-primary/30 bg-accent/40 p-5" data-testid="work-feedback">
+          <h2 id="work-feedback-title" className="flex items-center gap-2 text-lg font-bold">
+            <MessageSquareTextIcon className="size-5 text-primary" aria-hidden />
+            {t("work.feedback")}
+          </h2>
+          <p className="whitespace-pre-wrap">{feedback.feedback}</p>
+          {feedback.status === "RESUBMIT_REQUESTED" ? <p className="text-sm font-medium">{t("work.resubmitAsked")}</p> : null}
+        </section>
+      ) : null}
+
+      {draft || canStart ? <HandInEditor key={draft?.id ?? "new"} schoolId={schoolId} assignment={assignment} studentId={studentId} forChild={forChild} draft={draft} /> : null}
+      {!draft && !canStart && handed.length === 0 ? <EmptyNotice icon={ClipboardListIcon}>{t(assignment.acceptingSubmissions ? "work.nothingYet" : "work.cannotHandIn")}</EmptyNotice> : null}
+
+      {handed.length > 0 ? (
+        <section aria-labelledby="work-attempts-title" className="flex flex-col gap-3">
+          <h2 id="work-attempts-title" className="text-lg font-bold">
+            {t("work.attempts")}
+          </h2>
+          <ul className="flex flex-col gap-3">
+            {[...handed].reverse().map((attempt) => (
+              <AttemptCard key={attempt.id} attempt={attempt} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+function AttemptCard({ attempt }: { attempt: Submission }) {
+  const t = useTranslations("school.assignments");
+  const format = useFormatInstant();
+  return (
+    <li className="flex flex-col gap-2 rounded-2xl border bg-card p-4" data-testid="work-attempt" data-status={attempt.status}>
+      <div className="flex flex-wrap items-center gap-2">
+        <AttemptBadge latest={attempt} />
+        <span className="text-sm text-muted-foreground">{t("work.attempt", { number: attempt.attemptNumber ?? 1 })}</span>
+        {attempt.submittedAt ? <span className="text-sm text-muted-foreground">{t("work.handedInAt", { when: format(attempt.submittedAt) })}</span> : null}
+        {attempt.submittedByRole === "GUARDIAN" ? <span className="text-sm text-muted-foreground">{t("work.byGuardian")}</span> : null}
+      </div>
+      {attempt.textContent ? <p className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xl bg-muted/40 p-3 text-sm">{attempt.textContent}</p> : null}
+      <FilesView files={attempt.files} label={t("work.files")} />
+    </li>
+  );
+}

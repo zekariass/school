@@ -131,6 +131,8 @@ function RootNavigator() {
           <Stack.Screen name="feed" />
           {/* The portfolio (M12): a student's own work, one item, the composer, a teacher's quick capture and review queue, a guardian's child page. */}
           <Stack.Screen name="portfolio" />
+          {/* Assignments (M17a): a student's work, a guardian's page for a child, a teacher's class list and review, one assignment. */}
+          <Stack.Screen name="assignments" />
           {/* The communications centre (M10): the announcements inbox, one announcement, the composer, my announcements, the report. */}
           <Stack.Screen name="announcements" />
           {/* Messaging (M9): one conversation, its people, starting a conversation or a group, scheduled messages, blocked people. */}

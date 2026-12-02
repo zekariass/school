@@ -23,6 +23,13 @@ final class MimeCatalog {
 
 	static final String WEBM = "video/webm";
 
+	/** Audio (the digital library, M19): MP3, Ogg and WAV; served as uploaded, never transcoded. */
+	static final String MP3 = "audio/mpeg";
+
+	static final String OGG = "audio/ogg";
+
+	static final String WAV = "audio/wav";
+
 	static final String CSV = "text/csv";
 
 	/** Some browsers and tools send a CSV as plain text or, on Windows, as the Excel type. */
@@ -39,6 +46,7 @@ final class MimeCatalog {
 		return switch (mimeType) {
 			case JPEG, PNG, WEBP, GIF -> MediaKind.IMAGE;
 			case MP4, MOV, WEBM -> MediaKind.VIDEO;
+			case MP3, OGG, WAV -> MediaKind.AUDIO;
 			case PDF -> MediaKind.DOCUMENT;
 			default -> MediaKind.OTHER;
 		};

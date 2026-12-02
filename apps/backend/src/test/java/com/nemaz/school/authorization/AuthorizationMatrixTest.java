@@ -326,7 +326,7 @@ class AuthorizationMatrixTest {
 						"context", Map.of("type", "ORGANIZATION", "id", f.organization())),
 				allow(201, PLATFORM_ADMIN, COUNTRY_ADMIN_ET)));
 		cases.add(new Case("POST upload for a purpose without a policy", HttpMethod.POST, (f) -> "/api/v1/media/uploads",
-				(f) -> Map.of("purpose", "LIBRARY", "filename", "x.jpg", "mimeType", "image/jpeg", "sizeBytes", 1000,
+				(f) -> Map.of("purpose", "REPORT", "filename", "x.jpg", "mimeType", "image/jpeg", "sizeBytes", 1000,
 						"context", Map.of("type", "SCHOOL", "id", f.schoolA())),
 				allow(403)));
 		cases.add(new Case("GET READY branding media", HttpMethod.GET,
@@ -421,6 +421,10 @@ class AuthorizationMatrixTest {
 		cases.addAll(governanceCases());
 		// t3 payments (M22a)
 		cases.addAll(paymentCases());
+		// t2 idcards (M35)
+		cases.addAll(idcardCases());
+		// t0 rollover (U-13)
+		cases.addAll(rolloverCases());
 		return cases;
 	}
 
@@ -783,9 +787,11 @@ class AuthorizationMatrixTest {
 		cases.addAll(portfolioCases());
 		cases.addAll(timetableCases());
 		cases.addAll(curriculumCases());
+		cases.addAll(curriculumEditorCases());
 		cases.addAll(feesCases());
 		cases.addAll(assignmentCases());
 		cases.addAll(gradingCases());
+		cases.addAll(libraryCases());
 		cases.addAll(quizCases()); // t1 quizzes (M18b)
 		return cases;
 	}
@@ -2789,6 +2795,10 @@ class AuthorizationMatrixTest {
 		this.m25Tutor = this.personas.createUser("matrix-tutor", "ACTIVE");
 		m25Profile(this.m25Tutor, "UNVERIFIED", "DRAFT");
 		personas.put("TUTOR", this.personas.personaFor("matrix-tutor", this.m25Tutor));
+		// a verified adult for the tutor directory (M26): a verified phone and a date of birth of 40 years ago, no link to any child
+		UUID directoryAdult = this.personas.createUser("matrix-directory-adult", "ACTIVE");
+		this.personas.setDateOfBirth(directoryAdult, java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusYears(40));
+		personas.put("DIRECTORY_ADULT", this.personas.personaFor("matrix-directory-adult", directoryAdult));
 		return personas;
 	}
 
@@ -2991,6 +3001,8 @@ class AuthorizationMatrixTest {
 
 	private static final String TUTOR_REVIEW = "/api/v1/platform/tutors";
 
+	private static final String TUTOR_DIRECTORY = "/api/v1/tutor-directory";
+
 	/** The directory is switched off by default: the cases that reach tutor endpoints turn it on (the matrix clears settings after each run). */
 	private void tutorsOn() {
 		this.settingsService.set("tutor_directory.enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true),
@@ -3150,6 +3162,56 @@ class AuthorizationMatrixTest {
 			m25Profile(tutor, "SUSPENDED", "DRAFT");
 			return TUTOR_REVIEW + "/" + tutor + "/reinstate";
 		}, null, m13(204, "PLATFORM_ADMIN", "PLATFORM_MODERATOR"), 403));
+		// --- the tutor directory (M26, t4 tutors): the tutor's own directory profile, then what families read
+		cases.add(new M13Case("PATCH my tutor directory settings", HttpMethod.PATCH, (f) -> {
+			m25Reset("fresh");
+			return me + "/directory";
+		}, (f) -> Map.of("acceptingLearners", true), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("PUT my tutor locations", HttpMethod.PUT, (f) -> {
+			m25Reset("fresh");
+			return me + "/locations";
+		}, (f) -> Map.of("locations", List.of()), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("PUT my tutor availability", HttpMethod.PUT, (f) -> {
+			m25Reset("fresh");
+			return me + "/availability";
+		}, (f) -> Map.of("slots", List.of()), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("PATCH my tutor subject details", HttpMethod.PATCH, (f) -> {
+			m25Reset("fresh");
+			UUID subject = Ids.newId();
+			this.jdbc.update("delete from tutor_subjects where tutor_id = ?", this.m25Tutor);
+			this.jdbc.update("insert into tutor_subjects (id, tutor_id, subject_name) values (?, ?, 'Matrix maths')", subject, this.m25Tutor);
+			return me + "/subjects/" + subject;
+		}, (f) -> Map.of("clearCurriculum", true), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("GET my tutor directory preview", HttpMethod.GET, (f) -> {
+			m25Reset("fresh");
+			return me + "/directory-preview";
+		}, null, m13(200, "TUTOR"), 404));
+		// families: verified adults only (a guardian with an ACTIVE link, an adult with a date of birth); a student has no directory at all (404);
+		// everybody else, whatever their role (administrators included), is refused (403)
+		Map<String, Integer> students = m13(404, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
+		Map<String, Integer> browsers = m13(m13(200, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT"), students);
+		cases.add(new M13Case("GET tutor directory capabilities", HttpMethod.GET, (f) -> {
+			tutorsOn();
+			return TUTOR_DIRECTORY + "/capabilities";
+		}, null, students, 200));
+		cases.add(new M13Case("GET tutor directory search", HttpMethod.GET, (f) -> {
+			tutorsOn();
+			return TUTOR_DIRECTORY + "/search?q=matrix";
+		}, null, browsers, 403));
+		cases.add(new M13Case("GET a tutor directory profile", HttpMethod.GET, (f) -> {
+			tutorsOn();
+			UUID listed = this.personas.createUser("m26-listed", "ACTIVE");
+			m25Profile(listed, "VERIFIED", "LISTED");
+			return TUTOR_DIRECTORY + "/tutors/" + listed;
+		}, null, browsers, 403));
+		cases.add(new M13Case("GET tutor directory areas", HttpMethod.GET, (f) -> {
+			tutorsOn();
+			return TUTOR_DIRECTORY + "/areas";
+		}, null, m13(m13(200, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT", "TUTOR"), students), 403));
+		cases.add(new M13Case("GET tutor directory curriculum", HttpMethod.GET, (f) -> {
+			tutorsOn();
+			return TUTOR_DIRECTORY + "/curriculum";
+		}, null, m13(m13(200, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT", "TUTOR"), students), 403));
 		// --- last, because every adult who calls it gets a profile: students are refused, the matrix's tutor already has one
 		Map<String, Integer> notAdults = m13(403, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
 		Map<String, Integer> adults = new HashMap<>();
@@ -3246,8 +3308,14 @@ class AuthorizationMatrixTest {
 	private MvcResult call(Case c, Fixture fixture, Persona persona) throws Exception {
 		MockHttpServletRequestBuilder builder = request(c.method(), c.url().apply(fixture));
 		if (c.body() != null) {
-			builder = builder.contentType(MediaType.APPLICATION_JSON)
-				.content(this.json.writeValueAsString(c.body().apply(fixture)));
+			Object body = c.body().apply(fixture);
+			if (body instanceof CsvBody csv) {
+				// t1 curriculum (M16b): the import takes a CSV file, not JSON
+				builder = builder.contentType("text/csv").content(csv.text().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			}
+			else {
+				builder = builder.contentType(MediaType.APPLICATION_JSON).content(this.json.writeValueAsString(body));
+			}
 		}
 		if (persona != null) {
 			builder = builder.with(persona.bearer());
@@ -3624,6 +3692,79 @@ class AuthorizationMatrixTest {
 			this.jdbc.update("insert into rooms (id, school_id, name) values (?, ?, ?)", room, f.schoolA(), "Matrix room " + room);
 			return SCHOOLS + f.schoolA() + base + "/rooms/" + room + "/lessons";
 		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.addAll(academicPlanCases(notManagers));
+		return cases;
+	}
+
+	// ---- t2 academic plan (M37b) -------------------------------------------------------------------------------------
+
+	/** A plan of school A in the given status (a published one has no events here), fresh per call; returns its id. */
+	private UUID ttPlan(Fixture f, String status, boolean withItem) {
+		ensureTimetable(f);
+		UUID id = Ids.newId();
+		boolean published = "PUBLISHED".equals(status);
+		if (published) {
+			// one PUBLISHED plan per school and year: the ones that earlier calls left published are archived (they keep their events)
+			this.jdbc.update("update academic_plans set status = 'ARCHIVED' where school_id = ? and status = 'PUBLISHED'", f.schoolA());
+		}
+		this.jdbc.update("""
+				insert into academic_plans (id, school_id, academic_year_id, name, status, created_by, published_by, published_at)
+				values (?, ?, ?, 'Matrix plan', ?, ?, ?, case when ? then now() end)""", id, f.schoolA(), f.yearA(), status, userOf(SCHOOL_ADMIN_A),
+				published ? userOf(SCHOOL_ADMIN_A) : null, published);
+		if (withItem) {
+			this.jdbc.update("""
+					insert into academic_plan_items (plan_id, school_id, item_type, title, starts_on, ends_on)
+					select ?, ?, 'ACTIVITY', 'Matrix item', starts_on, starts_on from academic_years where id = ?""", id, f.schoolA(), f.yearA());
+		}
+		return id;
+	}
+
+	private UUID ttPlanItem(Fixture f, UUID plan) {
+		return this.jdbc.queryForObject("select id from academic_plan_items where plan_id = ? limit 1", UUID.class, plan);
+	}
+
+	private Map<String, Object> planItemBody(Fixture f) {
+		String day = this.jdbc.queryForObject("select (starts_on + 1)::text from academic_years where id = ?", String.class, f.yearA());
+		return Map.of("itemType", "ACTIVITY", "title", "Matrix item", "startsOn", day, "endsOn", day);
+	}
+
+	List<Case> academicPlanCases(Name[] notManagers) {
+		List<Case> cases = new ArrayList<>();
+		String plans = "/timetable/academic-plans";
+		cases.add(school("GET academic plans", HttpMethod.GET, (f) -> {
+			ensureTimetable(f);
+			return SCHOOLS + f.schoolA() + plans;
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST academic plan", HttpMethod.POST, (f) -> {
+			ensureTimetable(f);
+			return SCHOOLS + f.schoolA() + plans;
+		}, (f) -> Map.of("name", "Matrix plan", "academicYearId", f.yearA()), 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET academic plan", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + plans + "/" + ttPlan(f, "DRAFT", true), null, 200,
+				SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("PATCH academic plan", HttpMethod.PATCH, (f) -> SCHOOLS + f.schoolA() + plans + "/" + ttPlan(f, "DRAFT", false),
+				(f) -> Map.of("name", "Renamed"), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("DELETE academic plan", HttpMethod.DELETE, (f) -> SCHOOLS + f.schoolA() + plans + "/" + ttPlan(f, "DRAFT", true), null, 204,
+				SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST academic plan item", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + plans + "/" + ttPlan(f, "DRAFT", false) + "/items",
+				this::planItemBody, 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("PUT academic plan item", HttpMethod.PUT, (f) -> {
+			UUID plan = ttPlan(f, "DRAFT", true);
+			return SCHOOLS + f.schoolA() + plans + "/" + plan + "/items/" + ttPlanItem(f, plan);
+		}, this::planItemBody, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("DELETE academic plan item", HttpMethod.DELETE, (f) -> {
+			UUID plan = ttPlan(f, "DRAFT", true);
+			return SCHOOLS + f.schoolA() + plans + "/" + plan + "/items/" + ttPlanItem(f, plan);
+		}, null, 204, SCHOOL_A_MANAGERS, notManagers));
+		// publishing: one plan per school and year, so the plans that earlier calls published are archived first (they keep their events)
+		cases.add(school("POST publish academic plan", HttpMethod.POST, (f) -> {
+			UUID plan = ttPlan(f, "DRAFT", true);
+			this.jdbc.update("update academic_plans set status = 'ARCHIVED' where school_id = ? and status = 'PUBLISHED'", f.schoolA());
+			return SCHOOLS + f.schoolA() + plans + "/" + plan + "/publish";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST unpublish academic plan", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + plans + "/" + ttPlan(f, "PUBLISHED", true) + "/unpublish",
+				null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST archive academic plan", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + plans + "/" + ttPlan(f, "DRAFT", true) + "/archive",
+				null, 200, SCHOOL_A_MANAGERS, notManagers));
 		return cases;
 	}
 
@@ -3713,6 +3854,217 @@ class AuthorizationMatrixTest {
 				allow(200, PLATFORM_ADMIN)));
 		return cases;
 	}
+
+	// ---- t1 curriculum: the platform editor, adoption, mapping and mastery (M16b) ---------------------------------------
+
+	/** A CSV file as a request body (the import takes text/csv, not JSON). */
+	record CsvBody(String text) {
+	}
+
+	private record MxDraft(UUID version, UUID level, UUID subject, UUID topic, UUID objective) {
+	}
+
+	private static final String CURRICULUM = PLATFORM + "/curriculum";
+
+	private UUID mxSystem(String country) {
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into education_systems (id, country_code, code, name) values (?, ?, ?, 'Matrix system')", id, country,
+				"MX_" + System.nanoTime() + "_" + id.toString().substring(0, 4).toUpperCase());
+		return id;
+	}
+
+	/** A DRAFT (or the given status) version of a fresh international system with one level, subject, topic and objective. */
+	private MxDraft mxVersion(String status, String country) {
+		UUID system = mxSystem(country);
+		UUID version = Ids.newId();
+		this.jdbc.update("insert into curriculum_versions (id, education_system_id, name, version_label, effective_from, status) "
+				+ "values (?, ?, 'Matrix editor', 'v1', current_date - 365, ?)", version, system, status);
+		UUID level = Ids.newId();
+		this.jdbc.update("insert into academic_levels (id, curriculum_version_id, code, name_i18n, sequence) values (?, ?, 'L1', '{\"en\":\"Level 1\"}'::jsonb, 1)", level, version);
+		UUID subject = Ids.newId();
+		this.jdbc.update("insert into curriculum_subjects (id, curriculum_version_id, code, name_i18n) values (?, ?, 'S1', '{\"en\":\"Subject 1\"}'::jsonb)", subject, version);
+		UUID topic = Ids.newId();
+		this.jdbc.update("insert into curriculum_topics (id, curriculum_version_id, curriculum_subject_id, academic_level_id, title_i18n, sequence) "
+				+ "values (?, ?, ?, ?, '{\"en\":\"Counting\"}'::jsonb, 1)", topic, version, subject, level);
+		UUID objective = Ids.newId();
+		this.jdbc.update("insert into learning_objectives (id, curriculum_version_id, curriculum_topic_id, code, description_i18n, sequence) "
+				+ "values (?, ?, ?, 'O1', '{\"en\":\"Count to ten\"}'::jsonb, 1)", objective, version, topic);
+		return new MxDraft(version, level, subject, topic, objective);
+	}
+
+	/** A version of the country of school A, ACTIVE and in force, that school A may adopt. */
+	private UUID mxAdoptable(Fixture f) {
+		String country = this.jdbc.queryForObject("select country_code from schools where id = ?", String.class, f.schoolA());
+		return mxVersion("ACTIVE", country).version();
+	}
+
+	private UUID mxAdoption(Fixture f, boolean open) {
+		UUID adoption = Ids.newId();
+		this.jdbc.update("insert into school_curriculum_adoptions (id, school_id, curriculum_version_id, adopted_from, adopted_to) values (?, ?, ?, current_date - 30, ?)",
+				adoption, f.schoolA(), mxAdoptable(f), open ? null : java.sql.Date.valueOf(java.time.LocalDate.now().minusDays(5)));
+		return adoption;
+	}
+
+	/** School A's maths is mapped to the subject of the shared matrix version and the 8A class teaches it: mastery can be written. */
+	private UUID mxMastery(Fixture f) {
+		UUID version = ensureCurriculum(f);
+		UUID subject = this.jdbc.queryForObject("select id from curriculum_subjects where curriculum_version_id = ?", UUID.class, version);
+		this.jdbc.update("update subjects set curriculum_subject_id = ? where id = ?", subject, f.subjectA());
+		this.jdbc.update("insert into class_subjects (class_id, subject_id, school_id) values (?, ?, ?) on conflict do nothing", f.class8A(), f.subjectA(), f.schoolA());
+		return this.jdbc.queryForObject("select id from learning_objectives where curriculum_version_id = ?", UUID.class, version);
+	}
+
+	List<Case> curriculumEditorCases() {
+		List<Case> cases = new ArrayList<>();
+		Name[] platformOnly = { PLATFORM_ADMIN };
+		// --- the platform editor: platform.curriculum.manage (platform administrators only; a country, organization or school
+		// administrator and everybody else gets 403)
+		cases.add(new Case("GET platform curriculum systems", HttpMethod.GET, (f) -> CURRICULUM + "/systems", null, allow(200, platformOnly)));
+		cases.add(new Case("POST platform curriculum system", HttpMethod.POST, (f) -> CURRICULUM + "/systems",
+				(f) -> Map.of("code", "MXSYS_" + System.nanoTime(), "name", "Matrix system"), allow(201, platformOnly)));
+		cases.add(new Case("PATCH platform curriculum system", HttpMethod.PATCH, (f) -> CURRICULUM + "/systems/" + mxSystem(null),
+				(f) -> Map.of("name", "Matrix renamed"), allow(200, platformOnly)));
+		cases.add(new Case("GET platform curriculum version", HttpMethod.GET, (f) -> CURRICULUM + "/versions/" + ensureCurriculum(f), null,
+				allow(200, platformOnly)));
+		cases.add(new Case("POST platform curriculum version", HttpMethod.POST, (f) -> CURRICULUM + "/versions",
+				(f) -> Map.of("educationSystemId", mxSystem(null), "name", "Matrix draft", "versionLabel", "m1", "effectiveFrom", "2026-01-01"),
+				allow(201, platformOnly)));
+		cases.add(new Case("POST platform curriculum version clone", HttpMethod.POST,
+				(f) -> CURRICULUM + "/versions/" + mxVersion("DRAFT", null).version() + "/clone",
+				(f) -> Map.of("versionLabel", "clone-" + System.nanoTime(), "effectiveFrom", "2027-01-01"), allow(201, platformOnly)));
+		cases.add(new Case("PATCH platform curriculum version", HttpMethod.PATCH, (f) -> CURRICULUM + "/versions/" + mxVersion("DRAFT", null).version(),
+				(f) -> Map.of("name", "Matrix renamed"), allow(200, platformOnly)));
+		cases.add(new Case("POST platform curriculum version activate", HttpMethod.POST,
+				(f) -> CURRICULUM + "/versions/" + mxVersion("DRAFT", null).version() + "/activate", (f) -> Map.of(), allow(200, platformOnly)));
+		cases.add(new Case("POST platform curriculum version retire", HttpMethod.POST,
+				(f) -> CURRICULUM + "/versions/" + mxVersion("ACTIVE", null).version() + "/retire", (f) -> Map.of(), allow(200, platformOnly)));
+		cases.add(new Case("DELETE platform curriculum version", HttpMethod.DELETE, (f) -> CURRICULUM + "/versions/" + mxVersion("DRAFT", null).version(),
+				null, allow(204, platformOnly)));
+		cases.add(new Case("GET platform curriculum levels", HttpMethod.GET, (f) -> CURRICULUM + "/versions/" + ensureCurriculum(f) + "/levels", null,
+				allow(200, platformOnly)));
+		cases.add(new Case("GET platform curriculum subjects", HttpMethod.GET, (f) -> CURRICULUM + "/versions/" + ensureCurriculum(f) + "/subjects", null,
+				allow(200, platformOnly)));
+		cases.add(new Case("GET platform curriculum topics", HttpMethod.GET, (f) -> CURRICULUM + "/versions/" + ensureCurriculum(f) + "/topics", null,
+				allow(200, platformOnly)));
+		cases.add(new Case("GET platform curriculum objectives", HttpMethod.GET, (f) -> {
+			UUID version = ensureCurriculum(f);
+			return CURRICULUM + "/versions/" + version + "/objectives?topicId=" + curriculumTopicA(version);
+		}, null, allow(200, platformOnly)));
+		// the content of a draft
+		cases.add(new Case("POST platform curriculum level", HttpMethod.POST, (f) -> CURRICULUM + "/versions/" + mxVersion("DRAFT", null).version() + "/levels",
+				(f) -> Map.of("code", "L2", "name", Map.of("en", "Level 2"), "sequence", 2), allow(201, platformOnly)));
+		cases.add(new Case("PATCH platform curriculum level", HttpMethod.PATCH, (f) -> CURRICULUM + "/levels/" + mxVersion("DRAFT", null).level(),
+				(f) -> Map.of("sequence", 3), allow(204, platformOnly)));
+		cases.add(new Case("DELETE platform curriculum level", HttpMethod.DELETE, (f) -> {
+			MxDraft d = mxVersion("DRAFT", null);
+			UUID spare = Ids.newId();
+			this.jdbc.update("insert into academic_levels (id, curriculum_version_id, code, name_i18n, sequence) values (?, ?, 'L9', '{\"en\":\"Spare\"}'::jsonb, 9)", spare, d.version());
+			return CURRICULUM + "/levels/" + spare;
+		}, null, allow(204, platformOnly)));
+		cases.add(new Case("POST platform curriculum subject", HttpMethod.POST, (f) -> CURRICULUM + "/versions/" + mxVersion("DRAFT", null).version() + "/subjects",
+				(f) -> Map.of("code", "S2", "name", Map.of("en", "Subject 2")), allow(201, platformOnly)));
+		cases.add(new Case("PATCH platform curriculum subject", HttpMethod.PATCH, (f) -> CURRICULUM + "/subjects/" + mxVersion("DRAFT", null).subject(),
+				(f) -> Map.of("name", Map.of("en", "Renamed")), allow(204, platformOnly)));
+		cases.add(new Case("DELETE platform curriculum subject", HttpMethod.DELETE, (f) -> {
+			MxDraft d = mxVersion("DRAFT", null);
+			UUID spare = Ids.newId();
+			this.jdbc.update("insert into curriculum_subjects (id, curriculum_version_id, code, name_i18n) values (?, ?, 'S9', '{\"en\":\"Spare\"}'::jsonb)", spare, d.version());
+			return CURRICULUM + "/subjects/" + spare;
+		}, null, allow(204, platformOnly)));
+		cases.add(new Case("POST platform curriculum topic", HttpMethod.POST, (f) -> {
+			MxDraft d = mxVersion("DRAFT", null);
+			this.mxTopicDraft.set(d);
+			return CURRICULUM + "/versions/" + d.version() + "/topics";
+		}, (f) -> {
+			MxDraft d = this.mxTopicDraft.get();
+			return Map.of("subjectId", d.subject(), "levelId", d.level(), "title", Map.of("en", "Matrix topic"), "sequence", 5);
+		}, allow(201, platformOnly)));
+		cases.add(new Case("PATCH platform curriculum topic", HttpMethod.PATCH, (f) -> CURRICULUM + "/topics/" + mxVersion("DRAFT", null).topic(),
+				(f) -> Map.of("sequence", 4), allow(204, platformOnly)));
+		cases.add(new Case("DELETE platform curriculum topic", HttpMethod.DELETE, (f) -> {
+			MxDraft d = mxVersion("DRAFT", null);
+			this.jdbc.update("delete from learning_objectives where id = ?", d.objective());
+			return CURRICULUM + "/topics/" + d.topic();
+		}, null, allow(204, platformOnly)));
+		cases.add(new Case("POST platform curriculum objective", HttpMethod.POST, (f) -> {
+			MxDraft d = mxVersion("DRAFT", null);
+			this.mxTopicDraft.set(d);
+			return CURRICULUM + "/versions/" + d.version() + "/objectives";
+		}, (f) -> Map.of("topicId", this.mxTopicDraft.get().topic(), "description", Map.of("en", "Matrix objective"), "sequence", 5),
+				allow(201, platformOnly)));
+		cases.add(new Case("PATCH platform curriculum objective", HttpMethod.PATCH, (f) -> CURRICULUM + "/objectives/" + mxVersion("DRAFT", null).objective(),
+				(f) -> Map.of("sequence", 4), allow(204, platformOnly)));
+		cases.add(new Case("DELETE platform curriculum objective", HttpMethod.DELETE, (f) -> CURRICULUM + "/objectives/" + mxVersion("DRAFT", null).objective(),
+				null, allow(204, platformOnly)));
+		cases.add(new Case("POST platform curriculum import (dry run)", HttpMethod.POST,
+				(f) -> CURRICULUM + "/versions/" + mxVersion("DRAFT", null).version() + "/import?dryRun=true",
+				(f) -> new CsvBody("type,code,label_en\nLEVEL,IMP1,Imported level\n"), allow(200, platformOnly)));
+		cases.add(new Case("GET platform curriculum import runs", HttpMethod.GET, (f) -> CURRICULUM + "/versions/" + ensureCurriculum(f) + "/imports", null,
+				allow(200, platformOnly)));
+
+		// --- a school's adoption and mapping: school.curriculum.manage over school A (404 for somebody who cannot see the school,
+		// 403 for a member without the permission, 403 while the feature is off)
+		Name[] browsers = { PLATFORM_ADMIN, COUNTRY_ADMIN_ET, ORG_ADMIN, SCHOOL_ADMIN_A, TEACHER_LEAD_A, TEACHER_SUBJECT_A, TEACHER_OTHER_A };
+		Name[] seeButCannotBrowse = { CAMPUS_ADMIN_A, STUDENT_A1, STUDENT_A2, STUDENT_FORMER_A };
+		Map<Name, Integer> browse = merge(allow(200, browsers), allow(403, seeButCannotBrowse));
+		Name[] managers = MANAGERS_OF_SCHOOL_A;
+		Name[] seeButCannotManage = { CAMPUS_ADMIN_A, TEACHER_LEAD_A, TEACHER_SUBJECT_A, TEACHER_OTHER_A, STUDENT_A1, STUDENT_A2, STUDENT_FORMER_A };
+		cases.add(new Case("GET curriculum adoptions", HttpMethod.GET, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/adoptions");
+		}, null, browse, 404));
+		cases.add(new Case("POST curriculum adoption", HttpMethod.POST, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/adoptions");
+		}, (f) -> Map.of("versionId", mxAdoptable(f)), merge(allow(201, managers), allow(403, seeButCannotManage)), 404));
+		cases.add(new Case("POST end a curriculum adoption", HttpMethod.POST, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/adoptions/" + mxAdoption(f, true) + "/end");
+		}, (f) -> Map.of(), merge(allow(200, managers), allow(403, seeButCannotManage)), 404));
+		cases.add(new Case("GET curriculum education systems of a school", HttpMethod.GET, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/education-systems");
+		}, null, browse, 404));
+		cases.add(new Case("PUT curriculum education system of a school", HttpMethod.PUT, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/education-system");
+		}, (f) -> Map.of(), merge(allow(200, managers), allow(403, seeButCannotManage)), 404));
+		cases.add(new Case("GET curriculum mappings", HttpMethod.GET, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/mappings");
+		}, null, browse, 404));
+		cases.add(new Case("PUT curriculum grade level mapping", HttpMethod.PUT, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/mappings/grade-levels/" + f.gradeA());
+		}, (f) -> Map.of(), merge(allow(204, managers), allow(403, seeButCannotManage)), 404));
+		cases.add(new Case("PUT curriculum subject mapping", HttpMethod.PUT, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/mappings/subjects/" + f.subjectA());
+		}, (f) -> Map.of(), merge(allow(204, managers), allow(403, seeButCannotManage)), 404));
+
+		// --- mastery: only a teacher of the student for that subject writes (403 for every other member, administrators
+		// included; 404 for somebody who cannot see the school); only the student, their teachers and their ACTIVE guardians read
+		Name[] teachersOfA1 = { TEACHER_LEAD_A, TEACHER_SUBJECT_A };
+		Name[] members = { PLATFORM_ADMIN, COUNTRY_ADMIN_ET, ORG_ADMIN, SCHOOL_ADMIN_A, CAMPUS_ADMIN_A, TEACHER_OTHER_A, STUDENT_A1, STUDENT_A2,
+				STUDENT_FORMER_A };
+		cases.add(new Case("POST curriculum mastery", HttpMethod.POST, (f) -> {
+			mxMastery(f);
+			return curriculumUrl(f, "/mastery");
+		}, (f) -> Map.of("studentId", this.personas.get(STUDENT_A1).userId(), "objectiveId", mxMastery(f), "level", "DEVELOPING"),
+				merge(allow(201, teachersOfA1), allow(403, members)), 404));
+		Name[] readers = { TEACHER_LEAD_A, TEACHER_SUBJECT_A, STUDENT_A1, GUARDIAN_A1 };
+		cases.add(new Case("GET student curriculum mastery", HttpMethod.GET, (f) -> {
+			mxMastery(f);
+			return curriculumUrl(f, "/students/" + this.personas.get(STUDENT_A1).userId() + "/mastery");
+		}, null, allow(200, readers), 404));
+		cases.add(new Case("GET student curriculum evidence", HttpMethod.GET, (f) -> {
+			mxMastery(f);
+			return curriculumUrl(f, "/students/" + this.personas.get(STUDENT_A1).userId() + "/evidence");
+		}, null, allow(200, readers), 404));
+		return cases;
+	}
+
+	private final java.util.concurrent.atomic.AtomicReference<MxDraft> mxTopicDraft = new java.util.concurrent.atomic.AtomicReference<>();
 
 	// ---- t6 governance: retention policies, legal holds, data-subject requests (M21a) ------------------------------------
 
@@ -3815,6 +4167,162 @@ class AuthorizationMatrixTest {
 				allow(404, EVERY_ACTIVE_PERSONA), 404));
 		return cases;
 	}
+
+	// ---- t5 library: resources, access rules, categories, collections and the public list (M19) -------------------------------
+
+	private String libraryUrl(Fixture f, String suffix) {
+		return SCHOOLS + f.schoolA() + "/library" + suffix;
+	}
+
+	/** School A gets SCHOOL_BASIC (which entitles the library) and the feature switched on (removed with the other overrides). */
+	private void ensureLibrary(Fixture f) {
+		boolean has = this.jdbc.queryForObject("select exists (select 1 from subscriptions where school_id = ? and status = 'ACTIVE')", Boolean.class,
+				f.schoolA());
+		if (!has) {
+			this.jdbc.update("insert into subscriptions (plan_id, subscriber_type, school_id, status) "
+					+ "select id, 'SCHOOL', ?, 'ACTIVE' from subscription_plans where code = 'SCHOOL_BASIC'", f.schoolA());
+			this.portfolioPlanAdded = true;
+		}
+		this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'library', 'SCHOOL', ?, true "
+				+ "where not exists (select 1 from feature_overrides where feature_key = 'library' and scope_type = 'SCHOOL' and school_id = ?)",
+				f.schoolA(), f.schoolA());
+		this.caches.getCache("school-configuration").clear();
+	}
+
+	/** A fresh link resource of school A made by the school administrator, shared with the whole school (roles all) when published. */
+	private UUID libraryResource(Fixture f, String status) {
+		ensureLibrary(f);
+		UUID id = Ids.newId();
+		UUID admin = userOf(SCHOOL_ADMIN_A);
+		this.jdbc.update("""
+				insert into library_resources (id, school_id, owner_type, title, resource_type, external_url, license_type, rights_confirmed_by,
+				       rights_confirmed_at, status, published_at, taken_down_by, taken_down_at, takedown_reason, created_by)
+				values (?, ?, 'SCHOOL', ?, 'LINK', 'https://example.org/matrix', 'OWNED', ?, now(), ?, case when ? = 'DRAFT' then null else now() end,
+				        case when ? = 'TAKEN_DOWN' then ? end, case when ? = 'TAKEN_DOWN' then now() end,
+				        case when ? = 'TAKEN_DOWN' then 'Matrix' end, ?)""", id, f.schoolA(), "Matrix resource " + id, admin, status, status, status,
+				admin, status, status, admin);
+		this.jdbc.update("insert into resource_access_rules (resource_id, school_id, rule_type) values (?, ?, 'SCHOOL')", id, f.schoolA());
+		return id;
+	}
+
+	private UUID libraryCollection(Fixture f) {
+		ensureLibrary(f);
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into resource_collections (id, school_id, owner_id, title, visibility) values (?, ?, ?, 'Matrix collection', 'SCHOOL')", id,
+				f.schoolA(), userOf(SCHOOL_ADMIN_A));
+		return id;
+	}
+
+	List<Case> libraryCases() {
+		List<Case> cases = new ArrayList<>();
+		Name[] managers = SCHOOL_A_MANAGERS;
+		// who can ask for the school's library at all: the administrators who see the school, its staff and students, and the
+		// guardians of its children with an ACTIVE, unrestricted link; everybody else gets 404, whatever the flag says
+		Name[] teachers = SCHOOL_A_TEACHERS;
+		Name[] students = SCHOOL_A_STUDENTS;
+		Name[] guardians = { GUARDIAN_A1, GUARDIAN_OF_A2 };
+		Name[] members = concat(managers, new Name[] { CAMPUS_ADMIN_A }, teachers, students, guardians);
+		// contribute: staff and library managers; the other members 403
+		Name[] contributors = concat(managers, teachers);
+		Map<Name, Integer> contribute = merge(allow(201, contributors), allow(403, concat(new Name[] { CAMPUS_ADMIN_A }, students, guardians)));
+		// read one resource shared with the whole school: the managers, staff, students and guardians (the campus administrator is a
+		// member who cannot read it: the resource is not found)
+		Name[] readers = concat(managers, teachers, students, guardians);
+		// change or manage a resource they can read: managers; the other readers 403
+		Name[] notManagers = concat(teachers, students, guardians);
+		// manager-only actions: the permission; staff, students and the campus administrator see the school (403), guardians do not (404)
+		Map<Name, Integer> managerOnly = merge(allow(200, managers), allow(403, concat(new Name[] { CAMPUS_ADMIN_A }, teachers, students)));
+
+		cases.add(new Case("GET library capabilities", HttpMethod.GET, (f) -> {
+			ensureLibrary(f);
+			return libraryUrl(f, "/capabilities");
+		}, null, allow(200, members), 404));
+		cases.add(new Case("GET library resources", HttpMethod.GET, (f) -> {
+			ensureLibrary(f);
+			return libraryUrl(f, "/resources");
+		}, null, allow(200, members), 404));
+		cases.add(new Case("POST library resource", HttpMethod.POST, (f) -> {
+			ensureLibrary(f);
+			return libraryUrl(f, "/resources");
+		}, (f) -> Map.of("title", "Matrix link", "resourceType", "LINK", "externalUrl", "https://example.org/a"), contribute, 404));
+		cases.add(new Case("GET library resource", HttpMethod.GET, (f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED")), null,
+				allow(200, readers), 404));
+		cases.add(new Case("PATCH library resource", HttpMethod.PATCH, (f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED")),
+				(f) -> Map.of("title", "Renamed"), merge(allow(200, managers), allow(403, notManagers)), 404));
+		cases.add(new Case("DELETE library resource", HttpMethod.DELETE, (f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED")), null,
+				merge(allow(204, managers), allow(403, notManagers)), 404));
+		cases.add(new Case("POST publish library resource", HttpMethod.POST, (f) -> libraryUrl(f, "/resources/" + libraryResource(f, "DRAFT") + "/publish"),
+				null, allow(200, managers), 404));
+		cases.add(new Case("POST unpublish library resource", HttpMethod.POST,
+				(f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED") + "/unpublish"), null,
+				merge(allow(200, managers), allow(403, notManagers)), 404));
+		cases.add(new Case("POST archive library resource", HttpMethod.POST,
+				(f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED") + "/archive"), null,
+				merge(allow(200, managers), allow(403, notManagers)), 404));
+		cases.add(new Case("POST take down library resource", HttpMethod.POST,
+				(f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED") + "/takedown"), (f) -> Map.of("reason", "Matrix"), managerOnly, 404));
+		cases.add(new Case("POST reinstate library resource", HttpMethod.POST,
+				(f) -> libraryUrl(f, "/resources/" + libraryResource(f, "TAKEN_DOWN") + "/reinstate"), null, managerOnly, 404));
+		cases.add(new Case("GET library resource access rules", HttpMethod.GET,
+				(f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED") + "/access"), null,
+				merge(allow(200, managers), allow(403, notManagers)), 404));
+		cases.add(new Case("PUT library resource access rules", HttpMethod.PUT,
+				(f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED") + "/access"), (f) -> Map.of("rules", List.of(Map.of("type", "SCHOOL"))),
+				merge(allow(200, managers), allow(403, notManagers)), 404));
+		cases.add(new Case("GET library resource objectives", HttpMethod.GET,
+				(f) -> libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED") + "/objectives"), null, allow(200, readers), 404));
+		cases.add(new Case("PUT library resource objectives", HttpMethod.PUT, (f) -> {
+			ensureCurriculum(f);
+			return libraryUrl(f, "/resources/" + libraryResource(f, "PUBLISHED") + "/objectives");
+		}, (f) -> Map.of("objectiveIds", List.of()), merge(allow(200, managers), allow(403, notManagers)), 404));
+
+		cases.add(new Case("GET library categories", HttpMethod.GET, (f) -> {
+			ensureLibrary(f);
+			return libraryUrl(f, "/categories");
+		}, null, allow(200, members), 404));
+		cases.add(new Case("POST library category", HttpMethod.POST, (f) -> {
+			ensureLibrary(f);
+			return libraryUrl(f, "/categories");
+		}, (f) -> Map.of("name", Map.of("en", "Matrix")), merge(allow(201, managers), allow(403, concat(new Name[] { CAMPUS_ADMIN_A }, teachers, students))), 404));
+		cases.add(new Case("PATCH library category", HttpMethod.PATCH, (f) -> libraryUrl(f, "/categories/" + libraryCategory(f)),
+				(f) -> Map.of("sortOrder", 3), managerOnly, 404));
+		cases.add(new Case("DELETE library category", HttpMethod.DELETE, (f) -> libraryUrl(f, "/categories/" + libraryCategory(f)), null,
+				merge(allow(204, managers), allow(403, concat(new Name[] { CAMPUS_ADMIN_A }, teachers, students))), 404));
+
+		cases.add(new Case("GET library collections", HttpMethod.GET, (f) -> {
+			ensureLibrary(f);
+			return libraryUrl(f, "/collections");
+		}, null, allow(200, members), 404));
+		cases.add(new Case("POST library collection", HttpMethod.POST, (f) -> {
+			ensureLibrary(f);
+			return libraryUrl(f, "/collections");
+		}, (f) -> Map.of("title", "Matrix collection"), contribute, 404));
+		cases.add(new Case("GET library collection", HttpMethod.GET, (f) -> libraryUrl(f, "/collections/" + libraryCollection(f)), null,
+				allow(200, members), 404));
+		// only the owner (the school administrator) changes a collection; the other members read it
+		Name[] otherMembers = concat(new Name[] { PLATFORM_ADMIN, COUNTRY_ADMIN_ET, ORG_ADMIN, CAMPUS_ADMIN_A }, teachers, students, guardians);
+		cases.add(new Case("PATCH library collection", HttpMethod.PATCH, (f) -> libraryUrl(f, "/collections/" + libraryCollection(f)),
+				(f) -> Map.of("title", "Renamed"), merge(allow(200, SCHOOL_ADMIN_A), allow(403, otherMembers)), 404));
+		cases.add(new Case("PUT library collection items", HttpMethod.PUT, (f) -> libraryUrl(f, "/collections/" + libraryCollection(f) + "/items"),
+				(f) -> Map.of("resourceIds", List.of()), merge(allow(200, SCHOOL_ADMIN_A), allow(403, otherMembers)), 404));
+		cases.add(new Case("DELETE library collection", HttpMethod.DELETE, (f) -> libraryUrl(f, "/collections/" + libraryCollection(f)), null,
+				merge(allow(204, managers), allow(403, concat(new Name[] { CAMPUS_ADMIN_A }, teachers, students, guardians))), 404));
+
+		// the public list: any signed-in person; a single resource that does not exist or is not public is 404 for everybody
+		cases.add(new Case("GET public library resources", HttpMethod.GET, (f) -> "/api/v1/library/public/resources", null,
+				allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET a public library resource", HttpMethod.GET, (f) -> "/api/v1/library/public/resources/" + libraryResource(f, "PUBLISHED"),
+				null, allow(404, EVERY_ACTIVE_PERSONA), 404));
+		return cases;
+	}
+
+	private UUID libraryCategory(Fixture f) {
+		ensureLibrary(f);
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into resource_categories (id, school_id, name_i18n) values (?, ?, '{\"en\":\"Matrix\"}'::jsonb)", id, f.schoolA());
+		return id;
+	}
+
 
 	// ---- t3 payments (M22a): the payer's endpoints and the reconciliation report ---------------------------------------------
 	// The provider webhook is public by design (MatrixAllowList, tested by PaymentWebhookTest).
@@ -4243,6 +4751,208 @@ class AuthorizationMatrixTest {
 			ensureGrading(f);
 			return SCHOOLS + f.schoolA() + grading + "/period-grades?studentId=" + userOf(STUDENT_A1);
 		}, null, allow(200, STUDENT_A1, GUARDIAN_A1), 404));
+		return cases;
+	}
+
+	// ---- t2 idcards (M35): student numbers, ID cards and the transferred status -------------------------------------------------
+
+	/** Student numbers and ID cards are part of SCHOOL_BASIC and up and ship off: school A gets that plan and the flag (removed after the case). */
+	private void ensureIdcards(Fixture f) {
+		boolean has = this.jdbc.queryForObject("select exists (select 1 from subscriptions where school_id = ? and status = 'ACTIVE')", Boolean.class,
+				f.schoolA());
+		if (!has) {
+			this.jdbc.update("insert into subscriptions (plan_id, subscriber_type, school_id, status) "
+					+ "select id, 'SCHOOL', ?, 'ACTIVE' from subscription_plans where code = 'SCHOOL_BASIC'", f.schoolA());
+			this.portfolioPlanAdded = true;
+		}
+		this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'idcards', 'SCHOOL', ?, true "
+				+ "where not exists (select 1 from feature_overrides where feature_key = 'idcards' and scope_type = 'SCHOOL' and school_id = ?)", f.schoolA(),
+				f.schoolA());
+		this.caches.getCache("school-configuration").clear();
+	}
+
+	private UUID idcardTemplate(Fixture f, String subjectType) {
+		ensureIdcards(f);
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into id_card_templates (id, school_id, subject_type, name, layout) values (?, ?, ?, 'Matrix', cast('{"size":"CR80"}' as jsonb))""", id,
+				f.schoolA(), subjectType);
+		return id;
+	}
+
+	/** A fresh student of school A with a live card (no credential: the cases never scan it): [student id, card id]. */
+	private UUID[] idcardOfStudent(Fixture f) {
+		UUID template = idcardTemplate(f, "STUDENT");
+		UUID student = this.personas.newStudent(f.schoolA(), "matrix-card");
+		UUID card = Ids.newId();
+		this.jdbc.update("""
+				insert into id_cards (id, school_id, subject_type, student_id, template_id, card_no, status, issued_by, valid_until)
+				values (?, ?, 'STUDENT', ?, ?, ?, 'ACTIVE', ?, current_date + 100)""", card, f.schoolA(), student, template,
+				"M-" + card.toString().substring(24), userOf(SCHOOL_ADMIN_A));
+		return new UUID[] { student, card };
+	}
+
+	private UUID staffOf(Fixture f, String label) {
+		UUID user = this.personas.newStaff(f.schoolA(), label, "SUPPORT_STAFF");
+		return this.jdbc.queryForObject("select id from school_staff where user_id = ? and school_id = ?", UUID.class, user, f.schoolA());
+	}
+
+	List<Case> idcardCases() {
+		List<Case> cases = new ArrayList<>();
+		Name[] notManagers = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		String school = SCHOOLS;
+		// --- the transferred status (D39): school.students.manage; members 403, everybody else 404; always available (no feature)
+		cases.add(school("POST mark a student transferred", HttpMethod.POST, (f) -> {
+			UUID student = this.personas.newStudent(f.schoolA(), "matrix-transfer");
+			return school + f.schoolA() + "/students/" + student + "/mark-transferred";
+		}, (f) -> Map.of(), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST reinstate a transferred student", HttpMethod.POST, (f) -> {
+			// a reinstated student counts against the plan's student limit and the cases before this one have enrolled hundreds of
+			// students in school A: end every enrolment but the personas' own, so that the limit is not what this case measures
+			this.jdbc.update("update school_students set status = 'WITHDRAWN', left_on = current_date where school_id = ? and status = 'ACTIVE' "
+					+ "and student_id not in (?, ?, ?)", f.schoolA(), userOf(STUDENT_A1), userOf(STUDENT_A2), userOf(STUDENT_FORMER_A));
+			UUID student = this.personas.newStudent(f.schoolA(), "matrix-reinstate");
+			this.jdbc.update("update school_students set status = 'TRANSFERRED', left_on = current_date, left_reason = 'TRANSFERRED_SCHOOL' where student_id = ?",
+					student);
+			return school + f.schoolA() + "/students/" + student + "/reinstate";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		// --- student number formats and bulk numbering: school.idcards.manage and the feature
+		cases.add(school("GET student number formats", HttpMethod.GET, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/student-number-formats";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST student number format", HttpMethod.POST, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/student-number-formats";
+		}, (f) -> Map.of("prefix", "MX", "seqWidth", 5), 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST preview a student number format", HttpMethod.POST, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/student-number-formats/preview";
+		}, (f) -> Map.of("prefix", "MX"), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST deactivate a student number format", HttpMethod.POST, (f) -> {
+			ensureIdcards(f);
+			UUID id = Ids.newId();
+			this.jdbc.update("update student_number_formats set is_active = false where school_id = ? and campus_id is null and is_active", f.schoolA());
+			this.jdbc.update("insert into student_number_formats (id, school_id, prefix, created_by) values (?, ?, 'MX', ?)", id, f.schoolA(),
+					userOf(SCHOOL_ADMIN_A));
+			return school + f.schoolA() + "/student-number-formats/" + id + "/deactivate";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST generate student numbers (dry run)", HttpMethod.POST, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/student-numbers/generation";
+		}, (f) -> Map.of("dryRun", true), 200, SCHOOL_A_MANAGERS, notManagers));
+		// --- templates
+		cases.add(school("GET ID card templates", HttpMethod.GET, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/id-card-templates";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST ID card template", HttpMethod.POST, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/id-card-templates";
+		}, (f) -> Map.of("name", "Matrix template"), 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("PATCH ID card template", HttpMethod.PATCH,
+				(f) -> school + f.schoolA() + "/id-card-templates/" + idcardTemplate(f, "STUDENT"), (f) -> Map.of("name", "Renamed"), 200,
+				SCHOOL_A_MANAGERS, notManagers));
+		// --- student cards
+		cases.add(school("POST issue a student ID card", HttpMethod.POST, (f) -> {
+			idcardTemplate(f, "STUDENT");
+			UUID student = this.personas.newStudent(f.schoolA(), "matrix-issue");
+			return school + f.schoolA() + "/students/" + student + "/id-cards";
+		}, null, 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST reissue a student ID card", HttpMethod.POST,
+				(f) -> school + f.schoolA() + "/students/" + idcardOfStudent(f)[0] + "/id-cards/reissue", (f) -> Map.of("reason", "LOST"), 201,
+				SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST revoke a student ID card", HttpMethod.POST,
+				(f) -> school + f.schoolA() + "/students/" + idcardOfStudent(f)[0] + "/id-cards/revoke", (f) -> Map.of("reason", "LOST"), 200,
+				SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET a student's ID cards", HttpMethod.GET,
+				(f) -> school + f.schoolA() + "/students/" + idcardOfStudent(f)[0] + "/id-cards", null, 200, SCHOOL_A_MANAGERS, notManagers));
+		// --- staff cards
+		cases.add(school("POST issue a staff ID card", HttpMethod.POST, (f) -> {
+			idcardTemplate(f, "STAFF");
+			return school + f.schoolA() + "/staff/" + staffOf(f, "matrix-staff-issue") + "/id-cards";
+		}, null, 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST reissue a staff ID card", HttpMethod.POST, (f) -> {
+			idcardTemplate(f, "STAFF");
+			return school + f.schoolA() + "/staff/" + staffOf(f, "matrix-staff-reissue") + "/id-cards/reissue";
+		}, (f) -> Map.of("reason", "DAMAGED"), 201, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST revoke a staff ID card (none live)", HttpMethod.POST,
+				(f) -> {
+					ensureIdcards(f);
+					return school + f.schoolA() + "/staff/" + staffOf(f, "matrix-staff-revoke") + "/id-cards/revoke";
+				}, (f) -> Map.of("reason", "LOST"), 404, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET a staff member's ID cards", HttpMethod.GET, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/staff/" + staffOf(f, "matrix-staff-list") + "/id-cards";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		// --- the school's cards
+		cases.add(school("POST issue a batch of ID cards", HttpMethod.POST, (f) -> {
+			idcardTemplate(f, "STUDENT");
+			return school + f.schoolA() + "/id-cards/sheet";
+		}, (f) -> Map.of("studentIds", List.of(this.personas.newStudent(f.schoolA(), "matrix-sheet"))), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("POST mark ID cards printed", HttpMethod.POST, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/id-cards/printed";
+		}, (f) -> Map.of("cardIds", List.of(idcardOfStudent(f)[1])), 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET ID cards of the school", HttpMethod.GET, (f) -> {
+			ensureIdcards(f);
+			return school + f.schoolA() + "/id-cards";
+		}, null, 200, SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("GET one ID card", HttpMethod.GET, (f) -> school + f.schoolA() + "/id-cards/" + idcardOfStudent(f)[1], null, 200,
+				SCHOOL_A_MANAGERS, notManagers));
+		cases.add(school("PUT the photo of an ID card (remove)", HttpMethod.PUT, (f) -> school + f.schoolA() + "/id-cards/" + idcardOfStudent(f)[1] + "/photo",
+				(f) -> java.util.Collections.singletonMap("mediaId", null), 200, SCHOOL_A_MANAGERS, notManagers));
+		// --- one's own cards and a guardian's child's cards
+		cases.add(new Case("GET my ID cards", HttpMethod.GET, (f) -> "/api/v1/me/id-cards", null, allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET the ID cards of a child (guardian only)", HttpMethod.GET,
+				(f) -> "/api/v1/me/children/" + userOf(STUDENT_A1) + "/id-cards", null, allow(200, GUARDIAN_A1), 404));
+		return cases;
+	}
+
+	// ---- t0 rollover (U-13): the year-end rollover and bulk login codes ------------------------------------------------------
+
+	private static final String NO_OPTIONS = "{\"heldBackStudentIds\": [], \"copyLeadTeacher\": false, \"classOverrides\": []}";
+
+	private static final String NO_TOTALS = "{\"sourceClasses\": 0, \"classesToCreate\": 0, \"classesToReuse\": 0, \"promoted\": 0, "
+			+ "\"heldBack\": 0, \"graduating\": 0, \"skippedStudents\": 0, \"conflicts\": 0}";
+
+	/** A rollover job of school A between two fresh years (so it has nothing to move), in the given status. */
+	private UUID freshRollover(Fixture f, String status) {
+		UUID from = Ids.newId();
+		UUID to = Ids.newId();
+		this.jdbc.update("""
+				insert into academic_years (id, school_id, name, starts_on, ends_on) values (?, ?, 'Matrix from', date '2031-01-01', date '2031-12-31')""",
+				from, f.schoolA());
+		this.jdbc.update("""
+				insert into academic_years (id, school_id, name, starts_on, ends_on) values (?, ?, 'Matrix to', date '2032-01-01', date '2032-12-31')""",
+				to, f.schoolA());
+		UUID job = Ids.newId();
+		this.jdbc.update("""
+				insert into rollover_jobs (id, school_id, from_year_id, to_year_id, status, options, plan_fingerprint, plan_summary, created_by)
+				values (?, ?, ?, ?, ?, cast(? as jsonb), ?, cast(? as jsonb), ?)""", job, f.schoolA(), from, to, status, NO_OPTIONS,
+				"a".repeat(64), NO_TOTALS, userOf(SCHOOL_ADMIN_A));
+		return job;
+	}
+
+	List<Case> rolloverCases() {
+		List<Case> cases = new ArrayList<>();
+		// school-wide academic administrators only: a campus administrator, a teacher or a student is a member and gets 403
+		cases.add(school("POST preview a rollover", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + "/rollovers/preview",
+				(f) -> Map.of("fromYearId", f.yearA(), "toYearId", freshYear(f)), 201, SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS,
+				SCHOOL_A_MEMBERS));
+		cases.add(school("POST commit a rollover", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + "/rollovers/" + freshRollover(f, "COMMITTING") + "/commit", null, 200,
+				SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("GET a rollover", HttpMethod.GET,
+				(f) -> SCHOOLS + f.schoolA() + "/rollovers/" + freshRollover(f, "PREVIEWED"), null, 200, SCHOOL_A_MANAGERS,
+				SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		cases.add(school("GET rollovers", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + "/rollovers", null, 200,
+				SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS));
+		// the class sheets: the teachers of every class named and the administrators; a student or guardian who sees the class may not
+		cases.add(school("POST login codes for several classes", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + "/login-codes/bulk", (f) -> Map.of("classIds", List.of(freshClass(f)), "type", "TEXT"),
+				200, concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A }),
+				new Name[] { STUDENT_A1, GUARDIAN_A1 }));
 		return cases;
 	}
 

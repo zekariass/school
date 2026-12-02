@@ -33,7 +33,9 @@ import com.nemaz.school.identity.UserAccounts.ManagedChange;
 import com.nemaz.school.identity.UserAccounts.ManagedRequest;
 import com.nemaz.school.media.MediaService;
 import com.nemaz.school.media.MediaSummary;
+import com.nemaz.school.people.StudentDeparture.Reason;
 import com.nemaz.school.people.StudentEnrolledInSchool;
+import com.nemaz.school.people.StudentNumbers;
 import com.nemaz.school.people.StudentWithdrawnFromSchool;
 import com.nemaz.school.tenancy.FeatureService;
 import com.nemaz.school.tenancy.SettingScope;
@@ -99,13 +101,17 @@ public class StudentService {
 
 	private final ApplicationEventPublisher events;
 
+	private final StudentNumbers numbers;
+
+	private final StudentTransferService transfers;
+
 	private final Clock clock;
 
 	StudentService(JdbcClient jdbc, UserAccounts accounts, ClassAccess classAccess, StudentAccess access,
 			ClassMemberships classes,
 			LoginCodeService loginCodes, TenantDirectory directory, SettingsService settings, FeatureService features,
 			SchoolGate gate, MediaService media, JsonMapper json, AuditLog audit, ApplicationEventPublisher events,
-			Clock clock) {
+			StudentNumbers numbers, StudentTransferService transfers, Clock clock) {
 		this.jdbc = jdbc;
 		this.accounts = accounts;
 		this.classAccess = classAccess;
@@ -120,6 +126,8 @@ public class StudentService {
 		this.json = json;
 		this.audit = audit;
 		this.events = events;
+		this.numbers = numbers;
+		this.transfers = transfers;
 		this.clock = clock;
 	}
 
@@ -172,7 +180,12 @@ public class StudentService {
 			.param("cfg", configJson(r.avatarConfig()))
 			.param("fold", nameFold(r.givenName(), r.middleName(), r.familyName()))
 			.update();
-		UUID enrollmentId = enroll(schoolId, studentId, campusId, r.studentNumber(), r.admissionOn(), externalRef);
+		// a number typed by hand (or kept by an import) stays; otherwise the school's format gives the next one (M35, D21)
+		String number = blankToNull(r.studentNumber());
+		if (number == null) {
+			number = this.numbers.allocate(schoolId, campusId, r.admissionOn()).orElse(null);
+		}
+		UUID enrollmentId = enroll(schoolId, studentId, campusId, number, r.admissionOn(), externalRef);
 		if (r.classId() != null) {
 			this.classes.addStudent(schoolId, r.classId(), studentId, actorId);
 		}
@@ -332,6 +345,7 @@ public class StudentService {
 			.update();
 		int memberships = this.classes.endStudentMemberships(schoolId, studentId, "LEFT_SCHOOL", actor.userId());
 		int codes = this.loginCodes.revokeAllForWithdrawal(schoolId, studentId, actor.userId());
+		this.transfers.departed(schoolId, studentId, actor.userId(), Reason.WITHDRAWN);
 		boolean otherEnrollment = this.jdbc.sql("select exists (select 1 from school_students where student_id = :st and status in ('PENDING', 'ACTIVE'))")
 			.param("st", studentId)
 			.query(Boolean.class)
@@ -345,6 +359,21 @@ public class StudentService {
 			.school(schoolId)
 			.metadata("classMembershipsEnded", memberships)
 			.metadata("loginCodesRevoked", codes));
+		return load(actor, schoolId, studentId, DataAccessLevel.FULL);
+	}
+
+	/**
+	 * Marks the student TRANSFERRED (D39: a status only, no destination) and returns them; see {@link StudentTransferService}.
+	 * {@code leftOn} defaults to today in the school's zone.
+	 */
+	public StudentView markTransferred(CurrentUser actor, UUID schoolId, UUID studentId, LocalDate leftOn) {
+		this.transfers.markTransferred(actor, schoolId, studentId, leftOn);
+		return load(actor, schoolId, studentId, DataAccessLevel.FULL);
+	}
+
+	/** Undoes {@link #markTransferred}: ACTIVE again. */
+	public StudentView reinstate(CurrentUser actor, UUID schoolId, UUID studentId) {
+		this.transfers.reinstate(actor, schoolId, studentId);
 		return load(actor, schoolId, studentId, DataAccessLevel.FULL);
 	}
 

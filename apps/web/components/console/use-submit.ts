@@ -21,6 +21,8 @@ interface Options<TVars, TData> {
   /** Show a toast with the API's message on failure (off when the form shows field errors itself). */
   toastOnError?: boolean;
   onSuccess?: (data: TData, vars: TVars) => void;
+  /** How long the mutation's variables and result stay in memory after it settles (0 for anything personal). */
+  gcTime?: number;
 }
 
 /**
@@ -36,6 +38,7 @@ export function useSubmit<TVars, TData>(options: Options<TVars, TData>) {
 
   return useMutation({
     mutationFn,
+    ...(options.gcTime !== undefined ? { gcTime: options.gcTime } : {}),
     onSuccess: async (data, vars) => {
       setKey(newIdempotencyKey());
       if (options.successMessage) toast.success(options.successMessage);

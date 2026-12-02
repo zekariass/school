@@ -228,15 +228,4 @@ class TutorOnboardingTest extends TutorTestSupport {
 			.isEqualTo("tutor.qualification_limit");
 	}
 
-	// --- helpers -----------------------------------------------------------------------------------------------------
-
-	private UUID avatar(Persona owner, String status) {
-		UUID id = com.nemaz.school.common.id.Ids.newId();
-		this.jdbc.update("""
-				insert into media (id, owner_id, purpose, context_type, context_id, bucket, object_key, mime_type, media_kind, size_bytes, status, width, height)
-				values (?, ?, 'AVATAR', 'USER', ?, 'school-media-test', ?, 'image/jpeg', 'IMAGE', 1000, ?, 10, 10)""", id, owner.userId(), owner.userId(),
-				"users/" + owner.userId() + "/avatar/" + id + "/original", status);
-		return id;
-	}
-
 }

@@ -324,6 +324,11 @@ public class CalendarAccess {
 
 	/** True when the caller may change, cancel or delete the event. */
 	boolean mayManage(CurrentUser user, EventRow event) {
+		return !event.managed() && mayManageIgnoringSource(user, event);
+	}
+
+	/** The caller's rights over the event, without the rule that an event made by another module is changed there. */
+	boolean mayManageIgnoringSource(CurrentUser user, EventRow event) {
 		return switch (event.scope()) {
 			case PERSONAL -> user.userId().equals(event.ownerId());
 			case INVITEES -> user.userId().equals(event.createdBy());
