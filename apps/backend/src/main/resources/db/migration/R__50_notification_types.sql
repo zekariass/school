@@ -74,3 +74,21 @@ on conflict (code) do update
       description = excluded.description,
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- t3 fees (M31a): the texts are GENERIC on purpose: the school's name and the due date, never an amount, a child's name or a
+-- balance; invoice notices go to guardians (an ACTIVE, unrestricted link with can_view_fees), never to a student account.
+-- FEE_RUN_COMPLETED goes to the school's finance users with counts only (the exceptions are listed in the app).
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('INVOICE_ISSUED',    'SCHOOL', '{IN_APP,PUSH}', false, true, 'A school fee invoice was issued for the guardian''s child (school name and due date only: never the amount or the child''s name)', true, false),
+  ('INVOICE_DUE',       'SCHOOL', '{IN_APP,PUSH}', false, true, 'A school fee invoice is due soon (school name and due date only)', true, false),
+  ('INVOICE_OVERDUE',   'SCHOOL', '{IN_APP,PUSH}', false, true, 'A school fee invoice is past its due date (school name and due date only; no amount, no names, never to a student)', true, false),
+  ('FEE_RUN_COMPLETED', 'SCHOOL', '{IN_APP}',      false, true, 'An invoice run finished (to the school''s finance users; counts only, the exceptions are listed in the app)', false, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;

@@ -42,31 +42,6 @@ academic,PATCH,/api/v1/schools/{schoolId}/subjects/{subjectId},main,PATCH subjec
 analytics,GET,/api/v1/platform/analytics/release-gates,moderation,GET the platform release-gate analytics,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,401
 analytics,GET,/api/v1/platform/analytics/release-gates,moderation,GET the platform release-gate analytics of one school,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,401
 analytics,GET,/api/v1/schools/{schoolId}/analytics/summary,moderation,GET a school's analytics summary,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,403,404,404,403,403,401
-assignments,POST,/api/v1/schools/{schoolId}/assignments,main,"POST create an assignment of the class's subject (the lead, the subject teacher)",403,403,404,403,403,404,404,404,401,201,201,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
-assignments,POST,/api/v1/schools/{schoolId}/assignments,main,POST create an assignment without a subject (the lead),403,403,404,403,403,404,404,404,401,201,403,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
-assignments,DELETE,/api/v1/schools/{schoolId}/assignments/{assignmentId},main,DELETE a draft assignment,404,404,404,404,404,404,404,404,401,204,204,404,404,404,404,404,404,404,404,404,404,404,,,,,,401
-assignments,GET,/api/v1/schools/{schoolId}/assignments/{assignmentId},main,GET a draft assignment (its reviewing teachers only),404,404,404,404,404,404,404,404,401,200,200,404,404,404,404,404,404,404,404,404,404,404,,,,,,401
-assignments,GET,/api/v1/schools/{schoolId}/assignments/{assignmentId},main,GET an assignment,200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,401
-assignments,PATCH,/api/v1/schools/{schoolId}/assignments/{assignmentId},main,PATCH an assignment (its reviewing teachers),403,403,404,403,403,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
-assignments,POST,/api/v1/schools/{schoolId}/assignments/{assignmentId}/archive,main,POST archive an assignment,403,403,404,403,403,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
-assignments,POST,/api/v1/schools/{schoolId}/assignments/{assignmentId}/close,main,POST close an assignment,403,403,404,403,403,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
-assignments,GET,/api/v1/schools/{schoolId}/assignments/{assignmentId}/objectives,main,GET the objectives of an assignment (whoever reads the assignment),200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,401
-assignments,PUT,/api/v1/schools/{schoolId}/assignments/{assignmentId}/objectives,main,PUT the objectives of an assignment (its reviewing teachers),403,403,404,403,403,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
-assignments,POST,/api/v1/schools/{schoolId}/assignments/{assignmentId}/publish,main,POST publish a draft (its reviewing teachers; a draft is invisible to everybody else),404,404,404,404,404,404,404,404,401,200,200,404,404,404,404,404,404,404,404,404,404,404,,,,,,401
-assignments,POST,/api/v1/schools/{schoolId}/assignments/{assignmentId}/reopen,main,POST reopen an assignment,403,403,404,403,403,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
-assignments,DELETE,/api/v1/schools/{schoolId}/assignments/{assignmentId}/students/{studentId}/mark,main,DELETE the mark of a student,403,403,404,403,403,404,404,404,401,204,204,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
-assignments,PUT,/api/v1/schools/{schoolId}/assignments/{assignmentId}/students/{studentId}/mark,main,PUT mark a student as missing (the reviewing teachers),403,403,404,403,403,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
-assignments,GET,/api/v1/schools/{schoolId}/assignments/{assignmentId}/students/{studentId}/submissions,main,GET the attempts of a student (what the caller may read of them),200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,401
-assignments,GET,/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions,main,GET the roster of an assignment (its reviewing teachers),403,403,404,403,403,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
-assignments,POST,/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions,main,POST hand in work for a child (the child or their guardian),403,403,404,403,403,404,404,404,401,403,403,404,201,404,404,404,201,404,404,404,404,404,,,,,,401
-assignments,POST,/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions,main,POST hand in work for oneself (a student; a teacher or manager is told it is not theirs),403,403,404,403,403,404,404,404,401,403,403,404,201,404,404,404,403,404,404,404,404,404,,,,,,401
-assignments,GET,/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId},main,GET a draft attempt (the student and their guardian only),404,404,404,404,404,404,404,404,401,404,404,404,200,404,404,404,200,404,404,404,404,404,,,,,,401
-assignments,GET,/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId},main,"GET a handed-in attempt (the student, their guardian, the reviewing teachers)",404,404,404,404,404,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,401
-assignments,PATCH,/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId},main,PATCH a draft attempt (the student or their guardian),404,404,404,404,404,404,404,404,401,404,404,404,200,404,404,404,200,404,404,404,404,404,,,,,,401
-assignments,POST,/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}/review,main,POST review a handed-in attempt (its reviewing teachers),403,403,404,403,403,404,404,404,401,200,200,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
-assignments,POST,/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}/submit,main,POST submit a draft attempt (the student or their guardian),404,404,404,404,404,404,404,404,401,404,404,404,200,404,404,404,200,404,404,404,404,404,,,,,,401
-assignments,GET,/api/v1/schools/{schoolId}/classes/{classId}/assignments,main,GET the assignments of a class,200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,401
-assignments,GET,/api/v1/schools/{schoolId}/students/{studentId}/assignments,main,GET the assignments of a student (the student and their guardians),404,404,404,404,404,404,404,404,401,404,404,404,200,404,404,404,200,404,404,404,404,404,,,,,,401
 attendance,POST,/api/v1/schools/{schoolId}/absence-reports/{reportId}/acknowledge,main,POST acknowledge absence report,200,200,404,200,200,404,404,404,401,200,200,404,404,404,404,404,403,404,404,404,404,404,,,,,,401
 attendance,POST,/api/v1/schools/{schoolId}/absence-reports/{reportId}/cancel,main,POST cancel absence report,403,403,404,403,403,404,404,404,401,403,403,404,404,404,404,404,200,404,404,404,404,404,,,,,,401
 attendance,POST,/api/v1/schools/{schoolId}/absence-reports/{reportId}/decline,main,POST decline absence report,200,200,404,200,200,404,404,404,401,200,200,404,404,404,404,404,403,404,404,404,404,404,,,,,,401
@@ -272,6 +247,53 @@ feed,POST,/api/v1/schools/{schoolId}/stories,main,POST school story,201,201,404,
 feed,DELETE,/api/v1/schools/{schoolId}/stories/{storyId},main,DELETE story (author or moderator),204,204,404,204,204,404,404,404,401,204,403,404,403,404,404,404,403,404,404,404,404,404,,,,,,401
 feed,GET,/api/v1/schools/{schoolId}/stories/{storyId},main,GET story,200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,401
 feed,POST,/api/v1/schools/{schoolId}/stories/{storyId}/view,main,POST story view,204,204,404,204,204,404,404,404,401,204,204,404,204,404,404,404,204,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/me/fees/balances,main,GET my children's fee balances,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,401
+fees,GET,/api/v1/me/fees/invoices,main,GET my children's invoices,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,401
+fees,GET,/api/v1/me/fees/invoices/{invoiceId},main,GET one invoice of my child (404 for everybody without a link: the invoice's family is another),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/assignments,main,GET fee assignments,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/assignments,main,POST fee assignment,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/assignments/bulk,main,POST bulk fee assignment,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/assignments/{assignmentId},main,GET a fee assignment,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/assignments/{assignmentId}/end,main,POST end a fee assignment,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,PUT,/api/v1/schools/{schoolId}/fees/assignments/{assignmentId}/optional-items,main,PUT optional items of a fee assignment,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/discounts,main,GET fee discounts,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/discounts,main,POST fee discount,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/discounts/{discountId}/end,main,POST end a fee discount,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/invoices,main,GET fee invoices,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/invoices/{invoiceId},main,GET a fee invoice,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/invoices/{invoiceId}/cancel,main,POST cancel a fee invoice,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/items,main,GET fee items,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/items,main,POST fee item,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/items/{itemId},main,GET a fee item,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,PATCH,/api/v1/schools/{schoolId}/fees/items/{itemId},main,PATCH a fee item,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/payment-plans,main,GET payment plans,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/payment-plans,main,POST payment plan,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/payment-plans/{planId},main,GET a payment plan,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,PATCH,/api/v1/schools/{schoolId}/fees/payment-plans/{planId},main,PATCH a payment plan,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/roles,main,GET the finance roles,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/roles,main,POST a finance role to a staff member,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,DELETE,/api/v1/schools/{schoolId}/fees/roles/{userId}/{role},main,DELETE a finance role,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/runs,main,GET invoice runs,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/runs,main,POST invoice run (a dry run),201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/runs/{runId},main,GET an invoice run,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/runs/{runId}/approve,main,POST approve an invoice run (a second person),200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/runs/{runId}/cancel,main,POST cancel an invoice run,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/runs/{runId}/exceptions,main,GET the exceptions of an invoice run,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/schedules,main,GET fee schedules,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/schedules,main,POST fee schedule,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/schedules/{scheduleId},main,GET a fee schedule,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,PATCH,/api/v1/schools/{schoolId}/fees/schedules/{scheduleId},main,PATCH a fee schedule,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/schedules/{scheduleId}/activate,main,POST activate a fee schedule (a second person),200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/schedules/{scheduleId}/end,main,POST end a fee schedule,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/schedules/{scheduleId}/pause,main,POST pause a fee schedule,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/schedules/{scheduleId}/resume,main,POST resume a fee schedule,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/structures,main,GET fee structures,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/structures,main,POST fee structure,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/structures/{structureId},main,GET a fee structure,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,PATCH,/api/v1/schools/{schoolId}/fees/structures/{structureId},main,PATCH a fee structure,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/structures/{structureId}/activate,main,POST activate a fee structure,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/structures/{structureId}/archive,main,POST archive a fee structure,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/students/{studentId}/statement,main,GET the fee statement of a student,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
 governance,GET,/api/v1/me/data-requests,main,GET my data requests,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,401
 governance,POST,/api/v1/me/data-requests,main,POST my data request (export of my own data),201,201,201,201,201,201,201,201,401,201,201,201,403,403,403,403,201,201,201,201,201,201,,,,,,401
 governance,GET,/api/v1/me/data-requests/{requestId},main,GET a (somebody else's) data request,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,401
@@ -344,8 +366,6 @@ media,POST,/api/v1/media/uploads,main,POST BRANDING upload for school A,201,201,
 media,POST,/api/v1/media/uploads,main,POST BRANDING upload for the organization,201,201,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
 media,POST,/api/v1/media/uploads,main,POST upload for a portfolio (students and teachers of the school),403,403,403,403,403,403,403,403,401,201,201,201,201,201,201,403,403,403,403,403,403,403,,,,,,401
 media,POST,/api/v1/media/uploads,main,POST upload for a purpose without a policy,403,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
-media,POST,/api/v1/media/uploads,main,POST upload for a submission (the school's students and their guardians),403,403,403,403,403,403,403,403,401,403,403,403,201,201,201,403,201,403,403,403,201,403,,,,,,401
-media,POST,/api/v1/media/uploads,main,POST upload for an assignment (the school's teachers who set work),403,403,403,403,403,403,403,403,401,201,201,201,403,403,403,403,403,403,403,403,403,403,,,,,,401
 media,DELETE,/api/v1/media/{id},main,DELETE branding media,204,204,403,204,204,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
 media,GET,/api/v1/media/{id},main,GET READY branding media,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,401
 media,GET,/api/v1/media/{id},main,GET import file being scanned (uploader and managers only),200,200,404,200,200,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,401

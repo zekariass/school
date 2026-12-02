@@ -351,7 +351,8 @@ public class GuardianLinkService {
 				update student_guardians set relationship_type = :rel, is_primary = :primary, custody_restricted = :restricted,
 				       restriction_note = :note, can_view_academics = :academics, can_message_staff = :message,
 				       can_receive_notifications = :notify, can_award_points = :points, can_give_consent = :consent,
-				       can_book_and_pay = :pay, updated_at = :now, version = version + 1
+				       can_book_and_pay = :pay, can_view_fees = :viewFees, can_pay_fees = :payFees, updated_at = :now,
+				       version = version + 1
 				where id = :id""")
 			.param("rel", relationship.name())
 			.param("primary", primary)
@@ -363,6 +364,8 @@ public class GuardianLinkService {
 			.param("points", p.canAwardPoints())
 			.param("consent", p.canGiveConsent())
 			.param("pay", p.canBookAndPay())
+			.param("viewFees", p.canViewFees())
+			.param("payFees", p.canPayFees())
 			.param("now", Timestamp.from(this.clock.instant()))
 			.param("id", linkId)
 			.update();
@@ -572,7 +575,7 @@ public class GuardianLinkService {
 			select sg.id, sg.student_id, sg.guardian_id, sg.relationship_type, sg.is_primary, sg.status, sg.requested_via,
 			       sg.invitation_id, sg.verification_method, sg.verified_at, sg.decided_at, sg.decision_note,
 			       sg.can_view_academics, sg.can_message_staff, sg.can_receive_notifications, sg.can_award_points,
-			       sg.can_give_consent, sg.can_book_and_pay, sg.custody_restricted, sg.restriction_note, sg.created_at,
+			       sg.can_give_consent, sg.can_book_and_pay, sg.can_view_fees, sg.can_pay_fees, sg.custody_restricted, sg.restriction_note, sg.created_at,
 			       su.display_name as student_name, gu.display_name as guardian_name, gu.phone_e164, gu.email,
 			       i.guardian_name as invited_name,
 			       case when i.id is null or i.channel not in ('SMS', 'EMAIL') then null
@@ -595,7 +598,8 @@ public class GuardianLinkService {
 				Rows.instant(rs, "verified_at"), Rows.instant(rs, "decided_at"), rs.getString("decision_note"),
 				new LinkPermissions(rs.getBoolean("can_view_academics"), rs.getBoolean("can_message_staff"),
 						rs.getBoolean("can_receive_notifications"), rs.getBoolean("can_award_points"),
-						rs.getBoolean("can_give_consent"), rs.getBoolean("can_book_and_pay")),
+						rs.getBoolean("can_give_consent"), rs.getBoolean("can_book_and_pay"), rs.getBoolean("can_view_fees"),
+						rs.getBoolean("can_pay_fees")),
 				rs.getBoolean("custody_restricted"), rs.getString("restriction_note"), Rows.instant(rs, "created_at"),
 				rs.getString("student_name"), rs.getString("guardian_name"), rs.getString("phone_e164"),
 				rs.getString("email"), rs.getString("invited_name"), (matches != null) ? (Boolean) matches : null);
@@ -639,7 +643,7 @@ public class GuardianLinkService {
 	/** The permission flags of a link (R-29); a custody restriction overrides all of them. */
 	public record LinkPermissions(@NotNull boolean canViewAcademics, @NotNull boolean canMessageStaff,
 			@NotNull boolean canReceiveNotifications, @NotNull boolean canAwardPoints, @NotNull boolean canGiveConsent,
-			@NotNull boolean canBookAndPay) {
+			@NotNull boolean canBookAndPay, @NotNull boolean canViewFees, @NotNull boolean canPayFees) {
 
 		boolean allows(GuardianPermission permission) {
 			return switch (permission) {
@@ -649,6 +653,8 @@ public class GuardianLinkService {
 				case AWARD_POINTS -> this.canAwardPoints;
 				case GIVE_CONSENT -> this.canGiveConsent;
 				case BOOK_AND_PAY -> this.canBookAndPay;
+				case VIEW_FEES -> this.canViewFees;
+				case PAY_FEES -> this.canPayFees;
 			};
 		}
 
@@ -656,14 +662,15 @@ public class GuardianLinkService {
 
 	/** Absent fields stay unchanged. */
 	public record PermissionChange(Boolean canViewAcademics, Boolean canMessageStaff, Boolean canReceiveNotifications,
-			Boolean canAwardPoints, Boolean canGiveConsent, Boolean canBookAndPay) {
+			Boolean canAwardPoints, Boolean canGiveConsent, Boolean canBookAndPay, Boolean canViewFees, Boolean canPayFees) {
 
 		LinkPermissions over(LinkPermissions p) {
 			return new LinkPermissions(or(this.canViewAcademics, p.canViewAcademics()),
 					or(this.canMessageStaff, p.canMessageStaff()),
 					or(this.canReceiveNotifications, p.canReceiveNotifications()),
 					or(this.canAwardPoints, p.canAwardPoints()), or(this.canGiveConsent, p.canGiveConsent()),
-					or(this.canBookAndPay, p.canBookAndPay()));
+					or(this.canBookAndPay, p.canBookAndPay()), or(this.canViewFees, p.canViewFees()),
+					or(this.canPayFees, p.canPayFees()));
 		}
 
 		private static boolean or(Boolean value, boolean fallback) {
