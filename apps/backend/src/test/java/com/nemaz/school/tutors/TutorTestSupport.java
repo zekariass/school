@@ -43,6 +43,23 @@ abstract class TutorTestSupport extends MediaTestSupport {
 		setDirectory(true);
 	}
 
+	/** Areas and curriculum made by the tests leave the shared reference data as they found it (other tests count regions and systems). */
+	@AfterEach
+	void removeReferenceRows() {
+		String areas = "select id from administrative_areas where code ~ '^[TK][0-9a-f]{12}$'";
+		String systems = "select id from education_systems where code ~ '^(SYS|KE)_[QS][0-9A-F]{8,10}$'";
+		String versions = "select id from curriculum_versions where education_system_id in (" + systems + ")";
+		this.jdbc.update("update tutor_subjects set curriculum_subject_id = null, level_from_id = null, level_to_id = null, curriculum_version_id = null"
+				+ " where curriculum_version_id in (" + versions + ")");
+		this.jdbc.update("delete from academic_levels where curriculum_version_id in (" + versions + ")");
+		this.jdbc.update("delete from curriculum_subjects where curriculum_version_id in (" + versions + ")");
+		this.jdbc.update("delete from curriculum_versions where id in (" + versions + ")");
+		this.jdbc.update("delete from education_systems where id in (" + systems + ")");
+		this.jdbc.update("delete from tutor_locations where administrative_area_id in (" + areas + ")");
+		this.jdbc.update("delete from administrative_areas where parent_id is not null and code ~ '^[TK][0-9a-f]{12}$'");
+		this.jdbc.update("delete from administrative_areas where code ~ '^[TK][0-9a-f]{12}$'");
+	}
+
 	@AfterEach
 	void directoryOff() {
 		clearSetting(SettingScope.platform());
@@ -166,6 +183,50 @@ abstract class TutorTestSupport extends MediaTestSupport {
 		call(HttpMethod.PUT, REVIEW + "/verification-requests/" + s.requestId() + "/documents/NATIONAL_ID", reviewer, map("decision", "ACCEPTED"), 200);
 		call(HttpMethod.POST, REVIEW + "/verification-requests/" + s.requestId() + "/decision", reviewer, map("decision", "VERIFY"), 200);
 		return s;
+	}
+
+	/** A tutor who is VERIFIED and whose listing (headline and bio from {@link #tutor}) a reviewer approved: in the directory. */
+	protected Persona listed(String label) throws Exception {
+		Submitted s = verified(label);
+		call(HttpMethod.POST, TUTORS + "/me/listing/submit", s.tutor(), null, 200);
+		approveListing(s.tutor());
+		return s.tutor();
+	}
+
+	/** Approves the revision the tutor's listing is at now (it must be waiting for review). */
+	protected void approveListing(Persona tutor) throws Exception {
+		int rev = call(HttpMethod.GET, TUTORS + "/me", tutor, null, 200).get("contentRev").asInt();
+		call(HttpMethod.POST, REVIEW + "/" + tutor.userId() + "/listing/decision", reviewer("approver-" + tutor.userId().toString().substring(0, 8)),
+				map("decision", "APPROVE", "contentRev", rev), 204);
+	}
+
+	/** A verified adult for the directory: a verified phone and a date of birth showing 40. */
+	protected Persona family(String label) {
+		Persona p = adult(label);
+		this.personas.setDateOfBirth(p.userId(), java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusYears(40));
+		return p;
+	}
+
+	/** An AVATAR upload of the owner in the given status (the tutor's listing photo is one). */
+	protected UUID avatar(Persona owner, String status) {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into media (id, owner_id, purpose, context_type, context_id, bucket, object_key, mime_type, media_kind, size_bytes, status, width, height)
+				values (?, ?, 'AVATAR', 'USER', ?, 'school-media-test', ?, 'image/jpeg', 'IMAGE', 1000, ?, 10, 10)""", id, owner.userId(), owner.userId(),
+				"users/" + owner.userId() + "/avatar/" + id + "/original", status);
+		return id;
+	}
+
+	/** An administrative area of the tutor country (level 3) with a unique code; {@code parent} may be null. */
+	protected UUID area(String name, UUID parent) {
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into administrative_areas (id, country_code, parent_id, level, code, name_i18n) values (?, ?, ?, 3, ?, ?::jsonb)", id, COUNTRY, parent,
+				"T" + id.toString().replace("-", "").substring(20), "{\"en\": \"" + name + "\"}");
+		return id;
+	}
+
+	protected UUID area(String name) {
+		return area(name, null);
 	}
 
 	protected String profileColumn(Persona tutor, String column) {
