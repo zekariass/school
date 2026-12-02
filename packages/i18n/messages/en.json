@@ -2813,7 +2813,8 @@
         "safety": "Safety",
         "operations": "Operations"
       },
-      "badge": "Platform console"
+      "badge": "Platform console",
+      "releaseGates": "Release gates"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -2825,7 +2826,8 @@
       "safeguarding": "Safeguarding incidents across schools, for platform safeguarding leads.",
       "users": "Find an account by its exact phone number, e-mail address or id, and lock or unlock it.",
       "support": "Open a time-limited, read-only view of one account to help with a problem. Every opening is recorded.",
-      "health": "Whether the platform is ready, how its scheduled jobs ran and what is stuck or failing."
+      "health": "Whether the platform is ready, how its scheduled jobs ran and what is stuck or failing.",
+      "releaseGates": "Weekly figures that show whether the pilot is ready: adoption, family engagement, classroom use, learning and safety. Counts and rates per school, no personal data."
     },
     "filters": {
       "status": "Status",
@@ -3272,12 +3274,119 @@
       "runs": "Runs",
       "failures": "Failures"
     },
+    "releaseGates": {
+      "title": "Release gates",
+      "subtitle": "Weekly figures for the whole platform or for one school.",
+      "noPeople": "Only counts and rates are shown here. No person, child or message ever appears.",
+      "loadFailed": "We couldn't load the release-gate figures.",
+      "school": "School",
+      "allSchools": "All schools",
+      "loadingSchools": "Loading schools…",
+      "scopePlatform": "All schools added up. Each school's weeks are its own local ISO weeks (Monday to Sunday), so the total adds those weeks together.",
+      "scopeSchool": "One school, in its own local weeks (Monday to Sunday).",
+      "notesPlatform": "The platform computes the figures every night and the rates from them. A dash means no figure was stored for that week.",
+      "notesSchool": "The platform computes the figures every night and the rates from them. A dash means no figure was stored for that week."
+    },
     "branding": {
       "title": "Branding",
       "logo": "Logo",
       "logoHint": "Shown in headers and school lists. A square image works best.",
       "cover": "Cover image",
       "coverHint": "A wide image shown at the top of the school's page."
+    }
+  },
+  "analytics": {
+    "empty": "There are no figures for these weeks yet. The platform computes them every night.",
+    "rates": {
+      "title": "Rates",
+      "hint": "As the platform computed them for each week, with the numbers they come from. A dash means there was nothing to measure.",
+      "rate": "Rate"
+    },
+    "figures": {
+      "metric": "Figure"
+    },
+    "areas": {
+      "adoption": "Adoption",
+      "family": "Family engagement",
+      "classroom": "Classroom operations",
+      "learning": "Learning",
+      "safety": "Safety",
+      "other": "Other"
+    },
+    "week": {
+      "runs": "Week from {start} to {end}",
+      "schools": "Schools with figures"
+    },
+    "cell": {
+      "none": "No figure for this week",
+      "nothingMeasured": "nothing to measure",
+      "of": "{numerator} of {denominator}",
+      "measured": "{count} measured",
+      "total": "{value} in total"
+    },
+    "range": {
+      "label": "Weeks to show",
+      "from": "First week",
+      "to": "Last week",
+      "default": "Last {count} weeks (default)",
+      "apply": "Show",
+      "reset": "Back to the default",
+      "order": "The last week cannot be before the first week.",
+      "tooLong": "Choose at most {max} weeks.",
+      "presets": "Quick ranges",
+      "last": "Last {count} weeks",
+      "showing": "Showing {from} to {to}.",
+      "showingDefault": "Showing the last {count} weeks."
+    },
+    "notes": {
+      "attendance": "Time to take the roll runs from a roll's first mark to its last mark within the first hour. A roll sent in one request counts as 0 seconds, so treat it as a rough measure."
+    },
+    "metric": {
+      "teachers_active": "Active teachers (a write in the last 7 days)",
+      "teachers_enrolled": "Teachers on the staff list",
+      "students_enrolled": "Enrolled students",
+      "classes_created": "Classes created",
+      "import_completed": "Roster imports completed",
+      "import_failed": "Roster imports failed",
+      "guardian_link_requested": "Guardian links requested",
+      "guardian_link_completed": "Guardian links completed",
+      "announcement_published": "Announcements published",
+      "announcement_recipients": "Announcement recipients",
+      "announcement_delivered": "Recipients notified",
+      "announcement_read": "Recipients who opened the announcement",
+      "attendance_rolls_completed": "Attendance rolls taken",
+      "attendance_completion_seconds": "Rolls timed (first to last mark)",
+      "sync_operations_applied": "Offline operations applied",
+      "sync_operations_duplicate": "Offline operations already applied",
+      "sync_operations_rejected": "Offline operations rejected",
+      "sync_operations_conflict": "Offline operations in conflict",
+      "portfolio_items_submitted": "Portfolio items submitted",
+      "portfolio_items_approved": "Portfolio items approved",
+      "portfolio_participating_students": "Students with a portfolio item (last 7 days)",
+      "report_received": "Reports received",
+      "report_first_response_seconds": "Reports with a first response",
+      "report_backlog": "Open moderation cases"
+    },
+    "rate": {
+      "teachers_weekly_active_rate": "Weekly active teachers",
+      "import_success_rate": "Roster import success",
+      "guardian_link_completion_rate": "Guardian link completion",
+      "announcement_delivery_rate": "Announcement delivery",
+      "announcement_guardian_read_rate": "Guardians who read announcements",
+      "attendance_mean_completion_seconds": "Time to take the roll (mean)",
+      "sync_success_rate": "Offline sync success",
+      "report_mean_first_response_seconds": "Time to a first response to a report (mean)",
+      "portfolio_participation_rate": "Portfolio participation"
+    },
+    "dimension": {
+      "GUARDIAN": "Guardians",
+      "STUDENT": "Students",
+      "STAFF": "Staff",
+      "TEACHER": "Teachers",
+      "INVITE_LINK": "Invitation link",
+      "PARENT_CODE": "Parent code",
+      "ADMIN": "Added by an administrator",
+      "OTHER": "Other"
     }
   },
   "media": {
@@ -4497,7 +4606,15 @@
       "noMatches": "No setting matches. Clear the search or the filter.",
       "sectionsLabel": "Sections",
       "groupCount": "{count, plural, one {# setting} other {# settings}}, {own} set for your school",
-      "ownCount": "{count} set for your school"
+      "ownCount": "{count} set for your school",
+      "numbersLink": "Your numbers"
+    },
+    "numbers": {
+      "title": "Your numbers",
+      "subtitle": "How your school uses the platform, week by week.",
+      "noPeople": "Only counts and rates are shown here. No person, child or message ever appears.",
+      "loadFailed": "We couldn't load your numbers.",
+      "notes": "The figures are computed every night from your school's own records. Weeks run from Monday to Sunday in your school's time zone. A dash means no figure was stored for that week."
     },
     "features": {
       "title": "Features",
