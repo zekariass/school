@@ -2156,6 +2156,12 @@ create table mastery_records (                   -- human decision only
 - `curriculum_mappings.target_type` is CHECKed to the eight types of the doc; `target_id` stays a plain uuid (the target lives in another module; the owner authorizes every tag through `curriculum.CurriculumTargetPolicy`). There is no `school_id` column on a mapping.
 - `learning_evidence.school_id` is NOT NULL, `source_type` and the score range (0 to 1) are CHECKed, `created_at`/`updated_at` were added and the row is **unique per `(student_id, learning_objective_id, source_type, source_id)`**: the write port upserts, so a listener that runs twice or a re-graded attempt keeps one row. There is no read endpoint for evidence in M16a.
 
+*As built (M16b, migration `…__curriculum_adoption.sql`):* created now: `school_curriculum_adoptions`, `mastery_records` and `curriculum_import_runs`; `curriculum_versions` gains `activated_at` and `retired_at`; a unique index on `curriculum_topics (curriculum_version_id, code) where code is not null` (the CSV import names topics by code); two placeholder platform retention policies (`LEARNING_EVIDENCE`, `MASTERY_RECORDS`, 1825 days, DELETE, not legally reviewed). Deviations from the DDL above:
+- `school_curriculum_adoptions` carries `adopted_by`, `ended_by` and the std columns, and an `EXCLUDE USING gist (school_id =, curriculum_version_id =, daterange(adopted_from, adopted_to, '[]') &&)` constraint: one version cannot be adopted for overlapping periods by one school (different versions may overlap on purpose). `adopted_to` is the last day, inclusive.
+- `mastery_records.school_id` is NOT NULL. The table is a **decision log**: a new decision is a new row and the current level of an objective is the newest row (`decided_at desc, id desc`); nothing updates a row. It is deliberately **not** append-only by trigger (an erasure request and the retention job delete rows). `basis_note` is at most 500 characters and children's data: read by staff only, never in audit rows, events or logs.
+- `curriculum_import_runs` (new, not in the DDL): one row per committed CSV import (version, SHA-256 of the file, row count, counts per kind as json, who). Never the file or its text.
+- The mapping of a school's grades and subjects uses the P2 columns of M16a (`grade_levels.academic_level_id`, `subjects.curriculum_subject_id`); the API writes them only for a level or subject of a version the school follows today.
+
 ### 4.22 Assignments, assessment & grading (P2)
 
 ```sql

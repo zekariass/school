@@ -1502,6 +1502,113 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/curriculum/levels/{levelId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes a level of a DRAFT version that no topic uses (409 curriculum.in_use) */
+        delete: operations["deleteCurriculumLevel"];
+        options?: never;
+        head?: never;
+        /** Changes a level of a DRAFT version (not its code) */
+        patch: operations["updateCurriculumLevel"];
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/objectives/{objectiveId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes a learning objective of a DRAFT version */
+        delete: operations["deleteCurriculumObjective"];
+        options?: never;
+        head?: never;
+        /** Changes a learning objective of a DRAFT version (not its topic) */
+        patch: operations["updateCurriculumObjective"];
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/subjects/{subjectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes a subject of a DRAFT version that no topic uses (409 curriculum.in_use) */
+        delete: operations["deleteCurriculumSubject"];
+        options?: never;
+        head?: never;
+        /** Changes the name of a subject of a DRAFT version */
+        patch: operations["updateCurriculumSubject"];
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/systems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every education system (active or not), newest first, with its country (absent: international) and its number of versions */
+        get: operations["listCurriculumEducationSystems"];
+        put?: never;
+        /** Creates an education system (the code is unique; countryCode absent for an international one). 422 curriculum.country_unknown, 409 curriculum.system_code_taken */
+        post: operations["createCurriculumEducationSystem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/systems/{systemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes the name, the description or whether the system is active (an inactive one is offered to no school). expectedVersion: 409 curriculum.version_conflict when the system changed meanwhile */
+        patch: operations["updateCurriculumEducationSystem"];
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/topics/{topicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes a topic of a DRAFT version that has no sub-topics and no objectives (409 curriculum.in_use) */
+        delete: operations["deleteCurriculumTopic"];
+        options?: never;
+        head?: never;
+        /** Changes the code, title or position of a topic of a DRAFT version */
+        patch: operations["updateCurriculumTopic"];
+        trace?: never;
+    };
     "/api/v1/platform/curriculum/versions": {
         parameters: {
             query?: never;
@@ -1512,7 +1619,184 @@ export interface paths {
         /** Every curriculum version whatever its status (DRAFT, ACTIVE, RETIRED), newest first, with its source, owner, licence and the number of levels, subjects, topics and objectives. Optional educationSystemId and status filters. platform.curriculum.manage (platform administrators) */
         get: operations["listPlatformCurriculumVersions"];
         put?: never;
+        /** Creates an empty DRAFT version of an active education system (nothing is visible to a school until it is activated). 409 curriculum.version_label_taken, 422 curriculum.system_inactive|dates_invalid */
+        post: operations["createCurriculumVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One version whatever its status, with source, owner, licence and the counts of its content */
+        get: operations["getPlatformCurriculumVersion"];
+        put?: never;
         post?: never;
+        /** Deletes a DRAFT version with its content. An ACTIVE or RETIRED version is never deleted (409 curriculum.version_not_editable) */
+        delete: operations["deleteCurriculumVersion"];
+        options?: never;
+        head?: never;
+        /** Changes a version's details. A DRAFT: everything. An ACTIVE version: only name, source, owner, licence and effectiveTo (409 curriculum.version_not_editable for its label or start date). A RETIRED one: nothing. expectedVersion: 409 curriculum.version_conflict */
+        patch: operations["updateCurriculumVersion"];
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DRAFT to ACTIVE: schools may adopt it and tag against it from its effective-from date, and its content is fixed. 409 curriculum.version_not_draft, 422 curriculum.version_empty (it needs a level, a subject and an objective) */
+        post: operations["activateCurriculumVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/clone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Creates a new DRAFT with a copy of every level, subject, topic and objective of this version (any status): how a syllabus changes, because an ACTIVE version's content is immutable */
+        post: operations["cloneCurriculumVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Imports a CSV file (UTF-8, at most 10 MB, columns type, code, parent_code, subject_code, level_code, sequence, label_<language>, objective_type, standard_reference, age_min, age_max; type is LEVEL, SUBJECT, TOPIC or OBJECTIVE) into a DRAFT version. dryRun=true (the default) only reports what a commit would create, update and leave alone; dryRun=false writes everything in one transaction when not one row has a problem (committed tells). Importing the same file again changes nothing; rows absent from the file are never deleted. Row problems are codes with a message in the reader's language. 409 curriculum.version_not_editable (not a DRAFT), 400 curriculum.import_empty|import_too_large */
+        post: operations["importCurriculumVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The committed imports of a version, newest first: when, by whom, the file's SHA-256 and the counts (never the file) */
+        get: operations["listCurriculumImportRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The levels of a version whatever its status (at most 200) */
+        get: operations["listPlatformCurriculumLevels"];
+        put?: never;
+        /** Adds a level to a DRAFT version. 409 curriculum.version_not_editable|code_taken */
+        post: operations["createCurriculumLevel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/objectives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The objectives directly under one topic of a version whatever its status, a page at a time */
+        get: operations["listPlatformCurriculumObjectives"];
+        put?: never;
+        /** Adds a learning objective under a topic of a DRAFT version */
+        post: operations["createCurriculumObjective"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ACTIVE to RETIRED: no new tags or adoptions; existing tags, evidence, mastery and adoptions keep their meaning. The effective end is the given date, else today (UTC). 409 curriculum.version_not_active */
+        post: operations["retireCurriculumVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/subjects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The subjects of a version whatever its status (at most 200) */
+        get: operations["listPlatformCurriculumSubjects"];
+        put?: never;
+        /** Adds a subject to a DRAFT version */
+        post: operations["createCurriculumSubject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/curriculum/versions/{versionId}/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Topics of a version whatever its status, in teaching order, a page at a time (parentTopicId, subjectId, levelId narrow it) */
+        get: operations["listPlatformCurriculumTopics"];
+        put?: never;
+        /** Adds a topic (a subject at a level, optionally under a parent topic of the same subject and level, at most 8 deep) to a DRAFT version */
+        post: operations["createCurriculumTopic"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3833,6 +4117,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/curriculum/adoptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The curriculum versions this school follows or followed, newest first (at most 200). School staff of a school with the feature on */
+        get: operations["listCurriculumAdoptions"];
+        put?: never;
+        /** The school adopts an ACTIVE version of an education system available to it (from adoptedFrom, default today in the school's zone). 404 curriculum.version_not_found for a draft, a retired version or a system the school may not use, 409 curriculum.adoption_overlaps. school.curriculum.manage */
+        post: operations["adoptCurriculumVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/adoptions/{adoptionId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The school stops following the version after adoptedTo (default today in the school's zone). The row stays as history; grades and subjects already mapped keep their mapping. 409 curriculum.adoption_ended. school.curriculum.manage */
+        post: operations["endCurriculumAdoption"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/curriculum/capabilities": {
         parameters: {
             query?: never;
@@ -3850,6 +4169,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/curriculum/education-system": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Chooses the education system the school follows (absent: none, so the international systems and those of its country are offered). 404 curriculum.system_not_found for a system the school may not use. school.curriculum.manage */
+        put: operations["setSchoolCurriculumEducationSystem"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/education-systems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The education systems this school may choose from (active ones that are international or of its country), with the chosen one marked. School staff */
+        get: operations["listSchoolCurriculumEducationSystems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's grades and subjects with the curriculum level and subject each is mapped to. School staff */
+        get: operations["getCurriculumMappings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/mappings/grade-levels/{gradeLevelId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Maps a grade of the school to a level of a version the school follows today (absent: removes the mapping). 404 curriculum.mapping_target_not_found, 422 curriculum.version_not_adopted. school.curriculum.manage */
+        put: operations["mapGradeLevelToCurriculum"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/mappings/subjects/{subjectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Maps a subject of the school to a subject of a version the school follows today (absent: removes the mapping). Teachers can record mastery only for subjects that are mapped. 404 curriculum.mapping_target_not_found, 422 curriculum.version_not_adopted. school.curriculum.manage */
+        put: operations["mapSubjectToCurriculum"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/mastery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A teacher records where a student stands on an objective (spec 127: only a teacher decides mastery, never automatic; evidence is not mastery). Only an ACTIVE LEAD, CO_TEACHER or SUBJECT_TEACHER (of that subject) of an active class the student is in, for a school subject mapped to the objective's subject. 403 curriculum.mastery_denied for everybody else (administrators, assistants, other teachers, students, guardians), 422 curriculum.subject_not_mapped|objective_unavailable */
+        post: operations["recordCurriculumMastery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/curriculum/objectives/search": {
         parameters: {
             query?: never;
@@ -3859,6 +4280,40 @@ export interface paths {
         };
         /** Search objectives by text (2 to 100 characters, matched against the code, the standard reference and every language of the description) in the versions that are in force today, so every hit can be used for a tag. Optional versionId, subjectId and levelId narrow it. 422 curriculum.search_invalid for a query that is too short or too long */
         get: operations["searchCurriculumObjectives"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/students/{studentId}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The results, quiz attempts and portfolio items that touched an objective for this student, newest first; subjectId narrows it. Evidence is not mastery. Same readers as the mastery: the student, their teachers and their guardians; 404 curriculum.student_not_found for everybody else */
+        get: operations["getStudentCurriculumEvidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/curriculum/students/{studentId}/mastery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The student's current level on each objective (the newest decision), a page at a time; subjectId narrows it. The student, their teachers and their guardians (an active, unrestricted link with view_academics) only: 404 curriculum.student_not_found for everybody else, classmates and administrators included. The teacher's basis note and who decided are given to staff only */
+        get: operations["getStudentCurriculumMastery"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6826,6 +7281,15 @@ export interface components {
             /** Format: uuid */
             parentId?: string;
         };
+        AdoptCurriculumVersionRequest: {
+            /**
+             * Format: date
+             * @description Default: today, in the school's time zone
+             */
+            adoptedFrom?: string;
+            /** Format: uuid */
+            versionId: string;
+        };
         AnnouncementAbilities: {
             /** @description The caller may report this announcement (POST /moderation/reports with targetType ANNOUNCEMENT): a published one that reached them or that they may open as an audience member, not their own, not one a moderation case took down */
             canReport: boolean;
@@ -8063,6 +8527,15 @@ export interface components {
             /** Format: int32 */
             teacherCount: number;
         };
+        /** @description A new DRAFT with a copy of every level, subject, topic and objective */
+        CloneCurriculumVersionRequest: {
+            /** Format: date */
+            effectiveFrom: string;
+            /** Format: date */
+            effectiveTo?: string;
+            name?: string;
+            versionLabel: string;
+        };
         CommentCreateRequest: {
             body: string;
             bodyLanguageCode?: string;
@@ -8308,6 +8781,72 @@ export interface components {
             studentIds?: string[];
             subjectIds?: string[];
         };
+        CreateCurriculumEducationSystemRequest: {
+            code: string;
+            /** @description ISO 3166-1 alpha-2 of the country the system belongs to; absent for an international system (IGCSE, IB) */
+            countryCode?: string;
+            description?: string;
+            name: string;
+        };
+        CreateCurriculumLevelRequest: {
+            code: string;
+            name: {
+                [key: string]: string;
+            };
+            /** Format: int32 */
+            sequence: number;
+            /** Format: int32 */
+            typicalAgeMax?: number;
+            /** Format: int32 */
+            typicalAgeMin?: number;
+        };
+        CreateCurriculumObjectiveRequest: {
+            code?: string;
+            description: {
+                [key: string]: string;
+            };
+            /** @enum {string} */
+            objectiveType?: "OBJECTIVE" | "COMPETENCY" | "STANDARD";
+            /** Format: int32 */
+            sequence: number;
+            standardReference?: string;
+            /** Format: uuid */
+            topicId: string;
+        };
+        CreateCurriculumSubjectRequest: {
+            code: string;
+            name: {
+                [key: string]: string;
+            };
+        };
+        /** @description A topic of a subject at a level, optionally under a parent topic of the same subject and level */
+        CreateCurriculumTopicRequest: {
+            code?: string;
+            /** Format: uuid */
+            levelId: string;
+            /** Format: uuid */
+            parentTopicId?: string;
+            /** Format: int32 */
+            sequence: number;
+            /** Format: uuid */
+            subjectId: string;
+            title: {
+                [key: string]: string;
+            };
+        };
+        CreateCurriculumVersionRequest: {
+            /** Format: uuid */
+            educationSystemId: string;
+            /** Format: date */
+            effectiveFrom: string;
+            /** Format: date */
+            effectiveTo?: string;
+            license?: string;
+            name: string;
+            owner?: string;
+            source?: string;
+            versionLabel: string;
+        };
         CreateGradeRequest: {
             code?: string;
             name: string;
@@ -8522,11 +9061,26 @@ export interface components {
             name: string;
             symbol?: string;
         };
+        /** @description A curriculum version the school follows (or followed): current is true while today (the school's date) lies in the period */
+        CurriculumAdoption: {
+            /** Format: date */
+            adoptedFrom: string;
+            /** Format: date */
+            adoptedTo?: string;
+            current: boolean;
+            /** Format: uuid */
+            id: string;
+            version: components["schemas"]["CurriculumVersion"];
+        };
         /** @description What the signed-in person may do with the curriculum of a school: enabled is false while the school has the feature off (then nothing else is true); canBrowse for school staff and school.curriculum.manage holders */
         CurriculumCapabilities: {
             canBrowse: boolean;
             canManage: boolean;
             enabled: boolean;
+        };
+        CurriculumContentCreated: {
+            /** Format: uuid */
+            id: string;
         };
         CurriculumEducationSystem: {
             code: string;
@@ -8535,6 +9089,104 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        /** @description An education system the school may follow; selected is true for the one the school has chosen */
+        CurriculumEducationSystemChoice: {
+            code: string;
+            countryCode?: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            selected: boolean;
+        };
+        CurriculumEducationSystemDetail: {
+            active: boolean;
+            code: string;
+            countryCode?: string;
+            description?: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            rowVersion: number;
+            /** Format: int64 */
+            versionCount: number;
+        };
+        /** @description A result, a quiz attempt or a portfolio item that touched an objective. Evidence is not mastery */
+        CurriculumEvidence: {
+            /** Format: uuid */
+            id: string;
+            objective: components["schemas"]["CurriculumObjective"];
+            /** Format: date-time */
+            observedAt: string;
+            /** @description 0 to 1; absent when the source has no score */
+            scoreNormalized?: number;
+            /** @enum {string} */
+            source: "ASSESSMENT_RESULT" | "QUIZ_ATTEMPT" | "PORTFOLIO_ITEM";
+            /** Format: uuid */
+            sourceId: string;
+        };
+        CurriculumGradeLevelMapping: {
+            /** Format: uuid */
+            academicLevelId?: string;
+            code?: string;
+            /** Format: uuid */
+            id: string;
+            levelCode?: string;
+            levelName?: {
+                [key: string]: string;
+            };
+            name: string;
+            /** Format: int32 */
+            sequence: number;
+            /** Format: uuid */
+            versionId?: string;
+        };
+        /** @description What is wrong with one row (line 1 is the header, 0 the file); the message is in the reader's language */
+        CurriculumImportProblem: {
+            code: string;
+            column?: string;
+            /** Format: int32 */
+            line: number;
+            message: string;
+        };
+        /** @description The result of a dry run or a commit. committed is true only for a commit without a single problem: one problem and nothing is written. At most 200 problems are listed (problemCount has the total) */
+        CurriculumImportReport: {
+            committed: boolean;
+            dryRun: boolean;
+            fileSha256: string;
+            levels: components["schemas"]["CurriculumImportTally"];
+            objectives: components["schemas"]["CurriculumImportTally"];
+            /** Format: int32 */
+            problemCount: number;
+            problems: components["schemas"]["CurriculumImportProblem"][];
+            /** Format: int32 */
+            rowCount: number;
+            subjects: components["schemas"]["CurriculumImportTally"];
+            topics: components["schemas"]["CurriculumImportTally"];
+        };
+        /** @description A committed import: the file's hash, never the file */
+        CurriculumImportRun: {
+            counts: {
+                [key: string]: components["schemas"]["CurriculumImportTally"];
+            };
+            fileSha256: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            importedAt: string;
+            /** Format: uuid */
+            importedBy?: string;
+            /** Format: int32 */
+            rowCount: number;
+        };
+        CurriculumImportTally: {
+            /** Format: int32 */
+            created: number;
+            /** Format: int32 */
+            unchanged: number;
+            /** Format: int32 */
+            updated: number;
         };
         CurriculumLevel: {
             code: string;
@@ -8549,6 +9201,23 @@ export interface components {
             typicalAgeMax?: number;
             /** Format: int32 */
             typicalAgeMin?: number;
+        };
+        /** @description The school's grades and subjects with the curriculum level and subject each one is mapped to */
+        CurriculumMappings: {
+            gradeLevels: components["schemas"]["CurriculumGradeLevelMapping"][];
+            subjects: components["schemas"]["CurriculumSubjectMapping"][];
+        };
+        /** @description The student's current level on an objective (the newest decision). basisNote and decidedBy are given to staff only; a student and a guardian see the level and the date */
+        CurriculumMastery: {
+            basisNote?: string;
+            /** Format: date-time */
+            decidedAt: string;
+            /** Format: uuid */
+            decidedBy?: string;
+            /** Format: uuid */
+            id: string;
+            level: string;
+            objective: components["schemas"]["CurriculumObjective"];
         };
         CurriculumObjective: {
             code?: string;
@@ -8574,6 +9243,8 @@ export interface components {
         };
         /** @description A version as the platform administrator sees it, whatever its status */
         CurriculumPlatformVersion: {
+            /** Format: date-time */
+            activatedAt?: string;
             educationSystem: components["schemas"]["CurriculumEducationSystem"];
             /** Format: date */
             effectiveFrom: string;
@@ -8588,6 +9259,13 @@ export interface components {
             /** Format: int64 */
             objectiveCount: number;
             owner?: string;
+            /** Format: date-time */
+            retiredAt?: string;
+            /**
+             * Format: int32
+             * @description Row version, for expectedVersion on an update
+             */
+            rowVersion: number;
             source?: string;
             /** @enum {string} */
             status: "DRAFT" | "ACTIVE" | "RETIRED";
@@ -8604,6 +9282,20 @@ export interface components {
             name: {
                 [key: string]: string;
             };
+        };
+        CurriculumSubjectMapping: {
+            code?: string;
+            curriculumSubjectCode?: string;
+            /** Format: uuid */
+            curriculumSubjectId?: string;
+            curriculumSubjectName?: {
+                [key: string]: string;
+            };
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            versionId?: string;
         };
         CurriculumTopic: {
             code?: string;
@@ -8705,6 +9397,21 @@ export interface components {
         };
         CursorPageConversationSummaryView: {
             items: components["schemas"]["ConversationSummaryView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageCurriculumEducationSystemDetail: {
+            items: components["schemas"]["CurriculumEducationSystemDetail"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageCurriculumEvidence: {
+            items: components["schemas"]["CurriculumEvidence"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageCurriculumMastery: {
+            items: components["schemas"]["CurriculumMastery"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -9030,6 +9737,13 @@ export interface components {
             at: string;
             body: string;
             kind: string;
+        };
+        EndCurriculumAdoptionRequest: {
+            /**
+             * Format: date
+             * @description The last day the school follows the version; default today, in the school's time zone
+             */
+            adoptedTo?: string;
         };
         EngagementSettingsView: {
             badgesEnabled?: boolean;
@@ -10830,6 +11544,16 @@ export interface components {
             emoji: string;
             mine: boolean;
         };
+        /** @description A teacher's decision: where the student stands on an objective. The basis note is the teacher's reason (at most 500 characters); it is read by staff only */
+        RecordMasteryRequest: {
+            basisNote?: string;
+            /** @enum {string} */
+            level: "NOT_STARTED" | "EMERGING" | "DEVELOPING" | "PROFICIENT" | "MASTERED";
+            /** Format: uuid */
+            objectiveId: string;
+            /** Format: uuid */
+            studentId: string;
+        };
         RecordedConsent: {
             /** @enum {string} */
             consentType: "ACCOUNT_PARTICIPATION" | "MEDIA_PUBLICATION" | "TERMS" | "PRIVACY";
@@ -11012,6 +11736,13 @@ export interface components {
             /** @description governance.retention.enabled at platform scope */
             platformEnabled: boolean;
             policies: components["schemas"]["RetentionPolicy"][];
+        };
+        RetireCurriculumVersionRequest: {
+            /**
+             * Format: date
+             * @description The last day the version counts as in force; default today (UTC), never before its start
+             */
+            effectiveTo?: string;
         };
         ReverseRequest: {
             /** Format: uuid */
@@ -11522,6 +12253,11 @@ export interface components {
             /** Format: uuid */
             mediaId: string;
         };
+        /** @description academicLevelId absent: remove the mapping */
+        SetGradeLevelMappingRequest: {
+            /** Format: uuid */
+            academicLevelId?: string;
+        };
         SetLogoRequest: {
             /** Format: uuid */
             mediaId: string;
@@ -11532,6 +12268,16 @@ export interface components {
         };
         SetPasswordRequest: {
             password: string;
+        };
+        /** @description educationSystemId absent: the school follows no system of its own (an international one or one of its country is offered) */
+        SetSchoolEducationSystemRequest: {
+            /** Format: uuid */
+            educationSystemId?: string;
+        };
+        /** @description curriculumSubjectId absent: remove the mapping */
+        SetSubjectMappingRequest: {
+            /** Format: uuid */
+            curriculumSubjectId?: string;
         };
         SettingDefinitionResponse: {
             allowedScopes: string[];
@@ -12877,6 +13623,68 @@ export interface components {
             postingPolicy?: string;
             status?: string;
             title?: string;
+        };
+        /** @description The code and the country cannot change: make a new system */
+        UpdateCurriculumEducationSystemRequest: {
+            active?: boolean;
+            description?: string;
+            /** Format: int32 */
+            expectedVersion?: number;
+            name?: string;
+        };
+        /** @description The code cannot change. clearAges=true removes both ages */
+        UpdateCurriculumLevelRequest: {
+            clearAges?: boolean;
+            name?: {
+                [key: string]: string;
+            };
+            /** Format: int32 */
+            sequence?: number;
+            /** Format: int32 */
+            typicalAgeMax?: number;
+            /** Format: int32 */
+            typicalAgeMin?: number;
+        };
+        /** @description The topic cannot change */
+        UpdateCurriculumObjectiveRequest: {
+            code?: string;
+            description?: {
+                [key: string]: string;
+            };
+            objectiveType?: string;
+            /** Format: int32 */
+            sequence?: number;
+            standardReference?: string;
+        };
+        /** @description The code cannot change */
+        UpdateCurriculumSubjectRequest: {
+            name?: {
+                [key: string]: string;
+            };
+        };
+        /** @description Subject, level and parent cannot change: delete and add the topic again */
+        UpdateCurriculumTopicRequest: {
+            code?: string;
+            /** Format: int32 */
+            sequence?: number;
+            title?: {
+                [key: string]: string;
+            };
+        };
+        /** @description A DRAFT may change every field; an ACTIVE version only name, source, owner, licence and effectiveTo (its content and its label and start date are fixed: make a new version); a RETIRED one nothing. openEnded=true removes the end date */
+        UpdateCurriculumVersionRequest: {
+            /** Format: date */
+            effectiveFrom?: string;
+            /** Format: date */
+            effectiveTo?: string;
+            /** Format: int32 */
+            expectedVersion?: number;
+            license?: string;
+            name?: string;
+            openEnded?: boolean;
+            owner?: string;
+            source?: string;
+            versionLabel?: string;
         };
         UpdateGradeRequest: {
             active?: boolean;
@@ -16499,6 +17307,354 @@ export interface operations {
             };
         };
     };
+    deleteCurriculumLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                levelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateCurriculumLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                levelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCurriculumLevelRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteCurriculumObjective: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                objectiveId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateCurriculumObjective: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                objectiveId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCurriculumObjectiveRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteCurriculumSubject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subjectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateCurriculumSubject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subjectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCurriculumSubjectRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listCurriculumEducationSystems: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageCurriculumEducationSystemDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createCurriculumEducationSystem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCurriculumEducationSystemRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumEducationSystemDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateCurriculumEducationSystem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                systemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCurriculumEducationSystemRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumEducationSystemDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteCurriculumTopic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateCurriculumTopic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCurriculumTopicRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listPlatformCurriculumVersions: {
         parameters: {
             query?: {
@@ -16520,6 +17676,577 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursorPageCurriculumPlatformVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCurriculumVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumPlatformVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumPlatformVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCurriculumVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumPlatformVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    activateCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumPlatformVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cloneCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloneCurriculumVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumPlatformVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    importCurriculumVersion: {
+        parameters: {
+            query?: {
+                dryRun?: boolean;
+            };
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "text/csv": string;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumImportReport"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listCurriculumImportRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumImportRun"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformCurriculumLevels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumLevel"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createCurriculumLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCurriculumLevelRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumContentCreated"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformCurriculumObjectives: {
+        parameters: {
+            query: {
+                topicId: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageCurriculumObjective"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createCurriculumObjective: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCurriculumObjectiveRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumContentCreated"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    retireCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RetireCurriculumVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumPlatformVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformCurriculumSubjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumSubject"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createCurriculumSubject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCurriculumSubjectRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumContentCreated"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformCurriculumTopics: {
+        parameters: {
+            query?: {
+                subjectId?: string;
+                levelId?: string;
+                parentTopicId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageCurriculumTopic"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createCurriculumTopic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCurriculumTopicRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumContentCreated"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -22265,6 +23992,108 @@ export interface operations {
             };
         };
     };
+    listCurriculumAdoptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumAdoption"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    adoptCurriculumVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdoptCurriculumVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumAdoption"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    endCurriculumAdoption: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                adoptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EndCurriculumAdoptionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumAdoption"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getCurriculumCapabilities: {
         parameters: {
             query?: never;
@@ -22283,6 +24112,206 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurriculumCapabilities"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setSchoolCurriculumEducationSystem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSchoolEducationSystemRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumEducationSystemChoice"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSchoolCurriculumEducationSystems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumEducationSystemChoice"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getCurriculumMappings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumMappings"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    mapGradeLevelToCurriculum: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                gradeLevelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetGradeLevelMappingRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    mapSubjectToCurriculum: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                subjectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSubjectMappingRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    recordCurriculumMastery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordMasteryRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumMastery"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -22321,6 +24350,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursorPageCurriculumObjective"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getStudentCurriculumEvidence: {
+        parameters: {
+            query?: {
+                subjectId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageCurriculumEvidence"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getStudentCurriculumMastery: {
+        parameters: {
+            query?: {
+                subjectId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageCurriculumMastery"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
