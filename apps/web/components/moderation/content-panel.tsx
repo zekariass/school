@@ -120,6 +120,8 @@ const ITEM_STATUSES = [
   "REJECTED",
   "ARCHIVED",
   "WITHDRAWN",
+  "PENDING_REVIEW",
+  "TAKEN_DOWN",
 ] as const;
 
 function ItemCard({ item }: { item: ReviewItem }) {
