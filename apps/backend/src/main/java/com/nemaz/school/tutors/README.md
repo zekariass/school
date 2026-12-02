@@ -1,9 +1,10 @@
-# Tutors module (`com.nemaz.school.tutors`, M25)
+# Tutors module (`com.nemaz.school.tutors`, M25 and M26)
 
-Tutor onboarding and verification (Database_Design §4.4 and §4.27, spec §135, `docs/Spec_Review.md` D32, D35, D36, `docs/as-built/M25.md`). Tutors
-are **adults who list themselves**; families will find them in the directory (M26) and message them (M27). This slice is the tutor's own side
-(profile, subjects, languages, qualifications, verification documents, the submission of the listing) and the platform's review of it. It ships
-**switched off**.
+Tutor onboarding and verification (M25) and the directory profile and search (M26) (Database_Design §4.4 and §4.27, spec §135, `docs/Spec_Review.md`
+D32, D35, D36, `docs/as-built/M25.md`, `docs/as-built/M26.md`). Tutors are **adults who list themselves**; families find them in the directory
+(M26) and will message them (M27). M25 is the tutor's own side (profile, subjects, languages, qualifications, verification documents, the submission
+of the listing) and the platform's review of it; M26 adds the directory profile (delivery, rate, areas, weekly pattern, curriculum link), the
+search and the public profile. It ships **switched off**.
 
 ## Switches
 
@@ -50,16 +51,54 @@ while it was on.
    `tutor-profile-create` (3 a day), `tutor-document-attach` (60 a day), `tutor-verification-submit` (5 a day), `tutor-review-read` (300 an hour).
 7. A new endpoint needs its cases in `AuthorizationMatrixTest.tutorCases()`; a new text field needs a marker in `TutorNoTextLeakTest`.
 
+## The directory (M26)
+
+Endpoints: the tutor's own (`/tutors/me/directory`, `/locations`, `/availability`, `/subjects/{id}`, `/directory-preview`; `TutorListingController`) and
+what families read (`/tutor-directory/capabilities|search|tutors/{id}|areas|curriculum`; `TutorDirectoryController`). Rules every change must keep:
+
+1. **Who may browse** (`TutorDirectoryAccess`, one place): a **student has no directory**: any account that is or ever was a student profile, and any
+   managed account, meets 404 `tutor.directory_not_found` on every read, whether or not the directory is on (the same answer as for an unknown tutor).
+   Only a **verified adult** may search or read a profile (Messaging_Rules R14): a plain, ACTIVE, not deleted account that never was a student and
+   either (a) has a verified phone and a date of birth showing 18 or over, or (b) holds an ACTIVE, not custody-restricted guardian link (a school
+   vouched for the adult), and never has a known date of birth under 18. Anything else is 403 `tutor.directory_not_available`; anonymous callers 401;
+   the directory off in the visitor's country 403 `tutor.directory_disabled`. `TutorDirectoryAccess.verifiedAdult` computes what R14 calls
+   `users.adult_confirmed_at`, live, until M27 stores that column; M27 replaces that one method. The reference lists (areas, curriculum) are also open
+   to a tutor.
+2. **Which tutors** (`TutorDirectoryAccess.VISIBLE`, the one SQL definition, also used by the photo rule): `verification_status = VERIFIED` and
+   `listing_status = LISTED` (so a suspended tutor, a suspended, paused or expired listing, an unreviewed change and a draft are all out) with an ACTIVE,
+   plain, not deleted account, in the **visitor's own country** (home country, else the platform default) while `tutor_directory.enabled` is on there.
+   M27 adds the live subscription to this one fragment. A tutor who is not visible is 404 by id, whatever the reason.
+3. **What a family sees** is only the profile as the reviewers approved it: any change of headline, bio, photo, **subject names or neighbourhood names**
+   (`ListingRevision.textChanged`) raises the content revision and sends a LISTED listing back to PENDING_REVIEW, which takes the whole listing out of the
+   directory until approved. Rate, delivery, age groups, levels, areas and availability are numbers and closed lists: they only move `last_active_at`.
+   **Never** a phone, e-mail, address, coordinate, document, qualification, verification state, note, reason or birth date: no view has a field for
+   one (`TutorDirectorySchemaTest`), and an area is as precise as a place gets (`tutor_locations` has no address column).
+4. **Order** is relevance of the typed words (subject name 100, display name 80, headline 70, else trigram similarity of at least 30), then the week
+   of `last_active_at`, then a daily rotation (`md5(id + day)`), and every page returns the factors and `paidPlacement = false`. **Paying buys a
+   listing, not rank**: no subscription or money column may enter the order. Keyset paging only (the cursor carries relevance, week, tie and day), at
+   most 20 cards, no total, no export.
+5. **Against scraping** (all fail closed): `tutor-directory-search` 60 an hour and `tutor-directory-search-day` 300 a day per person,
+   `tutor-directory-profile` 200 an hour, `tutor-directory-reference` 300 an hour, `tutor-directory-edit` 120 an hour for a tutor's own edits.
+6. **The listing photo** is an AVATAR upload of the tutor. `identity` owns that policy; the directory adds exactly one reader rule through
+   `identity.AvatarViewerRule` (`TutorPhotoViewerRule`): a verified adult of the tutor's country reads the very upload named by
+   `tutor_profiles.photo_media_id` while the tutor is visible, nothing else of anybody's. Evaluated on every signed-URL request; nothing cached.
+7. **Curriculum link** (`curriculum.CurriculumCatalog`, the read-only port; the tutor module reads no curriculum table): a subject may name a curriculum
+   subject and a range of levels offered to the tutor's country today (ACTIVE version in force on the country's date, of the country's or an
+   international education system); a choice already held survives the retirement of its version; the subject and both levels share one version
+   (composite foreign keys) and the first level is not after the last. The level filter of the search uses `CurriculumCatalog.boundsOf`.
+8. A new text field a tutor can type that families read needs `ListingRevision.textChanged` and a marker in `TutorNoTextLeakTest`; a new endpoint needs
+   cases in `AuthorizationMatrixTest.tutorCases()`.
+
 ## Not here (and where it goes)
 
-The public directory, search and profile reads (M26: `tutor_locations`, `tutor_availability`, `pg_trgm` search over verified, LISTED, subscribed adults;
-the listing photo needs a read rule for directory visitors in `identity`'s avatar policy), inquiries and the listing subscription (M27: `TUTOR_PROFILE`
-report target, `users.adult_confirmed_at`, `TUTOR_INQUIRY` conversations), every web and phone screen.
+Inquiries, the `TUTOR_PROFILE` report target, `users.adult_confirmed_at` and the listing subscription (M27, which also adds the subscription to
+`VISIBLE`), and every web and phone screen.
 
 ## Data governance (M21a rules)
 
 `TutorDataSubject` is the module's `PersonalDataHook` (export of the tutor's own data, never a reviewer's note or identity; erasure deletes the
 profile, qualifications, requests and documents and discards the identity files; a SUSPENDED tutor's records are kept, reason `LEGAL_RECORD`).
-`TutorRetention` (`tutors.retention`, category `TUTOR_REJECTED_REQUESTS`, DELETE, platform default 365 days, a placeholder) removes REJECTED requests and
+The M26 tables (`tutor_locations`, `tutor_availability`, the curriculum link of `tutor_subjects`) hang off the profile with `on delete cascade`, and the
+export lists them. `TutorRetention` (`tutors.retention`, category `TUTOR_REJECTED_REQUESTS`, DELETE, platform default 365 days, a placeholder) removes REJECTED requests and
 their files after the period, skips tutors under a legal hold and does nothing while `governance.retention.enabled` is off. A new table with personal
 data of a tutor must be added to both (`TutorGovernanceTest`).
