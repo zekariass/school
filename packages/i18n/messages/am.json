@@ -2774,6 +2774,64 @@
     },
     "network": {
       "noConnection": "ግንኙነት የለም፣ ወይም በጣም ቀርፋፋ ነው። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።"
+    },
+    "timetable": {
+      "title": "የእኔ ትምህርቶች",
+      "classTitle": "የክፍል ሳምንት",
+      "entry": {
+        "title": "የእኔ ትምህርቶች",
+        "body": "በትምህርት ቤት የሚያሳልፉት ሳምንት፣ ቀን በቀን።"
+      },
+      "classOpen": "የጊዜ ሰሌዳ",
+      "childOpen": "የ{name} ትምህርቶች",
+      "nav": {
+        "label": "ሳምንቱን ይምረጡ",
+        "previous": "ያለፈው ሳምንት",
+        "next": "የሚቀጥለው ሳምንት",
+        "thisWeek": "ይህ ሳምንት"
+      },
+      "range": "{from} – {to}",
+      "school": {
+        "label": "ትምህርት ቤት"
+      },
+      "child": {
+        "label": "ልጅ"
+      },
+      "today": "ዛሬ",
+      "noLessonsDay": "ትምህርት የለም።",
+      "changes": "በዚህ ሳምንት የተለወጡ ትምህርቶች፦ {count}",
+      "truncated": "ይህ ሳምንት ማሳየት ከሚቻለው በላይ ትምህርቶች አሉት። አንዳንዶቹ አልታዩም።",
+      "empty": {
+        "title": "በዚህ ሳምንት ትምህርት የለም",
+        "titleChild": "በዚህ ሳምንት ለልጅዎ ትምህርት የለም",
+        "body": "በቀስቶቹ ሌላ ሳምንት ይሞክሩ።"
+      },
+      "unavailable": {
+        "title": "የጊዜ ሰሌዳው ገና አይገኝም",
+        "body": "ከትምህርት ቤቶችዎ አንዳቸውም የጊዜ ሰሌዳውን አላበሩም።"
+      },
+      "classNotFound": {
+        "title": "የዚህ ክፍል ሳምንት ሊታይ አይችልም",
+        "body": "ክፍሉ አልተገኘም፣ ወይም የጊዜ ሰሌዳውን ማየት አይችሉም።"
+      },
+      "loadFailed": {
+        "title": "ትምህርቶቹን መጫን አልቻልንም",
+        "body": "ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።"
+      },
+      "status": {
+        "SCHEDULED": "እንደታቀደው",
+        "CANCELLED": "ተሰርዟል",
+        "SUBSTITUTED": "ተተኪ መምህር",
+        "ROOM_CHANGED": "ቦታ ተቀይሯል"
+      },
+      "lesson": {
+        "period": "ክፍለ ጊዜ {number}",
+        "room": "ቦታ {name}",
+        "teachers": "ከ{names} ጋር",
+        "substitute": "የሚያስተምረው፦ {names}",
+        "zone": "የ{zone} ሰዓት",
+        "unknownSubject": "ትምህርት"
+      }
     }
   },
   "schoolPicker": {

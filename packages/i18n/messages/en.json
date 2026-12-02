@@ -2774,6 +2774,64 @@
     },
     "network": {
       "noConnection": "There is no connection, or it is too slow. Check your connection and try again."
+    },
+    "timetable": {
+      "title": "My lessons",
+      "classTitle": "Class week",
+      "entry": {
+        "title": "My lessons",
+        "body": "Your week at school, day by day."
+      },
+      "classOpen": "Timetable",
+      "childOpen": "{name}'s lessons",
+      "nav": {
+        "label": "Choose the week",
+        "previous": "Previous week",
+        "next": "Next week",
+        "thisWeek": "This week"
+      },
+      "range": "{from} – {to}",
+      "school": {
+        "label": "School"
+      },
+      "child": {
+        "label": "Child"
+      },
+      "today": "Today",
+      "noLessonsDay": "No lessons.",
+      "changes": "Changed lessons this week: {count}",
+      "truncated": "This week has more lessons than can be shown. Some are missing.",
+      "empty": {
+        "title": "No lessons this week",
+        "titleChild": "No lessons this week for your child",
+        "body": "Try another week with the arrows."
+      },
+      "unavailable": {
+        "title": "The timetable is not available yet",
+        "body": "None of your schools has switched on the timetable."
+      },
+      "classNotFound": {
+        "title": "This class week can't be shown",
+        "body": "The class was not found, or you can't see its timetable."
+      },
+      "loadFailed": {
+        "title": "We couldn't load the lessons",
+        "body": "Check your connection and try again."
+      },
+      "status": {
+        "SCHEDULED": "As planned",
+        "CANCELLED": "Cancelled",
+        "SUBSTITUTED": "Substitute teacher",
+        "ROOM_CHANGED": "Room changed"
+      },
+      "lesson": {
+        "period": "Period {number}",
+        "room": "Room {name}",
+        "teachers": "With {names}",
+        "substitute": "Covered by {names}",
+        "zone": "{zone} time",
+        "unknownSubject": "Lesson"
+      }
     }
   },
   "schoolPicker": {
