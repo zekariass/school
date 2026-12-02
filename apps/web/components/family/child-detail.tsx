@@ -13,6 +13,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { fetchMyChildren, familyKeys } from "@/lib/family/queries";
 import { canSeeChildAttendance } from "@/lib/attendance/access";
 import { canAwardHome } from "@/lib/points/sections";
+import { FamilyTimetableLink } from "@/components/timetable/family-timetable";
 import { AbsenceReports } from "./absence-reports";
 
 /** One child: their School points and Home points (two sections), and for guardians who may, awarding home points. */
@@ -63,6 +64,7 @@ export function ChildDetail({ studentId }: { studentId: string }) {
           {t("portfolioLink", { name: child.givenName || child.displayName })}
         </Link>
       ) : null}
+      {child.permissions.canViewAcademics ? <FamilyTimetableLink schoolIds={child.schools.map((s) => s.schoolId)} studentId={child.studentId} /> : null}
       {!child.permissions.canViewAcademics ? (
         <EmptyNotice>{t("noAcademics")}</EmptyNotice>
       ) : child.schools.length === 0 ? (

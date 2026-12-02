@@ -20,6 +20,8 @@ insert into feature_definitions (key, description, default_enabled) values
   ('library',         'Digital library (P2)', false),
   ('assignments',     'Assignments, assessment and grading (P2)', false),
   ('payments',        'Payments and school fees (P3, P5)', false),
+  -- t1 grading (M18a): ships off, entitled from SCHOOL_BASIC (R__30)
+  ('grading',         'Grading: schemes, rubrics, assessments, results, the gradebook and period grades (P2)', false),
   -- t2 timetable (M37a): ships off, entitled from SCHOOL_BASIC (R__30)
   ('timetable',       'School timetable: bell schedules, rooms, weekly lessons, substitutions (P2)', false),
   -- t2 idcards (M35): student numbers and ID cards; ships off, entitled from SCHOOL_BASIC (R__30)
@@ -248,6 +250,13 @@ from (values
   ('classes.teachers_can_create', 'classes',
    '{"type": "boolean"}', 'true',
    'Teachers of the school may create their own classes (they become the lead teacher)'),
+  -- t1 grading (M18a)
+  ('grading.absent_counts_as_zero', 'grading',
+   '{"type": "boolean"}', 'true',
+   'An absent student scores zero in the period grade; when off an absent result is left out like an excused one and its weight is shared by the other assessments'),
+  ('grading.notify_on_publish', 'grading',
+   '{"type": "boolean"}', 'true',
+   'Tell the students and their guardians (once per publication) when results of their class are published; the text only says that new results are available, never the subject, the title or a mark'),
   ('students.login_code.ttl_days', 'students',
    '{"type": "integer", "minimum": 1, "maximum": 730}', '365',
    'Days a student QR or text login code stays valid when the issuer does not choose'),
@@ -297,6 +306,22 @@ on conflict (key) do update
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
 
+-- t4 tutors (M25): the tutor directory ships OFF. Settable at platform and country level only (a school has no say in a product
+-- line that is not about a school); a country's value wins over the platform's, so the directory can be opened country by country.
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+select d.key, d.module, d.value_schema::jsonb, d.default_value::jsonb, array['PLATFORM', 'COUNTRY'], d.description
+from (values
+  ('tutor_directory.enabled', 'tutors',
+   '{"type": "boolean"}', 'false',
+   'The tutor directory is open: people may create a tutor profile, upload verification documents and submit their listing for review (off by default; nothing about tutors is visible while it is off)')
+) as d(key, module, value_schema, default_value, description)
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
 -- Platform configuration (docs/Spec_Review.md D42). Settable at platform scope only. The country that applies to a flow
 -- before any school or user is known (phone sign-in, one-time codes, invitation accept); a school's, a user's and an
 -- organization's own country come first (tenancy.CountryResolver). The value must name an ENABLED country: the settings
@@ -321,6 +346,14 @@ on conflict (key) do update
   set description = excluded.description,
       default_enabled = excluded.default_enabled;
 
+-- t3 fees (M31a): the fee feature flag and its settings. The flag defaults OFF: a school sees nothing of fees until it is
+-- given the feature (its plan must entitle it, R__30) and an override turns it on (docs/Spec_Review.md D45).
+insert into feature_definitions (key, description, default_enabled) values
+  ('fees', 'School fees: fee structures, billing schedules and invoices (P3; payments and receipts follow in M31b)', false)
+on conflict (key) do update
+  set description = excluded.description,
+      default_enabled = excluded.default_enabled;
+
 -- t6 governance (M21a, docs/Database_Design.md §4.18): the two switches of data governance, both OFF until counsel has reviewed
 -- the retention periods and the request process (U-10, U-59). Retention can be switched on per country (a country whose review
 -- is done) or for the whole platform, never per school; data-subject requests only for the whole platform.
@@ -335,6 +368,26 @@ values ('governance.retention.enabled', 'governance', '{"type": "boolean"}', 'fa
         'Days an export stays downloadable after it is ready (it is assembled at each download and never stored)'),
        ('governance.export.max_downloads', 'governance', '{"type": "integer", "minimum": 1, "maximum": 20}', '5', array['PLATFORM'],
         'Downloads of one export')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+select d.key, d.module, d.value_schema::jsonb, d.default_value::jsonb, d.allowed_scopes::text[], d.description
+from (values
+  ('fees.second_approval', 'fees',
+   '{"type": "boolean"}', 'true', '{SCHOOL}',
+   'Activating a billing schedule and approving a manual invoice run need a second person (a different holder of school.fees.manage); off lets the creator activate, and the audit says so'),
+  ('fees.single_person_mode', 'fees',
+   '{"type": "boolean"}', 'false', '{SCHOOL}',
+   'A one-person school: the same person may create and approve (schedules, manual runs, and later cash and voids). Every such action is flagged in the audit'),
+  ('fees.reminders.due_days_before', 'fees',
+   '{"type": "integer", "minimum": 0, "maximum": 30}', '3', '{PLATFORM,COUNTRY,ORGANIZATION,SCHOOL}',
+   'Days before the due date on which guardians get the INVOICE_DUE reminder (0 turns the reminder off; the overdue notice is sent once)')
+) as d(key, module, value_schema, default_value, allowed_scopes, description)
 on conflict (key) do update
   set module = excluded.module,
       value_schema = excluded.value_schema,

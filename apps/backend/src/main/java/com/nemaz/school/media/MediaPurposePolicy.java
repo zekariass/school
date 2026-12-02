@@ -19,6 +19,16 @@ public interface MediaPurposePolicy {
 	boolean canRead(CurrentUser user, MediaInfo media);
 
 	/**
+	 * A narrowing hook, asked <em>after</em> the read itself was allowed (uploader, manager or {@link #canRead}): may {@code user}
+	 * get a signed link to the <em>original</em> of this READY media (a document or an audio file; an image original is never
+	 * signed)? The default is yes. A purpose whose owner may allow viewing renditions (previews, image variants) but not the file
+	 * itself, like a library resource whose licence forbids copies, answers no (403 {@code media.original_not_allowed}).
+	 */
+	default boolean canReadOriginal(CurrentUser user, MediaInfo media) {
+		return true;
+	}
+
+	/**
 	 * May {@code user} delete or attach this media? The default is the uploader, or anyone who
 	 * may create media in the same context (the administrators of the owning object).
 	 */
