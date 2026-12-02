@@ -3490,6 +3490,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/classes/{classId}/timetable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The week (Monday to Sunday) containing date (default today) of a class, as lessons of real dates after the day's override. Whoever may view the class (its teachers and students, class managers, guardians of its students) or manages the timetable. 404 class.not_found, 403 timetable.feature_disabled */
+        get: operations["getClassTimetable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/contributions/pending": {
         parameters: {
             query?: never;
@@ -5762,6 +5779,392 @@ export interface paths {
         get: operations["getSchoolSummary"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/bell-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's bell schedules with their periods; frozen says that a published timetable uses the schedule (members of the school) */
+        get: operations["listBellSchedules"];
+        put?: never;
+        /** Create a bell schedule, optionally with its periods; makeDefault makes it the default of its campus (or of the school). 400 timetable.period_times_invalid / campus_invalid / academic_year_invalid, 409 timetable.period_no_taken / period_overlap */
+        post: operations["createBellSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/bell-schedules/{scheduleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One bell schedule with its periods */
+        get: operations["getBellSchedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename, make default or archive a bell schedule (absent fields stay) */
+        patch: operations["updateBellSchedule"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/bell-schedules/{scheduleId}/periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a period (number 1 to 20, unique in the schedule; it may not overlap another period). 409 timetable.bell_schedule_in_use once a published timetable uses the schedule */
+        post: operations["addBellPeriod"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/bell-schedules/{scheduleId}/periods/{periodId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a period; 409 timetable.period_in_use when a lesson uses it */
+        delete: operations["deleteBellPeriod"];
+        options?: never;
+        head?: never;
+        /** Change a period (same rules as adding one; absent fields stay) */
+        patch: operations["updateBellPeriod"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the school has the timetable switched on, whether the caller manages it, and the school's time zone, for menus. 404 unless the caller belongs to the school or guards one of its students; a school without the timetable answers enabled=false */
+        get: operations["getTimetableCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/my": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own lessons between two dates (default: the next 7 days; at most 42): those they teach or take over as a substitute and those of the classes they study in. A guardian names a child (studentId: ACTIVE link, not custody-restricted, academics allowed) and gets that child's classes only; anything else is 404 timetable.student_not_found */
+        get: operations["getMyTimetable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/overrides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The overrides between two dates (default: today and the next 30 days; at most 92 days), optionally of one class, by date */
+        get: operations["listTimetableOverrides"];
+        put?: never;
+        /** Change one lesson on one date: SUBSTITUTE (substituteTeacherId), CANCELLED, or ROOM_CHANGE (roomId). The date is today or later, inside the days the lesson's version applies to, on the lesson's weekday. Tells the substitute and the class's guardians that a lesson changed (never why; reasonCode stays in the school's records). 404 timetable.entry_not_found; 409 timetable.version_not_published / override_in_past / override_outside_effect / override_exists / substitute_busy / room_busy; 400 timetable.substitute_invalid / room_invalid / override_invalid / override_weekday_mismatch */
+        post: operations["createTimetableOverride"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/overrides/{overrideId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take an override back (today or a later date): the lesson is as published again. Tells the same people that a lesson changed. 409 timetable.override_in_past */
+        delete: operations["deleteTimetableOverride"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The weekly periods each class needs per subject, optionally of one class (members of the school) */
+        get: operations["listPeriodRequirements"];
+        /** Set the weekly periods a class needs for one of its subjects (replaces the earlier one for that class and subject). 400 timetable.class_invalid / subject_invalid / teacher_invalid */
+        put: operations["setPeriodRequirement"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/requirements/{requirementId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a requirement */
+        delete: operations["deletePeriodRequirement"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's rooms, active first (members of the school) */
+        get: operations["listTimetableRooms"];
+        put?: never;
+        /** Add a room (the name is unique among the active rooms). 409 timetable.room_name_taken */
+        post: operations["createTimetableRoom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/rooms/{roomId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a room or deactivate it (active=false); rooms are never deleted */
+        patch: operations["updateTimetableRoom"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/rooms/{roomId}/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The lessons held in one room between two dates (default: the next 7 days; at most 42), room changes included: timetable managers */
+        get: operations["getRoomTimetable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/teachers/{teacherId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One teacher's lessons and substitutions between two dates (default: the next 7 days; at most 42): the teacher themself or a timetable manager */
+        get: operations["getTeacherTimetable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's timetable versions, newest first within each academic year, optionally by status or academic year */
+        get: operations["listTimetableVersions"];
+        put?: never;
+        /** Create an empty DRAFT version for an academic year with the bell schedule it will use. 400 timetable.bell_schedule_invalid / academic_year_invalid / academic_period_invalid / campus_invalid */
+        post: operations["createTimetableVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One version with its lesson count */
+        get: operations["getTimetableVersion"];
+        put?: never;
+        post?: never;
+        /** Delete a DRAFT version with its lessons. 409 timetable.version_not_draft (a published version is never deleted) */
+        delete: operations["deleteTimetableVersion"];
+        options?: never;
+        head?: never;
+        /** Rename a DRAFT version. 409 timetable.version_not_draft */
+        patch: operations["renameTimetableVersion"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy a version of any status, with its lessons and teachers, into a new DRAFT: the way to change a published timetable */
+        post: operations["copyTimetableVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The coverage check: per class (or the given one), the periods placed per subject against the weekly periods required, the daily limit, a missing double period, and lessons without a teacher */
+        get: operations["getTimetableCoverage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The lessons of a version (any status), by weekday and period, optionally of one class, teacher, room or weekday */
+        get: operations["listTimetableEntries"];
+        put?: never;
+        /** Place a lesson in a DRAFT version. 409 timetable.clash_class / clash_teacher / clash_room (the clashes are in the problem's 'clashes' member), timetable.version_not_draft; 400 timetable.class_invalid / subject_invalid / period_invalid / room_invalid / teacher_invalid / teachers_invalid */
+        post: operations["createTimetableEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask what a lesson would collide with (the class, a teacher or the room in the same weekday and period) without writing anything; entryId names the lesson being moved. Same validation errors as placing a lesson, but a clash is the answer (ok=false), not an error */
+        post: operations["checkTimetableEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/entries/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One lesson with its teachers */
+        get: operations["getTimetableEntry"];
+        /** Replace a lesson of a DRAFT version: move it to another weekday or period, change its subject, room or teachers (same rules and clashes as placing one) */
+        put: operations["replaceTimetableEntry"];
+        post?: never;
+        /** Remove a lesson from a DRAFT version */
+        delete: operations["deleteTimetableEntry"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/timetable/versions/{versionId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish a DRAFT from effectiveFrom (a date in the school's zone: today or later, inside the academic year, later than the version it replaces). The version it replaces becomes SUPERSEDED and ends the day before; a published version never changes again. Tells the teachers of the version. 409 timetable.version_not_draft / version_empty / effective_in_past / effective_outside_year / effective_date_conflict / campus_scope_conflict */
+        post: operations["publishTimetableVersion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11072,6 +11475,423 @@ export interface components {
             reversesTransactionId?: string;
             /** @enum {string} */
             type: "AWARD" | "REVERSAL" | "CORRECTION";
+        };
+        TimetableBellPeriod: {
+            /** Format: time-local */
+            endsAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "LESSON" | "BREAK" | "LUNCH" | "ASSEMBLY";
+            labels: {
+                [key: string]: string;
+            };
+            /** Format: int32 */
+            periodNo: number;
+            /** Format: time-local */
+            startsAt: string;
+        };
+        /** @description One period of a bell schedule: its number (1 to 20, unique in the schedule), kind, start and end as wall-clock times in the school's (or campus's) zone, and optional names per language */
+        TimetableBellPeriodRequest: {
+            /** Format: time-local */
+            endsAt: string;
+            /** @enum {string} */
+            kind?: "LESSON" | "BREAK" | "LUNCH" | "ASSEMBLY";
+            labels?: {
+                [key: string]: string;
+            };
+            /** Format: int32 */
+            periodNo: number;
+            /** Format: time-local */
+            startsAt: string;
+        };
+        /** @description Changes a period; absent fields stay */
+        TimetableBellPeriodUpdateRequest: {
+            /** Format: time-local */
+            endsAt?: string;
+            /** @enum {string} */
+            kind?: "LESSON" | "BREAK" | "LUNCH" | "ASSEMBLY";
+            labels?: {
+                [key: string]: string;
+            };
+            /** Format: int32 */
+            periodNo?: number;
+            /** Format: time-local */
+            startsAt?: string;
+        };
+        TimetableBellSchedule: {
+            /** Format: uuid */
+            academicYearId?: string;
+            /** Format: uuid */
+            campusId?: string;
+            defaultSchedule: boolean;
+            /** @description True when a published timetable uses it: its periods cannot change any more */
+            frozen: boolean;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            periods: components["schemas"]["TimetableBellPeriod"][];
+            /** @enum {string} */
+            status: "ACTIVE" | "ARCHIVED";
+        };
+        /** @description A new bell schedule, optionally with its periods. campusId narrows it to a campus; makeDefault makes it the default of its campus (or of the whole school) */
+        TimetableBellScheduleRequest: {
+            /** Format: uuid */
+            academicYearId?: string;
+            /** Format: uuid */
+            campusId?: string;
+            makeDefault?: boolean;
+            name: string;
+            periods?: components["schemas"]["TimetableBellPeriodRequest"][];
+        };
+        /** @description Renames, makes default or archives a bell schedule; absent fields stay */
+        TimetableBellScheduleUpdateRequest: {
+            makeDefault?: boolean;
+            name?: string;
+            /** @enum {string} */
+            status?: "ACTIVE" | "ARCHIVED";
+        };
+        TimetableCapabilities: {
+            /** @description The caller builds, publishes and overrides (school.timetable.manage) */
+            canManage: boolean;
+            /** @description The school has the timetable switched on */
+            enabled: boolean;
+            timeZone: string;
+        };
+        /** @description What a lesson would collide with: another lesson of the class, a teacher or the room in the same weekday and period */
+        TimetableClash: {
+            /** Format: uuid */
+            entryId: string;
+            /** @enum {string} */
+            kind: "CLASS" | "TEACHER" | "ROOM";
+            /** Format: uuid */
+            teacherId?: string;
+        };
+        TimetableClassCoverage: {
+            /** Format: uuid */
+            classId: string;
+            className?: string;
+            /** @description Every requirement complete, no extra lessons, no limit broken, no lesson without a teacher */
+            complete: boolean;
+            /**
+             * Format: int32
+             * @description Lessons of the class without any teacher
+             */
+            lessonsWithoutTeacher: number;
+            subjects: components["schemas"]["TimetableCoverageRow"][];
+        };
+        /** @description Copies a version (any status) with all its lessons into a new DRAFT; name defaults to the source's name */
+        TimetableCopyRequest: {
+            name?: string;
+        };
+        TimetableCoverageRow: {
+            /**
+             * Format: int32
+             * @description The most lessons of the subject on one day
+             */
+            busiestDay: number;
+            /** @description The requirement needs a double period and no two consecutive lessons of the subject exist on one day */
+            doubleMissing: boolean;
+            /** Format: int32 */
+            maxPerDay: number;
+            /** @description More lessons on one day than maxPerDay allows */
+            overMaxPerDay: boolean;
+            /** Format: int32 */
+            placed: number;
+            /**
+             * Format: int32
+             * @description Periods per week the requirement asks for (0 when the subject has no requirement)
+             */
+            required: number;
+            /** @enum {string} */
+            status: "COMPLETE" | "SHORT" | "EXTRA";
+            /** Format: uuid */
+            subjectId: string;
+            subjectName?: string;
+        };
+        TimetableEntry: {
+            /** Format: uuid */
+            classId: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            periodId: string;
+            /** Format: uuid */
+            roomId?: string;
+            /** Format: uuid */
+            subjectId: string;
+            teachers: components["schemas"]["TimetableEntryTeacher"][];
+            /** Format: uuid */
+            versionId: string;
+            /** Format: int32 */
+            weekday: number;
+        };
+        TimetableEntryCheck: {
+            clashes: components["schemas"]["TimetableClash"][];
+            ok: boolean;
+        };
+        /** @description The same as a lesson, plus the id of the lesson being moved (it does not clash with itself). Writes nothing */
+        TimetableEntryCheckRequest: {
+            /** Format: uuid */
+            classId: string;
+            /** Format: uuid */
+            entryId?: string;
+            /** Format: uuid */
+            periodId: string;
+            /** Format: uuid */
+            roomId?: string;
+            /** Format: uuid */
+            subjectId: string;
+            teachers?: components["schemas"]["TimetableEntryTeacherRequest"][];
+            /** Format: int32 */
+            weekday: number;
+        };
+        /** @description A lesson of a DRAFT version: a class has a subject in a period (a LESSON period of the version's bell schedule) on a weekday (1 = Monday to 7), optionally in a room and with up to four teachers (at most one LEAD; the first is the LEAD when no role is given). A class, a teacher and a room can each be in one place per weekday and period: a clash is 409 timetable.clash_class, timetable.clash_teacher or timetable.clash_room, with the clashes in the problem's 'clashes' member. PUT replaces the lesson (this is how a lesson is moved). */
+        TimetableEntryRequest: {
+            /** Format: uuid */
+            classId: string;
+            /** Format: uuid */
+            periodId: string;
+            /** Format: uuid */
+            roomId?: string;
+            /** Format: uuid */
+            subjectId: string;
+            teachers?: components["schemas"]["TimetableEntryTeacherRequest"][];
+            /** Format: int32 */
+            weekday: number;
+        };
+        TimetableEntryTeacher: {
+            displayName?: string;
+            /** @enum {string} */
+            role: "LEAD" | "CO";
+            /** Format: uuid */
+            teacherId: string;
+        };
+        TimetableEntryTeacherRequest: {
+            /** @enum {string} */
+            role?: "LEAD" | "CO";
+            /** Format: uuid */
+            teacherId: string;
+        };
+        /** @description One lesson on one date, after the date's override (if any). Times are in the school's (or campus's) zone */
+        TimetableLesson: {
+            /** Format: uuid */
+            classId: string;
+            className?: string;
+            /** Format: date */
+            date: string;
+            /** Format: date-time */
+            endAt: string;
+            /** Format: time-local */
+            endsAt: string;
+            /** Format: uuid */
+            entryId: string;
+            /** @description entryId@date, stable for the lesson on that date */
+            id: string;
+            /** Format: uuid */
+            periodId: string;
+            periodLabels: {
+                [key: string]: string;
+            };
+            /** Format: int32 */
+            periodNo: number;
+            /** Format: uuid */
+            roomId?: string;
+            roomName?: string;
+            /** Format: date-time */
+            startAt: string;
+            /** Format: time-local */
+            startsAt: string;
+            /** @enum {string} */
+            status: "SCHEDULED" | "CANCELLED" | "SUBSTITUTED" | "ROOM_CHANGED";
+            /** Format: uuid */
+            subjectId: string;
+            subjectName?: string;
+            substituteName?: string;
+            /**
+             * Format: uuid
+             * @description SUBSTITUTED lessons: who takes the lesson on this date
+             */
+            substituteTeacherId?: string;
+            /** @description The teachers of the lesson in the timetable (not the substitute) */
+            teachers: components["schemas"]["TimetableEntryTeacher"][];
+            timeZone: string;
+            /** Format: uuid */
+            versionId: string;
+            /**
+             * Format: int32
+             * @description 1 = Monday
+             */
+            weekday: number;
+        };
+        TimetableOverride: {
+            /** Format: uuid */
+            classId: string;
+            /** Format: uuid */
+            createdBy?: string;
+            /** Format: uuid */
+            entryId: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            onDate: string;
+            /** @enum {string} */
+            reasonCode?: "ABSENCE" | "EVENT" | "EXAM" | "OTHER";
+            /** Format: uuid */
+            roomId?: string;
+            /** Format: uuid */
+            subjectId: string;
+            /** Format: uuid */
+            substituteTeacherId?: string;
+            /** @enum {string} */
+            type: "SUBSTITUTE" | "CANCELLED" | "ROOM_CHANGE";
+        };
+        /** @description Changes one lesson on one date (today or later, a date the lesson's version applies to and on the lesson's weekday): a SUBSTITUTE (substituteTeacherId), a CANCELLED lesson, or a ROOM_CHANGE (roomId). reasonCode is a code for the school's records and is never shown to families. Notifies the substitute and the class's guardians that a lesson changed (never why). */
+        TimetableOverrideRequest: {
+            /** Format: uuid */
+            entryId: string;
+            /** Format: date */
+            onDate: string;
+            /** @enum {string} */
+            reasonCode?: "ABSENCE" | "EVENT" | "EXAM" | "OTHER";
+            /** Format: uuid */
+            roomId?: string;
+            /** Format: uuid */
+            substituteTeacherId?: string;
+            /** @enum {string} */
+            type: "SUBSTITUTE" | "CANCELLED" | "ROOM_CHANGE";
+        };
+        /** @description Publishes a DRAFT. effectiveFrom is a date in the school's zone, not before today and inside the academic year, and later than the effective date of the version it replaces */
+        TimetablePublishRequest: {
+            /** Format: date */
+            effectiveFrom: string;
+        };
+        TimetableRequirement: {
+            /** Format: uuid */
+            classId: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            maxPerDay: number;
+            needsDouble: boolean;
+            /** Format: int32 */
+            periodsPerWeek: number;
+            /** @enum {string} */
+            roomType?: "CLASSROOM" | "LAB" | "LIBRARY" | "HALL" | "SPORTS" | "OTHER";
+            /** Format: uuid */
+            subjectId: string;
+            /** Format: uuid */
+            teacherId?: string;
+        };
+        /** @description Sets the weekly periods a class needs for a subject (one row per class and subject: a second call replaces it). maxPerDay defaults to 2 */
+        TimetableRequirementRequest: {
+            /** Format: uuid */
+            classId: string;
+            /** Format: int32 */
+            maxPerDay?: number;
+            needsDouble?: boolean;
+            /** Format: int32 */
+            periodsPerWeek: number;
+            /** @enum {string} */
+            roomType?: "CLASSROOM" | "LAB" | "LIBRARY" | "HALL" | "SPORTS" | "OTHER";
+            /** Format: uuid */
+            subjectId: string;
+            /** Format: uuid */
+            teacherId?: string;
+        };
+        TimetableRoom: {
+            active: boolean;
+            /** Format: uuid */
+            campusId?: string;
+            /** Format: int32 */
+            capacity?: number;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            roomType: "CLASSROOM" | "LAB" | "LIBRARY" | "HALL" | "SPORTS" | "OTHER";
+        };
+        TimetableRoomRequest: {
+            /** Format: uuid */
+            campusId?: string;
+            /** Format: int32 */
+            capacity?: number;
+            name: string;
+            /** @enum {string} */
+            roomType?: "CLASSROOM" | "LAB" | "LIBRARY" | "HALL" | "SPORTS" | "OTHER";
+        };
+        /** @description Changes a room; absent fields stay. A room is deactivated (active=false), never deleted */
+        TimetableRoomUpdateRequest: {
+            active?: boolean;
+            /** Format: uuid */
+            campusId?: string;
+            /** Format: int32 */
+            capacity?: number;
+            name?: string;
+            /** @enum {string} */
+            roomType?: "CLASSROOM" | "LAB" | "LIBRARY" | "HALL" | "SPORTS" | "OTHER";
+        };
+        TimetableVersion: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** Format: uuid */
+            academicYearId: string;
+            /** Format: uuid */
+            bellScheduleId: string;
+            /** Format: uuid */
+            campusId?: string;
+            /**
+             * Format: date
+             * @description First day it applies (school-local date); absent on a DRAFT
+             */
+            effectiveFrom?: string;
+            /**
+             * Format: date
+             * @description Last day it applies; the end of the academic year until a later version supersedes it
+             */
+            effectiveTo?: string;
+            /** Format: int32 */
+            entryCount: number;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: date-time */
+            publishedAt?: string;
+            /** Format: uuid */
+            publishedBy?: string;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "SUPERSEDED" | "ARCHIVED";
+            /** Format: int32 */
+            versionNo: number;
+        };
+        TimetableVersionRenameRequest: {
+            name: string;
+        };
+        /** @description A new DRAFT version for an academic year with the bell schedule it uses (the schedule cannot change later). campusId limits it to one campus: its classes only */
+        TimetableVersionRequest: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** Format: uuid */
+            academicYearId: string;
+            /** Format: uuid */
+            bellScheduleId: string;
+            /** Format: uuid */
+            campusId?: string;
+            name: string;
+        };
+        /** @description The lessons of a window of dates (inclusive), ordered by date, start time and class */
+        TimetableWeek: {
+            /** Format: uuid */
+            classId?: string;
+            className?: string;
+            /** Format: date */
+            from: string;
+            lessons: components["schemas"]["TimetableLesson"][];
+            timeZone: string;
+            /** Format: date */
+            to: string;
+            /** @description The window held more lessons than the server returns: ask for a shorter one */
+            truncated: boolean;
         };
         TokenResponse: {
             accessToken: string;
@@ -19801,6 +20621,40 @@ export interface operations {
             };
         };
     };
+    getClassTimetable: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableWeek"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listPendingContributions: {
         parameters: {
             query?: {
@@ -25458,6 +26312,1163 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SchoolCounts"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listBellSchedules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableBellSchedule"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createBellSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableBellScheduleRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableBellSchedule"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getBellSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableBellSchedule"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateBellSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableBellScheduleUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableBellSchedule"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    addBellPeriod: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableBellPeriodRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableBellSchedule"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteBellPeriod: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                scheduleId: string;
+                periodId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateBellPeriod: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                scheduleId: string;
+                periodId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableBellPeriodUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableBellSchedule"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTimetableCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableCapabilities"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMyTimetable: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                studentId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableWeek"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTimetableOverrides: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                classId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableOverride"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createTimetableOverride: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableOverrideRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableOverride"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteTimetableOverride: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                overrideId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPeriodRequirements: {
+        parameters: {
+            query?: {
+                classId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableRequirement"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setPeriodRequirement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableRequirementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableRequirement"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deletePeriodRequirement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                requirementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTimetableRooms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableRoom"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createTimetableRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableRoomRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableRoom"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateTimetableRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableRoomUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableRoom"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getRoomTimetable: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableWeek"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTeacherTimetable: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                teacherId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableWeek"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTimetableVersions: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "PUBLISHED" | "SUPERSEDED" | "ARCHIVED";
+                academicYearId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableVersion"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createTimetableVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTimetableVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteTimetableVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    renameTimetableVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableVersionRenameRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    copyTimetableVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TimetableCopyRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTimetableCoverage: {
+        parameters: {
+            query?: {
+                classId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableClassCoverage"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTimetableEntries: {
+        parameters: {
+            query?: {
+                classId?: string;
+                teacherId?: string;
+                roomId?: string;
+                weekday?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableEntry"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createTimetableEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableEntryRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableEntry"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    checkTimetableEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableEntryCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableEntryCheck"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTimetableEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableEntry"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    replaceTimetableEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableEntryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableEntry"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteTimetableEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    publishTimetableVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetablePublishRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableVersion"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
