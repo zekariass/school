@@ -20,7 +20,7 @@ import com.nemaz.school.moderation.TargetRef;
  */
 public class FakeModerationTarget implements ReportTarget, ModerationTarget {
 
-	public static final String TYPE = "LIBRARY_RESOURCE";
+	public static final String TYPE = "MEDIA";
 
 	private final ConcurrentHashMap<UUID, TargetRef> resources = new ConcurrentHashMap<>();
 
