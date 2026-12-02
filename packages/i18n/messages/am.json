@@ -2814,7 +2814,8 @@
         "safety": "ደህንነት",
         "operations": "ሥራዎች"
       },
-      "badge": "የመድረክ ኮንሶል"
+      "badge": "የመድረክ ኮንሶል",
+      "releaseGates": "የመልቀቂያ መስፈርቶች"
     },
     "overview": {
       "schools": "ትምህርት ቤቶችን ይፍጠሩ፣ እቅዳቸውን ይወስኑ እና የሚያስተዳድሯቸውን ይምረጡ።",
@@ -2826,7 +2827,8 @@
       "safeguarding": "የትምህርት ቤቶች የጥበቃ ክስተቶች፣ ለመድረኩ የጥበቃ ሃላፊዎች።",
       "users": "አንድን መለያ በትክክለኛ ስልክ ቁጥሩ፣ በኢሜይል አድራሻው ወይም በመታወቂያው ያግኙ፤ ይቆልፉት ወይም ይክፈቱት።",
       "support": "አንድን ችግር ለመርዳት የአንድ መለያ ጊዜ ገደብ ያለው የንባብ-ብቻ እይታ ይክፈቱ። እያንዳንዱ መክፈት ይመዘገባል።",
-      "health": "መድረኩ ዝግጁ መሆኑን፣ የታቀዱ ሥራዎች እንዴት እንደሄዱ እና የተጣበቀ ወይም የወደቀ ነገር ካለ።"
+      "health": "መድረኩ ዝግጁ መሆኑን፣ የታቀዱ ሥራዎች እንዴት እንደሄዱ እና የተጣበቀ ወይም የወደቀ ነገር ካለ።",
+      "releaseGates": "የሙከራ ጊዜው ዝግጁ መሆኑን የሚያሳዩ ሳምንታዊ አሃዞች፦ አጠቃቀም፣ የቤተሰብ ተሳትፎ፣ የክፍል ሥራ፣ ትምህርትና ደህንነት። በትምህርት ቤት ደረጃ ቁጥሮችና ምጣኔዎች ብቻ፣ የግል መረጃ የለም።"
     },
     "filters": {
       "status": "ሁኔታ",
@@ -3273,12 +3275,119 @@
       "runs": "ሩጫዎች",
       "failures": "ውድቀቶች"
     },
+    "releaseGates": {
+      "title": "የመልቀቂያ መስፈርቶች",
+      "subtitle": "ለመላው መድረክ ወይም ለአንድ ትምህርት ቤት ሳምንታዊ አሃዞች።",
+      "noPeople": "እዚህ ቁጥሮችና ምጣኔዎች ብቻ ይታያሉ። ማንኛውም ሰው፣ ልጅ ወይም መልዕክት በፍጹም አይታይም።",
+      "loadFailed": "የመልቀቂያ መስፈርቶቹን መጫን አልተቻለም።",
+      "school": "ትምህርት ቤት",
+      "allSchools": "ሁሉም ትምህርት ቤቶች",
+      "loadingSchools": "ትምህርት ቤቶች በመጫን ላይ…",
+      "scopePlatform": "የሁሉም ትምህርት ቤቶች ድምር። የእያንዳንዱ ትምህርት ቤት ሳምንታት የራሱ የአካባቢ ISO ሳምንታት (ከሰኞ እስከ እሁድ) ናቸው፤ ድምሩ እነዚህን ሳምንታት ያጣምራል።",
+      "scopeSchool": "አንድ ትምህርት ቤት፣ በራሱ የአካባቢ ሳምንታት (ከሰኞ እስከ እሁድ)።",
+      "notesPlatform": "መድረኩ አሃዞቹን በየሌሊቱ ያሰላል፤ ምጣኔዎቹም ከእነሱ ይሰላሉ። ሰረዝ ማለት ለዚያ ሳምንት ምንም አሃዝ አልተቀመጠም ማለት ነው።",
+      "notesSchool": "መድረኩ አሃዞቹን በየሌሊቱ ያሰላል፤ ምጣኔዎቹም ከእነሱ ይሰላሉ። ሰረዝ ማለት ለዚያ ሳምንት ምንም አሃዝ አልተቀመጠም ማለት ነው።"
+    },
     "branding": {
       "title": "ምልክትና ገጽታ",
       "logo": "አርማ",
       "logoHint": "በራስጌዎችና በትምህርት ቤት ዝርዝሮች ውስጥ ይታያል። ባለ አራት ማዕዘን (ካሬ) ምስል ተመራጭ ነው።",
       "cover": "የሽፋን ምስል",
       "coverHint": "በትምህርት ቤቱ ገጽ አናት ላይ የሚታይ ሰፊ ምስል።"
+    }
+  },
+  "analytics": {
+    "empty": "ለእነዚህ ሳምንታት እስካሁን ምንም አሃዝ የለም። መድረኩ በየሌሊቱ ያሰላቸዋል።",
+    "rates": {
+      "title": "ምጣኔዎች",
+      "hint": "መድረኩ ለእያንዳንዱ ሳምንት እንዳሰላቸው፣ ከተሰሉበት ቁጥሮች ጋር። ሰረዝ ማለት የሚለካ ነገር አልነበረም ማለት ነው።",
+      "rate": "ምጣኔ"
+    },
+    "figures": {
+      "metric": "አሃዝ"
+    },
+    "areas": {
+      "adoption": "አጠቃቀም",
+      "family": "የቤተሰብ ተሳትፎ",
+      "classroom": "የክፍል ሥራዎች",
+      "learning": "ትምህርት",
+      "safety": "ደህንነት",
+      "other": "ሌላ"
+    },
+    "week": {
+      "runs": "ከ{start} እስከ {end} ያለው ሳምንት",
+      "schools": "አሃዝ ያላቸው ትምህርት ቤቶች"
+    },
+    "cell": {
+      "none": "ለዚህ ሳምንት አሃዝ የለም",
+      "nothingMeasured": "የሚለካ ነገር የለም",
+      "of": "{numerator} ከ{denominator}",
+      "measured": "{count} ተለክቷል",
+      "total": "በጠቅላላው {value}"
+    },
+    "range": {
+      "label": "የሚታዩ ሳምንታት",
+      "from": "የመጀመሪያ ሳምንት",
+      "to": "የመጨረሻ ሳምንት",
+      "default": "ያለፉት {count} ሳምንታት (ነባሪ)",
+      "apply": "አሳይ",
+      "reset": "ወደ ነባሪው ተመለስ",
+      "order": "የመጨረሻው ሳምንት ከመጀመሪያው ሳምንት በፊት ሊሆን አይችልም።",
+      "tooLong": "ቢበዛ {max} ሳምንታትን ይምረጡ።",
+      "presets": "ፈጣን ክልሎች",
+      "last": "ያለፉት {count} ሳምንታት",
+      "showing": "ከ{from} እስከ {to} ይታያል።",
+      "showingDefault": "ያለፉት {count} ሳምንታት ይታያሉ።"
+    },
+    "notes": {
+      "attendance": "የስም ጥሪ ጊዜ የሚለካው ከመጀመሪያው ምልክት እስከ መጨረሻው ምልክት በመጀመሪያው ሰዓት ውስጥ ነው። በአንድ ጥያቄ የተላከ የስም ጥሪ 0 ሰከንድ ይቆጠራል፤ ስለዚህ እንደ ግምታዊ መለኪያ ይመልከቱት።"
+    },
+    "metric": {
+      "teachers_active": "ንቁ መምህራን (በያለፉት 7 ቀናት ውስጥ የጻፉ)",
+      "teachers_enrolled": "በሠራተኞች ዝርዝር ውስጥ ያሉ መምህራን",
+      "students_enrolled": "የተመዘገቡ ተማሪዎች",
+      "classes_created": "የተፈጠሩ ክፍሎች",
+      "import_completed": "የተጠናቀቁ የስም ዝርዝር ማስገባቶች",
+      "import_failed": "የወደቁ የስም ዝርዝር ማስገባቶች",
+      "guardian_link_requested": "የተጠየቁ የአሳዳጊ ግንኙነቶች",
+      "guardian_link_completed": "የተጠናቀቁ የአሳዳጊ ግንኙነቶች",
+      "announcement_published": "የታተሙ ማስታወቂያዎች",
+      "announcement_recipients": "የማስታወቂያ ተቀባዮች",
+      "announcement_delivered": "ማሳወቂያ የደረሳቸው ተቀባዮች",
+      "announcement_read": "ማስታወቂያውን የከፈቱ ተቀባዮች",
+      "attendance_rolls_completed": "የተያዙ የስም ጥሪዎች",
+      "attendance_completion_seconds": "ጊዜያቸው የተለካ የስም ጥሪዎች (ከመጀመሪያ እስከ መጨረሻ ምልክት)",
+      "sync_operations_applied": "የተተገበሩ ከመስመር ውጭ ሥራዎች",
+      "sync_operations_duplicate": "ቀድሞ የተተገበሩ ከመስመር ውጭ ሥራዎች",
+      "sync_operations_rejected": "ውድቅ የሆኑ ከመስመር ውጭ ሥራዎች",
+      "sync_operations_conflict": "የተጋጩ ከመስመር ውጭ ሥራዎች",
+      "portfolio_items_submitted": "የገቡ የፖርትፎሊዮ ሥራዎች",
+      "portfolio_items_approved": "የጸደቁ የፖርትፎሊዮ ሥራዎች",
+      "portfolio_participating_students": "የፖርትፎሊዮ ሥራ ያላቸው ተማሪዎች (ያለፉት 7 ቀናት)",
+      "report_received": "የደረሱ ሪፖርቶች",
+      "report_first_response_seconds": "የመጀመሪያ ምላሽ ያገኙ ሪፖርቶች",
+      "report_backlog": "ክፍት የቁጥጥር ጉዳዮች"
+    },
+    "rate": {
+      "teachers_weekly_active_rate": "ሳምንታዊ ንቁ መምህራን",
+      "import_success_rate": "የስም ዝርዝር ማስገባት ስኬት",
+      "guardian_link_completion_rate": "የአሳዳጊ ግንኙነት መጠናቀቅ",
+      "announcement_delivery_rate": "የማስታወቂያ አቅርቦት",
+      "announcement_guardian_read_rate": "ማስታወቂያ ያነበቡ አሳዳጊዎች",
+      "attendance_mean_completion_seconds": "የስም ጥሪ ጊዜ (አማካይ)",
+      "sync_success_rate": "ከመስመር ውጭ ማመሳሰል ስኬት",
+      "report_mean_first_response_seconds": "ለሪፖርት የመጀመሪያ ምላሽ ጊዜ (አማካይ)",
+      "portfolio_participation_rate": "የፖርትፎሊዮ ተሳትፎ"
+    },
+    "dimension": {
+      "GUARDIAN": "አሳዳጊዎች",
+      "STUDENT": "ተማሪዎች",
+      "STAFF": "ሠራተኞች",
+      "TEACHER": "መምህራን",
+      "INVITE_LINK": "የግብዣ አገናኝ",
+      "PARENT_CODE": "የወላጅ ኮድ",
+      "ADMIN": "በአስተዳዳሪ የተጨመሩ",
+      "OTHER": "ሌላ"
     }
   },
   "media": {
@@ -4498,7 +4607,15 @@
       "noMatches": "የሚዛመድ ቅንብር የለም። ፍለጋውን ወይም ማጣሪያውን ያጽዱ።",
       "sectionsLabel": "ክፍሎች",
       "groupCount": "{count, plural, one {# ቅንብር} other {# ቅንብሮች}}፣ {own} ለትምህርት ቤትዎ የተዘጋጀ",
-      "ownCount": "{count} ለትምህርት ቤትዎ የተዘጋጀ"
+      "ownCount": "{count} ለትምህርት ቤትዎ የተዘጋጀ",
+      "numbersLink": "የእርስዎ ቁጥሮች"
+    },
+    "numbers": {
+      "title": "የእርስዎ ቁጥሮች",
+      "subtitle": "ትምህርት ቤትዎ መድረኩን እንዴት እንደሚጠቀም፣ ሳምንት በሳምንት።",
+      "noPeople": "እዚህ ቁጥሮችና ምጣኔዎች ብቻ ይታያሉ። ማንኛውም ሰው፣ ልጅ ወይም መልዕክት በፍጹም አይታይም።",
+      "loadFailed": "ቁጥሮችዎን መጫን አልተቻለም።",
+      "notes": "አሃዞቹ በየሌሊቱ ከትምህርት ቤትዎ የራሱ መዝገቦች ይሰላሉ። ሳምንታት ከሰኞ እስከ እሁድ በትምህርት ቤትዎ የሰዓት ሰቅ ይሄዳሉ። ሰረዝ ማለት ለዚያ ሳምንት ምንም አሃዝ አልተቀመጠም ማለት ነው።"
     },
     "features": {
       "title": "ባህሪያት",

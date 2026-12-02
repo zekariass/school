@@ -187,6 +187,20 @@ public final class Permissions {
 	 */
 	public static final String SCHOOL_TIMETABLE_MANAGE = "school.timetable.manage";
 
+	// t1 grading (M18a)
+
+	/**
+	 * Read every assessment, unpublished result, gradebook and period grade of the school, whatever the class (M18). Teachers read
+	 * the classes they teach through their class membership (a subject teacher their own subject), without it.
+	 */
+	public static final String SCHOOL_GRADING_READ = "school.grading.read";
+
+	/**
+	 * Manage the school's grading schemes and rubrics, enter and publish results and period grades in any class, and take
+	 * published results back with a reason (M18). Teachers write the classes and subjects they teach without it.
+	 */
+	public static final String SCHOOL_GRADING_MANAGE = "school.grading.manage";
+
 	/**
 	 * Administrator oversight of student portfolios (M12a): review, comment on, archive and delete items of the school. Class
 	 * teachers review the items of their own classes through their class membership, without it.
@@ -259,7 +273,7 @@ public final class Permissions {
 			SCHOOL_STAFF_ATTENDANCE_READ, SCHOOL_ATTENDANCE_CREDENTIALS_MANAGE, SCHOOL_FEED_MANAGE,
 			SCHOOL_ANNOUNCEMENTS_MANAGE, SCHOOL_ANNOUNCEMENTS_URGENT, SCHOOL_MESSAGING_MODERATE, SCHOOL_MESSAGING_REVIEW, SCHOOL_CALENDAR_MANAGE,
 			SCHOOL_MODERATION_MANAGE, SCHOOL_SAFEGUARDING_READ, SCHOOL_SAFEGUARDING_MANAGE, PLATFORM_MODERATION_MANAGE,
-			PLATFORM_USERS_LOCK,
+			PLATFORM_USERS_LOCK, SCHOOL_GRADING_READ, SCHOOL_GRADING_MANAGE,
 			SCHOOL_PORTFOLIOS_REVIEW, PLATFORM_USERS_SEARCH, PLATFORM_SUPPORT_VIEW, PLATFORM_HEALTH_READ,
 			PLATFORM_ANALYTICS_READ, SCHOOL_TIMETABLE_MANAGE, PLATFORM_CURRICULUM_MANAGE, SCHOOL_CURRICULUM_MANAGE,
 			PLATFORM_DATA_GOVERNANCE_MANAGE, SCHOOL_DATA_GOVERNANCE_MANAGE,
