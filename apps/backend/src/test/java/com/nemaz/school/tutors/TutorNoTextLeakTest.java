@@ -56,6 +56,10 @@ class TutorNoTextLeakTest extends TutorTestSupport {
 		call(HttpMethod.POST, REVIEW + "/" + tutor.userId() + "/listing/decision", reviewer, map("decision", "REJECT", "reasonCode", "OTHER", "contentRev", rev), 204);
 		call(HttpMethod.PATCH, TUTORS + "/me", tutor, map("bio", MARKER + "-new-bio"), 200);
 		call(HttpMethod.POST, TUTORS + "/me/qualifications", tutor, map("type", "EXPERIENCE", "title", MARKER + "-later"), 201);
+		// the directory profile (M26): the neighbourhood name the tutor typed is public text, and stays out of audit, events and notifications
+		call(HttpMethod.PUT, TUTORS + "/me/locations", tutor, map("locations", List.of(map("areaId", area("canary-area"), "neighbourhood", MARKER + "-neighbourhood"))), 200);
+		call(HttpMethod.PUT, TUTORS + "/me/availability", tutor, map("slots", List.of(map("dayOfWeek", 1, "startTime", "09:00", "endTime", "11:00"))), 200);
+		call(HttpMethod.PATCH, TUTORS + "/me/directory", tutor, map("teachesOnline", true, "rateFromMinor", 25000, "rateUnit", "HOUR", "currencyCode", "ETB"), 200);
 		call(HttpMethod.POST, REVIEW + "/" + tutor.userId() + "/suspend", reviewer, map("reasonCode", "OTHER"), 204);
 
 		List<String> audit = this.jdbc.queryForList("select coalesce(metadata::text, '') || coalesce(changes::text, '') from audit_logs where action like 'tutor.%' or action = 'media.read'",
@@ -69,6 +73,7 @@ class TutorNoTextLeakTest extends TutorTestSupport {
 		assertThat(notes).hasSizeGreaterThanOrEqualTo(4).allSatisfy((text) -> assertThat(text).doesNotContain(MARKER).doesNotContain("UNREADABLE").doesNotContain("MISMATCH"));
 		// the planted text exists where it belongs
 		assertThat(this.jdbc.queryForObject("select count(*) from tutor_qualifications where title like '" + MARKER + "%'", Integer.class)).isEqualTo(2);
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_locations where neighbourhood like '" + MARKER + "%'", Integer.class)).isEqualTo(1);
 		assertThat(this.jdbc.queryForObject("select reviewer_notes from tutor_verification_requests where id = ?", String.class, request)).contains(MARKER);
 	}
 
