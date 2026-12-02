@@ -237,6 +237,15 @@ public final class Permissions {
 	 */
 	public static final String SCHOOL_DATA_GOVERNANCE_MANAGE = "school.data_governance.manage";
 
+	// --- t5 library (M19)
+
+	/**
+	 * Manage the school's digital library (M19): see every resource of the school (drafts and taken-down ones too), edit, publish,
+	 * take down and delete any of them, share with the whole school or the public, manage categories. School staff contribute and
+	 * share with their own classes and grades without it. Platform, country, organization and school administrators.
+	 */
+	public static final String SCHOOL_LIBRARY_MANAGE = "school.library.manage";
+
 	// t3 payments (M22a)
 	/**
 	 * Read the manual payment reconciliation report (M22a): every payment of a date range with its references, status, amount
@@ -277,6 +286,7 @@ public final class Permissions {
 			SCHOOL_PORTFOLIOS_REVIEW, PLATFORM_USERS_SEARCH, PLATFORM_SUPPORT_VIEW, PLATFORM_HEALTH_READ,
 			PLATFORM_ANALYTICS_READ, SCHOOL_TIMETABLE_MANAGE, PLATFORM_CURRICULUM_MANAGE, SCHOOL_CURRICULUM_MANAGE,
 			PLATFORM_DATA_GOVERNANCE_MANAGE, SCHOOL_DATA_GOVERNANCE_MANAGE,
+			SCHOOL_LIBRARY_MANAGE,
 			// t3 payments (M22a)
 			PLATFORM_PAYMENTS_READ,
 			// t3 fees

@@ -1813,6 +1813,134 @@
         "tags" : [ "guardian-invitations" ]
       }
     },
+    "/api/v1/library/public/resources" : {
+      "get" : {
+        "operationId" : "listPublicLibraryResources",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "gradeLevelId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subjectId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "categoryId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "resourceType",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "languageCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageLibraryResource"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Published resources shared with the public by any school that has the library on, newest first, keyset paged. Filters: q, resourceType, languageCode, categoryId, gradeLevelId and subjectId (ids of the owning school)",
+        "tags" : [ "library" ]
+      }
+    },
+    "/api/v1/library/public/resources/{resourceId}" : {
+      "get" : {
+        "operationId" : "getPublicLibraryResource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "resourceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryResource"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One publicly shared resource; 404 library.resource_not_found for anything else, whatever the reason",
+        "tags" : [ "library" ]
+      }
+    },
     "/api/v1/me" : {
       "get" : {
         "operationId" : "getMe",
@@ -21262,6 +21390,1281 @@
         "tags" : [ "imports" ]
       }
     },
+    "/api/v1/schools/{schoolId}/library/capabilities" : {
+      "get" : {
+        "operationId" : "getLibraryCapabilities",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryCapabilities"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What the signed-in person may do in this school's library: contribute (school staff, managers), manage, share publicly, and the vocabularies. 404 for a stranger, 403 library.feature_disabled while the library is off",
+        "tags" : [ "library" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/library/categories" : {
+      "get" : {
+        "operationId" : "listLibraryCategories",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LibraryCategory"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's categories as a flat list (parentId makes the tree), by sort order",
+        "tags" : [ "library" ]
+      },
+      "post" : {
+        "operationId" : "createLibraryCategory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LibraryCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryCategory"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Add a category (school.library.manage): a name in at least one language, an optional parent. 422 library.category_name_invalid / category_parent_invalid / too_many_categories",
+        "tags" : [ "library" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/library/categories/{categoryId}" : {
+      "delete" : {
+        "operationId" : "deleteLibraryCategory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Delete a category nothing uses (school.library.manage); 409 library.category_in_use while resources or sub-categories use it",
+        "tags" : [ "library" ]
+      },
+      "patch" : {
+        "operationId" : "updateLibraryCategory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LibraryCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryCategory"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Rename, move or reorder a category (school.library.manage); a field left out stays",
+        "tags" : [ "library" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/library/collections" : {
+      "get" : {
+        "operationId" : "listLibraryCollections",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageLibraryCollection"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The caller's own collections and the school-visible ones, newest first, keyset paged; resourceCount counts only what the caller can read",
+        "tags" : [ "library" ]
+      },
+      "post" : {
+        "operationId" : "createLibraryCollection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LibraryCollectionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryCollection"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Create a collection (school staff and library managers), PRIVATE by default",
+        "tags" : [ "library" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/library/collections/{collectionId}" : {
+      "delete" : {
+        "operationId" : "deleteLibraryCollection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "collectionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Delete one's own collection (a library manager may also delete a school-visible one); the resources stay",
+        "tags" : [ "library" ]
+      },
+      "get" : {
+        "operationId" : "getLibraryCollection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "collectionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryCollectionDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A collection with its resources in order: only those the caller can read; 404 library.collection_not_found for somebody else's private collection",
+        "tags" : [ "library" ]
+      },
+      "patch" : {
+        "operationId" : "updateLibraryCollection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "collectionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LibraryCollectionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryCollection"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Rename or change the visibility of one's own collection; a field left out stays",
+        "tags" : [ "library" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/library/collections/{collectionId}/items" : {
+      "put" : {
+        "operationId" : "setLibraryCollectionItems",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "collectionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LibraryCollectionItemsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryCollectionDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Make the collection's resources exactly these, in this order (at most 200; each one the owner can read in this school). 422 library.item_invalid / too_many_items",
+        "tags" : [ "library" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/library/resources" : {
+      "get" : {
+        "operationId" : "listLibraryResources",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "gradeLevelId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subjectId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "categoryId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "resourceType",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "languageCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "objectiveId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "mine",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageLibraryResource"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Browse the library: only the resources the caller may read (audience rules, status, takedown), newest first, keyset paged. Filters: q (title text, 2 to 100 characters, trigram match), gradeLevelId, subjectId, categoryId, resourceType, languageCode, objectiveId (curriculum objective; at most 200 resources), mine, status (default PUBLISHED; drafts, archived and taken-down resources show only to their creator and managers). Lists carry no curriculum objectives: read one resource for them",
+        "tags" : [ "library" ]
+      },
+      "post" : {
+        "operationId" : "createLibraryResource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LibraryResourceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryResource"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Add a resource as a DRAFT (school staff and library managers). A file (mediaId of a READY LIBRARY upload in this school's context, never used by another resource) or a link (http or https), not both; VIDEO and LINK resources are links only (no hosted video). 422 library.title_invalid / resource_type_invalid / license_invalid / url_invalid / content_conflict / link_only_type / media_kind_invalid / type_mismatch / download_not_allowed / download_needs_file / grade_level_invalid / subject_invalid / category_invalid / language_invalid; 403 library.owner_type_denied; 409 library.media_in_use and media.scan_pending / media.quarantined",
+        "tags" : [ "library" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}" : {
+      "delete" : {
+        "operationId" : "deleteLibraryResource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "resourceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Delete a resource with its file and objectives; when a moderation case concerns it the file and objectives are kept as evidence",
+        "tags" : [ "library" ]
+      },
+      "get" : {
+        "operationId" : "getLibraryResource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "resourceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryResource"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One resource with its curriculum objectives and what the caller may do with it; 404 library.resource_not_found for anything the caller may not read, whatever the reason",
+        "tags" : [ "library" ]
+      },
+      "patch" : {
+        "operationId" : "updateLibraryResource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "resourceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LibraryResourceUpdate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryResource"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Change a resource (its creator while still staff, or a manager). A new file, link or licence of a published resource needs rightsConfirmed true again (422 library.rights_required); a downloadable flag needs an open licence and a file. 409 library.version_conflict (expectedVersion), library.held_by_moderation; 403 library.edit_denied",
+        "tags" : [ "library" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}/access" : {
+      "get" : {
+        "operationId" : "getLibraryResourceAccess",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "resourceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LibraryAccessRule"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The access rules of a resource (its creator and managers only; 403 library.edit_denied for other readers)",
+        "tags" : [ "library" ]
+      },
+      "put" : {
+        "operationId" : "setLibraryResourceAccess",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "resourceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LibraryAccessRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LibraryAccessRule"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Replace the access rules (PUBLIC, SCHOOL, GRADE_LEVEL, CLASS, USER, each with audience roles STUDENT, TEACHER, GUARDIAN). Staff share with the classes they teach and those classes' grades; managers also with the school, the public and people. Any matching rule grants access; no rules means only the owner and managers. 403 library.audience_denied / access_managed; 422 library.rule_invalid / too_many_rules / audience_role_invalid / public_needs_open_license",
+        "tags" : [ "library" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}/archive" : {
+      "post" : {
+        "operationId" : "archiveLibraryResource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "resourceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryResource"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Archive a resource: nobody but the owner and managers sees it; publish it again later",
+        "tags" : [ "library" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}/objectives" : {
+      "get" : {
+        "operationId" : "getLibraryResourceObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "resourceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumObjectiveTag"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The curriculum objectives of a resource the caller may read (empty while the school has the curriculum off)",
+        "tags" : [ "library" ]
+      },
+      "put" : {
+        "operationId" : "setLibraryResourceObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "resourceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LibraryObjectivesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumObjectiveTag"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Make the resource's curriculum objectives exactly these (its creator and managers; at most 50). 403 curriculum.tag_denied / curriculum.feature_disabled; 422 curriculum.objective_unavailable",
+        "tags" : [ "library" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}/publish" : {
+      "post" : {
+        "operationId" : "publishLibraryResource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "resourceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PublishRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryResource"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Publish a DRAFT or ARCHIVED resource to the audience of its access rules (none: only the owner and managers). Needs a file or link, a known licence and the rights attestation (rightsConfirmed true here or earlier), a READY file, and for an audio file a downloadable licence. 422 library.content_required / license_required / rights_required / audio_needs_download / public_needs_open_license; 409 library.status_conflict / file_not_ready",
+        "tags" : [ "library" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}/reinstate" : {
+      "post" : {
+        "operationId" : "reinstateLibraryResource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "resourceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryResource"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A library manager lifts a takedown: the resource is PUBLISHED again (DRAFT when it was never published). 409 library.status_conflict",
+        "tags" : [ "library" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}/takedown" : {
+      "post" : {
+        "operationId" : "takeDownLibraryResource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "resourceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LibraryTakedownRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryResource"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A library manager takes a resource down with a reason (copyright, a complaint, a mistake): hidden from every audience, kept for its owner and managers (school.library.manage). 422 library.reason_required; 409 library.status_conflict",
+        "tags" : [ "library" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/library/resources/{resourceId}/unpublish" : {
+      "post" : {
+        "operationId" : "unpublishLibraryResource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "resourceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryResource"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Take a published resource back to DRAFT (409 library.status_conflict otherwise)",
+        "tags" : [ "library" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/messaging/capabilities" : {
       "get" : {
         "operationId" : "getMessagingCapabilities",
@@ -36364,6 +37767,38 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageLibraryCollection" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LibraryCollection"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageLibraryResource" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LibraryResource"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageMessageItemView" : {
         "type" : "object",
         "properties" : {
@@ -40253,6 +41688,526 @@
         },
         "required" : [ "id", "placedAt", "placedBy", "reasonCode", "targetId", "targetType" ]
       },
+      "LibraryAccessRequest" : {
+        "type" : "object",
+        "description" : "The complete list of rules: any matching rule grants access; none means only the owner and the school's library managers",
+        "properties" : {
+          "rules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LibraryAccessRuleRequest"
+            }
+          }
+        }
+      },
+      "LibraryAccessRule" : {
+        "type" : "object",
+        "properties" : {
+          "audienceRoles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "gradeLevelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "audienceRoles", "id", "type" ]
+      },
+      "LibraryAccessRuleRequest" : {
+        "type" : "object",
+        "properties" : {
+          "audienceRoles" : {
+            "type" : "array",
+            "description" : "STUDENT, TEACHER (school staff) and GUARDIAN; default all three",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "gradeLevelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "SCHOOL", "GRADE_LEVEL", "CLASS", "USER" ]
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "LibraryCapabilities" : {
+        "type" : "object",
+        "properties" : {
+          "canContribute" : {
+            "type" : "boolean"
+          },
+          "canManage" : {
+            "type" : "boolean"
+          },
+          "canSharePublicly" : {
+            "type" : "boolean"
+          },
+          "licenseTypes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "openLicenseTypes" : {
+            "type" : "array",
+            "description" : "Licences under which a resource may be downloadable or public",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "resourceTypes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "canContribute", "canManage", "canSharePublicly", "licenseTypes", "openLicenseTypes", "resourceTypes" ]
+      },
+      "LibraryCategory" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "parentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "id", "name", "sortOrder" ]
+      },
+      "LibraryCategoryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "Language code to text; at least one entry"
+          },
+          "parentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "LibraryCollection" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mine" : {
+            "type" : "boolean"
+          },
+          "resourceCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many of its resources the signed-in person can read"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "visibility" : {
+            "type" : "string",
+            "enum" : [ "PRIVATE", "SCHOOL" ]
+          }
+        },
+        "required" : [ "createdAt", "id", "mine", "resourceCount", "title", "updatedAt", "version", "visibility" ]
+      },
+      "LibraryCollectionDetail" : {
+        "type" : "object",
+        "properties" : {
+          "collection" : {
+            "$ref" : "#/components/schemas/LibraryCollection"
+          },
+          "resources" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LibraryResource"
+            }
+          }
+        },
+        "required" : [ "collection", "resources" ]
+      },
+      "LibraryCollectionItemsRequest" : {
+        "type" : "object",
+        "description" : "The collection's resources in order (at most 200); each must be one the editor can read",
+        "properties" : {
+          "resourceIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }
+      },
+      "LibraryCollectionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "visibility" : {
+            "type" : "string",
+            "description" : "Default PRIVATE",
+            "enum" : [ "PRIVATE", "SCHOOL" ]
+          }
+        }
+      },
+      "LibraryObjectivesRequest" : {
+        "type" : "object",
+        "description" : "Makes the resource's curriculum objectives exactly these (an empty list removes them)",
+        "properties" : {
+          "objectiveIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }
+      },
+      "LibraryResource" : {
+        "type" : "object",
+        "properties" : {
+          "authorName" : {
+            "type" : "string"
+          },
+          "capabilities" : {
+            "$ref" : "#/components/schemas/LibraryResourceCapabilities"
+          },
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "downloadable" : {
+            "type" : "boolean",
+            "description" : "The licence and the owner allow downloading the original file (media signs it only then)"
+          },
+          "externalUrl" : {
+            "type" : "string"
+          },
+          "gradeLevelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "heldByModeration" : {
+            "type" : "boolean",
+            "description" : "A moderation case holds this resource back; only its creator sees it"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "isbn" : {
+            "type" : "string"
+          },
+          "languageCode" : {
+            "type" : "string"
+          },
+          "licenseDetails" : {
+            "type" : "string"
+          },
+          "licenseType" : {
+            "type" : "string"
+          },
+          "media" : {
+            "$ref" : "#/components/schemas/MediaSummary",
+            "description" : "The file (open its renditions with GET /media/{id}/url); absent for a link"
+          },
+          "mine" : {
+            "type" : "boolean"
+          },
+          "objectives" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CurriculumObjectiveTag"
+            }
+          },
+          "ownerType" : {
+            "type" : "string"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "publisher" : {
+            "type" : "string"
+          },
+          "resourceType" : {
+            "type" : "string"
+          },
+          "rightsConfirmed" : {
+            "type" : "boolean"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PENDING_REVIEW", "PUBLISHED", "TAKEN_DOWN", "ARCHIVED" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "takedownReason" : {
+            "type" : "string",
+            "description" : "Only for people who may edit the resource"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "capabilities", "createdAt", "downloadable", "heldByModeration", "id", "licenseType", "mine", "objectives", "ownerType", "resourceType", "rightsConfirmed", "schoolId", "status", "title", "updatedAt", "version" ]
+      },
+      "LibraryResourceCapabilities" : {
+        "type" : "object",
+        "description" : "What the signed-in person may do with this resource; the API decides again on every call",
+        "properties" : {
+          "canDelete" : {
+            "type" : "boolean"
+          },
+          "canDownload" : {
+            "type" : "boolean"
+          },
+          "canEdit" : {
+            "type" : "boolean"
+          },
+          "canPublish" : {
+            "type" : "boolean"
+          },
+          "canReport" : {
+            "type" : "boolean"
+          },
+          "canTakeDown" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "canDelete", "canDownload", "canEdit", "canPublish", "canReport", "canTakeDown" ]
+      },
+      "LibraryResourceRequest" : {
+        "type" : "object",
+        "description" : "A new resource, saved as a DRAFT. Give a mediaId (a READY file uploaded with purpose LIBRARY in this school's context) or an externalUrl (http or https), never both; a VIDEO or LINK resource is a link only. rightsConfirmed must be true to publish: it records that the author may share the work (spec section 35)",
+        "properties" : {
+          "authorName" : {
+            "type" : "string"
+          },
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "downloadable" : {
+            "type" : "boolean"
+          },
+          "externalUrl" : {
+            "type" : "string"
+          },
+          "gradeLevelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "isbn" : {
+            "type" : "string"
+          },
+          "languageCode" : {
+            "type" : "string"
+          },
+          "licenseDetails" : {
+            "type" : "string"
+          },
+          "licenseType" : {
+            "type" : "string"
+          },
+          "mediaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ownerType" : {
+            "type" : "string",
+            "description" : "Default TEACHER; SCHOOL needs school.library.manage",
+            "enum" : [ "SCHOOL", "TEACHER" ]
+          },
+          "publisher" : {
+            "type" : "string"
+          },
+          "resourceType" : {
+            "type" : "string"
+          },
+          "rightsConfirmed" : {
+            "type" : "boolean"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LibraryResourceUpdate" : {
+        "type" : "object",
+        "description" : "Changes to a resource: a field left out stays as it is; name a field in clear to remove its value (only gradeLevelId, subjectId, categoryId, languageCode, description, authorName, publisher, isbn and licenseDetails can be cleared). Sending mediaId or externalUrl replaces the file or link. Changing the file, the link or the licence of a published resource needs rightsConfirmed true again",
+        "properties" : {
+          "authorName" : {
+            "type" : "string"
+          },
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "clear" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "downloadable" : {
+            "type" : "boolean"
+          },
+          "expectedVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "externalUrl" : {
+            "type" : "string"
+          },
+          "gradeLevelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "isbn" : {
+            "type" : "string"
+          },
+          "languageCode" : {
+            "type" : "string"
+          },
+          "licenseDetails" : {
+            "type" : "string"
+          },
+          "licenseType" : {
+            "type" : "string"
+          },
+          "mediaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "publisher" : {
+            "type" : "string"
+          },
+          "resourceType" : {
+            "type" : "string"
+          },
+          "rightsConfirmed" : {
+            "type" : "boolean"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LibraryTakedownRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string"
+          }
+        }
+      },
       "LinkPermissions" : {
         "type" : "object",
         "properties" : {
@@ -43322,6 +45277,14 @@
           }
         },
         "required" : [ "done", "total" ]
+      },
+      "PublishRequest" : {
+        "type" : "object",
+        "properties" : {
+          "rightsConfirmed" : {
+            "type" : "boolean"
+          }
+        }
       },
       "PurposePolicy" : {
         "type" : "object",

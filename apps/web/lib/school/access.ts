@@ -30,6 +30,8 @@ export const SP = {
   calendarManage: "school.calendar.manage",
   moderationManage: "school.moderation.manage",
   safeguardingRead: "school.safeguarding.read",
+  feesRead: "school.fees.read",
+  feesManage: "school.fees.manage",
   timetableManage: "school.timetable.manage",
 } as const;
 
@@ -98,6 +100,7 @@ export type NavId =
   | "safeguarding"
   | "concern"
   | "calendar"
+  | "fees"
   | "timetable"
   | "policies";
 
@@ -139,6 +142,9 @@ export function navItems(access: SchoolAccess, options: NavOptions = {}): NavId[
   if (access.isTeacher || access.isStaff) items.push("concern");
   // The school's calendar: members who work at the school (the API decides who may create what, from its capabilities).
   if (canOpenCalendar(access)) items.push("calendar");
+  // Fees: holders of `school.fees.read` (administrators, bursars, finance managers). The menu hides the item while the school
+  // has the feature off (`useFeesAvailable`): the API answers 403 `fee.feature_disabled` then. Teachers never see balances.
+  if (can(SP.feesRead)) items.push("fees");
   // The timetable: members who work at the school, and only where the school has it on (`GET .../timetable/capabilities`).
   if (options.timetableEnabled && canOpenTimetable(access)) items.push("timetable");
   if (can(SP.policies)) items.push("policies");
@@ -248,6 +254,7 @@ export const NAV_PATH: Record<NavId, string> = {
   safeguarding: "safeguarding",
   concern: "concern",
   calendar: "calendar",
+  fees: "fees",
   timetable: "timetable",
   policies: "policies",
 };
