@@ -161,8 +161,8 @@ class AssessmentEvidenceTest extends GradingTestSupport {
 		UUID result = this.jdbc.queryForObject("select id from assessment_results where assessment_id = ? and student_id = ?", UUID.class, exam, g.a1());
 		assertThat(this.jdbc.queryForObject("select source_type || ':' || source_id || ':' || recorded_by from learning_evidence where student_id = ? and learning_objective_id = ?",
 				String.class, g.a1(), c.first())).isEqualTo("ASSESSMENT_RESULT:" + result + ":" + g.mathsTeacher().userId());
-		// no mastery is written by anything here
-		assertThat(this.jdbc.queryForObject("select count(*) from information_schema.tables where table_name = 'mastery_records'", Integer.class)).isZero();
+		// no mastery is written by anything here (evidence is not mastery: only a teacher writes mastery, through the curriculum module)
+		assertThat(this.jdbc.queryForObject("select count(*) from mastery_records where school_id = ?", Integer.class, g.schoolId())).isZero();
 		// a corrected mark after taking results back replaces the row (same source), it does not add one
 		call(HttpMethod.POST, g.assessments() + "/" + exam + "/unpublish", g.admin(), map("reasonCode", "CORRECTION"), 200);
 		assertThat(evidenceCount(g.schoolId())).isEqualTo(2);

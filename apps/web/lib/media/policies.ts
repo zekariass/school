@@ -27,6 +27,9 @@ export function typeLabels(mimeTypes: readonly string[]): string[] {
     "video/mp4": "MP4",
     "video/quicktime": "MOV",
     "video/webm": "WebM",
+    "audio/mpeg": "MP3",
+    "audio/ogg": "Ogg",
+    "audio/wav": "WAV",
   };
   return mimeTypes.map((m) => names[m] ?? m);
 }

@@ -121,11 +121,16 @@ class LearningEvidenceTest extends CurriculumTestSupport {
 	}
 
 	@Test
-	void noEndpointReadsEvidenceYet() {
-		// evidence is children's data that is never shown to classmates; the read side with its own rules is M16b
+	void onlyTheStudentScopedReadServesEvidence() {
+		// evidence is children's data that is never shown to classmates: since M16b the one read is the student's own
+		// (the student, their teachers and their guardians; MasteryApiTest), nothing else may name it in a path
 		this.handlerMappings.getHandlerMethods().keySet().forEach((info) -> {
 			if (info.getPathPatternsCondition() != null) {
-				info.getPathPatternsCondition().getPatternValues().forEach((path) -> assertThat(path).as(path).doesNotContain("evidence"));
+				info.getPathPatternsCondition().getPatternValues().forEach((path) -> {
+					if (path.contains("evidence")) {
+						assertThat(path).isEqualTo("/api/v1/schools/{schoolId}/curriculum/students/{studentId}/evidence");
+					}
+				});
 			}
 		});
 	}

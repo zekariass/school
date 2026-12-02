@@ -785,6 +785,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(portfolioCases());
 		cases.addAll(timetableCases());
 		cases.addAll(curriculumCases());
+		cases.addAll(curriculumEditorCases());
 		cases.addAll(feesCases());
 		cases.addAll(assignmentCases());
 		cases.addAll(gradingCases());
@@ -3248,8 +3249,14 @@ class AuthorizationMatrixTest {
 	private MvcResult call(Case c, Fixture fixture, Persona persona) throws Exception {
 		MockHttpServletRequestBuilder builder = request(c.method(), c.url().apply(fixture));
 		if (c.body() != null) {
-			builder = builder.contentType(MediaType.APPLICATION_JSON)
-				.content(this.json.writeValueAsString(c.body().apply(fixture)));
+			Object body = c.body().apply(fixture);
+			if (body instanceof CsvBody csv) {
+				// t1 curriculum (M16b): the import takes a CSV file, not JSON
+				builder = builder.contentType("text/csv").content(csv.text().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			}
+			else {
+				builder = builder.contentType(MediaType.APPLICATION_JSON).content(this.json.writeValueAsString(body));
+			}
 		}
 		if (persona != null) {
 			builder = builder.with(persona.bearer());
@@ -3715,6 +3722,217 @@ class AuthorizationMatrixTest {
 				allow(200, PLATFORM_ADMIN)));
 		return cases;
 	}
+
+	// ---- t1 curriculum: the platform editor, adoption, mapping and mastery (M16b) ---------------------------------------
+
+	/** A CSV file as a request body (the import takes text/csv, not JSON). */
+	record CsvBody(String text) {
+	}
+
+	private record MxDraft(UUID version, UUID level, UUID subject, UUID topic, UUID objective) {
+	}
+
+	private static final String CURRICULUM = PLATFORM + "/curriculum";
+
+	private UUID mxSystem(String country) {
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into education_systems (id, country_code, code, name) values (?, ?, ?, 'Matrix system')", id, country,
+				"MX_" + System.nanoTime() + "_" + id.toString().substring(0, 4).toUpperCase());
+		return id;
+	}
+
+	/** A DRAFT (or the given status) version of a fresh international system with one level, subject, topic and objective. */
+	private MxDraft mxVersion(String status, String country) {
+		UUID system = mxSystem(country);
+		UUID version = Ids.newId();
+		this.jdbc.update("insert into curriculum_versions (id, education_system_id, name, version_label, effective_from, status) "
+				+ "values (?, ?, 'Matrix editor', 'v1', current_date - 365, ?)", version, system, status);
+		UUID level = Ids.newId();
+		this.jdbc.update("insert into academic_levels (id, curriculum_version_id, code, name_i18n, sequence) values (?, ?, 'L1', '{\"en\":\"Level 1\"}'::jsonb, 1)", level, version);
+		UUID subject = Ids.newId();
+		this.jdbc.update("insert into curriculum_subjects (id, curriculum_version_id, code, name_i18n) values (?, ?, 'S1', '{\"en\":\"Subject 1\"}'::jsonb)", subject, version);
+		UUID topic = Ids.newId();
+		this.jdbc.update("insert into curriculum_topics (id, curriculum_version_id, curriculum_subject_id, academic_level_id, title_i18n, sequence) "
+				+ "values (?, ?, ?, ?, '{\"en\":\"Counting\"}'::jsonb, 1)", topic, version, subject, level);
+		UUID objective = Ids.newId();
+		this.jdbc.update("insert into learning_objectives (id, curriculum_version_id, curriculum_topic_id, code, description_i18n, sequence) "
+				+ "values (?, ?, ?, 'O1', '{\"en\":\"Count to ten\"}'::jsonb, 1)", objective, version, topic);
+		return new MxDraft(version, level, subject, topic, objective);
+	}
+
+	/** A version of the country of school A, ACTIVE and in force, that school A may adopt. */
+	private UUID mxAdoptable(Fixture f) {
+		String country = this.jdbc.queryForObject("select country_code from schools where id = ?", String.class, f.schoolA());
+		return mxVersion("ACTIVE", country).version();
+	}
+
+	private UUID mxAdoption(Fixture f, boolean open) {
+		UUID adoption = Ids.newId();
+		this.jdbc.update("insert into school_curriculum_adoptions (id, school_id, curriculum_version_id, adopted_from, adopted_to) values (?, ?, ?, current_date - 30, ?)",
+				adoption, f.schoolA(), mxAdoptable(f), open ? null : java.sql.Date.valueOf(java.time.LocalDate.now().minusDays(5)));
+		return adoption;
+	}
+
+	/** School A's maths is mapped to the subject of the shared matrix version and the 8A class teaches it: mastery can be written. */
+	private UUID mxMastery(Fixture f) {
+		UUID version = ensureCurriculum(f);
+		UUID subject = this.jdbc.queryForObject("select id from curriculum_subjects where curriculum_version_id = ?", UUID.class, version);
+		this.jdbc.update("update subjects set curriculum_subject_id = ? where id = ?", subject, f.subjectA());
+		this.jdbc.update("insert into class_subjects (class_id, subject_id, school_id) values (?, ?, ?) on conflict do nothing", f.class8A(), f.subjectA(), f.schoolA());
+		return this.jdbc.queryForObject("select id from learning_objectives where curriculum_version_id = ?", UUID.class, version);
+	}
+
+	List<Case> curriculumEditorCases() {
+		List<Case> cases = new ArrayList<>();
+		Name[] platformOnly = { PLATFORM_ADMIN };
+		// --- the platform editor: platform.curriculum.manage (platform administrators only; a country, organization or school
+		// administrator and everybody else gets 403)
+		cases.add(new Case("GET platform curriculum systems", HttpMethod.GET, (f) -> CURRICULUM + "/systems", null, allow(200, platformOnly)));
+		cases.add(new Case("POST platform curriculum system", HttpMethod.POST, (f) -> CURRICULUM + "/systems",
+				(f) -> Map.of("code", "MXSYS_" + System.nanoTime(), "name", "Matrix system"), allow(201, platformOnly)));
+		cases.add(new Case("PATCH platform curriculum system", HttpMethod.PATCH, (f) -> CURRICULUM + "/systems/" + mxSystem(null),
+				(f) -> Map.of("name", "Matrix renamed"), allow(200, platformOnly)));
+		cases.add(new Case("GET platform curriculum version", HttpMethod.GET, (f) -> CURRICULUM + "/versions/" + ensureCurriculum(f), null,
+				allow(200, platformOnly)));
+		cases.add(new Case("POST platform curriculum version", HttpMethod.POST, (f) -> CURRICULUM + "/versions",
+				(f) -> Map.of("educationSystemId", mxSystem(null), "name", "Matrix draft", "versionLabel", "m1", "effectiveFrom", "2026-01-01"),
+				allow(201, platformOnly)));
+		cases.add(new Case("POST platform curriculum version clone", HttpMethod.POST,
+				(f) -> CURRICULUM + "/versions/" + mxVersion("DRAFT", null).version() + "/clone",
+				(f) -> Map.of("versionLabel", "clone-" + System.nanoTime(), "effectiveFrom", "2027-01-01"), allow(201, platformOnly)));
+		cases.add(new Case("PATCH platform curriculum version", HttpMethod.PATCH, (f) -> CURRICULUM + "/versions/" + mxVersion("DRAFT", null).version(),
+				(f) -> Map.of("name", "Matrix renamed"), allow(200, platformOnly)));
+		cases.add(new Case("POST platform curriculum version activate", HttpMethod.POST,
+				(f) -> CURRICULUM + "/versions/" + mxVersion("DRAFT", null).version() + "/activate", (f) -> Map.of(), allow(200, platformOnly)));
+		cases.add(new Case("POST platform curriculum version retire", HttpMethod.POST,
+				(f) -> CURRICULUM + "/versions/" + mxVersion("ACTIVE", null).version() + "/retire", (f) -> Map.of(), allow(200, platformOnly)));
+		cases.add(new Case("DELETE platform curriculum version", HttpMethod.DELETE, (f) -> CURRICULUM + "/versions/" + mxVersion("DRAFT", null).version(),
+				null, allow(204, platformOnly)));
+		cases.add(new Case("GET platform curriculum levels", HttpMethod.GET, (f) -> CURRICULUM + "/versions/" + ensureCurriculum(f) + "/levels", null,
+				allow(200, platformOnly)));
+		cases.add(new Case("GET platform curriculum subjects", HttpMethod.GET, (f) -> CURRICULUM + "/versions/" + ensureCurriculum(f) + "/subjects", null,
+				allow(200, platformOnly)));
+		cases.add(new Case("GET platform curriculum topics", HttpMethod.GET, (f) -> CURRICULUM + "/versions/" + ensureCurriculum(f) + "/topics", null,
+				allow(200, platformOnly)));
+		cases.add(new Case("GET platform curriculum objectives", HttpMethod.GET, (f) -> {
+			UUID version = ensureCurriculum(f);
+			return CURRICULUM + "/versions/" + version + "/objectives?topicId=" + curriculumTopicA(version);
+		}, null, allow(200, platformOnly)));
+		// the content of a draft
+		cases.add(new Case("POST platform curriculum level", HttpMethod.POST, (f) -> CURRICULUM + "/versions/" + mxVersion("DRAFT", null).version() + "/levels",
+				(f) -> Map.of("code", "L2", "name", Map.of("en", "Level 2"), "sequence", 2), allow(201, platformOnly)));
+		cases.add(new Case("PATCH platform curriculum level", HttpMethod.PATCH, (f) -> CURRICULUM + "/levels/" + mxVersion("DRAFT", null).level(),
+				(f) -> Map.of("sequence", 3), allow(204, platformOnly)));
+		cases.add(new Case("DELETE platform curriculum level", HttpMethod.DELETE, (f) -> {
+			MxDraft d = mxVersion("DRAFT", null);
+			UUID spare = Ids.newId();
+			this.jdbc.update("insert into academic_levels (id, curriculum_version_id, code, name_i18n, sequence) values (?, ?, 'L9', '{\"en\":\"Spare\"}'::jsonb, 9)", spare, d.version());
+			return CURRICULUM + "/levels/" + spare;
+		}, null, allow(204, platformOnly)));
+		cases.add(new Case("POST platform curriculum subject", HttpMethod.POST, (f) -> CURRICULUM + "/versions/" + mxVersion("DRAFT", null).version() + "/subjects",
+				(f) -> Map.of("code", "S2", "name", Map.of("en", "Subject 2")), allow(201, platformOnly)));
+		cases.add(new Case("PATCH platform curriculum subject", HttpMethod.PATCH, (f) -> CURRICULUM + "/subjects/" + mxVersion("DRAFT", null).subject(),
+				(f) -> Map.of("name", Map.of("en", "Renamed")), allow(204, platformOnly)));
+		cases.add(new Case("DELETE platform curriculum subject", HttpMethod.DELETE, (f) -> {
+			MxDraft d = mxVersion("DRAFT", null);
+			UUID spare = Ids.newId();
+			this.jdbc.update("insert into curriculum_subjects (id, curriculum_version_id, code, name_i18n) values (?, ?, 'S9', '{\"en\":\"Spare\"}'::jsonb)", spare, d.version());
+			return CURRICULUM + "/subjects/" + spare;
+		}, null, allow(204, platformOnly)));
+		cases.add(new Case("POST platform curriculum topic", HttpMethod.POST, (f) -> {
+			MxDraft d = mxVersion("DRAFT", null);
+			this.mxTopicDraft.set(d);
+			return CURRICULUM + "/versions/" + d.version() + "/topics";
+		}, (f) -> {
+			MxDraft d = this.mxTopicDraft.get();
+			return Map.of("subjectId", d.subject(), "levelId", d.level(), "title", Map.of("en", "Matrix topic"), "sequence", 5);
+		}, allow(201, platformOnly)));
+		cases.add(new Case("PATCH platform curriculum topic", HttpMethod.PATCH, (f) -> CURRICULUM + "/topics/" + mxVersion("DRAFT", null).topic(),
+				(f) -> Map.of("sequence", 4), allow(204, platformOnly)));
+		cases.add(new Case("DELETE platform curriculum topic", HttpMethod.DELETE, (f) -> {
+			MxDraft d = mxVersion("DRAFT", null);
+			this.jdbc.update("delete from learning_objectives where id = ?", d.objective());
+			return CURRICULUM + "/topics/" + d.topic();
+		}, null, allow(204, platformOnly)));
+		cases.add(new Case("POST platform curriculum objective", HttpMethod.POST, (f) -> {
+			MxDraft d = mxVersion("DRAFT", null);
+			this.mxTopicDraft.set(d);
+			return CURRICULUM + "/versions/" + d.version() + "/objectives";
+		}, (f) -> Map.of("topicId", this.mxTopicDraft.get().topic(), "description", Map.of("en", "Matrix objective"), "sequence", 5),
+				allow(201, platformOnly)));
+		cases.add(new Case("PATCH platform curriculum objective", HttpMethod.PATCH, (f) -> CURRICULUM + "/objectives/" + mxVersion("DRAFT", null).objective(),
+				(f) -> Map.of("sequence", 4), allow(204, platformOnly)));
+		cases.add(new Case("DELETE platform curriculum objective", HttpMethod.DELETE, (f) -> CURRICULUM + "/objectives/" + mxVersion("DRAFT", null).objective(),
+				null, allow(204, platformOnly)));
+		cases.add(new Case("POST platform curriculum import (dry run)", HttpMethod.POST,
+				(f) -> CURRICULUM + "/versions/" + mxVersion("DRAFT", null).version() + "/import?dryRun=true",
+				(f) -> new CsvBody("type,code,label_en\nLEVEL,IMP1,Imported level\n"), allow(200, platformOnly)));
+		cases.add(new Case("GET platform curriculum import runs", HttpMethod.GET, (f) -> CURRICULUM + "/versions/" + ensureCurriculum(f) + "/imports", null,
+				allow(200, platformOnly)));
+
+		// --- a school's adoption and mapping: school.curriculum.manage over school A (404 for somebody who cannot see the school,
+		// 403 for a member without the permission, 403 while the feature is off)
+		Name[] browsers = { PLATFORM_ADMIN, COUNTRY_ADMIN_ET, ORG_ADMIN, SCHOOL_ADMIN_A, TEACHER_LEAD_A, TEACHER_SUBJECT_A, TEACHER_OTHER_A };
+		Name[] seeButCannotBrowse = { CAMPUS_ADMIN_A, STUDENT_A1, STUDENT_A2, STUDENT_FORMER_A };
+		Map<Name, Integer> browse = merge(allow(200, browsers), allow(403, seeButCannotBrowse));
+		Name[] managers = MANAGERS_OF_SCHOOL_A;
+		Name[] seeButCannotManage = { CAMPUS_ADMIN_A, TEACHER_LEAD_A, TEACHER_SUBJECT_A, TEACHER_OTHER_A, STUDENT_A1, STUDENT_A2, STUDENT_FORMER_A };
+		cases.add(new Case("GET curriculum adoptions", HttpMethod.GET, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/adoptions");
+		}, null, browse, 404));
+		cases.add(new Case("POST curriculum adoption", HttpMethod.POST, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/adoptions");
+		}, (f) -> Map.of("versionId", mxAdoptable(f)), merge(allow(201, managers), allow(403, seeButCannotManage)), 404));
+		cases.add(new Case("POST end a curriculum adoption", HttpMethod.POST, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/adoptions/" + mxAdoption(f, true) + "/end");
+		}, (f) -> Map.of(), merge(allow(200, managers), allow(403, seeButCannotManage)), 404));
+		cases.add(new Case("GET curriculum education systems of a school", HttpMethod.GET, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/education-systems");
+		}, null, browse, 404));
+		cases.add(new Case("PUT curriculum education system of a school", HttpMethod.PUT, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/education-system");
+		}, (f) -> Map.of(), merge(allow(200, managers), allow(403, seeButCannotManage)), 404));
+		cases.add(new Case("GET curriculum mappings", HttpMethod.GET, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/mappings");
+		}, null, browse, 404));
+		cases.add(new Case("PUT curriculum grade level mapping", HttpMethod.PUT, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/mappings/grade-levels/" + f.gradeA());
+		}, (f) -> Map.of(), merge(allow(204, managers), allow(403, seeButCannotManage)), 404));
+		cases.add(new Case("PUT curriculum subject mapping", HttpMethod.PUT, (f) -> {
+			ensureCurriculum(f);
+			return curriculumUrl(f, "/mappings/subjects/" + f.subjectA());
+		}, (f) -> Map.of(), merge(allow(204, managers), allow(403, seeButCannotManage)), 404));
+
+		// --- mastery: only a teacher of the student for that subject writes (403 for every other member, administrators
+		// included; 404 for somebody who cannot see the school); only the student, their teachers and their ACTIVE guardians read
+		Name[] teachersOfA1 = { TEACHER_LEAD_A, TEACHER_SUBJECT_A };
+		Name[] members = { PLATFORM_ADMIN, COUNTRY_ADMIN_ET, ORG_ADMIN, SCHOOL_ADMIN_A, CAMPUS_ADMIN_A, TEACHER_OTHER_A, STUDENT_A1, STUDENT_A2,
+				STUDENT_FORMER_A };
+		cases.add(new Case("POST curriculum mastery", HttpMethod.POST, (f) -> {
+			mxMastery(f);
+			return curriculumUrl(f, "/mastery");
+		}, (f) -> Map.of("studentId", this.personas.get(STUDENT_A1).userId(), "objectiveId", mxMastery(f), "level", "DEVELOPING"),
+				merge(allow(201, teachersOfA1), allow(403, members)), 404));
+		Name[] readers = { TEACHER_LEAD_A, TEACHER_SUBJECT_A, STUDENT_A1, GUARDIAN_A1 };
+		cases.add(new Case("GET student curriculum mastery", HttpMethod.GET, (f) -> {
+			mxMastery(f);
+			return curriculumUrl(f, "/students/" + this.personas.get(STUDENT_A1).userId() + "/mastery");
+		}, null, allow(200, readers), 404));
+		cases.add(new Case("GET student curriculum evidence", HttpMethod.GET, (f) -> {
+			mxMastery(f);
+			return curriculumUrl(f, "/students/" + this.personas.get(STUDENT_A1).userId() + "/evidence");
+		}, null, allow(200, readers), 404));
+		return cases;
+	}
+
+	private final java.util.concurrent.atomic.AtomicReference<MxDraft> mxTopicDraft = new java.util.concurrent.atomic.AtomicReference<>();
 
 	// ---- t6 governance: retention policies, legal holds, data-subject requests (M21a) ------------------------------------
 
