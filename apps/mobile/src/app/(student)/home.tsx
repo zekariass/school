@@ -11,6 +11,7 @@ import { PlaceholderScreen } from '@/components/placeholder-screen';
 import { ProblemBanner } from '@/components/problem-banner';
 import { PushPromptCard } from '@/components/push-prompt-card';
 import { TabHeader } from '@/components/tab-header';
+import { MyLessonsEntry } from '@/components/timetable/entries';
 import { EmptyState, Screen, Text } from '@/components/ui';
 import { useMe } from '@/lib/auth/use-me';
 import { teacherNames } from '@/lib/people/classes';
@@ -59,6 +60,7 @@ function StudentHome() {
       <StudentScanEntry />
       <CalendarEntry />
       <PortfolioEntry />
+      <MyLessonsEntry />
 
       {classes.isPending ? (
         <View style={{ paddingVertical: spacing[8] }}>
