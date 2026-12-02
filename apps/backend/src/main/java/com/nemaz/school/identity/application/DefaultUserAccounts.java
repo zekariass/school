@@ -184,6 +184,7 @@ class DefaultUserAccounts implements UserAccounts {
 			this.credentials.save(credential);
 		}
 		this.tokens.revokeAll(userId, null, "PASSWORD_CHANGED");
+		this.snapshots.evictAfterCommit(userId);
 		this.events.publishEvent(
 				new SignInMethodChanged(Ids.newId(), userId, SignInMethodChanged.Change.PASSWORD_RESET_BY_ADMIN));
 	}

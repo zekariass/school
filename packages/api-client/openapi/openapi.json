@@ -24897,6 +24897,57 @@
         "tags" : [ "library" ]
       }
     },
+    "/api/v1/schools/{schoolId}/login-codes/bulk" : {
+      "post" : {
+        "operationId" : "issueLoginCodesForClasses",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BulkCodesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ClassSheet"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Issue new login codes for every ACTIVE student of several classes (all-or-none; a student in more than one class gets one code, on the first class that names them); their previous live codes are revoked. The plaintext codes are in this response only, with Cache-Control: no-store",
+        "tags" : [ "student-login-codes" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/messaging/capabilities" : {
       "get" : {
         "operationId" : "getMessagingCapabilities",
@@ -28382,6 +28433,187 @@
         },
         "summary" : "Record that the caller saw the post (once per viewer). Only a count is ever returned (seenCount), to the author and the class's staff; names are never exposed",
         "tags" : [ "feed" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/rollovers" : {
+      "get" : {
+        "operationId" : "listRollovers",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RolloverJobView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's latest rollover jobs, newest first (a short list, no paging)",
+        "tags" : [ "year-end-rollover" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/rollovers/preview" : {
+      "post" : {
+        "operationId" : "previewRollover",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PreviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RolloverPreview"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Dry run of the move from one academic year to the next: which classes of the new year are created or reused, where every student goes, who graduates, repeats or is skipped, and what needs attention. Stores a job (replacing an older uncommitted preview of the same two years); nothing else changes",
+        "tags" : [ "year-end-rollover" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/rollovers/{jobId}" : {
+      "get" : {
+        "operationId" : "getRollover",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RolloverJobView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One rollover job: its status, the planned totals and what it has done so far",
+        "tags" : [ "year-end-rollover" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/rollovers/{jobId}/commit" : {
+      "post" : {
+        "operationId" : "commitRollover",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RolloverJobView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Carry out a previewed rollover (409 rollover.plan_changed when the school's data no longer gives the preview's plan). Repeating the call is safe: a finished job answers with its result, an interrupted one resumes; no class or membership is duplicated",
+        "tags" : [ "year-end-rollover" ]
       }
     },
     "/api/v1/schools/{schoolId}/safeguarding/capability" : {
@@ -38625,6 +38857,33 @@
         },
         "required" : [ "alreadyAssigned", "assigned", "considered" ]
       },
+      "BulkCodesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "classIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          },
+          "ttlDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Days the codes stay valid (1-730); default setting students.login_code.ttl_days",
+            "maximum" : 730,
+            "minimum" : 1
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "QR, TEXT or BOTH (default TEXT)",
+            "enum" : [ "QR", "TEXT", "BOTH" ]
+          }
+        },
+        "required" : [ "classIds" ]
+      },
       "CalendarCancelRequest" : {
         "type" : "object",
         "properties" : {
@@ -39724,6 +39983,29 @@
         },
         "required" : [ "classes", "schoolId", "schoolName", "schoolSlug", "status" ]
       },
+      "ClassOverride" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "Name of the class the promoted students go to (default: the source name with its grade prefix moved up)"
+          },
+          "skip" : {
+            "type" : "boolean",
+            "description" : "Leave this class and its students out of the rollover"
+          },
+          "sourceClassId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "targetGradeLevelId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Promote to this grade level instead of the next one"
+          }
+        },
+        "required" : [ "sourceClassId" ]
+      },
       "ClassPoints" : {
         "type" : "object",
         "properties" : {
@@ -39758,6 +40040,25 @@
           }
         },
         "required" : [ "academicYearId", "classId", "settings", "students" ]
+      },
+      "ClassSheet" : {
+        "type" : "object",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "className" : {
+            "type" : "string"
+          },
+          "codes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IssuedCode"
+            }
+          }
+        },
+        "required" : [ "classId", "className", "codes" ]
       },
       "ClassTeacher" : {
         "type" : "object",
@@ -40035,6 +40336,24 @@
           }
         },
         "required" : [ "email", "sms", "smsBlockedByProvider" ]
+      },
+      "Conflict" : {
+        "type" : "object",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string",
+            "description" : "CLASS_NO_GRADE_LEVEL, MULTIPLE_CLASSES, HELD_BACK_NOT_FOUND, OVERRIDE_UNKNOWN_CLASS"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "code" ]
       },
       "ConsentItem" : {
         "type" : "object",
@@ -47585,6 +47904,10 @@
           "middleName" : {
             "type" : "string"
           },
+          "mustChangePassword" : {
+            "type" : "boolean",
+            "description" : "An administrator chose the password and the owner has not changed it yet: show the change-password screen first (PUT /me/password); while the platform enforces it, every other call but GET /me answers 403 auth.password_change_required"
+          },
           "phone" : {
             "type" : "string"
           },
@@ -47618,7 +47941,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "accountType", "countries", "country", "displayName", "emailVerified", "givenName", "hasPassword", "id", "memberships", "phoneVerified", "roleAssignments", "scopes", "status" ]
+        "required" : [ "accountType", "countries", "country", "displayName", "emailVerified", "givenName", "hasPassword", "id", "memberships", "mustChangePassword", "phoneVerified", "roleAssignments", "scopes", "status" ]
       },
       "MediaResponse" : {
         "type" : "object",
@@ -49011,6 +49334,118 @@
         },
         "required" : [ "code", "name" ]
       },
+      "PlanTotals" : {
+        "type" : "object",
+        "properties" : {
+          "classesToCreate" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "classesToReuse" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "conflicts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "graduating" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "heldBack" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "promoted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skippedStudents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sourceClasses" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "classesToCreate", "classesToReuse", "conflicts", "graduating", "heldBack", "promoted", "skippedStudents", "sourceClasses" ]
+      },
+      "PlannedClass" : {
+        "type" : "object",
+        "properties" : {
+          "gradeLevelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "gradeLevelName" : {
+            "type" : "string"
+          },
+          "moves" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlannedMove"
+            }
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "skipReason" : {
+            "type" : "string",
+            "description" : "For SKIPPED: CLASS_ARCHIVED, SKIPPED_BY_REQUEST or NO_GRADE_LEVEL"
+          },
+          "skippedStudents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SkippedStudent"
+            }
+          },
+          "sourceClassId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "PLANNED, EMPTY (no student to move) or SKIPPED"
+          }
+        },
+        "required" : [ "moves", "name", "skippedStudents", "sourceClassId", "status" ]
+      },
+      "PlannedMove" : {
+        "type" : "object",
+        "properties" : {
+          "existingClassId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "A class of the next year that already exists and will be reused; absent when the rollover creates it"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "PROMOTE", "REPEAT", "GRADUATE" ]
+          },
+          "studentIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "targetClassName" : {
+            "type" : "string",
+            "description" : "Name of the class in the next year; absent for GRADUATE"
+          },
+          "targetGradeLevelId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Absent for GRADUATE"
+          },
+          "targetGradeLevelName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "studentIds" ]
+      },
       "PlatformDataRequest" : {
         "type" : "object",
         "properties" : {
@@ -50337,6 +50772,42 @@
         },
         "required" : [ "categories" ]
       },
+      "PreviewRequest" : {
+        "type" : "object",
+        "properties" : {
+          "classOverrides" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ClassOverride"
+            },
+            "maxItems" : 500,
+            "minItems" : 0
+          },
+          "copyLeadTeacher" : {
+            "type" : "boolean",
+            "description" : "Give the next year's class the old class's ACTIVE lead teacher (default false: teachers are not carried over)"
+          },
+          "fromYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "heldBackStudentIds" : {
+            "type" : "array",
+            "description" : "Students (user ids) who repeat their grade instead of moving up",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 5000,
+            "minItems" : 0
+          },
+          "toYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "fromYearId", "toYearId" ]
+      },
       "PreviewRow" : {
         "type" : "object",
         "properties" : {
@@ -51520,6 +51991,129 @@
           }
         },
         "required" : [ "type" ]
+      },
+      "RolloverJobView" : {
+        "type" : "object",
+        "properties" : {
+          "completedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "copyLeadTeacher" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fromYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastErrorCode" : {
+            "type" : "string",
+            "description" : "Why the last attempt stopped (a code), while the job is COMMITTING; commit again to resume"
+          },
+          "planned" : {
+            "$ref" : "#/components/schemas/PlanTotals"
+          },
+          "result" : {
+            "$ref" : "#/components/schemas/RolloverResult"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PREVIEWED", "COMMITTING", "COMPLETED", "CANCELLED" ]
+          },
+          "toYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "copyLeadTeacher", "createdAt", "fromYearId", "id", "planned", "result", "status", "toYearId" ]
+      },
+      "RolloverPlan" : {
+        "type" : "object",
+        "properties" : {
+          "classes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlannedClass"
+            }
+          },
+          "conflicts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Conflict"
+            }
+          },
+          "fingerprint" : {
+            "type" : "string",
+            "description" : "SHA-256 over the planned moves; the commit refuses to run when the data no longer gives it"
+          },
+          "totals" : {
+            "$ref" : "#/components/schemas/PlanTotals"
+          }
+        },
+        "required" : [ "classes", "conflicts", "fingerprint", "totals" ]
+      },
+      "RolloverPreview" : {
+        "type" : "object",
+        "properties" : {
+          "fromYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "jobId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "plan" : {
+            "$ref" : "#/components/schemas/RolloverPlan"
+          },
+          "toYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "fromYearId", "jobId", "plan", "toYearId" ]
+      },
+      "RolloverResult" : {
+        "type" : "object",
+        "properties" : {
+          "classesCreated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "classesReused" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "graduated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "heldBack" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "promoted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sourceClassesDone" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "classesCreated", "classesReused", "graduated", "heldBack", "promoted", "sourceClassesDone" ]
       },
       "RosterStudent" : {
         "type" : "object",
@@ -52866,6 +53460,20 @@
           }
         },
         "required" : [ "digestMode", "timezone" ]
+      },
+      "SkippedStudent" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "description" : "NOT_ENROLLED (withdrawn, transferred, graduated) or MULTIPLE_CLASSES (in two classes of the year)"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "reason", "studentId" ]
       },
       "StaffConsentRequest" : {
         "type" : "object",

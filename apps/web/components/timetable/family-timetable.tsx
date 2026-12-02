@@ -9,6 +9,7 @@ import { SelectField } from "@/components/school/fields";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { familyKeys, fetchMyChildren } from "@/lib/family/queries";
+import { withActiveSchools } from "@/lib/family/schools";
 import { fetchCapabilities, TIMETABLE_GC_MS, tk } from "@/lib/timetable/queries";
 import { startDate } from "@/lib/timetable/week";
 import { useCapabilitiesOf, useToday } from "./use-timetable";
@@ -27,7 +28,7 @@ export function FamilyTimetable({ initialDate, studentId }: { initialDate?: stri
 
   if (children.isPending) return <LoadingRows rows={3} />;
   if (children.isError) return <ErrorNotice message={errorMessage(children.error, t("loadFailed"))} onRetry={() => void children.refetch()} />;
-  const eligible = children.data.children.filter((c) => c.permissions.canViewAcademics && c.schools.length > 0);
+  const eligible = children.data.children.map(withActiveSchools).filter((c) => c.permissions.canViewAcademics && c.schools.length > 0);
   if (eligible.length === 0) return <EmptyNotice icon={CalendarClockIcon}>{t("none")}</EmptyNotice>;
   const child = eligible.find((c) => c.studentId === childId) ?? eligible[0]!;
   const school = child.schools.find((s) => s.schoolId === schoolId) ?? child.schools[0]!;

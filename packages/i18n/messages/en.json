@@ -263,6 +263,8 @@
     "library": "Library",
     "grading": "Grading",
     "grades": "Results",
+    "idcards": "ID cards",
+    "idcard": "ID card",
     "curriculum": "Curriculum"
   },
   "locale": {
@@ -4992,7 +4994,11 @@
         "gender": "Gender",
         "admission": "Admitted",
         "left": "Left",
-        "basicNote": "You can see this student's name and picture. More details are only visible to their teachers and school administrators."
+        "basicNote": "You can see this student's name and picture. More details are only visible to their teachers and school administrators.",
+        "markTransferred": "Mark as transferred",
+        "reinstate": "Reinstate",
+        "transferredNote": "This student was marked as transferred. Their class places, login codes and cards have ended.",
+        "transferredNoteOn": "This student left on {date} and was marked as transferred. Their class places, login codes and cards have ended."
       },
       "withdraw": {
         "title": "Withdraw {name}?",
@@ -5315,7 +5321,8 @@
       "sectionsLabel": "Sections",
       "groupCount": "{count, plural, one {# setting} other {# settings}}, {own} set for your school",
       "ownCount": "{count} set for your school",
-      "numbersLink": "Your numbers"
+      "numbersLink": "Your numbers",
+      "studentNumbersLink": "Student numbers"
     },
     "numbers": {
       "title": "Your numbers",
@@ -10799,6 +10806,315 @@
         }
       }
     },
+    "idcards": {
+      "title": "ID cards",
+      "subtitle": "Student and staff cards: print them, replace a lost one and keep the templates.",
+      "featureOff": "ID cards and student numbers aren't switched on for this school.",
+      "loadFailed": "We couldn't load the ID cards.",
+      "tabs": {
+        "label": "ID card sections",
+        "cards": "Cards",
+        "batch": "Print a batch",
+        "templates": "Templates"
+      },
+      "field": {
+        "NAME": "Name",
+        "CLASS": "Class",
+        "STUDENT_NUMBER": "Student number",
+        "JOB_TITLE": "Job title",
+        "CARD_NO": "Card number",
+        "VALID_UNTIL": "Valid until",
+        "SCHOOL_NAME": "School name"
+      },
+      "accent": {
+        "PRIMARY": "Brand colour",
+        "ACCENT": "Soft brand colour",
+        "NEUTRAL": "Neutral grey"
+      },
+      "face": {
+        "photoAlt": "Photo of {name}",
+        "qrLabel": "QR code of the ID card of {name}",
+        "qrCaption": "Scan to check in"
+      },
+      "card": {
+        "title": "ID card",
+        "intro": "The school's printed ID card. Its QR code is the attendance code: a teacher scans it to mark the student present. The student number is only printed on the card, never in the QR code.",
+        "loadFailed": "We couldn't load the card.",
+        "none": "No ID card has been issued.",
+        "state": {
+          "ACTIVE": "Valid",
+          "EXPIRED": "Expired",
+          "REPLACED": "Replaced",
+          "REVOKED": "Revoked"
+        },
+        "reason": {
+          "LOST": "lost",
+          "DAMAGED": "damaged",
+          "REPLACED": "replaced",
+          "LEFT_SCHOOL": "left the school",
+          "TRANSFERRED": "transferred",
+          "SUSPECTED_COPY": "possible copy",
+          "OTHER": "other reason"
+        },
+        "issuedOn": "Issued {date}",
+        "validUntil": "Valid until {date}",
+        "printedOn": "Printed {date}",
+        "notPrinted": "Not printed yet",
+        "endedOn": "Ended {date}: {reason}",
+        "photoTitle": "Photo for the card",
+        "photoHint": "Used on the card only. It is kept in the school's record and is not shown anywhere else.",
+        "photoAlt": "ID photo of {name}",
+        "photoChoose": "Choose a photo",
+        "photoChange": "Change the photo",
+        "photoRemove": "Remove the photo",
+        "photoSaved": "The photo was saved.",
+        "noPhoto": "No photo",
+        "issue": "Issue card",
+        "replace": "Replace card",
+        "revoke": "Revoke card",
+        "revoked": "The card was revoked.",
+        "reasonLabel": "Reason",
+        "revokeTitle": "Revoke the card of {name}?",
+        "revokeBody": "The next scan of this card is refused and logged, and the person is sent to the office. This cannot be undone: you can issue a new card afterwards.",
+        "revokeConfirm": "Revoke",
+        "replaceTitle": "Replace the card of {name}?",
+        "replaceBody": "The current card stops working and a new one is made with the same photo. The new QR code is shown once.",
+        "replaceConfirm": "Replace",
+        "failed": "We couldn't complete this.",
+        "needsActive": "Only people who are active in the school can have a card.",
+        "template": "Template",
+        "noTemplate": "There is no card template yet.",
+        "goTemplates": "Create a template",
+        "issued": {
+          "title": "New card for {name}",
+          "validUntil": "Valid until {date}.",
+          "noEnd": "The card has no end date.",
+          "warning": "This QR code is shown only now. Print the card before you close this window: nobody can see it again.",
+          "qrLabel": "QR code of the ID card of {name}. A teacher scans it with the School app to mark the person present.",
+          "noQr": "This card's template shows no QR code. You can print it from the batch page.",
+          "print": "Print this card",
+          "done": "Done"
+        }
+      },
+      "batch": {
+        "title": "Print a batch",
+        "intro": "Make the cards of a whole class at once: every active student without a card gets one (at most {max} students). The QR codes are shown on the print page only.",
+        "classesFailed": "We couldn't load the classes.",
+        "noTemplate": "Create a student card template first (Templates tab).",
+        "class": "Class",
+        "classPlaceholder": "Choose a class",
+        "template": "Template",
+        "templateHint": "Leave on the newest to use the school's newest active template.",
+        "newestTemplate": "The newest template",
+        "replaceLabel": "Also replace the cards students already have",
+        "replaceHint": "Their current cards stop working at once.",
+        "nothingNew": "Everybody in this class already has a card. Tick the box to replace them.",
+        "failed": "We couldn't make the cards.",
+        "generate": "Make the cards",
+        "confirmTitle": "Make the cards of {class}?",
+        "confirmBody": "Every active student without a card gets one. The QR codes are shown once, on the next page: print them there.",
+        "confirmReplaceBody": "Every student in the class gets a new card and the cards they have now stop working at once. The QR codes are shown once, on the next page: print them there.",
+        "confirm": "Make the cards"
+      },
+      "list": {
+        "title": "All cards",
+        "intro": "Every card of the school with its state. A QR code is never shown here.",
+        "kindLabel": "Whose",
+        "kind": {
+          "ALL": "Students and staff",
+          "STUDENT": "Students",
+          "STAFF": "Staff"
+        },
+        "stateLabel": "State",
+        "state": {
+          "ACTIVE": "Valid",
+          "EXPIRED": "Expired",
+          "REPLACED": "Replaced",
+          "REVOKED": "Revoked",
+          "ALL": "All"
+        },
+        "loadFailed": "We couldn't load the cards.",
+        "empty": "There are no cards here yet. Print a batch for a class, or issue a card on a student's page.",
+        "revokedToast": "The card was revoked.",
+        "staffTag": "Staff",
+        "endsSoon": "Ends soon",
+        "printed": "Printed",
+        "notPrinted": "Not printed",
+        "openStudent": "Open student",
+        "revokeFor": "Revoke the card of {name}"
+      },
+      "templates": {
+        "title": "Card templates",
+        "intro": "How a card looks: which lines it shows, its accent, the logo, the photo and the QR code. The choices are fixed, so every card of the school looks the same.",
+        "new": "New template",
+        "loadFailed": "We couldn't load the templates.",
+        "empty": "No template yet. Make one to issue cards.",
+        "active": "In use",
+        "inactive": "Not in use",
+        "kind": {
+          "STUDENT": "Student card",
+          "STAFF": "Staff card"
+        },
+        "summary": "{months} months · {accent}",
+        "withPhoto": "photo",
+        "withQr": "QR code",
+        "edit": "Edit",
+        "editFor": "Edit the template {name}",
+        "saved": "The template was saved.",
+        "created": "The template was created.",
+        "failed": "We couldn't save the template.",
+        "editTitle": "Edit the template",
+        "newTitle": "New template",
+        "dialogIntro": "Choose what the card shows. Cards already issued keep working; a new print uses the changed template.",
+        "save": "Save",
+        "create": "Create",
+        "name": "Name",
+        "kindLabel": "For",
+        "validity": "Valid for (months)",
+        "validityHint": "From the day the card is issued. {min} to {max} months; empty is {default}.",
+        "fields": "Lines on the card",
+        "accent": "Accent",
+        "accentHint": "The colour of the band at the top, from the school's theme.",
+        "showLogo": "Show the school's logo",
+        "showsPhoto": "Show the photo",
+        "showsQr": "Show the QR code",
+        "showsQrHint": "Without a QR code the card is for the eye only: it cannot check anyone in.",
+        "activeLabel": "In use",
+        "activeHint": "A template that is not in use is not offered when a card is issued.",
+        "errors": {
+          "name": {
+            "required": "Enter a name.",
+            "long": "Use at most {max} characters."
+          },
+          "validity": "Enter a whole number of months from {min} to {max}.",
+          "fields": "Choose at least one line."
+        }
+      },
+      "numbers": {
+        "back": "Back to settings",
+        "title": "Student numbers",
+        "subtitle": "How the school numbers its students, and a number for the students who have none.",
+        "loadFailed": "We couldn't load the student numbers.",
+        "activeTitle": "The format in use",
+        "noneActive": "No format is in use, so new students get no number. Choose one below.",
+        "campusFormat": "Campus",
+        "schoolFormat": "Whole school",
+        "next": "Next number:",
+        "deactivate": "Stop using it",
+        "deactivated": "The format is no longer used.",
+        "deactivateTitle": "Stop using this format?",
+        "deactivateBody": "New students will get no number until you choose another format. Numbers already given stay as they are.",
+        "history": "Earlier formats ({count})",
+        "failed": "We couldn't complete this.",
+        "partPrefix": "prefix {prefix}",
+        "partNoPrefix": "no prefix",
+        "partYear": "with the year",
+        "partNoYear": "without the year",
+        "partWidth": "{width} digits",
+        "partCheck": "check digit",
+        "partNoCheck": "no check digit",
+        "partYearly": "starts again each year",
+        "partNever": "never starts again",
+        "newTitle": "Choose a format",
+        "newIntro": "A new format replaces the one in use; the sequence goes on and a number is never used twice. Numbers already given are not changed.",
+        "prefix": "Prefix",
+        "prefixHint": "Letters and digits, up to {max}. Can be empty.",
+        "width": "Digits of the sequence",
+        "widthHint": "{min} to {max}.",
+        "includeYear": "Put the admission year in the number",
+        "includeYearHint": "Two digits, such as 26.",
+        "checkDigit": "Add a check digit",
+        "checkDigitHint": "One digit at the end that catches a mistyped number.",
+        "reset": "The sequence",
+        "resetPolicy": {
+          "NEVER": "Goes on for ever",
+          "YEARLY": "Starts again each year"
+        },
+        "campus": "Applies to",
+        "campusHint": "A campus's own format wins over the school's.",
+        "wholeSchool": "The whole school",
+        "replaces": "This replaces the format now in use for the same place.",
+        "previewTitle": "Examples for {year}",
+        "previewNote": "Nothing was saved. The numbers go on from the last one given.",
+        "preview": "Show examples",
+        "activate": "Use this format",
+        "activateTitle": "Use this format?",
+        "activateBody": "New students get a number in this format.",
+        "activateReplaceBody": "New students get a number in this format. The format now in use stops, and the sequence goes on from the last number given.",
+        "activated": "The format is in use.",
+        "errors": {
+          "prefix": "Use letters and digits only, up to {max}.",
+          "width": "Enter a whole number from {min} to {max}.",
+          "needsYear": "A sequence that starts again each year needs the year in the number."
+        },
+        "bulk": {
+          "title": "Number the students who have none",
+          "intro": "Look first: nothing changes until you confirm. Students are numbered by admission date, then by name.",
+          "needsFormat": "Choose a format first.",
+          "check": "See who needs a number",
+          "failed": "We couldn't complete this.",
+          "noneNeedFormat": "Nobody can be numbered yet: {count} students are at a campus with no format.",
+          "nobody": "Every student already has a number.",
+          "total": "Students without a number",
+          "first": "First number",
+          "last": "Last number",
+          "order": "This is the order the numbers will be given in.",
+          "truncated": "Only the first {count} are listed.",
+          "moreCalls": "A run numbers at most {batch} students. Run it again for the rest.",
+          "withoutFormat": "{count} more students are at a campus with no format and are left out.",
+          "run": "Number {count} students",
+          "done": "{count} students were numbered.",
+          "doneMore": "{count} are still waiting: run it again.",
+          "confirmTitle": "Number {count} students?",
+          "confirmBody": "Each student gets the number shown. A number is never given twice, even if a student leaves. This cannot be undone.",
+          "confirm": "Give the numbers"
+        }
+      },
+      "transfer": {
+        "title": "Mark {name} as transferred?",
+        "body": "Use this when the student has moved to another school. Only the status is kept: the school does not record where they went.",
+        "confirm": "Mark as transferred",
+        "done": "The student was marked as transferred.",
+        "failed": "We couldn't mark the student as transferred.",
+        "effects": {
+          "classes": "Their class places end.",
+          "codes": "Their login codes and attendance code stop working.",
+          "cards": "Their ID card stops working.",
+          "guardians": "Their guardians are told that the enrolment changed (with the school's name only).",
+          "kept": "Their guardian links and their records stay as they are, and you can reinstate them later."
+        },
+        "leftOn": "Day they left",
+        "leftOnHint": "Leave empty for today.",
+        "errors": {
+          "invalid": "Enter a valid date.",
+          "future": "The day cannot be in the future.",
+          "beforeAdmission": "The day cannot be before the student was admitted."
+        }
+      },
+      "reinstate": {
+        "title": "Reinstate {name}?",
+        "body": "The student is enrolled again. Class places, login codes and the ID card are not restored: add them again.",
+        "confirm": "Reinstate",
+        "done": "The student was reinstated.",
+        "failed": "We couldn't reinstate the student."
+      },
+      "print": {
+        "title": "Print ID cards",
+        "heading": "ID cards: {title}",
+        "back": "Back",
+        "summary": "{count, plural, one {# card} other {# cards}} on {pages, plural, one {# page} other {# pages}} (ten to an A4 page)",
+        "skipped": "{count, plural, one {# student already had a card and is not on this sheet.} other {# students already had a card and are not on this sheet.}}",
+        "print": "Print",
+        "done": "Done",
+        "page": "Page {number}",
+        "marked": "The cards were noted as printed.",
+        "markFailed": "We couldn't note that the cards were printed.",
+        "warning": "The QR codes are shown only on this page. Print the sheet now and keep it safe: anyone who holds a card can be scanned as that person. If you leave this page, the codes are gone.",
+        "lostTitle": "These cards are no longer here",
+        "lostBody": "The QR codes of a card are shown once and are never kept. To print a card again, replace it on the student's page or make the batch again.",
+        "goBack": "Go to ID cards"
+      }
+    },
     "curriculum": {
       "title": "Curriculum",
       "subtitle": "The syllabus your school follows, and how your grades and subjects match it.",
@@ -11447,6 +11763,41 @@
         "subtitle": "The results your teachers have published.",
         "school": "School",
         "notStudent": "Results are shown to students of a school."
+      }
+    },
+    "idcards": {
+      "photoAlt": "ID photo of {name}",
+      "noPhoto": "No photo",
+      "state": {
+        "ACTIVE": "Valid",
+        "EXPIRED": "Expired",
+        "REPLACED": "Replaced",
+        "REVOKED": "Revoked"
+      },
+      "studentNumber": "Student number",
+      "classes": "Class",
+      "jobTitle": "Job title",
+      "cardNo": "Card number",
+      "validUntil": "Valid until",
+      "wasValidUntil": "Was valid until",
+      "ended": {
+        "LOST": "Reported lost.",
+        "DAMAGED": "Replaced because it was damaged.",
+        "LEFT_SCHOOL": "The school ended it when the student left.",
+        "TRANSFERRED": "The school ended it when the student transferred.",
+        "SUSPECTED_COPY": "Ended as a precaution.",
+        "OTHER": "Ended by the school."
+      },
+      "childTitle": "ID card of {name}",
+      "noQr": "This shows the state of the school's printed card. It has no QR code: ask the school office if a card is lost or needs replacing.",
+      "myTitle": "My ID card",
+      "mySubtitle": "The school ID card issued to you.",
+      "myEmpty": "No ID card has been issued to you yet.",
+      "loadFailed": "We couldn't load the ID card.",
+      "transferred": {
+        "badge": "Transferred",
+        "body": "{name} was marked as transferred from this school. Nothing of this school is shown here any more.",
+        "bodyOn": "{name} left this school on {date} and was marked as transferred. Nothing of this school is shown here any more."
       }
     },
     "progressLink": "{name}'s learning progress",

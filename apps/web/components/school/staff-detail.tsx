@@ -16,6 +16,7 @@ import { getBrowserApi } from "@/lib/api-client";
 import { errorMessage, fieldErrors } from "@/lib/console/errors";
 import { fetchCampuses, sk, type StaffView } from "@/lib/school/queries";
 import { AttendanceCardPanel } from "@/components/attendance/qr/card-panel";
+import { IdCardPanel } from "@/components/idcards/id-card-panel";
 import { canManageStaffCredentials } from "@/lib/attendance/access";
 import { ConfirmDialog } from "./confirm-dialog";
 import { SelectField } from "./fields";
@@ -216,6 +217,7 @@ function StaffForm({ staff, onClose }: { staff: StaffView; onClose: () => void }
     {canManageStaffCredentials(permissions) ? (
       <AttendanceCardPanel subject={{ kind: "STAFF", id: staff.id }} name={staff.displayName} backPath={`/s/${encodeURIComponent(school.slug)}/teachers`} inactive={former} />
     ) : null}
+    <IdCardPanel subject={{ kind: "STAFF", id: staff.id }} name={staff.displayName} backPath={`/s/${encodeURIComponent(school.slug)}/teachers`} status={former ? "WITHDRAWN" : undefined} />
     </div>
   );
 }
