@@ -44,7 +44,32 @@ insert into permissions (code, module, description) values
   ('platform.users.search',         'identity',      'Find one account by an exact phone, email or id (masked summary; no listing or partial match; rate limited; every search audited)'),
   ('platform.support.view',         'platformadmin', 'Open a time-boxed, audited, read-only support view of one account with a mandatory reason (never content, children''s names or secrets)'),
   ('platform.health.read',          'platformadmin', 'Read the system health overview: readiness, scheduled jobs, the event outbox, failed notification deliveries and failed imports (no personal data)'),
-  ('platform.analytics.read',        'analytics',     'Read the release-gate analytics of any school or of the whole platform: weekly counts and rates per school, never a person, a child or text')
+  ('platform.analytics.read',        'analytics',     'Read the release-gate analytics of any school or of the whole platform: weekly counts and rates per school, never a person, a child or text'),
+  -- t2 timetable (M37a)
+  ('school.timetable.manage',       'timetable',     'Build, publish and override the school''s timetable: bell schedules, rooms, weekly period requirements, versions and lessons, substitutions and cancellations (the published timetable is read through class membership)')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
+-- t1 curriculum (M16a): the permissions of the curriculum module. Own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('platform.curriculum.manage',     'curriculum',    'Manage the national curriculum catalogue (education systems, versions, levels, subjects, topics and objectives) and read every version, whatever its status'),
+  ('school.curriculum.manage',       'curriculum',    'Manage how a school uses the curriculum (adoption and mapping of its grades and subjects, M16b) and browse the curriculum of a school that has it switched on')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
+-- t6 governance (M21a): retention policies, legal holds and data-subject requests
+insert into permissions (code, module, description) values
+  ('platform.data_governance.manage', 'governance', 'Set retention policies (platform, country, school), place and lift legal holds on any person or school, decide data-subject requests nobody''s school decides and resume held ones'),
+  ('school.data_governance.manage',   'governance', 'Read the school''s retention policies, place and lift legal holds on the school and its people, approve or refuse erasure requests that touch the school''s records')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
+-- t3 payments (M22a): the permission of the reconciliation report. Own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('platform.payments.read',         'payments',      'Read the manual payment reconciliation report: payments of a date range with references, status, amount and currency (no payer or name)')
 on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
@@ -130,6 +155,8 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('PLATFORM_ADMIN', 'platform.support.view'),
   ('PLATFORM_ADMIN', 'platform.health.read'),
   ('PLATFORM_ADMIN', 'platform.analytics.read'),
+  -- t3 payments (M22a)
+  ('PLATFORM_ADMIN', 'platform.payments.read'),
   -- Country: organizations, schools and settings within the country; no plans or feature flags.
   ('COUNTRY_ADMIN', 'platform.organizations.manage'),
   ('COUNTRY_ADMIN', 'platform.schools.manage'),
@@ -217,6 +244,11 @@ insert into declared_role_permissions (role_code, permission_code) values
   -- The four school-operations permissions (M3a) are held by every administrator who may grant SCHOOL_ADMIN
   -- (platform, country, organization): granting needs every permission of the role (no escalation), so withholding
   -- them would only move the data access to a school administrator they appoint.
+  -- t2 timetable (M37a): every administrator who may grant SCHOOL_ADMIN (the same no-escalation rule as above)
+  ('PLATFORM_ADMIN', 'school.timetable.manage'),
+  ('COUNTRY_ADMIN', 'school.timetable.manage'),
+  ('ORGANIZATION_ADMIN', 'school.timetable.manage'),
+  ('SCHOOL_ADMIN', 'school.timetable.manage'),
   -- Campus: reads its school and manages the classes (rosters, teachers, login codes) of its own campus.
   -- Staff, student and academic-year management stay school-wide, because those rows are not campus-bound.
   ('CAMPUS_ADMIN', 'school.read'),
@@ -244,6 +276,24 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('PLATFORM_SAFEGUARDING_LEAD', 'platform.moderation.manage'),
   ('PLATFORM_SAFEGUARDING_LEAD', 'school.safeguarding.read'),
   ('PLATFORM_SAFEGUARDING_LEAD', 'school.safeguarding.manage');
+
+-- t1 curriculum (M16a): platform administrators hold both; the administrators who may grant SCHOOL_ADMIN hold the school one (no escalation).
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'platform.curriculum.manage'),
+  ('PLATFORM_ADMIN', 'school.curriculum.manage'),
+  ('COUNTRY_ADMIN', 'school.curriculum.manage'),
+  ('ORGANIZATION_ADMIN', 'school.curriculum.manage'),
+  ('SCHOOL_ADMIN', 'school.curriculum.manage');
+
+-- t6 governance (M21a): the platform's data governance stays with platform administrators; a school's with its administrators
+-- (and every administrator who may grant SCHOOL_ADMIN: no escalation). Campus administrators, staff and safeguarding leads do not
+-- hold it (safeguarding leads keep their own case and incident holds).
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'platform.data_governance.manage'),
+  ('PLATFORM_ADMIN', 'school.data_governance.manage'),
+  ('COUNTRY_ADMIN', 'school.data_governance.manage'),
+  ('ORGANIZATION_ADMIN', 'school.data_governance.manage'),
+  ('SCHOOL_ADMIN', 'school.data_governance.manage');
 
 -- t3 fees (M31a, Database_Design 4.36): administrators read, manage and report; recording, verifying and voiding belong to the two
 -- finance roles, so that the two-person rules of M31b have two real people. The platform administrator holds every permission.

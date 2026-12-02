@@ -3,6 +3,7 @@ package com.nemaz.school.moderation.application;
 import java.util.UUID;
 
 import com.nemaz.school.common.error.ApiException;
+import com.nemaz.school.governance.LegalHoldSource;
 import com.nemaz.school.moderation.LegalHold;
 import com.nemaz.school.safeguarding.IncidentHolds;
 
@@ -16,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
  * {@code legal_hold.erasure_refused}, escalating to a human.
  */
 @Service
-class LegalHoldService implements LegalHold {
+class LegalHoldService implements LegalHold, LegalHoldSource {
 
 	private final JdbcClient jdbc;
 
@@ -45,6 +46,12 @@ class LegalHoldService implements LegalHold {
 		if (isHeld(userId)) {
 			throw ApiException.conflict("legal_hold.erasure_refused");
 		}
+	}
+
+	/** t6 governance (M21a): a data-subject request about a party of a held case or incident waits HELD for a human. */
+	@Override
+	public boolean holdsUser(UUID userId) {
+		return isHeld(userId);
 	}
 
 }

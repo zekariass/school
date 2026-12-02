@@ -170,11 +170,56 @@ public final class Permissions {
 	 */
 	public static final String PLATFORM_ANALYTICS_READ = "platform.analytics.read";
 
+	// t2 timetable (M37a)
+
+	/**
+	 * Build, publish and override the school's timetable (M37): bell schedules, rooms, weekly period requirements, versions and
+	 * lessons, substitutions and cancellations. The published timetable is read through class membership, not this permission.
+	 */
+	public static final String SCHOOL_TIMETABLE_MANAGE = "school.timetable.manage";
+
 	/**
 	 * Administrator oversight of student portfolios (M12a): review, comment on, archive and delete items of the school. Class
 	 * teachers review the items of their own classes through their class membership, without it.
 	 */
 	public static final String SCHOOL_PORTFOLIOS_REVIEW = "school.portfolios.review";
+
+	// --- t1 curriculum (M16a)
+
+	/**
+	 * Manage the national curriculum catalogue (education systems, versions, levels, subjects, topics, objectives; the editor
+	 * and the import are M16b) and read every version whatever its status. Platform administrators.
+	 */
+	public static final String PLATFORM_CURRICULUM_MANAGE = "platform.curriculum.manage";
+
+	/**
+	 * Manage how a school uses the curriculum (adoption and mapping of its grades and subjects, M16b) and browse the curriculum
+	 * of a school that has it switched on. Platform, country and organization administrators and school administrators; teachers
+	 * browse as school staff without it.
+	 */
+	public static final String SCHOOL_CURRICULUM_MANAGE = "school.curriculum.manage";
+
+	// t6 governance (M21a)
+
+	/**
+	 * Platform data governance (M21a): retention policies at every scope, legal holds on any person or school, the decision of
+	 * data-subject requests that no school decides, and resuming held requests. Platform administrators only.
+	 */
+	public static final String PLATFORM_DATA_GOVERNANCE_MANAGE = "platform.data_governance.manage";
+
+	/**
+	 * A school's data governance (M21a): read its effective retention policies, place and lift legal holds on the school and on
+	 * people who hold a record in it, approve or refuse erasure requests touching its records. School administrators (and the
+	 * administrators above them).
+	 */
+	public static final String SCHOOL_DATA_GOVERNANCE_MANAGE = "school.data_governance.manage";
+
+	// t3 payments (M22a)
+	/**
+	 * Read the manual payment reconciliation report (M22a): every payment of a date range with its references, status, amount
+	 * and currency, no payer or name. Platform administrators only.
+	 */
+	public static final String PLATFORM_PAYMENTS_READ = "platform.payments.read";
 
 	// --- t3 fees (M31a, Database_Design 4.36) ---
 
@@ -207,7 +252,10 @@ public final class Permissions {
 			SCHOOL_MODERATION_MANAGE, SCHOOL_SAFEGUARDING_READ, SCHOOL_SAFEGUARDING_MANAGE, PLATFORM_MODERATION_MANAGE,
 			PLATFORM_USERS_LOCK,
 			SCHOOL_PORTFOLIOS_REVIEW, PLATFORM_USERS_SEARCH, PLATFORM_SUPPORT_VIEW, PLATFORM_HEALTH_READ,
-			PLATFORM_ANALYTICS_READ,
+			PLATFORM_ANALYTICS_READ, SCHOOL_TIMETABLE_MANAGE, PLATFORM_CURRICULUM_MANAGE, SCHOOL_CURRICULUM_MANAGE,
+			PLATFORM_DATA_GOVERNANCE_MANAGE, SCHOOL_DATA_GOVERNANCE_MANAGE,
+			// t3 payments (M22a)
+			PLATFORM_PAYMENTS_READ,
 			// t3 fees
 			SCHOOL_FEES_READ, SCHOOL_FEES_MANAGE, SCHOOL_FEES_RECORD, SCHOOL_FEES_VERIFY, SCHOOL_FEES_VOID, SCHOOL_FEES_REPORT);
 

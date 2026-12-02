@@ -68,6 +68,7 @@ What this document is not: it is not a penetration test, and nothing in it was v
 | ClamAV | Malware scanner for non-image uploads, over the clamd protocol on the internal network | `BE/media/infrastructure/ClamAvScanner.java` |
 | Third parties | Cloudflare (TLS, tunnel, WAF), Expo push, an SMS provider (**not built**), a translation provider (**SPI only**), Sentry (optional, off) | see section 4.7 |
 | CI/CD | GitHub Actions, GHCR images, an SSH deploy to the VM | `.github/workflows` |
+| Payment providers | Per country, enabled by data (`country_payment_providers`, empty today); behind the `PaymentProvider` port. Only the in-memory simulated adapter exists (local and test profiles); the real adapter is M22b | `BE/payments` |
 
 ### 2.2 Data-flow diagram
 
@@ -98,6 +99,7 @@ flowchart LR
     SMS["SMS provider (not built)"]
     TR["Translation provider (SPI only)"]
     SE["Sentry (optional, off)"]
+    PP["Payment provider (M22a: simulated only)"]
   end
 
   subgraph CICD["Build and deploy"]
@@ -121,6 +123,8 @@ flowchart LR
   API -.->|"TB8 OTP and invitation text"| SMS
   API -.->|"TB8 masked text, off by default"| TR
   API -.->|"TB8 scrubbed errors"| SE
+  API -.->|"TB13 checkout and status query"| PP
+  PP -.->|"TB13 signed webhook, public endpoint"| CF
   GH -->|"TB9 SSH deploy, images by digest"| HOST
 ```
 
@@ -140,6 +144,7 @@ flowchart LR
 | TB10 | Privilege boundary inside the API: platform staff and support | Account search, locks, support views | Permissions, reason codes, time boxes, audit |
 | TB11 | **Tenant boundary** (school A, school B, family) inside the API and the database | Every school-owned row | `school_id` on rows, `SchoolGate`, `ClassAccess`, `GuardianAccess`, live SQL predicates |
 | TB12 | **Adult-to-child boundary** (messaging, feed, support, reviewers) | Messages, posts, comments, reports | Messaging rule book, safeguarding floor, consent gates |
+| TB13 | **Payment providers** (M22a; only the simulated provider exists) | Checkout requests (our merchant reference, amount, currency) and status queries out; signed webhooks in, unauthenticated | Signature first, the server's own status query decides, once per event id, body limit, fail-closed rate limit (T-150 to T-157) |
 
 ---
 
@@ -299,6 +304,18 @@ Each table row is one threat. Columns: **ID**, **S/T/R/I/D/E** category, **Threa
 |---|---|---|---|---|---|
 | T-110 | S, E | **A WebSocket client reads another user's queue or sends commands.** A1; X1, X2 | CONNECT must carry a bearer token or a single-use ticket (256 random bits, 60 seconds, `GETDEL`, stored hashed, needs an `Origin`), a revoked session or suspended account cannot connect, clients may only SUBSCRIBE to their own `/user/queue/*` and never SEND, foreign origins refused at the handshake (`BE/realtime/infrastructure/StompAuthInterceptor.java`, `RealtimeConfig`, `RealtimeTickets`); tests `BT/realtime/RealtimeGatewayTest.java` (token, ticket, origin, revoked-session, subscribe and send cases). The payload is a doorbell with ids only | Low | none |
 
+### 4.12 Data governance: retention, legal holds, export and erasure (M21a)
+
+*Added with M21a (2 December 2026).* New endpoint family `/api/v1/me/data-requests`, `/api/v1/schools/{id}/data-governance/*` and `/api/v1/platform/data-governance/*`, and new jobs that delete children's data. Everything ships switched off (`governance.retention.enabled`, `governance.requests.enabled`). Rules: `BE/governance/README.md`.
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual | Action |
+|---|---|---|---|---|---|
+| T-120 | S, I | **Someone exports a child's data by pretending to be its guardian, or with a borrowed, unlocked device.** A1; X2, X7 | A guardian acts for a child only with an ACTIVE, not custody-restricted link that allows consent decisions (`GuardianAccess.can(..., GIVE_CONSENT)`, `BE/guardians/application/GuardianDataSubject.java`), checked again at every download; everybody else gets the 404 of an unknown person; a school-managed child account cannot file itself; the sign-in behind the session must be at most 15 minutes old (`BE/identity/application/IdentityDataSubject.java#signedInAt`); an export is assembled at download time, never stored, limited in downloads and time, `Cache-Control: no-store`, every download audited (`BE/governance/application/DataSubjectRequestService.java`); tests `BT/governance/DataSubjectRequestTest.java` (restricted, revoked, pending, other guardians, teacher, administrator, another school's administrator, the re-authentication case) | Low | none |
+| T-121 | I | **An export leaks another child's data, a moderation or safeguarding note, or the existence of a report, case or hold.** A1, A2; X2 | Each module's hook exports the person's own data only (no tags of other children, no other person's comment, no review or restriction note, no moderation state); requesters and schools see a hold only as IN_REVIEW and no per-module outcome or count (`RequestModels.Status#toPublic`); hook rules in `BE/governance/PersonalDataHook.java`; test `DataSubjectRequestTest.anExportHoldsOnlyThePersonsOwnDataAndIsLimited` | Low | none |
+| T-122 | T, D | **An erasure or a purge destroys evidence or data under a legal hold.** A2, A6; X5, X6 | Every purge and every erasure transaction reads the holds under a shared advisory lock that placing a hold takes exclusively (`BE/governance/application/GovernanceLegalHolds.java#inForce`); a held person, a held school, a held moderation case or incident (`LegalHoldSource`) turns a request HELD and only the platform resumes it; moderation evidence, safeguarding records, custody restrictions and consent decisions are kept by rule; media under `media.legal_hold` is never discarded; erasure needs the approval of every school that holds a record of the person; tests `BT/governance/RetentionPurgeTest.java`, `DataSubjectRequestTest.aLegalHoldStopsTheRequestAndOnlyThePlatformResumesIt`, `.aSchoolHoldPlacedAfterTheApprovalStopsTheErasureBeforeAnythingIsErased` | Low | none |
+| T-123 | E, R | **A school administrator holds, approves or reads requests of another school, or a request is decided without a trace.** A1; X5 | `school.data_governance.manage` through `SchoolGate` (404 to non-members, 403 to members without it); a school holds only itself and people with a record in it and lifts only its own holds; every decision, hold, release, download and completion is audited with ids and codes only (the hold note never); `AuthorizationMatrixTest` governance cases; test `DataSubjectRequestTest.aSchoolHoldsOnlyItselfAndItsOwnPeopleAndLiftsOnlyItsOwnHolds` | Low | none |
+| T-124 | D | **Erasing a person locks the platform or a school out.** A4, A7; X2, X6 | The account of a person with an ACTIVE administrative role is not anonymized (ACTIVE_ROLE) until the roles are revoked by the usual, audited path | Low | none |
+
 ---
 
 ## 5. Children's data
@@ -309,21 +326,24 @@ Each table row is one threat. Columns: **ID**, **S/T/R/I/D/E** category, **Threa
 
 | Data | Where (tables, store) | Who can read it | Protection beyond access control | Retention today |
 |---|---|---|---|---|
-| Identity of a student: display name, class, enrollment, (full level only) date of birth, gender, username | `student_profiles`, `school_students`, `class_students`, `users` | School staff by `DataAccessLevel`; the student's own account; linked, unrestricted guardians for their child; teachers of the class | Date of birth, gender and username only at FULL level; custody-restricted links are invisible to teachers (D9) | None; erasure and export are not built (M21) |
+| Identity of a student: display name, class, enrollment, (full level only) date of birth, gender, username | `student_profiles`, `school_students`, `class_students`, `users` | School staff by `DataAccessLevel`; the student's own account; linked, unrestricted guardians for their child; teachers of the class | Date of birth, gender and username only at FULL level; custody-restricted links are invisible to teachers (D9) | None; export and erasure of the account (M21a) are built and switched off until the legal review; profiles and memberships follow in M21b |
 | Student login codes (class QR sheets) | `student_login_codes` (HMAC only); plaintext exists once, on the printed sheet and in teacher memory | Issuing teachers see the codes once; nobody reads them again | HMAC with the pepper; never logged or audited; revoked on re-issue; valid 365 days by default, 730 at most | Until expiry or revocation |
 | Attendance rolls, absence reports (reasons and notes are health data), QR check-ins | `attendance_*`, `absence_reports`, `attendance_checkins` | Class teachers, managers, linked guardians (their child); reasons and notes only the reporter, the student's LEAD, CO and SUBJECT teachers and `school.attendance.manage` | Reasons never in events, notifications, logs, audit; check-ins append-only; **no location** (D38, schema test) | None |
 | Points and badges | `point_transactions`, `point_balances` | Class staff, the student, linked guardians; HOME points only the family | Append-only by code; HOME excluded from every aggregate | None |
 | Photos, posts, stories, comments | `posts`, `stories`, `media` and storage | Class and school audience by `FeedVisibility`; tagged students visible only to those who may know them | Media-publication consent checked on **every read** (UNKNOWN counts as no); photos withheld from everybody but the author and moderators; signed 5-minute links | None (feed maintenance removes expired stories only) |
-| Portfolio items (work, photos, reflections, comments) | `portfolio_items`, `portfolio_*`, `media` | Creator; reviewers; others only when APPROVED and within the lower of the item's and the school's visibility | Consent re-checked on every read; history append-only | None; erasure hook not wired (U-26) |
+| Portfolio items (work, photos, reflections, comments) | `portfolio_items`, `portfolio_*`, `media` | Creator; reviewers; others only when APPROVED and within the lower of the item's and the school's visibility | Consent re-checked on every read; history append-only | Deleted items removed after the school's policy and evidence holds released when their case ends (M21a, switched off until the legal review); export and erasure hook wired |
+| Timetable lessons (M37a, ships off): class, subject, room, teachers, per-date substitutions and cancellations (the reason is a code kept for the school); **no child's data**, but it tells where a class is and who teaches it | `timetable_*`, `bell_*`, `rooms` | Class members, the teachers of the lesson, guardians of a student of the class (their child's classes only, never a teacher's other classes), `school.timetable.manage` (drafts too) | Access through `ClassAccess` and the caller's own lessons in one SQL (`LessonQueries`); published versions immutable by trigger; notifications carry the school's name only, never why (`TimetableNotifications`) | None (erasure and retention hooks: M21) |
+| Learning evidence (a student's result or attempt against a curriculum objective; M16a, off by default) | `learning_evidence` | Nobody through the API yet: M16a only writes it (`curriculum.LearningEvidence`); the read side (the student, linked guardians, the class's teachers; never classmates) arrives with M16b | Ids, a 0 to 1 score and times only (no text); one row per student, objective and source; written only while the school has the `curriculum` feature on; audit rows carry ids and the kind of source, never the score; `LearningEvidenceTest` | None; erasure hook not wired (M21) |
 | School fee invoices, balances and discounts of a student (M31a) | `invoices`, `invoice_lines`, `invoice_installments`, `student_fee_assignments`, `fee_discounts`, `invoice_runs`, `invoice_run_exceptions` | Finance staff by `school.fees.read`; guardians with an ACTIVE, not custody-restricted link and `can_view_fees`; never teachers or students | Feature flag off by default; discount reasons are codes and stay with finance staff; notices carry no amount or name | None; erasure hook not wired (U-26) |
 | Messages with or about students | `messages`, `message_edits`, `conversations` | Participants; guardians as read-only observers of an adult-student conversation; reviewers only through the audited, reason-bound review read | Student messaging off by default and never without safeguarding; no student directory; text never in events, notifications, pushes, audit | **None: nothing is purged** (Messaging_Rules open question 8) |
 | Reports, moderation cases, safeguarding incidents | `content_reports`, `moderation_*`, `safeguarding_*` | Reporter identity: leads and platform moderators; incidents: school safeguarding leads and platform leads only (404 to all others) | Incident narratives and notes AES-256-GCM encrypted; text only in its own table; legal hold | Defaults 2 years (cases) and 7 years (incidents), **placeholders pending counsel** (`R__20_definitions.sql`) |
-| Guardian links, consent records | `student_guardians`, `consent_records` | School staff with the permission; the guardian themself | Consent ledger blocks UPDATE in the database (DELETE is not blocked: T-61) | None |
+| Guardian links, consent records | `student_guardians`, `consent_records` | School staff with the permission; the guardian themself | Consent ledger blocks UPDATE in the database (DELETE is not blocked: T-61) | Consent decisions kept as a legal record; ended invitations lose their destination after the school's policy, links are revoked and lose their notes on an erasure (custody restrictions are kept) (M21a, switched off until the legal review) |
 | Roster import files and rows | `import_jobs`, `import_job_rows`, storage | Importing administrators | Rows never in logs, audit or events | Purged 30 days after creation or 7 days after commit, whichever applies (`ImportMaintenance`, Runbook 13) |
 | Offline sync operations | `sync_operations` | Server only | Ids and marks only | Payload and state purged after 30 days (`SyncRetention`) |
 | Idempotency records | `idempotency_keys` | Server only | Keyed by user | 24 hours (`Idempotent`); they store the **response body of every create call**, which can contain a child's name |
-| Notifications and push devices | `notifications`, `push_devices` | The recipient | Generic text; device tokens | None |
+| Notifications and push devices | `notifications`, `push_devices` | The recipient | Generic text; device tokens | Purged after the school's policy (M21a, placeholder 365 days, switched off until the legal review); exported and erased with the person |
 | Audit log | `audit_logs` | Platform administrators (viewer, counts), school administrators for their school | Ids, codes, counts; phone and e-mail masked; no text | None; retention is a counsel decision (open) |
+| Payments (M22a core; no school uses it yet) | `payments`, `payment_transactions`, `payment_webhook_events` | The payer; platform administrators through the reconciliation report (no payer column) | Ids, amounts, codes and references only: no payer name or phone, no child's name, no provider body; `payment_transactions` append-only | None yet (financial records: retention to be set with counsel, M21) |
 | Analytics | `analytics_daily` | Platform administrators (all schools), school administrators (own school) | Aggregates only, no user columns (`AnalyticsSchemaTest`); no SDK in any app | 25 months |
 | Phone offline cache | SQLite on the teacher's phone | The person holding the unlocked phone | Owner-scoped, wiped at sign-out; **not encrypted by the app** | Maximum age per kind; a roll older than 3 days is read-only |
 | Backups | Encrypted objects in the backup bucket | Whoever holds the offline age private key | age encryption; restore drill documented | 14 days (Runbook 13): deleted data survives in backups until then |
@@ -342,7 +362,7 @@ Each table row is one threat. Columns: **ID**, **S/T/R/I/D/E** category, **Threa
 
 ### 5.3 Gaps in the children's-data picture
 
-1. No export or erasure for a data subject exists (M21; Runbook 13 describes a manual procedure).
+1. Export and erasure for a data subject exist for the modules with a hook (M21a: identity, guardians, consent, notifications, portfolio, governance) and are switched off until the legal review; the other modules are handled by hand (Runbook 13) until M21b registers their hooks.
 2. Messages, audit rows, idempotency bodies, notifications, feed content, the support-session reason text and the phone cache have no retention or only a short technical one. Counsel decisions are open.
 3. Encryption at rest is application-level for incidents only.
 4. Analytics have no small-cell suppression; a school with a handful of students shows counts that are almost individual (Low).
@@ -403,6 +423,19 @@ QR check-in credentials:
 | T-143 | I | Location tracking | No latitude, longitude, address or network column exists (D38; schema test) | Low |
 | T-144 | I | A scan reveals whether a token belongs to another school | Unknown, malformed, expired and other-school tokens are the same `REJECTED_INVALID` | Low |
 | T-145 | D | Scan floods | Per-user, per-session rate limits (`CheckinService`: `attendance-scan`, `attendance-checkin`, `attendance-checkin-session`) | Low |
+
+Payment core (M22a, trust boundary TB13; added 2 December 2026). Only the simulated provider exists; the real adapter (M22b) adds its own rows when it is built. Rules: `BE/payments/README.md`.
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual |
+|---|---|---|---|---|
+| T-150 | S, T | A forged or tampered webhook marks a payment paid | The webhook is only a doorbell: its status and amount are never read. The adapter verifies the signature first, in constant time (`MessageDigest.isEqual`), before parsing; nothing is stored before it (`BE/payments/application/PaymentWebhooks.java`, `BE/payments/infrastructure/SimulatedPaymentProvider.java`). Success needs the provider's own status query, made by the server, to report SUCCEEDED for our merchant reference with the exact amount and currency (`BE/payments/domain/PaymentMatch.java`); a database CHECK refuses SUCCEEDED without verification (`ck_payments_success_verified`). Tests `BT/payments/PaymentWebhookTest.java`, `BT/payments/domain/PaymentMatchTest.java` | Low |
+| T-151 | T, R | A replayed webhook or parallel duplicates apply an outcome twice | Once per (provider, event id) (unique key; a PROCESSED or IGNORED event is answered 200 with no effect); signed timestamps older or newer than 5 minutes are refused; the outcome is applied under a row lock after re-reading the payment, so SUCCEEDED, its audit row and the `PaymentSucceeded` event happen once (`PaymentVerifier`); `PaymentWebhookTest` (replay, stale, eight parallel deliveries plus a confirm) | Low |
+| T-152 | T | A success for another amount, currency or payment is accepted | A provider answer that does not match exactly is a MISMATCH: never success, never automatic failure, sticky until a person decides; audited (`payment.mismatch`); the payer sees that a person checks it (`PaymentWebhookTest`) | Low |
+| T-153 | S | The client or the redirect claims success | No endpoint takes a status or an amount from a client; the amount comes from the payable's owner (`PayableSource`); the payer's return only triggers the server's status query (`POST /payments/{id}/confirm`); `PaymentFlowApiTest` | Low |
+| T-154 | D | Webhook floods or large bodies | Per provider and client address limit that fails closed (`payment-webhook-ip`); the body is read up to 64 KiB, larger is 413 before the signature is computed; unknown providers 404; a provider outage answers 503 so the provider retries, and the status poller asks about every open payment anyway (`PaymentStatusPoller`) | Low |
+| T-155 | I | Webhook bodies, signatures, checkout links or provider keys leak into logs, audit, events or tables | Bodies are never stored (the event keeps the normalized notice), exceptions carry codes only, records that hold a secret redact `toString`, checkout links are dropped when a payment ends; canary `BT/payments/PaymentNoSecretLeakTest.java` | Low |
+| T-156 | E | The simulated provider (it confirms payments without money) runs in a deployed environment | Three guards: the adapter bean exists only in the `local` and `test` profiles and only when switched on; the provider registry refuses a simulated adapter outside them; `DeploymentConfigValidator` refuses the switch in every other profile, a bare `docker run` included (`BT/payments/application/SimulatedProviderNeverDeployedTest.java`, `BT/system/startup/DeploymentConfigValidatorTest.java`) | Low |
+| T-157 | E, I | Somebody pays for, reads or confirms another person's payment | The payable's owner decides who may pay (404 otherwise, the same as "does not exist"); a payment is visible and confirmable by its payer only (404 for everybody else); one live attempt per payable; the reconciliation report is for platform administrators only (`platform.payments.read`), audited, rate limited, without payer data; `AuthorizationMatrixTest` payment cases | Low |
 
 ---
 
@@ -491,7 +524,7 @@ Two rows of the plan are both called U-46 (section 8, item 7); this milestone di
 
 **Not verified**: the GitHub workflows have never run (they were checked for YAML syntax only); no environment exists; no browser or device was used; Spring Security's default response headers are described from its documented behaviour, and no test in the repository asserts them; ClamAV, Cloudflare and the storage provider were not exercised; the number of authorization gaps (if any) is unknown by construction (that is T-60).
 
-**Out of scope of this version**: payments and school fees (M22, M31), tutors (M25 to M27), the AI assistant, curriculum and exams (M16 to M42). Each needs its own threat-model section when built; M22, M31b and M31c and M27 are marked **Opus** in the plan for that reason.
+**Out of scope of this version**: payments and school fees beyond the provider-neutral core of M22a (which has its own rows, T-150 to T-157, and boundary TB13; the real provider adapter M22b and M31 add theirs), tutors (M25 to M27), the AI assistant, curriculum and exams (M16 to M42). Each needs its own threat-model section when built; M22, M31b and M31c and M27 are marked **Opus** in the plan for that reason.
 
 **Re-check if the repository becomes public** (it is private now): the history for secrets and personal data (gitleaks over everything, plus a look at `docs/`, `infra/`, fixtures and the dev-only credentials in `application-local.yaml`); whether this directory, which lists known weaknesses, should be published before they are fixed; the `SECURITY.md` contact and private vulnerability reporting; branch protection; and the first dependency-review and CodeQL results.
 
