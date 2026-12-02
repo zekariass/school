@@ -48,6 +48,12 @@ describe("visibleSections", () => {
     expect(P.tutorsReview).toBe("platform.tutors.review");
   });
 
+  it("opens data governance with platform.data_governance.manage only", () => {
+    expect(ids([P.dataGovernanceManage])).toEqual(["dataGovernance"]);
+    expect(ids([P.auditRead, P.settingsManage, P.usersLock])).not.toContain("dataGovernance");
+    expect(P.dataGovernanceManage).toBe("platform.data_governance.manage");
+  });
+
   it("groups the visible sections and leaves out empty groups", () => {
     const groups = (permissions: string[]) => visibleGroups(new Set(permissions)).map((g) => [g.id, g.sections.map((s) => s.id)]);
     expect(groups([])).toEqual([]);
@@ -55,7 +61,7 @@ describe("visibleSections", () => {
     expect(groups([P.usersSearch])).toEqual([["safety", ["users"]]]);
     expect(groups(Object.values(P))).toEqual([
       ["configuration", ["schools", "organizations", "featureFlags", "settings"]],
-      ["safety", ["moderation", "safeguarding", "users", "tutors"]],
+      ["safety", ["moderation", "safeguarding", "users", "tutors", "dataGovernance"]],
       ["operations", ["audit", "support", "health", "releaseGates"]],
     ]);
   });
@@ -71,6 +77,7 @@ describe("visibleSections", () => {
       "safeguarding",
       "users",
       "tutors",
+      "dataGovernance",
       "support",
       "health",
       "releaseGates",

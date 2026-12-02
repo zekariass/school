@@ -34,6 +34,7 @@ export const SP = {
   feesManage: "school.fees.manage",
   timetableManage: "school.timetable.manage",
   libraryManage: "school.library.manage",
+  dataGovernance: "school.data_governance.manage",
 } as const;
 
 export interface ScopeLike {
@@ -104,7 +105,8 @@ export type NavId =
   | "fees"
   | "timetable"
   | "library"
-  | "policies";
+  | "policies"
+  | "dataGovernance";
 
 /** What the menu needs to know beyond `/me`: whether the school has the timetable on (its capabilities say so; the feature ships off). */
 export interface NavOptions {
@@ -155,6 +157,8 @@ export function navItems(access: SchoolAccess, options: NavOptions = {}): NavId[
   if (options.libraryEnabled && canOpenLibrary(access)) items.push("library");
   if (can(SP.policies)) items.push("policies");
   if (can(SP.settings)) items.push("settings");
+  // Retention periods, legal holds and the erasure requests that need the school's approval: holders of `school.data_governance.manage`.
+  if (can(SP.dataGovernance)) items.push("dataGovernance");
   if (can(SP.read)) items.push("features");
   return items;
 }
@@ -269,4 +273,5 @@ export const NAV_PATH: Record<NavId, string> = {
   timetable: "timetable",
   library: "library",
   policies: "policies",
+  dataGovernance: "data-governance",
 };
