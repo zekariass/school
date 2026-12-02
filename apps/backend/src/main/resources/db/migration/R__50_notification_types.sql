@@ -101,3 +101,19 @@ on conflict (code) do update
       description = excluded.description,
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- t3 fees (M31b): a payment was received and a receipt issued. GENERIC texts: the school's name only, never an amount, a balance,
+-- a receipt number or a child's name; only to guardians with an ACTIVE, unrestricted link, can_view_fees and can_receive_notifications
+-- (the in-app payer gets FEE_PAYMENT_RECEIVED, the child's other guardians FEE_RECEIPT_ISSUED), never to a student account or staff.
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('FEE_PAYMENT_RECEIVED', 'SCHOOL', '{IN_APP,PUSH}', false, true, 'The school received the guardian''s own fee payment and issued a receipt (the school''s name only: never the amount, a balance or the child''s name)', true, false),
+  ('FEE_RECEIPT_ISSUED',   'SCHOOL', '{IN_APP,PUSH}', false, true, 'A fee receipt was issued for the guardian''s child (the school''s name only: never the amount, a balance or the child''s name)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;

@@ -45,7 +45,9 @@ class RateLimitCallersTest {
 			"support-read-agent", "safeguarding-list", "safeguarding-open", "messaging-review-list", "messaging-review-read",
 			"moderation-content",
 			// t3 payments (M22a): the unauthenticated webhook, each attempt and check that calls a provider, and the money report
-			"payment-webhook-ip", "payment-initiate-user", "payment-confirm-user", "payment-reconciliation-export");
+			"payment-webhook-ip", "payment-initiate-user", "payment-confirm-user", "payment-reconciliation-export",
+			// t3 fees (M31b): recording cash, cheques and slips, and the second person's verify, reject and void (money records)
+			"fee-payment-record-user", "fee-payment-decide-user");
 
 	private static final Pattern CALL = Pattern.compile("\\.(consume|check|consumeStrict)\\(");
 

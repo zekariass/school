@@ -1,8 +1,10 @@
-# `fees` module (M31a: structures, schedules, automatic invoicing)
+# `fees` module (M31a: structures, schedules, automatic invoicing; M31b: payments, cash, receipts)
 
-School fees, part 1. The payment side (providers, cash, receipts, claims) is M22 and M31b/c and is **not** here; the only seam is
-`InvoiceSettlement`. Spec: `docs/Database_Design.md` §4.28 and §4.36 (with its "As built" block), `docs/Education_Platform.md` §134.7,
-decisions D15, D16, D37, D42, D45. As-built note: `docs/as-built/M31a.md`.
+School fees. Part 1 (M31a) bills; part 2 (M31b) takes the money: in-app payments through the payment core (`payments` module, M22a),
+cash, cheques and deposit slips recorded by the school, allocations, credits and receipts. Verified external transfers (claims) are
+M31c and reports M31d. Spec: `docs/Database_Design.md` §4.28, §4.26 and §4.36 (with their "As built" blocks),
+`docs/Education_Platform.md` §134.7, decisions D15, D16, D30, D37, D42, D45. As-built notes: `docs/as-built/M31a.md`,
+`docs/as-built/M31b.md`.
 
 ## Rules every change must keep
 
@@ -42,3 +44,70 @@ decisions D15, D16, D37, D42, D45. As-built note: `docs/as-built/M31a.md`.
 
 Settings `fees.second_approval`, `fees.single_person_mode`, `fees.reminders.due_days_before` (R__20); permissions `school.fees.read|manage|
 record|verify|void|report` and roles `SCHOOL_BURSAR`, `SCHOOL_FINANCE_MANAGER` (R__40); notification types above (R__50).
+
+## Part 2 (M31b): payments, cash and receipts
+
+### Rules every change must keep
+
+- **Ships off.** In-app payment needs the school's `fees` **and** `payments` features (both default off) and a provider enabled for
+  the school's country (none is). Cash and receipts need `fees`. Without them: 404 to payers, 403 `fee.feature_disabled` to staff,
+  empty lists and 404 to guardians, no notices.
+- **Money is history, never edited** (database triggers): `payment_allocations` and `student_fee_credits` are append-only (a
+  reversal is a negative row naming the row it reverses, once); `receipts` change only by the one-time void (and later the one-time
+  PDF and QR attachment); `manual_payments` never change what was recorded and move only PENDING → VERIFIED | REJECTED and
+  VERIFIED → VOIDED; `receipt_sequences` only count up by one. DELETE only through the retention hatch, which no job uses yet.
+  `AppendOnlyTablesTest` covers them.
+- **One write path.** Every confirmed payment goes through `FeeLedger.apply` (allocations to the student's invoices in the given
+  order, each up to what is open, inside an invoice to the named instalment then the oldest; the rest a credit; invoices settled
+  through `InvoiceSettlement.settle` **from the allocation totals**; one receipt). A void goes through `FeeLedger.reverseManual`.
+  Invoices are locked in id order before anything is decided, then the receipt counter: keep that order.
+- **In-app payments** (`InvoicePayables`, a `payments.PayableSource` for `SCHOOL_INVOICE` and `SCHOOL_INVOICE_INSTALLMENT`): the
+  amount is what is open now, computed from the invoice and its allocations, never from the client. Payer: an ACTIVE, not
+  custody-restricted link with `can_view_fees` **and** `can_pay_fees`, read live; everybody else, and a draft, void or cancelled
+  invoice, is "not found". A paid invoice or instalment is 409 `fee.nothing_due`; a live attempt on the same invoice under the other
+  payable type is 409 `fee.payment_in_progress`. The payment core fills `payments.invoice_id` by trigger.
+- **Settling** (`FeeOnlinePayments`, an idempotent listener of `PaymentSucceeded`): re-reads the payment (only a SUCCEEDED, VERIFIED
+  row of a school invoice counts), locks the invoice and does nothing when the payment already has its receipt (unique
+  `receipts.payment_id` backs it). A late success for an invoice another payment settled (or that was cancelled meanwhile) becomes
+  a **credit**, never a second allocation. `PaymentFailed` changes nothing.
+- **Two people** (`ManualPaymentService`): `school.fees.record` records (PENDING, nothing allocated); verify and reject need
+  `school.fees.verify`, void needs `school.fees.void`, and each is refused to the recorder (403 `fee.second_person_required`)
+  unless the school's `fees.single_person_mode` is on; then the row (`verification_mode`, `rejection_mode`, `void_mode` =
+  `SINGLE_PERSON`) and the audit (`flagged`) say so. `fees.second_approval = false` does **not** relax money. The database CHECKs
+  (`ck_manual_payments_verifier|rejecter|voider`) refuse a self-decision that is not marked single-person.
+- **More than is open** is refused at recording (409 `fee.amount_exceeds_balance`, pending payments counted) unless the bursar sets
+  `allowCredit`; at verification whatever no longer fits (the invoice was paid meanwhile) is kept as a credit.
+- **Receipts**: numbered `RCT-<year>-<six digits>` per school and school-local year, gapless (the counter row is locked by the
+  upsert and rolled back with a failed transaction), an immutable snapshot with `content_sha256` over a fixed text of what it
+  says (`ReceiptWriter.contentHash`, recomputable from the row). A receipt names only its own student. Readers: finance staff
+  (`school.fees.read`); guardians with an ACTIVE, unrestricted link and `can_view_fees`, and the in-app payer while such a link
+  exists. Guardians never see who issued or voided it, or why.
+- **Notices** (`FeeReceiptNotices`): `FEE_PAYMENT_RECEIVED` to the in-app payer, `FEE_RECEIPT_ISSUED` to the child's other guardians,
+  only with `can_view_fees` and `can_receive_notifications`, the school's name only (never an amount, a balance, a number or a
+  child's name), once per person and receipt. Nobody is notified of a rejection or a void.
+- **Data minimisation**: no payer name is stored; reasons are codes; audit rows carry ids, codes and flags, never an amount, a
+  name or a reference; request and view records redact `toString` (`FeePaymentNoTextLeakTest` is the canary).
+- **Rate limits** (fail closed, `RateLimitCallersTest`): `fee-payment-record-user` and `fee-payment-decide-user` (200 an hour per
+  person each). Paying goes through the core's `payment-initiate-user`.
+
+### Endpoints (M31b)
+
+| Endpoint | Who |
+|---|---|
+| `GET/POST .../fees/manual-payments`, `GET .../manual-payments/{id}` | read: `school.fees.read`; record (`@Idempotent`): `school.fees.record` |
+| `POST .../manual-payments/{id}/verify`, `/reject` | `school.fees.verify`, a second person |
+| `POST .../manual-payments/{id}/void` | `school.fees.void`, a second person |
+| `GET .../fees/receipts`, `/receipts/{id}`, `GET .../fees/students/{id}/credit` | `school.fees.read` |
+| `GET /api/v1/me/fees/receipts`, `/me/fees/receipts/{id}` | guardians (see above) |
+| `POST /api/v1/payments` with `SCHOOL_INVOICE` or `SCHOOL_INVOICE_INSTALLMENT` | the payer (see above), through the payment core |
+
+Error codes: `fee.nothing_due`, `fee.payment_in_progress`, `fee.amount_exceeds_balance`, `fee.received_on_invalid`,
+`fee.reference_invalid`, `fee.manual_payment_not_found`, `fee.manual_payment_state`, `fee.receipt_not_found`, `fee.rate_limited`
+(and M31a's `fee.amount_invalid`, `fee.invoice_not_found`, `fee.invoice_not_payable`, `fee.second_person_required`).
+
+### Tests
+
+`FeeOnlinePaymentTest`, `FeeManualPaymentTest`, `FeePaymentNoTextLeakTest`, `application.ReceiptContentTest`, the fee payment cases
+of `AuthorizationMatrixTest` (`feePaymentCases`), `AppendOnlyTablesTest#feePaymentHistoryRefusesEditsAndDeletesButTheRetentionHatchDeletes`.
+Support: `FeePaymentsTestSupport` (payments on, the simulated provider for the school's country, a bursar who is staff, two finance
+managers, invoices written straight into the table).
