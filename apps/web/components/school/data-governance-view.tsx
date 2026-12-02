@@ -296,7 +296,7 @@ export function SchoolRequestRow({ request, schoolId }: { request: SchoolDataReq
         </Badge>
       </div>
       <p className="text-sm text-muted-foreground">
-        {t("filedBy", { who: t(`actingAs.${request.actingAs}`), id: shortId(request.requestedBy) })} · {t("filedOn", { when: formatInstant(request.createdAt) })}
+        {t("about", { id: shortId(request.subjectUserId) })} · {t("filedBy", { who: t(`actingAs.${request.actingAs}`), id: shortId(request.requestedBy) })} · {t("filedOn", { when: formatInstant(request.createdAt) })}
         {request.decidedAt ? ` · ${t("decidedOn", { when: formatInstant(request.decidedAt) })}` : ""}
       </p>
       {request.reasonCode ? <p className="text-sm">{t("because", { reason: tr(request.reasonCode) })}</p> : null}

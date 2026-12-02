@@ -20,7 +20,9 @@ import {
   type HoldReason,
   type HoldTargetType,
   type LegalHold,
+  type PublicStatus,
   type ReasonCode,
+  type StoredStatus,
 } from "@/lib/governance/types";
 import type { HoldBody } from "@/lib/governance/queries";
 
@@ -36,22 +38,22 @@ export function useProblemText(): (error: unknown, fallback: string) => string {
 /** The name of a retention category ("Notifications"); a code the catalog does not know is shown as it is (a module added later). */
 export function useCategoryLabel(): (code: string) => string {
   const t = useTranslations("governance.category");
-  return (code) => (t.has(code) ? t(code) : code);
+  return (code) => (t.has(code as never) ? t(code as never) : code);
 }
 
 /** The name of a module as the API lists it; an unknown module code is shown as it is. */
 export function useModuleLabel(): (code: string) => string {
   const t = useTranslations("governance.module");
-  return (code) => (t.has(code) ? t(code) : code);
+  return (code) => (t.has(code as never) ? t(code as never) : code);
 }
 
 /** A status as a small label: the tone follows the status, the meaning is always in the words too. */
-export function StatusBadge({ kind, status, testId }: { kind: "public" | "stored"; status: string; testId?: string }) {
+export function StatusBadge({ kind, status, testId }: { kind: "public" | "stored"; status: PublicStatus | StoredStatus; testId?: string }) {
   const t = useTranslations("governance.status");
   const tone = statusTone(status);
   return (
     <Badge data-testid={testId} variant={tone === "good" ? "default" : tone === "bad" ? "destructive" : "secondary"}>
-      {t(`${kind}.${status}`)}
+      {kind === "public" ? t(`public.${status as PublicStatus}`) : t(`stored.${status as StoredStatus}`)}
     </Badge>
   );
 }

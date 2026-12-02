@@ -10302,6 +10302,7 @@
           "SELF": "ሰውየው",
           "GUARDIAN": "ሞግዚት"
         },
+        "about": "ስለ አካውንት {id}",
         "filedBy": "ያቀረበው {who} (አካውንት {id})",
         "filedOn": "የተላከው {when}",
         "decidedOn": "የተወሰነው {when}",

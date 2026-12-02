@@ -10,7 +10,7 @@ import { DataGovernanceView, PolicyList, SchoolRequestRow } from "@/components/s
 import { SchoolProvider } from "@/components/school/school-context";
 import { familyKeys } from "@/lib/family/queries";
 import { gk } from "@/lib/governance/queries";
-import type { DataRequest, PlatformDataRequest, RetentionPolicy, SchoolDataRequest } from "@/lib/governance/types";
+import { PUBLIC_STATUSES, STORED_STATUSES, type DataRequest, type PlatformDataRequest, type RetentionPolicy, type SchoolDataRequest } from "@/lib/governance/types";
 import { groupPolicies } from "@/lib/governance/view";
 import { P } from "@/lib/console/permissions";
 import { SP } from "@/lib/school/access";
@@ -139,6 +139,8 @@ describe("the school's data governance page", () => {
     id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
     requestedBy: OTHER,
     status: "IN_REVIEW",
+    subjectUserId: CHILD,
+    type: "ERASURE",
     ...over,
   });
 
@@ -170,8 +172,10 @@ describe("the school's data governance page", () => {
   it("shows ids only, never a name, and the public status", () => {
     const html = page([SP.dataGovernance], [schoolRequest()]);
     expect(html).toContain("account 44444444");
+    expect(html).toContain("About account 22222222");
     expect(html).toContain(en.governance.status.public.IN_REVIEW);
     expect(html).not.toContain(OTHER);
+    expect(html).not.toContain(CHILD);
   });
 
   it("renders a single request row by itself", () => {
@@ -298,7 +302,7 @@ describe("shared parts", () => {
   });
 
   it("names every status the API can send, public and stored", () => {
-    for (const status of Object.keys(en.governance.status.public)) expect(intl(<StatusBadge kind="public" status={status} />)).toContain(status === "IN_REVIEW" ? "In review" : "");
-    for (const status of Object.keys(en.governance.status.stored)) expect(intl(<StatusBadge kind="stored" status={status} />)).toContain("</span>");
+    for (const status of PUBLIC_STATUSES) expect(intl(<StatusBadge kind="public" status={status} />)).toContain(en.governance.status.public[status]);
+    for (const status of STORED_STATUSES) expect(intl(<StatusBadge kind="stored" status={status} />)).toContain(en.governance.status.stored[status]);
   });
 });

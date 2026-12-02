@@ -10302,6 +10302,7 @@
           "SELF": "the person",
           "GUARDIAN": "a guardian"
         },
+        "about": "About account {id}",
         "filedBy": "Filed by {who} (account {id})",
         "filedOn": "sent {when}",
         "decidedOn": "decided {when}",
