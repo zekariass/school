@@ -127,6 +127,9 @@ class AuthorizationMatrixTest {
 		// t6 governance (M21a): holds and school policies the matrix placed must not stop other tests' purges
 		this.jdbc.update("update legal_holds set released_at = greatest(now(), placed_at), released_by = placed_by where released_at is null");
 		this.jdbc.update("delete from retention_policies where scope_type <> 'PLATFORM'");
+		// t4 tutors (M25): the cases give profiles to people; nothing of it outlives the run
+		this.jdbc.update("delete from tutor_verification_requests");
+		this.jdbc.update("delete from tutor_profiles");
 		this.caches.getCache("school-configuration").clear();
 	}
 
@@ -2780,6 +2783,10 @@ class AuthorizationMatrixTest {
 		personas.put("SUPPORT_AGENT", this.personas.supportAgent("matrix-support-agent"));
 		this.m13dAgent = personas.get("SUPPORT_AGENT").userId();
 		personas.put("PLATFORM_LEAD", this.personas.platformLead("matrix-platform-lead"));
+		// an adult with a tutor profile (M25): the owner of the "me" cases of the tutor module
+		this.m25Tutor = this.personas.createUser("matrix-tutor", "ACTIVE");
+		m25Profile(this.m25Tutor, "UNVERIFIED", "DRAFT");
+		personas.put("TUTOR", this.personas.personaFor("matrix-tutor", this.m25Tutor));
 		return personas;
 	}
 
@@ -2969,6 +2976,191 @@ class AuthorizationMatrixTest {
 		cases.add(new M13Case("PUT incident legal hold", HttpMethod.PUT, (f) -> m13IncidentUrl(f, "/legal-hold"), (f) -> Map.of("held", true), m13(200, M13_LEADS), 404));
 		cases.add(new M13Case("PUT platform incident legal hold", HttpMethod.PUT, (f) -> "/api/v1/platform/safeguarding/incidents/" + m13Incident(f) + "/legal-hold",
 				(f) -> Map.of("held", true), m13(200, "PLATFORM_ADMIN", "PLATFORM_MODERATOR", "PLATFORM_LEAD"), 403));
+		cases.addAll(tutorCases());
+		return cases;
+	}
+
+	// ---- t4 tutors: onboarding and verification (M25) ---------------------------------------------------------------
+
+	/** The matrix's tutor (set when the M13 personas are made): an adult with a tutor profile, the owner of the "me" cases. */
+	private UUID m25Tutor;
+
+	private static final String TUTORS = "/api/v1/tutors";
+
+	private static final String TUTOR_REVIEW = "/api/v1/platform/tutors";
+
+	/** The directory is switched off by default: the cases that reach tutor endpoints turn it on (the matrix clears settings after each run). */
+	private void tutorsOn() {
+		this.settingsService.set("tutor_directory.enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true),
+				userOf(PLATFORM_ADMIN));
+	}
+
+	private UUID m25Media(UUID owner) {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into media (id, owner_id, purpose, context_type, context_id, bucket, object_key, mime_type, media_kind, size_bytes, status)
+				values (?, ?, 'VERIFICATION_DOC', 'USER', ?, 'school-media-test', ?, 'application/pdf', 'DOCUMENT', 1000, 'READY')""", id, owner, owner,
+				"users/" + owner + "/verification-doc/" + id + "/original");
+		return id;
+	}
+
+	private void m25Profile(UUID user, String verification, String listing) {
+		this.jdbc.update("""
+				insert into tutor_profiles (user_id, country_code, headline, bio, adult_confirmed_at, verification_status, verified_at, listing_status,
+				                            listing_submitted_at, listing_content_rev)
+				values (?, 'ET', 'Matrix headline', 'Matrix bio', now(), ?, case when ? = 'VERIFIED' then now() end, ?, case when ? = 'PENDING_REVIEW' then now() end, 1)""",
+				user, verification, verification, listing, listing);
+	}
+
+	/** A request of the tutor in the given status with a pending document for the national id. */
+	private UUID m25Request(UUID tutor, String status) {
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into tutor_verification_requests (id, tutor_id, country_code, status, submitted_at) values (?, ?, 'ET', ?, case when ? = 'DRAFT' then null else now() end)",
+				id, tutor, status, status);
+		this.jdbc.update("""
+				insert into tutor_verification_documents (request_id, requirement_id, media_id)
+				select ?, id, ? from verification_requirements where country_code = 'ET' and code = 'NATIONAL_ID'""", id, m25Media(tutor));
+		return id;
+	}
+
+	/** Puts the matrix's own tutor into a known state: "fresh", "draft" (a draft with its document), "verified" or "submitted". */
+	private UUID m25Reset(String stage) {
+		tutorsOn();
+		UUID t = this.m25Tutor;
+		this.jdbc.update("delete from tutor_verification_requests where tutor_id = ?", t);
+		this.jdbc.update("delete from tutor_qualifications where tutor_id = ?", t);
+		this.jdbc.update("""
+				update tutor_profiles set verification_status = ?, verified_at = case when ? = 'VERIFIED' then now() end, listing_status = 'DRAFT',
+				       headline = 'Matrix headline', bio = 'Matrix bio', photo_media_id = null where user_id = ?""",
+				"verified".equals(stage) ? "VERIFIED" : "submitted".equals(stage) ? "PENDING_REVIEW" : "UNVERIFIED", "verified".equals(stage) ? "VERIFIED" : "", t);
+		if ("draft".equals(stage)) {
+			m25Request(t, "DRAFT");
+		}
+		if ("submitted".equals(stage)) {
+			m25Request(t, "PENDING_REVIEW");
+		}
+		return t;
+	}
+
+	private UUID m25Qualification() {
+		m25Reset("fresh");
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into tutor_qualifications (id, tutor_id, qualification_type, title) values (?, ?, 'DEGREE', 'Matrix degree')", id, this.m25Tutor);
+		return id;
+	}
+
+	/** A tutor who is somebody else (not a persona), UNVERIFIED with a submitted request: for the reviewers' cases. */
+	private UUID m25Submitted() {
+		UUID tutor = this.personas.createUser("m25-submitted", "ACTIVE");
+		m25Profile(tutor, "PENDING_REVIEW", "DRAFT");
+		this.m25Request = m25Request(tutor, "PENDING_REVIEW");
+		return tutor;
+	}
+
+	private UUID m25Request;
+
+	private UUID m25RequestId() {
+		m25Submitted();
+		return this.m25Request;
+	}
+
+	List<M13Case> tutorCases() {
+		List<M13Case> cases = new ArrayList<>();
+		String me = TUTORS + "/me";
+		// --- the tutor's own side: the tutor succeeds, everybody else (students included) meets 404 "no profile"
+		cases.add(new M13Case("GET tutor capabilities", HttpMethod.GET, (f) -> {
+			tutorsOn();
+			return TUTORS + "/capabilities";
+		}, null, m13(200), 200));
+		cases.add(new M13Case("GET my tutor profile", HttpMethod.GET, (f) -> {
+			m25Reset("fresh");
+			return me;
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("PATCH my tutor profile", HttpMethod.PATCH, (f) -> {
+			m25Reset("fresh");
+			return me;
+		}, (f) -> Map.of("yearsExperience", 5), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("PUT my tutor subjects", HttpMethod.PUT, (f) -> {
+			m25Reset("fresh");
+			return me + "/subjects";
+		}, (f) -> Map.of("subjects", List.of("Maths")), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("PUT my tutor languages", HttpMethod.PUT, (f) -> {
+			m25Reset("fresh");
+			return me + "/languages";
+		}, (f) -> Map.of("languages", List.of(Map.of("languageCode", "en", "proficiency", "FLUENT"))), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST my tutor qualification", HttpMethod.POST, (f) -> {
+			m25Reset("fresh");
+			return me + "/qualifications";
+		}, (f) -> Map.of("type", "CERTIFICATE", "title", "Matrix certificate"), m13(201, "TUTOR"), 404));
+		cases.add(new M13Case("PATCH my tutor qualification", HttpMethod.PATCH, (f) -> me + "/qualifications/" + m25Qualification(),
+				(f) -> Map.of("title", "Renamed"), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("DELETE my tutor qualification", HttpMethod.DELETE, (f) -> me + "/qualifications/" + m25Qualification(), null,
+				m13(204, "TUTOR"), 404));
+		cases.add(new M13Case("GET my tutor verification", HttpMethod.GET, (f) -> {
+			m25Reset("fresh");
+			return me + "/verification";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("PUT my tutor verification document", HttpMethod.PUT, (f) -> {
+			m25Reset("fresh");
+			return me + "/verification/documents/NATIONAL_ID";
+		}, (f) -> Map.of("mediaId", m25Media(this.m25Tutor)), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("DELETE my tutor verification document", HttpMethod.DELETE, (f) -> {
+			m25Reset("draft");
+			return me + "/verification/documents/NATIONAL_ID";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST submit my tutor verification", HttpMethod.POST, (f) -> {
+			m25Reset("draft");
+			return me + "/verification/submit";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST submit my tutor listing", HttpMethod.POST, (f) -> {
+			m25Reset("verified");
+			return me + "/listing/submit";
+		}, null, m13(200, "TUTOR"), 404));
+		// --- the platform's review: platform administrators and moderators only; nobody else, whatever their role
+		Map<String, Integer> reviewers = m13(200, "PLATFORM_ADMIN", "PLATFORM_MODERATOR");
+		cases.add(new M13Case("GET tutor verification requests", HttpMethod.GET, (f) -> TUTOR_REVIEW + "/verification-requests", null, reviewers, 403));
+		cases.add(new M13Case("GET a tutor verification request", HttpMethod.GET, (f) -> TUTOR_REVIEW + "/verification-requests/" + m25RequestId(), null,
+				reviewers, 403));
+		cases.add(new M13Case("PUT a tutor document decision", HttpMethod.PUT,
+				(f) -> TUTOR_REVIEW + "/verification-requests/" + m25RequestId() + "/documents/NATIONAL_ID", (f) -> Map.of("decision", "ACCEPTED"), reviewers, 403));
+		cases.add(new M13Case("PUT a tutor qualification decision", HttpMethod.PUT, (f) -> {
+			UUID tutor = m25Submitted();
+			UUID qualification = Ids.newId();
+			this.jdbc.update("insert into tutor_qualifications (id, tutor_id, qualification_type, title) values (?, ?, 'DEGREE', 'Matrix')", qualification, tutor);
+			return TUTOR_REVIEW + "/verification-requests/" + this.m25Request + "/qualifications/" + qualification;
+		}, (f) -> Map.of("decision", "ACCEPTED"), reviewers, 403));
+		cases.add(new M13Case("POST a tutor verification decision", HttpMethod.POST,
+				(f) -> TUTOR_REVIEW + "/verification-requests/" + m25RequestId() + "/decision", (f) -> Map.of("decision", "REJECT", "reasonCode", "NOT_ELIGIBLE"), reviewers,
+				403));
+		cases.add(new M13Case("GET tutor listing reviews", HttpMethod.GET, (f) -> TUTOR_REVIEW + "/listing-reviews", null, reviewers, 403));
+		cases.add(new M13Case("POST a tutor listing decision", HttpMethod.POST, (f) -> {
+			UUID tutor = this.personas.createUser("m25-listing", "ACTIVE");
+			m25Profile(tutor, "VERIFIED", "PENDING_REVIEW");
+			return TUTOR_REVIEW + "/" + tutor + "/listing/decision";
+		}, (f) -> Map.of("decision", "APPROVE", "contentRev", 1), m13(204, "PLATFORM_ADMIN", "PLATFORM_MODERATOR"), 403));
+		cases.add(new M13Case("POST suspend a tutor", HttpMethod.POST, (f) -> {
+			UUID tutor = this.personas.createUser("m25-suspend", "ACTIVE");
+			m25Profile(tutor, "VERIFIED", "DRAFT");
+			return TUTOR_REVIEW + "/" + tutor + "/suspend";
+		}, (f) -> Map.of("reasonCode", "OTHER"), m13(204, "PLATFORM_ADMIN", "PLATFORM_MODERATOR"), 403));
+		cases.add(new M13Case("POST reinstate a tutor", HttpMethod.POST, (f) -> {
+			UUID tutor = this.personas.createUser("m25-reinstate", "ACTIVE");
+			m25Profile(tutor, "SUSPENDED", "DRAFT");
+			return TUTOR_REVIEW + "/" + tutor + "/reinstate";
+		}, null, m13(204, "PLATFORM_ADMIN", "PLATFORM_MODERATOR"), 403));
+		// --- last, because every adult who calls it gets a profile: students are refused, the matrix's tutor already has one
+		Map<String, Integer> notAdults = m13(403, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
+		Map<String, Integer> adults = new HashMap<>();
+		for (String name : MatrixPersonas.all()) {
+			if (!name.equals("SUSPENDED_USER") && !notAdults.containsKey(name)) {
+				adults.put(name, 201);
+			}
+		}
+		adults.put("TUTOR", 409);
+		cases.add(new M13Case("POST create my tutor profile", HttpMethod.POST, (f) -> {
+			tutorsOn();
+			return me;
+		}, (f) -> Map.of("countryCode", "ET", "adultConfirmed", true), m13(adults, notAdults), 403));
 		return cases;
 	}
 
