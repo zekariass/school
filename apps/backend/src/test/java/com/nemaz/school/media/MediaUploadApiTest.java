@@ -423,7 +423,8 @@ class MediaUploadApiTest extends MediaTestSupport {
 			.andExpect(jsonPath("$.purposes[*].purpose", hasItem("PORTFOLIO")))
 			.andExpect(jsonPath("$.purposes[*].purpose", hasItem("SUBMISSION")))
 			.andExpect(jsonPath("$.purposes[*].purpose", hasItem("ASSIGNMENT")))
-			.andExpect(jsonPath("$.purposes[*].purpose", not(hasItem("LIBRARY"))))
+			.andExpect(jsonPath("$.purposes[*].purpose", hasItem("LIBRARY")))
+			.andExpect(jsonPath("$.purposes[*].purpose", not(hasItem("REPORT"))))
 			.andExpect(jsonPath("$.purposes[?(@.purpose=='AVATAR')].maxBytesByMimeType['image/jpeg']").value(10485760));
 		this.mvc.perform(get("/api/v1/media/policies")).andExpect(status().isUnauthorized());
 	}
