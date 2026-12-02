@@ -2139,6 +2139,15 @@ create table mastery_records (                   -- human decision only
 );
 ```
 
+*As built (M16a, migration `…__curriculum_contract.sql`):* created now: `education_systems`, `curriculum_versions`, `academic_levels`, `curriculum_subjects`, `curriculum_topics`, `learning_objectives`, `curriculum_mappings` and `learning_evidence`, plus the P2 columns `schools.education_system_id`, `grade_levels.academic_level_id` and `subjects.curriculum_subject_id` (nullable FKs with partial indexes; the curriculum is global reference data, so there is no tenant composite key to them). **Not created yet (M16b):** `school_curriculum_adoptions` and `mastery_records`. Nothing is seeded: the national syllabus waits for its confirmed source and licence. Deviations from the DDL above:
+- Every content table (`education_systems` to `learning_objectives`) carries the std columns (`updated_at`, `version`), not only `curriculum_versions`, so that the M16b editor can lock optimistically. `curriculum_mappings` and `learning_evidence` do not.
+- `curriculum_topics` and `learning_objectives` carry a denormalised `curriculum_version_id` with **composite foreign keys** (`(curriculum_subject_id, curriculum_version_id)` to the subject, `(academic_level_id, curriculum_version_id)` to the level, `(parent_topic_id, curriculum_version_id)` to the parent topic, `(curriculum_topic_id, curriculum_version_id)` from an objective to its topic), so a topic, its subject, level and parent, and an objective and its topic, always belong to one version (a CHECK cannot span tables). Levels and subjects therefore expose `unique (id, curriculum_version_id)`. `learning_objectives.code` is unique per version when present (partial unique index).
+- `curriculum_versions`: `unique (education_system_id, version_label)`, `check (effective_to >= effective_from)`; status DRAFT, ACTIVE or RETIRED. The effective window is inclusive at both ends and is read on the **school's** date; there is deliberately no exclusion constraint on overlapping ACTIVE versions of one system (a syllabus may be phased in by level; adoption by a school, M16b, decides).
+- `education_systems.code` is checked to `^[A-Z0-9_]{2,40}$`; its `country_code` is data (null = international), never a literal in code (D42).
+- Labels (`name_i18n`, `title_i18n`, `description_i18n`) are CHECKed to be non-empty JSON objects.
+- `curriculum_mappings.target_type` is CHECKed to the eight types of the doc; `target_id` stays a plain uuid (the target lives in another module; the owner authorizes every tag through `curriculum.CurriculumTargetPolicy`). There is no `school_id` column on a mapping.
+- `learning_evidence.school_id` is NOT NULL, `source_type` and the score range (0 to 1) are CHECKed, `created_at`/`updated_at` were added and the row is **unique per `(student_id, learning_objective_id, source_type, source_id)`**: the write port upserts, so a listener that runs twice or a re-graded attempt keeps one row. There is no read endpoint for evidence in M16a.
+
 ### 4.22 Assignments, assessment & grading (P2)
 
 ```sql

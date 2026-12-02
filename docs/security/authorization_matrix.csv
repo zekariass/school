@@ -167,6 +167,14 @@ consent,PUT,/api/v1/schools/{schoolId}/policies/{documentId}/versions/{versionId
 consent,POST,/api/v1/schools/{schoolId}/policies/{documentId}/versions/{versionId}/publish,main,POST publish school policy version,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
 consent,GET,/api/v1/schools/{schoolId}/students/{studentId}/consents,main,GET student A1 consents,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
 consent,POST,/api/v1/schools/{schoolId}/students/{studentId}/consents,main,POST paper consent,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,401
+curriculum,GET,/api/v1/platform/curriculum/versions,main,GET platform curriculum versions,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,401
+curriculum,GET,/api/v1/schools/{schoolId}/curriculum/capabilities,main,GET curriculum capabilities,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,401
+curriculum,GET,/api/v1/schools/{schoolId}/curriculum/objectives/search,main,GET curriculum objective search,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,401
+curriculum,GET,/api/v1/schools/{schoolId}/curriculum/versions,main,GET curriculum versions of a school,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,401
+curriculum,GET,/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/levels,main,GET curriculum levels,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,401
+curriculum,GET,/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/objectives,main,GET curriculum objectives of a topic,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,401
+curriculum,GET,/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/subjects,main,GET curriculum subjects,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,401
+curriculum,GET,/api/v1/schools/{schoolId}/curriculum/versions/{versionId}/topics,main,GET curriculum topics,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,401
 engagement,GET,/api/v1/schools/{schoolId}/activity-templates,main,GET activity templates,200,200,404,200,200,404,403,404,401,200,200,200,403,403,403,404,404,404,404,404,404,404,,,,,,401
 engagement,POST,/api/v1/schools/{schoolId}/activity-templates,main,POST activity template,201,201,404,201,201,404,403,404,401,201,201,201,403,403,403,404,404,404,404,404,404,404,,,,,,401
 engagement,DELETE,/api/v1/schools/{schoolId}/activity-templates/{templateId},main,DELETE activity template (owner or points manager),204,204,404,204,204,404,403,404,401,403,403,204,403,403,403,404,404,404,404,404,404,404,,,,,,401
