@@ -447,6 +447,33 @@ imports,PUT,/api/v1/schools/{schoolId}/imports/{importId}/mapping,main,PUT impor
 imports,GET,/api/v1/schools/{schoolId}/imports/{importId}/preview,main,GET import preview,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
 imports,GET,/api/v1/schools/{schoolId}/imports/{importId}/rows,main,GET import rows,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
 imports,POST,/api/v1/schools/{schoolId}/imports/{importId}/rows/{rowId}/resolve,main,POST resolve import row,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+library,GET,/api/v1/library/public/resources,main,GET public library resources,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,401
+library,GET,/api/v1/library/public/resources/{resourceId},main,GET a public library resource,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,401
+library,GET,/api/v1/schools/{schoolId}/library/capabilities,main,GET library capabilities,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,200,404,404,404,200,404,,,,,,,401
+library,GET,/api/v1/schools/{schoolId}/library/categories,main,GET library categories,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,200,404,404,404,200,404,,,,,,,401
+library,POST,/api/v1/schools/{schoolId}/library/categories,main,POST library category,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+library,DELETE,/api/v1/schools/{schoolId}/library/categories/{categoryId},main,DELETE library category,204,204,404,204,204,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+library,PATCH,/api/v1/schools/{schoolId}/library/categories/{categoryId},main,PATCH library category,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+library,GET,/api/v1/schools/{schoolId}/library/collections,main,GET library collections,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,200,404,404,404,200,404,,,,,,,401
+library,POST,/api/v1/schools/{schoolId}/library/collections,main,POST library collection,201,201,404,201,201,404,403,404,401,201,201,201,403,403,403,404,403,404,404,404,403,404,,,,,,,401
+library,DELETE,/api/v1/schools/{schoolId}/library/collections/{collectionId},main,DELETE library collection,204,204,404,204,204,404,403,404,401,403,403,403,403,403,403,404,403,404,404,404,403,404,,,,,,,401
+library,GET,/api/v1/schools/{schoolId}/library/collections/{collectionId},main,GET library collection,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,200,404,404,404,200,404,,,,,,,401
+library,PATCH,/api/v1/schools/{schoolId}/library/collections/{collectionId},main,PATCH library collection,403,403,404,403,200,404,403,404,401,403,403,403,403,403,403,404,403,404,404,404,403,404,,,,,,,401
+library,PUT,/api/v1/schools/{schoolId}/library/collections/{collectionId}/items,main,PUT library collection items,403,403,404,403,200,404,403,404,401,403,403,403,403,403,403,404,403,404,404,404,403,404,,,,,,,401
+library,GET,/api/v1/schools/{schoolId}/library/resources,main,GET library resources,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,200,404,404,404,200,404,,,,,,,401
+library,POST,/api/v1/schools/{schoolId}/library/resources,main,POST library resource,201,201,404,201,201,404,403,404,401,201,201,201,403,403,403,404,403,404,404,404,403,404,,,,,,,401
+library,DELETE,/api/v1/schools/{schoolId}/library/resources/{resourceId},main,DELETE library resource,204,204,404,204,204,404,404,404,401,403,403,403,403,403,403,404,403,404,404,404,403,404,,,,,,,401
+library,GET,/api/v1/schools/{schoolId}/library/resources/{resourceId},main,GET library resource,200,200,404,200,200,404,404,404,401,200,200,200,200,200,200,404,200,404,404,404,200,404,,,,,,,401
+library,PATCH,/api/v1/schools/{schoolId}/library/resources/{resourceId},main,PATCH library resource,200,200,404,200,200,404,404,404,401,403,403,403,403,403,403,404,403,404,404,404,403,404,,,,,,,401
+library,GET,/api/v1/schools/{schoolId}/library/resources/{resourceId}/access,main,GET library resource access rules,200,200,404,200,200,404,404,404,401,403,403,403,403,403,403,404,403,404,404,404,403,404,,,,,,,401
+library,PUT,/api/v1/schools/{schoolId}/library/resources/{resourceId}/access,main,PUT library resource access rules,200,200,404,200,200,404,404,404,401,403,403,403,403,403,403,404,403,404,404,404,403,404,,,,,,,401
+library,POST,/api/v1/schools/{schoolId}/library/resources/{resourceId}/archive,main,POST archive library resource,200,200,404,200,200,404,404,404,401,403,403,403,403,403,403,404,403,404,404,404,403,404,,,,,,,401
+library,GET,/api/v1/schools/{schoolId}/library/resources/{resourceId}/objectives,main,GET library resource objectives,200,200,404,200,200,404,404,404,401,200,200,200,200,200,200,404,200,404,404,404,200,404,,,,,,,401
+library,PUT,/api/v1/schools/{schoolId}/library/resources/{resourceId}/objectives,main,PUT library resource objectives,200,200,404,200,200,404,404,404,401,403,403,403,403,403,403,404,403,404,404,404,403,404,,,,,,,401
+library,POST,/api/v1/schools/{schoolId}/library/resources/{resourceId}/publish,main,POST publish library resource,200,200,404,200,200,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,401
+library,POST,/api/v1/schools/{schoolId}/library/resources/{resourceId}/reinstate,main,POST reinstate library resource,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+library,POST,/api/v1/schools/{schoolId}/library/resources/{resourceId}/takedown,main,POST take down library resource,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,401
+library,POST,/api/v1/schools/{schoolId}/library/resources/{resourceId}/unpublish,main,POST unpublish library resource,200,200,404,200,200,404,404,404,401,403,403,403,403,403,403,404,403,404,404,404,403,404,,,,,,,401
 media,GET,/api/v1/media/policies,main,GET media policies,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,401
 media,POST,/api/v1/media/uploads,main,POST AVATAR upload,201,201,201,201,201,201,201,201,401,201,201,201,201,201,201,201,201,201,201,201,201,201,,,,,,,401
 media,POST,/api/v1/media/uploads,main,POST BRANDING upload for school A,201,201,403,201,201,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,401

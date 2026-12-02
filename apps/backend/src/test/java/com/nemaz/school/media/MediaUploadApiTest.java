@@ -49,7 +49,7 @@ class MediaUploadApiTest extends MediaTestSupport {
 	@Test
 	void unsupportedPurposesAreRefusedUntilTheirMilestone() throws Exception {
 		Persona user = this.personas.newUser("purposes");
-		for (String purpose : List.of("LIBRARY", "COURSE", "RECORDING",
+		for (String purpose : List.of("COURSE", "RECORDING",
 				"REPORT")) {
 			requestUpload(user, purpose, "a.jpg", "image/jpeg", 100, school(this.personas.fixture().schoolA()))
 				.andExpect(status().isForbidden())
@@ -423,7 +423,8 @@ class MediaUploadApiTest extends MediaTestSupport {
 			.andExpect(jsonPath("$.purposes[*].purpose", hasItem("PORTFOLIO")))
 			.andExpect(jsonPath("$.purposes[*].purpose", hasItem("SUBMISSION")))
 			.andExpect(jsonPath("$.purposes[*].purpose", hasItem("ASSIGNMENT")))
-			.andExpect(jsonPath("$.purposes[*].purpose", not(hasItem("LIBRARY"))))
+			.andExpect(jsonPath("$.purposes[*].purpose", hasItem("LIBRARY")))
+			.andExpect(jsonPath("$.purposes[*].purpose", not(hasItem("REPORT"))))
 			.andExpect(jsonPath("$.purposes[?(@.purpose=='AVATAR')].maxBytesByMimeType['image/jpeg']").value(10485760));
 		this.mvc.perform(get("/api/v1/media/policies")).andExpect(status().isUnauthorized());
 	}

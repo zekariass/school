@@ -39,6 +39,17 @@ final class MagicBytes {
 		if (ascii(head, 0, "%PDF-")) {
 			return Set.of(MimeCatalog.PDF);
 		}
+		// Audio. A raw MPEG frame starts with 0xFF and 0xFB, 0xF3 or 0xF2 (MPEG 1 or 2, layer III); anything looser would also match the
+		// UTF-16 byte order mark (FF FE) of a text file. An ID3 tag opens most MP3 files.
+		if (ascii(head, 0, "ID3") || startsWith(head, 0xFF, 0xFB) || startsWith(head, 0xFF, 0xF3) || startsWith(head, 0xFF, 0xF2)) {
+			return Set.of(MimeCatalog.MP3);
+		}
+		if (ascii(head, 0, "OggS")) {
+			return Set.of(MimeCatalog.OGG);
+		}
+		if (head.length >= 12 && ascii(head, 0, "RIFF") && ascii(head, 8, "WAVE")) {
+			return Set.of(MimeCatalog.WAV);
+		}
 		if (startsWith(head, 0x1A, 0x45, 0xDF, 0xA3)) {
 			return Set.of(MimeCatalog.WEBM);
 		}

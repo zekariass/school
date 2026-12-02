@@ -299,8 +299,10 @@ class CurriculumPickerApiTest extends CurriculumTestSupport {
 		// narrowing
 		assertThat(ids(call(search + "?q=plant&subjectId=" + m.science, teacher).body().get("items"))).containsExactly(m.o3.toString());
 		assertThat(call(search + "?q=plant&subjectId=" + m.maths, teacher).body().get("items")).isEmpty();
+		// the search is ordered by id; two ids made in the same millisecond are ordered by their random bits, so compute the order
+		List<String> m1ByIdOrder = java.util.stream.Stream.of(m.o1, m.o2).map(UUID::toString).sorted().toList();
 		assertThat(ids(call(search + "?q=m1&levelId=" + m.level1 + "&versionId=" + m.version, teacher).body().get("items")))
-			.containsExactly(m.o1.toString(), m.o2.toString());
+			.containsExactlyElementsOf(m1ByIdOrder);
 		assertThat(call(search + "?q=count&versionId=" + notYet.version, teacher).body().get("items")).isEmpty();
 		assertThat(call(search + "?q=count&versionId=" + retired.version, teacher).body().get("items")).isEmpty();
 		// % and _ are plain characters
@@ -310,8 +312,9 @@ class CurriculumPickerApiTest extends CurriculumTestSupport {
 		// paging
 		JsonNode page = call(search + "?q=m1&limit=1", teacher).body();
 		assertThat(page.get("items")).hasSize(1);
+		assertThat(ids(page.get("items"))).containsExactly(m1ByIdOrder.get(0));
 		assertThat(ids(call(search + "?q=m1&limit=1&cursor=" + page.get("nextCursor").asString(), teacher).body().get("items")))
-			.containsExactly(m.o2.toString());
+			.containsExactly(m1ByIdOrder.get(1));
 		// the query must have 2 to 100 characters
 		assertThat(call(search + "?q=c", teacher).code()).isEqualTo("curriculum.search_invalid");
 		assertThat(call(search + "?q=c", teacher).status()).isEqualTo(422);
