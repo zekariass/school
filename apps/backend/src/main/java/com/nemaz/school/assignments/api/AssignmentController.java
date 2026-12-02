@@ -1,7 +1,9 @@
 package com.nemaz.school.assignments.api;
 
+import java.util.List;
 import java.util.UUID;
 
+import com.nemaz.school.assignments.application.AssignmentModels.AssignmentObjectivesRequest;
 import com.nemaz.school.assignments.application.AssignmentModels.AssignmentPublishRequest;
 import com.nemaz.school.assignments.application.AssignmentModels.AssignmentRequest;
 import com.nemaz.school.assignments.application.AssignmentModels.AssignmentStatus;
@@ -10,9 +12,11 @@ import com.nemaz.school.assignments.application.AssignmentModels.AssignmentView;
 import com.nemaz.school.assignments.application.AssignmentModels.StudentAssignmentEntry;
 import com.nemaz.school.assignments.application.AssignmentQueries;
 import com.nemaz.school.assignments.application.AssignmentService;
+import com.nemaz.school.assignments.application.AssignmentTags;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.web.Idempotent;
+import com.nemaz.school.curriculum.ObjectiveTag;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,6 +28,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -46,9 +51,12 @@ public class AssignmentController {
 
 	private final AssignmentQueries queries;
 
-	AssignmentController(AssignmentService service, AssignmentQueries queries) {
+	private final AssignmentTags tags;
+
+	AssignmentController(AssignmentService service, AssignmentQueries queries, AssignmentTags tags) {
 		this.service = service;
 		this.queries = queries;
+		this.tags = tags;
 	}
 
 	@PostMapping(BASE)
@@ -118,6 +126,21 @@ public class AssignmentController {
 			summary = "Archives a PUBLISHED or CLOSED assignment: students and guardians no longer see it, its reviewers do. 409 assignments.invalid_state")
 	public AssignmentView archive(@PathVariable UUID schoolId, @PathVariable UUID assignmentId) {
 		return this.service.archive(CurrentUser.require(), schoolId, assignmentId);
+	}
+
+	@GetMapping(BASE + "/{assignmentId}/objectives")
+	@Operation(operationId = "listAssignmentObjectives",
+			summary = "The learning objectives of an assignment (curriculum tags), for whoever may read the assignment; empty while the school has the curriculum feature off. 404 assignments.not_found")
+	public List<ObjectiveTag> objectives(@PathVariable UUID schoolId, @PathVariable UUID assignmentId) {
+		return this.tags.tags(CurrentUser.require(), schoolId, assignmentId);
+	}
+
+	@PutMapping(BASE + "/{assignmentId}/objectives")
+	@Operation(operationId = "replaceAssignmentObjectives",
+			summary = "Makes the assignment's learning objectives exactly the given ones (its reviewing teachers; 403 curriculum.tag_denied for other readers, 403 curriculum.feature_disabled while the school has the curriculum off). 422 curriculum.too_many_tags / objective_unavailable")
+	public List<ObjectiveTag> replaceObjectives(@PathVariable UUID schoolId, @PathVariable UUID assignmentId,
+			@Valid @RequestBody AssignmentObjectivesRequest request) {
+		return this.tags.replace(CurrentUser.require(), schoolId, assignmentId, request);
 	}
 
 	@DeleteMapping(BASE + "/{assignmentId}")

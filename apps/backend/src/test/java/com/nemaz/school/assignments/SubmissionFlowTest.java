@@ -155,6 +155,30 @@ class SubmissionFlowTest extends AssignmentTestSupport {
 	}
 
 	@Test
+	void parallelRetriesOfOneOperationCreateOneAttempt() throws Exception {
+		Pf p = fixture("sub-parallel");
+		UUID a = assignment(p);
+		UUID op = newId();
+		java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(6);
+		try {
+			List<java.util.concurrent.Future<String>> answers = new java.util.ArrayList<>();
+			for (int i = 0; i < 6; i++) {
+				answers.add(pool.submit(() -> id(call(HttpMethod.POST, submissions(p, a), p.student1(), body("clientOpId", op, "textContent", "offline text",
+						"mode", "SUBMIT"), 201)).toString()));
+			}
+			java.util.Set<String> ids = new java.util.HashSet<>();
+			for (java.util.concurrent.Future<String> answer : answers) {
+				ids.add(answer.get());
+			}
+			assertThat(ids).hasSize(1);
+		}
+		finally {
+			pool.shutdownNow();
+		}
+		assertThat(this.jdbc.queryForObject("select count(*) from assignment_submissions where assignment_id = ?", Integer.class, a)).isEqualTo(1);
+	}
+
+	@Test
 	void reviewReturnsWithFeedbackOrAsksForAResubmission() throws Exception {
 		Pf p = fixture("sub-review");
 		UUID a = assignment(p, "maxAttempts", 2);

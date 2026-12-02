@@ -10,6 +10,8 @@
  * <li><b>Visibility</b> is one SQL predicate ({@code AssignmentAudience}): the student, their own guardians and the class's
  * reviewing teachers; never classmates.</li>
  * <li><b>Calendar</b>: due dates are a {@link com.nemaz.school.calendar.CalendarSource} ({@code ASSIGNMENT}).</li>
+ * <li><b>Objectives</b>: the module is the authority over the learning-objective tags of its assignments
+ * ({@link com.nemaz.school.curriculum.CurriculumTargetPolicy}); the tagging itself is the curriculum module's port.</li>
  * <li><b>Notifications</b> are generic ({@code NEW_ASSIGNMENT}, {@code ASSIGNMENT_RETURNED}, {@code ASSIGNMENT_DUE_SOON}): the
  * school's name only, never a title, a child or the feedback.</li>
  * </ul>

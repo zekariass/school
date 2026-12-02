@@ -2,7 +2,7 @@
 
 Work a teacher sets for a class, what students hand in, and the teacher's review. Shipped **switched off**.
 Rule sources: `docs/Database_Design.md` §4.22 (assignments part, "As built (M17a)"), spec §24, `docs/Spec_Review.md` R-15 and R-17,
-`docs/as-built/M17a.md`. Not here: assessments, grading and quizzes (M18), objective tags (needs M16a), screens, the phone's offline drafts.
+`docs/as-built/M17a.md`. Not here: assessments, grading and quizzes (M18), screens, the phone's offline drafts.
 
 ## Switches
 
@@ -12,6 +12,7 @@ Rule sources: `docs/Database_Design.md` §4.22 (assignments part, "As built (M17
 | No permission: access follows class membership (`ClassAccess`, `GuardianAccess`), not a role code | `AssignmentAudience`, `AssignmentAccess` |
 | Notification types `NEW_ASSIGNMENT`, `ASSIGNMENT_RETURNED`, `ASSIGNMENT_DUE_SOON` | `R__50_notification_types.sql` (`-- t1 assignments`), both message bundles |
 | Calendar source `ASSIGNMENT` | `application.AssignmentCalendarSource` |
+| Learning-objective tags (the M16a port): `AssignmentTagPolicy` is the `CurriculumTargetPolicy` for ASSIGNMENT, `AssignmentTags` calls `CurriculumTagging` | `GET|PUT /assignments/{id}/objectives` |
 | Media purposes `ASSIGNMENT`, `SUBMISSION` (images and PDFs, context SCHOOL) | `application.AssignmentMediaPolicies`, `media.application.PurposeRules` |
 | Jobs `assignments.publish-scheduled` (every minute), `assignments.due-soon` (every ten minutes) | `application.AssignmentMaintenance` |
 
@@ -66,10 +67,13 @@ strangers), contributes nothing to the calendar, offers no uploads of the two pu
 11. **Calendar:** one due moment (`startAt` = `endAt`) per PUBLISHED or CLOSED assignment with a due date, placed in the class's campus
     (else the school's) zone, for the people the audience predicate lets see it; with a child filter, that child's addressed assignments
     when the link allows academics.
-12. **Rate limits** (`RateLimiter`, OPEN: a retry must not fail because Redis is down): `assignment-create` (100 a day) and
+12. **Objectives:** whoever may read an assignment reads its tags, only its reviewers (not ARCHIVED) change them (`AssignmentTagPolicy`: the same
+    predicates as the assignment's own rules, never a second copy); while the school's `curriculum` feature is off nothing is shown or written;
+    a deleted assignment removes its tags (`removeAllTags`).
+13. **Rate limits** (`RateLimiter`, OPEN: a retry must not fail because Redis is down): `assignment-create` (100 a day) and
     `assignment-submit` (200 a day) per user.
 
 ## Not built here (see `docs/as-built/M17a.md`)
 
-Objective tags (M16a port `CurriculumTagging`), library resources as attachments (M19), the link to assessments (M18), offline drafts on
+Tags inside the assignment views and lists, library resources as attachments (M19), the link to assessments (M18), offline drafts on
 the phone, retention and erasure hooks (M21), screens.

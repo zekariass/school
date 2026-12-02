@@ -31,6 +31,8 @@ import com.nemaz.school.common.error.ApiException;
 import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.text.PlainText;
+import com.nemaz.school.curriculum.CurriculumTagging;
+import com.nemaz.school.curriculum.CurriculumTargetType;
 import com.nemaz.school.system.RateLimiter;
 
 import org.springframework.context.ApplicationEventPublisher;
@@ -65,8 +67,11 @@ public class AssignmentService {
 
 	private final Clock clock;
 
+	private final CurriculumTagging tagging;
+
 	AssignmentService(JdbcClient jdbc, AssignmentAccess access, AssignmentQueries queries, AssignmentFiles files, AuditLog audit,
-			ApplicationEventPublisher events, RateLimiter limiter, Clock clock) {
+			ApplicationEventPublisher events, RateLimiter limiter, Clock clock, CurriculumTagging tagging) {
+		this.tagging = tagging;
 		this.jdbc = jdbc;
 		this.access = access;
 		this.queries = queries;
@@ -316,6 +321,7 @@ public class AssignmentService {
 			throw ApiException.conflict("assignments.invalid_state");
 		}
 		this.files.discardAll(Owner.ASSIGNMENT, a.id());
+		this.tagging.removeAllTags(CurriculumTargetType.ASSIGNMENT, a.id());
 		this.jdbc.sql("delete from assignments where id = :id").param("id", a.id()).update();
 		audit("assignment.delete", a, a.status().name());
 	}

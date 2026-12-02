@@ -135,6 +135,10 @@ public final class AssignmentModels {
 
 	}
 
+	@Schema(description = "Makes the assignment's learning objectives exactly these (an empty list removes them all; at most 50). A new tag needs an objective of an ACTIVE curriculum version in force that the school may use; one the assignment already has stays")
+	public record AssignmentObjectivesRequest(@Size(max = 50) List<UUID> objectiveIds) {
+	}
+
 	@Schema(description = "Marks a student who handed nothing in as MISSING or EXCUSED")
 	public record SubmissionMarkRequest(@NotNull MarkStatus status) {
 	}

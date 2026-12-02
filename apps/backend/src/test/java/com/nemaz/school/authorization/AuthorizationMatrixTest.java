@@ -3376,6 +3376,19 @@ class AuthorizationMatrixTest {
 			return api + f.schoolA() + "/assignments/" + a + "/students/" + userOf(STUDENT_A1) + "/mark";
 		}, null, 204, teachers, seeOnly));
 
+		// --- learning objectives (the curriculum tagging port; the assignment decides who reads and who tags)
+		cases.add(school("GET the objectives of an assignment (whoever reads the assignment)", HttpMethod.GET, (f) -> {
+			ensureAssignments(f);
+			return api + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED") + "/objectives";
+		}, null, 200, seeAll));
+		cases.add(school("PUT the objectives of an assignment (its reviewing teachers)", HttpMethod.PUT, (f) -> {
+			UUID a = asg(f, "PUBLISHED");
+			this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'curriculum', 'SCHOOL', ?, true "
+					+ "where not exists (select 1 from feature_overrides where feature_key = 'curriculum' and school_id = ?)", f.schoolA(), f.schoolA());
+			this.caches.getCache("school-configuration").clear();
+			return api + f.schoolA() + "/assignments/" + a + "/objectives";
+		}, (f) -> Map.of("objectiveIds", List.of()), 200, teachers, seeOnly));
+
 		// --- files: teachers who set work upload assignment files, students and guardians upload their work
 		cases.add(new Case("POST upload for an assignment (the school's teachers who set work)", HttpMethod.POST, (f) -> {
 			ensureAssignments(f);
