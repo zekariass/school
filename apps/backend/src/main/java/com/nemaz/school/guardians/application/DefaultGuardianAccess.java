@@ -30,7 +30,7 @@ class DefaultGuardianAccess implements GuardianAccess {
 
 	private static final String COLUMNS = """
 			id, guardian_id, student_id, relationship_type, is_primary, can_view_academics, can_message_staff,
-			can_receive_notifications, can_award_points, can_give_consent, can_book_and_pay""";
+			can_receive_notifications, can_award_points, can_give_consent, can_book_and_pay, can_view_fees, can_pay_fees""";
 
 	private final JdbcClient jdbc;
 
@@ -102,6 +102,8 @@ class DefaultGuardianAccess implements GuardianAccess {
 			case AWARD_POINTS -> "can_award_points";
 			case GIVE_CONSENT -> "can_give_consent";
 			case BOOK_AND_PAY -> "can_book_and_pay";
+			case VIEW_FEES -> "can_view_fees";
+			case PAY_FEES -> "can_pay_fees";
 		};
 	}
 
