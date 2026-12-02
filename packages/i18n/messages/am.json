@@ -260,7 +260,9 @@
     "timetable": "የጊዜ ሰሌዳ",
     "fees": "ክፍያዎች",
     "assignments": "የክፍል ሥራዎች",
-    "library": "ቤተ መጻሕፍት"
+    "library": "ቤተ መጻሕፍት",
+    "grading": "ውጤት አሰጣጥ",
+    "grades": "ውጤቶች"
   },
   "locale": {
     "label": "ቋንቋ"
@@ -4839,7 +4841,8 @@
         "absences": "መቅረቶች",
         "feed": "ዜና",
         "portfolio": "የሥራ ስብስብ",
-        "assignments": "የክፍል ሥራዎች"
+        "assignments": "የክፍል ሥራዎች",
+        "grades": "ውጤቶች"
       },
       "tabsLabel": "የክፍል ክፍሎች"
     },
@@ -10041,6 +10044,453 @@
         "failed": "መጨመር አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
       },
       "manageCategories": "ምድቦች"
+    },
+    "grading": {
+      "tab": {
+        "title": "ውጤቶች",
+        "help": "ምዘናዎች፣ ነጥቦች እና ቤተሰቦች የሚያዩአቸው ውጤቶች። እስክታትሙ ድረስ ምንም ነገር ለተማሪ ወይም ለወላጅ አይደርስም።",
+        "new": "አዲስ ምዘና",
+        "loadFailed": "ምዘናዎቹን መጫን አልተቻለም።"
+      },
+      "off": "ለዚህ ትምህርት ቤት የውጤት አሰጣጥ አልበራም።",
+      "filters": {
+        "subject": "የትምህርት ዓይነት",
+        "period": "ጊዜ",
+        "allSubjects": "ሁሉም የትምህርት ዓይነቶች",
+        "allPeriods": "ሁሉም ጊዜያት",
+        "locked": "የትምህርት ዓይነቱን ከመቀየርዎ በፊት የጻፏቸውን ነጥቦች ያስቀምጡ ወይም ይተዉ።"
+      },
+      "views": {
+        "label": "እይታ",
+        "grid": "የውጤት ደብተር",
+        "assessments": "ምዘናዎች",
+        "period": "የጊዜ ውጤቶች"
+      },
+      "types": {
+        "EXAM": "ፈተና",
+        "PROJECT": "ፕሮጀክት",
+        "PARTICIPATION": "ተሳትፎ",
+        "CUSTOM": "ብጁ",
+        "QUIZ": "ጥያቄ",
+        "ASSIGNMENT": "የቤት ሥራ"
+      },
+      "status": {
+        "DRAFT": "ረቂቅ",
+        "OPEN": "ክፍት",
+        "GRADING": "በመታረም ላይ",
+        "PUBLISHED": "የታተመ"
+      },
+      "assessments": {
+        "filter": "በሁኔታ አጣራ",
+        "all": "ሁሉም",
+        "empty": "እስካሁን ምዘና የለም። ነጥብ ማስገባት ለመጀመር አንድ ይፍጠሩ።",
+        "emptyFiltered": "በዚህ ሁኔታ ያለ ምዘና የለም።",
+        "loadFailed": "ምዘናዎቹን መጫን አልተቻለም።",
+        "max": "ከ{max}",
+        "weight": "ክብደት {weight}",
+        "progress": "ከ{total} {marked} ተሰጥቷል"
+      },
+      "form": {
+        "newTitle": "አዲስ ምዘና",
+        "editTitle": "ምዘና አርም",
+        "help": "ምን እንደሚመዘን፣ በየትኛው የትምህርት ዓይነት እና ጊዜ፣ እና ለጊዜ ውጤቱ ምን ያህል እንደሚቆጠር ይምረጡ።",
+        "title": "ርዕስ",
+        "type": "ዓይነት",
+        "subject": "የትምህርት ዓይነት",
+        "noSubject": "የትምህርት ዓይነት የለም",
+        "subjectHint": "የትምህርት ዓይነት ከሌለ የክፍሉ ዋና እና ረዳት መምህራን ብቻ ሊያስገቡ ይችላሉ፤ በጊዜ ውጤትም አይቆጠርም።",
+        "period": "ጊዜ",
+        "noPeriod": "ጊዜ የለም",
+        "periodHint": "የጊዜ ውጤት የሚቆጥረው የዚያን ጊዜ ምዘናዎችን ብቻ ነው።",
+        "date": "ቀን",
+        "rubric": "የምዘና መስፈርት",
+        "noRubric": "መስፈርት የለም (ነጥብ ያስገቡ)",
+        "rubricHint": "መስፈርት ካለ ነጥቡ ከመረጧቸው ደረጃዎች ይሰላል።",
+        "lockedAfterMarks": "ነጥብ ከገባ በኋላ አይቀየርም።",
+        "max": "ከፍተኛ ነጥብ",
+        "maxHint": "ተማሪ ሊያገኝ የሚችለው ከፍተኛ ነጥብ።",
+        "maxFromRubric": "ከመስፈርቱ ተወስዷል።",
+        "weight": "ክብደት",
+        "weightHint": "በጊዜ ውጤቱ ውስጥ ያለው ድርሻ። ለማስቀረት ባዶ ወይም 0 ይተዉ።",
+        "scheme": "የውጤት አሰጣጥ ሥርዓት",
+        "defaultScheme": "የትምህርት ቤቱ ነባሪ",
+        "schemeHint": "ለእያንዳንዱ ነጥብ የውጤት ስም የሚሰጠው ሚዛን።",
+        "save": "አስቀምጥ",
+        "create": "ምዘና ፍጠር",
+        "saved": "ምዘናው ተቀምጧል።",
+        "created": "ምዘናው ተፈጥሯል።",
+        "failed": "ምዘናውን ማስቀመጥ አልተቻለም።",
+        "problems": {
+          "titleRequired": "ርዕስ ያስገቡ።",
+          "titleTooLong": "ርዕሱ ቢበዛ {max} ፊደላት ሊኖሩት ይችላል።",
+          "maxRequired": "ከፍተኛውን ነጥብ ያስገቡ።",
+          "maxInvalid": "ከፍተኛው ነጥብ ከ0 በላይ የሆነ ቁጥር መሆን አለበት፤ ቢበዛ ሁለት የአስርዮሽ ቦታዎች።",
+          "weightInvalid": "ክብደቱ ቢበዛ ሁለት የአስርዮሽ ቦታዎች ያለው ቁጥር መሆን አለበት።",
+          "dateInvalid": "ትክክለኛ ቀን ይምረጡ።"
+        }
+      },
+      "dialog": {
+        "loading": "ምዘና",
+        "loadFailed": "ምዘናውን መጫን አልተቻለም።",
+        "failed": "አልተሳካም።",
+        "publishedNote": "ውጤቶቹ ታትመዋል።",
+        "publishedHelp": "የታተሙ ውጤቶች አይቀየሩም። የትምህርት ቤት አስተዳዳሪ መልሶ ሊወስዳቸው ይችላል።",
+        "facts": {
+          "max": "ከፍተኛ ነጥብ",
+          "weight": "ክብደት",
+          "date": "ቀን",
+          "marked": "የተሰጠ",
+          "markedValue": "ከ{total} {marked}",
+          "absent": "ያልመጡ",
+          "excused": "ፈቃድ ያላቸው"
+        },
+        "edit": "አርም",
+        "delete": "ሰርዝ",
+        "publish": "ውጤቶችን አትም",
+        "unpublish": "ውጤቶችን መልስ",
+        "published": "ውጤቶቹ ታትመዋል።",
+        "unpublished": "ውጤቶቹ ተመልሰዋል።",
+        "deleted": "ምዘናው ተሰርዟል።",
+        "confirmPublish": {
+          "title": "እነዚህን ውጤቶች ማተም ይፈልጋሉ?",
+          "body": "ተማሪዎች እና አሳዳጊዎቻቸው ነጥቦቹን ያያሉ፤ ማሳወቂያም ይደርሳቸዋል። የታተመ ውጤት ከዚያ በኋላ አይቀየርም።",
+          "confirm": "አትም"
+        },
+        "confirmDelete": {
+          "title": "ይህን ምዘና መሰረዝ ይፈልጋሉ?",
+          "body": "ነጥብ ያለው ምዘና ሊሰረዝ አይችልም።",
+          "confirm": "ሰርዝ"
+        },
+        "confirmUnpublish": {
+          "title": "ውጤቶቹን መመለስ ይፈልጋሉ?",
+          "body": "ተማሪዎች እና አሳዳጊዎች ከዚህ በኋላ አያዩአቸውም፤ የዚህ የትምህርት ዓይነት የጊዜ ውጤቶችም ወደ ረቂቅ ይመለሳሉ።"
+        }
+      },
+      "unpublish": {
+        "reason": "ምክንያት",
+        "reasonHint": "በትምህርት ቤቱ የኦዲት መዝገብ ውስጥ ይቀመጣል።",
+        "confirm": "መልስ",
+        "reasons": {
+          "ENTERED_IN_ERROR": "በስህተት የገባ",
+          "CORRECTION": "ማስተካከያ",
+          "OTHER": "ሌላ"
+        }
+      },
+      "objectives": {
+        "title": "የትምህርት ዓላማዎች",
+        "edit": "ዓላማዎችን ምረጥ",
+        "none": "ምንም ዓላማ አልተመረጠም።",
+        "dialogTitle": "የትምህርት ዓላማዎች",
+        "dialogHelp": "ይህ ምዘና የሚለካውን ምልክት ያድርጉ። የትምህርት ቤቱ ሥርዓተ ትምህርት ዓላማዎች በኮድ ወይም በቃላት ይፈለጋሉ።",
+        "chosen": "የተመረጡ፦ {count} ከ{max}",
+        "remove": "ዓላማውን አስወግድ",
+        "search": "ሥርዓተ ትምህርቱን ፈልግ",
+        "searchHint": "ቢያንስ {min} ፊደላት ይጻፉ።",
+        "searching": "በመፈለግ ላይ…",
+        "searchFailed": "ፍለጋው አልተሳካም።",
+        "noResults": "ምንም ዓላማ አልተገኘም።",
+        "added": "ተጨምሯል",
+        "add": "ጨምር",
+        "saved": "ዓላማዎቹ ተቀምጠዋል።",
+        "failed": "ዓላማዎቹን ማስቀመጥ አልተቻለም።"
+      },
+      "grid": {
+        "loadFailed": "የውጤት ደብተሩን መጫን አልተቻለም።",
+        "noStudents": "በዚህ ክፍል ውስጥ ንቁ ተማሪ የለም።",
+        "noAssessments": "ለዚህ የትምህርት ዓይነት እና ጊዜ እስካሁን ምዘና የለም።",
+        "legend": "ነጥብ ይጻፉ፤ ለያልመጣ A፣ ፈቃድ ላለው E። ቀስቶች፣ Enter እና Tab በሴሎች መካከል ያንቀሳቅሳሉ፤ F2 የነጥቡን ዝርዝር ይከፍታል፤ ከሠንጠረዥ የተገለበጠ ዓምድ ከታች ያሉትን ሴሎች ይሞላል።",
+        "caption": "የክፍሉ ነጥቦች፦ ተማሪዎች ወደ ታች፣ ምዘናዎች ወደ ጎን",
+        "student": "ተማሪ",
+        "outOf": "ከ{max}",
+        "cellLabel": "{student}፣ {assessment}",
+        "details": "የነጥቡ ዝርዝር፦ {student}፣ {assessment}",
+        "absentShort": "ያልመጣ",
+        "excusedShort": "ፈቃድ",
+        "choose": "ምረጥ…",
+        "noMark": "ነጥብ የለም",
+        "save": "ነጥቦችን አስቀምጥ",
+        "discard": "ለውጦችን ተው",
+        "noChanges": "ምንም ለውጥ የለም",
+        "changes": "{count} ያልተቀመጡ",
+        "saveFailed": "ነጥቦቹን ማስቀመጥ አልተቻለም።",
+        "summary": "ተቀምጧል፦ {saved}። ሳይለወጥ፦ {unchanged}። መወሰን የሚገባቸው፦ {conflicts}። ያልተቀበሉ፦ {rejected}።",
+        "settle": {
+          "title": "መወሰን የሚገባቸው ነጥቦች",
+          "where": "{student}፣ {assessment}",
+          "conflict": "እርስዎ ሲጽፉ ሌላ ሰው ይህን ነጥብ ቀይሯል። የእሱ፦ {theirs}። የእርስዎ፦ {mine}።",
+          "keepTheirs": "የእሱን አቆይ",
+          "useMine": "የእኔን ተጠቀም"
+        },
+        "rejected": {
+          "scoreOutOfRange": "ነጥቡ ከዚህ ምዘና ክልል ውጭ ነው።",
+          "scoreInvalid": "ነጥቡ ትክክል አይደለም።",
+          "studentNotInClass": "ይህ ተማሪ ከዚህ በኋላ በክፍሉ ውስጥ የለም።",
+          "resultInvalid": "ይህ የነጥብ፣ ያልመጣ እና ፈቃድ ጥምረት ትክክል አይደለም።",
+          "rubricScoreInvalid": "የመስፈርቱ ደረጃዎች ትክክል አይደሉም። ለእያንዳንዱ መስፈርት አንድ ደረጃ ይምረጡ።",
+          "other": "ነጥቡ አልተቀበለም።"
+        },
+        "invalid": {
+          "notNumber": "ቁጥር፣ A ወይም E ይጻፉ።",
+          "tooManyDecimals": "ቢበዛ ሁለት የአስርዮሽ ቦታዎች ይጠቀሙ።",
+          "negative": "ነጥብ ከ0 በታች ሊሆን አይችልም።",
+          "rubricOnly": "ይህ ምዘና መስፈርት ይጠቀማል። ዝርዝሩን ከፍተው ደረጃዎቹን ይምረጡ።",
+          "rubricIncomplete": "ለእያንዳንዱ መስፈርት አንድ ደረጃ ይምረጡ።"
+        },
+        "cell": {
+          "saved": "ተቀምጧል",
+          "unchanged": "አልተለወጠም",
+          "conflict": "ውሳኔ ይፈልጋል",
+          "rejected": "አልተቀበለም"
+        }
+      },
+      "mark": {
+        "title": "የ{name} ነጥብ",
+        "subtitle": "{title}",
+        "apply": "ተግብር",
+        "status": "የነጥቡ ሁኔታ",
+        "statuses": {
+          "marked": "ነጥብ የተሰጠ",
+          "absent": "ያልመጣ",
+          "excused": "ፈቃድ ያለው",
+          "none": "እስካሁን ነጥብ የለም"
+        },
+        "rubricFailed": "መስፈርቱን መጫን አልተቻለም።",
+        "rubricMissing": "የዚህ ምዘና መስፈርት ለእርስዎ አይገኝም።",
+        "score": "ነጥብ",
+        "scoreHint": "ከ{max}።",
+        "scoreInvalid": "ቢበዛ ሁለት የአስርዮሽ ቦታዎች ያለው ነጥብ ያስገቡ።",
+        "rubricIncomplete": "ለእያንዳንዱ መስፈርት አንድ ደረጃ ይምረጡ።",
+        "feedback": "ለተማሪው የሚሆን ማስታወሻ",
+        "feedbackHint": "ውጤቶቹ ከታተሙ በኋላ ተማሪው እና አሳዳጊዎቹ ያዩታል።",
+        "feedbackTooLong": "ማስታወሻው ቢበዛ {max} ፊደላት ሊኖረው ይችላል።",
+        "points": "{points} ነጥብ",
+        "criterionComment": "በዚህ መስፈርት ላይ አስተያየት (አማራጭ)",
+        "preview": "ከደረጃዎቹ የተገኘ ነጥብ፦ ከ{max} {score}"
+      },
+      "period": {
+        "choose": "ውጤቶቹን ለማየት የትምህርት ዓይነት እና ጊዜ ይምረጡ።",
+        "loadFailed": "የጊዜ ውጤቶቹን መጫን አልተቻለም።",
+        "failed": "አልተሳካም።",
+        "computed": "የጊዜ ውጤቶቹ ተሰልተዋል።",
+        "published": "የጊዜ ውጤቶቹ ታትመዋል።",
+        "unpublished": "የጊዜ ውጤቶቹ ተመልሰዋል።",
+        "compute": "ውጤቶቹን አስላ",
+        "recompute": "እንደገና አስላ",
+        "publish": "የጊዜ ውጤቶችን አትም",
+        "unpublish": "የጊዜ ውጤቶችን መልስ",
+        "state": {
+          "none": "እስካሁን አልተሰላም",
+          "draft": "ረቂቅ",
+          "published": "የታተመ",
+          "mixed": "በከፊል የታተመ"
+        },
+        "help": "እያንዳንዱ ውጤት የዚህ የትምህርት ዓይነት እና ጊዜ ነጥቦች በክብደት የተሰላ ድምር ነው። ከነጥቦቹ ይሰላል፤ በምክንያት የራስዎን ነጥብ ማስቀመጥ ይችላሉ።",
+        "noStudents": "በዚህ ክፍል ውስጥ ንቁ ተማሪ የለም።",
+        "caption": "የክፍሉ የጊዜ ውጤቶች",
+        "columns": {
+          "student": "ተማሪ",
+          "computed": "የተሰላ",
+          "override": "የእርስዎ ነጥብ",
+          "counts": "የሚቆጠረው",
+          "status": "ሁኔታ",
+          "actions": "ድርጊቶች"
+        },
+        "lineStatus": {
+          "DRAFT": "ረቂቅ",
+          "FINAL": "የመጨረሻ",
+          "PUBLISHED": "የታተመ",
+          "NONE": "አልተሰላም"
+        },
+        "reasons": {
+          "CORRECTION": "ማስተካከያ",
+          "MODERATION": "ማስማማት",
+          "EXTRA_WORK": "ተጨማሪ ሥራ",
+          "POLICY": "የትምህርት ቤት ፖሊሲ",
+          "OTHER": "ሌላ"
+        },
+        "confirmPublish": {
+          "title": "የጊዜ ውጤቶቹን ማተም ይፈልጋሉ?",
+          "body": "ውጤቶቹ ከነጥቦቹ እንደገና ይሰላሉ፤ ከዚያ ተማሪዎች እና አሳዳጊዎች ያያሉ። የሚቆጠሩ ምዘናዎች ሁሉ ቀድመው መታተም አለባቸው።",
+          "confirm": "አትም"
+        },
+        "confirmUnpublish": {
+          "title": "የጊዜ ውጤቶቹን መመለስ ይፈልጋሉ?",
+          "body": "ተማሪዎች እና አሳዳጊዎች ከዚህ በኋላ አያዩአቸውም።"
+        },
+        "override": {
+          "open": "ነጥብ አስቀምጥ",
+          "title": "የ{name} ነጥብ",
+          "help": "የእርስዎ ነጥብ እስኪመልሱት ድረስ የተሰላውን ይተካል። መቶኛ ነው፤ ከምክንያት ጋር።",
+          "computed": "የተሰላ፦ {score}",
+          "score": "የእርስዎ ነጥብ (መቶኛ)",
+          "scoreHint": "ከ0 እስከ 100፤ ቢበዛ ሁለት የአስርዮሽ ቦታዎች።",
+          "scoreInvalid": "ከ0 እስከ 100 ያለ ቁጥር ያስገቡ።",
+          "reason": "ምክንያት",
+          "clear": "ነጥቤን መልስ",
+          "save": "ነጥቡን አስቀምጥ",
+          "saved": "ነጥቡ ተቀምጧል።",
+          "cleared": "ነጥቡ ተመልሷል።",
+          "failed": "ነጥቡን ማስቀመጥ አልተቻለም።"
+        },
+        "comment": {
+          "open": "አስተያየት",
+          "openFor": "ለ{name} አስተያየት",
+          "title": "ለ{name} አስተያየት",
+          "help": "ውጤቱ ከታተመ በኋላ ከውጤቱ ጋር ይታያል።",
+          "label": "አስተያየት",
+          "tooLong": "አስተያየቱ ቢበዛ {max} ፊደላት ሊኖረው ይችላል።",
+          "save": "አስተያየቱን አስቀምጥ",
+          "saved": "አስተያየቱ ተቀምጧል።",
+          "failed": "አስተያየቱን ማስቀመጥ አልተቻለም።"
+        }
+      },
+      "admin": {
+        "title": "ውጤት አሰጣጥ",
+        "subtitle": "የትምህርት ቤቱ የውጤት አሰጣጥ ሥርዓቶች እና መስፈርቶች።",
+        "off": "ለዚህ ትምህርት ቤት የውጤት አሰጣጥ አልበራም።",
+        "loadFailed": "የውጤት አሰጣጡን መጫን አልተቻለም።",
+        "tabs": {
+          "label": "የውጤት አሰጣጥ ማዋቀር",
+          "schemes": "ሥርዓቶች",
+          "rubrics": "መስፈርቶች"
+        }
+      },
+      "schemes": {
+        "loadFailed": "ሥርዓቶቹን መጫን አልተቻለም።",
+        "failed": "አልተሳካም።",
+        "own": {
+          "title": "የትምህርት ቤቱ ሥርዓቶች",
+          "empty": "ትምህርት ቤቱ እስካሁን የራሱ ሥርዓት የለውም። አብነት ይቅዱ ወይም አዲስ ይፍጠሩ።"
+        },
+        "new": "አዲስ ሥርዓት",
+        "edit": "አርም",
+        "makeDefault": "ነባሪ አድርግ",
+        "delete": "ሰርዝ",
+        "default": "ነባሪ",
+        "scale": "ሚዛን፦ ከ0 እስከ {max}",
+        "bands": "ደረጃዎች",
+        "bandRange": "ከ{min} እስከ {max}",
+        "templates": {
+          "title": "አብነቶች",
+          "help": "ለሀገርዎ መነሻዎች። ለመቀየር አንዱን ይቅዱ።",
+          "empty": "ለሀገርዎ አብነት የለም።"
+        },
+        "copy": "ቅዳ",
+        "defaultSet": "ነባሪው ሥርዓት ተቀይሯል።",
+        "deleted": "ሥርዓቱ ተሰርዟል።",
+        "confirmDelete": {
+          "title": "ይህን ሥርዓት መሰረዝ ይፈልጋሉ?",
+          "body": "ምዘናዎች የሚጠቀሙበት ሥርዓት ሊሰረዝ አይችልም።",
+          "confirm": "ሰርዝ"
+        },
+        "types": {
+          "PERCENTAGE": "መቶኛ",
+          "NUMERIC": "ቁጥር",
+          "LETTER": "ፊደላት",
+          "GPA": "የውጤት ነጥቦች",
+          "PASS_FAIL": "ማለፍ ወይም መውደቅ",
+          "CUSTOM": "ብጁ"
+        },
+        "copyDialog": {
+          "title": "አብነት ቅዳ",
+          "help": "ከ\"{name}\" የትምህርት ቤቱን ሥርዓት ይፈጥራል፤ ከዚያ ማረም ይችላሉ።",
+          "name": "ስም",
+          "submit": "ቅዳ",
+          "done": "ሥርዓቱ ተፈጥሯል።",
+          "failed": "አብነቱን መቅዳት አልተቻለም።"
+        },
+        "form": {
+          "newTitle": "አዲስ ሥርዓት",
+          "editTitle": "ሥርዓት አርም",
+          "help": "ነጥብ ወደ ሥርዓቱ ሚዛን ይመጣጠናል፤ በወደቀበት ደረጃ ስም ይሰየማል።",
+          "name": "ስም",
+          "type": "ዓይነት",
+          "scale": "የሚዛኑ ከፍተኛ እሴት",
+          "scaleHint": "ለምሳሌ 100። ከ40 የ34 ነጥብ 85 ይሆናል።",
+          "bands": "ደረጃዎች",
+          "bandsHint": "ከዝቅተኛው እስከ ከፍተኛው። እሴት በዝቅተኛው ዝቅተኛ ገደቡ ከእሱ በታች ወይም እኩል ባለው ደረጃ ውስጥ ይሆናል።",
+          "band": {
+            "label": "ስም",
+            "min": "ከ",
+            "max": "እስከ",
+            "points": "ነጥቦች (አማራጭ)",
+            "up": "ደረጃ {number}ን ወደ ላይ አንቀሳቅስ",
+            "down": "ደረጃ {number}ን ወደ ታች አንቀሳቅስ",
+            "remove": "ደረጃ {number}ን አስወግድ",
+            "add": "ደረጃ ጨምር"
+          },
+          "makeDefault": "እንደ ትምህርት ቤቱ ነባሪ ሥርዓት ተጠቀም",
+          "save": "ሥርዓቱን አስቀምጥ",
+          "saved": "ሥርዓቱ ተቀምጧል።",
+          "created": "ሥርዓቱ ተፈጥሯል።",
+          "failed": "ሥርዓቱን ማስቀመጥ አልተቻለም።",
+          "problems": {
+            "nameRequired": "ስም ያስገቡ።",
+            "nameTooLong": "ስሙ ቢበዛ {max} ፊደላት ሊኖረው ይችላል።",
+            "maxInvalid": "ሚዛኑ ከ0 በላይ የሆነ ቁጥር መሆን አለበት።",
+            "tooManyBands": "ሥርዓት ቢበዛ {bands} ደረጃዎች ሊኖረው ይችላል።",
+            "bandLabel": "እያንዳንዱ ደረጃ ስም ያስፈልገዋል።",
+            "bandRange": "እያንዳንዱ ደረጃ በሚዛኑ ውስጥ መነሻ እና መድረሻ ያስፈልገዋል፤ መነሻው ከመድረሻው አይበልጥም።",
+            "bandGpa": "ነጥቦች ቁጥሮች መሆን አለባቸው።"
+          }
+        }
+      },
+      "rubrics": {
+        "loadFailed": "መስፈርቶቹን መጫን አልተቻለም።",
+        "failed": "አልተሳካም።",
+        "help": "መስፈርት ነጥብ የሚያስገኙ ደረጃዎች ያሏቸው መመዘኛዎችን ይዘረዝራል። መምህራን ምዘናን ለማረም ይጠቀሙበታል።",
+        "new": "አዲስ መስፈርት",
+        "empty": "እስካሁን መስፈርት የለም።",
+        "inUse": "በአገልግሎት ላይ",
+        "summary": "{criteria} መመዘኛዎች፣ ቢበዛ {points} ነጥብ",
+        "edit": "አርም",
+        "delete": "ሰርዝ",
+        "deleted": "መስፈርቱ ተሰርዟል።",
+        "visibility": {
+          "PRIVATE": "እኔ ብቻ",
+          "SCHOOL": "ከመምህራን ጋር የተጋራ"
+        },
+        "confirmDelete": {
+          "title": "ይህን መስፈርት መሰረዝ ይፈልጋሉ?",
+          "body": "ምዘና የሚጠቀምበት መስፈርት ሊሰረዝ አይችልም።",
+          "confirm": "ሰርዝ"
+        },
+        "form": {
+          "newTitle": "አዲስ መስፈርት",
+          "editTitle": "መስፈርት አርም",
+          "help": "እያንዳንዱ መመዘኛ ከሁለት እስከ አሥር ደረጃዎች አሉት። ነጥቡ የተመረጡት ደረጃዎች ነጥብ በእያንዳንዱ መመዘኛ ክብደት ተባዝቶ የተደመረ ነው።",
+          "inUseHelp": "አንድ ምዘና ይህን መስፈርት ቀድሞ ይጠቀማል፤ ስለዚህ መመዘኛዎቹ እና ደረጃዎቹ ከዚህ በኋላ አይቀየሩም።",
+          "title": "ርዕስ",
+          "description": "መግለጫ (አማራጭ)",
+          "visibility": "ማን ሊጠቀምበት ይችላል",
+          "visibilityHint": "የተጋሩ መስፈርቶችን የትምህርት ቤቱ መምህራን ሁሉ ሊጠቀሙ ይችላሉ።",
+          "criterion": "መመዘኛ {number}",
+          "criterionTitle": "መመዘኛ",
+          "weight": "ክብደት",
+          "removeCriterion": "መመዘኛ {number}ን አስወግድ",
+          "levelLabel": "ደረጃ {number}",
+          "levelPoints": "ነጥብ",
+          "removeLevel": "የመመዘኛ {criterion} ደረጃ {number}ን አስወግድ",
+          "addLevel": "ደረጃ ጨምር",
+          "addCriterion": "መመዘኛ ጨምር",
+          "maxPoints": "ከፍተኛ ነጥብ፦ {points}",
+          "save": "መስፈርቱን አስቀምጥ",
+          "saved": "መስፈርቱ ተቀምጧል።",
+          "created": "መስፈርቱ ተፈጥሯል።",
+          "failed": "መስፈርቱን ማስቀመጥ አልተቻለም።",
+          "problems": {
+            "titleRequired": "ርዕስ ያስገቡ።",
+            "titleTooLong": "ርዕሱ ቢበዛ {max} ፊደላት ሊኖረው ይችላል።",
+            "noCriteria": "ቢያንስ አንድ መመዘኛ ይጨምሩ።",
+            "tooManyCriteria": "መስፈርት ቢበዛ {criteria} መመዘኛዎች ሊኖረው ይችላል።",
+            "criterionTitle": "እያንዳንዱ መመዘኛ ርዕስ ያስፈልገዋል።",
+            "levelCount": "እያንዳንዱ መመዘኛ ከ{min} እስከ {levels} ደረጃዎች ያስፈልገዋል።",
+            "levelLabel": "እያንዳንዱ ደረጃ ስም ያስፈልገዋል።",
+            "levelPoints": "ነጥቦች ቢበዛ ሁለት የአስርዮሽ ቦታዎች ያላቸው ቁጥሮች መሆን አለባቸው።",
+            "weightInvalid": "ክብደት ከ0 በላይ የሆነ ቁጥር መሆን አለበት።"
+          }
+        }
+      }
     }
   },
   "family": {
@@ -10502,6 +10952,38 @@
         "school": "ትምህርት ቤት",
         "notStudent": "ይህ ገጽ ለተማሪዎች ነው። ወላጆች የልጆቻቸውን ሥራ ከ\"ልጆቼ\" ስር ያያሉ።",
         "back": "ወደ ሥራዎቼ ተመለስ"
+      }
+    },
+    "grading": {
+      "title": "ውጤቶች",
+      "subtitle": "ትምህርት ቤቱ ያሳተማቸው ውጤቶች።",
+      "loadFailed": "ውጤቶቹን መጫን አልተቻለም።",
+      "off": "ትምህርት ቤቱ ውጤቶችን አላበራም።",
+      "empty": "እስካሁን የታተመ ውጤት የለም።",
+      "noChildren": "ውጤቶችን ለማየት ፈቃድ ያለው ከእርስዎ ጋር የተገናኘ ልጅ የለም።",
+      "noSchools": "ለዚህ ልጅ የሚታይ ትምህርት ቤት የለም።",
+      "filter": "ልጅ",
+      "noSubject": "ሌላ",
+      "period": {
+        "badge": "የጊዜ ውጤት",
+        "unnamed": "ጊዜ",
+        "score": "{score} መቶኛ"
+      },
+      "result": {
+        "absent": "ያልመጣ",
+        "excused": "ፈቃድ ያለው",
+        "noMark": "ነጥብ የለም",
+        "score": "ከ{max} {score}",
+        "points": "{points} ነጥብ",
+        "rubric": "የተመዘነበት መስፈርት",
+        "feedback": "የመምህሩ ማስታወሻ",
+        "published": "የታተመበት {when}"
+      },
+      "student": {
+        "title": "ውጤቶቼ",
+        "subtitle": "መምህሮችዎ ያሳተሟቸው ውጤቶች።",
+        "school": "ትምህርት ቤት",
+        "notStudent": "ውጤቶች ለትምህርት ቤት ተማሪዎች ይታያሉ።"
       }
     }
   },
