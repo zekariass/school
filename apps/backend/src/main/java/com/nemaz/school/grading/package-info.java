@@ -1,8 +1,9 @@
 /**
  * Assessment and grading (Implementation Plan M18a, Database_Design §4.22, spec §25 and §26, Spec_Review R-15 and D42), shipped switched
  * off (feature {@code grading}). This slice is the offline half: grading schemes and bands, rubrics, assessments, results, the
- * gradebook and publication to families. The evidence feed (M16) is wired, the link from a graded assignment (M17) and
- * everything of M40 (assessment plans, marklists, ranking) come later and build on these tables.
+ * gradebook and publication to families. The evidence feed (M16) is wired, the link from a graded assignment (M17) is a later slice; the
+ * quiz engine is M18b and assessment plans, marklists, period results, ranking and amendments are M40 (both described in the README), built on
+ * these tables.
  * <ul>
  * <li><b>Schemes:</b> country templates are data (a repeatable seed keyed by the country code; nothing here names a country) and a
  * school copies one or writes its own; a mark is scaled to the scheme's scale and belongs to the band with the highest minimum at or

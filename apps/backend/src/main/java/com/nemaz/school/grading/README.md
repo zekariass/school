@@ -85,5 +85,41 @@ A school without the flag answers 403 `grading.feature_disabled` (after the perm
 ## Not here (yet)
 
 Question banks, exam sittings and integrity signals (M42, which builds on the quiz tables), the removal of evidence of results that were taken back (M16b), the link from a
-graded assignment (M17), assessment plans, marklists, ranking and amendments (M40), report cards (M41), and
-every web and phone screen.
+graded assignment (M17), report cards and transcripts (M41), and every web and phone screen. (Assessment plans, marklists, period results,
+ranking and amendments are M40, below, rules 15 to 20.)
+
+## M40: assessment plans, marklists, period results, ranking and amendments
+
+Rule sources: `docs/Database_Design.md` §4.32 ("As built (M40)"), `docs/Spec_Review.md` D25 and D26, spec §134.3, `docs/as-built/M40.md`.
+Nothing here changes a school that creates no plan: M18a's weights path stays as it was. Ranking is switched off by the setting
+`grading.rank.visibility` (NONE; the Ethiopia seed in `R__80` says OWN as a country row, which is data).
+
+15. **A plan** (`AssessmentPlanService`, `assessment_plans`, `assessment_plan_components`): per class, subject and period, components with weights that
+    add up to exactly 100 (DRAFT is free; ACTIVE and LOCKED can never be saved otherwise), a maximum, and `drop_lowest_n` (never the only
+    mark). The first result of an assessment in the plan locks it (`ResultService.lockPlan`); from then on a change needs a reason code
+    and recomputes the lines. An assessment joins a component only through `PUT .../assessments/{id}/component`. The arithmetic is pure
+    (`PlanMath`: excused left out, absent zero unless `grading.absent_counts_as_zero` is off, an empty component shares its weight, one
+    rounding at the end by the scheme's `rounding_places` and `rounding_mode`). A plan is staff only.
+16. **A marklist** (`MarklistService`, `subject_marklists`): DRAFT, SUBMITTED, (APPROVED when `grading.marklist_approval_required`),
+    PUBLISHED, REOPENED. Submitting recomputes and makes the marks and lines FINAL (entry is locked: `ResultService`,
+    `AssessmentService`, `PeriodGradeService` and `AssessmentPlanService` refuse with `grading.marklist_locked`); the approver holds
+    `school.grading.approve` and is never the submitter (also a CHECK); publishing makes the plan's assessments, marks and lines PUBLISHED in
+    one transaction and tells the family once (`GradesPublished` PERIOD; the per-assessment events are `MARKLIST_ASSESSMENT`, which feed
+    the evidence and tell nobody). **An assessment of a plan is published only with its marklist**, and M18a's period publish and take-back
+    refuse a group that has a plan (`grading.marklist_required`).
+17. **Amendments** (`AmendmentService`, `result_amendment_requests`, append-only `result_amendments`): after PUBLISHED a change is proposed by
+    a writer of the subject with a reason code and decided by another person with `school.grading.approve` (never the requester, also a CHECK);
+    approval applies the change, recomputes the line and the class's period results, writes the ledger row and publishes `ResultAmended`
+    (the family is told that a result in a subject changed on a date: `RESULT_AMENDED`, never a mark, a rank or the reason). The ledger
+    has no foreign key to the marks (erasing a student's marks never touches it); it is purged only by `GradingRetention` in its own
+    transaction. Rubric-scored marks are not amended.
+18. **Period results and the rank** (`PeriodResultService`, `RankPolicy`): from the **published** lines only. The rules of rank
+    visibility (D26) are in the class comment of `PeriodResultService` and in `docs/as-built/M40.md`; in short: NONE computes and shows
+    nothing, STAFF shows ranks to the staff who read the whole class (a subject teacher does not), OWN also lets the student and the
+    guardians read their own row (`GET /grading/period-results`, through `GradingAccess.familyStudent`); no endpoint returns families a
+    list, and the staff list is in name order. A rank is never in a notification, an announcement, an audit row or an event.
+19. **Reports** (`MarklistReports`): subject statistics (numbers only), the marklist and the class result sheet as CSV (audited, rate
+    limited and failing closed, formulas neutralized; rank columns only where staff may see ranks). `report_jobs` (U-34) does not exist yet.
+20. **Data governance:** the export holds the person's published period results (a rank only where OWN) and the amendments to their
+    published results (values, labels, reason code, date; never the note or the people); the erasure removes period results and open
+    proposals with the marks and keeps the amendment ledger (`LEGAL_RECORD`) until retention ends.

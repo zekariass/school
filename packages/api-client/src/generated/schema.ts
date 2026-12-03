@@ -4083,6 +4083,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/classes/{classId}/assessment-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The assessment plans of a class (a subject teacher sees only the plans of their subjects) */
+        get: operations["listAssessmentPlans"];
+        put?: never;
+        /** A new plan (a draft) of a subject in an academic period with its weighted components. 400 grading.subject_invalid / period_invalid / scheme_invalid / component_invalid; 409 grading.plan_exists / class_archived */
+        post: operations["createAssessmentPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/assessment-plans/{planId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One plan with its components and how many assessments belong to each. 404 grading.plan_not_found */
+        get: operations["getAssessmentPlan"];
+        /** Replaces the scheme and the components of a plan. An ACTIVE or LOCKED plan keeps weights adding up to 100 (409 grading.weights_must_total_100); a LOCKED plan (a result was entered) needs a reasonCode (400 grading.reason_required) and its period grades are recomputed; 409 grading.marklist_locked while the marklist is submitted, approved or published; 409 grading.component_in_use; 409 grading.plan_changed */
+        put: operations["updateAssessmentPlan"];
+        post?: never;
+        /** Deletes a plan that is not locked, has no assessment and no marklist. 409 grading.plan_locked / grading.plan_in_use */
+        delete: operations["deleteAssessmentPlan"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/assessment-plans/{planId}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Makes a draft plan ACTIVE: its weights must add up to exactly 100. 409 grading.weights_must_total_100 / grading.plan_already_active */
+        post: operations["activateAssessmentPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/classes/{classId}/assessments": {
         parameters: {
             query?: never;
@@ -4118,6 +4172,23 @@ export interface paths {
         head?: never;
         /** Changes an assessment that is not published; absent fields stay. 409 grading.assessment_published; grading.assessment_has_results for the maximum, scheme and rubric once a result row exists */
         patch: operations["updateAssessment"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId}/component": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Puts an assessment into a component of its subject's plan (or takes it out: no componentId). The plan must be ACTIVE or LOCKED; on a LOCKED plan, or to move an assessment already in it, a reasonCode is required; the period grades are recomputed. 409 grading.plan_not_active / grading.marklist_locked / grading.assessment_published; 400 grading.component_invalid / grading.reason_required */
+        put: operations["putAssessmentComponent"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId}/objectives": {
@@ -4448,6 +4519,212 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The marklists of a class with what the caller may do next (a subject teacher sees only their subjects) */
+        get: operations["listMarklists"];
+        put?: never;
+        /** Opens the marklist of a subject and period (its plan must be ACTIVE or LOCKED). 409 grading.plan_not_active / grading.marklist_exists */
+        post: operations["openMarklist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A marklist with its plan, the ACTIVE students of the class and each one's components, score and label. 404 grading.marklist_not_found */
+        get: operations["getMarklist"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/amendments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The proposed and decided changes of a published marklist (staff who may read the subject) */
+        get: operations["listMarklistAmendments"];
+        put?: never;
+        /** Proposes a change of a published result with a reason code; somebody else decides. 409 grading.marklist_not_published / amendment_pending / amendment_rubric_unsupported; 400 grading.amendment_no_change / score_out_of_range; 404 grading.result_not_found */
+        post: operations["requestMarklistAmendment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/amendments/{amendmentId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approves a proposal (school.grading.approve, never the requester): the change is made, recorded in the append-only ledger, the period grades and results recomputed, and the family told that a result in the subject changed. 409 grading.approver_same_person / amendment_decided */
+        post: operations["approveMarklistAmendment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/amendments/{amendmentId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rejects a proposal (school.grading.approve, never the requester); nothing changes */
+        post: operations["rejectMarklistAmendment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approves a submitted marklist (school.grading.approve, only where the school requires approval, never the person who submitted it). 409 grading.approver_same_person / approval_not_required / marklist_status */
+        post: operations["approveMarklist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publishes the marklist: the assessments of the plan and the period lines become visible to the students and their guardians together, who are told generically. 409 grading.approval_required / marklist_status / period_results_published */
+        post: operations["publishMarklist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends a submitted or approved marklist back for correction, with a reason code. 409 grading.marklist_status / period_results_published */
+        post: operations["reopenMarklist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/report.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The marklist as a CSV download: UTF-8 with a byte order mark, CRLF line ends, headers in the caller's language, spreadsheet formulas neutralized, in name order. Audited, rate limited (10 per 10 minutes, 429 grading.export_rate_limited) */
+        get: operations["exportMarklist"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mean, median, range, pass rate and distribution of the subject's period scores: numbers only, no name and no student id */
+        get: operations["getMarklistStatistics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submits the marklist: recomputes the period grades from the marks and locks the entry (marks and lines become FINAL). 409 grading.marklist_status / component_empty / marklist_incomplete / period_results_published */
+        post: operations["submitMarklist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes a published marklist back (school.grading.manage, with a reason code). 409 grading.marklist_not_published / period_results_published */
+        post: operations["unpublishMarklist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/classes/{classId}/parent-codes": {
         parameters: {
             query?: never;
@@ -4563,6 +4840,108 @@ export interface paths {
         post?: never;
         /** Takes the teacher's override back: the computed score counts again */
         delete: operations["clearPeriodGradeOverride"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The results of the class in a period, by student name (never by rank), with the rank rule in force; 403 grading.not_allowed for a subject teacher */
+        get: operations["listPeriodResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-results/compute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** (Re)computes the totals, averages, labels and (only when the school's rank visibility is not NONE) the competition ranks of the class from its published period grades, starting from the grades (never by deltas). Lead and co-teachers and grading managers. 409 grading.period_results_published */
+        post: operations["computePeriodResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-results/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recomputes, then releases the results that have an average to the students and their guardians (who read only their own row; no notification is sent). 409 grading.nothing_to_publish */
+        post: operations["publishPeriodResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-results/report.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The class's period results as a CSV download (name order; rank columns only where staff may see ranks). Audited, rate limited (10 per 10 minutes, 429 grading.export_rate_limited) */
+        get: operations["exportPeriodResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-results/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes published results back (school.grading.manage, with a reason code). 409 grading.period_results_not_published */
+        post: operations["unpublishPeriodResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-results/{resultId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The conduct label, the homeroom comment and (last period of the academic year only) the promotion decision of one student; not after publication. 400 grading.promotion_not_year_end; 409 grading.period_results_published / grading.result_changed */
+        put: operations["updatePeriodResult"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -6284,6 +6663,23 @@ export interface paths {
         };
         /** The child's published period grades (at most 300, newest period first). A student reads their own; a guardian passes studentId. 404 grading.student_not_found */
         get: operations["listPublishedPeriodGrades"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/grading/period-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The child's published period results (total, average, label, conduct, comment, promotion at year end). The rank and the size of the ranked group are present only when the school's rank visibility is OWN and the child is ranked: only the child's own, never a list or another child (D26). A student reads their own; a guardian passes studentId. 404 grading.student_not_found */
+        get: operations["listPublishedPeriodResults"];
         put?: never;
         post?: never;
         delete?: never;
@@ -13750,11 +14146,61 @@ export interface components {
             /** Format: int32 */
             sequence: number;
         };
+        /** @description A proposed or decided change of a published result (staff only). Old and new values and labels are filled once it is approved */
+        GradingAmendment: {
+            /** Format: uuid */
+            assessmentId?: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            /** Format: uuid */
+            decidedBy?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            marklistId: string;
+            newLabel?: string;
+            newScore: number;
+            note?: string;
+            oldLabel?: string;
+            oldScore?: number;
+            /** Format: uuid */
+            periodGradeId?: string;
+            /** @enum {string} */
+            reasonCode: "MARKING_ERROR" | "RECHECK" | "ENTRY_ERROR" | "APPEAL" | "OTHER";
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: uuid */
+            requestedBy: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED";
+            /** Format: uuid */
+            studentId: string;
+            /** @enum {string} */
+            target: "RESULT" | "PERIOD_GRADE";
+        };
+        /** @description Proposes a change of a published result: RESULT changes the student's mark of one assessment of the marklist (assessmentId), PERIOD_GRADE the period score (an override). Somebody else (a holder of school.grading.approve) decides; only then is the change made. The reason is a code; the note (at most 300 characters) is read by the graders of the subject only. */
+        GradingAmendmentRequest: {
+            /** Format: uuid */
+            assessmentId?: string;
+            newScore: number;
+            note?: string;
+            /** @enum {string} */
+            reasonCode: "MARKING_ERROR" | "RECHECK" | "ENTRY_ERROR" | "APPEAL" | "OTHER";
+            /** Format: uuid */
+            studentId: string;
+            /** @enum {string} */
+            target: "RESULT" | "PERIOD_GRADE";
+        };
         GradingAssessment: {
             /** Format: uuid */
             academicPeriodId?: string;
             /** Format: date */
             assessedOn?: string;
+            /**
+             * Format: uuid
+             * @description The component of the subject's assessment plan the assessment belongs to (M40)
+             */
+            assessmentPlanComponentId?: string;
             /** @enum {string} */
             assessmentType: "QUIZ" | "EXAM" | "ASSIGNMENT" | "PROJECT" | "PARTICIPATION" | "CUSTOM";
             /** Format: uuid */
@@ -13860,6 +14306,13 @@ export interface components {
             /** @description Is an ACTIVE LEAD, CO_TEACHER or SUBJECT_TEACHER of a class of the school: the gradebook */
             teaches: boolean;
         };
+        /** @description Puts an assessment into a component of its subject's plan (or takes it out: no componentId). On a LOCKED plan a reasonCode is required */
+        GradingComponentLinkRequest: {
+            /** Format: uuid */
+            componentId?: string;
+            /** @enum {string} */
+            reasonCode?: "CORRECTION" | "SCHOOL_POLICY" | "ENTERED_IN_ERROR" | "OTHER";
+        };
         /** @description A published period line of the child: the score that counts and its label */
         GradingFamilyPeriodGrade: {
             /** Format: uuid */
@@ -13876,6 +14329,34 @@ export interface components {
             subjectId: string;
             subjectName?: string;
             teacherComment?: string;
+        };
+        /** @description A published period result of the child. rank and classSize are present only when the school lets families see their own rank (never a list, never another child) */
+        GradingFamilyPeriodResult: {
+            /** Format: uuid */
+            academicPeriodId: string;
+            averageScore?: number;
+            /** Format: uuid */
+            classId: string;
+            className?: string;
+            /** Format: int32 */
+            classRank?: number;
+            /** Format: int32 */
+            classSize?: number;
+            conductLabel?: string;
+            gradeLabel?: string;
+            /** Format: int32 */
+            gradeRank?: number;
+            /** Format: int32 */
+            gradeSize?: number;
+            homeroomComment?: string;
+            periodName?: string;
+            /** @enum {string} */
+            promotionDecision: "NONE" | "PROMOTED" | "REPEAT" | "CONDITIONAL";
+            /** Format: date-time */
+            publishedAt: string;
+            /** Format: int32 */
+            subjectsCounted?: number;
+            totalScore?: number;
         };
         /** @description A published result of the child (never a classmate's, never an average or a rank) */
         GradingFamilyResult: {
@@ -13946,6 +14427,93 @@ export interface components {
             /** Format: uuid */
             studentId: string;
         };
+        /** @description The workflow of one subject's marks in a class and period (staff only) */
+        GradingMarklist: {
+            /** Format: uuid */
+            academicPeriodId: string;
+            /** @description The school requires approval before publication (grading.marklist_approval_required) */
+            approvalRequired: boolean;
+            /** Format: date-time */
+            approvedAt?: string;
+            /** Format: uuid */
+            approvedBy?: string;
+            /** @description What the caller may do next with this marklist, for buttons (the API decides again) */
+            can: components["schemas"]["GradingMarklistCapabilities"];
+            /** Format: uuid */
+            classId: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            planId: string;
+            /** Format: date-time */
+            publishedAt?: string;
+            /** @enum {string} */
+            reopenReasonCode?: "CORRECTION" | "INCOMPLETE" | "ENTERED_IN_ERROR" | "OTHER";
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED" | "APPROVED" | "PUBLISHED" | "REOPENED";
+            /** Format: uuid */
+            subjectId: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: uuid */
+            submittedBy?: string;
+            /** Format: int32 */
+            version: number;
+        };
+        GradingMarklistCapabilities: {
+            approve: boolean;
+            publish: boolean;
+            reopen: boolean;
+            requestAmendment: boolean;
+            submit: boolean;
+            unpublish: boolean;
+        };
+        /** @description A student's standing in one component: the percentage of the marks that count (drop-lowest applied) and the marks of the component's maximum */
+        GradingMarklistComponentScore: {
+            /** Format: uuid */
+            componentId: string;
+            /**
+             * Format: int32
+             * @description Marks of the component that count (after excused, absent and drop-lowest)
+             */
+            counted: number;
+            marks?: number;
+            percent?: number;
+        };
+        /** @description Opens the marklist of a subject in an academic period of the class (its plan must be ACTIVE or LOCKED) */
+        GradingMarklistOpenRequest: {
+            /** Format: uuid */
+            academicPeriodId: string;
+            /** Format: uuid */
+            subjectId: string;
+        };
+        /** @description Sends a submitted or approved marklist back to the teacher; the reason is a code kept in the audit log and the marklist */
+        GradingMarklistReopenRequest: {
+            /** @enum {string} */
+            reasonCode: "CORRECTION" | "INCOMPLETE" | "ENTERED_IN_ERROR" | "OTHER";
+        };
+        /** @description One student of the marklist: the components, the period grade and its label */
+        GradingMarklistRow: {
+            components: components["schemas"]["GradingMarklistComponentScore"][];
+            computedScore?: number;
+            finalScore?: number;
+            gradeLabel?: string;
+            /** Format: uuid */
+            periodGradeId?: string;
+            /** @enum {string} */
+            periodGradeStatus?: "DRAFT" | "FINAL" | "PUBLISHED";
+            /** @description The score that counts: the override, else the computed one */
+            score?: number;
+            /** Format: uuid */
+            studentId: string;
+        };
+        /** @description The marklist of a subject: the plan, the ACTIVE students of the class and one row each */
+        GradingMarklistSheet: {
+            marklist: components["schemas"]["GradingMarklist"];
+            plan: components["schemas"]["GradingPlan"];
+            rows: components["schemas"]["GradingMarklistRow"][];
+            students: components["schemas"]["GradingGradebookStudent"][];
+        };
         /** @description Makes the assessment's learning objectives exactly these (empty removes them all); at most 50, from an ACTIVE curriculum version in force that the school's education system allows */
         GradingObjectivesRequest: {
             objectiveIds: string[];
@@ -14000,6 +14568,73 @@ export interface components {
             /** Format: uuid */
             subjectId: string;
         };
+        /** @description A student's result across the subjects of a period, as the staff of the class read it. The rank and the size of the ranked group are present only while the school's rank visibility allows it and the student qualifies */
+        GradingPeriodResult: {
+            averageScore?: number;
+            /** Format: int32 */
+            classRank?: number;
+            /** Format: int32 */
+            classSize?: number;
+            /** Format: date-time */
+            computedAt?: string;
+            conductLabel?: string;
+            displayName?: string;
+            gradeLabel?: string;
+            /** Format: int32 */
+            gradeRank?: number;
+            /** Format: int32 */
+            gradeSize?: number;
+            homeroomComment?: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            promotionDecision: "NONE" | "PROMOTED" | "REPEAT" | "CONDITIONAL";
+            /** Format: date-time */
+            publishedAt?: string;
+            /** @enum {string} */
+            status: "DRAFT" | "FINAL" | "PUBLISHED";
+            /** Format: uuid */
+            studentId: string;
+            /** Format: int32 */
+            subjectsCounted?: number;
+            totalScore?: number;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @description The homeroom's words about one student and period: conduct, comment and (only for the last period of the academic year) the promotion decision. Absent fields stay; an empty text clears */
+        GradingPeriodResultUpdateRequest: {
+            conductLabel?: string;
+            /** Format: int32 */
+            expectedVersion?: number;
+            homeroomComment?: string;
+            /** @enum {string} */
+            promotionDecision?: "NONE" | "PROMOTED" | "REPEAT" | "CONDITIONAL";
+        };
+        /** @description The results of a class in a period, in student name order (never in rank order) with the rank rule in force */
+        GradingPeriodResults: {
+            /** Format: uuid */
+            academicPeriodId: string;
+            /** @description The caller may compute, edit and publish the results of the class */
+            canManage: boolean;
+            /** Format: uuid */
+            classId: string;
+            /** @enum {string} */
+            rankVisibility: "NONE" | "STAFF" | "OWN";
+            results: components["schemas"]["GradingPeriodResult"][];
+            /** @description The last period of the class's academic year: promotion decisions are possible */
+            yearEnd: boolean;
+        };
+        /** @description A class and academic period (the class is in the path) */
+        GradingPeriodResultsRequest: {
+            /** Format: uuid */
+            academicPeriodId: string;
+        };
+        GradingPeriodResultsUnpublishRequest: {
+            /** Format: uuid */
+            academicPeriodId: string;
+            /** @enum {string} */
+            reasonCode: "ENTERED_IN_ERROR" | "CORRECTION" | "OTHER";
+        };
         GradingPeriodUnpublishRequest: {
             /** Format: uuid */
             academicPeriodId: string;
@@ -14007,6 +14642,83 @@ export interface components {
             reasonCode: "ENTERED_IN_ERROR" | "CORRECTION" | "OTHER";
             /** Format: uuid */
             subjectId: string;
+        };
+        /** @description An assessment plan (staff only: a student or a guardian never reads one) */
+        GradingPlan: {
+            /** Format: uuid */
+            academicPeriodId: string;
+            /** Format: uuid */
+            classId: string;
+            components: components["schemas"]["GradingPlanComponent"][];
+            /** Format: uuid */
+            gradingSchemeId?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lockedAt?: string;
+            /**
+             * Format: uuid
+             * @description The marklist of the plan's subject and period, when one was opened
+             */
+            marklistId?: string;
+            /** @enum {string} */
+            status: "DRAFT" | "ACTIVE" | "LOCKED";
+            /** Format: uuid */
+            subjectId: string;
+            /** Format: int32 */
+            version: number;
+            /** @description The weights added up (a plan can be activated at exactly 100) */
+            weightTotal: number;
+        };
+        GradingPlanComponent: {
+            /**
+             * Format: int32
+             * @description Assessments that belong to the component
+             */
+            assessments: number;
+            /** @enum {string} */
+            componentType: "QUIZ" | "TEST" | "ASSIGNMENT" | "MIDTERM" | "FINAL" | "PROJECT" | "PARTICIPATION" | "CUSTOM";
+            /** Format: int32 */
+            dropLowestN: number;
+            /** Format: uuid */
+            id: string;
+            maxScore: number;
+            name: string;
+            /** Format: int32 */
+            sortOrder: number;
+            weightPct: number;
+        };
+        /** @description One component of a plan (quizzes, a mid-term, a final ...): its share of the period grade (weights must add up to 100 for the plan to be activated), the maximum marks it stands for (the default maximum of its assessments) and how many of its lowest assessment marks are dropped (never the only one). Send the id of an existing component to keep it (and the assessments that belong to it). */
+        GradingPlanComponentRequest: {
+            /** @enum {string} */
+            componentType: "QUIZ" | "TEST" | "ASSIGNMENT" | "MIDTERM" | "FINAL" | "PROJECT" | "PARTICIPATION" | "CUSTOM";
+            /** Format: int32 */
+            dropLowestN?: number;
+            /** Format: uuid */
+            id?: string;
+            maxScore: number;
+            name: string;
+            weightPct: number;
+        };
+        /** @description A new assessment plan (a draft) of a subject in a class and academic period, with its components (1 to 12). gradingSchemeId is a scheme of the school whose labels and rounding rule apply (none: the school's default) */
+        GradingPlanRequest: {
+            /** Format: uuid */
+            academicPeriodId: string;
+            components: components["schemas"]["GradingPlanComponentRequest"][];
+            /** Format: uuid */
+            gradingSchemeId?: string;
+            /** Format: uuid */
+            subjectId: string;
+        };
+        /** @description Replaces the scheme and the components of a plan. Components that are left out go (409 grading.component_in_use while an assessment belongs to one); on a LOCKED plan (a result was entered) a reasonCode is required, the period grades are recomputed from the marks and a published marklist refuses the change (409 grading.marklist_locked) */
+        GradingPlanUpdateRequest: {
+            components: components["schemas"]["GradingPlanComponentRequest"][];
+            /** Format: int32 */
+            expectedVersion?: number;
+            /** Format: uuid */
+            gradingSchemeId?: string;
+            /** @enum {string} */
+            reasonCode?: "CORRECTION" | "SCHOOL_POLICY" | "ENTERED_IN_ERROR" | "OTHER";
         };
         /** @description One student's result of one assessment, as the gradebook shows it to the people who may grade the class */
         GradingResult: {
@@ -14149,6 +14861,16 @@ export interface components {
             id: string;
             maxValue: number;
             name: string;
+            /**
+             * @description How a computed period score is rounded (M40; HALF_UP when absent)
+             * @enum {string}
+             */
+            roundingMode?: "HALF_UP" | "HALF_EVEN" | "CEILING" | "FLOOR";
+            /**
+             * Format: int32
+             * @description Decimals a computed period score keeps (M40; 2 when absent)
+             */
+            roundingPlaces?: number;
             /** @enum {string} */
             schemeType: "PERCENTAGE" | "NUMERIC" | "LETTER" | "GPA" | "PASS_FAIL" | "CUSTOM";
             /** @description A country template (read only; copy it to change it) */
@@ -14164,8 +14886,49 @@ export interface components {
             makeDefault?: boolean;
             maxValue?: number;
             name: string;
+            /**
+             * @description How a computed period score is rounded (default HALF_UP) (M40)
+             * @enum {string}
+             */
+            roundingMode?: "HALF_UP" | "HALF_EVEN" | "CEILING" | "FLOOR";
+            /**
+             * Format: int32
+             * @description Decimals a computed period score keeps (0 to 2, default 2) (M40)
+             */
+            roundingPlaces?: number;
             /** @enum {string} */
             schemeType: "PERCENTAGE" | "NUMERIC" | "LETTER" | "GPA" | "PASS_FAIL" | "CUSTOM";
+        };
+        /** @description Students whose score lies from the lower bound up to (excluding) the upper bound; the last bucket includes 100 */
+        GradingStatisticsBucket: {
+            /** Format: int32 */
+            from: number;
+            /** Format: int32 */
+            students: number;
+            /** Format: int32 */
+            to: number;
+        };
+        /** @description Numbers about a subject's period scores in a class: no name and no student id (staff only) */
+        GradingSubjectStatistics: {
+            distribution: components["schemas"]["GradingStatisticsBucket"][];
+            highest?: number;
+            lowest?: number;
+            /** Format: uuid */
+            marklistId: string;
+            mean?: number;
+            median?: number;
+            /**
+             * Format: int32
+             * @description The percentage from which a student passes (setting grading.pass_percent)
+             */
+            passPercent: number;
+            /** @description Percent of the students with a score who passed */
+            passRate?: number;
+            /**
+             * Format: int32
+             * @description Students with a score
+             */
+            students: number;
         };
         /** @description Takes published results back (school.grading.manage): the reason is a code, kept in the audit log */
         GradingUnpublishRequest: {
@@ -30093,6 +30856,211 @@ export interface operations {
             };
         };
     };
+    listAssessmentPlans: {
+        parameters: {
+            query?: {
+                subjectId?: string;
+                academicPeriodId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPlan"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createAssessmentPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPlan"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getAssessmentPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPlan"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateAssessmentPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingPlanUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPlan"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteAssessmentPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    activateAssessmentPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPlan"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listAssessments: {
         parameters: {
             query?: {
@@ -30245,6 +31213,43 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["GradingAssessmentUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingAssessment"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putAssessmentComponent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                assessmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingComponentLinkRequest"];
             };
         };
         responses: {
@@ -31105,6 +32110,487 @@ export interface operations {
             };
         };
     };
+    listMarklists: {
+        parameters: {
+            query?: {
+                subjectId?: string;
+                academicPeriodId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingMarklist"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    openMarklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingMarklistOpenRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingMarklist"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMarklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                marklistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingMarklistSheet"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listMarklistAmendments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                marklistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingAmendment"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    requestMarklistAmendment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                marklistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingAmendmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingAmendment"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    approveMarklistAmendment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                marklistId: string;
+                amendmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingAmendment"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rejectMarklistAmendment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                marklistId: string;
+                amendmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingAmendment"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    approveMarklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                marklistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingMarklist"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    publishMarklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                marklistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingMarklist"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reopenMarklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                marklistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingMarklistReopenRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingMarklist"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    exportMarklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                marklistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMarklistStatistics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                marklistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingSubjectStatistics"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    submitMarklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                marklistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingMarklist"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    unpublishMarklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                marklistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingUnpublishRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingMarklist"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     issueParentCodes: {
         parameters: {
             query?: never;
@@ -31378,6 +32864,219 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GradingPeriodGrade"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPeriodResults: {
+        parameters: {
+            query: {
+                academicPeriodId: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPeriodResults"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    computePeriodResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingPeriodResultsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPeriodResults"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    publishPeriodResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingPeriodResultsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPeriodResults"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    exportPeriodResults: {
+        parameters: {
+            query: {
+                academicPeriodId: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    unpublishPeriodResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingPeriodResultsUnpublishRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPeriodResults"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updatePeriodResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                resultId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingPeriodResultUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingPeriodResult"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -35610,6 +37309,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GradingFamilyPeriodGrade"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPublishedPeriodResults: {
+        parameters: {
+            query?: {
+                studentId?: string;
+                academicPeriodId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingFamilyPeriodResult"][];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

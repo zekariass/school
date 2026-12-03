@@ -21,7 +21,10 @@ public record GradesPublished(UUID batchId, UUID schoolId, UUID classId, Kind ki
 
 	public enum Kind {
 
-		ASSESSMENT, PERIOD
+		ASSESSMENT, PERIOD,
+
+		/** An assessment of a plan published together with its marklist (M40): it feeds the evidence, the families are told by the marklist's PERIOD event. */
+		MARKLIST_ASSESSMENT
 
 	}
 

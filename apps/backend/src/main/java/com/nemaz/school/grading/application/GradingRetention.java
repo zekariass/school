@@ -108,6 +108,8 @@ public class GradingRetention implements RetentionPurge {
 						                  and a.status in ('PENDING', 'ACTIVE'))
 						  and (exists (select 1 from assessment_results r where r.student_id = ss.student_id and r.school_id = ss.school_id)
 						    or exists (select 1 from period_grades p where p.student_id = ss.student_id and p.school_id = ss.school_id)
+						    or exists (select 1 from period_results x where x.student_id = ss.student_id and x.school_id = ss.school_id)
+						    or exists (select 1 from result_amendments am where am.student_id = ss.student_id and am.school_id = ss.school_id)
 						    or exists (select 1 from quiz_attempts qa where qa.student_id = ss.student_id and qa.school_id = ss.school_id))
 						order by ss.student_id limit :n""")
 					.param("school", school)
@@ -122,7 +124,10 @@ public class GradingRetention implements RetentionPurge {
 						if (held.schoolHeld(school) || held.userHeld(student)) {
 							return false;
 						}
+						// t1 marklists (M40): the ledger of amendments is append-only; this transaction, and only this one, may delete from it
+						this.jdbc.sql("select set_config('school.retention_purge', 'on', true)").query(String.class).single();
 						this.records.erase(student, school, Set.of());
+						this.records.purgeAmendments(student, school);
 						return true;
 					});
 					if (Boolean.TRUE.equals(removed)) {

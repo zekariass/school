@@ -13992,6 +13992,340 @@
         "tags" : [ "classes" ]
       }
     },
+    "/api/v1/schools/{schoolId}/classes/{classId}/assessment-plans" : {
+      "get" : {
+        "operationId" : "listAssessmentPlans",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subjectId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "academicPeriodId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/GradingPlan"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The assessment plans of a class (a subject teacher sees only the plans of their subjects)",
+        "tags" : [ "grading-plans" ]
+      },
+      "post" : {
+        "operationId" : "createAssessmentPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GradingPlanRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingPlan"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A new plan (a draft) of a subject in an academic period with its weighted components. 400 grading.subject_invalid / period_invalid / scheme_invalid / component_invalid; 409 grading.plan_exists / class_archived",
+        "tags" : [ "grading-plans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/assessment-plans/{planId}" : {
+      "delete" : {
+        "operationId" : "deleteAssessmentPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Deletes a plan that is not locked, has no assessment and no marklist. 409 grading.plan_locked / grading.plan_in_use",
+        "tags" : [ "grading-plans" ]
+      },
+      "get" : {
+        "operationId" : "getAssessmentPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingPlan"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One plan with its components and how many assessments belong to each. 404 grading.plan_not_found",
+        "tags" : [ "grading-plans" ]
+      },
+      "put" : {
+        "operationId" : "updateAssessmentPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GradingPlanUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingPlan"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Replaces the scheme and the components of a plan. An ACTIVE or LOCKED plan keeps weights adding up to 100 (409 grading.weights_must_total_100); a LOCKED plan (a result was entered) needs a reasonCode (400 grading.reason_required) and its period grades are recomputed; 409 grading.marklist_locked while the marklist is submitted, approved or published; 409 grading.component_in_use; 409 grading.plan_changed",
+        "tags" : [ "grading-plans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/assessment-plans/{planId}/activate" : {
+      "post" : {
+        "operationId" : "activateAssessmentPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingPlan"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Makes a draft plan ACTIVE: its weights must add up to exactly 100. 409 grading.weights_must_total_100 / grading.plan_already_active",
+        "tags" : [ "grading-plans" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/classes/{classId}/assessments" : {
       "get" : {
         "operationId" : "listAssessments",
@@ -14290,6 +14624,70 @@
         },
         "summary" : "Changes an assessment that is not published; absent fields stay. 409 grading.assessment_published; grading.assessment_has_results for the maximum, scheme and rubric once a result row exists",
         "tags" : [ "grading" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId}/component" : {
+      "put" : {
+        "operationId" : "putAssessmentComponent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assessmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GradingComponentLinkRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingAssessment"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Puts an assessment into a component of its subject's plan (or takes it out: no componentId). The plan must be ACTIVE or LOCKED; on a LOCKED plan, or to move an assessment already in it, a reasonCode is required; the period grades are recomputed. 409 grading.plan_not_active / grading.marklist_locked / grading.assessment_published; 400 grading.component_invalid / grading.reason_required",
+        "tags" : [ "grading-plans" ]
       }
     },
     "/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId}/objectives" : {
@@ -15672,6 +16070,820 @@
         "tags" : [ "student-login-codes" ]
       }
     },
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists" : {
+      "get" : {
+        "operationId" : "listMarklists",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subjectId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "academicPeriodId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/GradingMarklist"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The marklists of a class with what the caller may do next (a subject teacher sees only their subjects)",
+        "tags" : [ "grading-marklists" ]
+      },
+      "post" : {
+        "operationId" : "openMarklist",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GradingMarklistOpenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingMarklist"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Opens the marklist of a subject and period (its plan must be ACTIVE or LOCKED). 409 grading.plan_not_active / grading.marklist_exists",
+        "tags" : [ "grading-marklists" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}" : {
+      "get" : {
+        "operationId" : "getMarklist",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marklistId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingMarklistSheet"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A marklist with its plan, the ACTIVE students of the class and each one's components, score and label. 404 grading.marklist_not_found",
+        "tags" : [ "grading-marklists" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/amendments" : {
+      "get" : {
+        "operationId" : "listMarklistAmendments",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marklistId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/GradingAmendment"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The proposed and decided changes of a published marklist (staff who may read the subject)",
+        "tags" : [ "grading-marklists" ]
+      },
+      "post" : {
+        "operationId" : "requestMarklistAmendment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marklistId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GradingAmendmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingAmendment"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Proposes a change of a published result with a reason code; somebody else decides. 409 grading.marklist_not_published / amendment_pending / amendment_rubric_unsupported; 400 grading.amendment_no_change / score_out_of_range; 404 grading.result_not_found",
+        "tags" : [ "grading-marklists" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/amendments/{amendmentId}/approve" : {
+      "post" : {
+        "operationId" : "approveMarklistAmendment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marklistId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "amendmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingAmendment"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Approves a proposal (school.grading.approve, never the requester): the change is made, recorded in the append-only ledger, the period grades and results recomputed, and the family told that a result in the subject changed. 409 grading.approver_same_person / amendment_decided",
+        "tags" : [ "grading-marklists" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/amendments/{amendmentId}/reject" : {
+      "post" : {
+        "operationId" : "rejectMarklistAmendment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marklistId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "amendmentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingAmendment"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Rejects a proposal (school.grading.approve, never the requester); nothing changes",
+        "tags" : [ "grading-marklists" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/approve" : {
+      "post" : {
+        "operationId" : "approveMarklist",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marklistId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingMarklist"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Approves a submitted marklist (school.grading.approve, only where the school requires approval, never the person who submitted it). 409 grading.approver_same_person / approval_not_required / marklist_status",
+        "tags" : [ "grading-marklists" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/publish" : {
+      "post" : {
+        "operationId" : "publishMarklist",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marklistId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingMarklist"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Publishes the marklist: the assessments of the plan and the period lines become visible to the students and their guardians together, who are told generically. 409 grading.approval_required / marklist_status / period_results_published",
+        "tags" : [ "grading-marklists" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/reopen" : {
+      "post" : {
+        "operationId" : "reopenMarklist",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marklistId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GradingMarklistReopenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingMarklist"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Sends a submitted or approved marklist back for correction, with a reason code. 409 grading.marklist_status / period_results_published",
+        "tags" : [ "grading-marklists" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/report.csv" : {
+      "get" : {
+        "operationId" : "exportMarklist",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marklistId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The marklist as a CSV download: UTF-8 with a byte order mark, CRLF line ends, headers in the caller's language, spreadsheet formulas neutralized, in name order. Audited, rate limited (10 per 10 minutes, 429 grading.export_rate_limited)",
+        "tags" : [ "grading-marklists" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/statistics" : {
+      "get" : {
+        "operationId" : "getMarklistStatistics",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marklistId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingSubjectStatistics"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Mean, median, range, pass rate and distribution of the subject's period scores: numbers only, no name and no student id",
+        "tags" : [ "grading-marklists" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/submit" : {
+      "post" : {
+        "operationId" : "submitMarklist",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marklistId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingMarklist"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Submits the marklist: recomputes the period grades from the marks and locks the entry (marks and lines become FINAL). 409 grading.marklist_status / component_empty / marklist_incomplete / period_results_published",
+        "tags" : [ "grading-marklists" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/unpublish" : {
+      "post" : {
+        "operationId" : "unpublishMarklist",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marklistId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GradingUnpublishRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingMarklist"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Takes a published marklist back (school.grading.manage, with a reason code). 409 grading.marklist_not_published / period_results_published",
+        "tags" : [ "grading-marklists" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/classes/{classId}/parent-codes" : {
       "post" : {
         "operationId" : "issueParentCodes",
@@ -16141,6 +17353,346 @@
         },
         "summary" : "The teacher's own score (0 to 100) for a period line, with a reason code; audited. 409 grading.period_grades_published / grading.result_changed",
         "tags" : [ "grading" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-results" : {
+      "get" : {
+        "operationId" : "listPeriodResults",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "academicPeriodId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingPeriodResults"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The results of the class in a period, by student name (never by rank), with the rank rule in force; 403 grading.not_allowed for a subject teacher",
+        "tags" : [ "grading-period-results" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-results/compute" : {
+      "post" : {
+        "operationId" : "computePeriodResults",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GradingPeriodResultsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingPeriodResults"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "(Re)computes the totals, averages, labels and (only when the school's rank visibility is not NONE) the competition ranks of the class from its published period grades, starting from the grades (never by deltas). Lead and co-teachers and grading managers. 409 grading.period_results_published",
+        "tags" : [ "grading-period-results" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-results/publish" : {
+      "post" : {
+        "operationId" : "publishPeriodResults",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GradingPeriodResultsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingPeriodResults"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Recomputes, then releases the results that have an average to the students and their guardians (who read only their own row; no notification is sent). 409 grading.nothing_to_publish",
+        "tags" : [ "grading-period-results" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-results/report.csv" : {
+      "get" : {
+        "operationId" : "exportPeriodResults",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "academicPeriodId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The class's period results as a CSV download (name order; rank columns only where staff may see ranks). Audited, rate limited (10 per 10 minutes, 429 grading.export_rate_limited)",
+        "tags" : [ "grading-period-results" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-results/unpublish" : {
+      "post" : {
+        "operationId" : "unpublishPeriodResults",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GradingPeriodResultsUnpublishRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingPeriodResults"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Takes published results back (school.grading.manage, with a reason code). 409 grading.period_results_not_published",
+        "tags" : [ "grading-period-results" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/period-results/{resultId}" : {
+      "put" : {
+        "operationId" : "updatePeriodResult",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "resultId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GradingPeriodResultUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingPeriodResult"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The conduct label, the homeroom comment and (last period of the academic year only) the promotion decision of one student; not after publication. 400 grading.promotion_not_year_end; 409 grading.period_results_published / grading.result_changed",
+        "tags" : [ "grading-period-results" ]
       }
     },
     "/api/v1/schools/{schoolId}/classes/{classId}/point-categories" : {
@@ -22776,6 +24328,63 @@
           }
         },
         "summary" : "The child's published period grades (at most 300, newest period first). A student reads their own; a guardian passes studentId. 404 grading.student_not_found",
+        "tags" : [ "grading" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/grading/period-results" : {
+      "get" : {
+        "operationId" : "listPublishedPeriodResults",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "academicPeriodId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/GradingFamilyPeriodResult"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The child's published period results (total, average, label, conduct, comment, promotion at year end). The rank and the size of the ranked group are present only when the school's rank visibility is OWN and the child is ranked: only the child's own, never a list or another child (D26). A student reads their own; a guardian passes studentId. 404 grading.student_not_found",
         "tags" : [ "grading" ]
       }
     },
@@ -46828,6 +48437,108 @@
         },
         "required" : [ "active", "id", "name", "sequence" ]
       },
+      "GradingAmendment" : {
+        "type" : "object",
+        "description" : "A proposed or decided change of a published result (staff only). Old and new values and labels are filled once it is approved",
+        "properties" : {
+          "assessmentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "decidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "decidedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "marklistId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "newLabel" : {
+            "type" : "string"
+          },
+          "newScore" : {
+            "type" : "number"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "oldLabel" : {
+            "type" : "string"
+          },
+          "oldScore" : {
+            "type" : "number"
+          },
+          "periodGradeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "MARKING_ERROR", "RECHECK", "ENTRY_ERROR", "APPEAL", "OTHER" ]
+          },
+          "requestedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requestedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "APPROVED", "REJECTED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "target" : {
+            "type" : "string",
+            "enum" : [ "RESULT", "PERIOD_GRADE" ]
+          }
+        },
+        "required" : [ "id", "marklistId", "newScore", "reasonCode", "requestedAt", "requestedBy", "status", "studentId", "target" ]
+      },
+      "GradingAmendmentRequest" : {
+        "type" : "object",
+        "description" : "Proposes a change of a published result: RESULT changes the student's mark of one assessment of the marklist (assessmentId), PERIOD_GRADE the period score (an override). Somebody else (a holder of school.grading.approve) decides; only then is the change made. The reason is a code; the note (at most 300 characters) is read by the graders of the subject only.",
+        "properties" : {
+          "assessmentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "newScore" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "MARKING_ERROR", "RECHECK", "ENTRY_ERROR", "APPEAL", "OTHER" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "target" : {
+            "type" : "string",
+            "enum" : [ "RESULT", "PERIOD_GRADE" ]
+          }
+        },
+        "required" : [ "newScore", "reasonCode", "studentId", "target" ]
+      },
       "GradingAssessment" : {
         "type" : "object",
         "properties" : {
@@ -46838,6 +48549,11 @@
           "assessedOn" : {
             "type" : "string",
             "format" : "date"
+          },
+          "assessmentPlanComponentId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The component of the subject's assessment plan the assessment belongs to (M40)"
           },
           "assessmentType" : {
             "type" : "string",
@@ -47100,6 +48816,20 @@
         },
         "required" : [ "canManage", "canReadAll", "enabled", "guardian", "student", "teaches" ]
       },
+      "GradingComponentLinkRequest" : {
+        "type" : "object",
+        "description" : "Puts an assessment into a component of its subject's plan (or takes it out: no componentId). On a LOCKED plan a reasonCode is required",
+        "properties" : {
+          "componentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "CORRECTION", "SCHOOL_POLICY", "ENTERED_IN_ERROR", "OTHER" ]
+          }
+        }
+      },
       "GradingFamilyPeriodGrade" : {
         "type" : "object",
         "description" : "A published period line of the child: the score that counts and its label",
@@ -47140,6 +48870,70 @@
           }
         },
         "required" : [ "academicPeriodId", "classId", "publishedAt", "subjectId" ]
+      },
+      "GradingFamilyPeriodResult" : {
+        "type" : "object",
+        "description" : "A published period result of the child. rank and classSize are present only when the school lets families see their own rank (never a list, never another child)",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "averageScore" : {
+            "type" : "number"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "className" : {
+            "type" : "string"
+          },
+          "classRank" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "classSize" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "conductLabel" : {
+            "type" : "string"
+          },
+          "gradeLabel" : {
+            "type" : "string"
+          },
+          "gradeRank" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gradeSize" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "homeroomComment" : {
+            "type" : "string"
+          },
+          "periodName" : {
+            "type" : "string"
+          },
+          "promotionDecision" : {
+            "type" : "string",
+            "enum" : [ "NONE", "PROMOTED", "REPEAT", "CONDITIONAL" ]
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "subjectsCounted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalScore" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "academicPeriodId", "classId", "promotionDecision", "publishedAt" ]
       },
       "GradingFamilyResult" : {
         "type" : "object",
@@ -47325,6 +49119,208 @@
         },
         "required" : [ "displayName", "studentId" ]
       },
+      "GradingMarklist" : {
+        "type" : "object",
+        "description" : "The workflow of one subject's marks in a class and period (staff only)",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "approvalRequired" : {
+            "type" : "boolean",
+            "description" : "The school requires approval before publication (grading.marklist_approval_required)"
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "approvedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "can" : {
+            "$ref" : "#/components/schemas/GradingMarklistCapabilities",
+            "description" : "What the caller may do next with this marklist, for buttons (the API decides again)"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "planId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reopenReasonCode" : {
+            "type" : "string",
+            "enum" : [ "CORRECTION", "INCOMPLETE", "ENTERED_IN_ERROR", "OTHER" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMITTED", "APPROVED", "PUBLISHED", "REOPENED" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "submittedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "academicPeriodId", "approvalRequired", "can", "classId", "id", "planId", "status", "subjectId", "version" ]
+      },
+      "GradingMarklistCapabilities" : {
+        "type" : "object",
+        "properties" : {
+          "approve" : {
+            "type" : "boolean"
+          },
+          "publish" : {
+            "type" : "boolean"
+          },
+          "reopen" : {
+            "type" : "boolean"
+          },
+          "requestAmendment" : {
+            "type" : "boolean"
+          },
+          "submit" : {
+            "type" : "boolean"
+          },
+          "unpublish" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "approve", "publish", "reopen", "requestAmendment", "submit", "unpublish" ]
+      },
+      "GradingMarklistComponentScore" : {
+        "type" : "object",
+        "description" : "A student's standing in one component: the percentage of the marks that count (drop-lowest applied) and the marks of the component's maximum",
+        "properties" : {
+          "componentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "counted" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Marks of the component that count (after excused, absent and drop-lowest)"
+          },
+          "marks" : {
+            "type" : "number"
+          },
+          "percent" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "componentId", "counted" ]
+      },
+      "GradingMarklistOpenRequest" : {
+        "type" : "object",
+        "description" : "Opens the marklist of a subject in an academic period of the class (its plan must be ACTIVE or LOCKED)",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "academicPeriodId", "subjectId" ]
+      },
+      "GradingMarklistReopenRequest" : {
+        "type" : "object",
+        "description" : "Sends a submitted or approved marklist back to the teacher; the reason is a code kept in the audit log and the marklist",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "CORRECTION", "INCOMPLETE", "ENTERED_IN_ERROR", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
+      },
+      "GradingMarklistRow" : {
+        "type" : "object",
+        "description" : "One student of the marklist: the components, the period grade and its label",
+        "properties" : {
+          "components" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GradingMarklistComponentScore"
+            }
+          },
+          "computedScore" : {
+            "type" : "number"
+          },
+          "finalScore" : {
+            "type" : "number"
+          },
+          "gradeLabel" : {
+            "type" : "string"
+          },
+          "periodGradeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodGradeStatus" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "FINAL", "PUBLISHED" ]
+          },
+          "score" : {
+            "type" : "number",
+            "description" : "The score that counts: the override, else the computed one"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "components", "studentId" ]
+      },
+      "GradingMarklistSheet" : {
+        "type" : "object",
+        "description" : "The marklist of a subject: the plan, the ACTIVE students of the class and one row each",
+        "properties" : {
+          "marklist" : {
+            "$ref" : "#/components/schemas/GradingMarklist"
+          },
+          "plan" : {
+            "$ref" : "#/components/schemas/GradingPlan"
+          },
+          "rows" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GradingMarklistRow"
+            }
+          },
+          "students" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GradingGradebookStudent"
+            }
+          }
+        },
+        "required" : [ "marklist", "plan", "rows", "students" ]
+      },
       "GradingObjectivesRequest" : {
         "type" : "object",
         "description" : "Makes the assessment's learning objectives exactly these (empty removes them all); at most 50, from an ACTIVE curriculum version in force that the school's education system allows",
@@ -47460,6 +49456,161 @@
         },
         "required" : [ "academicPeriodId", "subjectId" ]
       },
+      "GradingPeriodResult" : {
+        "type" : "object",
+        "description" : "A student's result across the subjects of a period, as the staff of the class read it. The rank and the size of the ranked group are present only while the school's rank visibility allows it and the student qualifies",
+        "properties" : {
+          "averageScore" : {
+            "type" : "number"
+          },
+          "classRank" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "classSize" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "computedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "conductLabel" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "gradeLabel" : {
+            "type" : "string"
+          },
+          "gradeRank" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gradeSize" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "homeroomComment" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "promotionDecision" : {
+            "type" : "string",
+            "enum" : [ "NONE", "PROMOTED", "REPEAT", "CONDITIONAL" ]
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "FINAL", "PUBLISHED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectsCounted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalScore" : {
+            "type" : "number"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "id", "promotionDecision", "status", "studentId", "version" ]
+      },
+      "GradingPeriodResultUpdateRequest" : {
+        "type" : "object",
+        "description" : "The homeroom's words about one student and period: conduct, comment and (only for the last period of the academic year) the promotion decision. Absent fields stay; an empty text clears",
+        "properties" : {
+          "conductLabel" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "expectedVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "homeroomComment" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "promotionDecision" : {
+            "type" : "string",
+            "enum" : [ "NONE", "PROMOTED", "REPEAT", "CONDITIONAL" ]
+          }
+        }
+      },
+      "GradingPeriodResults" : {
+        "type" : "object",
+        "description" : "The results of a class in a period, in student name order (never in rank order) with the rank rule in force",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "canManage" : {
+            "type" : "boolean",
+            "description" : "The caller may compute, edit and publish the results of the class"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rankVisibility" : {
+            "type" : "string",
+            "enum" : [ "NONE", "STAFF", "OWN" ]
+          },
+          "results" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GradingPeriodResult"
+            }
+          },
+          "yearEnd" : {
+            "type" : "boolean",
+            "description" : "The last period of the class's academic year: promotion decisions are possible"
+          }
+        },
+        "required" : [ "academicPeriodId", "canManage", "classId", "rankVisibility", "results", "yearEnd" ]
+      },
+      "GradingPeriodResultsRequest" : {
+        "type" : "object",
+        "description" : "A class and academic period (the class is in the path)",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "academicPeriodId" ]
+      },
+      "GradingPeriodResultsUnpublishRequest" : {
+        "type" : "object",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "ENTERED_IN_ERROR", "CORRECTION", "OTHER" ]
+          }
+        },
+        "required" : [ "academicPeriodId", "reasonCode" ]
+      },
       "GradingPeriodUnpublishRequest" : {
         "type" : "object",
         "properties" : {
@@ -47477,6 +49628,185 @@
           }
         },
         "required" : [ "academicPeriodId", "reasonCode", "subjectId" ]
+      },
+      "GradingPlan" : {
+        "type" : "object",
+        "description" : "An assessment plan (staff only: a student or a guardian never reads one)",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "components" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GradingPlanComponent"
+            }
+          },
+          "gradingSchemeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lockedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "marklistId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The marklist of the plan's subject and period, when one was opened"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "ACTIVE", "LOCKED" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "weightTotal" : {
+            "type" : "number",
+            "description" : "The weights added up (a plan can be activated at exactly 100)"
+          }
+        },
+        "required" : [ "academicPeriodId", "classId", "components", "id", "status", "subjectId", "version", "weightTotal" ]
+      },
+      "GradingPlanComponent" : {
+        "type" : "object",
+        "properties" : {
+          "assessments" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Assessments that belong to the component"
+          },
+          "componentType" : {
+            "type" : "string",
+            "enum" : [ "QUIZ", "TEST", "ASSIGNMENT", "MIDTERM", "FINAL", "PROJECT", "PARTICIPATION", "CUSTOM" ]
+          },
+          "dropLowestN" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "maxScore" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "weightPct" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "assessments", "componentType", "dropLowestN", "id", "maxScore", "name", "sortOrder", "weightPct" ]
+      },
+      "GradingPlanComponentRequest" : {
+        "type" : "object",
+        "description" : "One component of a plan (quizzes, a mid-term, a final ...): its share of the period grade (weights must add up to 100 for the plan to be activated), the maximum marks it stands for (the default maximum of its assessments) and how many of its lowest assessment marks are dropped (never the only one). Send the id of an existing component to keep it (and the assessments that belong to it).",
+        "properties" : {
+          "componentType" : {
+            "type" : "string",
+            "enum" : [ "QUIZ", "TEST", "ASSIGNMENT", "MIDTERM", "FINAL", "PROJECT", "PARTICIPATION", "CUSTOM" ]
+          },
+          "dropLowestN" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 0
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "maxScore" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "weightPct" : {
+            "type" : "number",
+            "maximum" : 100,
+            "minimum" : 0.01
+          }
+        },
+        "required" : [ "componentType", "maxScore", "name", "weightPct" ]
+      },
+      "GradingPlanRequest" : {
+        "type" : "object",
+        "description" : "A new assessment plan (a draft) of a subject in a class and academic period, with its components (1 to 12). gradingSchemeId is a scheme of the school whose labels and rounding rule apply (none: the school's default)",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "components" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GradingPlanComponentRequest"
+            },
+            "maxItems" : 12,
+            "minItems" : 0
+          },
+          "gradingSchemeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "academicPeriodId", "components", "subjectId" ]
+      },
+      "GradingPlanUpdateRequest" : {
+        "type" : "object",
+        "description" : "Replaces the scheme and the components of a plan. Components that are left out go (409 grading.component_in_use while an assessment belongs to one); on a LOCKED plan (a result was entered) a reasonCode is required, the period grades are recomputed from the marks and a published marklist refuses the change (409 grading.marklist_locked)",
+        "properties" : {
+          "components" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GradingPlanComponentRequest"
+            },
+            "maxItems" : 12,
+            "minItems" : 0
+          },
+          "expectedVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gradingSchemeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "CORRECTION", "SCHOOL_POLICY", "ENTERED_IN_ERROR", "OTHER" ]
+          }
+        },
+        "required" : [ "components" ]
       },
       "GradingResult" : {
         "type" : "object",
@@ -47880,6 +50210,16 @@
           "name" : {
             "type" : "string"
           },
+          "roundingMode" : {
+            "type" : "string",
+            "description" : "How a computed period score is rounded (M40; HALF_UP when absent)",
+            "enum" : [ "HALF_UP", "HALF_EVEN", "CEILING", "FLOOR" ]
+          },
+          "roundingPlaces" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Decimals a computed period score keeps (M40; 2 when absent)"
+          },
           "schemeType" : {
             "type" : "string",
             "enum" : [ "PERCENTAGE", "NUMERIC", "LETTER", "GPA", "PASS_FAIL", "CUSTOM" ]
@@ -47926,12 +50266,86 @@
             "maxLength" : 120,
             "minLength" : 0
           },
+          "roundingMode" : {
+            "type" : "string",
+            "description" : "How a computed period score is rounded (default HALF_UP) (M40)",
+            "enum" : [ "HALF_UP", "HALF_EVEN", "CEILING", "FLOOR" ]
+          },
+          "roundingPlaces" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Decimals a computed period score keeps (0 to 2, default 2) (M40)",
+            "maximum" : 2,
+            "minimum" : 0
+          },
           "schemeType" : {
             "type" : "string",
             "enum" : [ "PERCENTAGE", "NUMERIC", "LETTER", "GPA", "PASS_FAIL", "CUSTOM" ]
           }
         },
         "required" : [ "name", "schemeType" ]
+      },
+      "GradingStatisticsBucket" : {
+        "type" : "object",
+        "description" : "Students whose score lies from the lower bound up to (excluding) the upper bound; the last bucket includes 100",
+        "properties" : {
+          "from" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "students" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "to" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "from", "students", "to" ]
+      },
+      "GradingSubjectStatistics" : {
+        "type" : "object",
+        "description" : "Numbers about a subject's period scores in a class: no name and no student id (staff only)",
+        "properties" : {
+          "distribution" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GradingStatisticsBucket"
+            }
+          },
+          "highest" : {
+            "type" : "number"
+          },
+          "lowest" : {
+            "type" : "number"
+          },
+          "marklistId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mean" : {
+            "type" : "number"
+          },
+          "median" : {
+            "type" : "number"
+          },
+          "passPercent" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The percentage from which a student passes (setting grading.pass_percent)"
+          },
+          "passRate" : {
+            "type" : "number",
+            "description" : "Percent of the students with a score who passed"
+          },
+          "students" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Students with a score"
+          }
+        },
+        "required" : [ "distribution", "marklistId", "passPercent", "students" ]
       },
       "GradingUnpublishRequest" : {
         "type" : "object",
