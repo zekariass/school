@@ -266,7 +266,8 @@
     "idcards": "የመታወቂያ ካርዶች",
     "idcard": "የመታወቂያ ካርድ",
     "curriculum": "ሥርዓተ ትምህርት",
-    "dataGovernance": "የመረጃ አስተዳደር"
+    "dataGovernance": "የመረጃ አስተዳደር",
+    "quizzes": "አጭር ፈተናዎች"
   },
   "locale": {
     "label": "ቋንቋ"
@@ -12109,6 +12110,264 @@
         "decided": "ውሳኔዎ ተቀምጧል።",
         "decideFailed": "ውሳኔውን ማስቀመጥ አልተቻለም።"
       }
+    },
+    "quizzes": {
+      "tab": "አጭር ፈተናዎች",
+      "help": "አጭር ፈተና ያዘጋጁ፣ ለክፍሉ ይስጡ እና እርስዎን የሚጠብቁ መልሶችን ያርሙ።",
+      "new": "አዲስ አጭር ፈተና",
+      "empty": "እስካሁን አጭር ፈተና የለም።",
+      "loadFailed": "አጭር ፈተናዎችን መጫን አልተቻለም።",
+      "back": "ሁሉም አጭር ፈተናዎች",
+      "failed": "አልተሳካም። እንደገና ይሞክሩ።",
+      "done": "ተከናውኗል",
+      "column": "ይህ ዓምድ የአጭር ፈተና ነው። በ«አጭር ፈተናዎች» ሥር ይቀይሩት ወይም ይሰርዙት።",
+      "giveNeedsQuestions": "ለክፍሉ ከመስጠትዎ በፊት ጥያቄዎችን ጨምረው ያስቀምጡ።",
+      "publishHint": "ተማሪዎች ውጤት የሚያዩት የአጭር ፈተናው ዓምድ ከታተመ በኋላ ነው፦ በ«ምዘናዎች» ሥር፣ ወይም በዕቅድ ውስጥ ከሆነ ከውጤት መዝገቡ ጋር።",
+      "goToAssessments": "ወደ ምዘናዎች ይሂዱ",
+      "transferred": "ውጤቶች ወደ ውጤት መዝገብ ተልከዋል፦ {saved} ተቀምጠዋል፣ {unchanged} አልተቀየሩም፣ {conflicts} በሌላ ቦታ ተቀይረዋል፣ {rejected} ተቀባይነት አላገኙም።",
+      "status": {
+        "DRAFT": "ረቂቅ",
+        "PUBLISHED": "ለክፍሉ ተሰጥቷል",
+        "ARCHIVED": "በማህደር",
+        "closed": "ተዘግቷል"
+      },
+      "row": {
+        "questions": "{count, plural, one {# ጥያቄ} other {# ጥያቄዎች}}",
+        "attempts": "{count, plural, one {# ሙከራ} other {# ሙከራዎች}}",
+        "waiting": "{count} እርማት ይጠብቃሉ",
+        "closes": "{time} ይዘጋል"
+      },
+      "facts": {
+        "opens": "የሚከፈትበት",
+        "closes": "የሚዘጋበት",
+        "noTime": "የተወሰነ ጊዜ የለም",
+        "timeLimit": "የጊዜ ገደብ",
+        "minutes": "{minutes} ደቂቃ",
+        "noLimit": "ገደብ የለም",
+        "attempts": "የተፈቀዱ ሙከራዎች",
+        "scoring": "የሚቆጠረው ሙከራ",
+        "release": "መልሶች",
+        "released": "ለተማሪዎች ተለቀዋል",
+        "totalPoints": "ጠቅላላ ነጥብ",
+        "started": "እስካሁን የተደረጉ ሙከራዎች",
+        "attemptCounts": "{total} ተጀምረዋል፣ {inProgress} በሂደት ላይ፣ {waiting} ለእርማት",
+        "gradebook": "የውጤት መዝገብ ዓምድ"
+      },
+      "actions": {
+        "edit": "ቅንብሮችን አስተካክል",
+        "delete": "ሰርዝ",
+        "open": "ለክፍሉ ስጥ",
+        "close": "አሁን ዝጋ",
+        "release": "መልሶችን ልቀቅ",
+        "transfer": "ውጤቶችን ወደ መዝገብ ላክ"
+      },
+      "confirm": {
+        "open": {
+          "title": "ይህን አጭር ፈተና ለክፍሉ ይስጡ?",
+          "body": "ጥያቄዎቹና ቅንብሮቹ ከዚህ በኋላ መቀየር አይችሉም።",
+          "confirm": "ለክፍሉ ስጥ"
+        },
+        "close": {
+          "title": "አጭር ፈተናውን አሁን ይዝጉ?",
+          "body": "በሂደት ላይ ያሉ ሙከራዎች እስካሁን በተቀመጡ መልሶች ወዲያውኑ ይጠናቀቃሉ።",
+          "confirm": "አሁን ዝጋ"
+        },
+        "release": {
+          "title": "መልሶቹን ይልቀቁ?",
+          "body": "ውጤቶች ከታተሙ በኋላ ተማሪዎች ትክክለኛ መልሶችንና ማብራሪያዎችን ማንበብ ይችላሉ።",
+          "confirm": "መልሶችን ልቀቅ"
+        },
+        "delete": {
+          "title": "ይህን አጭር ፈተና ይሰርዙ?",
+          "body": "አጭር ፈተናው፣ ጥያቄዎቹና የውጤት መዝገብ ዓምዱ ይወገዳሉ።",
+          "confirm": "ሰርዝ"
+        },
+        "transfer": {
+          "title": "ውጤቶችን ወደ መዝገብ ይላኩ?",
+          "body": "ፈተናውን የወሰደ የእያንዳንዱ ተማሪ የሚቆጠር ውጤት በዓምዱ ይጻፋል። የሌሎች ተማሪዎች ውጤት አይነካም።",
+          "confirm": "ውጤቶችን ላክ"
+        },
+        "leave": {
+          "title": "ሳያስቀምጡ ይውጡ?",
+          "body": "በጥያቄዎቹ ላይ ያደረጉት ለውጥ ይጠፋል።",
+          "confirm": "ውጣ"
+        }
+      },
+      "settings": {
+        "newTitle": "አዲስ አጭር ፈተና",
+        "editTitle": "የአጭር ፈተና ቅንብሮች",
+        "help": "እያንዳንዱ አጭር ፈተና በውጤት መዝገብ የራሱ ዓምድ አለው።",
+        "title": "ርዕስ",
+        "instructions": "መመሪያ (አማራጭ)",
+        "subject": "የትምህርት ዓይነት",
+        "noSubject": "የትምህርት ዓይነት የለም",
+        "period": "የትምህርት ወቅት",
+        "noPeriod": "ወቅት የለም",
+        "weight": "ክብደት",
+        "weightHint": "በወቅቱ ውጤት ውስጥ ያለው ድርሻ፣ ከ0 እስከ 100።",
+        "timeLimit": "የጊዜ ገደብ (በደቂቃ)",
+        "timeLimitHint": "ገደብ ከሌለ ባዶ ይተዉት።",
+        "opens": "የሚከፈትበት",
+        "closes": "የሚዘጋበት",
+        "zoneNote": "ሰዓቶቹ በትምህርት ቤቱ የሰዓት ክልል ({zone}) ናቸው።",
+        "attempts": "የተፈቀዱ ሙከራዎች",
+        "scoring": "የሚቆጠረው ሙከራ",
+        "scoringPolicy": {
+          "BEST": "ምርጡ ሙከራ",
+          "LAST": "የመጨረሻው ሙከራ",
+          "FIRST": "የመጀመሪያው ሙከራ"
+        },
+        "release": "መልሶችን ለተማሪዎች ማሳየት",
+        "releaseOption": {
+          "NEVER": "በፍጹም",
+          "MANUAL": "እኔ ስለቅ",
+          "AT_CLOSE": "አጭር ፈተናው ሲዘጋ"
+        },
+        "releaseHint": "ተማሪዎች መልሶችን ማንበብ የሚችሉት ውጤቶች ከታተሙ በኋላ ብቻ ነው።",
+        "shuffleQuestions": "የጥያቄዎችን ቅደም ተከተል ቀላቅል",
+        "shuffleOptions": "የምርጫዎችን ቅደም ተከተል ቀላቅል",
+        "create": "አጭር ፈተና ፍጠር",
+        "save": "አስቀምጥ",
+        "created": "አጭር ፈተናው ተፈጥሯል",
+        "saved": "አጭር ፈተናው ተቀምጧል",
+        "failed": "አጭር ፈተናውን ማስቀመጥ አልተቻለም።",
+        "problems": {
+          "titleRequired": "ርዕስ ያስገቡ።",
+          "titleTooLong": "ርዕሱ በጣም ረጅም ነው።",
+          "instructionsTooLong": "መመሪያው በጣም ረጅም ነው።",
+          "weightInvalid": "ከ0 እስከ 100 ያስገቡ፣ ቢበዛ ሁለት አስርዮሽ።",
+          "timeLimitInvalid": "ከ1 እስከ 480 ደቂቃ ያስገቡ።",
+          "attemptsInvalid": "ከ1 እስከ 10 ያስገቡ።",
+          "opensInvalid": "ይህ ሰዓት ትክክል አይደለም።",
+          "closesInvalid": "ይህ ሰዓት ትክክል አይደለም።",
+          "windowOrder": "አጭር ፈተናው ከተከፈተ በኋላ መዘጋት አለበት።"
+        }
+      },
+      "questions": {
+        "title": "ጥያቄዎች",
+        "empty": "እስካሁን ጥያቄ የለም።",
+        "add": "ጥያቄ ጨምር",
+        "save": "ጥያቄዎችን አስቀምጥ",
+        "saved": "ጥያቄዎቹ ተቀምጠዋል",
+        "unsaved": "ያልተቀመጡ ለውጦች አሉዎት።",
+        "discard": "ለውጦችን ተው",
+        "needsAttention": "ከማስቀመጥዎ በፊት አንዳንድ ጥያቄዎች ማስተካከል ያስፈልጋቸዋል።",
+        "failed": "ጥያቄዎቹን ማስቀመጥ አልተቻለም።"
+      },
+      "question": {
+        "number": "ጥያቄ {number}",
+        "up": "ጥያቄ {number} ወደ ላይ",
+        "down": "ጥያቄ {number} ወደ ታች",
+        "remove": "ጥያቄ {number} አስወግድ",
+        "type": "የጥያቄ ዓይነት",
+        "types": {
+          "SINGLE_CHOICE": "አንድ ምርጫ",
+          "MULTI_CHOICE": "በርካታ ምርጫዎች",
+          "TRUE_FALSE": "እውነት ወይም ሐሰት",
+          "SHORT_TEXT": "አጭር መልስ",
+          "NUMERIC": "ቁጥር",
+          "ESSAY": "ጽሑፍ",
+          "MATCHING": "ማዛመድ",
+          "ORDERING": "በቅደም ተከተል ማስቀመጥ"
+        },
+        "points": "ነጥብ",
+        "pointsValue": "{points} ነጥብ",
+        "prompt": "ጥያቄ",
+        "explanation": "ማብራሪያ",
+        "explanationHint": "አማራጭ። ተማሪዎች የሚያነቡት መልሶች ሲለቀቁ ብቻ ነው።",
+        "rightAnswer": "ትክክለኛ መልስ",
+        "choicesOne": "ምርጫዎች (ትክክለኛውን ምልክት ያድርጉ)",
+        "choicesMany": "ምርጫዎች (ትክክለኛዎቹን ሁሉ ምልክት ያድርጉ)",
+        "choice": "ምርጫ {number}",
+        "isCorrect": "ምርጫ {number} ትክክል ነው",
+        "removeChoice": "ምርጫ {number} አስወግድ",
+        "addChoice": "ምርጫ ጨምር",
+        "true": "እውነት",
+        "false": "ሐሰት",
+        "orderItems": "ዝርዝሮች፣ በትክክለኛ ቅደም ተከተል",
+        "item": "ዝርዝር {number}",
+        "itemUp": "ዝርዝር {number} ወደ ላይ",
+        "itemDown": "ዝርዝር {number} ወደ ታች",
+        "removeItem": "ዝርዝር {number} አስወግድ",
+        "addItem": "ዝርዝር ጨምር",
+        "matchItems": "የሚዛመዱ ዝርዝሮች",
+        "matchTargets": "የማዛመጃ ምርጫዎች",
+        "matchesWith": "ዝርዝር {number} የሚዛመደው",
+        "choose": "ይምረጡ",
+        "target": "የማዛመጃ ምርጫ {number}",
+        "removeTarget": "የማዛመጃ ምርጫ {number} አስወግድ",
+        "addTarget": "የማዛመጃ ምርጫ ጨምር",
+        "accepted": "ተቀባይነት ያላቸው መልሶች",
+        "acceptedHint": "በአንድ መስመር አንድ።",
+        "caseSensitive": "ትልልቅና ትንንሽ ፊደላት ይለያሉ",
+        "numberValue": "ትክክለኛው ቁጥር",
+        "tolerance": "የሚፈቀድ ልዩነት (አማራጭ)",
+        "toleranceValue": "የሚፈቀድ ልዩነት፦ {tolerance}",
+        "essay": "ይህን መልስ መምህር ያርመዋል።",
+        "noKey": "የለም",
+        "problems": {
+          "promptRequired": "ጥያቄውን ይጻፉ።",
+          "promptTooLong": "ጥያቄው በጣም ረጅም ነው።",
+          "explanationTooLong": "ማብራሪያው በጣም ረጅም ነው።",
+          "pointsInvalid": "ከ0.01 እስከ 1000 ያስገቡ፣ ቢበዛ ሁለት አስርዮሽ።",
+          "optionsTooFew": "ቢያንስ ሁለት ምርጫዎች ጨምሩ።",
+          "optionRequired": "እያንዳንዱን ምርጫና ዝርዝር ይሙሉ።",
+          "optionTooLong": "አንድ ምርጫ ወይም ዝርዝር በጣም ረጅም ነው።",
+          "correctMissing": "ትክክለኛውን ምርጫ ምልክት ያድርጉ።",
+          "truthMissing": "እውነት ወይም ሐሰት ይምረጡ።",
+          "acceptedMissing": "ቢያንስ አንድ ተቀባይነት ያለው መልስ ያስገቡ።",
+          "acceptedTooMany": "ቢበዛ 20 ተቀባይነት ያላቸው መልሶች።",
+          "acceptedTooLong": "አንድ ተቀባይነት ያለው መልስ በጣም ረጅም ነው።",
+          "numberInvalid": "ቁጥር ያስገቡ፣ ቢበዛ 6 አስርዮሽ።",
+          "toleranceInvalid": "ዜሮ ወይም አዎንታዊ ቁጥር ያስገቡ።",
+          "targetsTooFew": "የማዛመጃ ምርጫዎች ቢያንስ ከዝርዝሮቹ ጋር እኩል መሆን አለባቸው።",
+          "matchMissing": "ለእያንዳንዱ ዝርዝር ተዛማጅ ይምረጡ።"
+        }
+      },
+      "attempts": {
+        "title": "ሙከራዎች",
+        "refresh": "አድስ",
+        "loadFailed": "ሙከራዎቹን መጫን አልተቻለም።",
+        "empty": "እስካሁን ይህን አጭር ፈተና የወሰደ የለም።",
+        "unnamed": "ተማሪ",
+        "number": "ሙከራ {number}",
+        "auto": "ጊዜው ሲያልቅ ተጠናቋል",
+        "status": {
+          "IN_PROGRESS": "አሁን እየወሰደ ነው",
+          "SUBMITTED": "እርማት ይጠብቃል",
+          "GRADED": "ታርሟል"
+        },
+        "waiting": "{count} ለእርማት",
+        "score": "{score} ከ{max}",
+        "noScore": "እስካሁን ውጤት የለም",
+        "grade": "አርም",
+        "view": "ተመልከት"
+      },
+      "grading": {
+        "title": "ሙከራ",
+        "help": "እርስዎን ለሚጠብቁ መልሶች ነጥብ ይስጡ። ሌሎቹንም ነጥቦች ማስተካከል ይችላሉ።",
+        "readOnly": "እነዚህ ውጤቶች እዚህ መቀየር አይችሉም።",
+        "inProgress": "ተማሪው ይህን ሙከራ ገና እየወሰደ ነው።",
+        "loadFailed": "ሙከራውን መጫን አልተቻለም።",
+        "close": "ዝጋ",
+        "score": "ውጤት፦ {score} ከ{max}",
+        "waiting": "እርስዎን ይጠብቃል",
+        "byTeacher": "በመምህር ታርሟል",
+        "studentAnswer": "የተማሪው መልስ",
+        "noAnswer": "መልስ የለም",
+        "checkRight": "ራስ-ሰር ማረጋገጫ፦ ትክክል",
+        "checkWrong": "ራስ-ሰር ማረጋገጫ፦ ትክክል አይደለም",
+        "points": "ነጥብ (ከ{max})",
+        "awarded": "ነጥብ፦ {points} ከ{max}",
+        "notScored": "እስካሁን ነጥብ የለም",
+        "feedback": "ለተማሪው አስተያየት",
+        "save": "ውጤቶችን አስቀምጥ",
+        "saved": "ውጤቶቹ ተቀምጠዋል",
+        "failed": "ውጤቶቹን ማስቀመጥ አልተቻለም።",
+        "nothing": "ምንም አልተቀየረም።",
+        "pointsInvalid": "ከ0 እስከ {max} ያስገቡ፣ ቢበዛ ሁለት አስርዮሽ።",
+        "pointsMissing": "ለዚህ መልስ ነጥብ ያስገቡ።"
+      }
     }
   },
   "family": {
@@ -12669,6 +12928,108 @@
       "filter": "ልጅ",
       "noSchool": "ይህ ልጅ እስካሁን በትምህርት ቤት ውስጥ የለም።",
       "pick": "ከላይ ልጅ ይምረጡ።"
+    },
+    "quizzes": {
+      "title": "አጭር ፈተናዎች",
+      "subtitle": "መምህራንዎ ለክፍሎችዎ የሰጧቸው አጭር ፈተናዎች።",
+      "school": "ትምህርት ቤት",
+      "empty": "አሁን አጭር ፈተና የለም።",
+      "off": "በዚህ ትምህርት ቤት አጭር ፈተናዎች አይገኙም።",
+      "loadFailed": "አጭር ፈተናዎችን መጫን አልተቻለም።",
+      "refresh": "አድስ",
+      "state": {
+        "NOT_OPEN": "ገና አልተከፈተም",
+        "OPEN": "ክፍት",
+        "CLOSED": "ተዘግቷል"
+      },
+      "opens": "{time} ይከፈታል",
+      "closes": "{time} ይዘጋል",
+      "timeLimit": "የጊዜ ገደብ፦ {minutes} ደቂቃ",
+      "noLimit": "የጊዜ ገደብ የለም",
+      "attemptsUsed": "የተጠቀሙባቸው ሙከራዎች፦ {used} ከ{allowed}።",
+      "start": "ጀምር",
+      "continue": "ቀጥል",
+      "seeAnswers": "መልሶችን ተመልከት",
+      "results": "ውጤቶችን ተመልከት",
+      "startFailed": "አጭር ፈተናውን መጀመር አልተቻለም።",
+      "startConfirm": {
+        "title": "ይህን አጭር ፈተና ይጀምሩ?",
+        "timed": "ከጀመሩ በኋላ {minutes} ደቂቃ አለዎት። ገጹን ቢለቁም ጊዜው ይቆጥራል።",
+        "untimed": "መልሶችዎ እየሰሩ ሳሉ ይቀመጣሉ።",
+        "confirm": "አሁን ጀምር"
+      },
+      "attempt": {
+        "back": "ሁሉም አጭር ፈተናዎች",
+        "loadFailed": "ሙከራዎን መጫን አልተቻለም።",
+        "attemptNumber": "ሙከራ {number}",
+        "question": "ጥያቄ {number} ከ{total}",
+        "points": "ነጥብ፦ {points}",
+        "answered": "የተመለሱ፦ {count} ከ{total}",
+        "jumpLabel": "ወደ ጥያቄ ይሂዱ",
+        "jump": "ወደ ጥያቄ {number} ይሂዱ",
+        "jumpAnswered": "ወደ ጥያቄ {number} ይሂዱ፣ ተመልሷል",
+        "timeLeft": "የቀረ ጊዜ፦ {time}",
+        "noLimit": "የጊዜ ገደብ የለም",
+        "ends": "{time} ያበቃል",
+        "warning": {
+          "five": "ከ5 ደቂቃ ያነሰ ቀርቷል።",
+          "one": "ከ1 ደቂቃ ያነሰ ቀርቷል።",
+          "up": "ጊዜው አልቋል። የተቀመጡ መልሶችዎ እየተረጋገጡ ነው።"
+        },
+        "save": {
+          "saved": "ሁሉም መልሶች ተቀምጠዋል።",
+          "saving": "መልሶችዎ እየተቀመጡ ነው።",
+          "retrying": "ገና አልተቀመጠም። መሞከራችንን እንቀጥላለን። ግንኙነትዎን ያረጋግጡ።",
+          "failed": "አንዳንድ መልሶችን ማስቀመጥ አልተቻለም።",
+          "closed": "ይህ ሙከራ አብቅቷል።"
+        },
+        "submit": "አስረክብ",
+        "submitTitle": "መልሶችዎን ያስረክቡ?",
+        "submitBody": "ከዚያ በኋላ መቀየር አይችሉም።",
+        "unanswered": "መልስ የሌላቸው ጥያቄዎች፦ {count}።",
+        "submitFailed": "አጭር ፈተናዎን ማስረከብ አልተቻለም። እንደገና ይሞክሩ።",
+        "unsavedTitle": "አንዳንድ መልሶች አልተቀመጡም",
+        "unsavedBody": "ጠብቀው እንደገና መሞከር ወይም የተቀመጡትን መልሶች ብቻ ማስረከብ ይችላሉ።",
+        "submitSaved": "የተቀመጡትን አስረክብ",
+        "handedIn": "አጭር ፈተናዎ ገብቷል።",
+        "handedInAt": "{time} ገብቷል",
+        "timeRanOut": "ጊዜው ስላለቀ በተቀመጡት መልሶች ገብቷል።",
+        "marksLater": "መምህርዎ ውጤት ሲያትም ያዩታል።"
+      },
+      "answer": {
+        "yours": "የእርስዎ መልስ",
+        "several": "ከአንድ በላይ መምረጥ ይችላሉ።",
+        "true": "እውነት",
+        "false": "ሐሰት",
+        "clear": "መልሱን አጽዳ",
+        "numberInvalid": "ቁጥር ያስገቡ፣ ቢበዛ 6 አስርዮሽ።",
+        "notMatched": "አልተዛመደም",
+        "orderHelp": "በቀስት አዝራሮች በቅደም ተከተል ያስቀምጡ።",
+        "up": "{item} ወደ ላይ",
+        "down": "{item} ወደ ታች",
+        "moved": "{item} አሁን ቁጥር {position} ነው።",
+        "ordered": "ቅደም ተከተልዎ ተመርጧል።",
+        "notOrdered": "ቅደም ተከተል ገና አልተመረጠም።",
+        "keepOrder": "ይህን ቅደም ተከተል ያዝ"
+      },
+      "review": {
+        "back": "ሁሉም አጭር ፈተናዎች",
+        "unavailable": "የዚህ አጭር ፈተና መልሶች አይገኙም።",
+        "attempt": "ሙከራ {number}",
+        "score": "ውጤት፦ {score} ከ{max}",
+        "question": "ጥያቄ {number}",
+        "yourAnswer": "የእርስዎ መልስ",
+        "rightAnswer": "ትክክለኛ መልስ",
+        "noAnswer": "መልስ የለም",
+        "true": "እውነት",
+        "false": "ሐሰት",
+        "tolerance": "የሚፈቀድ ልዩነት፦ {tolerance}",
+        "explanation": "ማብራሪያ",
+        "feedback": "የመምህርዎ አስተያየት",
+        "points": "ነጥብ፦ {awarded} ከ{max}",
+        "checkRight": "ራስ-ሰር ማረጋገጫ፦ ትክክል",
+        "checkWrong": "ራስ-ሰር ማረጋገጫ፦ ትክክል አይደለም"
+      }
     }
   },
   "invite": {
@@ -12787,7 +13148,8 @@
       "profile": "መገለጫ",
       "qualifications": "ብቃቶች",
       "verification": "ማረጋገጫ",
-      "listing": "ዝርዝር"
+      "listing": "ዝርዝር",
+      "teaching": "ማስተማር"
     },
     "returnedToReview": "እንደገና መፈተሽ ያለበት ነገር ስለቀየሩ መገለጫዎ ወደ ግምገማ ተመልሷል።",
     "create": {
@@ -12979,6 +13341,95 @@
       "NOT_ACCEPTED": "ይህ ዓይነቱ ሰነድ ተቀባይነት የለውም።",
       "NOT_ELIGIBLE": "ይህ መለያ ብቁ አይደለም።",
       "OTHER": "ገምጋሚ ይህን ማጽደቅ አልቻለም።"
+    },
+    "teaching": {
+      "settings": {
+        "title": "ትምህርትና ዋጋ",
+        "hint": "እንዴትና ለማን እንደሚያስተምሩ። ቤተሰቦች በእነዚህ ማጣራት ይችላሉ።",
+        "delivery": "የሚያስተምሩበት መንገድ",
+        "radius": "የሚጓዙበት ርቀት (ኪ.ሜ)",
+        "radiusHint": "አማራጭ፣ ከ1 እስከ 200 ያለ ሙሉ ቁጥር።",
+        "ages": "የሚያስተምሯቸው ተማሪዎች",
+        "amount": "ዋጋ ከ ({currency})",
+        "amountHint": "አማራጭ ነው፣ ለመረጃ ብቻ። ዋጋ እንዳይታይ ባዶ ይተዉት።",
+        "unit": "ዋጋው በ",
+        "unitNone": "ይምረጡ",
+        "noCurrency": "የአገርዎ ገንዘብ አሁን ስለማይገኝ ዋጋ ማስገባት አይቻልም።",
+        "accepting": "አዲስ ተማሪዎችን እቀበላለሁ",
+        "save": "ትምህርትና ዋጋ አስቀምጥ",
+        "problem": {
+          "deliveryRequired": "ቢያንስ አንዱን ይምረጡ፦ በአካል ወይም በመስመር ላይ።",
+          "radiusInvalid": "ከ1 እስከ 200 ያለ ሙሉ ቁጥር ያስገቡ።",
+          "rateInvalid": "መጠን ያስገቡ፣ ለምሳሌ 250።",
+          "rateUnitMissing": "ዋጋው ለምን እንደሆነ ይምረጡ።"
+        }
+      },
+      "places": {
+        "title": "የሚያስተምሩባቸው ቦታዎች",
+        "hint": "አካባቢዎች ብቻ፣ ቢበዛ {max}። የመንገድ አድራሻ ወይም የሚኖሩበትን የሚያሳይ ነገር አይጨምሩ።",
+        "empty": "እስካሁን ቦታ የለም።",
+        "remove": "{name} አስወግድ",
+        "neighbourhood": "ሰፈር (አማራጭ)",
+        "neighbourhoodLong": "ቢበዛ {max} ፊደላት።",
+        "main": "ዋና ቦታ",
+        "choose": "አካባቢ ይምረጡ",
+        "add": "ቦታ ጨምር",
+        "reviewNote": "የሰፈር ስም መቀየር የተዘረዘረ መገለጫን ወደ ግምገማ ይመልሰዋል።",
+        "save": "ቦታዎችን አስቀምጥ",
+        "problem": {
+          "tooMany": "ዝርዝሩ ሞልቷል።",
+          "duplicate": "አስቀድሞ በዝርዝሩ ውስጥ አለ።"
+        }
+      },
+      "availability": {
+        "title": "የተለመዱ ሳምንታዊ ሰዓቶች",
+        "hint": "በተለምዶ የሚያስተምሩበት ጊዜ። ቤተሰቦች እንደ መረጃ ያዩታል፤ ምንም አይያዝም።",
+        "zone": "ሰዓቶቹ በ{zone} የሰዓት ቀጠና ናቸው።",
+        "empty": "እስካሁን ሰዓት የለም።",
+        "day": "ቀን",
+        "from": "ከ",
+        "to": "እስከ",
+        "remove": "ሰዓት {number} አስወግድ",
+        "active": "ለቤተሰቦች አሳይ",
+        "add": "ሰዓት ጨምር",
+        "save": "ሰዓቶችን አስቀምጥ",
+        "problem": {
+          "timesRequired": "ሁለቱንም ሰዓቶች ያስገቡ።",
+          "endNotAfterStart": "ማብቂያው ከመጀመሪያው በኋላ መሆን አለበት።",
+          "overlap": "ከዚሁ ቀን ሌላ ሰዓት ጋር ይደራረባል።"
+        }
+      },
+      "curriculum": {
+        "title": "ሥርዓተ ትምህርትና ደረጃዎች",
+        "hint": "ቤተሰቦች በትምህርት ዓይነትና ደረጃ እንዲያጣሩ እያንዳንዱን ትምህርት ከብሔራዊ ሥርዓተ ትምህርት ጋር ማገናኘት ይችላሉ።",
+        "noSubjects": "መጀመሪያ በመገለጫ ስር የትምህርት ዓይነቶችዎን ይጨምሩ።",
+        "none": "ለአገርዎ እስካሁን የታተመ ሥርዓተ ትምህርት የለም።",
+        "loadFailed": "ሥርዓተ ትምህርቱን መጫን አልቻልንም።",
+        "subject": "የሥርዓተ ትምህርት ዓይነት",
+        "noLink": "አልተገናኘም",
+        "from": "ከደረጃ",
+        "to": "እስከ ደረጃ",
+        "noLevel": "አልተወሰነም",
+        "retired": "አሁን ያለው ምርጫ (ከእንግዲህ አይቀርብም)",
+        "retiredChange": "የዚህ ምርጫ ከፊሉ ከእንግዲህ ስለማይቀርብ አንድን ደረጃ ብቻ ማስወገድ አይቻልም። መጀመሪያ ግንኙነቱን ለማስወገድ \"አልተገናኘም\" ይምረጡ።",
+        "save": "{name} አስቀምጥ"
+      }
+    },
+    "preview": {
+      "title": "ቤተሰቦች የሚያዩት",
+      "hint": "ማውጫው የሚያሳየው ይፋዊ መገለጫዎ፣ እና በማውጫው ውስጥ መሆን አለመሆንዎ።",
+      "show": "ቅድመ እይታ አሳይ",
+      "hide": "ቅድመ እይታ ደብቅ",
+      "loadFailed": "ቅድመ እይታውን መጫን አልቻልንም።",
+      "visible": "በማውጫው ውስጥ ነዎት።",
+      "hidden": "ቤተሰቦች እስካሁን ሊያገኙዎ አይችሉም።",
+      "reason": {
+        "DIRECTORY_OFF": "ማውጫው ክፍት አይደለም።",
+        "NOT_VERIFIED": "ማንነትዎ አልተረጋገጠም።",
+        "SUSPENDED": "መገለጫዎ ታግዷል።",
+        "LISTING_NOT_APPROVED": "ዝርዝርዎ አልጸደቀም።",
+        "ACCOUNT_INACTIVE": "መለያዎ ንቁ አይደለም።"
+      }
     }
   },
   "governance": {
@@ -13119,6 +13570,118 @@
       "placedOn": "የተቀመጠው {when}",
       "liftedOn": "የተነሳው {when}",
       "lift": "ማገጃውን አንሳ"
+    }
+  },
+  "tutorDirectory": {
+    "title": "አስጠኚ ይፈልጉ",
+    "subtitle": "ማንነታቸውንና ዝርዝራቸውን ገምጋሚ ያረጋገጠላቸው በአገርዎ ያሉ አስጠኚዎች። እዚህ ትምህርት አይያዝም ክፍያም አይፈጸምም።",
+    "notVerified": "የአስጠኚዎችን ማውጫ መጠቀም የሚችሉት መለያቸው የተረጋገጠ አዋቂዎች ብቻ ናቸው። መለያዎ ገና አልተረጋገጠም።",
+    "loadFailed": "ይህን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+    "searchFailed": "አሁን መፈለግ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+    "results": "የፍለጋ ውጤቶች",
+    "empty": "ከዚህ ፍለጋ ጋር የሚዛመድ አስጠኚ የለም። ማጣሪያዎችን ይቀንሱ።",
+    "back": "ወደ ፍለጋው ተመለስ",
+    "verified": "የተረጋገጠ",
+    "photoAlt": "የ{name} ፎቶ",
+    "years": "የልምድ ዓመታት፦ {years}",
+    "mainPlace": "ዋና ቦታ",
+    "activeWeek": "ዝርዝሩ ለመጨረሻ ጊዜ የተቀየረው በ{date} ሳምንት",
+    "entry": {
+      "title": "አስጠኚ ይፈልጉ",
+      "hint": "ማንነታቸውንና ዝርዝራቸውን ገምጋሚ ያረጋገጠላቸውን አስጠኚዎች ይፈልጉ።",
+      "open": "የአስጠኚዎችን ማውጫ ክፈት"
+    },
+    "filters": {
+      "label": "አስጠኚዎችን ፈልግ",
+      "words": "የፍለጋ ቃላት",
+      "wordsHint": "የትምህርት ዓይነት፣ የአስጠኚ ስም ወይም የርዕስ ቃላት (ቢያንስ 2 ፊደላት)።",
+      "subject": "የትምህርት ዓይነት",
+      "mode": "ትምህርቱ የሚሰጥበት መንገድ",
+      "any": "ማንኛውም",
+      "areaHint": "በመረጡት አካባቢ ውስጥ ያሉ ቦታዎችንም ያካትታል።",
+      "more": "ተጨማሪ ማጣሪያዎች",
+      "fewer": "ያነሱ ማጣሪያዎች",
+      "level": "ደረጃ",
+      "language": "የማስተማሪያ ቋንቋ",
+      "age": "ተማሪ",
+      "day": "የሳምንቱ ቀን",
+      "minRate": "ዝቅተኛ ዋጋ ({currency})",
+      "maxRate": "ከፍተኛ ዋጋ ({currency})",
+      "rateUnit": "ዋጋው በ",
+      "acceptingOnly": "አዲስ ተማሪ የሚቀበሉ ብቻ",
+      "search": "ፈልግ",
+      "reset": "ማጣሪያዎችን አጽዳ",
+      "problem": {
+        "queryShort": "ቢያንስ 2 ፊደላት ይጻፉ ወይም ባዶ ይተዉት።",
+        "queryLong": "የፍለጋ ቃላቱ በጣም ረጅም ናቸው።",
+        "rateInvalid": "መጠን ያስገቡ፣ ለምሳሌ 250።",
+        "rateOrder": "ዝቅተኛው ዋጋ ከከፍተኛው ይበልጣል።"
+      }
+    },
+    "area": {
+      "area": "አካባቢ",
+      "within": "በ{name} ውስጥ",
+      "all": "ሙሉውን",
+      "none": "ለአገርዎ አካባቢዎች ገና አልተዘጋጁም።",
+      "loadFailed": "አካባቢዎቹን መጫን አልቻልንም።"
+    },
+    "ordering": {
+      "title": "ውጤቶች የሚደረደሩበት መንገድ",
+      "factor": {
+        "RELEVANCE": "ስሙ፣ ርዕሱና የትምህርት ዓይነቶቹ ከፍለጋ ቃላትዎ ጋር የሚዛመዱበት ደረጃ",
+        "RECENT_ACTIVITY": "አስጠኚው ዝርዝሩን ለመጨረሻ ጊዜ የቀየረበት ሳምንት",
+        "DAILY_ROTATION": "በሌላ እኩል በሆኑ አስጠኚዎች መካከል የየዕለት መቀያየር"
+      },
+      "noPaidPlacement": "ከፍ ብሎ ለመታየት ማንም መክፈል አይችልም።"
+    },
+    "mode": {
+      "IN_PERSON": "በአካል",
+      "ONLINE": "በመስመር ላይ"
+    },
+    "age": {
+      "PRIMARY": "አንደኛ ደረጃ",
+      "LOWER_SECONDARY": "የታችኛው ሁለተኛ ደረጃ",
+      "UPPER_SECONDARY": "የላይኛው ሁለተኛ ደረጃ",
+      "ADULT": "አዋቂዎች"
+    },
+    "rate": {
+      "unit": {
+        "HOUR": "ሰዓት",
+        "SESSION": "ክፍለ ጊዜ",
+        "WEEK": "ሳምንት",
+        "MONTH": "ወር"
+      },
+      "from": {
+        "HOUR": "በሰዓት ከ{amount} ጀምሮ",
+        "SESSION": "በክፍለ ጊዜ ከ{amount} ጀምሮ",
+        "WEEK": "በሳምንት ከ{amount} ጀምሮ",
+        "MONTH": "በወር ከ{amount} ጀምሮ"
+      },
+      "notGiven": "ዋጋ አልተገለጸም",
+      "note": "ለመረጃ ብቻ ነው። በዚህ መድረክ ምንም አይያዝም ክፍያም አይፈጸምም።"
+    },
+    "accepting": {
+      "yes": "አዲስ ተማሪ ይቀበላሉ",
+      "no": "አዲስ ተማሪ አይቀበሉም"
+    },
+    "profile": {
+      "about": "ስለ አስጠኚው",
+      "subjects": "የትምህርት ዓይነቶች",
+      "noSubjects": "የትምህርት ዓይነት አልተዘረዘረም።",
+      "levelRange": "ከ{from} እስከ {to}",
+      "languages": "ቋንቋዎች",
+      "lessons": "ትምህርት",
+      "delivery": "መንገድ",
+      "radius": "እስከ {km} ኪ.ሜ",
+      "ages": "ተማሪዎች",
+      "rate": "ዋጋ",
+      "accepting": "አዲስ ተማሪዎች",
+      "places": "ቦታዎች",
+      "noPlaces": "ቦታ አልተዘረዘረም።",
+      "availability": "የተለመዱ ሳምንታዊ ሰዓቶች",
+      "noAvailability": "ሰዓት አልተዘረዘረም።",
+      "zone": "ሰዓቶቹ በ{zone} የሰዓት ቀጠና ናቸው።",
+      "availabilityNote": "እነዚህ የተለመዱ ሰዓቶች እንጂ የተያዙ ቀጠሮዎች አይደሉም።"
     }
   }
 }

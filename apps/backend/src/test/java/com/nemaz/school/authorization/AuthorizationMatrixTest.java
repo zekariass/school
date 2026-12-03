@@ -797,6 +797,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(libraryCases());
 		cases.addAll(quizCases()); // t1 quizzes (M18b)
 		cases.addAll(marklistCases()); // t1 marklists (M40)
+		cases.addAll(lessonPlanCases()); // t2 lesson planning (M39)
 		return cases;
 	}
 
@@ -5563,6 +5564,173 @@ class AuthorizationMatrixTest {
 			ensureGrading(f);
 			return SCHOOLS + f.schoolA() + "/grading/period-results?studentId=" + userOf(STUDENT_A1);
 		}, null, allow(200, STUDENT_A1, GUARDIAN_A1), 404));
+		return cases;
+	}
+
+	// ---- t2 lesson planning (M39) ------------------------------------------------------------------------------------
+
+	private void ensureLessonPlans(Fixture f) {
+		ensureTimetable(f);
+		this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'lesson_planning', 'SCHOOL', ?, true "
+				+ "where not exists (select 1 from feature_overrides where feature_key = 'lesson_planning' and scope_type = 'SCHOOL' and school_id = ?)",
+				f.schoolA(), f.schoolA());
+		this.jdbc.update("insert into class_subjects (class_id, subject_id, school_id) values (?, ?, ?) on conflict do nothing", f.class8A(), f.subjectA(),
+				f.schoolA());
+		this.caches.getCache("school-configuration").clear();
+	}
+
+	private static String lessonPlanUrl(Fixture f, String rest) {
+		return SCHOOLS + f.schoolA() + "/lesson-plans" + rest;
+	}
+
+	private String yearDay(Fixture f) {
+		return this.jdbc.queryForObject("select (starts_on + 1)::text from academic_years where id = ?", String.class, f.yearA());
+	}
+
+	/** A daily plan of the lead teacher of 8A, fresh per call: DRAFT, or SUBMITTED with its revision. */
+	private UUID lessonPlan(Fixture f, boolean submitted) {
+		ensureLessonPlans(f);
+		UUID id = Ids.newId();
+		String content = "{\"objectives\":\"Matrix\",\"lesson_content\":\"Matrix\",\"assessment\":\"Matrix\",\"activities\":[{\"description\":\"Matrix\"}]}";
+		this.jdbc.update("""
+				insert into lesson_plans (id, school_id, plan_level, template_id, owner_id, class_id, subject_id, academic_year_id, plan_date, title,
+				                          content, status, submitted_at, first_submitted_at)
+				select ?, ?, 'DAILY', t.id, ?, ?, ?, ?, cast(? as date), 'Matrix plan', cast(? as jsonb), ?, case when ? then now() end,
+				       case when ? then now() end
+				from lesson_plan_templates t where t.code = 'SAMPLE_DAILY' and t.school_id is null""", id, f.schoolA(), userOf(TEACHER_LEAD_A), f.class8A(),
+				f.subjectA(), f.yearA(), yearDay(f), content, submitted ? "SUBMITTED" : "DRAFT", submitted, submitted);
+		if (submitted) {
+			this.jdbc.update("""
+					insert into lesson_plan_revisions (lesson_plan_id, school_id, revision, title, content, created_by)
+					values (?, ?, 1, 'Matrix plan', cast(? as jsonb), ?)""", id, f.schoolA(), content, userOf(TEACHER_LEAD_A));
+		}
+		return id;
+	}
+
+	private UUID schoolLessonTemplate(Fixture f) {
+		ensureLessonPlans(f);
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into lesson_plan_templates (id, school_id, code, plan_level, name_i18n, source, fields, is_active)
+				values (?, ?, ?, 'ANNUAL', '{"en":"Matrix"}', 'SCHOOL',
+				        '[{"key":"a","type":"TEXT","required":false,"maxLength":10,"label":{"en":"A"}}]', false)""", id, f.schoolA(),
+				"MATRIX_" + id.toString().replace("-", "").toUpperCase());
+		return id;
+	}
+
+	/** An education system of its own, so that a platform template made here is never another test's default. */
+	private UUID lessonPlanSystem(Fixture f) {
+		UUID system = Ids.newId();
+		this.jdbc.update("insert into education_systems (id, country_code, code, name) select ?, country_code, ?, 'Matrix system' from schools where id = ?",
+				system, "MXLP_" + system.toString().replace("-", "").toUpperCase(), f.schoolA());
+		return system;
+	}
+
+	private Map<String, Object> lessonTemplateBody() {
+		return Map.of("code", "MATRIX_" + Ids.newId().toString().replace("-", "").toUpperCase(), "planLevel", "ANNUAL", "name", Map.of("en", "Matrix"),
+				"fields", List.of(Map.of("key", "goal", "type", "TEXT", "label", Map.of("en", "Goal"))));
+	}
+
+	private UUID lessonReviewer(Fixture f) {
+		ensureLessonPlans(f);
+		UUID teacher = this.personas.newTeacher(f.schoolA(), "matrix-reviewer");
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into lesson_plan_reviewers (id, school_id, user_id) values (?, ?, ?)", id, f.schoolA(), teacher);
+		return id;
+	}
+
+	List<Case> lessonPlanCases() {
+		List<Case> cases = new ArrayList<>();
+		Name[] managers = SCHOOL_A_MANAGERS;
+		// staff of the school and the holders of a lesson-plan permission; everybody else (students, guardians, the campus
+		// administrator, other schools) gets 404
+		Name[] staff = concat(managers, SCHOOL_A_TEACHERS);
+		Name[] author = { TEACHER_LEAD_A };
+		// who reads the lead's plan of class 8A: the author and the holders of the review permission
+		Name[] readers = concat(managers, author);
+		Map<Name, Integer> authorOnly = merge(allow(200, author), allow(403, managers));
+
+		cases.add(new Case("GET lesson plan capabilities", HttpMethod.GET, (f) -> {
+			ensureLessonPlans(f);
+			return lessonPlanUrl(f, "/capabilities");
+		}, null, allow(200, staff), 404));
+		cases.add(new Case("GET lesson plans", HttpMethod.GET, (f) -> {
+			ensureLessonPlans(f);
+			return lessonPlanUrl(f, "");
+		}, null, allow(200, staff), 404));
+		cases.add(new Case("POST lesson plan", HttpMethod.POST, (f) -> {
+			ensureLessonPlans(f);
+			return lessonPlanUrl(f, "");
+		}, (f) -> Map.of("planLevel", "DAILY", "classId", f.class8A(), "subjectId", f.subjectA(), "title", "Matrix", "planDate", yearDay(f)),
+				merge(allow(201, TEACHER_LEAD_A, TEACHER_SUBJECT_A), allow(403, concat(managers, new Name[] { TEACHER_OTHER_A }))), 404));
+		cases.add(new Case("POST lesson plan week", HttpMethod.POST, (f) -> {
+			ensureLessonPlans(f);
+			return lessonPlanUrl(f, "/week");
+		}, (f) -> Map.of("weekStart", "2020-01-06"), merge(allow(200, SCHOOL_A_TEACHERS), allow(403, managers)), 404));
+		cases.add(new Case("GET lesson plan", HttpMethod.GET, (f) -> lessonPlanUrl(f, "/" + lessonPlan(f, true)), null, allow(200, readers), 404));
+		cases.add(new Case("PATCH lesson plan", HttpMethod.PATCH, (f) -> lessonPlanUrl(f, "/" + lessonPlan(f, false)),
+				(f) -> Map.of("version", 0, "title", "Renamed"), authorOnly, 404));
+		cases.add(new Case("DELETE lesson plan", HttpMethod.DELETE, (f) -> lessonPlanUrl(f, "/" + lessonPlan(f, false)), null,
+				merge(allow(204, author), allow(403, managers)), 404));
+		cases.add(new Case("POST submit lesson plan", HttpMethod.POST, (f) -> lessonPlanUrl(f, "/" + lessonPlan(f, false) + "/submit"), null,
+				authorOnly, 404));
+		cases.add(new Case("POST review lesson plan", HttpMethod.POST, (f) -> lessonPlanUrl(f, "/" + lessonPlan(f, true) + "/review"),
+				(f) -> Map.of("revision", 1, "decision", "APPROVED"), merge(allow(200, managers), allow(403, author)), 404));
+		cases.add(new Case("POST archive lesson plan", HttpMethod.POST, (f) -> lessonPlanUrl(f, "/" + lessonPlan(f, false) + "/archive"), null,
+				authorOnly, 404));
+		cases.add(new Case("GET lesson plan revision", HttpMethod.GET, (f) -> lessonPlanUrl(f, "/" + lessonPlan(f, true) + "/revisions/1"), null,
+				allow(200, readers), 404));
+		cases.add(new Case("GET lesson plan objectives", HttpMethod.GET, (f) -> lessonPlanUrl(f, "/" + lessonPlan(f, true) + "/objectives"), null,
+				allow(200, readers), 404));
+		cases.add(new Case("PUT lesson plan objectives", HttpMethod.PUT, (f) -> {
+			ensureCurriculum(f);
+			return lessonPlanUrl(f, "/" + lessonPlan(f, false) + "/objectives");
+		}, (f) -> Map.of("objectiveIds", List.of()), authorOnly, 404));
+		cases.add(new Case("PUT lesson plan resources", HttpMethod.PUT, (f) -> lessonPlanUrl(f, "/" + lessonPlan(f, false) + "/resources"),
+				(f) -> Map.of("resourceIds", List.of()), authorOnly, 404));
+
+		cases.add(new Case("GET lesson plan templates", HttpMethod.GET, (f) -> {
+			ensureLessonPlans(f);
+			return SCHOOLS + f.schoolA() + "/lesson-plan-templates";
+		}, null, allow(200, staff), 404));
+		cases.add(new Case("POST lesson plan template", HttpMethod.POST, (f) -> {
+			ensureLessonPlans(f);
+			return SCHOOLS + f.schoolA() + "/lesson-plan-templates";
+		}, (f) -> lessonTemplateBody(), merge(allow(201, managers), allow(403, SCHOOL_A_TEACHERS)), 404));
+		cases.add(new Case("PUT lesson plan template active", HttpMethod.PUT,
+				(f) -> SCHOOLS + f.schoolA() + "/lesson-plan-templates/" + schoolLessonTemplate(f) + "/active", (f) -> Map.of("active", false),
+				merge(allow(200, managers), allow(403, SCHOOL_A_TEACHERS)), 404));
+		cases.add(new Case("GET lesson plan reviewers", HttpMethod.GET, (f) -> {
+			ensureLessonPlans(f);
+			return SCHOOLS + f.schoolA() + "/lesson-plan-reviewers";
+		}, null, merge(allow(200, managers), allow(403, SCHOOL_A_TEACHERS)), 404));
+		cases.add(new Case("POST lesson plan reviewer", HttpMethod.POST, (f) -> {
+			ensureLessonPlans(f);
+			return SCHOOLS + f.schoolA() + "/lesson-plan-reviewers";
+		}, (f) -> Map.of("userId", this.personas.newTeacher(f.schoolA(), "matrix-head")),
+				merge(allow(201, managers), allow(403, SCHOOL_A_TEACHERS)), 404));
+		cases.add(new Case("DELETE lesson plan reviewer", HttpMethod.DELETE,
+				(f) -> SCHOOLS + f.schoolA() + "/lesson-plan-reviewers/" + lessonReviewer(f), null,
+				merge(allow(204, managers), allow(403, SCHOOL_A_TEACHERS)), 404));
+
+		// the platform's formats
+		cases.add(new Case("GET platform lesson plan templates", HttpMethod.GET, (f) -> PLATFORM + "/lesson-plan-templates", null,
+				allow(200, PLATFORM_ADMIN)));
+		cases.add(new Case("POST platform lesson plan template", HttpMethod.POST, (f) -> PLATFORM + "/lesson-plan-templates", (f) -> {
+			Map<String, Object> body = new java.util.HashMap<>(lessonTemplateBody());
+			body.put("source", "PLATFORM");
+			body.put("educationSystemId", lessonPlanSystem(f));
+			return body;
+		}, allow(201, PLATFORM_ADMIN)));
+		cases.add(new Case("PUT platform lesson plan template active", HttpMethod.PUT, (f) -> {
+			UUID id = Ids.newId();
+			this.jdbc.update("""
+					insert into lesson_plan_templates (id, education_system_id, code, plan_level, name_i18n, source, fields)
+					values (?, ?, ?, 'ANNUAL', '{"en":"Matrix"}', 'PLATFORM',
+					        '[{"key":"a","type":"TEXT","required":false,"maxLength":10,"label":{"en":"A"}}]')""", id, lessonPlanSystem(f),
+					"MATRIX_" + id.toString().replace("-", "").toUpperCase());
+			return PLATFORM + "/lesson-plan-templates/" + id + "/active";
+		}, (f) -> Map.of("active", false), allow(200, PLATFORM_ADMIN)));
 		return cases;
 	}
 

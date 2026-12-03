@@ -7,13 +7,17 @@ import { getBrowserApi } from "@/lib/api-client";
 import { ensureOk, unwrap } from "@/lib/api-error";
 import type {
   QueueStatus,
+  TutorAvailabilitySlot,
+  TutorDirectorySettingsUpdate,
   TutorItemDecision,
   TutorListingDecision,
+  TutorLocationEntry,
   TutorProfileCreate,
   TutorProfileUpdate,
   TutorQualificationRequest,
   TutorQualificationUpdate,
   TutorRequestDecision,
+  TutorSubjectDetails,
   TutorLanguage,
   ReasonCode,
 } from "./types";
@@ -29,6 +33,7 @@ export const tk = {
   capabilities: ["tutors", "capabilities"] as const,
   profile: ["tutors", "me"] as const,
   verification: ["tutors", "me", "verification"] as const,
+  preview: ["tutors", "me", "directory-preview"] as const,
   languages: ["tutors", "reference", "languages"] as const,
   queue: (status: QueueStatus) => ["tutors", "review", "queue", status] as const,
   queueAll: ["tutors", "review", "queue"] as const,
@@ -83,6 +88,26 @@ export async function detachDocument(requirementCode: string) {
 
 export const submitVerification = async () => unwrap(await api().POST("/api/v1/tutors/me/verification/submit"));
 export const submitListing = async () => unwrap(await api().POST("/api/v1/tutors/me/listing/submit"));
+
+// --- the tutor's directory profile (M26) ---------------------------------------------------------------------------
+
+export async function updateDirectorySettings(body: TutorDirectorySettingsUpdate) {
+  return unwrap(await api().PATCH("/api/v1/tutors/me/directory", { body }));
+}
+
+export async function replaceLocations(locations: TutorLocationEntry[]) {
+  return unwrap(await api().PUT("/api/v1/tutors/me/locations", { body: { locations } }));
+}
+
+export async function replaceAvailability(slots: TutorAvailabilitySlot[]) {
+  return unwrap(await api().PUT("/api/v1/tutors/me/availability", { body: { slots } }));
+}
+
+export async function updateSubjectDetails(subjectId: string, body: TutorSubjectDetails) {
+  return unwrap(await api().PATCH("/api/v1/tutors/me/subjects/{subjectId}", { params: { path: { subjectId } }, body }));
+}
+
+export const fetchPreview = async () => unwrap(await api().GET("/api/v1/tutors/me/directory-preview"));
 
 // --- the reviewer's side -------------------------------------------------------------------------------------------
 
