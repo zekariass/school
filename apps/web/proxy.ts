@@ -22,7 +22,7 @@ const handleIntl = createIntlProxy(routing);
  * invited parent has no account yet (the invitation page and its Route Handlers sign them in).
  */
 const PROTECTED = new RegExp(
-  `^/(${routing.locales.join("|")})/(s|platform|schools|no-access|student-app|family|points|children)(/|$)`,
+  `^/(${routing.locales.join("|")})/(s|platform|schools|no-access|student-app|family|points|children|tutor|tutor-directory)(/|$)`,
 );
 
 function signInRedirect(request: NextRequest, locale: string) {

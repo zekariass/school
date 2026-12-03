@@ -14,6 +14,10 @@ import { ListingTab } from "./listing-tab";
 import { QualificationsTab } from "./qualifications-tab";
 import { TutorEntryCard } from "./tutor-entry-card";
 import { TutorHub } from "./tutor-hub";
+import { DirectoryPreviewCard } from "./preview-card";
+import { TeachingTab } from "./teaching-tab";
+import { metaQuery } from "@/lib/meta-query";
+import { dk } from "@/lib/tutor-directory/queries";
 import { VerificationPanel } from "./verification-tab";
 
 vi.mock("@/components/calendar-preference", () => ({
@@ -417,5 +421,69 @@ describe("the listing review", () => {
     const html = render(<TutorsView />, (client) => client.setQueryData(tk.listings, { pages: [{ items: [item()] }], pageParams: [undefined] }));
     // The listing tab is rendered on demand; the tabs themselves are present.
     expect(html).toContain(en.console.tutors.tabs.listings);
+  });
+});
+
+describe("the tutor's directory profile (M26)", () => {
+  const withTeaching = profile({
+    subjects: [{ id: "s1", subjectName: "Maths", curriculumSubjectId: "c-old" }],
+    settings: { teachesOnline: false, teachesInPerson: true, serviceRadiusKm: 5, ageGroups: ["PRIMARY"], rate: { fromMinor: 25000, unit: "HOUR", currencyCode: "KES" }, acceptingLearners: true },
+    locations: [{ id: "l1", area: { id: "a1", name: { en: "North Ward" } }, parents: [{ id: "a0", name: { en: "Capital" } }], neighbourhood: "Old market", primary: true }],
+    availability: [{ id: "w1", dayOfWeek: 1, startTime: "09:00:00", endTime: "11:00:00", timeZone: "Africa/Nairobi", active: true }],
+  });
+  const seed = (client: QueryClient) => {
+    client.setQueryData(metaQuery.queryKey, { countries: [], defaultCountry: "KE" } as never);
+    client.setQueryData(dk.curriculum, { countryCode: "KE", subjects: [], levels: [] });
+    client.setQueryData(dk.areas(undefined), { countryCode: "KE", areas: [] });
+  };
+
+  it("has its own tab in the tutor's area", () => {
+    const html = render(<TutorHub userId={USER} />, (client) => {
+      client.setQueryData(tk.capabilities, capabilities());
+      client.setQueryData(tk.profile, profile());
+    });
+    expect(html).toContain(en.tutors.tabs.teaching);
+  });
+
+  it("shows what is saved: rate in its currency, places and times with their zone", () => {
+    const html = render(<TeachingTab profile={withTeaching} />, seed);
+    expect(html).toContain('value="250.00"');
+    expect(html).toContain("(KES)");
+    expect(html).toContain("North Ward, Capital");
+    expect(html).toContain('value="Old market"');
+    expect(html).toContain('value="09:00"');
+    expect(html).toContain("Africa/Nairobi");
+    // A link made before stays visible although nothing is published now.
+    expect(html).toContain('data-testid="tutor-subject-link"');
+    // Nothing changed yet: every save button is off.
+    const saves = [...html.matchAll(/<button([^>]*)>(Save[^<]*)</g)];
+    expect(saves).toHaveLength(4);
+    for (const save of saves) expect(save[1], save[2]).toContain('disabled=""');
+  });
+
+  it("says when no curriculum is published and nothing is linked", () => {
+    const html = render(<TeachingTab profile={profile()} />, seed);
+    expect(html).toContain(en.tutors.teaching.curriculum.none);
+    expect(html).not.toContain('data-testid="tutor-subject-link"');
+  });
+
+  it("asks for the preview only when opened, and shows why the tutor is not listed", () => {
+    const preview = {
+      visible: false,
+      hiddenReasons: ["NOT_VERIFIED" as const, "LISTING_NOT_APPROVED" as const],
+      profile: { tutorId: TUTOR, displayName: "Amina W.", headline: "Maths for teenagers", verified: true },
+    };
+    const closed = render(<DirectoryPreviewCard />, (client) => client.setQueryData(tk.preview, preview));
+    expect(closed).toContain('aria-expanded="false"');
+    expect(closed).not.toContain("Amina W.");
+    const open = render(<DirectoryPreviewCard initiallyOpen />, (client) => client.setQueryData(tk.preview, preview));
+    expect(open).toContain(esc(en.tutors.preview.hidden));
+    expect(open).toContain(en.tutors.preview.reason.NOT_VERIFIED);
+    expect(open).toContain(en.tutors.preview.reason.LISTING_NOT_APPROVED);
+    expect(open).toContain("Amina W.");
+    // No "Verified" mark while the API's own reasons say the tutor is not verified.
+    expect(open).not.toContain(`</svg>${en.tutorDirectory.verified}<`);
+    const listed = render(<DirectoryPreviewCard initiallyOpen />, (client) => client.setQueryData(tk.preview, { ...preview, visible: true, hiddenReasons: [] }));
+    expect(listed).toContain(`</svg>${en.tutorDirectory.verified}<`);
   });
 });
