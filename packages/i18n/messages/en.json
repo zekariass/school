@@ -8389,7 +8389,9 @@
         "withheld": "The files are hidden until the families have agreed.",
         "withheldOthers": "Hidden from others until the families have agreed.",
         "comments": "{count, plural, one {# comment} other {# comments}}",
-        "changesAsked": "Changes were asked for."
+        "changesAsked": "Changes were asked for.",
+        "featuredSchool": "Featured for the school",
+        "feedback": "{count, plural, one {# note from a teacher} other {# notes from teachers}}"
       },
       "form": {
         "loading": "Loading…",
@@ -8503,7 +8505,8 @@
         "description": "About this work",
         "reflection": "What was learned",
         "tagged": "Other children in the files",
-        "taggedUnnamed": "A child"
+        "taggedUnnamed": "A child",
+        "featuredSchool": "Featured for the school"
       },
       "actions": {
         "label": "Actions for this item",
@@ -8523,7 +8526,9 @@
           "unfeature": "Removed from featured.",
           "unarchive": "Restored.",
           "archive": "Archived.",
-          "delete": "Deleted."
+          "delete": "Deleted.",
+          "featureSchool": "Featured for the school.",
+          "featureClass": "Featured for the class only."
         },
         "confirm": {
           "delete": {
@@ -8535,7 +8540,10 @@
             "body": "It is hidden from everyone except the student and the teachers. A teacher can restore it."
           }
         },
-        "report": "Report"
+        "report": "Report",
+        "featureSchool": "Feature for the whole school",
+        "featureClass": "Feature for the class only",
+        "featureHelp": "Featuring never changes who can see a piece of work. The school showcase lists it only when the whole school may see it."
       },
       "review": {
         "title": "Review this work",
@@ -8589,7 +8597,12 @@
           "UNARCHIVED": "Restored",
           "FEATURED": "Featured",
           "UNFEATURED": "Removed from featured",
-          "DELETED": "Deleted"
+          "DELETED": "Deleted",
+          "REOPENED": "Reopened"
+        },
+        "featureScope": {
+          "CLASS": "For the class",
+          "SCHOOL": "For the whole school"
         }
       },
       "comments": {
@@ -8639,7 +8652,8 @@
         "tabs": {
           "mine": "My work",
           "class": "My class",
-          "school": "My school"
+          "school": "My school",
+          "collections": "Collections"
         },
         "filter": "Show my work that is",
         "all": "All",
@@ -8663,13 +8677,200 @@
         "gallery": "Class gallery",
         "galleryHelp": "Approved work that the school lets the whole class see.",
         "galleryEmpty": "No work has been shared with the class yet.",
-        "galleryFailed": "We couldn't load the gallery."
+        "galleryFailed": "We couldn't load the gallery.",
+        "collectionQueue": "Collections to review",
+        "collectionQueueHelp": "Collections the students sent in, oldest first.",
+        "collectionQueueEmpty": "No collection is waiting for review.",
+        "collectionQueueFailed": "We couldn't load the collections to review."
       },
       "schoolPage": {
         "title": "School portfolio gallery",
         "subtitle": "Approved work that the school lets everyone at the school see.",
         "empty": "No work has been shared with the school yet.",
-        "failed": "We couldn't load the gallery."
+        "failed": "We couldn't load the gallery.",
+        "galleryTitle": "Gallery"
+      },
+      "showcase": {
+        "classTitle": "Class showcase",
+        "schoolTitle": "School showcase",
+        "help": "Work the teachers chose to feature. Each piece is seen only by the people who may already see it.",
+        "empty": "Nothing is featured yet.",
+        "failed": "We couldn't load the showcase."
+      },
+      "collections": {
+        "types": {
+          "SUBJECT": "Subject",
+          "PROJECT": "Project",
+          "LEARNING_GOAL": "Learning goal",
+          "CUSTOM": "Other"
+        },
+        "untitled": "Untitled collection",
+        "itemCount": "{count, plural, one {# piece of work} other {# pieces of work}}",
+        "changesAsked": "Changes were asked for.",
+        "studentHelp": "Group your work for a term, a project or a goal, and send the collection to your teacher.",
+        "new": "New collection",
+        "createOff": "Making collections is switched off at your school for now.",
+        "mineEmpty": "You have not made a collection yet.",
+        "failed": "We couldn't load the collections.",
+        "form": {
+          "newTitle": "New collection",
+          "editTitle": "Edit collection",
+          "help": "Choose your work and put it in order. You send the collection to your teacher from its page.",
+          "name": "Name",
+          "description": "Description (optional)",
+          "type": "Kind of collection",
+          "class": "Class",
+          "noClass": "No class",
+          "subject": "Subject",
+          "noSubject": "No subject",
+          "audience": "Who can see it",
+          "audienceHelp": "A collection is never shown to classmates or to the whole school.",
+          "chosen": "In this collection ({count} of {max})",
+          "chosenEmpty": "Nothing chosen yet. You can add work now or later.",
+          "familyHint": "Your family sees only approved work in a collection.",
+          "moveUp": "Move {title} up",
+          "moveDown": "Move {title} down",
+          "remove": "Take {title} out",
+          "pick": "Your work",
+          "pickEmpty": "You have not added any work yet.",
+          "pickFailed": "We couldn't load your work.",
+          "create": "Create collection",
+          "save": "Save changes",
+          "created": "Collection saved as a draft.",
+          "saved": "Saved.",
+          "failed": "We couldn't save the collection. Please try again.",
+          "problems": {
+            "titleRequired": "Give the collection a name.",
+            "titleTooLong": "The name is too long (at most 120 characters).",
+            "descriptionTooLong": "The description is too long (at most 1000 characters).",
+            "tooManyItems": "Too much work in one collection (at most 50 pieces)."
+          }
+        },
+        "detail": {
+          "back": "Back",
+          "gone": "This collection is not available.",
+          "items": "Work in this collection",
+          "itemsHelp": "Each piece keeps its own status and audience: a collection never shows it to anybody new.",
+          "noItems": "There is no work to show in this collection."
+        },
+        "actions": {
+          "label": "Actions for this collection",
+          "review": "Review",
+          "edit": "Edit",
+          "submit": "Send for review",
+          "resubmit": "Send again for review",
+          "reopen": "Change it again",
+          "archive": "Archive",
+          "unarchive": "Restore",
+          "delete": "Delete",
+          "failed": "That did not work. Please try again.",
+          "done": {
+            "submit": "Sent for review.",
+            "unarchive": "Restored.",
+            "reopen": "Back to draft.",
+            "archive": "Archived.",
+            "delete": "Deleted."
+          },
+          "confirm": {
+            "reopen": {
+              "title": "Change this collection again?",
+              "body": "It goes back to a draft. The family cannot see it until a teacher approves it again."
+            },
+            "archive": {
+              "title": "Archive this collection?",
+              "body": "It is hidden from everyone except the student and the teachers. A teacher can restore it."
+            },
+            "delete": {
+              "title": "Delete this collection?",
+              "body": "The collection is removed for everyone. The work in it is kept. This cannot be undone."
+            }
+          }
+        },
+        "review": {
+          "title": "Review this collection",
+          "help": "The student reads your note. Approving a collection does not approve the work in it: each piece keeps its own review and audience.",
+          "decisionHelp": {
+            "APPROVE": "The family can see the collection when the audience below includes them.",
+            "REQUEST_CHANGES": "The student can change it and send it again.",
+            "REJECT": "The student cannot send it again."
+          }
+        }
+      },
+      "feedback": {
+        "title": "Teacher feedback",
+        "privacy": "Only the student, their family and their teachers can see this feedback. A family sees it only once the work is approved and shared with them.",
+        "give": "Give feedback",
+        "loadFailed": "We couldn't load the feedback.",
+        "empty": "No feedback yet.",
+        "you": "You",
+        "teacher": "A teacher",
+        "edited": "Changed {when}",
+        "points": "{points} of {max}",
+        "total": "Score: {score} of {max}",
+        "edit": "Edit",
+        "retract": "Withdraw",
+        "retractTitle": "Withdraw this feedback?",
+        "retractBody": "The text and the scores are erased. This cannot be undone.",
+        "retracted": "Feedback withdrawn.",
+        "retractFailed": "We couldn't withdraw the feedback.",
+        "newTitle": "Give feedback",
+        "editTitle": "Change your feedback",
+        "help": "Write a note, use a rubric, or both. The student and their family can read it; classmates never do.",
+        "note": "Note",
+        "count": "{count} of {max}",
+        "rubric": "Rubric (optional)",
+        "noRubric": "No rubric",
+        "chooseRubric": "Choose a rubric",
+        "rubricsUnavailable": "Rubrics are not available.",
+        "rubricGone": "The rubric used before is not available any more. Choose another one, or continue without a rubric.",
+        "withoutRubric": "Continue without a rubric",
+        "send": "Send feedback",
+        "save": "Save changes",
+        "sent": "Feedback sent.",
+        "saved": "Saved.",
+        "failed": "We couldn't save your feedback. Please try again.",
+        "problems": {
+          "required": "Write a note or choose a rubric.",
+          "tooLong": "The note is too long (at most 2000 characters).",
+          "rubricUnavailable": "Choose a rubric, or continue without one.",
+          "rubricIncomplete": "Choose a level for every criterion.",
+          "commentTooLong": "A comment on a criterion is too long (at most 300 characters)."
+        }
+      },
+      "settings": {
+        "module": "Portfolios",
+        "studentCreate": {
+          "title": "Students may add their own work",
+          "description": "Students can put their own work in their portfolio. A teacher can always add work for a student."
+        },
+        "maxVisibility": {
+          "title": "Widest audience of a piece of work",
+          "description": "STUDENT_TEACHER, GUARDIANS, CLASS or SCHOOL. Showing files to the class or the school also needs media consent."
+        },
+        "assistantsCapture": {
+          "title": "Assistant teachers may add work",
+          "description": "Assistant teachers can add work for the students of the classes they assist."
+        },
+        "notifyGuardians": {
+          "title": "Tell families about approved work",
+          "description": "Guardians are told once when work they can see is approved."
+        },
+        "shareToStory": {
+          "title": "Share to the class story",
+          "description": "Reserved: sharing portfolio work to the class story is not available yet."
+        },
+        "guardianComments": {
+          "title": "Guardians may comment",
+          "description": "Guardians can leave encouraging comments on their child's approved work."
+        },
+        "full": {
+          "title": "Collections, teacher feedback and showcases",
+          "description": "Students put collections together for a teacher to approve, teachers give feedback with rubrics, and featured work appears in class and school showcases. To make collections, students must also be allowed to add their own work."
+        },
+        "includeWithdrawn": {
+          "title": "Keep the work of students who left in galleries and showcases",
+          "description": "Applies to approved work shared with the class or the school by students who are no longer enrolled (withdrawn, transferred, graduated or suspended). When off, it is hidden from classmates, other students and staff who do not review it."
+        }
       }
     },
     "attendanceQr": {
@@ -12331,7 +12532,11 @@
       "empty": "No approved work to show yet. When a teacher approves your child's work, it appears here.",
       "failed": "We couldn't load the portfolio.",
       "loadFailed": "We couldn't load your children.",
-      "noChildren": "No child's portfolio is available to you."
+      "noChildren": "No child's portfolio is available to you.",
+      "collectionsTitle": "Collections",
+      "collectionsSubtitle": "Sets of work your children put together and their teachers approved.",
+      "collectionsEmpty": "No approved collection to show yet.",
+      "collectionsFailed": "We couldn't load the collections."
     },
     "portfolioLink": "{name}'s portfolio",
     "fees": {

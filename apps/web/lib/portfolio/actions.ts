@@ -15,6 +15,12 @@ export interface ItemActions {
   unarchive: boolean;
   feature: boolean;
   unfeature: boolean;
+  /** Feature for the whole school's showcase (`canFeatureForSchool`, M20). */
+  featureSchool: boolean;
+  /** Lower a school feature to a class feature (the same people). */
+  featureClass: boolean;
+  /** Give formal feedback (`canGiveFeedback`, M20). */
+  giveFeedback: boolean;
   comment: boolean;
   /** The Report button of the item page (`capabilities.canReport`: the API says whether this viewer may report it). */
   report: boolean;
@@ -32,6 +38,9 @@ export function itemActions(item: PortfolioItem): ItemActions {
     unarchive: !!c.canUnarchive,
     feature: !!c.canFeature && !item.featured,
     unfeature: !!c.canFeature && !!item.featured,
+    featureSchool: !!c.canFeatureForSchool && !(item.featured && item.featuredScope === "SCHOOL"),
+    featureClass: !!c.canFeatureForSchool && !!item.featured && item.featuredScope === "SCHOOL",
+    giveFeedback: !!c.canGiveFeedback,
     comment: !!c.canComment,
     report: !!c.canReport,
   };
@@ -42,6 +51,12 @@ export function hasAnyAction(item: PortfolioItem): boolean {
   const actions = itemActions(item);
   return Object.entries(actions).some(([name, on]) => name !== "report" && on);
 }
+
+/**
+ * Whether the item page shows the formal feedback section: the caller may write some, or the API counts some they may
+ * read (`feedbackCount` is 0 for everybody else, and while the school does not have the full portfolio).
+ */
+export const showsFeedback = (item: PortfolioItem): boolean => !!item.capabilities.canGiveFeedback || (item.feedbackCount ?? 0) > 0;
 
 export const DECISIONS: readonly PortfolioDecision[] = ["APPROVE", "REQUEST_CHANGES", "REJECT"];
 

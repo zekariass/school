@@ -20,7 +20,6 @@ import { ClassMasteryTab } from "@/components/curriculum/class-mastery-tab";
 import { useCurriculumCapabilities } from "@/components/curriculum/use-curriculum";
 import { useGradesTab } from "@/components/grading/use-grading";
 import { ClassFeedTab } from "@/components/feed/class-feed-tab";
-import { ClassPortfolioTab } from "@/components/portfolio/class-portfolio-tab";
 import { ClassPointsTab } from "@/components/points/class-points-tab";
 import { ClassToolkitTab } from "@/components/points/toolkit/class-toolkit-tab";
 import { ClassBanner } from "./class-banner";
@@ -33,7 +32,8 @@ import { ClassTabTrigger } from "./class-tabs";
 import { ClassTeachersTab } from "./class-teachers";
 import { useSchool } from "./school-context";
 
-// The grades screens are loaded when the tab is opened, so the class page does not carry them at first load (payload budget).
+// The portfolio and grades screens are loaded when their tab is opened, so the class page does not carry them at first load (payload budget).
+const ClassPortfolioTab = lazy(() => import("@/components/portfolio/class-portfolio-tab").then((m) => ({ default: m.ClassPortfolioTab })));
 const ClassGradesTab = lazy(() => import("@/components/grading/class-grades-tab").then((m) => ({ default: m.ClassGradesTab })));
 
 /** `initialTab` comes from `?tab=` (a notification opens the absence inbox); it applies only when the caller may see that tab. */
@@ -150,7 +150,9 @@ export function ClassDetail({ classId, initialTab, initialDate, initialSlot }: {
           </TabsContent>
         ) : null}
         <TabsContent value="portfolio" className="pt-4">
-          <ClassPortfolioTab classId={classId} />
+          <Suspense fallback={<LoadingRows rows={3} />}>
+            <ClassPortfolioTab classId={classId} />
+          </Suspense>
         </TabsContent>
         {assignmentsOn ? (
           <TabsContent value="assignments" className="pt-4">

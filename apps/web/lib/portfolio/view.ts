@@ -69,7 +69,11 @@ export function coverFile<T extends { kind: string }>(media: readonly T[]): T | 
 }
 
 /** The history actions the API can record (each has a label in the catalog). */
-export const HISTORY_ACTIONS = ["CAPTURED", "SUBMITTED", "APPROVED", "CHANGES_REQUESTED", "REJECTED", "ARCHIVED", "UNARCHIVED", "FEATURED", "UNFEATURED", "DELETED"] as const;
+export const HISTORY_ACTIONS = ["CAPTURED", "SUBMITTED", "APPROVED", "CHANGES_REQUESTED", "REJECTED", "ARCHIVED", "UNARCHIVED", "FEATURED", "UNFEATURED", "REOPENED", "DELETED"] as const;
+
+/** A FEATURED history row carries the feature's scope as its note: a code, not a person's words. */
+export const featureScopeOfNote = (action: string, note: string | undefined): "CLASS" | "SCHOOL" | null =>
+  action === "FEATURED" && (note === "CLASS" || note === "SCHOOL") ? note : null;
 
 export type HistoryAction = (typeof HISTORY_ACTIONS)[number];
 
