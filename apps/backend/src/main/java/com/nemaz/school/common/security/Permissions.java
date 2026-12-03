@@ -297,6 +297,20 @@ public final class Permissions {
 	 */
 	public static final String SCHOOL_IDCARDS_MANAGE = "school.idcards.manage";
 
+	// --- t2 lesson planning (M39, Database_Design 4.31) ---
+
+	/** Add and retire platform, country and education-system lesson-plan templates. Platform administrators. */
+	public static final String PLATFORM_LESSON_PLANS_MANAGE = "platform.lesson_plans.manage";
+
+	/** Read the school's lesson plans that were submitted at least once; never a teacher's private draft. */
+	public static final String SCHOOL_LESSON_PLANS_READ = "school.lesson_plans.read";
+
+	/** Read and review every lesson plan of the school (never one's own). */
+	public static final String SCHOOL_LESSON_PLANS_REVIEW = "school.lesson_plans.review";
+
+	/** The school's own lesson-plan templates and the appointment of reviewers. */
+	public static final String SCHOOL_LESSON_PLANS_MANAGE = "school.lesson_plans.manage";
+
 	/** Every permission code, in seed order. */
 	public static final List<String> ALL = List.of(PLATFORM_ORGANIZATIONS_MANAGE, PLATFORM_SCHOOLS_MANAGE,
 			PLATFORM_SUBSCRIPTIONS_MANAGE, PLATFORM_FEATURES_MANAGE, PLATFORM_SETTINGS_MANAGE, PLATFORM_ROLES_MANAGE,
@@ -322,7 +336,9 @@ public final class Permissions {
 			// t2 idcards (M35)
 			SCHOOL_IDCARDS_MANAGE,
 			// t0 tutor requirements
-			PLATFORM_TUTOR_REQUIREMENTS_MANAGE);
+			PLATFORM_TUTOR_REQUIREMENTS_MANAGE,
+			// t2 lesson planning (M39)
+			PLATFORM_LESSON_PLANS_MANAGE, SCHOOL_LESSON_PLANS_READ, SCHOOL_LESSON_PLANS_REVIEW, SCHOOL_LESSON_PLANS_MANAGE);
 
 	private Permissions() {
 	}

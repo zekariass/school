@@ -6677,6 +6677,123 @@
         "tags" : [ "platform-health" ]
       }
     },
+    "/api/v1/platform/lesson-plan-templates" : {
+      "get" : {
+        "operationId" : "listPlatformLessonPlanTemplates",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LessonPlanTemplate"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Every platform template, retired versions included",
+        "tags" : [ "lessonPlans" ]
+      },
+      "post" : {
+        "operationId" : "createPlatformLessonPlanTemplate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LessonPlanPlatformTemplateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonPlanTemplate"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A new format or the next version of one (earlier versions are retired). 400 lesson_plan.template_code_invalid / template_fields_invalid / labels_invalid / template_source_invalid / country_unknown / education_system_unknown; 409 lesson_plan.template_level_conflict",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
+    "/api/v1/platform/lesson-plan-templates/{templateId}/active" : {
+      "put" : {
+        "operationId" : "setPlatformLessonPlanTemplateActive",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "templateId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LessonPlanTemplateActiveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonPlanTemplate"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Retire or bring back a platform template. 404 lesson_plan.template_not_found",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
     "/api/v1/platform/moderation/cases" : {
       "get" : {
         "operationId" : "listPlatformModerationCases",
@@ -26901,6 +27018,1033 @@
         },
         "summary" : "Decide a possible duplicate: LINK to an existing student (studentId), CREATE_NEW or SKIP. SKIP is also allowed for any row that was not applied yet",
         "tags" : [ "imports" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/lesson-plan-reviewers" : {
+      "get" : {
+        "operationId" : "listLessonPlanReviewers",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LessonPlanReviewer"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The appointed reviewers (heads of department). school.lesson_plans.manage",
+        "tags" : [ "lessonPlans" ]
+      },
+      "post" : {
+        "operationId" : "appointLessonPlanReviewer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LessonPlanReviewerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonPlanReviewer"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Appoint an ACTIVE staff member as reviewer of one subject or all. 400 lesson_plan.reviewer_invalid / subject_invalid; 409 lesson_plan.reviewer_exists",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/lesson-plan-reviewers/{reviewerId}" : {
+      "delete" : {
+        "operationId" : "removeLessonPlanReviewer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "reviewerId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "End an appointment. 404 lesson_plan.reviewer_not_found",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/lesson-plan-templates" : {
+      "get" : {
+        "operationId" : "listLessonPlanTemplates",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "planLevel",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ANNUAL", "TERM", "WEEKLY", "DAILY" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LessonPlanTemplate"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The active templates the school may use (its own and those of its country, education system and the platform), each level's default marked. sample = not an official format",
+        "tags" : [ "lessonPlans" ]
+      },
+      "post" : {
+        "operationId" : "createLessonPlanTemplate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LessonPlanTemplateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonPlanTemplate"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's own format, or its next version. school.lesson_plans.manage. 400 lesson_plan.template_code_invalid / template_fields_invalid / labels_invalid; 409 lesson_plan.template_level_conflict",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/lesson-plan-templates/{templateId}/active" : {
+      "put" : {
+        "operationId" : "setLessonPlanTemplateActive",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "templateId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LessonPlanTemplateActiveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonPlanTemplate"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Retire or bring back a template of this school (plans written against it keep it). school.lesson_plans.manage. 404 lesson_plan.template_not_found",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/lesson-plans" : {
+      "get" : {
+        "operationId" : "listLessonPlans",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "scope",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ALL", "MINE", "TO_REVIEW" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMITTED", "CHANGES_REQUESTED", "APPROVED", "ARCHIVED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "planLevel",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ANNUAL", "TERM", "WEEKLY", "DAILY" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "classId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subjectId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ownerId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageLessonPlanSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The plans the caller may read, newest first: scope ALL (default), MINE or TO_REVIEW (submitted plans the caller may decide). from/to filter daily and weekly plans by their date",
+        "tags" : [ "lessonPlans" ]
+      },
+      "post" : {
+        "operationId" : "createLessonPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LessonPlanCreateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonPlan"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A new DRAFT of a class and subject the caller teaches. 403 lesson_plan.not_teacher; 400 lesson_plan.class_invalid / subject_invalid / dates_invalid / week_start_invalid / period_invalid / outside_year / parent_invalid / template_invalid / title_required / content_*; 409 lesson_plan.no_template",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/lesson-plans/capabilities" : {
+      "get" : {
+        "operationId" : "getLessonPlanCapabilities",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonPlanCapabilities"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What the signed-in staff member can do with lesson plans here; enabled false while the school has lesson planning off",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/lesson-plans/week" : {
+      "post" : {
+        "operationId" : "planLessonWeek",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LessonPlanWeekRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonPlanWeekResult"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Make the week's daily drafts from the published timetable: one for every lesson the caller leads that has none yet. Safe to repeat. 409 lesson_plan.timetable_unavailable / no_template; 400 lesson_plan.week_start_invalid / template_invalid",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}" : {
+      "delete" : {
+        "operationId" : "deleteLessonPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The author deletes a plan that was never submitted. 409 lesson_plan.has_history (archive it)",
+        "tags" : [ "lessonPlans" ]
+      },
+      "get" : {
+        "operationId" : "getLessonPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonPlan"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One plan with its template, content, linked resources, submissions and reviews",
+        "tags" : [ "lessonPlans" ]
+      },
+      "patch" : {
+        "operationId" : "updateLessonPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LessonPlanUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonPlan"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The author changes the plan. After a submission the change starts the next revision as a DRAFT. 403 lesson_plan.not_owner; 409 lesson_plan.version_conflict / archived; 400 lesson_plan.content_* / title_required / parent_invalid",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/archive" : {
+      "post" : {
+        "operationId" : "archiveLessonPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonPlan"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The author puts the plan away: it no longer changes and frees its timetable lesson",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/objectives" : {
+      "get" : {
+        "operationId" : "getLessonPlanObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumObjectiveTag"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The curriculum objectives the plan is tagged with (empty while the school has the curriculum off)",
+        "tags" : [ "lessonPlans" ]
+      },
+      "put" : {
+        "operationId" : "setLessonPlanObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LessonPlanObjectivesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumObjectiveTag"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The author sets the plan's curriculum objectives. 403 curriculum.feature_disabled; 422 curriculum.objective_unavailable / too_many_tags",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/resources" : {
+      "put" : {
+        "operationId" : "setLessonPlanResources",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LessonPlanResourcesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonPlan"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The author sets the linked library resources (at most 20, each readable by the author). 422 lesson_plan.resource_unavailable",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/review" : {
+      "post" : {
+        "operationId" : "reviewLessonPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LessonPlanReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonPlan"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Approve the submitted revision or ask for changes (with a comment). Never one's own. 403 lesson_plan.self_review / review_denied; 409 lesson_plan.not_submitted / revision_changed; 400 lesson_plan.comment_required",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/revisions/{revision}" : {
+      "get" : {
+        "operationId" : "getLessonPlanRevision",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "revision",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonPlanRevision"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A submitted revision exactly as it was submitted. 404 lesson_plan.revision_not_found",
+        "tags" : [ "lessonPlans" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/submit" : {
+      "post" : {
+        "operationId" : "submitLessonPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonPlan"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Submit the draft for review: the revision is kept as submitted. 409 lesson_plan.not_draft; 422 lesson_plan.required_fields_missing (fields)",
+        "tags" : [ "lessonPlans" ]
       }
     },
     "/api/v1/schools/{schoolId}/library/capabilities" : {
@@ -47624,6 +48768,22 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageLessonPlanSummary" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LessonPlanSummary"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageLibraryCollection" : {
         "type" : "object",
         "properties" : {
@@ -53087,6 +54247,686 @@
           }
         },
         "required" : [ "id", "placedAt", "placedBy", "reasonCode", "targetId", "targetType" ]
+      },
+      "LessonPlan" : {
+        "type" : "object",
+        "description" : "A plan with its template (the layout to show or print it in), content, history and what the caller may do",
+        "properties" : {
+          "actions" : {
+            "$ref" : "#/components/schemas/LessonPlanActions"
+          },
+          "content" : {
+            "type" : "object",
+            "additionalProperties" : { },
+            "description" : "By section key: a string, or for ACTIVITIES a list of {description, minutes}"
+          },
+          "plan" : {
+            "$ref" : "#/components/schemas/LessonPlanSummary"
+          },
+          "resources" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LessonPlanResource"
+            }
+          },
+          "reviews" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LessonPlanReview"
+            }
+          },
+          "revisions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LessonPlanRevisionRef"
+            }
+          },
+          "template" : {
+            "$ref" : "#/components/schemas/LessonPlanTemplate"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Send it back when changing the plan"
+          }
+        },
+        "required" : [ "actions", "content", "plan", "resources", "reviews", "revisions", "template", "version" ]
+      },
+      "LessonPlanActions" : {
+        "type" : "object",
+        "description" : "What the caller may do with this plan now",
+        "properties" : {
+          "canArchive" : {
+            "type" : "boolean"
+          },
+          "canDelete" : {
+            "type" : "boolean"
+          },
+          "canEdit" : {
+            "type" : "boolean"
+          },
+          "canReview" : {
+            "type" : "boolean"
+          },
+          "canSubmit" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "canArchive", "canDelete", "canEdit", "canReview", "canSubmit" ]
+      },
+      "LessonPlanCapabilities" : {
+        "type" : "object",
+        "description" : "For menus; the API decides again on every call",
+        "properties" : {
+          "canCreate" : {
+            "type" : "boolean",
+            "description" : "The caller teaches a class or a lesson and may write plans"
+          },
+          "canManage" : {
+            "type" : "boolean"
+          },
+          "canReadAll" : {
+            "type" : "boolean"
+          },
+          "canReview" : {
+            "type" : "boolean",
+            "description" : "There are plans the caller may decide (lead teacher, appointed or permitted reviewer)"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "timetableAvailable" : {
+            "type" : "boolean",
+            "description" : "Daily plans can be made from the published timetable"
+          }
+        },
+        "required" : [ "canCreate", "canManage", "canReadAll", "canReview", "enabled", "timetableAvailable" ]
+      },
+      "LessonPlanCreateRequest" : {
+        "type" : "object",
+        "description" : "TERM needs academicPeriodId, WEEKLY weekStart (a Monday), DAILY planDate. Without templateId the school's default template of the level is used.",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "content" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "parentPlanId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "planDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "planLevel" : {
+            "type" : "string",
+            "enum" : [ "ANNUAL", "TERM", "WEEKLY", "DAILY" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "templateId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "weekStart" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "classId", "planLevel", "subjectId", "title" ]
+      },
+      "LessonPlanObjectivesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "objectiveIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "objectiveIds" ]
+      },
+      "LessonPlanPlatformTemplateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          },
+          "countryCode" : {
+            "type" : "string",
+            "description" : "ISO 3166-1 alpha-2; absent: every country",
+            "maxLength" : 2,
+            "minLength" : 2
+          },
+          "educationSystemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fields" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LessonPlanTemplateFieldRequest"
+            },
+            "maxItems" : 30,
+            "minItems" : 1
+          },
+          "name" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "planLevel" : {
+            "type" : "string",
+            "enum" : [ "ANNUAL", "TERM", "WEEKLY", "DAILY" ]
+          },
+          "sample" : {
+            "type" : "boolean",
+            "description" : "A sample format (PLATFORM only)"
+          },
+          "source" : {
+            "type" : "string",
+            "enum" : [ "MOE", "PLATFORM" ]
+          }
+        },
+        "required" : [ "code", "fields", "name", "planLevel", "source" ]
+      },
+      "LessonPlanResource" : {
+        "type" : "object",
+        "description" : "A linked library resource the caller may read now",
+        "properties" : {
+          "resourceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "resourceType" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "resourceId", "resourceType", "title" ]
+      },
+      "LessonPlanResourcesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "resourceIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "resourceIds" ]
+      },
+      "LessonPlanReview" : {
+        "type" : "object",
+        "properties" : {
+          "comment" : {
+            "type" : "string"
+          },
+          "decidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "decision" : {
+            "type" : "string",
+            "enum" : [ "APPROVED", "CHANGES_REQUESTED" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reviewerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reviewerName" : {
+            "type" : "string"
+          },
+          "revision" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "decidedAt", "decision", "id", "reviewerId", "revision" ]
+      },
+      "LessonPlanReviewRequest" : {
+        "type" : "object",
+        "description" : "revision is the submitted revision the reviewer read; asking for changes needs a comment",
+        "properties" : {
+          "comment" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "decision" : {
+            "type" : "string",
+            "enum" : [ "APPROVED", "CHANGES_REQUESTED" ]
+          },
+          "revision" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "decision", "revision" ]
+      },
+      "LessonPlanReviewer" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "id", "userId" ]
+      },
+      "LessonPlanReviewerRequest" : {
+        "type" : "object",
+        "description" : "Appoints an ACTIVE staff member as reviewer (a head of department); subjectId narrows it to one subject",
+        "properties" : {
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "userId" ]
+      },
+      "LessonPlanRevision" : {
+        "type" : "object",
+        "description" : "A submitted revision exactly as it was submitted; it never changes",
+        "properties" : {
+          "content" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "objectiveIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "resourceIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "revision" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "content", "objectiveIds", "resourceIds", "revision", "submittedAt", "title" ]
+      },
+      "LessonPlanRevisionRef" : {
+        "type" : "object",
+        "properties" : {
+          "revision" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "revision", "submittedAt" ]
+      },
+      "LessonPlanSummary" : {
+        "type" : "object",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "academicYearId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "className" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ownerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ownerName" : {
+            "type" : "string"
+          },
+          "parentPlanId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "planDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "planLevel" : {
+            "type" : "string",
+            "enum" : [ "ANNUAL", "TERM", "WEEKLY", "DAILY" ]
+          },
+          "revision" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMITTED", "CHANGES_REQUESTED", "APPROVED", "ARCHIVED" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "timetableEntryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "weekStart" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "academicYearId", "classId", "id", "ownerId", "planLevel", "revision", "status", "subjectId", "title", "updatedAt" ]
+      },
+      "LessonPlanTemplate" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "educationSystemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fields" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LessonPlanTemplateField"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "isDefault" : {
+            "type" : "boolean",
+            "description" : "In the school's list: the template a new plan of this level takes when none is named"
+          },
+          "name" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "planLevel" : {
+            "type" : "string",
+            "enum" : [ "ANNUAL", "TERM", "WEEKLY", "DAILY" ]
+          },
+          "sample" : {
+            "type" : "boolean",
+            "description" : "A sample format, not an official one: label it so"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Absent for platform, country and education-system templates"
+          },
+          "source" : {
+            "type" : "string",
+            "enum" : [ "MOE", "PLATFORM", "SCHOOL" ]
+          },
+          "templateVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "active", "code", "fields", "id", "isDefault", "name", "planLevel", "sample", "source", "templateVersion" ]
+      },
+      "LessonPlanTemplateActiveRequest" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "active" ]
+      },
+      "LessonPlanTemplateField" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "maxLength" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "required" : {
+            "type" : "boolean"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "TEXT", "LONG_TEXT", "ACTIVITIES" ]
+          }
+        },
+        "required" : [ "key", "label", "maxLength", "required", "type" ]
+      },
+      "LessonPlanTemplateFieldRequest" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "label" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "maxLength" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Default: 300 for TEXT, 4000 for LONG_TEXT, 500 for one activity"
+          },
+          "required" : {
+            "type" : "boolean"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "TEXT", "LONG_TEXT", "ACTIVITIES" ]
+          }
+        },
+        "required" : [ "key", "label", "type" ]
+      },
+      "LessonPlanTemplateRequest" : {
+        "type" : "object",
+        "description" : "A new template, or the next version of the template with this code (earlier versions are retired). A template's content never changes.",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          },
+          "fields" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LessonPlanTemplateFieldRequest"
+            },
+            "maxItems" : 30,
+            "minItems" : 1
+          },
+          "name" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "planLevel" : {
+            "type" : "string",
+            "enum" : [ "ANNUAL", "TERM", "WEEKLY", "DAILY" ]
+          }
+        },
+        "required" : [ "code", "fields", "name", "planLevel" ]
+      },
+      "LessonPlanUpdateRequest" : {
+        "type" : "object",
+        "description" : "Absent fields stay; content replaces the whole content. Changing a submitted, decided plan starts the next revision as a DRAFT.",
+        "properties" : {
+          "clearParent" : {
+            "type" : "boolean",
+            "description" : "true removes the link to the plan one level up"
+          },
+          "content" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "parentPlanId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "version" ]
+      },
+      "LessonPlanWeekRequest" : {
+        "type" : "object",
+        "description" : "weekStart is a Monday",
+        "properties" : {
+          "templateId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "A DAILY template; absent: the school's default"
+          },
+          "weekStart" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "weekStart" ]
+      },
+      "LessonPlanWeekResult" : {
+        "type" : "object",
+        "properties" : {
+          "alreadyPlanned" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Of those, the ones that had a plan already"
+          },
+          "created" : {
+            "type" : "array",
+            "description" : "The daily drafts made by this call",
+            "items" : {
+              "$ref" : "#/components/schemas/LessonPlanSummary"
+            }
+          },
+          "lessons" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Lessons of the week that the caller leads"
+          }
+        },
+        "required" : [ "alreadyPlanned", "created", "lessons" ]
       },
       "LibraryAccessRequest" : {
         "type" : "object",
