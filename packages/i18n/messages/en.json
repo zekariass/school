@@ -9597,7 +9597,9 @@
         "discounts": "Discounts",
         "items": "Fee items",
         "plans": "Payment plans",
-        "roles": "Finance team"
+        "roles": "Finance team",
+        "payments": "Payments",
+        "receipts": "Receipts"
       },
       "invoiceStatus": {
         "DRAFT": "Draft",
@@ -9685,7 +9687,9 @@
           "DUPLICATE": "Duplicate",
           "WITHDRAWN": "The student left",
           "OTHER": "Another reason"
-        }
+        },
+        "recordPayment": "Record a payment",
+        "studentReceipts": "See this student's receipts"
       },
       "statement": {
         "back": "Back to the invoices",
@@ -9706,7 +9710,9 @@
           "paid": "Paid",
           "balance": "Balance",
           "status": "Status"
-        }
+        },
+        "recordPayment": "Record a payment",
+        "receipts": "Receipts"
       },
       "items": {
         "intro": "What the school charges for. Changing a price never changes an invoice that was already issued.",
@@ -10115,6 +10121,182 @@
           "person": "Person",
           "pick": "Choose",
           "role": "Role"
+        }
+      },
+      "methods": {
+        "ONLINE": "Paid online",
+        "CASH": "Cash",
+        "CHEQUE": "Cheque",
+        "BANK_DEPOSIT_SLIP": "Bank deposit slip"
+      },
+      "paymentStatus": {
+        "PENDING": "Waiting for verification",
+        "VERIFIED": "Verified",
+        "REJECTED": "Rejected",
+        "VOIDED": "Voided"
+      },
+      "receiptStatus": {
+        "ISSUED": "Valid",
+        "VOIDED": "Voided"
+      },
+      "payments": {
+        "intro": "Cash, cheques and deposit slips received at the school. Each one counts only after a second person has verified it.",
+        "record": "Record a payment",
+        "filters": {
+          "status": "Status",
+          "all": "Any status",
+          "clearStudent": "Show all students"
+        },
+        "columns": {
+          "received": "Received",
+          "student": "Student",
+          "method": "Method",
+          "amount": "Amount",
+          "recordedBy": "Recorded by",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "open": "Open",
+        "openNamed": "Open the payment of {name}",
+        "loadFailed": "Could not load the payments.",
+        "empty": "No payments here.",
+        "emptyPending": "Nothing is waiting for verification."
+      },
+      "payment": {
+        "back": "Back to the payments",
+        "loadFailed": "Could not load this payment.",
+        "pendingNote": "Nothing has been applied to an invoice yet. A second person verifies it or rejects it.",
+        "singlePerson": "One person both recorded and decided on this payment, as this school allows. It is marked for review.",
+        "receivedOn": "Received on",
+        "reference": "Cheque or slip number",
+        "noReference": "None",
+        "invoice": "Invoice",
+        "openInvoice": "Open the invoice",
+        "oldestFirst": "The oldest open invoices first",
+        "allowCredit": "Keep any excess as credit",
+        "yes": "Yes",
+        "no": "No",
+        "recordedBy": "Recorded by",
+        "verifiedAt": "Verified",
+        "rejectedAt": "Rejected",
+        "voidedAt": "Voided",
+        "seeReceipt": "See the receipt",
+        "verify": "Verify",
+        "verifyTitle": "Verify this payment?",
+        "verifyBody": "Check that {amount} from {name} really arrived. It is then applied to the invoices and a receipt is issued. Only a void can take it back.",
+        "verifyDone": "The payment was verified and the receipt issued.",
+        "reject": "Reject",
+        "rejectTitle": "Reject this payment?",
+        "rejectBody": "No money is applied. The record stays, with the reason.",
+        "rejectDone": "The payment was rejected.",
+        "void": "Void",
+        "voidTitle": "Void this payment?",
+        "voidBody": "What it paid is reversed and its receipt becomes void. The history stays.",
+        "voidDone": "The payment was voided.",
+        "reason": "Reason",
+        "pickReason": "Choose a reason",
+        "saveFailed": "Could not complete this step.",
+        "rejectionReasons": {
+          "NOT_RECEIVED": "The money did not arrive",
+          "WRONG_AMOUNT": "Wrong amount",
+          "WRONG_STUDENT": "Wrong student",
+          "DUPLICATE": "Recorded twice",
+          "OTHER": "Another reason"
+        },
+        "voidReasons": {
+          "ERROR": "Recorded by mistake",
+          "DUPLICATE": "Recorded twice",
+          "WRONG_STUDENT": "Wrong student",
+          "BOUNCED": "The cheque bounced",
+          "RETURNED": "The money was returned",
+          "OTHER": "Another reason"
+        }
+      },
+      "desk": {
+        "back": "Back to the payments",
+        "title": "Record a payment",
+        "intro": "Enter money the school has received. A second person verifies it before it counts.",
+        "student": "Student",
+        "fromInvoice": "You can also open the student's invoice and choose Record a payment there.",
+        "openInvoices": "Open the invoices",
+        "changeStudent": "Change student",
+        "loadFailed": "Could not load this student's fees.",
+        "openBalance": "Open balance: {amount}",
+        "noInvoices": "This student has no invoices.",
+        "creditHeld": "Credit held: {amount}",
+        "invoice": "Invoice",
+        "oldestFirst": "The oldest open invoices first",
+        "invoiceOption": "{number}: {amount} open, due {date}",
+        "method": "Method",
+        "amount": "Amount received ({currency})",
+        "amountHint": "Exactly what was handed over, for example 1250.50.",
+        "receivedOn": "Received on",
+        "reference": "Cheque or slip number",
+        "referenceHint": "Optional.",
+        "allowCredit": "Keep what is more than the open amount as credit",
+        "allowCreditHint": "Without this, an amount above what is open is refused.",
+        "review": "Check and record",
+        "confirmTitle": "Record this payment?",
+        "confirmBody": "{amount}, {method}, received on {date}, for {name}. Invoice: {invoice}. Another person must verify it before it counts.",
+        "confirm": "Record",
+        "failed": "We could not confirm that it was recorded. Recording again with the same details is safe: it is not recorded twice.",
+        "done": "Recorded. It waits for a second person to verify it.",
+        "openPayment": "Open the payment",
+        "another": "Record another",
+        "errors": {
+          "required": "This is required.",
+          "amount": "Enter an amount such as 1250.50.",
+          "date": "Enter a valid date.",
+          "future": "This date cannot be in the future.",
+          "tooLong": "Use at most 60 characters."
+        }
+      },
+      "receipts": {
+        "intro": "Every receipt the school has issued. A voided receipt stays listed.",
+        "filters": {
+          "status": "Status",
+          "all": "Any status",
+          "clearStudent": "Show all students"
+        },
+        "columns": {
+          "number": "Receipt",
+          "issued": "Issued",
+          "student": "Student",
+          "method": "Method",
+          "amount": "Amount",
+          "status": "Status"
+        },
+        "loadFailed": "Could not load the receipts.",
+        "empty": "No receipts yet."
+      },
+      "receipt": {
+        "back": "Back to the receipts",
+        "title": "Receipt {number}",
+        "loadFailed": "Could not load this receipt.",
+        "issued": "Issued {date}",
+        "line": "Paid for",
+        "amount": "Amount",
+        "invoiceLine": "Invoice {number}",
+        "installmentLine": "Invoice {number}, instalment {installment}",
+        "creditLine": "Kept as credit",
+        "allocated": "Applied to invoices",
+        "credit": "Kept as credit",
+        "received": "Amount received",
+        "voided": "This receipt was voided on {date}.",
+        "voidedNoDate": "This receipt was voided.",
+        "voidReason": "Reason: {reason}.",
+        "openPayment": "Open the recorded payment",
+        "fingerprint": "Receipt fingerprint: {value}"
+      },
+      "credit": {
+        "title": "Credit",
+        "none": "This student holds no credit.",
+        "balance": "Credit held: {amount}",
+        "note": "Applying credit to an invoice or returning it is not available yet.",
+        "loadFailed": "Could not load the credit.",
+        "kinds": {
+          "OVERPAYMENT": "Paid more than was due",
+          "REVERSAL": "Reversed"
         }
       }
     },
@@ -12817,7 +12999,74 @@
       "back": "Back to the fees",
       "invoiceFailed": "Could not load this invoice.",
       "invoiceTitle": "Invoice {number}",
-      "issued": "Issued {date}"
+      "issued": "Issued {date}",
+      "receipts": "Receipts",
+      "pay": {
+        "stillToPay": "Still to pay: {amount}",
+        "button": "Pay online",
+        "instalmentButton": "Pay instalment {number} only",
+        "hint": "You pay on the payment provider's page, which shows the exact amount before you pay.",
+        "confirmTitle": "Go to the payment page?",
+        "confirmInvoice": "You are paying invoice {number}, still to pay {amount}.",
+        "confirmInstalment": "You are paying what is open on instalment {installment} of invoice {number}.",
+        "leaveNotice": "You leave this site for the payment provider's page, which shows the exact amount.",
+        "continue": "Continue",
+        "opening": "Opening the payment page",
+        "failed": "We could not start the payment. Trying again is safe: you are not charged twice.",
+        "notAvailableHelp": "Paying online may not be switched on for this school. Ask the school how to pay.",
+        "unsafeLink": "The payment page could not be opened safely. Nothing was charged. Please ask the school.",
+        "cannotOpen": "This payment cannot be opened again right now.",
+        "started": "You started a payment for this invoice.",
+        "checkStarted": "Check its status"
+      },
+      "receiptList": {
+        "title": "Receipts",
+        "subtitle": "Proof of what was paid for your children.",
+        "back": "Back to the fees",
+        "backToReceipts": "Back to the receipts",
+        "loadFailed": "Could not load the receipts.",
+        "empty": "No receipts yet.",
+        "receiptFailed": "Could not load this receipt.",
+        "voidedHelp": "Contact the school if you have a question about it."
+      },
+      "paymentReturn": {
+        "pageTitle": "Your payment",
+        "checking": "Checking with the payment service",
+        "amountOfPayment": "Amount of this payment:",
+        "checkAgain": "Check again",
+        "toInvoice": "Back to the invoice",
+        "toReceipts": "Receipts",
+        "toFees": "Back to the fees",
+        "succeeded": {
+          "title": "Payment confirmed",
+          "body": "The payment service confirmed it. Your receipt appears under Receipts in a moment."
+        },
+        "pending": {
+          "title": "Not confirmed yet",
+          "body": "We are still waiting for the payment service. We keep checking, so you can leave this page. If you did not finish paying, you can continue from the invoice. If you did pay, do not pay again."
+        },
+        "review": {
+          "title": "This payment is being checked",
+          "body": "What the payment service reported does not match, so a person has to look at it. Do not pay again. Contact the school if you need help."
+        },
+        "cancelled": {
+          "title": "The payment was not completed",
+          "body": "It was cancelled or ran out of time. You can try again from the invoice. If money left your account, do not pay again and contact the school."
+        },
+        "reversed": {
+          "title": "This payment was reversed",
+          "body": "Contact the school for details."
+        },
+        "unknown": {
+          "title": "We cannot tell which payment this was",
+          "body": "Your invoices show what has been confirmed, and every confirmed payment has a receipt. If you paid and it does not appear, wait a few minutes before you contact the school, and do not pay again."
+        },
+        "loadFailed": "We could not check the payment right now.",
+        "failed": {
+          "title": "The payment did not go through",
+          "body": "If money left your account anyway, it is still recorded once the payment service confirms it. Contact the school if it does not appear."
+        }
+      }
     },
     "assignments": {
       "title": "Assignments",

@@ -7,16 +7,19 @@ import { useFormatDate } from "@/components/calendar-preference";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { useSchool } from "@/components/school/school-context";
 import { StatTile } from "@/components/school/stat-tile";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
+import { canRecordPayments } from "@/lib/fees/access";
 import { FEES_GC_MS, fetchStatement, fk } from "@/lib/fees/queries";
+import { CreditPanel } from "./credit-panel";
 import { InvoiceStatusBadge, Money, useMoney } from "./fees-ui";
 
 /** Every invoice of one student of the school with the totals of the open ones (the API's numbers, not ours). */
 export function StatementView({ studentId }: { studentId: string }) {
   const t = useTranslations("school.fees.statement");
-  const { school } = useSchool();
+  const { school, permissions } = useSchool();
   const format = useFormatDate();
   const money = useMoney();
   const statement = useQuery({
@@ -37,7 +40,19 @@ export function StatementView({ studentId }: { studentId: string }) {
         <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
         {t("back")}
       </Link>
-      <h2 className="text-2xl font-bold">{t("title", { name: studentName })}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-bold">{t("title", { name: studentName })}</h2>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <Link href={`${base}/receipts?studentId=${studentId}`}>{t("receipts")}</Link>
+          </Button>
+          {canRecordPayments(permissions) ? (
+            <Button asChild>
+              <Link href={`${base}/payments/new?studentId=${studentId}`}>{t("recordPayment")}</Link>
+            </Button>
+          ) : null}
+        </div>
+      </div>
       {currency ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <StatTile icon={ReceiptTextIcon} tone="grape" value={money(totals.totalMinor, currency)} label={t("totals.total")} testId="statement-total" />
@@ -90,6 +105,7 @@ export function StatementView({ studentId }: { studentId: string }) {
           </Table>
         </div>
       )}
+      <CreditPanel studentId={studentId} />
     </div>
   );
 }

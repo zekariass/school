@@ -12,11 +12,22 @@ export const canReadFees = (permissions: Permissions) => permissions.has(SP.fees
 /** Set up, assign, schedule, run and cancel: `school.fees.manage`. */
 export const canManageFees = (permissions: Permissions) => permissions.has(SP.feesManage);
 
+/** Recording cash, cheques and deposit slips: `school.fees.record` (the bursar). */
+export const canRecordPayments = (permissions: Permissions) => permissions.has(SP.feesRecord);
+
+/** Verifying or rejecting a recorded payment: `school.fees.verify`. The API also refuses the recorder (two persons). */
+export const canVerifyPayments = (permissions: Permissions) => permissions.has(SP.feesVerify);
+
+/** Voiding a verified payment and its receipt: `school.fees.void`. The API also refuses the recorder. */
+export const canVoidPayments = (permissions: Permissions) => permissions.has(SP.feesVoid);
+
 /** Giving and taking away the bursar and finance-manager roles: the staff permission, as for every role of a school. */
 export const canAssignFeeRoles = (permissions: Permissions) => permissions.has(SP.staff);
 
 export type FeesTabId =
   | "invoices"
+  | "payments"
+  | "receipts"
   | "runs"
   | "schedules"
   | "structures"
@@ -29,6 +40,8 @@ export type FeesTabId =
 /** The route of each tab under `/s/{slug}/fees`. */
 export const FEES_TAB_PATH: Record<FeesTabId, string> = {
   invoices: "",
+  payments: "payments",
+  receipts: "receipts",
   runs: "runs",
   schedules: "schedules",
   structures: "structures",
@@ -43,12 +56,12 @@ export const FEES_TAB_PATH: Record<FeesTabId, string> = {
 export function feesTabs(permissions: Permissions): FeesTabId[] {
   if (!canReadFees(permissions) && !canAssignFeeRoles(permissions)) return [];
   const tabs: FeesTabId[] = [];
-  if (canReadFees(permissions)) tabs.push("invoices", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans");
+  if (canReadFees(permissions)) tabs.push("invoices", "payments", "receipts", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans");
   if (canAssignFeeRoles(permissions)) tabs.push("roles");
   return tabs;
 }
 
-/** The tab a path under the section belongs to (the invoice, statement and run detail pages belong to their list). */
+/** The tab a path under the section belongs to (a detail page belongs to its list; the statement belongs to the invoices). */
 export function activeFeesTab(pathname: string, base: string): FeesTabId {
   const rest = pathname.startsWith(base) ? pathname.slice(base.length).replace(/^\/+/, "") : "";
   const first = rest.split("/")[0] ?? "";

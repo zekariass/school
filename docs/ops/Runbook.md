@@ -396,7 +396,7 @@ Which provider collects a country's payments is **data**, not code: the enabled 
 
 - The commercial agreement with the provider is signed, the merchant account is verified, and the owner has decided how school fee money reaches each school (one platform account, sub-accounts or split payments: `docs/as-built/M22b.md`, follow-up 2).
 - The sandbox confirmations of `docs/as-built/M22b.md` (follow-up 1) are done and recorded. **ArifPay:** until it is confirmed where its session answer reports the currency, every ArifPay success is held for a person ("needs review") instead of being confirmed automatically, so do not enable ArifPay for a country before that is settled.
-- The web app's return page exists (M31b) and `SCHOOL_PAYMENTS_RETURN_URL` points at it (https).
+- `SCHOOL_PAYMENTS_RETURN_URL` points at the web app's return page, `https://<app host>/payments/return` (no language prefix: the web app adds the payer's; it ignores and removes whatever the provider appends). The web app needs no Content-Security-Policy change for checkout (section 9.1): the browser leaves for the provider's page by a normal navigation, and the web app loads nothing from the provider.
 
 ### 16.2 Configure the adapter (environment, `.env`)
 

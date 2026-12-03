@@ -3,7 +3,20 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { messages } from "@school/i18n";
 import { describe, expect, it } from "vitest";
-import { BILLING_CYCLES, CANCEL_REASONS, DISCOUNT_REASONS, FEE_CATEGORIES, FEE_ROLES, INVOICE_STATUSES } from "@/lib/fees/queries";
+import {
+  BILLING_CYCLES,
+  CANCEL_REASONS,
+  CREDIT_KINDS,
+  DISCOUNT_REASONS,
+  FEE_CATEGORIES,
+  FEE_ROLES,
+  INVOICE_STATUSES,
+  MANUAL_STATUSES,
+  RECEIPT_METHODS,
+  RECEIPT_STATUSES,
+  REJECTION_REASONS,
+  VOID_REASONS,
+} from "@/lib/fees/queries";
 
 /**
  * The fee screens fail quietly when a catalog key is missing (production shows nothing for a key no catalog has), so this
@@ -111,7 +124,18 @@ describe("the fee screens' catalog keys", () => {
     { path: "school.fees.discounts.types", codes: ["PERCENT", "FIXED"] },
     { path: "school.fees.runs.kind", codes: ["SCHEDULE", "MANUAL", "DRY"] },
     { path: "school.fees.runs.stage", codes: ["preview", "awaiting", "queued", "running", "done", "failed", "cancelled"] },
-    { path: "school.fees.tabs", codes: ["invoices", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans", "roles"] },
+    { path: "school.fees.methods", codes: RECEIPT_METHODS },
+    { path: "school.fees.paymentStatus", codes: MANUAL_STATUSES },
+    { path: "school.fees.receiptStatus", codes: RECEIPT_STATUSES },
+    { path: "school.fees.payment.rejectionReasons", codes: REJECTION_REASONS },
+    { path: "school.fees.payment.voidReasons", codes: VOID_REASONS },
+    { path: "school.fees.credit.kinds", codes: CREDIT_KINDS },
+    { path: "school.fees.desk.errors", codes: ["required", "amount", "date", "future", "tooLong"] },
+    ...["title", "body"].map((part) => ({
+      path: "family.fees.paymentReturn",
+      codes: ["succeeded", "pending", "review", "failed", "cancelled", "reversed", "unknown"].map((outcome) => `${outcome}.${part}`),
+    })),
+    { path: "school.fees.tabs", codes: ["payments", "receipts", "invoices", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans", "roles"] },
     {
       path: "school.fees.validation",
       codes: ["required", "amount", "percent", "number", "range", "date", "order", "sharesTotal", "tooMany", "duplicate", "pickOne"],

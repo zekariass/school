@@ -36,6 +36,19 @@ export type CancelReason = S["CancelInvoiceRequest"]["reasonCode"];
 export type ChildBalance = S["ChildBalanceView"];
 export type GuardianInvoice = S["GuardianInvoiceSummary"];
 export type GuardianInvoiceDetail = S["GuardianInvoiceView"];
+export type ManualPayment = S["FeeManualPaymentView"];
+export type ManualPaymentRequest = S["FeeManualPaymentRequest"];
+export type ManualPaymentStatus = ManualPayment["status"];
+export type ManualPaymentMethod = ManualPayment["method"];
+export type RejectionReason = S["FeeManualPaymentRejectRequest"]["reasonCode"];
+export type VoidReason = S["FeeManualPaymentVoidRequest"]["reasonCode"];
+export type Receipt = S["FeeReceiptView"];
+export type GuardianReceipt = S["GuardianReceiptView"];
+export type ReceiptLine = S["FeeReceiptLine"];
+export type ReceiptStatus = Receipt["status"];
+export type ReceiptMethod = Receipt["method"];
+export type Credit = S["FeeCreditView"];
+export type CreditKind = S["FeeCreditEntry"]["kind"];
 
 export const BILLING_CYCLES: readonly BillingCycle[] = ["ONCE", "MONTHLY", "TERMLY", "YEARLY"];
 export const FEE_CATEGORIES: readonly FeeCategory[] = ["TUITION", "TRANSPORT", "MEALS", "REGISTRATION", "UNIFORM", "OTHER"];
@@ -43,6 +56,13 @@ export const DISCOUNT_REASONS: readonly DiscountReason[] = ["SIBLING", "SCHOLARS
 export const CANCEL_REASONS: readonly CancelReason[] = ["ERROR", "DUPLICATE", "WITHDRAWN", "OTHER"];
 export const INVOICE_STATUSES: readonly InvoiceStatus[] = ["ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE", "VOID", "CANCELLED"];
 export const FEE_ROLES: readonly FeeRoleCode[] = ["BURSAR", "FINANCE_MANAGER"];
+export const MANUAL_METHODS: readonly ManualPaymentMethod[] = ["CASH", "CHEQUE", "BANK_DEPOSIT_SLIP"];
+export const MANUAL_STATUSES: readonly ManualPaymentStatus[] = ["PENDING", "VERIFIED", "REJECTED", "VOIDED"];
+export const REJECTION_REASONS: readonly RejectionReason[] = ["NOT_RECEIVED", "WRONG_AMOUNT", "WRONG_STUDENT", "DUPLICATE", "OTHER"];
+export const VOID_REASONS: readonly VoidReason[] = ["ERROR", "DUPLICATE", "WRONG_STUDENT", "BOUNCED", "RETURNED", "OTHER"];
+export const RECEIPT_METHODS: readonly ReceiptMethod[] = ["ONLINE", "CASH", "CHEQUE", "BANK_DEPOSIT_SLIP"];
+export const RECEIPT_STATUSES: readonly ReceiptStatus[] = ["ISSUED", "VOIDED"];
+export const CREDIT_KINDS: readonly CreditKind[] = ["OVERPAYMENT", "REVERSAL"];
 
 /** Page size of the fee lists ("Load more"). */
 export const FEES_PAGE = 25;
@@ -68,12 +88,19 @@ export const fk = {
   invoice: (schoolId: string, invoiceId: string) => ["fees", schoolId, "invoice", invoiceId] as const,
   statement: (schoolId: string, studentId: string) => ["fees", schoolId, "statement", studentId] as const,
   roles: (schoolId: string) => ["fees", schoolId, "roles"] as const,
+  manualPayments: (schoolId: string, filters: object = {}) => ["fees", schoolId, "manual-payments", filters] as const,
+  manualPayment: (schoolId: string, paymentId: string) => ["fees", schoolId, "manual-payment", paymentId] as const,
+  receipts: (schoolId: string, filters: object = {}) => ["fees", schoolId, "receipts", filters] as const,
+  receipt: (schoolId: string, receiptId: string) => ["fees", schoolId, "receipt", receiptId] as const,
+  credit: (schoolId: string, studentId: string) => ["fees", schoolId, "credit", studentId] as const,
   /** The guardian's side, across schools. */
   family: ["fees", "family"] as const,
   familyBalances: ["fees", "family", "balances"] as const,
   familyInvoices: (studentId?: string) => ["fees", "family", "invoices", studentId ?? "all"] as const,
   familyInvoice: (invoiceId: string) => ["fees", "family", "invoice", invoiceId] as const,
   familyAny: ["fees", "family", "any"] as const,
+  familyReceipts: (studentId?: string) => ["fees", "family", "receipts", studentId ?? "all"] as const,
+  familyReceipt: (receiptId: string) => ["fees", "family", "receipt", receiptId] as const,
 };
 
 const path = (schoolId: string) => ({ path: { schoolId } });
@@ -189,7 +216,40 @@ export const fetchStatement = async (schoolId: string, studentId: string) =>
 export const fetchFeeRoles = async (schoolId: string) =>
   unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/roles", { params: path(schoolId) }));
 
+export const fetchManualPayments = async (
+  schoolId: string,
+  filters: { status?: ManualPaymentStatus; studentId?: string },
+  cursor?: string,
+  limit = FEES_PAGE,
+) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/fees/manual-payments", { params: { ...path(schoolId), query: { ...filters, cursor, limit } } }),
+  );
+
+export const fetchManualPayment = async (schoolId: string, paymentId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/manual-payments/{paymentId}", { params: { path: { schoolId, paymentId } } }));
+
+export const fetchReceipts = async (
+  schoolId: string,
+  filters: { studentId?: string; status?: ReceiptStatus },
+  cursor?: string,
+  limit = FEES_PAGE,
+) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/receipts", { params: { ...path(schoolId), query: { ...filters, cursor, limit } } }));
+
+export const fetchReceipt = async (schoolId: string, receiptId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/receipts/{receiptId}", { params: { path: { schoolId, receiptId } } }));
+
+export const fetchCredit = async (schoolId: string, studentId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/students/{studentId}/credit", { params: { path: { schoolId, studentId } } }));
+
 // --- the guardian's side ---------------------------------------------------------------------------------------------
+
+export const fetchFamilyReceipts = async (studentId: string | undefined, cursor?: string, limit = FEES_PAGE) =>
+  unwrap(await api().GET("/api/v1/me/fees/receipts", { params: { query: { studentId, cursor, limit } } }));
+
+export const fetchFamilyReceipt = async (receiptId: string) =>
+  unwrap(await api().GET("/api/v1/me/fees/receipts/{receiptId}", { params: { path: { receiptId } } }));
 
 export const fetchFamilyBalances = async () => unwrap(await api().GET("/api/v1/me/fees/balances"));
 
