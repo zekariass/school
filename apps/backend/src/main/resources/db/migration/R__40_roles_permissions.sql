@@ -107,6 +107,13 @@ on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
 
+-- t0 tutor requirements (D51): own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('platform.tutor_requirements.manage', 'tutors', 'Set what a country asks of a tutor: whether each verification requirement is mandatory and the order they are listed in (audited; touches no tutor profile or request)')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
 insert into roles (code, name_i18n, scope_level, is_system, description) values
   ('PLATFORM_ADMIN',     '{"en": "Platform administrator", "am": "የመድረክ አስተዳዳሪ"}',            'PLATFORM',     true, 'Operates the whole platform'),
   ('COUNTRY_ADMIN',      '{"en": "Country administrator", "am": "የአገር አስተዳዳሪ"}',               'COUNTRY',      true, 'Operates organizations and schools of one country'),
@@ -373,6 +380,10 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('COUNTRY_ADMIN', 'school.idcards.manage'),
   ('ORGANIZATION_ADMIN', 'school.idcards.manage'),
   ('SCHOOL_ADMIN', 'school.idcards.manage');
+
+-- t0 tutor requirements (D51): platform administrators only; moderators review tutors but do not set the rules.
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'platform.tutor_requirements.manage');
 
 insert into role_permissions (role_code, permission_code)
 select role_code, permission_code from declared_role_permissions

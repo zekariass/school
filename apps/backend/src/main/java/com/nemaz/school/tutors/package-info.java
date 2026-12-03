@@ -14,6 +14,8 @@
  * LISTED. LISTED means approved: being found also needs VERIFIED and, from M27, a subscription.</li>
  * <li><b>Review:</b> permission {@code platform.tutors.review} (platform administrators and platform moderators): queue, one
  * request, a decision per document and qualification, the decision, the listing queue and decision, suspend and reinstate.</li>
+ * <li><b>The rules themselves:</b> platform administrators only ({@code platform.tutor_requirements.manage}, D51) change which of
+ * a country's requirements are mandatory and their order; an edit touches no profile or request.</li>
  * </ul>
  * Other modules use nothing of this package yet; M26 reads the tables for the directory and M27 registers the {@code TUTOR_PROFILE}
  * report target.
