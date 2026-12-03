@@ -2906,7 +2906,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "What each of the caller's children owes, per school: the open invoices only (children with nothing open are not listed). canPay is the caller's own can_pay_fees flag",
+        "summary" : "What each of the caller's children owes, per school: the open invoices only (children with nothing open are not listed). canPay: the caller's can_pay_fees flag and the school can take an online payment in this currency now",
         "tags" : [ "fees" ]
       }
     },
@@ -45565,7 +45565,7 @@
       },
       "ChildBalanceView" : {
         "type" : "object",
-        "description" : "What a child owes: the open invoices of one school. canPay reflects the guardian's own can_pay_fees flag",
+        "description" : "What a child owes: the open invoices of one school. canPay: the guardian's can_pay_fees flag and the school can take an online payment now",
         "properties" : {
           "canPay" : {
             "type" : "boolean"
