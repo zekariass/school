@@ -318,6 +318,8 @@ feed,POST,/api/v1/schools/{schoolId}/stories/{storyId}/view,main,POST story view
 fees,GET,/api/v1/me/fees/balances,main,GET my children's fee balances,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
 fees,GET,/api/v1/me/fees/invoices,main,GET my children's invoices,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
 fees,GET,/api/v1/me/fees/invoices/{invoiceId},main,GET one invoice of my child (404 for everybody without a link: the invoice's family is another),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/me/fees/receipts,main,GET my children's receipts,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
+fees,GET,/api/v1/me/fees/receipts/{receiptId},main,"GET one receipt of my child (only an ACTIVE, unrestricted link with can_view_fees)",404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,200,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/assignments,main,GET fee assignments,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/assignments,main,POST fee assignment,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/assignments/bulk,main,POST bulk fee assignment,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
@@ -334,10 +336,18 @@ fees,GET,/api/v1/schools/{schoolId}/fees/items,main,GET fee items,200,200,404,20
 fees,POST,/api/v1/schools/{schoolId}/fees/items,main,POST fee item,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/items/{itemId},main,GET a fee item,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,PATCH,/api/v1/schools/{schoolId}/fees/items/{itemId},main,PATCH a fee item,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/manual-payments,main,GET manual fee payments,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/manual-payments,main,POST record a manual fee payment,201,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/manual-payments/{paymentId},main,GET a manual fee payment,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/manual-payments/{paymentId}/reject,main,POST reject a manual fee payment (a second person),200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/manual-payments/{paymentId}/verify,main,POST verify a manual fee payment (a second person),200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/manual-payments/{paymentId}/void,main,POST void a manual fee payment (a second person),200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/payment-plans,main,GET payment plans,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/payment-plans,main,POST payment plan,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/payment-plans/{planId},main,GET a payment plan,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,PATCH,/api/v1/schools/{schoolId}/fees/payment-plans/{planId},main,PATCH a payment plan,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/receipts,main,GET fee receipts,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/receipts/{receiptId},main,GET a fee receipt,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/roles,main,GET the finance roles,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/roles,main,POST a finance role to a staff member,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,DELETE,/api/v1/schools/{schoolId}/fees/roles/{userId}/{role},main,DELETE a finance role,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
@@ -361,6 +371,7 @@ fees,GET,/api/v1/schools/{schoolId}/fees/structures/{structureId},main,GET a fee
 fees,PATCH,/api/v1/schools/{schoolId}/fees/structures/{structureId},main,PATCH a fee structure,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/structures/{structureId}/activate,main,POST activate a fee structure,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/structures/{structureId}/archive,main,POST archive a fee structure,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/students/{studentId}/credit,main,GET the fee credit of a student,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/students/{studentId}/statement,main,GET the fee statement of a student,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 governance,GET,/api/v1/me/data-requests,main,GET my data requests,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
 governance,POST,/api/v1/me/data-requests,main,POST my data request (export of my own data),201,201,201,201,201,201,201,201,401,201,201,201,403,403,403,403,201,201,201,201,201,201,,,,,,,,401
@@ -644,6 +655,7 @@ notifications,POST,/api/v1/notifications/test,main,POST test notification,200,40
 notifications,GET,/api/v1/notifications/unread-count,main,GET unread notification count,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
 notifications,POST,/api/v1/notifications/{id}/archive,main,POST archive a (somebody else's) notification,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
 notifications,POST,/api/v1/notifications/{id}/read,main,POST mark a (somebody else's) notification read,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+payments,POST,/api/v1/payments,main,POST pay a school fee invoice of my child,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,201,404,404,404,404,404,,,,,,,,401
 payments,POST,/api/v1/payments,main,POST start a payment,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,201,404,404,404,404,404,,,,,,,,401
 payments,GET,/api/v1/payments/{paymentId},main,GET a payment (payer only),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,200,404,404,404,404,404,,,,,,,,401
 payments,POST,/api/v1/payments/{paymentId}/confirm,main,POST confirm a payment (payer only),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,200,404,404,404,404,404,,,,,,,,401

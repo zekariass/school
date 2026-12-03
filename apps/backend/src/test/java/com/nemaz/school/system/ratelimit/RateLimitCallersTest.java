@@ -49,6 +49,8 @@ class RateLimitCallersTest {
 			"moderation-content",
 			// t3 payments (M22a): the unauthenticated webhook, each attempt and check that calls a provider, and the money report
 			"payment-webhook-ip", "payment-initiate-user", "payment-confirm-user", "payment-reconciliation-export",
+			// t3 fees (M31b): recording cash, cheques and slips, and the second person's verify, reject and void (money records)
+			"fee-payment-record-user", "fee-payment-decide-user",
 			// t1 marklists (M40): the CSV exports of a class's marks and ranks
 			"marklist-export");
 

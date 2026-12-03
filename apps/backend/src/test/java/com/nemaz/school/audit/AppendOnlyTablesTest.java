@@ -223,6 +223,100 @@ class AppendOnlyTablesTest {
 		assertThat(users).containsExactly("GradingRetention.java", "ModerationRetention.java", "PortfolioRetention.java", "SafeguardingRetention.java");
 	}
 
+	/**
+	 * t3 fees (M31b): the money history. payment_allocations and student_fee_credits refuse UPDATE, DELETE and TRUNCATE; receipts
+	 * refuse DELETE, TRUNCATE and every change but the one-time void; manual_payments never change what was recorded and move only
+	 * forward; receipt_sequences only count up by one. The retention hatch deletes (never updates).
+	 */
+	@Test
+	void feePaymentHistoryRefusesEditsAndDeletesButTheRetentionHatchDeletes() {
+		UUID schoolId = this.personas.newSchool("Fee ledger school");
+		UUID student = this.personas.newStudent(schoolId, "Fee ledger kid");
+		UUID recorder = newUser();
+		UUID verifier = newUser();
+		String currency = this.jdbc.queryForObject("select c.default_currency_code from schools s join countries c on c.code = s.country_code "
+				+ "where s.id = ?", String.class, schoolId);
+		UUID invoice = Ids.newId();
+		this.jdbc.update("""
+				insert into invoices (id, school_id, invoice_number, student_id, currency_code, issue_date, due_date, subtotal_minor, total_minor, status)
+				values (?, ?, 'INV-LEDGER-1', ?, ?, current_date, current_date + 7, 1000, 1000, 'ISSUED')""", invoice, schoolId, student, currency);
+		UUID manual = Ids.newId();
+		this.jdbc.update("""
+				insert into manual_payments (id, school_id, student_id, invoice_id, method, amount_minor, currency_code, received_on, recorded_by,
+				                             recorded_at)
+				values (?, ?, ?, ?, 'CASH', 1500, ?, current_date, ?, now())""", manual, schoolId, student, invoice, currency, recorder);
+		UUID allocation = Ids.newId();
+		UUID credit = Ids.newId();
+		UUID receipt = Ids.newId();
+		int year = java.time.LocalDate.now().getYear();
+		try {
+			// a recorded payment is never edited, and it cannot jump to VOIDED; a verification by the recorder is refused by the CHECK
+			assertRefused("manual_payments", "update manual_payments set amount_minor = 1 where id = ?", manual);
+			assertRefused("manual_payments", "update manual_payments set status = 'VOIDED', voided_by = ?, voided_at = now(), "
+					+ "void_reason_code = 'ERROR', void_mode = 'SECOND_PERSON' where id = ?", verifier, manual);
+			assertThatThrownBy(() -> this.jdbc.update("update manual_payments set status = 'VERIFIED', verified_by = recorded_by, "
+					+ "verified_at = now(), verification_mode = 'SECOND_PERSON' where id = ?", manual)).hasMessageContaining("ck_manual_payments_verifier");
+			this.jdbc.update("update manual_payments set status = 'VERIFIED', verified_by = ?, verified_at = now(), "
+					+ "verification_mode = 'SECOND_PERSON' where id = ?", verifier, manual);
+			assertRefused("manual_payments", "update manual_payments set verified_by = ? where id = ?", recorder, manual);
+			assertRefused("manual_payments", "update manual_payments set status = 'PENDING', verified_by = null, verified_at = null, "
+					+ "verification_mode = null where id = ?", manual);
+			assertRefused("manual_payments", "delete from manual_payments where id = ?", manual);
+
+			this.jdbc.update("""
+					insert into payment_allocations (id, school_id, manual_payment_id, invoice_id, amount_minor, allocated_at)
+					values (?, ?, ?, ?, 1000, now())""", allocation, schoolId, manual, invoice);
+			assertRefused("payment_allocations", "update payment_allocations set amount_minor = 1 where id = ?", allocation);
+			assertRefused("payment_allocations", "delete from payment_allocations where id = ?", allocation);
+			assertTruncateRefused("payment_allocations");
+
+			this.jdbc.update("""
+					insert into student_fee_credits (id, school_id, student_id, currency_code, amount_minor, kind, manual_payment_id, created_at)
+					values (?, ?, ?, ?, 500, 'OVERPAYMENT', ?, now())""", credit, schoolId, student, currency, manual);
+			assertRefused("student_fee_credits", "update student_fee_credits set amount_minor = 1 where id = ?", credit);
+			assertRefused("student_fee_credits", "delete from student_fee_credits where id = ?", credit);
+			assertTruncateRefused("student_fee_credits");
+
+			// the counter starts at 1 and counts up by exactly one, and is never deleted
+			this.jdbc.update("insert into receipt_sequences (school_id, receipt_year, last_no) values (?, ?, 1)", schoolId, year);
+			assertThatThrownBy(() -> this.jdbc.update("update receipt_sequences set last_no = last_no + 2 where school_id = ?", schoolId))
+				.hasMessageContaining("receipt_sequences counts up by one");
+			assertThatThrownBy(() -> this.jdbc.update("update receipt_sequences set last_no = last_no - 1 where school_id = ?", schoolId))
+				.hasMessageContaining("receipt_sequences counts up by one");
+			assertThatThrownBy(() -> this.jdbc.update("delete from receipt_sequences where school_id = ?", schoolId))
+				.hasMessageContaining("receipt_sequences counts up by one");
+			assertThatThrownBy(() -> this.jdbc.update("insert into receipt_sequences (school_id, receipt_year, last_no) values (?, ?, 5)", schoolId,
+					year - 1)).hasMessageContaining("receipt_sequences counts up by one");
+
+			this.jdbc.update("""
+					insert into receipts (id, school_id, receipt_year, receipt_seq, receipt_no, student_id, manual_payment_id, method, amount_minor,
+					                      currency_code, allocated_minor, credit_minor, lines, content_sha256, issued_by, issued_at)
+					values (?, ?, ?, 1, 'RCT-LEDGER-1', ?, ?, 'CASH', 1500, ?, 1000, 500, '[]'::jsonb, ?, ?, now())""", receipt, schoolId, year,
+					student, manual, currency, "a".repeat(64), verifier);
+			assertRefused("receipts", "update receipts set amount_minor = 1, allocated_minor = 1, credit_minor = 0 where id = ?", receipt);
+			assertRefused("receipts", "update receipts set lines = '[{\"type\": \"CREDIT\"}]'::jsonb where id = ?", receipt);
+			assertRefused("receipts", "delete from receipts where id = ?", receipt);
+			assertTruncateRefused("receipts");
+			// the one-time void passes; after it the receipt is final
+			this.jdbc.update("update receipts set status = 'VOIDED', voided_at = now(), voided_by = ?, void_reason_code = 'ERROR' where id = ?",
+					verifier, receipt);
+			assertRefused("receipts", "update receipts set status = 'ISSUED', voided_at = null, voided_by = null, void_reason_code = null "
+					+ "where id = ?", receipt);
+			assertRefused("receipts", "update receipts set void_reason_code = 'OTHER' where id = ?", receipt);
+			// the escape hatch lets a delete through, never an update
+			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
+				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
+				this.jdbc.update("update payment_allocations set amount_minor = 7 where id = ?", allocation);
+			})).hasMessageContaining("payment_allocations is append-only");
+		}
+		finally {
+			assertThat(purge("delete from receipts where id = ?", receipt)).isLessThanOrEqualTo(1);
+			assertThat(purge("delete from student_fee_credits where id = ?", credit)).isLessThanOrEqualTo(1);
+			assertThat(purge("delete from payment_allocations where id = ?", allocation)).isLessThanOrEqualTo(1);
+			assertThat(purge("delete from manual_payments where id = ?", manual)).isEqualTo(1);
+		}
+	}
+
 	/** t6 governance (M21a): portfolio_approvals refuses UPDATE and DELETE, and lets a retention transaction delete. */
 	@Test
 	void portfolioApprovalsRefuseUpdateAndDeleteButTheRetentionHatchDeletes() {

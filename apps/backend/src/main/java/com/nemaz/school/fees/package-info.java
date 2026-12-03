@@ -1,8 +1,10 @@
 /**
  * School fees, part 1 (Implementation Plan M31a, Database_Design §4.28 and §4.36, decisions D15, D16, D37, D42): fee items,
  * structures per grade and academic year, payment plans, assignments, discounts, billing schedules, automatic and manual invoice
- * runs, invoices and what guardians see of them. The payment side (providers, cash, receipts, claims) is M22 and M31b/c: this
- * module needs none of it and exposes only the seam they use, {@link com.nemaz.school.fees.InvoiceSettlement}.
+ * runs, invoices and what guardians see of them; and part 2 (M31b): invoices as payables of the payment core
+ * ({@code payments.PayableSource}), the settlement of in-app payments, cash, cheques and deposit slips with a second person,
+ * append-only allocations and credits, and immutable receipts. Verified external transfers are M31c. The seam the payment side
+ * uses inside this module is {@link com.nemaz.school.fees.InvoiceSettlement} (paid amounts set from allocation totals).
  * <ul>
  * <li><b>Ships switched off:</b> the {@code fees} feature flag defaults to off; every staff endpoint answers 403
  * {@code fee.feature_disabled} without it and the guardian endpoints answer empty lists.</li>

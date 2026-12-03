@@ -425,6 +425,8 @@ class AuthorizationMatrixTest {
 		cases.addAll(idcardCases());
 		// t0 rollover (U-13)
 		cases.addAll(rolloverCases());
+		// t3 fees (M31b)
+		cases.addAll(feePaymentCases());
 		return cases;
 	}
 
@@ -5085,6 +5087,129 @@ class AuthorizationMatrixTest {
 				(f) -> SCHOOLS + f.schoolA() + "/login-codes/bulk", (f) -> Map.of("classIds", List.of(freshClass(f)), "type", "TEXT"),
 				200, concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A }),
 				new Name[] { STUDENT_A1, GUARDIAN_A1 }));
+		return cases;
+	}
+
+	// ---- t3 fees (M31b): paying an invoice in the app, manual payments, receipts, credits ----------------------------------
+
+	/** An ISSUED invoice of school A for the student (a fresh one when null). */
+	private UUID feeInvoiceFor(Fixture f, UUID student, long total) {
+		ensureFees(f);
+		UUID owner = (student != null) ? student : this.personas.newStudent(f.schoolA(), "matrix-fee-payer-child");
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into invoices (id, school_id, invoice_number, student_id, currency_code, issue_date, due_date, subtotal_minor, total_minor, status) "
+				+ "select ?, s.id, ?, ?, c.default_currency_code, current_date, current_date + 14, ?, ?, 'ISSUED' from schools s "
+				+ "join countries c on c.code = s.country_code where s.id = ?", id, "MP-" + id.toString().substring(24), owner, total, total, f.schoolA());
+		return id;
+	}
+
+	/**
+	 * A manual payment of a fresh student of school A, recorded by somebody who is none of the personas (so every persona is a
+	 * second person), PENDING or VERIFIED; a VERIFIED one has its receipt (as the verification writes it).
+	 */
+	private UUID feeManualPayment(Fixture f, String status) {
+		UUID invoice = feeInvoiceFor(f, null, 10000);
+		UUID recorder = this.personas.newUser("matrix-fee-recorder").userId();
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into manual_payments (id, school_id, student_id, invoice_id, method, amount_minor, currency_code, received_on, "
+				+ "recorded_by, recorded_at) select ?, school_id, student_id, id, 'CASH', 1000, currency_code, current_date, ?, now() "
+				+ "from invoices where id = ?", id, recorder, invoice);
+		if (status.equals("VERIFIED")) {
+			UUID verifier = this.personas.newUser("matrix-fee-verifier").userId();
+			this.jdbc.update("update manual_payments set status = 'VERIFIED', verified_by = ?, verified_at = now(), verification_mode = 'SECOND_PERSON' "
+					+ "where id = ?", verifier, id);
+			feeReceiptOf(f, id, null, verifier);
+		}
+		return id;
+	}
+
+	/** A receipt of school A for a manual payment (or, with {@code student}, for a fresh verified payment of that student). */
+	private UUID feeReceiptOf(Fixture f, UUID manualPayment, UUID student, UUID issuer) {
+		UUID payment = manualPayment;
+		if (payment == null) {
+			UUID invoice = feeInvoiceFor(f, student, 10000);
+			payment = Ids.newId();
+			this.jdbc.update("insert into manual_payments (id, school_id, student_id, invoice_id, method, amount_minor, currency_code, received_on, "
+					+ "recorded_by, recorded_at, status, verified_by, verified_at, verification_mode) select ?, school_id, student_id, id, 'CASH', "
+					+ "1000, currency_code, current_date, ?, now(), 'VERIFIED', ?, now(), 'SECOND_PERSON' from invoices where id = ?", payment,
+					this.personas.newUser("matrix-fee-recorder").userId(), issuer, invoice);
+		}
+		int year = java.time.LocalDate.now().getYear();
+		long seq = this.jdbc.queryForObject("insert into receipt_sequences (school_id, receipt_year, last_no) values (?, ?, 1) "
+				+ "on conflict (school_id, receipt_year) do update set last_no = receipt_sequences.last_no + 1 returning last_no", Long.class,
+				f.schoolA(), year);
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into receipts (id, school_id, receipt_year, receipt_seq, receipt_no, student_id, manual_payment_id, method, "
+				+ "amount_minor, currency_code, allocated_minor, credit_minor, lines, content_sha256, issued_by, issued_at) "
+				+ "select ?, school_id, ?, ?, ?, student_id, id, 'CASH', amount_minor, currency_code, 0, amount_minor, '[]'::jsonb, ?, ?, now() "
+				+ "from manual_payments where id = ?", id, year, seq, "RCT-M-" + seq + "-" + id.toString().substring(28), "b".repeat(64), issuer,
+				payment);
+		return id;
+	}
+
+	List<Case> feePaymentCases() {
+		List<Case> cases = new ArrayList<>();
+		// school.fees.record, .verify and .void: among the personas only the platform administrator holds them (the bursar and the
+		// finance manager are school roles none of them has); the other administrators of school A read fees but may not move money
+		// (403), and so may not the campus administrator, teachers and students (403); everybody else finds no school (404)
+		Name[] money = { PLATFORM_ADMIN };
+		Name[] readers = SCHOOL_A_MANAGERS;
+		Name[] noMoney = concat(new Name[] { COUNTRY_ADMIN_ET, ORG_ADMIN, SCHOOL_ADMIN_A }, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		Name[] visible = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		java.util.function.Function<Fixture, String> base = (f) -> SCHOOLS + f.schoolA() + "/fees";
+		String received = java.time.LocalDate.now().minusDays(1).toString();
+
+		cases.add(school("GET manual fee payments", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return base.apply(f) + "/manual-payments";
+		}, null, 200, readers, visible));
+		cases.add(school("POST record a manual fee payment", HttpMethod.POST, (f) -> {
+			ensureFees(f);
+			return base.apply(f) + "/manual-payments";
+		}, (f) -> {
+			UUID invoice = feeInvoiceFor(f, null, 10000);
+			UUID student = this.jdbc.queryForObject("select student_id from invoices where id = ?", UUID.class, invoice);
+			return Map.of("studentId", student, "invoiceId", invoice, "method", "CASH", "amountMinor", 1000, "receivedOn", received);
+		}, 201, money, noMoney));
+		cases.add(school("GET a manual fee payment", HttpMethod.GET, (f) -> base.apply(f) + "/manual-payments/" + feeManualPayment(f, "PENDING"),
+				null, 200, readers, visible));
+		cases.add(school("POST verify a manual fee payment (a second person)", HttpMethod.POST,
+				(f) -> base.apply(f) + "/manual-payments/" + feeManualPayment(f, "PENDING") + "/verify", null, 200, money, noMoney));
+		cases.add(school("POST reject a manual fee payment (a second person)", HttpMethod.POST,
+				(f) -> base.apply(f) + "/manual-payments/" + feeManualPayment(f, "PENDING") + "/reject",
+				(f) -> Map.of("reasonCode", "NOT_RECEIVED"), 200, money, noMoney));
+		cases.add(school("POST void a manual fee payment (a second person)", HttpMethod.POST,
+				(f) -> base.apply(f) + "/manual-payments/" + feeManualPayment(f, "VERIFIED") + "/void", (f) -> Map.of("reasonCode", "ERROR"), 200,
+				money, noMoney));
+		cases.add(school("GET fee receipts", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return base.apply(f) + "/receipts";
+		}, null, 200, readers, visible));
+		cases.add(school("GET a fee receipt", HttpMethod.GET,
+				(f) -> base.apply(f) + "/receipts/" + feeReceiptOf(f, null, null, userOf(PLATFORM_ADMIN)), null, 200, readers, visible));
+		cases.add(school("GET the fee credit of a student", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return base.apply(f) + "/students/" + userOf(STUDENT_A1) + "/credit";
+		}, null, 200, readers, visible));
+
+		// guardians: everybody may ask and sees only what their own links give; one receipt of A1 is GUARDIAN_A1's alone
+		cases.add(new Case("GET my children's receipts", HttpMethod.GET, (f) -> "/api/v1/me/fees/receipts", null,
+				allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET one receipt of my child (only an ACTIVE, unrestricted link with can_view_fees)", HttpMethod.GET,
+				(f) -> "/api/v1/me/fees/receipts/" + feeReceiptOf(f, null, userOf(STUDENT_A1), userOf(PLATFORM_ADMIN)), null,
+				allow(200, GUARDIAN_A1), 404));
+		// paying a school invoice in the app goes through the payment core; the fees module decides that only GUARDIAN_A1 may pay
+		// A1's invoice (a pending, restricted or revoked link, another family, staff and students: "nothing to pay here")
+		cases.add(new Case("POST pay a school fee invoice of my child", HttpMethod.POST, (f) -> {
+			ensureFees(f);
+			paymentsProviderOn();
+			this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'payments', 'SCHOOL', ?, true "
+					+ "where not exists (select 1 from feature_overrides where feature_key = 'payments' and scope_type = 'SCHOOL' and school_id = ?)",
+					f.schoolA(), f.schoolA());
+			this.caches.getCache("school-configuration").clear();
+			return "/api/v1/payments";
+		}, (f) -> Map.of("payableType", "SCHOOL_INVOICE", "payableId", feeInvoiceFor(f, userOf(STUDENT_A1), 10000)), allow(201, GUARDIAN_A1),
+				404));
 		return cases;
 	}
 
