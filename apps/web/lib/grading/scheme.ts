@@ -1,6 +1,8 @@
 import { parseDecimal } from "./form";
 import type { BandRequest, Rubric, RubricRequest, Scheme, SchemeRequest, SchemeType } from "./types";
 
+export type RoundingMode = NonNullable<Scheme["roundingMode"]>;
+
 /** Forms of the grading schemes and rubrics (school administrators). Shape checks only: overlaps, gaps and limits are the API's. */
 
 export const SCHEME_TYPES: readonly SchemeType[] = ["PERCENTAGE", "NUMERIC", "LETTER", "GPA", "PASS_FAIL", "CUSTOM"];
@@ -25,13 +27,27 @@ export interface SchemeFormState {
   maxValue: string;
   bands: BandForm[];
   makeDefault: boolean;
+  /** The rounding of a computed period score: how many decimals it keeps and how it is rounded. */
+  roundingPlaces: string;
+  roundingMode: RoundingMode;
 }
 
 export type SchemeProblem = "nameRequired" | "nameTooLong" | "maxInvalid" | "tooManyBands" | "bandLabel" | "bandRange" | "bandGpa";
 
+export const ROUNDING_MODES: readonly RoundingMode[] = ["HALF_UP", "HALF_EVEN", "CEILING", "FLOOR"];
+export const ROUNDING_PLACES: readonly string[] = ["0", "1", "2"];
+
 export const emptyBand = (): BandForm => ({ label: "", minValue: "", maxValue: "", gpaValue: "" });
 
-export const initialScheme = (): SchemeFormState => ({ name: "", schemeType: "PERCENTAGE", maxValue: "100", bands: [emptyBand()], makeDefault: false });
+export const initialScheme = (): SchemeFormState => ({
+  name: "",
+  schemeType: "PERCENTAGE",
+  maxValue: "100",
+  bands: [emptyBand()],
+  makeDefault: false,
+  roundingPlaces: "2",
+  roundingMode: "HALF_UP",
+});
 
 const text = (n: number | undefined): string => (n === undefined ? "" : String(n));
 
@@ -42,6 +58,8 @@ export const schemeFormFrom = (scheme: Scheme): SchemeFormState => ({
   // The API sends the highest band first; the form lists them lowest first, the way a teacher thinks of a scale.
   bands: [...scheme.bands].reverse().map((b) => ({ label: b.label, minValue: text(b.minValue), maxValue: text(b.maxValue), gpaValue: text(b.gpaValue) })),
   makeDefault: scheme.defaultScheme,
+  roundingPlaces: String(scheme.roundingPlaces ?? 2),
+  roundingMode: scheme.roundingMode ?? "HALF_UP",
 });
 
 export function schemeProblems(state: SchemeFormState): SchemeProblem[] {
@@ -72,7 +90,15 @@ export function schemeBody(state: SchemeFormState): SchemeRequest {
     maxValue: parseDecimal(b.maxValue) ?? 0,
     ...(b.gpaValue.trim() !== "" ? { gpaValue: parseDecimal(b.gpaValue) ?? 0 } : {}),
   }));
-  return { name: state.name.trim(), schemeType: state.schemeType, maxValue: parseDecimal(state.maxValue) ?? 100, bands, makeDefault: state.makeDefault };
+  return {
+    name: state.name.trim(),
+    schemeType: state.schemeType,
+    maxValue: parseDecimal(state.maxValue) ?? 100,
+    bands,
+    makeDefault: state.makeDefault,
+    roundingPlaces: Number(state.roundingPlaces),
+    roundingMode: state.roundingMode,
+  };
 }
 
 /** The scheme the API says is in force for the school, then the country's: only the default's name is shown ("In use"). */
