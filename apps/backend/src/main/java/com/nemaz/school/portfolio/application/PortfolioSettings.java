@@ -33,6 +33,9 @@ public class PortfolioSettings {
 	/** t1 portfolio (M20): collections, formal feedback with rubrics, objective tags and showcases (default off). */
 	static final String FULL = "portfolio.full.enabled";
 
+	/** t0 (owner decision, 3 December 2026): work of a student who is no longer enrolled stays in the galleries and showcases (default off). */
+	static final String INCLUDE_WITHDRAWN = "portfolio.showcase.include_withdrawn";
+
 	private static final String CURRICULUM_FEATURE = "curriculum";
 
 	private final SettingsService settings;
@@ -83,6 +86,11 @@ public class PortfolioSettings {
 
 	public boolean shareToStory(UUID schoolId) {
 		return this.settings.getBoolean(SHARE_TO_STORY, SettingScope.school(schoolId));
+	}
+
+	/** The school shows the class and school work of students who are no longer ACTIVE in it (rule book P4.9; default false). */
+	public boolean includeWithdrawn(UUID schoolId) {
+		return this.settings.getBoolean(INCLUDE_WITHDRAWN, SettingScope.school(schoolId));
 	}
 
 	public boolean guardianComments(UUID schoolId) {

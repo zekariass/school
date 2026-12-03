@@ -66,7 +66,7 @@ public class PortfolioListController {
 
 	@GetMapping(SCHOOL + "/classes/{classId}/portfolio/gallery")
 	@Operation(operationId = "listClassPortfolioGallery",
-			summary = "APPROVED items of the class whose effective visibility is CLASS or SCHOOL, for the class's students and teachers (BASIC student data only, no guardian data). Empty unless the school raised portfolio.max_visibility")
+			summary = "APPROVED items of the class whose effective visibility is CLASS or SCHOOL, for the class's students and teachers (BASIC student data only, no guardian data). Empty unless the school raised portfolio.max_visibility. Work of a student who is no longer ACTIVE in the school is left out for every caller unless portfolio.showcase.include_withdrawn is on")
 	public CursorPage<PortfolioItemView> classGallery(@PathVariable UUID schoolId, @PathVariable UUID classId,
 			@RequestParam(required = false) String cursor, @RequestParam(required = false) Integer limit) {
 		return this.queries.classGallery(CurrentUser.require(), schoolId, classId, cursor, limit);
@@ -74,7 +74,7 @@ public class PortfolioListController {
 
 	@GetMapping(SCHOOL + "/portfolio/gallery")
 	@Operation(operationId = "listSchoolPortfolioGallery",
-			summary = "APPROVED items whose effective visibility is SCHOOL, for the school's ACTIVE students and staff (guardians of other children never see it). Empty unless the school raised portfolio.max_visibility to SCHOOL")
+			summary = "APPROVED items whose effective visibility is SCHOOL, for the school's ACTIVE students and staff (guardians of other children never see it). Empty unless the school raised portfolio.max_visibility to SCHOOL. Work of a student who is no longer ACTIVE in the school is left out for every caller unless portfolio.showcase.include_withdrawn is on")
 	public CursorPage<PortfolioItemView> schoolGallery(@PathVariable UUID schoolId, @RequestParam(required = false) String cursor,
 			@RequestParam(required = false) Integer limit) {
 		return this.queries.schoolGallery(CurrentUser.require(), schoolId, cursor, limit);
@@ -82,7 +82,7 @@ public class PortfolioListController {
 
 	@GetMapping(SCHOOL + "/classes/{classId}/portfolio/featured")
 	@Operation(operationId = "listClassPortfolioFeatured",
-			summary = "The class's showcase (M20): APPROVED items of the class that a reviewer featured, whose effective visibility is CLASS or SCHOOL, for the class's students and teachers (BASIC student data only). A feature never widens an audience. 403 portfolio.full_disabled while the full portfolio is off")
+			summary = "The class's showcase (M20): APPROVED items of the class that a reviewer featured, whose effective visibility is CLASS or SCHOOL, for the class's students and teachers (BASIC student data only). A feature never widens an audience. 403 portfolio.full_disabled while the full portfolio is off. Work of a student who is no longer ACTIVE in the school is left out for every caller unless portfolio.showcase.include_withdrawn is on")
 	public CursorPage<PortfolioItemView> classFeatured(@PathVariable UUID schoolId, @PathVariable UUID classId,
 			@RequestParam(required = false) String cursor, @RequestParam(required = false) Integer limit) {
 		return this.queries.classFeatured(CurrentUser.require(), schoolId, classId, cursor, limit);
@@ -90,7 +90,7 @@ public class PortfolioListController {
 
 	@GetMapping(SCHOOL + "/portfolio/featured")
 	@Operation(operationId = "listSchoolPortfolioFeatured",
-			summary = "The school's showcase (M20): APPROVED items featured for the school (by holders of school.portfolios.review) whose effective visibility is SCHOOL, for the school's ACTIVE students and staff (never guardians of other children). 403 portfolio.full_disabled while the full portfolio is off")
+			summary = "The school's showcase (M20): APPROVED items featured for the school (by holders of school.portfolios.review) whose effective visibility is SCHOOL, for the school's ACTIVE students and staff (never guardians of other children). 403 portfolio.full_disabled while the full portfolio is off. Work of a student who is no longer ACTIVE in the school is left out for every caller unless portfolio.showcase.include_withdrawn is on")
 	public CursorPage<PortfolioItemView> schoolFeatured(@PathVariable UUID schoolId, @RequestParam(required = false) String cursor,
 			@RequestParam(required = false) Integer limit) {
 		return this.queries.schoolFeatured(CurrentUser.require(), schoolId, cursor, limit);
