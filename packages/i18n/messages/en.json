@@ -3035,6 +3035,25 @@
         "takeBackTitle": "Take back the mark for {name}?",
         "takeBackBody": "The student can hand in work again."
       }
+    },
+    "grading": {
+      "entry": {
+        "title": "My results",
+        "body": "The results your teachers have published."
+      },
+      "child": {
+        "open": "{name}'s results"
+      },
+      "offline": {
+        "title": "You need a connection",
+        "body": "Marks are not kept on the phone. Connect to the internet to see them."
+      },
+      "gone": {
+        "title": "Not available",
+        "body": "This is not available to you."
+      },
+      "tryAgain": "Please try again.",
+      "more": "Show more"
     }
   },
   "schoolPicker": {
