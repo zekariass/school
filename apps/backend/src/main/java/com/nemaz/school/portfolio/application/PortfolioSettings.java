@@ -30,6 +30,11 @@ public class PortfolioSettings {
 
 	static final String GUARDIAN_COMMENTS = "portfolio.comments.guardians_enabled";
 
+	/** t1 portfolio (M20): collections, formal feedback with rubrics, objective tags and showcases (default off). */
+	static final String FULL = "portfolio.full.enabled";
+
+	private static final String CURRICULUM_FEATURE = "curriculum";
+
 	private final SettingsService settings;
 
 	private final FeatureService features;
@@ -41,6 +46,16 @@ public class PortfolioSettings {
 
 	public boolean featureEnabled(UUID schoolId) {
 		return this.features.isEnabled(FEATURE, schoolId);
+	}
+
+	/** The M20 parts of portfolios are switched on for the school (the setting, on top of the {@code portfolio} feature). */
+	public boolean fullEnabled(UUID schoolId) {
+		return featureEnabled(schoolId) && this.settings.getBoolean(FULL, SettingScope.school(schoolId));
+	}
+
+	/** The school has the curriculum feature (objective tags are shown and written only then). */
+	public boolean curriculumEnabled(UUID schoolId) {
+		return this.features.isEnabled(CURRICULUM_FEATURE, schoolId);
 	}
 
 	public boolean studentCreate(UUID schoolId) {

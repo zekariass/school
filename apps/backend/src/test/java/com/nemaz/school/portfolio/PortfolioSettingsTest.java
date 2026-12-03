@@ -20,7 +20,8 @@ class PortfolioSettingsTest extends PortfolioTestSupport {
 		}
 		List<Setting> expected = List.of(new Setting("portfolio.student_create.enabled", "false"), new Setting("portfolio.max_visibility", "\"GUARDIANS\""),
 				new Setting("portfolio.assistants_can_capture", "false"), new Setting("portfolio.notify_guardians", "true"),
-				new Setting("portfolio.share_to_story.enabled", "false"), new Setting("portfolio.comments.guardians_enabled", "true"));
+				new Setting("portfolio.share_to_story.enabled", "false"), new Setting("portfolio.comments.guardians_enabled", "true"),
+				new Setting("portfolio.full.enabled", "false"));
 		for (Setting s : expected) {
 			assertThat(this.jdbc.queryForObject("select default_value::text from setting_definitions where key = ?", String.class, s.key()))
 				.as(s.key()).isEqualTo(s.defaultValue());
@@ -43,7 +44,8 @@ class PortfolioSettingsTest extends PortfolioTestSupport {
 				String.class)).doesNotContain("SCHOOL_FREE").contains("SCHOOL_BASIC");
 		// the notification types of portfolios exist
 		assertThat(this.jdbc.queryForList("select code from notification_types where code like 'PORTFOLIO_%' order by 1", String.class))
-			.containsExactly("PORTFOLIO_COMMENT", "PORTFOLIO_NEW_ITEM", "PORTFOLIO_REVIEWED", "PORTFOLIO_SUBMITTED");
+			.containsExactly("PORTFOLIO_COLLECTION_REVIEWED", "PORTFOLIO_COLLECTION_SUBMITTED", "PORTFOLIO_COMMENT", "PORTFOLIO_FEEDBACK",
+					"PORTFOLIO_NEW_ITEM", "PORTFOLIO_REVIEWED", "PORTFOLIO_SUBMITTED");
 	}
 
 }

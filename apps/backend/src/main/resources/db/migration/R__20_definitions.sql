@@ -243,6 +243,10 @@ from (values
   ('portfolio.comments.guardians_enabled', 'portfolio',
    '{"type": "boolean"}', 'true',
    'Guardians may leave encouraging comments on their child''s approved portfolio items'),
+  -- t1 portfolio (M20)
+  ('portfolio.full.enabled', 'portfolio',
+   '{"type": "boolean"}', 'false',
+   'The full portfolio: students curate collections that a teacher approves, teachers give formal feedback with rubrics and tag items with learning objectives, and featured work is shown in the class and school showcases (off until a school turns it on; students still need portfolio.student_create.enabled to curate)'),
   -- t2 timetable (M37a)
   ('timetable.notify_guardians', 'timetable',
    '{"type": "boolean"}', 'true',

@@ -15,9 +15,16 @@
  * are deferred; sharing to the class story is deferred (the endpoint answers 422).</li>
  * <li><b>Text</b> (title, reflection, notes, comments) is plain text and never appears in logs, events, audit metadata or
  * notifications.</li>
+ * <li><b>The full portfolio (M20, shipped off behind {@code portfolio.full.enabled})</b>: collections a student curates and a teacher approves
+ * ({@code PortfolioAudience.viewableCollection}, {@code PortfolioCollectionWorkflow}), formal teacher feedback with rubrics of the gradebook
+ * through {@link com.nemaz.school.grading.RubricCatalog} ({@code PortfolioFeedbackService}), learning-objective tags through
+ * {@link com.nemaz.school.curriculum.CurriculumTagging} ({@code PortfolioTagPolicy}), and featured work with class and school showcases. The rules
+ * are P10 to P13 of the rule book and the README of this package.</li>
  * </ul>
  * Other modules use the events of this package ({@link com.nemaz.school.portfolio.PortfolioItemSubmitted},
- * {@link com.nemaz.school.portfolio.PortfolioItemReviewed}, {@link com.nemaz.school.portfolio.PortfolioCommentPosted}), which carry ids only.
+ * {@link com.nemaz.school.portfolio.PortfolioItemReviewed}, {@link com.nemaz.school.portfolio.PortfolioCommentPosted},
+ * {@link com.nemaz.school.portfolio.PortfolioCollectionSubmitted}, {@link com.nemaz.school.portfolio.PortfolioCollectionReviewed},
+ * {@link com.nemaz.school.portfolio.PortfolioFeedbackGiven}), which carry ids only.
  */
 @ApplicationModule(displayName = "Portfolio")
 package com.nemaz.school.portfolio;
