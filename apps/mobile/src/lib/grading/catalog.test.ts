@@ -31,8 +31,11 @@ function leaves(tree: Tree, path = ''): [string, string][] {
   return Object.entries(tree).flatMap(([key, value]) => (typeof value === 'string' ? [[`${path}${key}`, value] as [string, string]] : leaves(value, `${path}${key}.`)));
 }
 
-/** The catalogs the grading screens read: their own `mobile.grading.*` and what they share with the web. */
-const files = [...ROOTS.flatMap(sources), join(SRC, 'app', 'child', '[studentId].tsx')];
+/**
+ * The catalogs the grading screens read (their own `mobile.grading.*` and what they share with the web), in the grading folders
+ * and in the two entry points outside them: the guardian's child page and the class page.
+ */
+const files = [...ROOTS.flatMap(sources), join(SRC, 'app', 'child', '[studentId].tsx'), join(SRC, 'app', 'class', '[classId]', 'index.tsx')];
 const used = new Set<string>();
 for (const file of files) {
   for (const match of readFileSync(file, 'utf8').matchAll(/'((?:mobile\.grading|family\.grading|school\.grading|common)\.[A-Za-z0-9_.]*[A-Za-z0-9_])'/g)) used.add(match[1]!);

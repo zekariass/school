@@ -3053,7 +3053,25 @@
         "body": "This is not available to you."
       },
       "tryAgain": "Please try again.",
-      "more": "Show more"
+      "more": "Show more",
+      "teacher": {
+        "open": "Marks",
+        "title": "Marks",
+        "assessment": "Assessment",
+        "webNote": "Creating assessments, period grades and marklists is done on the web.",
+        "empty": "No assessments yet. Create them on the web.",
+        "readOnly": "You cannot change these marks now.",
+        "editHint": "Opens the mark of this student.",
+        "save": "Save",
+        "saveNext": "Save and go to the next student",
+        "nothingToSave": "There is nothing to save.",
+        "offlineSave": "No connection. Nothing was saved. Keep this open and try again.",
+        "offlinePublish": "No connection. Nothing was published.",
+        "discardTitle": "Discard what you typed?",
+        "discardBody": "This mark has not been saved.",
+        "keepEditing": "Keep editing",
+        "discard": "Discard"
+      }
     },
     "quizzes": {
       "entry": {
