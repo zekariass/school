@@ -10,8 +10,8 @@ import { PointsProvider } from "@/components/points/points-provider";
 import { IssuedCodesProvider } from "@/components/school/issued-codes-context";
 import { SchoolProvider } from "@/components/school/school-context";
 import { roleNamesForSchool } from "@/lib/roles";
-import { canManageGrading, canOpenLibrary, canOpenTimetable, isStudentOnly, navItems, schoolAccess, SP } from "@/lib/school/access";
-import { getCurriculumEnabled, getGradingManageEnabled, getLibraryEnabled, getTimetableEnabled, getWorkspaceSchool, requireSession } from "@/lib/server/dal";
+import { canManageGrading, canOpenLessonPlans, canOpenLibrary, canOpenTimetable, isStudentOnly, navItems, schoolAccess, SP } from "@/lib/school/access";
+import { getCurriculumEnabled, getGradingManageEnabled, getLessonPlansMenu, getLibraryEnabled, getTimetableEnabled, getWorkspaceSchool, requireSession } from "@/lib/server/dal";
 
 export default function SchoolLayout({ children, params }: LayoutProps<"/[locale]/s/[school]">) {
   // `school` is runtime data (not in generateStaticParams), so it's read inside
@@ -40,6 +40,9 @@ async function Workspace({
 
   // The timetable ships off: its menu item needs the school's own answer (only asked of people who could open it).
   const timetableEnabled = canOpenTimetable(access) ? await getTimetableEnabled(school.id) : false;
+
+  // Lesson planning ships off: the school's own answer says whether this person has anything to do there.
+  const lessonPlansEnabled = canOpenLessonPlans(access) ? await getLessonPlansMenu(school.id) : false;
 
   // The library ships off too: asked of the people who could open it, and any answer but success is "no menu item".
   const libraryEnabled = canOpenLibrary(access) ? await getLibraryEnabled(school.id) : false;
@@ -70,7 +73,7 @@ async function Workspace({
                 <SchoolShell
                   slug={school.slug}
                   schoolName={school.name}
-                  items={navItems(access, { timetableEnabled, libraryEnabled, gradingEnabled, curriculumEnabled })}
+                  items={navItems(access, { timetableEnabled, lessonPlansEnabled, libraryEnabled, gradingEnabled, curriculumEnabled })}
                   user={{ name: me.displayName, detail: roles.join(", ") || undefined }}
                 >
                   {children}

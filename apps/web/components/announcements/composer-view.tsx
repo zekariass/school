@@ -52,6 +52,7 @@ import { AudienceBuilder } from "./audience-builder";
 import { PublishDialog, type PublishMode } from "./publish-dialog";
 import { useAnnouncementCapabilities, useRefreshAnnouncements } from "./use-announcements";
 import { pageContainerClass } from "@/components/school/page-header";
+import { FormCard } from "@/components/school/form-card";
 
 /**
  * `/s/{slug}/announcements/new` and `.../{id}/edit`: loads what the caller may write (`capabilities`) and, when editing,
@@ -433,21 +434,6 @@ function ComposerForm({
         />
       ) : null}
     </form>
-  );
-}
-
-/** One numbered step of the composer: a card with a round number and the step's title. */
-function FormCard({ step, title, children }: { step: number; title: string; children: React.ReactNode }) {
-  return (
-    <section aria-label={title} className="flex flex-col gap-4 rounded-3xl border bg-card p-5 shadow-xs sm:p-6">
-      <h2 className="flex items-center gap-3 text-lg font-extrabold">
-        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-          {step}
-        </span>
-        {title}
-      </h2>
-      {children}
-    </section>
   );
 }
 

@@ -267,7 +267,8 @@
     "idcard": "የመታወቂያ ካርድ",
     "curriculum": "ሥርዓተ ትምህርት",
     "dataGovernance": "የመረጃ አስተዳደር",
-    "quizzes": "አጭር ፈተናዎች"
+    "quizzes": "አጭር ፈተናዎች",
+    "lessonPlans": "የትምህርት ዕቅዶች"
   },
   "locale": {
     "label": "ቋንቋ"
@@ -3035,6 +3036,67 @@
         "takeBackTitle": "የ{name} ምልክት ይመለስ?",
         "takeBackBody": "ተማሪው ሥራውን እንደገና ማስረከብ ይችላል።"
       }
+    },
+    "grading": {
+      "entry": {
+        "title": "ውጤቶቼ",
+        "body": "መምህራንዎ ያሳተሟቸው ውጤቶች።"
+      },
+      "child": {
+        "open": "የ{name} ውጤቶች"
+      },
+      "offline": {
+        "title": "ግንኙነት ያስፈልጋል",
+        "body": "ውጤቶች በስልኩ ላይ አይቀመጡም። ለማየት ከበይነመረብ ጋር ይገናኙ።"
+      },
+      "gone": {
+        "title": "አይገኝም",
+        "body": "ይህን ማየት አይችሉም።"
+      },
+      "tryAgain": "እባክዎ እንደገና ይሞክሩ።",
+      "more": "ተጨማሪ አሳይ",
+      "teacher": {
+        "open": "ነጥቦች",
+        "title": "ነጥቦች",
+        "assessment": "ምዘና",
+        "webNote": "ምዘናዎችን መፍጠር፣ የጊዜ ውጤቶችና የነጥብ ዝርዝሮች በድረ ገጽ ላይ ይከናወናሉ።",
+        "empty": "እስካሁን ምዘና የለም። በድረ ገጽ ላይ ይፍጠሩ።",
+        "readOnly": "እነዚህን ነጥቦች አሁን መቀየር አይችሉም።",
+        "editHint": "የዚህን ተማሪ ነጥብ ይከፍታል።",
+        "save": "አስቀምጥ",
+        "saveNext": "አስቀምጥና ወደ ቀጣዩ ተማሪ እለፍ",
+        "nothingToSave": "የሚቀመጥ ነገር የለም።",
+        "offlineSave": "ግንኙነት የለም። ምንም አልተቀመጠም። ይህን ክፍት አድርገው እንደገና ይሞክሩ።",
+        "offlinePublish": "ግንኙነት የለም። ምንም አልታተመም።",
+        "discardTitle": "የጻፉት ይጥፋ?",
+        "discardBody": "ይህ ነጥብ አልተቀመጠም።",
+        "keepEditing": "ማስተካከል ቀጥል",
+        "discard": "አጥፋ"
+      }
+    },
+    "quizzes": {
+      "entry": {
+        "title": "ፈተናዎች",
+        "body": "መምህራንዎ ለክፍሎችዎ የሰጧቸው አጫጭር ፈተናዎች።"
+      },
+      "offline": {
+        "title": "ግንኙነት ያስፈልጋል",
+        "body": "ፈተናው የሚወሰደው በበይነመረብ ሲሆን ከእሱ ምንም በስልኩ ላይ አይቀመጥም።",
+        "start": "ግንኙነት የለም። ፈተናው አልተጀመረም።",
+        "submit": "ግንኙነት የለም። ፈተናዎ አልተረከበም።"
+      },
+      "gone": {
+        "title": "አይገኝም",
+        "body": "ይህን ፈተና ማየት አይችሉም።"
+      },
+      "attempt": {
+        "offline": "ግንኙነት የለም። እንደገና እስኪገናኙ ድረስ መልሶችዎ አይቀመጡም። ይህን ገጽ ክፍት ያድርጉት።",
+        "leaveBody": "አሁን ከወጡ ያልተቀመጡት መልሶች ይጠፋሉ።",
+        "stay": "ቆይ",
+        "leave": "ለማንኛውም ውጣ"
+      },
+      "tryAgain": "እባክዎ እንደገና ይሞክሩ።",
+      "more": "ተጨማሪ አሳይ"
     }
   },
   "schoolPicker": {
@@ -9597,7 +9659,9 @@
         "discounts": "ቅናሾች",
         "items": "የክፍያ ዓይነቶች",
         "plans": "የክፍያ እቅዶች",
-        "roles": "የፋይናንስ ቡድን"
+        "roles": "የፋይናንስ ቡድን",
+        "payments": "የተቀበሉ ክፍያዎች",
+        "receipts": "ደረሰኞች"
       },
       "invoiceStatus": {
         "DRAFT": "ረቂቅ",
@@ -9685,7 +9749,9 @@
           "DUPLICATE": "ተደጋግሞ የወጣ",
           "WITHDRAWN": "ተማሪው ለቋል",
           "OTHER": "ሌላ ምክንያት"
-        }
+        },
+        "recordPayment": "ክፍያ መዝግብ",
+        "studentReceipts": "የዚህን ተማሪ ደረሰኞች ተመልከት"
       },
       "statement": {
         "back": "ወደ መጠየቂያዎች ተመለስ",
@@ -9706,7 +9772,9 @@
           "paid": "የተከፈለ",
           "balance": "ቀሪ ሂሳብ",
           "status": "ሁኔታ"
-        }
+        },
+        "recordPayment": "ክፍያ መዝግብ",
+        "receipts": "ደረሰኞች"
       },
       "items": {
         "intro": "ትምህርት ቤቱ የሚያስከፍላቸው ነገሮች። ዋጋ መቀየር ቀደም ሲል የወጣን መጠየቂያ አይቀይርም።",
@@ -10115,6 +10183,182 @@
           "person": "ሰው",
           "pick": "ይምረጡ",
           "role": "ሚና"
+        }
+      },
+      "methods": {
+        "ONLINE": "በመስመር ላይ የተከፈለ",
+        "CASH": "ጥሬ ገንዘብ",
+        "CHEQUE": "ቼክ",
+        "BANK_DEPOSIT_SLIP": "የባንክ ገቢ ደረሰኝ"
+      },
+      "paymentStatus": {
+        "PENDING": "ማረጋገጫ በመጠባበቅ ላይ",
+        "VERIFIED": "የተረጋገጠ",
+        "REJECTED": "ውድቅ የተደረገ",
+        "VOIDED": "ዋጋ ቢስ የተደረገ"
+      },
+      "receiptStatus": {
+        "ISSUED": "የሚሰራ",
+        "VOIDED": "ዋጋ ቢስ የተደረገ"
+      },
+      "payments": {
+        "intro": "ትምህርት ቤቱ የተቀበላቸው ጥሬ ገንዘብ፣ ቼኮች እና የባንክ ገቢ ደረሰኞች። እያንዳንዱ የሚቆጠረው ሁለተኛ ሰው ካረጋገጠው በኋላ ብቻ ነው።",
+        "record": "ክፍያ መዝግብ",
+        "filters": {
+          "status": "ሁኔታ",
+          "all": "ማንኛውም ሁኔታ",
+          "clearStudent": "ሁሉንም ተማሪዎች አሳይ"
+        },
+        "columns": {
+          "received": "የተቀበለበት",
+          "student": "ተማሪ",
+          "method": "ዘዴ",
+          "amount": "መጠን",
+          "recordedBy": "የመዘገበው",
+          "status": "ሁኔታ",
+          "actions": "እርምጃዎች"
+        },
+        "open": "ክፈት",
+        "openNamed": "የ{name} ክፍያ ክፈት",
+        "loadFailed": "ክፍያዎችን መጫን አልተቻለም።",
+        "empty": "እዚህ ምንም ክፍያ የለም።",
+        "emptyPending": "ማረጋገጫ የሚጠባበቅ ነገር የለም።"
+      },
+      "payment": {
+        "back": "ወደ ክፍያዎች ተመለስ",
+        "loadFailed": "ይህንን ክፍያ መጫን አልተቻለም።",
+        "pendingNote": "እስካሁን ለማንኛውም መጠየቂያ አልተተገበረም። ሁለተኛ ሰው ያረጋግጠዋል ወይም ውድቅ ያደርገዋል።",
+        "singlePerson": "ትምህርት ቤቱ ስለሚፈቅድ ይህንን ክፍያ የመዘገበውም የወሰነውም አንድ ሰው ነው። ለግምገማ ምልክት ተደርጎበታል።",
+        "receivedOn": "የተቀበለበት ቀን",
+        "reference": "የቼክ ወይም የደረሰኝ ቁጥር",
+        "noReference": "የለም",
+        "invoice": "መጠየቂያ",
+        "openInvoice": "መጠየቂያውን ክፈት",
+        "oldestFirst": "መጀመሪያ የቆዩት ክፍት መጠየቂያዎች",
+        "allowCredit": "ትርፉን እንደ ተቀማጭ ሂሳብ አስቀምጥ",
+        "yes": "አዎ",
+        "no": "አይ",
+        "recordedBy": "የመዘገበው",
+        "verifiedAt": "የተረጋገጠው",
+        "rejectedAt": "ውድቅ የተደረገው",
+        "voidedAt": "ዋጋ ቢስ የተደረገው",
+        "seeReceipt": "ደረሰኙን ተመልከት",
+        "verify": "አረጋግጥ",
+        "verifyTitle": "ይህ ክፍያ ይረጋገጥ?",
+        "verifyBody": "ከ{name} {amount} በእርግጥ መድረሱን ያረጋግጡ። ከዚያ ለመጠየቂያዎች ይተገበራል እና ደረሰኝ ይወጣል። መመለስ የሚቻለው ዋጋ ቢስ በማድረግ ብቻ ነው።",
+        "verifyDone": "ክፍያው ተረጋግጦ ደረሰኝ ወጥቷል።",
+        "reject": "ውድቅ አድርግ",
+        "rejectTitle": "ይህ ክፍያ ውድቅ ይደረግ?",
+        "rejectBody": "ምንም ገንዘብ አይተገበርም። መዝገቡ ከምክንያቱ ጋር ይቆያል።",
+        "rejectDone": "ክፍያው ውድቅ ተደርጓል።",
+        "void": "ዋጋ ቢስ አድርግ",
+        "voidTitle": "ይህ ክፍያ ዋጋ ቢስ ይደረግ?",
+        "voidBody": "የከፈለው ይቀለበሳል፤ ደረሰኙም ዋጋ ቢስ ይሆናል። ታሪኩ ይቆያል።",
+        "voidDone": "ክፍያው ዋጋ ቢስ ተደርጓል።",
+        "reason": "ምክንያት",
+        "pickReason": "ምክንያት ይምረጡ",
+        "saveFailed": "ይህንን ደረጃ ማጠናቀቅ አልተቻለም።",
+        "rejectionReasons": {
+          "NOT_RECEIVED": "ገንዘቡ አልደረሰም",
+          "WRONG_AMOUNT": "የተሳሳተ መጠን",
+          "WRONG_STUDENT": "የተሳሳተ ተማሪ",
+          "DUPLICATE": "ሁለት ጊዜ ተመዝግቧል",
+          "OTHER": "ሌላ ምክንያት"
+        },
+        "voidReasons": {
+          "ERROR": "በስህተት ተመዝግቧል",
+          "DUPLICATE": "ሁለት ጊዜ ተመዝግቧል",
+          "WRONG_STUDENT": "የተሳሳተ ተማሪ",
+          "BOUNCED": "ቼኩ ተመላሽ ሆኗል",
+          "RETURNED": "ገንዘቡ ተመልሷል",
+          "OTHER": "ሌላ ምክንያት"
+        }
+      },
+      "desk": {
+        "back": "ወደ ክፍያዎች ተመለስ",
+        "title": "ክፍያ መዝግብ",
+        "intro": "ትምህርት ቤቱ የተቀበለውን ገንዘብ ያስገቡ። ከመቆጠሩ በፊት ሁለተኛ ሰው ያረጋግጠዋል።",
+        "student": "ተማሪ",
+        "fromInvoice": "የተማሪውን መጠየቂያ ከፍተው እዚያ ክፍያ መዝግብ መምረጥም ይችላሉ።",
+        "openInvoices": "መጠየቂያዎችን ክፈት",
+        "changeStudent": "ተማሪ ቀይር",
+        "loadFailed": "የዚህን ተማሪ ክፍያዎች መጫን አልተቻለም።",
+        "openBalance": "ክፍት ቀሪ ሂሳብ፦ {amount}",
+        "noInvoices": "ይህ ተማሪ መጠየቂያ የለውም።",
+        "creditHeld": "የተያዘ ተቀማጭ፦ {amount}",
+        "invoice": "መጠየቂያ",
+        "oldestFirst": "መጀመሪያ የቆዩት ክፍት መጠየቂያዎች",
+        "invoiceOption": "{number}፦ {amount} ክፍት፣ የመክፈያ ቀን {date}",
+        "method": "ዘዴ",
+        "amount": "የተቀበለው መጠን ({currency})",
+        "amountHint": "በትክክል የተሰጠውን ያስገቡ፣ ለምሳሌ 1250.50።",
+        "receivedOn": "የተቀበለበት ቀን",
+        "reference": "የቼክ ወይም የደረሰኝ ቁጥር",
+        "referenceHint": "አማራጭ።",
+        "allowCredit": "ከክፍቱ መጠን በላይ የሆነውን እንደ ተቀማጭ አስቀምጥ",
+        "allowCreditHint": "ያለዚህ ከክፍቱ በላይ የሆነ መጠን አይቀበልም።",
+        "review": "አረጋግጠህ መዝግብ",
+        "confirmTitle": "ይህ ክፍያ ይመዝገብ?",
+        "confirmBody": "{amount}፣ {method}፣ በ{date} የተቀበለ፣ ለ{name}። መጠየቂያ፦ {invoice}። ከመቆጠሩ በፊት ሌላ ሰው ማረጋገጥ አለበት።",
+        "confirm": "መዝግብ",
+        "failed": "መመዝገቡን ማረጋገጥ አልቻልንም። በተመሳሳይ ዝርዝር እንደገና መመዝገብ ደህንነቱ የተጠበቀ ነው፤ ሁለት ጊዜ አይመዘገብም።",
+        "done": "ተመዝግቧል። ሁለተኛ ሰው እስኪያረጋግጠው ይጠባበቃል።",
+        "openPayment": "ክፍያውን ክፈት",
+        "another": "ሌላ መዝግብ",
+        "errors": {
+          "required": "ይህ መሞላት አለበት።",
+          "amount": "እንደ 1250.50 ያለ መጠን ያስገቡ።",
+          "date": "ትክክለኛ ቀን ያስገቡ።",
+          "future": "ይህ ቀን ወደፊት ሊሆን አይችልም።",
+          "tooLong": "ቢበዛ 60 ፊደላት ይጠቀሙ።"
+        }
+      },
+      "receipts": {
+        "intro": "ትምህርት ቤቱ ያወጣቸው ሁሉም ደረሰኞች። ዋጋ ቢስ የተደረገ ደረሰኝም ይዘረዘራል።",
+        "filters": {
+          "status": "ሁኔታ",
+          "all": "ማንኛውም ሁኔታ",
+          "clearStudent": "ሁሉንም ተማሪዎች አሳይ"
+        },
+        "columns": {
+          "number": "ደረሰኝ",
+          "issued": "የወጣበት",
+          "student": "ተማሪ",
+          "method": "ዘዴ",
+          "amount": "መጠን",
+          "status": "ሁኔታ"
+        },
+        "loadFailed": "ደረሰኞችን መጫን አልተቻለም።",
+        "empty": "እስካሁን ደረሰኝ የለም።"
+      },
+      "receipt": {
+        "back": "ወደ ደረሰኞች ተመለስ",
+        "title": "ደረሰኝ {number}",
+        "loadFailed": "ይህንን ደረሰኝ መጫን አልተቻለም።",
+        "issued": "የወጣው {date}",
+        "line": "የተከፈለለት",
+        "amount": "መጠን",
+        "invoiceLine": "መጠየቂያ {number}",
+        "installmentLine": "መጠየቂያ {number}፣ ክፍል {installment}",
+        "creditLine": "እንደ ተቀማጭ የተያዘ",
+        "allocated": "ለመጠየቂያዎች የተተገበረ",
+        "credit": "እንደ ተቀማጭ የተያዘ",
+        "received": "የተቀበለው መጠን",
+        "voided": "ይህ ደረሰኝ በ{date} ዋጋ ቢስ ተደርጓል።",
+        "voidedNoDate": "ይህ ደረሰኝ ዋጋ ቢስ ተደርጓል።",
+        "voidReason": "ምክንያት፦ {reason}።",
+        "openPayment": "የተመዘገበውን ክፍያ ክፈት",
+        "fingerprint": "የደረሰኙ መለያ አሻራ፦ {value}"
+      },
+      "credit": {
+        "title": "ተቀማጭ ሂሳብ",
+        "none": "ይህ ተማሪ ተቀማጭ የለውም።",
+        "balance": "የተያዘ ተቀማጭ፦ {amount}",
+        "note": "ተቀማጭን ለመጠየቂያ መተግበር ወይም መመለስ ገና አይቻልም።",
+        "loadFailed": "ተቀማጩን መጫን አልተቻለም።",
+        "kinds": {
+          "OVERPAYMENT": "ከሚገባው በላይ የተከፈለ",
+          "REVERSAL": "የተቀለበሰ"
         }
       }
     },
@@ -12368,6 +12612,244 @@
         "pointsInvalid": "ከ0 እስከ {max} ያስገቡ፣ ቢበዛ ሁለት አስርዮሽ።",
         "pointsMissing": "ለዚህ መልስ ነጥብ ያስገቡ።"
       }
+    },
+    "lessonPlans": {
+      "page": {
+        "title": "የትምህርት ዕቅዶች",
+        "subtitle": "ለግምገማ የሚቀርቡ የዓመት፣ የወሰነ ትምህርት፣ የሳምንት እና የቀን ዕቅዶች።",
+        "newPlan": "አዲስ ዕቅድ",
+        "planWeek": "የዚህን ሳምንት አቅድ"
+      },
+      "gate": {
+        "loadFailed": "የትምህርት ዕቅድ መኖሩን ማረጋገጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        "off": "የትምህርት ዕቅድ ለዚህ ትምህርት ቤት ገና አልበራም።"
+      },
+      "tabs": {
+        "label": "የትኞቹ ዕቅዶች እንደሚታዩ",
+        "mine": "የእኔ ዕቅዶች",
+        "review": "ለግምገማ",
+        "all": "ሁሉም ዕቅዶች"
+      },
+      "levels": {
+        "ANNUAL": "የዓመት",
+        "TERM": "የወሰነ ትምህርት",
+        "WEEKLY": "የሳምንት",
+        "DAILY": "የቀን"
+      },
+      "statuses": {
+        "DRAFT": "ረቂቅ",
+        "SUBMITTED": "ግምገማ በመጠበቅ ላይ",
+        "CHANGES_REQUESTED": "ለውጥ ተጠይቋል",
+        "APPROVED": "ጸድቋል",
+        "ARCHIVED": "ተቀምጧል (ማህደር)"
+      },
+      "list": {
+        "level": "የዕቅድ ዓይነት",
+        "anyLevel": "ማንኛውም ዓይነት",
+        "status": "ሁኔታ",
+        "anyStatus": "ማንኛውም ሁኔታ",
+        "class": "ክፍል",
+        "anyClass": "ማንኛውም ክፍል",
+        "failed": "ዕቅዶቹን መጫን አልቻልንም።",
+        "emptyFiltered": "ከእነዚህ ማጣሪያዎች ጋር የሚስማማ ዕቅድ የለም። ሌላ ማጣሪያ ይምረጡ።",
+        "emptyReview": "የእርስዎን ግምገማ የሚጠብቅ ነገር የለም።",
+        "emptyMineCreate": "ገና ዕቅድ የለዎትም። አዲስ ዕቅድ ይጀምሩ ወይም ከጊዜ ሰሌዳዎ የዚህን ሳምንት የቀን ዕቅዶች ያዘጋጁ።",
+        "emptyMine": "እዚህ የእርስዎ ዕቅድ የለም።",
+        "emptyAll": "ሊያነቡት የሚችሉት ዕቅድ ገና የለም።",
+        "weekOf": "ከ{date} ጀምሮ ያለው ሳምንት",
+        "by": "አዘጋጅ፦ {name}",
+        "revision": "እትም {number}",
+        "updated": "የተለወጠው {time}"
+      },
+      "sample": {
+        "notice": "ይህ የናሙና ቅጽ እንጂ ይፋዊ ቅጽ አይደለም። ትምህርት ቤትዎ ወይም የትምህርት ቢሮ የትኛውን ቅጽ እንደሚጠይቅ ያረጋግጡ።"
+      },
+      "create": {
+        "title": "አዲስ የትምህርት ዕቅድ",
+        "help": "ዕቅዱ ለምን እንደሆነ ይምረጡ። ክፍሎቹን ቀጥለው ይጽፋሉ።",
+        "submit": "ረቂቅ ፍጠር",
+        "failed": "ዕቅዱን መፍጠር አልቻልንም።",
+        "created": "ረቂቁ ተፈጥሯል።",
+        "level": "የዕቅድ ዓይነት",
+        "class": "ክፍል",
+        "subject": "የትምህርት ዓይነት",
+        "choose": "ይምረጡ",
+        "noClasses": "የሚያስተምሩት ንቁ ክፍል የለም፤ ስለዚህ የሚታቀድለት የለም።",
+        "noSubjects": "ይህ ክፍል ንቁ የትምህርት ዓይነት የለውም።",
+        "planTitle": "ርዕስ",
+        "term": "ወሰነ ትምህርት",
+        "week": "ሳምንት",
+        "weekRange": "ከሰኞ {from} እስከ እሑድ {to}",
+        "weekHint": "ከሳምንቱ ማንኛውንም ቀን ይምረጡ።",
+        "date": "ቀን",
+        "parent": "የሚገኝበት ዕቅድ ({level})",
+        "noParent": "ከበላዩ ዕቅድ የለም",
+        "template": "ቅጽ",
+        "templateLoading": "ቅጾች እየተጫኑ ነው…",
+        "noTemplate": "ለዚህ የዕቅድ ዓይነት ገና ቅጽ የለም።",
+        "sampleOption": "{name} (ናሙና)"
+      },
+      "week": {
+        "title": "የዚህን ሳምንት አቅድ",
+        "help": "በታተመው የጊዜ ሰሌዳ ላይ ከሚመሯቸው ትምህርቶች ዕቅድ ለሌላቸው ለእያንዳንዱ ባዶ የቀን ረቂቅ ያዘጋጃል።",
+        "submit": "ረቂቆችን አዘጋጅ",
+        "done": "ተጠናቋል",
+        "failed": "ረቂቆቹን ማዘጋጀት አልቻልንም።",
+        "week": "ሳምንት",
+        "weekRange": "ከሰኞ {from} እስከ እሑድ {to}",
+        "weekHint": "ከሳምንቱ ማንኛውንም ቀን ይምረጡ።",
+        "noLessons": "በታተመው የጊዜ ሰሌዳ ላይ በዚያ ሳምንት የሚመሩት ትምህርት የለም።",
+        "summary": "አዲስ ረቂቆች፦ {created}። ዕቅድ የነበራቸው ትምህርቶች፦ {planned}። በዚያ ሳምንት የሚመሯቸው ትምህርቶች፦ {lessons}።"
+      },
+      "problems": {
+        "classRequired": "ክፍል ይምረጡ።",
+        "subjectRequired": "የትምህርት ዓይነት ይምረጡ።",
+        "titleRequired": "ለዕቅዱ ርዕስ ይስጡ።",
+        "titleTooLong": "ርዕሱ ቢበዛ {max} ፊደላት ሊሆን ይችላል።",
+        "periodRequired": "ወሰነ ትምህርት ይምረጡ።",
+        "weekRequired": "ሳምንት ይምረጡ።",
+        "dateRequired": "ቀን ይምረጡ።",
+        "tooLong": "በጣም ረዝሟል፦ ቢበዛ {max} ፊደላት።",
+        "activityDescription": "ሰዓት ያለውን እያንዳንዱን ተግባር ይግለጹ ወይም ረድፉን ያስወግዱ።",
+        "activityMinutes": "ደቂቃ ከ{min} እስከ {minutes} ያለ ሙሉ ቁጥር መሆን አለበት።",
+        "tooManyActivities": "ቢበዛ {max} ተግባራት።",
+        "commentRequired": "ምን መለወጥ እንዳለበት ይግለጹ።",
+        "commentTooLong": "አስተያየቱ ቢበዛ {max} ፊደላት ሊሆን ይችላል።"
+      },
+      "content": {
+        "empty": "አልተሞላም",
+        "emptyRequired": "ገና አልተሞላም (ለማስገባት ያስፈልጋል)",
+        "minutes": "{count} ደቂቃ",
+        "totalMinutes": "ጠቅላላ፦ {count} ደቂቃ"
+      },
+      "editor": {
+        "leaveWarning": "የጻፉት አልተቀመጠም። ሆኖም ይውጡ?",
+        "newRevisionNote": "ይህ ዕቅድ አስቀድሞ ገብቷል። ለውጥ ማስቀመጥ እንደገና ገብቶ መገምገም ያለበት አዲስ ረቂቅ እትም ይጀምራል።",
+        "learnerNote": "ስለ አንድ ተማሪ ማስታወሻ እዚህ አይጻፉ፤ ለዚህ የስብስብ ግብረ መልስ ይጠቀሙ።",
+        "about": "ስለ ዕቅዱ",
+        "planTitle": "ርዕስ",
+        "parent": "የሚገኝበት ዕቅድ ({level})",
+        "noParent": "ከበላዩ ዕቅድ የለም",
+        "currentParent": "አሁን የሚገኝበት ዕቅድ",
+        "required": "ለማስገባት ያስፈልጋል",
+        "sectionRefused": "ይህ ክፍል ተቀባይነት አላገኘም።",
+        "checkSections": "ምልክት የተደረገባቸውን ክፍሎች ያረጋግጡ።",
+        "save": "አስቀምጥ",
+        "saved": "ዕቅዱ ተቀምጧል።",
+        "cancel": "ይቅር",
+        "failed": "ዕቅዱን ማስቀመጥ አልቻልንም። የጻፉት አሁንም እዚህ አለ።",
+        "conflict": "እየጻፉ ሳለ ይህ ዕቅድ ሌላ ቦታ ተለውጧል። የጻፉት አሁንም እዚህ አለ። የትኛውን እንደሚያቆዩ ይምረጡ።",
+        "overwrite": "የእኔን ጽሑፍ በላዩ አስቀምጥ",
+        "useLatest": "አዲሱን ዕቅድ አሳይ",
+        "discardTitle": "የጻፉት ይጣል?",
+        "discardBody": "ያልተቀመጡ ለውጦችዎ ይጠፋሉ።",
+        "discard": "ጣል",
+        "activityDescription": "ተግባር {number}፦ ምን እንደሚከናወን",
+        "activityMinutes": "ተግባር {number}፦ ደቂቃ",
+        "minutesPlaceholder": "ደቂቃ",
+        "moveUp": "ተግባር {number}ን ወደ ላይ ውሰድ",
+        "moveDown": "ተግባር {number}ን ወደ ታች ውሰድ",
+        "removeActivity": "ተግባር {number}ን አስወግድ",
+        "addActivity": "ተግባር ጨምር",
+        "totalMinutes": "ጠቅላላ፦ {count} ደቂቃ",
+        "count": "ከ{max} ፊደላት {used}"
+      },
+      "detail": {
+        "failed": "ይህን ዕቅድ መጫን አልቻልንም።",
+        "back": "ሁሉም የትምህርት ዕቅዶች",
+        "edit": "አርትዕ",
+        "submit": "ለግምገማ አስገባ",
+        "submitted": "ዕቅዱ ገብቷል።",
+        "archive": "ወደ ማህደር",
+        "archived": "ዕቅዱ ወደ ማህደር ገብቷል።",
+        "delete": "ሰርዝ",
+        "deleted": "ዕቅዱ ተሰርዟል።",
+        "revision": "እትም {number}",
+        "format": "ቅጽ፦ {name}",
+        "parent": "የሚገኝበትን ዕቅድ ክፈት",
+        "weekOf": "ከ{date} ጀምሮ ያለው ሳምንት",
+        "by": "አዘጋጅ፦ {name}",
+        "actionFailed": "አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
+        "missing": "ከማስገባትዎ በፊት ይሙሉ፦ {sections}",
+        "newRevisionTitle": "አዲስ ረቂቅ እትም ይጀመር?",
+        "newRevisionSubmitted": "ይህ ዕቅድ ግምገማ እየጠበቀ ነው። ለውጥ ከግምገማ ወረፋው ያወጣውና አዲስ ረቂቅ እትም ይጀምራል፤ ያስገቡት እንዳለ ይቀመጣል። ሲጨርሱ እንደገና ያስገቡ።",
+        "newRevisionDecided": "ይህ ዕቅድ አስቀድሞ ተገምግሟል። ለውጥ አዲስ ረቂቅ እትም ይጀምራል፤ የተገመገመው እንዳለ ይቀመጣል፤ አዲሱ እትም እንደገና ገብቶ መገምገም አለበት።",
+        "newRevisionConfirm": "ለውጥ አድርግ",
+        "submitTitle": "ይህ ዕቅድ ይግባ?",
+        "submitBody": "ገምጋሚዎች አሁን ባለበት ሁኔታ ያዩታል። በኋላ ከለወጡት እንደገና ማስገባት አለብዎት።",
+        "archiveTitle": "ይህ ዕቅድ ወደ ማህደር ይግባ?",
+        "archiveBody": "ወደ ማህደር የገባ ዕቅድ ከዚህ በኋላ ሊለወጥ አይችልም። ይህ ሊቀለበስ አይችልም።",
+        "deleteTitle": "ይህ ዕቅድ ይሰረዝ?",
+        "deleteBody": "ይህ ዕቅድ ገብቶ አያውቅም። ለዘለቄታው ይወገዳል።"
+      },
+      "review": {
+        "title": "ግምገማ",
+        "help": "ውሳኔዎ ከላይ ስለሚታየው እትም {number} ነው።",
+        "newer": "አዲስ ገቢ ደርሷል። ከመወሰንዎ በፊት ከላይ ያንብቡት።",
+        "readNewer": "እትም {number}ን አንብቤዋለሁ",
+        "closed": "ይህ ዕቅድ ከዚህ በኋላ የእርስዎን ግምገማ አይጠብቅም። አስተያየትዎ ለመቅዳት አሁንም እዚህ አለ።",
+        "comment": "አስተያየት",
+        "commentHint": "ለውጥ ሲጠይቁ ያስፈልጋል። ቢበዛ {max} ፊደላት።",
+        "failed": "ውሳኔዎን ማስቀመጥ አልቻልንም። አስተያየትዎ አሁንም እዚህ አለ።",
+        "reload": "የቅርብ ጊዜውን እትም ጫን",
+        "approve": "አጽድቅ",
+        "requestChanges": "ለውጥ ጠይቅ",
+        "approveTitle": "ይህ ዕቅድ ይጽደቅ?",
+        "changesTitle": "ለውጥ ይጠየቅ?",
+        "decisionBody": "ስለ እትም {number} የሰጡት ውሳኔ ይመዘገባል፤ ሊመለስ አይችልም።",
+        "saved": "ውሳኔው ተቀምጧል።"
+      },
+      "history": {
+        "title": "ገቢዎች እና ግምገማዎች",
+        "none": "ይህ ዕቅድ ገና አልገባም።",
+        "revision": "እትም {number}",
+        "submittedAt": "የገባው {time}",
+        "open": "እትም {number}ን አንብብ",
+        "decidedBy": "{name}፣ {time}",
+        "decidedAt": "የተወሰነው {time}",
+        "dialogTitle": "እትም {number}",
+        "dialogHelp": "ልክ እንደገባው።",
+        "failed": "ይህን እትም መጫን አልቻልንም።",
+        "objectives": "የሥርዓተ ትምህርት ዓላማዎች",
+        "otherObjectives": "ከዕቅዱ ላይ የሌሉ ዓላማዎች፦ {count}",
+        "resources": "የቤተ መጻሕፍት ግብዓቶች",
+        "otherResources": "የማይታዩ ሌሎች ግብዓቶች፦ {count}"
+      },
+      "objectives": {
+        "title": "የሥርዓተ ትምህርት ዓላማዎች",
+        "edit": "ዓላማዎችን ይምረጡ",
+        "none": "የተመረጠ ዓላማ የለም።",
+        "loadFailed": "ዓላማዎቹን መጫን አልቻልንም።",
+        "dialogTitle": "የዚህ ዕቅድ ዓላማዎች",
+        "dialogHelp": "ትምህርቶቹ የሚሠሩባቸውን ይምረጡ።",
+        "saved": "ዓላማዎቹ ተቀምጠዋል።",
+        "failed": "ዓላማዎቹን ማስቀመጥ አልቻልንም።"
+      },
+      "resources": {
+        "title": "የቤተ መጻሕፍት ግብዓቶች",
+        "edit": "ግብዓቶችን አያይዝ",
+        "none": "የተያያዘ ግብዓት የለም።",
+        "saved": "ግብዓቶቹ ተቀምጠዋል።",
+        "failed": "ግብዓቶቹን ማስቀመጥ አልቻልንም።",
+        "dialogTitle": "የዚህ ዕቅድ ግብዓቶች",
+        "dialogHelp": "ማንበብ የሚችሏቸው እስከ {max} የቤተ መጻሕፍት ግብዓቶች።",
+        "chosen": "የተመረጡ፦ ከ{max} {count}",
+        "remove": "{title}ን አስወግድ",
+        "search": "በርዕስ ቤተ መጻሕፍቱን ይፈልጉ",
+        "searchHint": "ቢያንስ ሁለት ፊደላት ይጻፉ።",
+        "searching": "እየተፈለገ ነው…",
+        "searchFailed": "ቤተ መጻሕፍቱን መፈለግ አልቻልንም።",
+        "noResults": "ምንም አልተገኘም።",
+        "add": "ጨምር",
+        "added": "ተጨምሯል"
+      },
+      "settings": {
+        "module": "የትምህርት ዕቅድ",
+        "notifyOnReview": {
+          "title": "ዕቅድ ሲገመገም ለመምህራን አሳውቅ",
+          "description": "መልዕክቱ ትምህርት ቤቱን ብቻ ይጠቅሳል፤ ዕቅዱን፣ ውሳኔውን ወይም አስተያየቱን በጭራሽ አይጠቅስም።"
+        }
+      }
     }
   },
   "family": {
@@ -12817,7 +13299,74 @@
       "back": "ወደ ክፍያዎች ተመለስ",
       "invoiceFailed": "ይህንን መጠየቂያ መጫን አልተቻለም።",
       "invoiceTitle": "መጠየቂያ {number}",
-      "issued": "የወጣው {date}"
+      "issued": "የወጣው {date}",
+      "receipts": "ደረሰኞች",
+      "pay": {
+        "stillToPay": "መከፈል ያለበት፦ {amount}",
+        "button": "በመስመር ላይ ይክፈሉ",
+        "instalmentButton": "ክፍል {number}ን ብቻ ይክፈሉ",
+        "hint": "የሚከፍሉት በክፍያ አቅራቢው ገጽ ላይ ነው፤ ከመክፈልዎ በፊት ትክክለኛውን መጠን ያሳያል።",
+        "confirmTitle": "ወደ ክፍያ ገጹ ይሂዱ?",
+        "confirmInvoice": "መጠየቂያ {number} እየከፈሉ ነው፤ መከፈል ያለበት {amount}።",
+        "confirmInstalment": "የመጠየቂያ {number} ክፍል {installment} ላይ የቀረውን እየከፈሉ ነው።",
+        "leaveNotice": "ትክክለኛውን መጠን ወደሚያሳየው የክፍያ አቅራቢ ገጽ ከዚህ ድረ ገጽ ይወጣሉ።",
+        "continue": "ቀጥል",
+        "opening": "የክፍያ ገጹ እየተከፈተ ነው",
+        "failed": "ክፍያውን መጀመር አልቻልንም። እንደገና መሞከር ደህንነቱ የተጠበቀ ነው፤ ሁለት ጊዜ አይከፍሉም።",
+        "notAvailableHelp": "ለዚህ ትምህርት ቤት በመስመር ላይ መክፈል አልተከፈተ ይሆናል። እንዴት እንደሚከፍሉ ትምህርት ቤቱን ይጠይቁ።",
+        "unsafeLink": "የክፍያ ገጹን ደህንነቱ በተጠበቀ ሁኔታ መክፈት አልተቻለም። ምንም አልተከፈለም። እባክዎ ትምህርት ቤቱን ይጠይቁ።",
+        "cannotOpen": "ይህንን ክፍያ አሁን እንደገና መክፈት አይቻልም።",
+        "started": "ለዚህ መጠየቂያ ክፍያ ጀምረዋል።",
+        "checkStarted": "ሁኔታውን ያረጋግጡ"
+      },
+      "receiptList": {
+        "title": "ደረሰኞች",
+        "subtitle": "ለልጆችዎ የተከፈለው ማስረጃ።",
+        "back": "ወደ ክፍያዎች ተመለስ",
+        "backToReceipts": "ወደ ደረሰኞች ተመለስ",
+        "loadFailed": "ደረሰኞችን መጫን አልተቻለም።",
+        "empty": "እስካሁን ደረሰኝ የለም።",
+        "receiptFailed": "ይህንን ደረሰኝ መጫን አልተቻለም።",
+        "voidedHelp": "ጥያቄ ካለዎት ትምህርት ቤቱን ያነጋግሩ።"
+      },
+      "paymentReturn": {
+        "pageTitle": "ክፍያዎ",
+        "checking": "ከክፍያ አገልግሎቱ ጋር በማረጋገጥ ላይ",
+        "amountOfPayment": "የዚህ ክፍያ መጠን፦",
+        "checkAgain": "እንደገና ያረጋግጡ",
+        "toInvoice": "ወደ መጠየቂያው ተመለስ",
+        "toReceipts": "ደረሰኞች",
+        "toFees": "ወደ ክፍያዎች ተመለስ",
+        "succeeded": {
+          "title": "ክፍያው ተረጋግጧል",
+          "body": "የክፍያ አገልግሎቱ አረጋግጦታል። ደረሰኝዎ በጥቂት ጊዜ ውስጥ በደረሰኞች ውስጥ ይታያል።"
+        },
+        "pending": {
+          "title": "እስካሁን አልተረጋገጠም",
+          "body": "የክፍያ አገልግሎቱን እየጠበቅን ነው። ማረጋገጣችንን ስለምንቀጥል ይህንን ገጽ መተው ይችላሉ። መክፈሉን ካልጨረሱ ከመጠየቂያው መቀጠል ይችላሉ። ከከፈሉ ግን እንደገና አይክፈሉ።"
+        },
+        "review": {
+          "title": "ይህ ክፍያ እየተመረመረ ነው",
+          "body": "የክፍያ አገልግሎቱ የገለጸው ስለማይዛመድ ሰው ሊመለከተው ይገባል። እንደገና አይክፈሉ። እርዳታ ከፈለጉ ትምህርት ቤቱን ያነጋግሩ።"
+        },
+        "cancelled": {
+          "title": "ክፍያው አልተጠናቀቀም",
+          "body": "ተሰርዟል ወይም ጊዜው አልፎበታል። ከመጠየቂያው እንደገና መሞከር ይችላሉ። ገንዘብ ከሂሳብዎ ከወጣ እንደገና አይክፈሉ፤ ትምህርት ቤቱን ያነጋግሩ።"
+        },
+        "reversed": {
+          "title": "ይህ ክፍያ ተቀልብሷል",
+          "body": "ለዝርዝሩ ትምህርት ቤቱን ያነጋግሩ።"
+        },
+        "unknown": {
+          "title": "የትኛው ክፍያ እንደነበር ማወቅ አንችልም",
+          "body": "የተረጋገጠውን መጠየቂያዎችዎ ያሳያሉ፤ እያንዳንዱ የተረጋገጠ ክፍያም ደረሰኝ አለው። ከፍለው ካልታየ ትምህርት ቤቱን ከማነጋገርዎ በፊት ጥቂት ደቂቃዎች ይጠብቁ፤ እንደገና አይክፈሉ።"
+        },
+        "loadFailed": "ክፍያውን አሁን ማረጋገጥ አልቻልንም።",
+        "failed": {
+          "title": "ክፍያው አልተሳካም",
+          "body": "ሆኖም ገንዘብ ከሂሳብዎ ከወጣ የክፍያ አገልግሎቱ ሲያረጋግጥ ይመዘገባል። ካልታየ ትምህርት ቤቱን ያነጋግሩ።"
+        }
+      }
     },
     "assignments": {
       "title": "የክፍል ሥራዎች",

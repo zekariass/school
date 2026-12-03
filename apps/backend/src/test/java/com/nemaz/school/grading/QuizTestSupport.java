@@ -109,6 +109,28 @@ abstract class QuizTestSupport extends GradingTestSupport {
 		throw new AssertionError("no question of type " + type);
 	}
 
+	/** The id a student sees for the option with this text: ids are given at opening and say nothing about the teacher's own. */
+	protected static String optionId(JsonNode paper, String type, String text) {
+		return idByText(paper, type, "options", text);
+	}
+
+	protected static String targetId(JsonNode paper, String type, String text) {
+		return idByText(paper, type, "targets", text);
+	}
+
+	private static String idByText(JsonNode paper, String type, String list, String text) {
+		for (JsonNode q : paper.get("questions")) {
+			if (type.equals(q.get("type").asString())) {
+				for (JsonNode o : q.get(list)) {
+					if (text.equals(o.get("text").asString())) {
+						return o.get("id").asString();
+					}
+				}
+			}
+		}
+		throw new AssertionError("no " + list + " " + text + " of type " + type);
+	}
+
 	protected JsonNode start(G g, UUID quizId, Persona student, UUID op, int status) throws Exception {
 		return call(HttpMethod.POST, mine(g) + "/" + quizId + "/attempts", student, map("clientOpId", op), status);
 	}
@@ -134,14 +156,18 @@ abstract class QuizTestSupport extends GradingTestSupport {
 	/** The answers of a student who gets everything right but the essay, which is answered with text. */
 	protected Map<UUID, Object> rightAnswers(JsonNode paper) {
 		Map<UUID, Object> answers = new LinkedHashMap<>();
-		answers.put(questionOf(paper, "SINGLE_CHOICE"), map("optionId", "a"));
-		answers.put(questionOf(paper, "MULTI_CHOICE"), map("optionIds", List.of("r", "p")));
+		answers.put(questionOf(paper, "SINGLE_CHOICE"), map("optionId", optionId(paper, "SINGLE_CHOICE", "Addis Ababa")));
+		answers.put(questionOf(paper, "MULTI_CHOICE"),
+				map("optionIds", List.of(optionId(paper, "MULTI_CHOICE", "Seven"), optionId(paper, "MULTI_CHOICE", "Two"))));
 		answers.put(questionOf(paper, "TRUE_FALSE"), map("value", true));
 		answers.put(questionOf(paper, "SHORT_TEXT"), map("text", "  nazret "));
 		answers.put(questionOf(paper, "NUMERIC"), map("number", 4.255));
 		answers.put(questionOf(paper, "ESSAY"), map("text", "Water evaporates, condenses into clouds and falls as rain."));
-		answers.put(questionOf(paper, "MATCHING"), map("pairs", List.of(map("leftId", "l2", "rightId", "r1"), map("leftId", "l1", "rightId", "r2"))));
-		answers.put(questionOf(paper, "ORDERING"), map("order", List.of("x", "y", "z")));
+		answers.put(questionOf(paper, "MATCHING"),
+				map("pairs", List.of(map("leftId", optionId(paper, "MATCHING", "Cat"), "rightId", targetId(paper, "MATCHING", "Meow")),
+						map("leftId", optionId(paper, "MATCHING", "Cow"), "rightId", targetId(paper, "MATCHING", "Moo")))));
+		answers.put(questionOf(paper, "ORDERING"), map("order", List.of(optionId(paper, "ORDERING", "Ten"), optionId(paper, "ORDERING", "Twenty"),
+				optionId(paper, "ORDERING", "Thirty"))));
 		return answers;
 	}
 

@@ -3366,6 +3366,14 @@ create table quiz_attempt_events (               -- integrity SIGNALS; never con
 - **Accommodations** (extra time) are entered by a teacher or administrator with the class; `reason_code` is read only by those roles; it never reaches events, the child's peers or the guardians' notification text.
 - **Grading:** auto-gradable types are graded at submit; ESSAY/SHORT_TEXT queue for the teacher (`GRADING`); a regrade writes `result_amendments` after publication (§4.32).
 
+**As built (M42, backend, the question-bank migration, provisional number: the coordinator renumbers at merge).** Built in module `grading`: `question_banks`, `bank_questions`, `exam_sittings`, `exam_accommodations`, `quiz_attempt_events`, the snapshot link on `quiz_questions` and the exam columns of `quiz_attempts`. Differences from the DDL above:
+- Every table but the signals has the standard columns. `question_banks` adds `copied_from_id`; `owner_id` is NOT NULL; the subject and grade are composite foreign keys with `school_id`; a platform bank has no subject or grade and visibility SCHOOL; a SUBJECT_TEAM bank needs a subject. A generated `scope_key` (the school id, or a zero id for the platform) ties a question to its bank's school for platform rows too.
+- `bank_questions` adds `updated_by` and `approved_at`; `language` references `languages (code)` as text; `prompt_media_id` is **not built**; a check ties a stored solution to every type but ESSAY.
+- `exam_sittings`: `quiz_id` and `assessment_id` are composite foreign keys (cascade with a deleted draft); `status` stores only SCHEDULED and CANCELLED (with `cancelled_at`); open, closed and graded are derived from the clock and the assessment. `results_release` is NEVER, MANUAL or AFTER_CLOSE; `questions_per_page` added; `ip_allowlist` is `cidr[]`; at most one SCHEDULED sitting per quiz.
+- `exam_accommodations`: composite foreign key to the sitting, `extra_time_pct` 1 to 100, `reason_code` NOT NULL in LEARNING_SUPPORT, LANGUAGE_SUPPORT, ACCESS_NEED, OTHER.
+- `quiz_attempts` adds `exam_sitting_id`, `device_hash` and `last_save_seq` (`shuffle_seed` and `deadline_at` existed). `quiz_attempt_events` adds `school_id` and has **no `meta` column**.
+- Retention category `EXAM_INTEGRITY_RECORDS` (platform placeholder 365 days) for signals and accommodations; see `docs/as-built/M42.md`.
+
 ### 4.34 Attendance methods & staff attendance (P1 extension)
 
 *Added 26 November 2026 (D17, D19, D20); narrowed the same day to **manual marking and QR only** (D38: no NFC, RFID, GPS or kiosks). Spec §134.5.* Attendance is taken by hand (the existing roll, §4.6) or **evidenced** by a QR scan. **Every method ends in `RollService`**: a check-in produces a mark through the same code that the online roll and the sync endpoint use (validation, lock window, class membership on that date, conflict rule), so a method can never bypass those rules.

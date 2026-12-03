@@ -7,6 +7,7 @@ import type { components } from "@school/api-client";
 import { SP, schoolAccess } from "@/lib/school/access";
 import { createServerApi } from "./api";
 import { getAccessToken, getRefreshToken } from "./session";
+import { offersLessonPlans } from "@/lib/lesson-plans/access";
 
 export type Me = components["schemas"]["MeResponse"];
 export type SchoolSummary = components["schemas"]["SchoolSummary"];
@@ -135,6 +136,22 @@ export const getTimetableEnabled = cache(async (schoolId: string): Promise<boole
     const api = await createServerApi();
     const { data } = await api.GET("/api/v1/schools/{schoolId}/timetable/capabilities", { params: { path: { schoolId } } });
     return data?.enabled === true;
+  } catch (error) {
+    unstable_rethrow(error);
+    return false;
+  }
+});
+
+/**
+ * Whether the workspace menu offers lesson plans: the school has them on and the API says the caller can do something with them
+ * (the feature ships off: `enabled` is false; anybody who is not staff gets 404). Any failure is "no menu item".
+ */
+export const getLessonPlansMenu = cache(async (schoolId: string): Promise<boolean> => {
+  await connection();
+  try {
+    const api = await createServerApi();
+    const { data } = await api.GET("/api/v1/schools/{schoolId}/lesson-plans/capabilities", { params: { path: { schoolId } } });
+    return offersLessonPlans(data);
   } catch (error) {
     unstable_rethrow(error);
     return false;

@@ -30,6 +30,8 @@ class GradingRecords {
 				    or exists (select 1 from period_results where student_id = :student and not (school_id = any(:skip))
 				                 and (cast(:only as uuid) is null or school_id = :only))
 				    or exists (select 1 from quiz_attempts where student_id = :student and not (school_id = any(:skip))
+				                 and (cast(:only as uuid) is null or school_id = :only))
+				    or exists (select 1 from exam_accommodations where student_id = :student and not (school_id = any(:skip))
 				                 and (cast(:only as uuid) is null or school_id = :only))""")
 			.param("student", studentId)
 			.param("only", onlySchool)
@@ -55,9 +57,17 @@ class GradingRecords {
 			.param("only", onlySchool)
 			.param("skip", skip)
 			.update();
-		// the quiz attempts (M18b); their answers go with them (on delete cascade)
+		// the quiz attempts (M18b); their answers and integrity signals (M42) go with them (on delete cascade)
 		this.jdbc.sql("""
 				delete from quiz_attempts where student_id = :student and not (school_id = any(:skip))
+				  and (cast(:only as uuid) is null or school_id = :only)""")
+			.param("student", studentId)
+			.param("only", onlySchool)
+			.param("skip", skip)
+			.update();
+		// t1 exams (M42): the extra time given to the student, with its reason code
+		this.jdbc.sql("""
+				delete from exam_accommodations where student_id = :student and not (school_id = any(:skip))
 				  and (cast(:only as uuid) is null or school_id = :only)""")
 			.param("student", studentId)
 			.param("only", onlySchool)

@@ -1,6 +1,7 @@
 package com.nemaz.school.grading.application;
 
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -37,6 +38,9 @@ public class GradingRetention implements RetentionPurge {
 
 	static final String CATEGORY = "GRADING_RECORDS";
 
+	/** t1 exams (M42): integrity signals and accommodations, kept for a shorter period than the marks, whoever the student is now. */
+	static final String EXAM_CATEGORY = "EXAM_INTEGRITY_RECORDS";
+
 	private static final Logger log = LoggerFactory.getLogger(GradingRetention.class);
 
 	private static final int BATCH = 200;
@@ -69,7 +73,7 @@ public class GradingRetention implements RetentionPurge {
 
 	@Override
 	public Map<String, RetentionAction> categories() {
-		return Map.of(CATEGORY, RetentionAction.DELETE);
+		return Map.of(CATEGORY, RetentionAction.DELETE, EXAM_CATEGORY, RetentionAction.DELETE);
 	}
 
 	@Scheduled(cron = "0 50 4 * * *", zone = "UTC")
@@ -80,6 +84,78 @@ public class GradingRetention implements RetentionPurge {
 
 	@Override
 	public Integer purgeExpired() {
+		return purgeExamRecords() + purgeMarks();
+	}
+
+	/**
+	 * Signals older than the period and accommodations of sittings that closed longer ago go; a school or student under a legal hold
+	 * keeps them. Returns the number of rows removed.
+	 */
+	private int purgeExamRecords() {
+		RetentionRule shortest = this.policies.shortest(EXAM_CATEGORY).orElse(null);
+		if (shortest == null) {
+			return 0;
+		}
+		Instant now = this.clock.instant();
+		Timestamp oldest = Timestamp.from(shortest.cutoff(now));
+		List<UUID> schools = this.jdbc.sql("""
+				select school_id from quiz_attempt_events where occurred_at < :oldest
+				union select ac.school_id from exam_accommodations ac join exam_sittings es on es.id = ac.exam_sitting_id where es.closes_at < :oldest""")
+			.param("oldest", oldest)
+			.query(UUID.class)
+			.list();
+		int total = 0;
+		for (UUID school : schools) {
+			RetentionRule rule = this.policies.enabled(school) ? this.policies.rule(EXAM_CATEGORY, school).orElse(null) : null;
+			if (rule == null) {
+				continue;
+			}
+			Timestamp cutoff = Timestamp.from(rule.cutoff(now));
+			Integer removed = this.tx.execute((status) -> {
+				LegalHolds.Snapshot held = this.holds.inForce();
+				if (held.schoolHeld(school)) {
+					return 0;
+				}
+				List<UUID> students = this.jdbc.sql("""
+						select t.student_id from quiz_attempt_events e join quiz_attempts t on t.id = e.attempt_id
+						where e.school_id = :school and e.occurred_at < :cutoff
+						union select ac.student_id from exam_accommodations ac join exam_sittings es on es.id = ac.exam_sitting_id
+						where ac.school_id = :school and es.closes_at < :cutoff""")
+					.param("school", school)
+					.param("cutoff", cutoff)
+					.query(UUID.class)
+					.list();
+				int count = 0;
+				for (UUID student : students) {
+					if (held.userHeld(student)) {
+						continue;
+					}
+					count += this.jdbc.sql("""
+							delete from quiz_attempt_events e using quiz_attempts t
+							where t.id = e.attempt_id and t.student_id = :student and e.school_id = :school and e.occurred_at < :cutoff""")
+						.param("student", student)
+						.param("school", school)
+						.param("cutoff", cutoff)
+						.update();
+					count += this.jdbc.sql("""
+							delete from exam_accommodations ac using exam_sittings es
+							where es.id = ac.exam_sitting_id and ac.student_id = :student and ac.school_id = :school and es.closes_at < :cutoff""")
+						.param("student", student)
+						.param("school", school)
+						.param("cutoff", cutoff)
+						.update();
+				}
+				return count;
+			});
+			total += (removed == null) ? 0 : removed;
+		}
+		if (total > 0) {
+			log.info("Grading retention: {} exam signal and accommodation row(s) removed", total);
+		}
+		return total;
+	}
+
+	private int purgeMarks() {
 		RetentionRule shortest = this.policies.shortest(CATEGORY).orElse(null);
 		if (shortest == null) {
 			return 0;
@@ -110,7 +186,8 @@ public class GradingRetention implements RetentionPurge {
 						    or exists (select 1 from period_grades p where p.student_id = ss.student_id and p.school_id = ss.school_id)
 						    or exists (select 1 from period_results x where x.student_id = ss.student_id and x.school_id = ss.school_id)
 						    or exists (select 1 from result_amendments am where am.student_id = ss.student_id and am.school_id = ss.school_id)
-						    or exists (select 1 from quiz_attempts qa where qa.student_id = ss.student_id and qa.school_id = ss.school_id))
+						    or exists (select 1 from quiz_attempts qa where qa.student_id = ss.student_id and qa.school_id = ss.school_id)
+						    or exists (select 1 from exam_accommodations ea where ea.student_id = ss.student_id and ea.school_id = ss.school_id))
 						order by ss.student_id limit :n""")
 					.param("school", school)
 					.param("cutoff", cutoff)

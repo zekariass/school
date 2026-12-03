@@ -1,5 +1,6 @@
 package com.nemaz.school.grading.application;
 
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -26,6 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
  * the rubric levels and the teacher's feedback that came with them: never an unpublished mark, a classmate's mark, an average or a
  * rank); as a teacher, the rubrics they wrote and the assessments they created (titles, types, dates: no mark of any child).
  * <p>
+ * Exam accommodations and integrity signals (M42) are the student's and go with them; question banks are the school's records and
+ * keep only ids that point at the anonymized account.
+ * <p>
  * <b>Erasure:</b> every result (with its rubric scores) and period grade of the person as a student is removed
  * ({@link GradingRecords}); rows of a school under a legal hold stay and the answer says so. What a teacher wrote (rubrics,
  * assessments) is the school's record and holds no personal value but ids that point at the anonymized account, so it stays; marks
@@ -40,7 +44,10 @@ class GradingDataSubject implements PersonalDataHook {
 
 	private final RankPolicy ranks;
 
-	GradingDataSubject(JdbcClient jdbc, GradingRecords records, RankPolicy ranks) {
+	private final Clock clock;
+
+	GradingDataSubject(JdbcClient jdbc, GradingRecords records, RankPolicy ranks, Clock clock) {
+		this.clock = clock;
 		this.jdbc = jdbc;
 		this.records = records;
 		this.ranks = ranks;
@@ -186,12 +193,15 @@ class GradingDataSubject implements PersonalDataHook {
 		List<Map<String, Object>> attempts = this.jdbc.sql("""
 				select t.id, t.school_id, t.quiz_id, q.title, t.attempt_number, t.started_at, t.submitted_at, t.auto_submitted,
 				       case when a.status = 'PUBLISHED' then t.score end as score, case when a.status = 'PUBLISHED' then t.max_score end as max_score,
-				       coalesce((select jsonb_agg(jsonb_build_object('question', qq.prompt, 'answer', ans.answer) order by qq.sort_order)
+				       coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('question',
+				                   case when t.exam_sitting_id is null
+				                     or (a.status = 'PUBLISHED' and (q.closed_at is not null or q.closes_at <= :now)) then qq.prompt end, 'answer', ans.answer)) order by qq.sort_order)
 				                 from quiz_attempt_answers ans join quiz_questions qq on qq.id = ans.question_id
 				                 where ans.attempt_id = t.id and ans.answer is not null), '[]'::jsonb)::text as answers
 				from quiz_attempts t join quizzes q on q.id = t.quiz_id left join assessments a on a.id = t.assessment_id and a.school_id = t.school_id
 				where t.student_id = :id and t.status <> 'IN_PROGRESS' order by t.started_at, t.id""")
 			.param("id", id)
+			.param("now", java.sql.Timestamp.from(this.clock.instant()))
 			.query((rs, i) -> {
 				Map<String, Object> row = new LinkedHashMap<>();
 				row.put("quizId", rs.getObject("quiz_id").toString());
@@ -207,8 +217,22 @@ class GradingDataSubject implements PersonalDataHook {
 				return row;
 			})
 			.list();
+		// t1 exams (M42): the extra time given to the person, the integrity signals of their own attempts, and (for staff) which banks they
+		// own and which questions they wrote: ids and dates, never the school's question text or a solution
+		List<Map<String, Object>> accommodations = maps("""
+				select school_id as "schoolId", exam_sitting_id as "sittingId", extra_time_pct as "extraTimePct", reason_code as "reason", created_at as "grantedAt"
+				from exam_accommodations where student_id = :id order by created_at, id""", id);
+		List<Map<String, Object>> signals = maps("""
+				select e.school_id as "schoolId", e.attempt_id as "attemptId", e.event_type as "type", e.occurred_at as "occurredAt"
+				from quiz_attempt_events e join quiz_attempts t on t.id = e.attempt_id where t.student_id = :id order by e.id""", id);
+		List<Map<String, Object>> banks = maps("""
+				select id as "bankId", school_id as "schoolId", name, visibility, status, created_at as "createdAt"
+				from question_banks where owner_id = :id order by id""", id);
+		List<Map<String, Object>> bankQuestions = maps("""
+				select id as "questionId", school_id as "schoolId", bank_id as "bankId", question_type as "type", status, created_at as "createdAt"
+				from bank_questions where created_by = :id order by id""", id);
 		if (results.isEmpty() && periods.isEmpty() && rubrics.isEmpty() && created.isEmpty() && periodResults.isEmpty() && amendments.isEmpty()
-				&& attempts.isEmpty()) {
+				&& attempts.isEmpty() && accommodations.isEmpty() && signals.isEmpty() && banks.isEmpty() && bankQuestions.isEmpty()) {
 			return ExportSection.empty(module());
 		}
 		Map<String, Object> data = new LinkedHashMap<>();
@@ -219,6 +243,10 @@ class GradingDataSubject implements PersonalDataHook {
 		data.put("quizAttempts", attempts);
 		data.put("publishedPeriodResults", periodResults);
 		data.put("amendmentsToPublishedResults", amendments);
+		data.put("examAccommodations", accommodations);
+		data.put("examSignals", signals);
+		data.put("questionBanksOwned", banks);
+		data.put("bankQuestionsWritten", bankQuestions);
 		return new ExportSection(module(), data);
 	}
 
@@ -241,13 +269,29 @@ class GradingDataSubject implements PersonalDataHook {
 		return ErasureResult.of(any, kept);
 	}
 
+	/** The rows of a query about the person as text values, empty columns left out. */
+	private List<Map<String, Object>> maps(String sql, UUID id) {
+		return this.jdbc.sql(sql).param("id", id).query((rs, i) -> {
+			Map<String, Object> row = new LinkedHashMap<>();
+			var meta = rs.getMetaData();
+			for (int column = 1; column <= meta.getColumnCount(); column++) {
+				Object value = rs.getObject(column);
+				if (value != null) {
+					put(row, meta.getColumnLabel(column), (value instanceof java.sql.Timestamp at) ? at.toInstant().toString() : value.toString());
+				}
+			}
+			return row;
+		}).list();
+	}
+
 	private boolean heldRowsExist(UUID id, Set<UUID> held) {
 		List<UUID> schools = new ArrayList<>(held);
 		return this.jdbc.sql("""
 				select exists (select 1 from assessment_results where student_id = :id and school_id = any(:held))
 				    or exists (select 1 from period_grades where student_id = :id and school_id = any(:held))
 				    or exists (select 1 from period_results where student_id = :id and school_id = any(:held))
-				    or exists (select 1 from quiz_attempts where student_id = :id and school_id = any(:held))""")
+				    or exists (select 1 from quiz_attempts where student_id = :id and school_id = any(:held))
+				    or exists (select 1 from exam_accommodations where student_id = :id and school_id = any(:held))""")
 			.param("id", id)
 			.param("held", schools.toArray(UUID[]::new))
 			.query(Boolean.class)

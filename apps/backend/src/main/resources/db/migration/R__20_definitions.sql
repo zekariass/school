@@ -423,6 +423,22 @@ on conflict (key) do update
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
 
+-- t1 exams (M42, Database_Design 4.33): question banks and secure online exams ship switched off (default false); they also need the
+-- grading feature. The one setting ships off.
+insert into feature_definitions (key, description, default_enabled) values
+  ('exams', 'Question banks and secure online exams (P2, off until enabled per school; needs grading)', false)
+on conflict (key) do update set description = excluded.description;
+
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values ('quizzes.bank.review_required', 'grading', '{"type": "boolean"}', 'false', array['PLATFORM', 'COUNTRY', 'ORGANIZATION', 'SCHOOL'],
+        'A question of a school''s bank must be approved by somebody other than the person who wrote or last changed it')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
 -- t2 lesson planning (M39): own statement so that other lanes' additions merge cleanly.
 insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
 values ('lesson_plans.notify_on_review', 'lesson_plans', '{"type": "boolean"}', 'false',

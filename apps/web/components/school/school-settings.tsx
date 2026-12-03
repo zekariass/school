@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderOpenIcon, GraduationCapIcon, ChartNoAxesColumnIcon, ClipboardCheckIcon, HashIcon, ImagesIcon, MegaphoneIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, TrophyIcon, CalendarDaysIcon } from "lucide-react";
+import { FolderOpenIcon, GraduationCapIcon, ChartNoAxesColumnIcon, ClipboardCheckIcon, HashIcon, ImagesIcon, MegaphoneIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, TrophyIcon, CalendarDaysIcon, NotebookPenIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -24,6 +24,7 @@ import { ANNOUNCEMENTS_MODULE, announcementSettingId } from "@/lib/announcements
 import { CALENDAR_MODULE, calendarSettingId } from "@/lib/calendar/settings";
 import { GRADING_MODULE, gradingSettingId } from "@/lib/grading/settings";
 import { PORTFOLIO_MODULE, portfolioSettingId } from "@/lib/portfolio/settings";
+import { LESSON_PLANS_MODULE, lessonPlanSettingId } from "@/lib/lesson-plans/settings";
 import { Link } from "@/i18n/navigation";
 import { filterGroups, groupSettings, moduleAnchor, ownCount, type SchoolSetting, type SettingGroup } from "@/lib/school/settings";
 import { cn } from "@/lib/utils";
@@ -52,6 +53,8 @@ function ModuleIcon({ module, className }: { module: string; className?: string 
       return <GraduationCapIcon aria-hidden className={className} />;
     case PORTFOLIO_MODULE:
       return <FolderOpenIcon aria-hidden className={className} />;
+    case LESSON_PLANS_MODULE:
+      return <NotebookPenIcon aria-hidden className={className} />;
     default:
       return <SlidersHorizontalIcon aria-hidden className={className} />;
   }
@@ -66,7 +69,10 @@ function useSettingTexts() {
   const tcal = useTranslations("school.calendar.settings");
   const tg = useTranslations("school.grading.settings");
   const tpf = useTranslations("school.portfolio.settings");
+  const tlp = useTranslations("school.lessonPlans.settings");
   return (setting: Pick<SchoolSetting, "key" | "description">) => {
+    const lessonPlanId = lessonPlanSettingId(setting.key);
+    if (lessonPlanId) return { title: tlp(`${lessonPlanId}.title`), description: tlp(`${lessonPlanId}.description`) };
     const engagementId = engagementSettingId(setting.key);
     const attendanceId = attendanceSettingId(setting.key);
     const feedId = feedSettingId(setting.key);
@@ -91,8 +97,9 @@ function useModuleLabel() {
   const tcal = useTranslations("school.calendar.settings");
   const tg = useTranslations("school.grading.settings");
   const tpf = useTranslations("school.portfolio.settings");
+  const tlp = useTranslations("school.lessonPlans.settings");
   return (module: string) =>
-    module === PORTFOLIO_MODULE ? tpf("module") : module === GRADING_MODULE ? tg("module") : module === ENGAGEMENT_MODULE ? tp("module") : module === ATTENDANCE_MODULE ? ta("module") : module === FEED_MODULE ? tf("module") : module === ANNOUNCEMENTS_MODULE ? tn("module") : module === CALENDAR_MODULE ? tcal("module") : module;
+    module === LESSON_PLANS_MODULE ? tlp("module") : module === PORTFOLIO_MODULE ? tpf("module") : module === GRADING_MODULE ? tg("module") : module === ENGAGEMENT_MODULE ? tp("module") : module === ATTENDANCE_MODULE ? ta("module") : module === FEED_MODULE ? tf("module") : module === ANNOUNCEMENTS_MODULE ? tn("module") : module === CALENDAR_MODULE ? tcal("module") : module;
 }
 
 /**
@@ -229,7 +236,7 @@ function SectionNav({ groups }: { groups: readonly SettingGroup[] }) {
   );
 }
 
-const LOCALIZED_MODULES = new Set([ENGAGEMENT_MODULE, ATTENDANCE_MODULE, FEED_MODULE, ANNOUNCEMENTS_MODULE, CALENDAR_MODULE]);
+const LOCALIZED_MODULES = new Set([ENGAGEMENT_MODULE, ATTENDANCE_MODULE, FEED_MODULE, ANNOUNCEMENTS_MODULE, CALENDAR_MODULE, LESSON_PLANS_MODULE]);
 const isLocalizedModule = (module: string) => LOCALIZED_MODULES.has(module);
 
 function ModuleCard({ group }: { group: SettingGroup }) {

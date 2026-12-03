@@ -34,6 +34,8 @@ const FEED_STORY = new RegExp(`^/feed/stories/(${UUID})$`);
 const PORTFOLIO_ITEM = new RegExp(`^/portfolio/items/(${UUID})$`);
 /** An assignment (NEW_ASSIGNMENT, ASSIGNMENT_RETURNED, ASSIGNMENT_DUE_SOON): `/assignments/{id}`. */
 const ASSIGNMENT = new RegExp(`^/assignments/(${UUID})$`);
+/** Published results (RESULTS_PUBLISHED, RESULT_AMENDED): the path names nobody; `data.schoolId` names the school. */
+const GRADES = '/grades';
 /** An announcement (ANNOUNCEMENT_PUBLISHED, ACK_REQUESTED, _UPDATED, _REMINDER, _WITHDRAWN, _PUBLISH_BLOCKED): `/announcements/{id}`. */
 const ANNOUNCEMENT = new RegExp(`^/announcements/(${UUID})$`);
 /** An event (EVENT_INVITATION, EVENT_UPDATED, EVENT_CANCELLED, UPCOMING_EVENT): `/calendar/events/{id}`. */
@@ -78,6 +80,10 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
     // `data.schoolId` saves the lookup; without it the screen asks the caller's schools in turn. The assignment itself is checked by
     // the API (404 for anybody who may not see it), so no id is trusted here and nothing about the work is put in the route.
     return `/assignments/item/${assignment[1]}${queryOf([['schoolId', idFrom(data, 'schoolId')]])}`;
+  }
+  if (trimmed === GRADES) {
+    if (!homeRoute) return null;
+    return `/grading/results${queryOf([['schoolId', idFrom(data, 'schoolId')]])}`;
   }
   const announcement = ANNOUNCEMENT.exec(trimmed);
   if (announcement) {

@@ -119,6 +119,11 @@ describe("resolveDeepLink", () => {
       expect(resolveDeepLink({ path: `/fees/invoices/${id}` })).toBe(`/family/fees/invoices/${id}`);
     });
 
+    it("opens a guardian's receipt, by a strict id only", () => {
+      expect(resolveDeepLink({ path: `/fees/receipts/${id}` })).toBe(`/family/fees/receipts/${id}`);
+      expect(resolveDeepLink({ path: "/fees/receipts/not-an-id" })).not.toContain("/family/");
+    });
+
     it("opens a run summary in the school named by its own path", () => {
       expect(resolveDeepLink({ path: `/s/sunrise/fees/runs/${id}` })).toBe(`/s/sunrise/fees/runs/${id}`);
       expect(deepLinkNeedsSchool({ path: `/s/sunrise/fees/runs/${id}` })).toBe(false);
@@ -240,5 +245,20 @@ describe("resolveDeepLink", () => {
     expect(resolveDeepLink(null)).toBeNull();
     expect(resolveDeepLink({})).toBeNull();
     expect(resolveDeepLink({ path: 5 })).toBeNull();
+  });
+});
+
+describe("lesson plan notifications", () => {
+  const planId = "0192f0a0-1111-7222-8333-444455556666";
+  const data = { path: `/lesson-plans/${planId}` };
+
+  it("opens the plan in the workspace of the notification's school", () => {
+    expect(deepLinkNeedsSchool(data)).toBe(true);
+    expect(resolveDeepLink(data, { schoolSlug: "sunrise" })).toBe(`/s/sunrise/lesson-plans/${planId}`);
+  });
+
+  it("opens nothing without a school or for anything but a plan id", () => {
+    expect(resolveDeepLink(data)).toBeNull();
+    expect(deepLinkNeedsSchool({ path: "/lesson-plans/not-an-id" })).toBe(false);
   });
 });

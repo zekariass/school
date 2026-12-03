@@ -297,6 +297,18 @@ public final class Permissions {
 	 */
 	public static final String SCHOOL_IDCARDS_MANAGE = "school.idcards.manage";
 
+	// t1 exams (M42)
+
+	/**
+	 * Manage the school's online exams and question banks (M42): schedule and change exam sittings of a class one may grade, read a
+	 * paper before its sitting opens, give learners extra time, and manage banks shared with the school or a subject team (never
+	 * another person's private bank). Teachers work with their own banks and quizzes without it.
+	 */
+	public static final String SCHOOL_EXAMS_MANAGE = "school.exams.manage";
+
+	/** Write the platform-curated question banks that schools with online exams may read (M42). Platform administrators. */
+	public static final String PLATFORM_QUESTIONBANK_MANAGE = "platform.questionbank.manage";
+
 	// --- t2 lesson planning (M39, Database_Design 4.31) ---
 
 	/** Add and retire platform, country and education-system lesson-plan templates. Platform administrators. */
@@ -346,6 +358,8 @@ public final class Permissions {
 			PLATFORM_TUTOR_REQUIREMENTS_MANAGE,
 			// t2 lesson planning (M39)
 			PLATFORM_LESSON_PLANS_MANAGE, SCHOOL_LESSON_PLANS_READ, SCHOOL_LESSON_PLANS_REVIEW, SCHOOL_LESSON_PLANS_MANAGE,
+			// t1 exams (M42)
+			SCHOOL_EXAMS_MANAGE, PLATFORM_QUESTIONBANK_MANAGE,
 			// t1 report cards (M41)
 			SCHOOL_REPORTCARDS_ISSUE, SCHOOL_REPORTCARDS_SIGN);
 

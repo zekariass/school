@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { errorMessage, hasProblemCode } from "@/lib/console/errors";
 import { canReadFees } from "@/lib/fees/access";
 import { formatMoney } from "@/lib/fees/money";
-import { FEES_GC_MS, fetchFeesAvailable, fk, type InvoiceStatus } from "@/lib/fees/queries";
+import { FEES_GC_MS, fetchFeesAvailable, fk, type InvoiceStatus, type ManualPaymentStatus, type ReceiptStatus } from "@/lib/fees/queries";
 import { invoiceTone, type Tone } from "@/lib/fees/view";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
@@ -124,4 +124,15 @@ export function useProblemMessage(): (error: unknown, fallback: string) => strin
     },
     [t],
   );
+}
+
+/** A recorded payment's state in words; waiting is the only one that is tinted as "do something". */
+export function PaymentStatusBadge({ status }: { status: ManualPaymentStatus }) {
+  const tState = useTranslations("school.fees.paymentStatus");
+  return <ToneBadge tone={status === "VERIFIED" ? "good" : status === "PENDING" ? "warn" : "neutral"}>{tState(status)}</ToneBadge>;
+}
+
+export function ReceiptStatusBadge({ status }: { status: ReceiptStatus }) {
+  const tReceipt = useTranslations("school.fees.receiptStatus");
+  return <ToneBadge tone={status === "ISSUED" ? "good" : "warn"}>{tReceipt(status)}</ToneBadge>;
 }
