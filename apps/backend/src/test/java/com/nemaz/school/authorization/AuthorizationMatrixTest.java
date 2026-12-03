@@ -3297,6 +3297,12 @@ class AuthorizationMatrixTest {
 			m25Profile(tutor, "SUSPENDED", "DRAFT");
 			return TUTOR_REVIEW + "/" + tutor + "/reinstate";
 		}, null, m13(204, "PLATFORM_ADMIN", "PLATFORM_MODERATOR"), 403));
+		// --- what a country asks of a tutor (D51): platform administrators only, moderators (who review) included in the refusals
+		cases.add(new M13Case("GET a country's tutor requirements", HttpMethod.GET, (f) -> TUTOR_REVIEW + "/requirements/ET", null,
+				m13(200, "PLATFORM_ADMIN"), 403));
+		// the same value the seed has, so that the case changes nothing for the other tests
+		cases.add(new M13Case("PATCH a country's tutor requirement", HttpMethod.PATCH, (f) -> TUTOR_REVIEW + "/requirements/ET/POLICE_CLEARANCE",
+				(f) -> Map.of("mandatory", false), m13(200, "PLATFORM_ADMIN"), 403));
 		// --- the tutor directory (M26, t4 tutors): the tutor's own directory profile, then what families read
 		cases.add(new M13Case("PATCH my tutor directory settings", HttpMethod.PATCH, (f) -> {
 			m25Reset("fresh");

@@ -225,6 +225,7 @@ describe("the results a student or guardian reads", () => {
   const seed = (results: FamilyResult[], lines: FamilyPeriodGrade[] = []) => (client: QueryClient) => {
     client.setQueryData(gk.familyResults(SCHOOL.id, "k1"), pages(results));
     client.setQueryData(gk.familyPeriods(SCHOOL.id, "k1"), lines);
+    client.setQueryData(gk.familyPeriodResults(SCHOOL.id, "k1"), []);
   };
   const view = (results: FamilyResult[], lines: FamilyPeriodGrade[] = []) => render(<ResultsList schoolId={SCHOOL.id} studentId="k1" />, seed(results, lines));
 

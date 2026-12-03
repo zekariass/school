@@ -88,10 +88,14 @@ describe("what the screens never do with children's marks", () => {
     }
   });
 
+  it("names every downloaded file with a fixed name (never a class's or a child's)", () => {
+    for (const path of SCREENS) for (const call of calls(read(path), "saveBlob")) expect(call, name(path)).toMatch(/^saveBlob\(blob, "[a-z-]+\.csv"\)$/);
+  });
+
   it("never sends an Idempotency-Key with marks, publication or period grades (only the creates carry one)", () => {
     const queries = read(join(WEB, "lib", "grading", "queries.ts"));
     const keyed = [...queries.matchAll(/export const (\w+) = async[^]*?(?=\nexport const |\n\/\/ ---|$)/g)].filter((m) => /Idempotency-Key/.test(m[0])).map((m) => m[1]);
-    expect(keyed.sort()).toEqual(["copyTemplate", "createAssessment", "createRubric", "createScheme"]);
+    expect(keyed.sort()).toEqual(["copyTemplate", "createAssessment", "createPlan", "createRubric", "createScheme", "openMarklist", "requestAmendment"]);
   });
 });
 

@@ -13,7 +13,8 @@ search and the public profile. It ships **switched off**.
 | Setting `tutor_directory.enabled` (default **off**; platform or country scope, a country's value wins) | `R__20_definitions.sql` (`-- t4 tutors`), `application.TutorAccess` |
 | Permission `platform.tutors.review` (platform administrators and platform moderators; never a school, campus, organization or country role) | `Permissions.PLATFORM_TUTORS_REVIEW`, `R__40_roles_permissions.sql` |
 | Notification types `TUTOR_VERIFICATION_UPDATED`, `TUTOR_LISTING_REVIEWED` (generic texts) | `R__50_notification_types.sql`, both message bundles |
-| Verification requirements per country | `verification_requirements`, seeded in `R__10_reference_data.sql` (`-- t4 tutors`); a country without rows cannot onboard tutors |
+| Verification requirements per country | `verification_requirements`, seeded in `R__10_reference_data.sql` (`-- t4 tutors`); a country without rows cannot onboard tutors. Whether each is mandatory, and its order, is edited by the platform (rule 8) |
+| Permission `platform.tutor_requirements.manage` (platform administrators only) | `Permissions.PLATFORM_TUTOR_REQUIREMENTS_MANAGE`, `R__40_roles_permissions.sql` (`-- t0 tutor requirements`) |
 | Media purpose `VERIFICATION_DOC` and its policy | `application.TutorMediaPolicy` |
 
 While the directory is off for a tutor's country every tutor endpoint answers 403 `tutor.directory_disabled`, the capabilities answer `enabled=false`
@@ -50,6 +51,13 @@ while it was on.
 6. Text is plain text (`PlainText.clean`); audit rows carry ids, codes, counts and field names only. Rate limits (`RateLimiter`, all fail closed):
    `tutor-profile-create` (3 a day), `tutor-document-attach` (60 a day), `tutor-verification-submit` (5 a day), `tutor-review-read` (300 an hour).
 7. A new endpoint needs its cases in `AuthorizationMatrixTest.tutorCases()`; a new text field needs a marker in `TutorNoTextLeakTest`.
+8. **The requirements are configuration** (D51; `TutorRequirementService`, `GET|PATCH /platform/tutors/requirements/{country}[/{code}]`). Only
+   `is_mandatory` and `sort_order` change; nothing is added or deleted. An edit **changes the rule and nothing else**: no profile, request or
+   document is touched and nobody is notified, so a VERIFIED tutor stays VERIFIED. The rule is read live: the next submission needs every mandatory
+   document (409 `tutor.documents_missing`), and the next verification does too, a request already waiting included (409
+   `tutor.documents_not_accepted`; the reviewer asks for more with NEEDS_INFO), as does the CHANGE request of a verified tutor. A country keeps at
+   least one mandatory requirement with a document (409 `tutor.requirement_last_mandatory`). Every change is audited (`tutor.requirement.update`:
+   ids, codes, the old and new values).
 
 ## The directory (M26)
 

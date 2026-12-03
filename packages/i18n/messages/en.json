@@ -10578,7 +10578,10 @@
         "label": "View",
         "grid": "Gradebook",
         "assessments": "Assessments",
-        "period": "Period grades"
+        "period": "Period grades",
+        "plan": "Plan",
+        "marklist": "Marklist",
+        "results": "Class results"
       },
       "types": {
         "EXAM": "Exam",
@@ -10678,7 +10681,8 @@
         "confirmUnpublish": {
           "title": "Take the results back?",
           "body": "Students and guardians will no longer see them, and the period grades of this subject return to draft."
-        }
+        },
+        "inPlan": "This assessment belongs to the assessment plan. It is published with the marklist of the subject."
       },
       "unpublish": {
         "reason": "Reason",
@@ -10755,7 +10759,8 @@
           "unchanged": "Unchanged",
           "conflict": "Needs a decision",
           "rejected": "Not accepted"
-        }
+        },
+        "marklistLocked": "The marklist of this subject is submitted, so its marks cannot be changed until it is sent back."
       },
       "mark": {
         "title": "Mark for {name}",
@@ -10856,7 +10861,8 @@
           "save": "Save comment",
           "saved": "Comment saved.",
           "failed": "Could not save the comment."
-        }
+        },
+        "planned": "This subject has an assessment plan, so its grades are published with the marklist."
       },
       "admin": {
         "title": "Grading",
@@ -10946,6 +10952,15 @@
             "bandLabel": "Every band needs a label.",
             "bandRange": "Every band needs a start and an end inside the scale, the start not above the end.",
             "bandGpa": "Points must be numbers."
+          },
+          "roundingPlaces": "Decimals of a period score",
+          "roundingHint": "How many decimals a worked out period score keeps.",
+          "roundingMode": "Rounding",
+          "roundingModes": {
+            "HALF_UP": "To the nearest, half up",
+            "HALF_EVEN": "To the nearest, half to even",
+            "CEILING": "Always up",
+            "FLOOR": "Always down"
           }
         }
       },
@@ -11003,6 +11018,358 @@
             "levelPoints": "Points must be numbers with at most two decimals.",
             "weightInvalid": "A weight must be a number above 0."
           }
+        }
+      },
+      "plan": {
+        "choose": "Choose a subject and a period to see its assessment plan.",
+        "loadFailed": "Could not load the assessment plan.",
+        "failed": "That did not work.",
+        "empty": "There is no assessment plan for this subject and period.",
+        "new": "New plan",
+        "edit": "Edit",
+        "delete": "Delete",
+        "activate": "Activate",
+        "activated": "Plan activated.",
+        "deleted": "Plan deleted.",
+        "linked": "Assessment updated.",
+        "weightTotal": "Weights add up to {total} percent",
+        "componentFacts": "Weight {weight} percent, out of {max}, assessments: {assessments}",
+        "dropLowest": "Lowest marks left out: {count}",
+        "status": {
+          "DRAFT": "Draft",
+          "ACTIVE": "Active",
+          "LOCKED": "Locked"
+        },
+        "help": {
+          "DRAFT": "A draft counts for nothing. Activate it once the weights add up to 100.",
+          "ACTIVE": "The period grade of this subject is worked out from this plan.",
+          "LOCKED": "Marks are entered, so a change needs a reason and the grades are worked out again."
+        },
+        "componentTypes": {
+          "QUIZ": "Quiz",
+          "TEST": "Test",
+          "ASSIGNMENT": "Assignment",
+          "MIDTERM": "Mid-term",
+          "FINAL": "Final",
+          "PROJECT": "Project",
+          "PARTICIPATION": "Participation",
+          "CUSTOM": "Other"
+        },
+        "reasons": {
+          "CORRECTION": "Correction",
+          "SCHOOL_POLICY": "School policy",
+          "ENTERED_IN_ERROR": "Entered in error",
+          "OTHER": "Other"
+        },
+        "assessments": {
+          "title": "Assessments of the plan",
+          "help": "Choose the component each assessment of this subject and period belongs to.",
+          "empty": "There are no assessments for this subject and period yet.",
+          "component": "Component of {title}",
+          "none": "Not in the plan"
+        },
+        "confirmActivate": {
+          "title": "Activate this plan?",
+          "body": "The period grade of this subject will be worked out from it, and published with the marklist."
+        },
+        "confirmDelete": {
+          "title": "Delete this plan?",
+          "body": "A plan with assessments or a marklist cannot be deleted."
+        },
+        "changeReason": {
+          "title": "Why is the plan changing?",
+          "body": "Marks are already entered. The grades will be worked out again.",
+          "confirm": "Change"
+        },
+        "form": {
+          "newTitle": "New assessment plan",
+          "editTitle": "Edit assessment plan",
+          "help": "Each component has a share of the period grade. The shares must add up to 100 before the plan can be activated.",
+          "components": "Components",
+          "name": "Name",
+          "type": "Kind",
+          "weight": "Weight (%)",
+          "max": "Out of",
+          "drop": "Drop lowest",
+          "remove": "Remove component {number}",
+          "add": "Add a component",
+          "weightSoFar": "Weights so far: {total} percent",
+          "scheme": "Grading scheme",
+          "defaultScheme": "The school's default",
+          "schemeHint": "Gives the grade labels and the rounding rule.",
+          "reason": "Reason for the change",
+          "chooseReason": "Choose a reason",
+          "reasonHint": "Kept in the school's audit log.",
+          "save": "Save plan",
+          "saved": "Plan saved.",
+          "created": "Plan created.",
+          "failed": "Could not save the plan.",
+          "problems": {
+            "noComponents": "Add at least one component.",
+            "tooMany": "A plan can have at most {components} components.",
+            "name": "Every component needs a name of at most {max} characters.",
+            "weight": "Every weight must be above 0 and at most 100, with at most two decimals.",
+            "max": "Every component needs the marks it is out of, above 0.",
+            "drop": "Drop lowest is a whole number from 0 to {drop}.",
+            "reason": "Marks are already entered: choose a reason."
+          }
+        }
+      },
+      "marklist": {
+        "choose": "Choose a subject and a period to see its marklist.",
+        "loadFailed": "Could not load the marklist.",
+        "failed": "That did not work.",
+        "needsPlan": "A marklist needs an active assessment plan for this subject and period.",
+        "toPlan": "Go to the plan",
+        "notOpened": "The marklist of this subject and period is not opened yet.",
+        "open": "Open the marklist",
+        "opened": "Marklist opened.",
+        "submit": "Submit",
+        "approve": "Approve",
+        "publish": "Publish",
+        "reopen": "Send back",
+        "unpublish": "Take back",
+        "export": "Download CSV",
+        "publishedAt": "Published {when}",
+        "approvedAt": "Approved {when}",
+        "submittedAt": "Submitted {when}",
+        "approvalRequired": "This school requires an approval, by somebody other than the person who submits, before publication.",
+        "reopenedBecause": "Sent back: {reason}",
+        "status": {
+          "DRAFT": "Draft",
+          "SUBMITTED": "Submitted",
+          "APPROVED": "Approved",
+          "PUBLISHED": "Published",
+          "REOPENED": "Sent back"
+        },
+        "help": {
+          "DRAFT": "Enter the marks in the gradebook, then submit the marklist.",
+          "SUBMITTED": "The marks are locked while the marklist is submitted.",
+          "APPROVED": "The marklist is approved and can be published.",
+          "PUBLISHED": "Students and guardians can see these grades. A change is now an amendment.",
+          "REOPENED": "Correct the marks, then submit the marklist again."
+        },
+        "reopenReasons": {
+          "CORRECTION": "Correction",
+          "INCOMPLETE": "Incomplete",
+          "ENTERED_IN_ERROR": "Entered in error",
+          "OTHER": "Other"
+        },
+        "done": {
+          "submit": "Marklist submitted.",
+          "approve": "Marklist approved.",
+          "publish": "Marklist published.",
+          "reopen": "Marklist sent back.",
+          "unpublish": "Marklist taken back."
+        },
+        "confirm": {
+          "submit": {
+            "title": "Submit this marklist?",
+            "body": "The grades are worked out from the marks and the marks are locked. Every assessment of the plan needs marks."
+          },
+          "approve": {
+            "title": "Approve this marklist?",
+            "body": "Approve only after you have checked the marks."
+          },
+          "publish": {
+            "title": "Publish this marklist?",
+            "body": "Students and their guardians will see the marks and grades and be notified. After that a change needs an amendment."
+          },
+          "reopen": {
+            "title": "Send the marklist back?",
+            "body": "The marks become drafts again so they can be corrected."
+          },
+          "unpublish": {
+            "title": "Take the marklist back?",
+            "body": "Students and guardians will no longer see these grades."
+          }
+        },
+        "sheet": {
+          "caption": "Marklist: students down, components across",
+          "noStudents": "This class has no active students.",
+          "student": "Student",
+          "componentHead": "{weight}%, out of {max}",
+          "computed": "Worked out",
+          "override": "Teacher's score",
+          "score": "Counts",
+          "state": "State",
+          "marks": "{marks} marks",
+          "percent": "{percent}%"
+        },
+        "statistics": {
+          "show": "Show statistics",
+          "hide": "Hide statistics",
+          "title": "Subject statistics",
+          "loadFailed": "Could not load the statistics.",
+          "students": "Students",
+          "mean": "Mean",
+          "median": "Median",
+          "lowest": "Lowest",
+          "highest": "Highest",
+          "passRate": "Passed (from {percent}%)",
+          "percent": "{percent}%",
+          "distribution": "Distribution of scores",
+          "range": "Score range",
+          "bucket": "{from} to {to}"
+        }
+      },
+      "amendments": {
+        "title": "Amendments",
+        "help": "A published result changes only when a second person approves the proposal.",
+        "loadFailed": "Could not load the amendments.",
+        "failed": "That did not work.",
+        "empty": "No change has been proposed.",
+        "new": "Propose a change",
+        "approve": "Approve",
+        "reject": "Reject",
+        "approved": "Change approved.",
+        "rejected": "Change rejected.",
+        "formerStudent": "A student who left the class",
+        "assessment": "Assessment mark",
+        "periodScore": "Period score",
+        "proposed": "New value: {score}",
+        "changed": "From {from} to {to}",
+        "requestedAt": "Proposed {when}",
+        "ownRequest": "Somebody else has to decide your proposal.",
+        "status": {
+          "PENDING": "Waiting",
+          "APPROVED": "Approved",
+          "REJECTED": "Rejected"
+        },
+        "reasons": {
+          "MARKING_ERROR": "Marking error",
+          "RECHECK": "Recheck",
+          "ENTRY_ERROR": "Entry error",
+          "APPEAL": "Appeal",
+          "OTHER": "Other"
+        },
+        "confirmApprove": {
+          "title": "Approve this change?",
+          "body": "The result changes, the grades are worked out again and the family is told that a result was updated."
+        },
+        "confirmReject": {
+          "title": "Reject this change?",
+          "body": "Nothing changes."
+        },
+        "form": {
+          "title": "Propose a change",
+          "help": "Somebody else decides. Nothing changes until it is approved.",
+          "student": "Student",
+          "choose": "Choose",
+          "target": "What changes",
+          "targets": {
+            "RESULT": "The mark of an assessment",
+            "PERIOD_GRADE": "The period score"
+          },
+          "assessment": "Assessment",
+          "score": "New value",
+          "scoreHintResult": "A mark, at most the maximum of the assessment.",
+          "scoreHintPeriod": "A percentage from 0 to 100.",
+          "reason": "Reason",
+          "note": "Note (optional)",
+          "noteHint": "Read only by the graders of the subject.",
+          "submit": "Send proposal",
+          "sent": "Proposal sent.",
+          "failed": "Could not send the proposal.",
+          "problems": {
+            "student": "Choose a student.",
+            "assessment": "Choose an assessment.",
+            "score": "Enter a number with at most two decimals.",
+            "note": "The note can have at most {max} characters."
+          }
+        }
+      },
+      "results": {
+        "choose": "Choose a period to see the class's results.",
+        "loadFailed": "Could not load the class results.",
+        "failed": "That did not work.",
+        "help": "Worked out from the published grades of every subject. The list is in name order.",
+        "rankRule": {
+          "NONE": "This school does not use ranks.",
+          "STAFF": "Ranks are seen by staff only.",
+          "OWN": "Each family sees only its own child’s rank."
+        },
+        "compute": "Work out the results",
+        "recompute": "Work them out again",
+        "publish": "Publish results",
+        "unpublish": "Take results back",
+        "export": "Download CSV",
+        "computed": "Results worked out.",
+        "published": "Results published.",
+        "unpublished": "Results taken back.",
+        "empty": "The results of this period are not worked out yet.",
+        "caption": "Results of the class across subjects",
+        "unnamed": "Student",
+        "rank": "{rank} of {size}",
+        "columns": {
+          "student": "Student",
+          "total": "Total",
+          "average": "Average",
+          "subjects": "Subjects",
+          "classRank": "Class rank",
+          "gradeRank": "Grade rank",
+          "conduct": "Conduct",
+          "promotion": "Promotion",
+          "status": "State",
+          "actions": "Actions"
+        },
+        "promotions": {
+          "NONE": "Not decided",
+          "PROMOTED": "Promoted",
+          "REPEAT": "Repeats the year",
+          "CONDITIONAL": "Promoted with conditions"
+        },
+        "homeroom": {
+          "open": "Words",
+          "openFor": "Conduct and comment for {name}",
+          "title": "Conduct and comment for {name}",
+          "help": "Seen with the result once it is published. An empty field clears it.",
+          "conduct": "Conduct",
+          "comment": "Homeroom comment",
+          "promotion": "Promotion decision",
+          "tooLong": "At most {max} characters.",
+          "save": "Save",
+          "saved": "Saved.",
+          "failed": "Could not save."
+        },
+        "confirmPublish": {
+          "title": "Publish the class results?",
+          "body": "The results are worked out again, then each student and their guardians can see their own. No notification is sent."
+        },
+        "confirmUnpublish": {
+          "title": "Take the class results back?",
+          "body": "Students and guardians will no longer see them."
+        }
+      },
+      "settings": {
+        "module": "Grading",
+        "absentCountsAsZero": {
+          "title": "Absent counts as zero",
+          "description": "When off, an absent result is left out of the period grade like an excused one."
+        },
+        "notifyOnPublish": {
+          "title": "Tell families when results are published",
+          "description": "The message only says that new results are available, never a subject or a mark."
+        },
+        "marklistApprovalRequired": {
+          "title": "Marklists need approval",
+          "description": "A submitted marklist must be approved by somebody else before it can be published."
+        },
+        "rankVisibility": {
+          "title": "Who sees ranks",
+          "description": "NONE: nobody, and ranks are not worked out. STAFF: staff only. OWN: staff, and each family sees only its own child."
+        },
+        "rankRequiresAllSubjects": {
+          "title": "Rank only complete results",
+          "description": "A student is ranked only when every graded subject of the period has a finished mark."
+        },
+        "gradeRankEnabled": {
+          "title": "Also rank across the grade level",
+          "description": "Ranks students across the classes of the same grade level, under the same visibility rule."
+        },
+        "passPercent": {
+          "title": "Pass mark (percent)",
+          "description": "The percentage from which a student passes a subject, used in the statistics."
         }
       }
     },
@@ -12034,6 +12401,23 @@
         "subtitle": "The results your teachers have published.",
         "school": "School",
         "notStudent": "Results are shown to students of a school."
+      },
+      "overall": {
+        "badge": "Period result",
+        "average": "Average {score}",
+        "total": "Total {score}",
+        "subjects": "Subjects counted: {subjects}",
+        "classRank": "Class rank: {rank}",
+        "classRankOf": "Class rank: {rank} of {size}",
+        "gradeRank": "Grade level rank: {rank}",
+        "gradeRankOf": "Grade level rank: {rank} of {size}",
+        "conduct": "Conduct: {conduct}",
+        "published": "Published {when}",
+        "promotion": {
+          "PROMOTED": "Promoted",
+          "REPEAT": "Repeats the year",
+          "CONDITIONAL": "Promoted with conditions"
+        }
       }
     },
     "idcards": {

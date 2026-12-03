@@ -6,18 +6,26 @@ import { mergePages, nextCursorOf, type PageLike } from "@/lib/feed/pages";
 import {
   fetchAssessmentResults,
   fetchAssessments,
+  fetchAmendments,
   fetchCapabilities,
   fetchFamilyPeriodGrades,
+  fetchFamilyPeriodResults,
   fetchFamilyResults,
   fetchGradebook,
+  fetchMarklist,
+  fetchMarklists,
   fetchObjectives,
   fetchPeriodGrades,
+  fetchPeriodResults,
+  fetchPlans,
   fetchRubrics,
   fetchSchemes,
+  fetchStatistics,
   gk,
   GRADING_GC_MS,
 } from "@/lib/grading/queries";
 import { mergeResults } from "@/lib/grading/family";
+import { tabAvailable } from "@/lib/grading/view";
 import type { Assessment, AssessmentStatus } from "@/lib/grading/types";
 
 const base = { gcTime: GRADING_GC_MS, retry: false, staleTime: 20_000 } as const;
@@ -33,6 +41,16 @@ export function useAssessments(schoolId: string, classId: string, status?: Asses
   });
   const items = useMemo(() => mergePages<Assessment>(query.data?.pages), [query.data]);
   return { query, items };
+}
+
+/**
+ * Whether the class page offers the Grades tab: the first page of the class's assessments is asked once (the same query the
+ * tab uses) and the tab is shown unless the API says the school has not turned grading on (a 403 `grading.feature_disabled`).
+ * While the answer is not in, the tab is not shown. It lives here so the page can ask without loading the tab itself.
+ */
+export function useGradesTab(schoolId: string, classId: string): boolean {
+  const { query } = useAssessments(schoolId, classId);
+  return tabAvailable(query);
 }
 
 /**
@@ -119,4 +137,54 @@ export function useResultsAvailable(schoolIds: readonly string[]): boolean {
     })),
   });
   return results.some((r) => r.isSuccess && r.data.enabled && (r.data.student || r.data.guardian));
+}
+
+/** The plan of one subject and period (at most one), for the people who may read the subject. */
+export function usePlans(schoolId: string, classId: string, subjectId: string, periodId: string) {
+  return useQuery({
+    queryKey: gk.plans(schoolId, classId, subjectId, periodId),
+    queryFn: () => fetchPlans(schoolId, classId, subjectId, periodId),
+    enabled: !!subjectId && !!periodId,
+    ...base,
+  });
+}
+
+/** The marklist of one subject and period, if one was opened. */
+export function useMarklists(schoolId: string, classId: string, subjectId: string, periodId: string) {
+  return useQuery({
+    queryKey: gk.marklists(schoolId, classId, subjectId, periodId),
+    queryFn: () => fetchMarklists(schoolId, classId, subjectId, periodId),
+    enabled: !!subjectId && !!periodId,
+    ...base,
+  });
+}
+
+export function useMarklistSheet(schoolId: string, classId: string, marklistId: string) {
+  return useQuery({ queryKey: gk.marklist(schoolId, classId, marklistId), queryFn: () => fetchMarklist(schoolId, classId, marklistId), ...base });
+}
+
+export function useStatistics(schoolId: string, classId: string, marklistId: string) {
+  return useQuery({ queryKey: gk.statistics(schoolId, classId, marklistId), queryFn: () => fetchStatistics(schoolId, classId, marklistId), ...base });
+}
+
+export function useAmendments(schoolId: string, classId: string, marklistId: string) {
+  return useQuery({ queryKey: gk.amendments(schoolId, classId, marklistId), queryFn: () => fetchAmendments(schoolId, classId, marklistId), ...base });
+}
+
+export function useClassPeriodResults(schoolId: string, classId: string, periodId: string) {
+  return useQuery({
+    queryKey: gk.periodResults(schoolId, classId, periodId),
+    queryFn: () => fetchPeriodResults(schoolId, classId, periodId),
+    enabled: !!periodId,
+    ...base,
+  });
+}
+
+/** The published period results of one child (or the student's own): never a list of a class. */
+export function useFamilyPeriodResults(schoolId: string, studentId: string | undefined) {
+  return useQuery({
+    queryKey: gk.familyPeriodResults(schoolId, studentId ?? "self"),
+    queryFn: () => fetchFamilyPeriodResults(schoolId, studentId),
+    ...base,
+  });
 }

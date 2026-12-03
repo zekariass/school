@@ -2601,6 +2601,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/tutors/requirements/{countryCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The verification requirements of a country in the order tutors see them (empty for a country without any), with the name in the caller's language. platform.tutors.requirements.manage */
+        get: operations["listTutorRequirements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/requirements/{countryCode}/{requirementCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes whether a requirement is mandatory and its sort order (a value left out stays; audited). It changes the rule only: no profile or request is touched, a VERIFIED tutor stays verified, and the new rule applies to the next submission and the next verification, a request already waiting included. 404 tutor.requirement_not_found; 409 tutor.requirement_last_mandatory (a country keeps at least one mandatory document). platform.tutors.requirements.manage */
+        patch: operations["updateTutorRequirement"];
+        trace?: never;
+    };
     "/api/v1/platform/tutors/verification-requests": {
         parameters: {
             query?: never;
@@ -5074,7 +5108,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The class's showcase (M20): APPROVED items of the class that a reviewer featured, whose effective visibility is CLASS or SCHOOL, for the class's students and teachers (BASIC student data only). A feature never widens an audience. 403 portfolio.full_disabled while the full portfolio is off */
+        /** The class's showcase (M20): APPROVED items of the class that a reviewer featured, whose effective visibility is CLASS or SCHOOL, for the class's students and teachers (BASIC student data only). A feature never widens an audience. 403 portfolio.full_disabled while the full portfolio is off. Work of a student who is no longer ACTIVE in the school is left out for every caller unless portfolio.showcase.include_withdrawn is on */
         get: operations["listClassPortfolioFeatured"];
         put?: never;
         post?: never;
@@ -5091,7 +5125,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** APPROVED items of the class whose effective visibility is CLASS or SCHOOL, for the class's students and teachers (BASIC student data only, no guardian data). Empty unless the school raised portfolio.max_visibility */
+        /** APPROVED items of the class whose effective visibility is CLASS or SCHOOL, for the class's students and teachers (BASIC student data only, no guardian data). Empty unless the school raised portfolio.max_visibility. Work of a student who is no longer ACTIVE in the school is left out for every caller unless portfolio.showcase.include_withdrawn is on */
         get: operations["listClassPortfolioGallery"];
         put?: never;
         post?: never;
@@ -8411,7 +8445,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The school's showcase (M20): APPROVED items featured for the school (by holders of school.portfolios.review) whose effective visibility is SCHOOL, for the school's ACTIVE students and staff (never guardians of other children). 403 portfolio.full_disabled while the full portfolio is off */
+        /** The school's showcase (M20): APPROVED items featured for the school (by holders of school.portfolios.review) whose effective visibility is SCHOOL, for the school's ACTIVE students and staff (never guardians of other children). 403 portfolio.full_disabled while the full portfolio is off. Work of a student who is no longer ACTIVE in the school is left out for every caller unless portfolio.showcase.include_withdrawn is on */
         get: operations["listSchoolPortfolioFeatured"];
         put?: never;
         post?: never;
@@ -8428,7 +8462,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** APPROVED items whose effective visibility is SCHOOL, for the school's ACTIVE students and staff (guardians of other children never see it). Empty unless the school raised portfolio.max_visibility to SCHOOL */
+        /** APPROVED items whose effective visibility is SCHOOL, for the school's ACTIVE students and staff (guardians of other children never see it). Empty unless the school raised portfolio.max_visibility to SCHOOL. Work of a student who is no longer ACTIVE in the school is left out for every caller unless portfolio.showcase.include_withdrawn is on */
         get: operations["listSchoolPortfolioGallery"];
         put?: never;
         post?: never;
@@ -21393,6 +21427,21 @@ export interface components {
             /** @enum {string} */
             reasonCode?: "INCOMPLETE" | "UNREADABLE" | "MISMATCH" | "EXPIRED" | "NOT_ACCEPTED" | "NOT_ELIGIBLE" | "OTHER";
         };
+        /** @description Change whether a requirement is mandatory and where it is listed; a value left out stays */
+        TutorRequirementPolicyUpdate: {
+            mandatory?: boolean;
+            /** Format: int32 */
+            sortOrder?: number;
+        };
+        /** @description One verification requirement of a country as the platform configures it */
+        TutorRequirementPolicyView: {
+            code?: string;
+            mandatory?: boolean;
+            name?: string;
+            requiresDocument?: boolean;
+            /** Format: int32 */
+            sortOrder?: number;
+        };
         /** @description One thing the country asks for, with the tutor's document for it */
         TutorRequirementView: {
             code?: string;
@@ -28247,6 +28296,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursorPageTutorListingReviewItem"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTutorRequirements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                countryCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorRequirementPolicyView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateTutorRequirement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                countryCode: string;
+                requirementCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorRequirementPolicyUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorRequirementPolicyView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
