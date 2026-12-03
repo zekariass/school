@@ -3078,6 +3078,15 @@ create table lesson_plan_reviews (
 
 *Rules:* a submitted revision is frozen (an edit after submit creates the next revision and returns the plan to DRAFT); the reviewer is never the owner (`check` in the service, tested); reviewers are LEAD teachers of the class, heads of department and `school.lesson_plans.review`; **plans are visible to staff only** (the owner, reviewers, `school.lesson_plans.read`), students and guardians never read a plan (a school may publish a lesson's *objectives* through the class feed instead); plans are written about a class and a topic, **not about individual students**: the editor tells teachers that notes about a learner belong in portfolio feedback, and `lesson_plans` has no student reference. The timetable-driven flow creates DAILY skeletons for a week from the published timetable (one per entry, idempotent through the unique index above) and links `timetable_entry_id`.
 
+**As built: M39 (backend; migration `…__lesson_plans.sql`).** Created: `lesson_plan_templates`, `lesson_plans`, `lesson_plan_revisions`, `lesson_plan_reviews`, `lesson_plan_reviewers`, `lesson_plan_resources`; retention category `LESSON_PLANS`. Deviations from the DDL above:
+- **No `lesson_plan_objectives`:** objective tags are `curriculum_mappings` rows (target `LESSON_PLAN`) written through the curriculum tagging port; a revision keeps `objective_ids` and `resource_ids` as submitted, and its own `title` and `school_id`.
+- `lesson_plan_templates`: a stable `code` unique per scope and version (`unique nulls not distinct (school_id, code, template_version)`), `name_i18n` instead of `name`, `is_sample`, `created_by`; source `SCHOOL` exactly when `school_id` is set; the content is immutable by trigger. Four sample templates (one per level) are seeded; none is official.
+- `lesson_plans`: no `template_version` column (the template row is the version); `class_id` and `subject_id` are required on every level; `first_submitted_at` marks a plan that is no longer a private draft; creating a TERM plan needs `academic_period_id`, and deleting a term clears it; `week_start` is a Monday; `title` at most 200 characters; deleting a parent clears the child's link.
+- `lesson_plan_reviews`: `owner_id` bound to the plan by a foreign key with CHECK `reviewer_id <> owner_id`; one decision per revision; `comment` at most 2000 characters.
+- Revisions and reviews refuse UPDATE, DELETE and TRUNCATE by trigger (DELETE only through the retention hatch).
+- `lesson_plan_reviewers` (new): appointed reviewers per school, one subject or all (heads of department; there is no department model).
+- `lesson_plan_resources` (new): at most 20 ordered links to `library_resources`.
+
 ### 4.32 Assessment plans, marklists, period results, report cards & transcripts (P2)
 
 *Added 26 November 2026 (D25–D27). Spec §134.3.* This extends §4.22. `assessments`, `assessment_results` and `period_grades` stay the base records; the tables below add the **plan** that says what counts, the **marklist** workflow that finalizes marks, the per-student **period result** (total, average, rank), and **issued documents** that are immutable and verifiable.

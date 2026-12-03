@@ -540,6 +540,29 @@ imports,PUT,/api/v1/schools/{schoolId}/imports/{importId}/mapping,main,PUT impor
 imports,GET,/api/v1/schools/{schoolId}/imports/{importId}/preview,main,GET import preview,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 imports,GET,/api/v1/schools/{schoolId}/imports/{importId}/rows,main,GET import rows,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 imports,POST,/api/v1/schools/{schoolId}/imports/{importId}/rows/{rowId}/resolve,main,POST resolve import row,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,GET,/api/v1/platform/lesson-plan-templates,main,GET platform lesson plan templates,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
+lessonplans,POST,/api/v1/platform/lesson-plan-templates,main,POST platform lesson plan template,201,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
+lessonplans,PUT,/api/v1/platform/lesson-plan-templates/{templateId}/active,main,PUT platform lesson plan template active,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
+lessonplans,GET,/api/v1/schools/{schoolId}/lesson-plan-reviewers,main,GET lesson plan reviewers,200,200,404,200,200,404,404,404,401,403,403,403,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,POST,/api/v1/schools/{schoolId}/lesson-plan-reviewers,main,POST lesson plan reviewer,201,201,404,201,201,404,404,404,401,403,403,403,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,DELETE,/api/v1/schools/{schoolId}/lesson-plan-reviewers/{reviewerId},main,DELETE lesson plan reviewer,204,204,404,204,204,404,404,404,401,403,403,403,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,GET,/api/v1/schools/{schoolId}/lesson-plan-templates,main,GET lesson plan templates,200,200,404,200,200,404,404,404,401,200,200,200,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,POST,/api/v1/schools/{schoolId}/lesson-plan-templates,main,POST lesson plan template,201,201,404,201,201,404,404,404,401,403,403,403,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,PUT,/api/v1/schools/{schoolId}/lesson-plan-templates/{templateId}/active,main,PUT lesson plan template active,200,200,404,200,200,404,404,404,401,403,403,403,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,GET,/api/v1/schools/{schoolId}/lesson-plans,main,GET lesson plans,200,200,404,200,200,404,404,404,401,200,200,200,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,POST,/api/v1/schools/{schoolId}/lesson-plans,main,POST lesson plan,403,403,404,403,403,404,404,404,401,201,201,403,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,GET,/api/v1/schools/{schoolId}/lesson-plans/capabilities,main,GET lesson plan capabilities,200,200,404,200,200,404,404,404,401,200,200,200,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,POST,/api/v1/schools/{schoolId}/lesson-plans/week,main,POST lesson plan week,403,403,404,403,403,404,404,404,401,200,200,200,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,DELETE,/api/v1/schools/{schoolId}/lesson-plans/{planId},main,DELETE lesson plan,403,403,404,403,403,404,404,404,401,204,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,GET,/api/v1/schools/{schoolId}/lesson-plans/{planId},main,GET lesson plan,200,200,404,200,200,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,PATCH,/api/v1/schools/{schoolId}/lesson-plans/{planId},main,PATCH lesson plan,403,403,404,403,403,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,POST,/api/v1/schools/{schoolId}/lesson-plans/{planId}/archive,main,POST archive lesson plan,403,403,404,403,403,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,GET,/api/v1/schools/{schoolId}/lesson-plans/{planId}/objectives,main,GET lesson plan objectives,200,200,404,200,200,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,PUT,/api/v1/schools/{schoolId}/lesson-plans/{planId}/objectives,main,PUT lesson plan objectives,403,403,404,403,403,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,PUT,/api/v1/schools/{schoolId}/lesson-plans/{planId}/resources,main,PUT lesson plan resources,403,403,404,403,403,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,POST,/api/v1/schools/{schoolId}/lesson-plans/{planId}/review,main,POST review lesson plan,200,200,404,200,200,404,404,404,401,403,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,GET,/api/v1/schools/{schoolId}/lesson-plans/{planId}/revisions/{revision},main,GET lesson plan revision,200,200,404,200,200,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+lessonplans,POST,/api/v1/schools/{schoolId}/lesson-plans/{planId}/submit,main,POST submit lesson plan,403,403,404,403,403,404,404,404,401,200,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
 library,GET,/api/v1/library/public/resources,main,GET public library resources,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
 library,GET,/api/v1/library/public/resources/{resourceId},main,GET a public library resource,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
 library,GET,/api/v1/schools/{schoolId}/library/capabilities,main,GET library capabilities,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,200,404,404,404,200,404,,,,,,,,401

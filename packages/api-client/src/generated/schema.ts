@@ -2130,6 +2130,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/lesson-plan-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every platform template, retired versions included */
+        get: operations["listPlatformLessonPlanTemplates"];
+        put?: never;
+        /** A new format or the next version of one (earlier versions are retired). 400 lesson_plan.template_code_invalid / template_fields_invalid / labels_invalid / template_source_invalid / country_unknown / education_system_unknown; 409 lesson_plan.template_level_conflict */
+        post: operations["createPlatformLessonPlanTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/lesson-plan-templates/{templateId}/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Retire or bring back a platform template. 404 lesson_plan.template_not_found */
+        put: operations["setPlatformLessonPlanTemplateActive"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/moderation/cases": {
         parameters: {
             query?: never;
@@ -7305,6 +7340,250 @@ export interface paths {
         put?: never;
         /** Decide a possible duplicate: LINK to an existing student (studentId), CREATE_NEW or SKIP. SKIP is also allowed for any row that was not applied yet */
         post: operations["resolveImportRow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/lesson-plan-reviewers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The appointed reviewers (heads of department). school.lesson_plans.manage */
+        get: operations["listLessonPlanReviewers"];
+        put?: never;
+        /** Appoint an ACTIVE staff member as reviewer of one subject or all. 400 lesson_plan.reviewer_invalid / subject_invalid; 409 lesson_plan.reviewer_exists */
+        post: operations["appointLessonPlanReviewer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/lesson-plan-reviewers/{reviewerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** End an appointment. 404 lesson_plan.reviewer_not_found */
+        delete: operations["removeLessonPlanReviewer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/lesson-plan-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The active templates the school may use (its own and those of its country, education system and the platform), each level's default marked. sample = not an official format */
+        get: operations["listLessonPlanTemplates"];
+        put?: never;
+        /** The school's own format, or its next version. school.lesson_plans.manage. 400 lesson_plan.template_code_invalid / template_fields_invalid / labels_invalid; 409 lesson_plan.template_level_conflict */
+        post: operations["createLessonPlanTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/lesson-plan-templates/{templateId}/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Retire or bring back a template of this school (plans written against it keep it). school.lesson_plans.manage. 404 lesson_plan.template_not_found */
+        put: operations["setLessonPlanTemplateActive"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/lesson-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The plans the caller may read, newest first: scope ALL (default), MINE or TO_REVIEW (submitted plans the caller may decide). from/to filter daily and weekly plans by their date */
+        get: operations["listLessonPlans"];
+        put?: never;
+        /** A new DRAFT of a class and subject the caller teaches. 403 lesson_plan.not_teacher; 400 lesson_plan.class_invalid / subject_invalid / dates_invalid / week_start_invalid / period_invalid / outside_year / parent_invalid / template_invalid / title_required / content_*; 409 lesson_plan.no_template */
+        post: operations["createLessonPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/lesson-plans/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the signed-in staff member can do with lesson plans here; enabled false while the school has lesson planning off */
+        get: operations["getLessonPlanCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/lesson-plans/week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make the week's daily drafts from the published timetable: one for every lesson the caller leads that has none yet. Safe to repeat. 409 lesson_plan.timetable_unavailable / no_template; 400 lesson_plan.week_start_invalid / template_invalid */
+        post: operations["planLessonWeek"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One plan with its template, content, linked resources, submissions and reviews */
+        get: operations["getLessonPlan"];
+        put?: never;
+        post?: never;
+        /** The author deletes a plan that was never submitted. 409 lesson_plan.has_history (archive it) */
+        delete: operations["deleteLessonPlan"];
+        options?: never;
+        head?: never;
+        /** The author changes the plan. After a submission the change starts the next revision as a DRAFT. 403 lesson_plan.not_owner; 409 lesson_plan.version_conflict / archived; 400 lesson_plan.content_* / title_required / parent_invalid */
+        patch: operations["updateLessonPlan"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The author puts the plan away: it no longer changes and frees its timetable lesson */
+        post: operations["archiveLessonPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/objectives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The curriculum objectives the plan is tagged with (empty while the school has the curriculum off) */
+        get: operations["getLessonPlanObjectives"];
+        /** The author sets the plan's curriculum objectives. 403 curriculum.feature_disabled; 422 curriculum.objective_unavailable / too_many_tags */
+        put: operations["setLessonPlanObjectives"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The author sets the linked library resources (at most 20, each readable by the author). 422 lesson_plan.resource_unavailable */
+        put: operations["setLessonPlanResources"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve the submitted revision or ask for changes (with a comment). Never one's own. 403 lesson_plan.self_review / review_denied; 409 lesson_plan.not_submitted / revision_changed; 400 lesson_plan.comment_required */
+        post: operations["reviewLessonPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/revisions/{revision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A submitted revision exactly as it was submitted. 404 lesson_plan.revision_not_found */
+        get: operations["getLessonPlanRevision"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/lesson-plans/{planId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit the draft for review: the revision is kept as submitted. 409 lesson_plan.not_draft; 422 lesson_plan.required_fields_missing (fields) */
+        post: operations["submitLessonPlan"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13617,6 +13896,11 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageLessonPlanSummary: {
+            items: components["schemas"]["LessonPlanSummary"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageLibraryCollection: {
             items: components["schemas"]["LibraryCollection"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -15842,6 +16126,296 @@ export interface components {
             targetId: string;
             /** @enum {string} */
             targetType: "USER" | "SCHOOL";
+        };
+        /** @description A plan with its template (the layout to show or print it in), content, history and what the caller may do */
+        LessonPlan: {
+            actions: components["schemas"]["LessonPlanActions"];
+            /** @description By section key: a string, or for ACTIVITIES a list of {description, minutes} */
+            content: {
+                [key: string]: unknown;
+            };
+            plan: components["schemas"]["LessonPlanSummary"];
+            resources: components["schemas"]["LessonPlanResource"][];
+            reviews: components["schemas"]["LessonPlanReview"][];
+            revisions: components["schemas"]["LessonPlanRevisionRef"][];
+            template: components["schemas"]["LessonPlanTemplate"];
+            /**
+             * Format: int32
+             * @description Send it back when changing the plan
+             */
+            version: number;
+        };
+        /** @description What the caller may do with this plan now */
+        LessonPlanActions: {
+            canArchive: boolean;
+            canDelete: boolean;
+            canEdit: boolean;
+            canReview: boolean;
+            canSubmit: boolean;
+        };
+        /** @description For menus; the API decides again on every call */
+        LessonPlanCapabilities: {
+            /** @description The caller teaches a class or a lesson and may write plans */
+            canCreate: boolean;
+            canManage: boolean;
+            canReadAll: boolean;
+            /** @description There are plans the caller may decide (lead teacher, appointed or permitted reviewer) */
+            canReview: boolean;
+            enabled: boolean;
+            /** @description Daily plans can be made from the published timetable */
+            timetableAvailable: boolean;
+        };
+        /** @description TERM needs academicPeriodId, WEEKLY weekStart (a Monday), DAILY planDate. Without templateId the school's default template of the level is used. */
+        LessonPlanCreateRequest: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** Format: uuid */
+            classId: string;
+            content?: {
+                [key: string]: unknown;
+            };
+            /** Format: uuid */
+            parentPlanId?: string;
+            /** Format: date */
+            planDate?: string;
+            /** @enum {string} */
+            planLevel: "ANNUAL" | "TERM" | "WEEKLY" | "DAILY";
+            /** Format: uuid */
+            subjectId: string;
+            /** Format: uuid */
+            templateId?: string;
+            title: string;
+            /** Format: date */
+            weekStart?: string;
+        };
+        LessonPlanObjectivesRequest: {
+            objectiveIds: string[];
+        };
+        LessonPlanPlatformTemplateRequest: {
+            code: string;
+            /** @description ISO 3166-1 alpha-2; absent: every country */
+            countryCode?: string;
+            /** Format: uuid */
+            educationSystemId?: string;
+            fields: components["schemas"]["LessonPlanTemplateFieldRequest"][];
+            name: {
+                [key: string]: string;
+            };
+            /** @enum {string} */
+            planLevel: "ANNUAL" | "TERM" | "WEEKLY" | "DAILY";
+            /** @description A sample format (PLATFORM only) */
+            sample?: boolean;
+            /** @enum {string} */
+            source: "MOE" | "PLATFORM";
+        };
+        /** @description A linked library resource the caller may read now */
+        LessonPlanResource: {
+            /** Format: uuid */
+            resourceId: string;
+            resourceType: string;
+            title: string;
+        };
+        LessonPlanResourcesRequest: {
+            resourceIds: string[];
+        };
+        LessonPlanReview: {
+            comment?: string;
+            /** Format: date-time */
+            decidedAt: string;
+            /** @enum {string} */
+            decision: "APPROVED" | "CHANGES_REQUESTED";
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            reviewerId: string;
+            reviewerName?: string;
+            /** Format: int32 */
+            revision: number;
+        };
+        /** @description revision is the submitted revision the reviewer read; asking for changes needs a comment */
+        LessonPlanReviewRequest: {
+            comment?: string;
+            /** @enum {string} */
+            decision: "APPROVED" | "CHANGES_REQUESTED";
+            /** Format: int32 */
+            revision: number;
+        };
+        LessonPlanReviewer: {
+            displayName?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            subjectId?: string;
+            subjectName?: string;
+            /** Format: uuid */
+            userId: string;
+        };
+        /** @description Appoints an ACTIVE staff member as reviewer (a head of department); subjectId narrows it to one subject */
+        LessonPlanReviewerRequest: {
+            /** Format: uuid */
+            subjectId?: string;
+            /** Format: uuid */
+            userId: string;
+        };
+        /** @description A submitted revision exactly as it was submitted; it never changes */
+        LessonPlanRevision: {
+            content: {
+                [key: string]: unknown;
+            };
+            objectiveIds: string[];
+            resourceIds: string[];
+            /** Format: int32 */
+            revision: number;
+            /** Format: date-time */
+            submittedAt: string;
+            title: string;
+        };
+        LessonPlanRevisionRef: {
+            /** Format: int32 */
+            revision: number;
+            /** Format: date-time */
+            submittedAt: string;
+        };
+        LessonPlanSummary: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** Format: uuid */
+            academicYearId: string;
+            /** Format: date-time */
+            approvedAt?: string;
+            /** Format: uuid */
+            classId: string;
+            className?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ownerId: string;
+            ownerName?: string;
+            /** Format: uuid */
+            parentPlanId?: string;
+            /** Format: date */
+            planDate?: string;
+            /** @enum {string} */
+            planLevel: "ANNUAL" | "TERM" | "WEEKLY" | "DAILY";
+            /** Format: int32 */
+            revision: number;
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED" | "CHANGES_REQUESTED" | "APPROVED" | "ARCHIVED";
+            /** Format: uuid */
+            subjectId: string;
+            subjectName?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: uuid */
+            timetableEntryId?: string;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date */
+            weekStart?: string;
+        };
+        LessonPlanTemplate: {
+            active: boolean;
+            code: string;
+            countryCode?: string;
+            /** Format: uuid */
+            educationSystemId?: string;
+            fields: components["schemas"]["LessonPlanTemplateField"][];
+            /** Format: uuid */
+            id: string;
+            /** @description In the school's list: the template a new plan of this level takes when none is named */
+            isDefault: boolean;
+            name: {
+                [key: string]: string;
+            };
+            /** @enum {string} */
+            planLevel: "ANNUAL" | "TERM" | "WEEKLY" | "DAILY";
+            /** @description A sample format, not an official one: label it so */
+            sample: boolean;
+            /**
+             * Format: uuid
+             * @description Absent for platform, country and education-system templates
+             */
+            schoolId?: string;
+            /** @enum {string} */
+            source: "MOE" | "PLATFORM" | "SCHOOL";
+            /** Format: int32 */
+            templateVersion: number;
+        };
+        LessonPlanTemplateActiveRequest: {
+            active: boolean;
+        };
+        LessonPlanTemplateField: {
+            key: string;
+            label: {
+                [key: string]: string;
+            };
+            /** Format: int32 */
+            maxLength: number;
+            required: boolean;
+            /** @enum {string} */
+            type: "TEXT" | "LONG_TEXT" | "ACTIVITIES";
+        };
+        LessonPlanTemplateFieldRequest: {
+            key: string;
+            label: {
+                [key: string]: string;
+            };
+            /**
+             * Format: int32
+             * @description Default: 300 for TEXT, 4000 for LONG_TEXT, 500 for one activity
+             */
+            maxLength?: number;
+            required?: boolean;
+            /** @enum {string} */
+            type: "TEXT" | "LONG_TEXT" | "ACTIVITIES";
+        };
+        /** @description A new template, or the next version of the template with this code (earlier versions are retired). A template's content never changes. */
+        LessonPlanTemplateRequest: {
+            code: string;
+            fields: components["schemas"]["LessonPlanTemplateFieldRequest"][];
+            name: {
+                [key: string]: string;
+            };
+            /** @enum {string} */
+            planLevel: "ANNUAL" | "TERM" | "WEEKLY" | "DAILY";
+        };
+        /** @description Absent fields stay; content replaces the whole content. Changing a submitted, decided plan starts the next revision as a DRAFT. */
+        LessonPlanUpdateRequest: {
+            /** @description true removes the link to the plan one level up */
+            clearParent?: boolean;
+            content?: {
+                [key: string]: unknown;
+            };
+            /** Format: uuid */
+            parentPlanId?: string;
+            title?: string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @description weekStart is a Monday */
+        LessonPlanWeekRequest: {
+            /**
+             * Format: uuid
+             * @description A DAILY template; absent: the school's default
+             */
+            templateId?: string;
+            /** Format: date */
+            weekStart: string;
+        };
+        LessonPlanWeekResult: {
+            /**
+             * Format: int32
+             * @description Of those, the ones that had a plan already
+             */
+            alreadyPlanned: number;
+            /** @description The daily drafts made by this call */
+            created: components["schemas"]["LessonPlanSummary"][];
+            /**
+             * Format: int32
+             * @description Lessons of the week that the caller leads
+             */
+            lessons: number;
         };
         /** @description The complete list of rules: any matching rule grants access; none means only the owner and the school's library managers */
         LibraryAccessRequest: {
@@ -26378,6 +26952,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlatformHealthOverview"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformLessonPlanTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlanTemplate"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createPlatformLessonPlanTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPlanPlatformTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlanTemplate"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setPlatformLessonPlanTemplateActive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPlanTemplateActiveRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlanTemplate"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -39355,6 +40026,684 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImportRowView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listLessonPlanReviewers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlanReviewer"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    appointLessonPlanReviewer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPlanReviewerRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlanReviewer"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    removeLessonPlanReviewer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                reviewerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listLessonPlanTemplates: {
+        parameters: {
+            query?: {
+                planLevel?: "ANNUAL" | "TERM" | "WEEKLY" | "DAILY";
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlanTemplate"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createLessonPlanTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPlanTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlanTemplate"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setLessonPlanTemplateActive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPlanTemplateActiveRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlanTemplate"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listLessonPlans: {
+        parameters: {
+            query?: {
+                scope?: "ALL" | "MINE" | "TO_REVIEW";
+                status?: "DRAFT" | "SUBMITTED" | "CHANGES_REQUESTED" | "APPROVED" | "ARCHIVED";
+                planLevel?: "ANNUAL" | "TERM" | "WEEKLY" | "DAILY";
+                classId?: string;
+                subjectId?: string;
+                ownerId?: string;
+                from?: string;
+                to?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageLessonPlanSummary"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPlanCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlan"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getLessonPlanCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlanCapabilities"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    planLessonWeek: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPlanWeekRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlanWeekResult"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlan"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPlanUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlan"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    archiveLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlan"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getLessonPlanObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setLessonPlanObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPlanObjectivesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setLessonPlanResources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPlanResourcesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlan"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reviewLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPlanReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlan"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getLessonPlanRevision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+                revision: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlanRevision"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    submitLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlan"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
