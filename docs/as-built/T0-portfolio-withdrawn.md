@@ -1,4 +1,4 @@
-**As built: T0 portfolio work of students who left (3 Dec 2026, backend only; branch `t0/portfolio-withdrawn`).** The owner's decision of 3 December 2026 on open question 16 of `docs/Portfolio_Rules.md` (follow-up 5 of the M20 note): approved work of a student who is no longer enrolled is hidden by default from other students and staff, and each school may keep it.
+**As built: T0 portfolio work of students who left (3 Dec 2026, backend only; branch `t0/portfolio-withdrawn`).** The owner's decision D49 (3 December 2026) on open question 16 of `docs/Portfolio_Rules.md` (follow-up 5 of the M20 note): approved work of a student who is no longer enrolled is hidden by default from other students and staff, and each school may keep it.
 
 - **Migration / module:** no migration (one setting definition in `R__20`, block `-- t0 portfolio work of students who left`); module `portfolio`.
 - **API:** no new endpoint or error code. The summaries of the class and school galleries and showcases say what is left out. The setting is written through the existing `PUT /api/v1/platform/settings` (`school.settings.manage` for the school scope).

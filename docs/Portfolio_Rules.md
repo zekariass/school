@@ -171,7 +171,7 @@ Tests: `PortfolioNotificationTest.submissionNotifiesReviewersGenerically`, `.rev
    of a deleted item by nobody. A signed URL is never issued for an image original (images only as re-encoded variants).
 8. Oversight reads (**added by the implementer**): when somebody sees an item only because they hold `school.portfolios.review` (not as
    a teacher of the class), the read is audited (`portfolio.item.read_oversight`, ids only; spec 131).
-9. **Work of a student who is no longer enrolled** (owner decision of 3 December 2026). When the student has no ACTIVE enrollment in
+9. **Work of a student who is no longer enrolled** (owner decision D49, 3 December 2026). When the student has no ACTIVE enrollment in
    the item's school, their approved work is **not shown to the CLASS or SCHOOL audience**: classmates, other students and staff who
    do not review the item get the same 404 as for an unknown item in the single read, the files answer 404, and it is in no list. The
    school setting `portfolio.showcase.include_withdrawn` (default **false**) keeps it instead.
@@ -447,6 +447,6 @@ another child, a student and a teacher of another class).
 14. (M20) Feedback is given on SUBMITTED and APPROVED items only. Should a teacher also give formal feedback while asking for changes or after an
     archive?
 15. (M20) A school-level feature is for holders of `school.portfolios.review` only. Should a head of year or a LEAD teacher be able to nominate work?
-16. **Closed (owner, 3 December 2026).** Approved school-wide work of a student who is no longer enrolled is hidden by default from other
+16. **Closed (D49, owner, 3 December 2026).** Approved school-wide work of a student who is no longer enrolled is hidden by default from other
     students and staff, and each school may keep it (`portfolio.showcase.include_withdrawn`): see P4.9. Still to confirm: P4.9 counts
     graduated, transferred and suspended students like withdrawn ones, and the galleries leave the work out for reviewers too.
