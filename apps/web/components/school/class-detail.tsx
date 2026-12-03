@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeftIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
 import { Tabs, TabsContent, TabsList } from "@/components/ui/tabs";
 import { Link } from "@/i18n/navigation";
@@ -18,7 +18,7 @@ import { ClassAttendanceTab } from "@/components/attendance/class-attendance-tab
 import { ClassAssignmentsTab, useAssignmentsTab } from "@/components/assignments/class-assignments-tab";
 import { ClassMasteryTab } from "@/components/curriculum/class-mastery-tab";
 import { useCurriculumCapabilities } from "@/components/curriculum/use-curriculum";
-import { ClassGradesTab, useGradesTab } from "@/components/grading/class-grades-tab";
+import { useGradesTab } from "@/components/grading/use-grading";
 import { ClassFeedTab } from "@/components/feed/class-feed-tab";
 import { ClassPortfolioTab } from "@/components/portfolio/class-portfolio-tab";
 import { ClassPointsTab } from "@/components/points/class-points-tab";
@@ -32,6 +32,9 @@ import { ClassSettingsTab } from "./class-settings";
 import { ClassTabTrigger } from "./class-tabs";
 import { ClassTeachersTab } from "./class-teachers";
 import { useSchool } from "./school-context";
+
+// The grades screens are loaded when the tab is opened, so the class page does not carry them at first load (payload budget).
+const ClassGradesTab = lazy(() => import("@/components/grading/class-grades-tab").then((m) => ({ default: m.ClassGradesTab })));
 
 /** `initialTab` comes from `?tab=` (a notification opens the absence inbox); it applies only when the caller may see that tab. */
 export function ClassDetail({ classId, initialTab, initialDate, initialSlot }: { classId: string; initialTab?: string; initialDate?: string; initialSlot?: string }) {
@@ -156,7 +159,9 @@ export function ClassDetail({ classId, initialTab, initialDate, initialSlot }: {
         ) : null}
         {gradesOn ? (
           <TabsContent value="grades" className="pt-4">
-            <ClassGradesTab cls={data} />
+            <Suspense fallback={<LoadingRows rows={3} />}>
+              <ClassGradesTab cls={data} />
+            </Suspense>
           </TabsContent>
         ) : null}
         {curriculumOn ? (

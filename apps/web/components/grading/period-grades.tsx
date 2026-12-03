@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { errorMessage } from "@/lib/console/errors";
 import { formatScore } from "@/lib/grading/entry";
 import { isOverridden, parseOverride, periodRows, periodState, type PeriodRow } from "@/lib/grading/period";
+import { countingPlan } from "@/lib/grading/plan";
 import {
   clearPeriodOverride,
   commentPeriodGrade,
@@ -29,7 +30,7 @@ import {
 import type { OverrideReason, PeriodGrade, UnpublishReason } from "@/lib/grading/types";
 import { MAX_COMMENT, OVERRIDE_REASONS } from "@/lib/grading/view";
 import { UnpublishDialog } from "./unpublish-dialog";
-import { useGradebook, usePeriodGrades } from "./use-grading";
+import { useGradebook, usePeriodGrades, usePlans } from "./use-grading";
 
 type Dialog = { kind: "override" | "comment"; row: PeriodRow } | { kind: "publish" | "unpublish" } | null;
 
@@ -45,6 +46,7 @@ export function PeriodGradesView({ schoolId, classId, subjectId, periodId, canMa
   const ready = !!subjectId && !!periodId;
   const book = useGradebook(schoolId, classId, subjectId, periodId, ready);
   const lines = usePeriodGrades(schoolId, classId, subjectId, periodId);
+  const plans = usePlans(schoolId, classId, subjectId, periodId);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -78,6 +80,8 @@ export function PeriodGradesView({ schoolId, classId, subjectId, periodId, canMa
 
   const rows = periodRows(book.data.students, lines.data);
   const state = periodState(lines.data);
+  // A subject with an active plan is published through its marklist.
+  const planned = !!countingPlan(plans.data);
   const open = (next: Dialog) => {
     setError(null);
     setDialog(next);
@@ -90,11 +94,13 @@ export function PeriodGradesView({ schoolId, classId, subjectId, periodId, canMa
           <CalculatorIcon aria-hidden />
           {state === "none" ? t("compute") : t("recompute")}
         </Button>
-        <Button type="button" onClick={() => open({ kind: "publish" })} disabled={state === "none" || state === "published"} data-testid="period-publish">
-          <SendIcon aria-hidden />
-          {t("publish")}
-        </Button>
-        {canManage && (state === "published" || state === "mixed") ? (
+        {planned ? null : (
+          <Button type="button" onClick={() => open({ kind: "publish" })} disabled={state === "none" || state === "published"} data-testid="period-publish">
+            <SendIcon aria-hidden />
+            {t("publish")}
+          </Button>
+        )}
+        {canManage && !planned && (state === "published" || state === "mixed") ? (
           <Button type="button" variant="outline" onClick={() => open({ kind: "unpublish" })} data-testid="period-unpublish">
             <Undo2Icon aria-hidden />
             {t("unpublish")}
@@ -105,6 +111,11 @@ export function PeriodGradesView({ schoolId, classId, subjectId, periodId, canMa
         </Badge>
       </div>
       <p className="text-sm text-muted-foreground">{t("help")}</p>
+      {planned ? (
+        <p className="rounded-xl bg-muted p-3 text-sm" data-testid="period-planned">
+          {t("planned")}
+        </p>
+      ) : null}
       {error && !dialog ? <ErrorNotice message={error} /> : null}
 
       {rows.length === 0 ? (
@@ -168,7 +179,8 @@ function PeriodLine({ row, onOverride, onComment }: { row: PeriodRow; onOverride
   const t = useTranslations("school.grading.period");
   const tr = useTranslations("school.grading.period.reasons");
   const { grade, student } = row;
-  const editable = !!grade && grade.status !== "PUBLISHED";
+  // FINAL lines belong to a submitted marklist and change only once it is sent back.
+  const editable = !!grade && grade.status === "DRAFT";
   return (
     <tr className="border-b last:border-0" data-testid="period-line">
       <th scope="row" className="p-2 text-start font-medium">{student.displayName}</th>

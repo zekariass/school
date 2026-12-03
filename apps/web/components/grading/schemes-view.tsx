@@ -19,6 +19,9 @@ import { errorMessage } from "@/lib/console/errors";
 import { newIdempotencyKey } from "@/lib/console/idempotency";
 import { copyTemplate, createScheme, deleteScheme, gk, setDefaultScheme, updateScheme } from "@/lib/grading/queries";
 import {
+  ROUNDING_MODES,
+  ROUNDING_PLACES,
+  type RoundingMode,
   emptyBand,
   initialScheme,
   MAX_BANDS,
@@ -317,6 +320,22 @@ function SchemeFormDialog({ schoolId, mode, onClose }: { schoolId: string; mode:
             </p>
           ) : null}
         </fieldset>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SelectField
+            label={t("roundingPlaces")}
+            value={state.roundingPlaces}
+            onChange={(roundingPlaces) => set({ roundingPlaces })}
+            options={ROUNDING_PLACES.map((value) => ({ value, label: value }))}
+            hint={t("roundingHint")}
+          />
+          <SelectField
+            label={t("roundingMode")}
+            value={state.roundingMode}
+            onChange={(v) => set({ roundingMode: v as RoundingMode })}
+            options={ROUNDING_MODES.map((value) => ({ value, label: t(`roundingModes.${value}`) }))}
+          />
+        </div>
 
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
           <input type="checkbox" className="size-5 accent-primary" checked={state.makeDefault} onChange={(e) => set({ makeDefault: e.target.checked })} />
