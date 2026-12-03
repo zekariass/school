@@ -3054,6 +3054,30 @@
       },
       "tryAgain": "Please try again.",
       "more": "Show more"
+    },
+    "quizzes": {
+      "entry": {
+        "title": "Quizzes",
+        "body": "Quizzes your teachers have given to your classes."
+      },
+      "offline": {
+        "title": "You need a connection",
+        "body": "A quiz is taken online and nothing of it is kept on the phone.",
+        "start": "No connection. The quiz was not started.",
+        "submit": "No connection. Your quiz was not handed in."
+      },
+      "gone": {
+        "title": "Not available",
+        "body": "This quiz is not available to you."
+      },
+      "attempt": {
+        "offline": "No connection. Your answers are not saved until you are back online. Keep this screen open.",
+        "leaveBody": "If you leave now, the answers that were not saved are lost.",
+        "stay": "Stay",
+        "leave": "Leave anyway"
+      },
+      "tryAgain": "Please try again.",
+      "more": "Show more"
     }
   },
   "schoolPicker": {
