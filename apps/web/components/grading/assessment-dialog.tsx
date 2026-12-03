@@ -88,6 +88,8 @@ export function AssessmentDialog({
   const assessment = detail.data?.assessment;
   const canWrite = detail.data?.canWrite === true;
   const published = assessment?.status === "PUBLISHED";
+  // An assessment of a plan is published and taken back only with its subject's marklist.
+  const inPlan = !!assessment?.assessmentPlanComponentId;
   const progress = assessment ? progressOf(assessment) : null;
 
   return (
@@ -121,6 +123,11 @@ export function AssessmentDialog({
                 <Fact label={t("facts.excused")} value={String(assessment.counts.excused)} />
               </dl>
               {published ? <p className="rounded-xl bg-muted p-3 text-sm">{t("publishedHelp")}</p> : null}
+              {inPlan ? (
+                <p className="rounded-xl bg-muted p-3 text-sm" data-testid="assessment-in-plan">
+                  {t("inPlan")}
+                </p>
+              ) : null}
               <AssessmentObjectives schoolId={schoolId} classId={classId} assessmentId={assessmentId} canEdit={canWrite && !published} />
               {error && !action ? (
                 <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
@@ -141,13 +148,15 @@ export function AssessmentDialog({
                   <Trash2Icon aria-hidden />
                   {t("delete")}
                 </Button>
-                <Button type="button" onClick={() => open("publish")} data-testid="assessment-publish">
-                  <SendIcon aria-hidden />
-                  {t("publish")}
-                </Button>
+                {inPlan ? null : (
+                  <Button type="button" onClick={() => open("publish")} data-testid="assessment-publish">
+                    <SendIcon aria-hidden />
+                    {t("publish")}
+                  </Button>
+                )}
               </>
             ) : null}
-            {assessment && published && canManage ? (
+            {assessment && published && canManage && !inPlan ? (
               <Button type="button" variant="outline" onClick={() => open("unpublish")} data-testid="assessment-unpublish">
                 <Undo2Icon aria-hidden />
                 {t("unpublish")}

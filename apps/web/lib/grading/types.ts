@@ -33,3 +33,29 @@ export type FamilyResult = S["GradingFamilyResult"];
 export type FamilyPeriodGrade = S["GradingFamilyPeriodGrade"];
 export type ObjectiveTag = S["CurriculumObjectiveTag"];
 export type Objective = S["CurriculumObjective"];
+
+// --- plans, marklists, amendments and period results (M40) ------------------------------------
+
+export type Plan = S["GradingPlan"];
+export type PlanStatus = Plan["status"];
+export type PlanComponent = S["GradingPlanComponent"];
+export type PlanComponentRequest = S["GradingPlanComponentRequest"];
+export type ComponentType = PlanComponentRequest["componentType"];
+export type PlanRequest = S["GradingPlanRequest"];
+export type PlanUpdateRequest = S["GradingPlanUpdateRequest"];
+export type PlanChangeReason = NonNullable<PlanUpdateRequest["reasonCode"]>;
+export type Marklist = S["GradingMarklist"];
+export type MarklistStatus = Marklist["status"];
+export type MarklistSheet = S["GradingMarklistSheet"];
+export type MarklistRow = S["GradingMarklistRow"];
+export type ReopenReason = S["GradingMarklistReopenRequest"]["reasonCode"];
+export type SubjectStatistics = S["GradingSubjectStatistics"];
+export type Amendment = S["GradingAmendment"];
+export type AmendmentRequest = S["GradingAmendmentRequest"];
+export type AmendmentReason = AmendmentRequest["reasonCode"];
+export type AmendmentTarget = AmendmentRequest["target"];
+export type PeriodResults = S["GradingPeriodResults"];
+export type PeriodResult = S["GradingPeriodResult"];
+export type PeriodResultUpdate = S["GradingPeriodResultUpdateRequest"];
+export type PromotionDecision = PeriodResult["promotionDecision"];
+export type FamilyPeriodResult = S["GradingFamilyPeriodResult"];
