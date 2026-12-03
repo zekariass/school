@@ -168,28 +168,28 @@ PR numbers refer to `github.com/zekariass/school/pull/<n>`. The order in which t
 | M14 Localization, low-data & release-gate instrumentation | 🟡 Partly done 🔧 | (catalogs exist; #18 review pack); M14c mobile pass (data saver, accessibility, English fallback); M14b web pass (low data, accessibility, English fallback; see "As built: M14b"); M14a analytics backend (D44) | ✅ **M14c mobile** (part C: U-46), ✅ **M14b web** (part C: U-48) and ✅ **M14a first-party release-gate analytics backend** (part C: U-47). Open: the console screen for the analytics, native review of the Amharic (U-09), the 3G payload budget on a device and every check on a physical device (B2 step 7) |
 | M15 Hardening & pilot launch | 🟡 M15a (security groundwork), M15b (matrix generator and guard, load-test tooling), M15c (web and edge hardening) and M15d (backend hardening) done; rest open | — | M15a: threat model, ASVS level 2 checklist, penetration test brief, `SECURITY.md`, CI scanning, Runbook section 15 (see "As built: M15a"); steps 2 and 3 have their tooling ("As built: M15b"); web and edge headers are in place ("As built: M15c"). **Left:** the staging load run, the external penetration test, privacy and operations steps and the launch need M1.5 deployed and the pre-pilot items of part C (B2 step 9), including U-49 to U-55, U-58 and U-59 from M15a |
 | **Phase 2 — School learning** | | | |
-| M16 Curriculum foundation | ⬜ To do | — | Whole milestone |
-| M17 Assignments & submissions | ⬜ To do | — | U-11 (malware scanning) is done: use `MediaService.requireAttachable` (409 `media.scan_pending` and `media.quarantined`) |
-| M18 Assessment, grading & quizzes | ⬜ To do | — | — |
-| M19 Digital library | ⬜ To do | — | — |
-| M20 Portfolios (full) | ⬜ To do | — | — |
-| M21 Data governance | ⬜ To do | — | — |
+| M16 Curriculum foundation | ✅ Backend and web done (shipped off) | As-built: M16a, M16b, M16b-web | Mobile screens; the Ethiopian curriculum source and licence |
+| M17 Assignments & submissions | ✅ Backend, web and mobile done (shipped off) | As-built: M17a, M17a-web, M17a-mobile | Follow-ups in the as-built notes |
+| M18 Assessment, grading & quizzes | 🟡 Backend (M18a, M18b) and gradebook web done (shipped off) | As-built: M18a, M18a-web, M18b | Quiz screens (web, mobile), gradebook mobile |
+| M19 Digital library | 🟡 Backend and web done (shipped off) | As-built: M19, M19-web | Mobile screens |
+| M20 Portfolios (full) | 🟡 Backend done (shipped off) | #164, as-built: M20 | Web and mobile screens; share to the class story (U-26) |
+| M21 Data governance | 🟡 M21a framework and web done | As-built: M21a, M21a-web | M21b: hooks of later modules |
 | **Phase 2b — School operations** | | | |
-| M35 Student numbers, ID cards & transferred status | ⬜ To do | — | — |
-| M37 Timetable & annual academic plan | ⬜ To do | — | — |
-| M39 Lesson planning | ⬜ To do | — | Ministry of Education format from the owner |
-| M40 Assessment plans, marklists, results & ranking | ⬜ To do | — | Needs M18 |
-| M41 Report cards & transcripts | ⬜ To do | — | Needs M40 |
-| M42 Question banks & secure exams | ⬜ To do | — | Needs M18 |
+| M35 Student numbers, ID cards & transferred status | ✅ Backend and web done (shipped off) | As-built: M35, M35-web | — |
+| M37 Timetable & annual academic plan | ✅ Backend, web and mobile done (shipped off) | As-built: M37a, M37b, M37a-web, M37a-mobile | Follow-ups in the as-built notes |
+| M39 Lesson planning | 🟡 Backend in progress | — | A generic sample format for now (D52) |
+| M40 Assessment plans, marklists, results & ranking | 🟡 Backend done, web in progress (shipped off) | #163, as-built: M40 | Web (in progress), mobile |
+| M41 Report cards & transcripts | ⬜ To do | — | Needs the PDF engine decision; transcript structure in docs/formats; rank is printed (D50) |
+| M42 Question banks & secure exams | 🟡 Backend in progress | — | Needs M18 (done) |
 | **Phase 3 — Payments & school fees** | | | |
-| M22 Payment core | ⬜ To do | — | Payment provider decision |
-| M31a Fee structures, schedules & invoicing | ⬜ To do | — | — |
-| M31b Pay in the app, cash & receipts | ⬜ To do | — | Needs M22 |
+| M22 Payment core | ✅ Backend done with Chapa and ArifPay adapters (shipped off) | #134, #165, as-built: M22a, M22b | Sandbox confirmation (ArifPay currency field), settlement terms (D46) |
+| M31a Fee structures, schedules & invoicing | ✅ Backend and web done (shipped off) | As-built: M31a, M31a-web | Mobile screens |
+| M31b Pay in the app, cash & receipts | 🟡 Backend done (shipped off) | #166, as-built: M31b | Screens, receipt PDF and QR verification, applying and returning credit (D47), school payouts (D46) |
 | M31c Verify external payments (Veritas) | ⬜ To do | — | Veritas terms and plan first |
 | M31d Fee reports | ⬜ To do | — | — |
 | **Phase 4 — Tutor directory** | | | |
-| M25 Tutor onboarding & verification | ⬜ To do | — | — |
-| M26 Directory profile & search | ⬜ To do | — | — |
+| M25 Tutor onboarding & verification | ✅ Backend and web done (shipped off) | As-built: M25, M25-web | Editable verification requirements (D51, in progress) |
+| M26 Directory profile & search | 🟡 Backend done (shipped off) | As-built: M26 | Web and mobile screens |
 | M27 Inquiries, listing subscription & safety | ⬜ To do | — | Needs M22 and M13 (platform queue) |
 | **Phase 5 — Platform billing & reconciliation** | | | |
 | M29 Reconciliation | ⬜ To do | — | Needs M22 |
@@ -355,8 +355,8 @@ CI (`scripts/ci/check-migrations-immutable.sh`) accepts a new migration only if 
 | ~~Analytics store~~ | ✅ Decided (D44): first party, in our own Postgres, daily per-school aggregates; no third-party provider | `docs/Spec_Review.md` D44 |
 | Answers to the open questions of the rule books (messaging, safeguarding, portfolio) | Before the pilot, ideally | The "Open questions" sections of `docs/Messaging_Rules.md`, `docs/Safeguarding_Rules.md`, `docs/Portfolio_Rules.md` |
 | Ethiopian curriculum source and licence | Step 11 (M16) | M16 step 2 |
-| Ministry of Education lesson-plan and report-card formats; national or per-school grading and promotion rules | Step 13 (M39, M41) | Spec_Review open item 1. **Transcript sample received 2 December 2026** (a regional Bureau of Education form): its structure is in `docs/formats/Transcript_Ethiopia_Regional_Bureau.md`; **owner decisions of 2 December 2026**: it is the national format, two years per page and also single-year results, the system fills marks and courses and the school prints, signs and stamps it by hand, the grading scale is national, rank is printed. Still open: the PDF engine, the passing mark and promotion rule values, and the lesson-plan format (ask the owner for a sample of the official lesson-plan form) |
-| Payment provider for in-app payment | Step 15 (M22) | Provider table |
+| Ministry of Education lesson-plan and report-card formats; national or per-school grading and promotion rules | Step 13 (M39, M41) | Spec_Review open item 1. **Transcript sample received 2 December 2026** (a regional Bureau of Education form): its structure is in `docs/formats/Transcript_Ethiopia_Regional_Bureau.md`; **owner decisions of 2 December 2026**: it is the national format, two years per page and also single-year results, the system fills marks and courses and the school prints, signs and stamps it by hand, the grading scale is national, rank is printed. Still open: the PDF engine and the passing mark and promotion rule values. The lesson-plan format is a generic sample until an official one is available (D52) |
+| ✅ **Decided:** payment providers **Chapa and ArifPay**, chosen per country by data (owner, 2 December 2026; M22b built). The platform's merchant account collects and schools are paid out (D46) | Before real money moves: the provider's terms or split settlement, ArifPay's currency field (sandbox) | Provider table, Spec_Review D46 |
 | Veritas terms, privacy policy, plan and who pays | Step 16 (M31c) | Spec_Review open item 2 |
 | Tutor listing price and trial; legal view on a public directory of tutors for children; tutor terms | Step 17 (M27) | Spec_Review open items 4–5 |
 | Whether to bring fees forward (steps 15–16 before Phase 2) | After step 10 | D16, D37 |
