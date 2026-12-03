@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import javax.imageio.ImageIO;
 
 import com.nemaz.school.reportcards.infrastructure.DocumentRenderer.Mode;
@@ -68,7 +70,16 @@ class DocumentRendererTest {
 					(average == Math.floor(average)) ? Integer.toString((int) average) : Double.toString(average), null));
 		}
 		return new YearBlock(new UUID(1, n), yearLabel, grade, section, List.of("Semester I", "Semester II"), true, rows,
-				List.of(new Summary("752", "75.20", "7"), new Summary("771", "77.10", "5")), new Summary("761.5", "76.15", "6"), "A");
+				List.of(summed(rows, 0, "7"), summed(rows, 1, "5")), summed(rows, -1, "6"), "A");
+	}
+
+	/** The total and average of one column of the invented rows ({@code -1}: the year's average column), so a sample adds up. */
+	private static Summary summed(List<SubjectRow> rows, int column, String rank) {
+		BigDecimal total = rows.stream()
+			.map((r) -> new BigDecimal((column < 0) ? r.average() : r.marks().get(column)))
+			.reduce(BigDecimal.ZERO, BigDecimal::add);
+		return new Summary(total.stripTrailingZeros().toPlainString(),
+				total.divide(BigDecimal.valueOf(rows.size()), 2, RoundingMode.HALF_UP).toPlainString(), rank);
 	}
 
 	private static DocumentSnapshot transcript(String language, List<YearBlock> years) {
@@ -124,7 +135,7 @@ class DocumentRendererTest {
 		sample("transcript-two-years", pdf);
 		String text = textOf(pdf);
 		assertThat(text).contains("TRANSCRIPT", "Bureau of Education", "TR-000001", "አበበች ከበደ ተስፋዬ", "አማርኛ", "ጂኦግራፊ", "Mathematics", "Semester I",
-				"AVE.", "2017 E.C.", "2018 E.C.", "Total", "Average", "Rank", "Conduct", "76.15", "has completed Grade 10 and is promoted",
+				"AVE.", "2017 E.C.", "2018 E.C.", "Total", "Average", "Rank", "Conduct", "73.70", "has completed Grade 10 and is promoted",
 				"Sample Director ናሙና ርዕሰ መምህር", "School seal", "Page 1 of 1");
 		assertThat(pagesOf(pdf)).hasSize(1);
 		assertThat(QrReader.decode(pagesOf(pdf).getFirst())).isEqualTo(LINK);
@@ -159,7 +170,7 @@ class DocumentRendererTest {
 		byte[] dataOnly = this.renderer.render(snapshot, new Options(Mode.DATA_ONLY, null, "01/11/2018 E.C.", "Sample Director", 3, -2));
 		sample("transcript-data-only", dataOnly);
 		String text = textOf(dataOnly);
-		assertThat(text).contains("አበበች", "Mathematics", "76.15", "Sample Director")
+		assertThat(text).contains("አበበች", "Mathematics", "73.70", "Sample Director")
 			.doesNotContain("TRANSCRIPT", "Subject", "Total", "Semester", "AVE.", "School seal", "Signature", "TR-000001", "Page 1", "Date of issue");
 
 		byte[] preview = this.renderer.render(snapshot, new Options(Mode.PREVIEW, LINK, null, null, 0, 0));
@@ -176,7 +187,7 @@ class DocumentRendererTest {
 					(i % 3 == 0) ? "በጣም ጥሩ ሥራ ነው። Keep it up." : null));
 		}
 		YearBlock block = new YearBlock(new UUID(1, 1), "2018 E.C.", "Grade 10", "10D", List.of("Semester I"), false, rows,
-				List.of(new Summary("752", "75.20", "7 / 42")), null, "A");
+				List.of(summed(rows, 0, "7 / 42")), null, "A");
 		DocumentSnapshot card = new DocumentSnapshot(1, "REPORT_CARD", "SAMPLE", 1, "en", "ETHIOPIAN", List.of("Sample Region", "Bureau of Education"),
 				new SchoolBlock("Sample Secondary School ናሙና ትምህርት ቤት", List.of(new Area("woreda", "Sample Woreda"), new Area("zone", "Sample Zone")),
 						"+000 00 000 0000", "123", null),
