@@ -1716,6 +1716,21 @@ create table portfolio_approvals (               -- status history (append-only)
 
 Learning-objective tags for portfolio items use `curriculum_mappings` with target_type PORTFOLIO_ITEM (P2).
 
+*As built (M20, `V41_01`, provisional number; rule book `docs/Portfolio_Rules.md` P10 to P13):* everything below ships switched off (school setting `portfolio.full.enabled`, default false).
+`portfolio_collections` adds `school_id`, `student_id`, `class_id` (review rights, like an item's; composite FKs to `portfolios` and `classes`), `status` (the item workflow:
+`DRAFT|SUBMITTED|CHANGES_REQUESTED|APPROVED|REJECTED|ARCHIVED`), `visibility` (only `STUDENT_TEACHER|GUARDIANS`: a collection has no report path, so it never reaches the class or the school),
+the review and archive columns of an item, and a soft delete (`deleted_at`, `deleted_by`; the title and description are erased, the row stays as a tombstone); `collection_type` is
+`SUBJECT|PROJECT|LEARNING_GOAL|CUSTOM`, `created_by` is always the student. **`portfolio_items.collection_id` is not built:** a new join table `portfolio_collection_items(collection_id, item_id, school_id,
+sort_order)` lets an item sit in several collections (what a viewer sees of each item is the item's own rule). New append-only `portfolio_collection_approvals` (the history of a
+collection: `SUBMITTED, APPROVED, CHANGES_REQUESTED, REJECTED, ARCHIVED, UNARCHIVED, REOPENED, DELETED`; the trigger refuses UPDATE and DELETE except in a retention transaction, like `portfolio_approvals`).
+`portfolio_feedback` takes `school_id` (composite FK to the item), `author_id references users` (not `teacher_profiles`: teachers are users), `body` (at most 2000, erased on retraction), `status`
+`PUBLISHED|RETRACTED`, `edited_at`, `retracted_at`, and **snapshots** of the rubric: `rubric_title`, `score` and `max_score` (weighted totals); `rubric_id` references
+`assessment_rubrics (id, school_id)` with `on delete set null (rubric_id)`, so a deleted rubric never blocks or rewrites a feedback. New `portfolio_feedback_scores(feedback_id, criterion_id,
+level_id, criterion_title, level_label, weight, points, max_points, comment, sort_order)` holds one chosen level per criterion as it was when chosen (no foreign key to the rubric tables).
+`portfolio_items.featured_scope` (`CLASS` default, `SCHOOL`) says where an `is_featured` item is highlighted; the mark never widens an audience. Objective tags need no table
+(`curriculum_mappings`, target type `PORTFOLIO_ITEM`, written through `curriculum.CurriculumTagging`). Retention: deleted collections are removed with the category
+`PORTFOLIO_DELETED_ITEMS`; export and erasure are in the `portfolio` hook.
+
 ### 4.17 Moderation & safeguarding (P1)
 
 ```sql

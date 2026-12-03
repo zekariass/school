@@ -91,6 +91,13 @@ public class PortfolioAccess {
 		}
 	}
 
+	/** 403 {@code portfolio.full_disabled} while the school has not been given collections, formal feedback and showcases (M20). */
+	void requireFull(UUID schoolId) {
+		if (!this.settings.fullEnabled(schoolId)) {
+			throw ApiException.forbidden("portfolio.full_disabled");
+		}
+	}
+
 	/** True for an adult with an ACTIVE, unrestricted link (with academics) to an ACTIVE student of the school. */
 	boolean guardianOfSchool(CurrentUser user, UUID schoolId) {
 		return this.jdbc.sql("""

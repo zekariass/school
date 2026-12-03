@@ -16,6 +16,7 @@ import com.nemaz.school.common.security.AccessControl;
 import com.nemaz.school.common.security.AccessibleScopes;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
+import com.nemaz.school.portfolio.application.PortfolioModels.CollectionRow;
 import com.nemaz.school.portfolio.application.PortfolioModels.ItemRow;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -134,6 +135,14 @@ public class PortfolioAudience {
 		return new SqlFragment("(" + oversight.sql() + " or (" + schoolActive(i) + " and " + teachers.sql() + "))", params);
 	}
 
+	/** The viewer is an own guardian of the student of the rows {@code i}: ACTIVE, not custody-restricted, with academics, the student ACTIVE in the school. Uses {@code :pa_user}. */
+	private static String ownGuardian(String i) {
+		return "exists (select 1 from student_guardians pa_g join school_students pa_gs"
+				+ " on pa_gs.student_id = pa_g.student_id and pa_gs.status = 'ACTIVE' and pa_gs.school_id = " + i + ".school_id"
+				+ " where pa_g.guardian_id = :pa_user and pa_g.student_id = " + i + ".student_id and pa_g.status = 'ACTIVE'"
+				+ " and not pa_g.custody_restricted and pa_g.can_view_academics)";
+	}
+
 	/** True for the rows {@code i} the user may see, for the schools in {@code schoolIds} (the school cap is read for each). */
 	SqlFragment viewable(CurrentUser user, String i, Collection<UUID> schoolIds) {
 		SqlFragment oversight = oversight(user, i);
@@ -148,10 +157,7 @@ public class PortfolioAudience {
 		params.put("pa_user", user.userId());
 		String self = "(" + i + ".student_id = :pa_user and exists (select 1 from school_students pa_s where pa_s.school_id = " + i
 				+ ".school_id and pa_s.student_id = :pa_user and pa_s.status = 'ACTIVE'))";
-		String guardian = "(" + rank.sql() + " >= 1 and exists (select 1 from student_guardians pa_g join school_students pa_gs"
-				+ " on pa_gs.student_id = pa_g.student_id and pa_gs.status = 'ACTIVE' and pa_gs.school_id = " + i + ".school_id"
-				+ " where pa_g.guardian_id = :pa_user and pa_g.student_id = " + i + ".student_id and pa_g.status = 'ACTIVE'"
-				+ " and not pa_g.custody_restricted and pa_g.can_view_academics))";
+		String guardian = "(" + rank.sql() + " >= 1 and " + ownGuardian(i) + ")";
 		String inClass = "(" + rank.sql() + " >= 2 and " + i + ".class_id is not null and exists (select 1 from classes pa_rc where"
 				+ " pa_rc.id = " + i + ".class_id and (" + roster.sql() + ")) and exists (select 1 from class_students pa_cs where"
 				+ " pa_cs.class_id = " + i + ".class_id and pa_cs.student_id = " + i + ".student_id and pa_cs.status = 'ACTIVE'))";
@@ -164,6 +170,89 @@ public class PortfolioAudience {
 				+ " and (" + self + " or (" + i + ".status <> 'DRAFT' and " + teachers.sql() + ") or (" + i
 				+ ".status = 'APPROVED' and (" + guardian + " or " + inClass + " or " + inSchool + ")))))";
 		return new SqlFragment(sql, params);
+	}
+
+	/**
+	 * True for the {@code portfolio_collections} rows {@code c} the user may see (M20, rule book P10): the same building blocks as
+	 * {@link #viewable} (oversight, the class's reviewing teachers and managers, the student, an own guardian live from the link, the
+	 * school cap), with a collection's own, narrower audiences: the student, the collection's reviewers (any status but DRAFT) and,
+	 * for an APPROVED collection of effective visibility GUARDIANS, the student's own guardians. A collection never reaches
+	 * classmates or the school. What is inside is decided item by item by {@link #viewable}.
+	 */
+	SqlFragment viewableCollection(CurrentUser user, String c, Collection<UUID> schoolIds) {
+		SqlFragment oversight = oversight(user, c);
+		SqlFragment teachers = classReviewers(user, c);
+		SqlFragment rank = effectiveRank(schoolIds, c);
+		Map<String, Object> params = new HashMap<>();
+		params.putAll(oversight.params());
+		params.putAll(teachers.params());
+		params.putAll(rank.params());
+		params.put("pa_user", user.userId());
+		String self = "(" + c + ".student_id = :pa_user and exists (select 1 from school_students pa_s where pa_s.school_id = " + c
+				+ ".school_id and pa_s.student_id = :pa_user and pa_s.status = 'ACTIVE'))";
+		String guardian = "(" + rank.sql() + " >= 1 and " + ownGuardian(c) + ")";
+		String sql = c + ".deleted_at is null and ((" + c + ".status <> 'DRAFT' and " + oversight.sql() + ") or (" + schoolActive(c)
+				+ " and (" + self + " or (" + c + ".status <> 'DRAFT' and " + teachers.sql() + ") or (" + c + ".status = 'APPROVED' and "
+				+ guardian + "))))";
+		return new SqlFragment(sql, params);
+	}
+
+	/** The collection if it exists, is not deleted and the user may see it; empty otherwise (answer 404). */
+	public Optional<CollectionRow> findCollection(CurrentUser user, UUID collectionId) {
+		Optional<CollectionRow> raw = rawCollection(collectionId);
+		if (raw.isEmpty()) {
+			return Optional.empty();
+		}
+		SqlFragment visible = viewableCollection(user, "c", List.of(raw.get().schoolId()));
+		return this.jdbc.sql("select " + PortfolioRows.COLLECTION_COLUMNS + " from portfolio_collections c where c.id = :pa_coll and ("
+				+ visible.sql() + ")")
+			.param("pa_coll", collectionId)
+			.params(visible.params())
+			.query(PortfolioRows::collection)
+			.optional();
+	}
+
+	/** The collection whatever the caller may see (not deleted); callers authorize. */
+	Optional<CollectionRow> rawCollection(UUID collectionId) {
+		return this.jdbc.sql("select " + PortfolioRows.COLLECTION_COLUMNS + " from portfolio_collections c where c.id = :id and c.deleted_at is null")
+			.param("id", collectionId)
+			.query(PortfolioRows::collection)
+			.optional();
+	}
+
+	/** Whether the user reviews the collection (oversight, class reviewer or manager). */
+	boolean reviewsCollection(CurrentUser user, UUID collectionId) {
+		SqlFragment reviewers = reviewers(user, "c");
+		return this.jdbc.sql("select exists (select 1 from portfolio_collections c where c.id = :pa_coll and (" + reviewers.sql() + "))")
+			.param("pa_coll", collectionId)
+			.params(reviewers.params())
+			.query(Boolean.class)
+			.single();
+	}
+
+	/** Whether the user sees the collection only through {@code school.portfolios.review} (not its student, not its reviewing teacher): an oversight read, audited. */
+	boolean oversightOnlyCollection(CurrentUser user, UUID collectionId) {
+		SqlFragment oversight = oversight(user, "c");
+		SqlFragment teachers = teacherReviewers(user, "c");
+		Map<String, Object> params = new HashMap<>(oversight.params());
+		params.putAll(teachers.params());
+		return this.jdbc.sql("select exists (select 1 from portfolio_collections c where c.id = :pa_coll and " + oversight.sql()
+				+ " and not (" + teachers.sql() + ") and c.student_id <> :pa_user)")
+			.param("pa_coll", collectionId)
+			.param("pa_user", user.userId())
+			.params(params)
+			.query(Boolean.class)
+			.single();
+	}
+
+	/** Whether the user holds {@code school.portfolios.review} over the school of the rows (oversight, used to feature for the whole school). */
+	boolean oversees(CurrentUser user, UUID schoolId) {
+		SqlFragment oversight = oversight(user, "s");
+		return this.jdbc.sql("select exists (select 1 from (select cast(:pa_school as uuid) as school_id) s where " + oversight.sql() + ")")
+			.param("pa_school", schoolId)
+			.params(oversight.params())
+			.query(Boolean.class)
+			.single();
 	}
 
 	/** The item if it exists, is not deleted and the user may see it; empty otherwise (answer 404). */

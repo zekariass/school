@@ -785,6 +785,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(messagingCases());
 		cases.addAll(calendarCases());
 		cases.addAll(portfolioCases());
+		cases.addAll(portfolioFullCases());
 		cases.addAll(timetableCases());
 		cases.addAll(curriculumCases());
 		cases.addAll(curriculumEditorCases());
@@ -1907,6 +1908,136 @@ class AuthorizationMatrixTest {
 			return items + f.schoolA() + "/portfolio/items/" + item + "/comments/" + pfComment(item, GUARDIAN_A1, "GUARDIAN");
 		}, null, 204, new Name[] { GUARDIAN_A1 }, concat(reviewers, student)));
 		return cases;
+	}
+
+	// ---- t1 portfolio, full (M20): collections, feedback with rubrics, objectives, showcases -------------------------
+
+	/** The portfolio plan and student creation of {@link #ensurePortfolioPlan}, plus the full portfolio and the curriculum feature for school A. */
+	private void ensurePortfolioFull(Fixture f) {
+		ensurePortfolioPlan(f);
+		this.jdbc.update("insert into settings (key, scope_type, school_id, value) select 'portfolio.full.enabled', 'SCHOOL', ?, 'true'::jsonb "
+				+ "where not exists (select 1 from settings where key = 'portfolio.full.enabled' and scope_type = 'SCHOOL' and school_id = ?)",
+				f.schoolA(), f.schoolA());
+		this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'curriculum', 'SCHOOL', ?, true "
+				+ "where not exists (select 1 from feature_overrides where feature_key = 'curriculum' and scope_type = 'SCHOOL' and school_id = ?)",
+				f.schoolA(), f.schoolA());
+		this.caches.getCache("school-configuration").clear();
+	}
+
+	/** A fresh collection of student A1 in class 8A (subject Mathematics, which the subject teacher reviews) holding one item. */
+	private UUID pfCollection(Fixture f, String status, String visibility) {
+		ensurePortfolioFull(f);
+		UUID item = pfItem(f, "APPROVED", "GUARDIANS");
+		UUID student = userOf(STUDENT_A1);
+		UUID portfolio = this.jdbc.queryForObject("select id from portfolios where student_id = ? and school_id = ?", UUID.class, student, f.schoolA());
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into portfolio_collections (id, portfolio_id, school_id, student_id, class_id, subject_id, created_by, title, status, visibility,
+				  submitted_at, archived_at)
+				values (?, ?, ?, ?, ?, ?, ?, 'Matrix collection', ?, ?, case when ? = 'DRAFT' then null else now() end,
+				  case when ? = 'ARCHIVED' then now() end)""", id, portfolio, f.schoolA(), student, f.class8A(), f.subjectA(), student, status, visibility, status, status);
+		this.jdbc.update("insert into portfolio_collection_items (collection_id, item_id, school_id) values (?, ?, ?)", id, item, f.schoolA());
+		return id;
+	}
+
+	/** A published feedback of {@code author} on an approved item of student A1. */
+	private UUID pfFeedback(UUID item, Name author) {
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into portfolio_feedback (id, item_id, school_id, author_id, body) select ?, i.id, i.school_id, ?, 'matrix feedback' "
+				+ "from portfolio_items i where i.id = ?", id, userOf(author), item);
+		return id;
+	}
+
+	List<Case> portfolioFullCases() {
+		List<Case> cases = new ArrayList<>();
+		String items = SCHOOLS;
+		Name[] sees = concat(READERS_OF_SCHOOL_A, SCHOOL_A_MEMBERS, new Name[] { GUARDIAN_A1, GUARDIAN_OF_A2 });
+		Name[] reviewers = concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A });
+		Name[] student = { STUDENT_A1 };
+		Name[] writer = concat(reviewers, student);
+		Name[] students = { STUDENT_A1, STUDENT_A2, STUDENT_FORMER_A };
+		Name[] guardian = { GUARDIAN_A1 };
+
+		// --- collections
+		cases.add(school("POST create a portfolio collection (students of the school only)", HttpMethod.POST, (f) -> {
+			ensurePortfolioFull(f);
+			return items + f.schoolA() + "/portfolio/collections";
+		}, (f) -> Map.of("title", "Matrix"), 201, students, minus(sees, students)));
+		cases.add(school("GET an approved collection (its student, its reviewers and the student's own guardian)", HttpMethod.GET,
+				(f) -> items + f.schoolA() + "/portfolio/collections/" + pfCollection(f, "APPROVED", "GUARDIANS"), null, 200, concat(writer, guardian)));
+		cases.add(school("GET a submitted collection (its student and its reviewers, not the guardian)", HttpMethod.GET,
+				(f) -> items + f.schoolA() + "/portfolio/collections/" + pfCollection(f, "SUBMITTED", "GUARDIANS"), null, 200, writer));
+		cases.add(school("PATCH a draft collection (its student only; a draft is invisible to everybody else)", HttpMethod.PATCH,
+				(f) -> items + f.schoolA() + "/portfolio/collections/" + pfCollection(f, "DRAFT", "GUARDIANS"), (f) -> Map.of("title", "Edited"), 200, student));
+		cases.add(school("DELETE a submitted collection (its student or a reviewer)", HttpMethod.DELETE,
+				(f) -> items + f.schoolA() + "/portfolio/collections/" + pfCollection(f, "SUBMITTED", "GUARDIANS"), null, 204, writer));
+		cases.add(school("POST submit a draft collection (its student)", HttpMethod.POST,
+				(f) -> items + f.schoolA() + "/portfolio/collections/" + pfCollection(f, "DRAFT", "GUARDIANS") + "/submit", null, 200, student));
+		cases.add(school("POST review a submitted collection (reviewers)", HttpMethod.POST,
+				(f) -> items + f.schoolA() + "/portfolio/collections/" + pfCollection(f, "SUBMITTED", "GUARDIANS") + "/review",
+				(f) -> Map.of("decision", "APPROVE"), 200, reviewers, student));
+		cases.add(school("POST archive an approved collection (its student or a reviewer)", HttpMethod.POST,
+				(f) -> items + f.schoolA() + "/portfolio/collections/" + pfCollection(f, "APPROVED", "GUARDIANS") + "/archive", (f) -> Map.of(), 200, writer,
+				guardian));
+		cases.add(school("POST unarchive a collection (reviewers)", HttpMethod.POST,
+				(f) -> items + f.schoolA() + "/portfolio/collections/" + pfCollection(f, "ARCHIVED", "GUARDIANS") + "/unarchive", (f) -> Map.of(), 200,
+				reviewers, student));
+		cases.add(school("POST reopen an approved collection (its student)", HttpMethod.POST,
+				(f) -> items + f.schoolA() + "/portfolio/collections/" + pfCollection(f, "APPROVED", "GUARDIANS") + "/reopen", null, 200, student,
+				concat(reviewers, guardian)));
+		cases.add(school("GET the history of a collection (its student and reviewers)", HttpMethod.GET,
+				(f) -> items + f.schoolA() + "/portfolio/collections/" + pfCollection(f, "SUBMITTED", "GUARDIANS") + "/history", null, 200, writer));
+		cases.add(school("GET the collections of a student (the student, their guardian, reviewers)", HttpMethod.GET, (f) -> {
+			ensurePortfolioFull(f);
+			return items + f.schoolA() + "/students/" + userOf(STUDENT_A1) + "/portfolio/collections";
+		}, null, 200, concat(writer, guardian)));
+		cases.add(school("GET the review queue of collections of a class (reviewers; members who see the class get 403)", HttpMethod.GET, (f) -> {
+			ensurePortfolioFull(f);
+			return items + f.schoolA() + "/classes/" + f.class8A() + "/portfolio/collections/review-queue";
+		}, null, 200, reviewers, new Name[] { STUDENT_A1, GUARDIAN_A1 }));
+
+		// --- formal feedback with rubrics: the student, their own guardian and the reviewers read it, reviewers write it, its author changes it
+		cases.add(school("POST formal feedback on an item (its reviewers; the student and the guardian who see it get 403)", HttpMethod.POST,
+				(f) -> items + f.schoolA() + "/portfolio/items/" + pfFullItem(f) + "/feedback", (f) -> Map.of("body", "Well done"), 201, reviewers,
+				concat(student, guardian)));
+		cases.add(school("GET the feedback of an item (the student, their guardian and the reviewers)", HttpMethod.GET,
+				(f) -> items + f.schoolA() + "/portfolio/items/" + pfFullItem(f) + "/feedback", null, 200, concat(writer, guardian)));
+		cases.add(school("PATCH a feedback (its author only)", HttpMethod.PATCH, (f) -> {
+			UUID item = pfFullItem(f);
+			return items + f.schoolA() + "/portfolio/items/" + item + "/feedback/" + pfFeedback(item, TEACHER_LEAD_A);
+		}, (f) -> Map.of("body", "Changed"), 200, new Name[] { TEACHER_LEAD_A },
+				concat(minus(reviewers, TEACHER_LEAD_A), student, guardian)));
+		cases.add(school("DELETE a feedback (its author only)", HttpMethod.DELETE, (f) -> {
+			UUID item = pfFullItem(f);
+			return items + f.schoolA() + "/portfolio/items/" + item + "/feedback/" + pfFeedback(item, TEACHER_LEAD_A);
+		}, null, 204, new Name[] { TEACHER_LEAD_A }, concat(minus(reviewers, TEACHER_LEAD_A), student, guardian)));
+
+		// --- learning-objective tags (M16a port): whoever may read the item reads them, the reviewers change them
+		cases.add(school("GET the learning objectives of an item (whoever may read the item)", HttpMethod.GET,
+				(f) -> items + f.schoolA() + "/portfolio/items/" + pfFullItem(f) + "/objectives", null, 200, concat(writer, guardian)));
+		cases.add(school("PUT the learning objectives of an item (reviewers; readers get 403)", HttpMethod.PUT,
+				(f) -> items + f.schoolA() + "/portfolio/items/" + pfFullItem(f) + "/objectives", (f) -> Map.of("objectiveIds", List.of()), 200, reviewers,
+				concat(student, guardian)));
+
+		// --- featured work and the showcases
+		cases.add(school("PUT feature an item for the whole school (holders of school.portfolios.review; class teachers get 403)", HttpMethod.PUT,
+				(f) -> items + f.schoolA() + "/portfolio/items/" + pfFullItem(f) + "/featured?scope=SCHOOL", null, 200, SCHOOL_A_MANAGERS,
+				concat(new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A }, student, guardian)));
+		cases.add(school("GET the class showcase of featured work", HttpMethod.GET, (f) -> {
+			ensurePortfolioFull(f);
+			return items + f.schoolA() + "/classes/" + f.class8A() + "/portfolio/featured";
+		}, null, 200, concat(reviewers, new Name[] { STUDENT_A1, GUARDIAN_A1 })));
+		cases.add(school("GET the school showcase of featured work (members of the school, not guardians)", HttpMethod.GET, (f) -> {
+			ensurePortfolioFull(f);
+			return items + f.schoolA() + "/portfolio/featured";
+		}, null, 200, concat(SCHOOL_A_MANAGERS, SCHOOL_A_MEMBERS), new Name[] { CAMPUS_ADMIN_A, GUARDIAN_A1, GUARDIAN_OF_A2 }));
+		return cases;
+	}
+
+	/** A fresh approved, guardian-visible item of student A1 in class 8A whose full portfolio is on. */
+	private UUID pfFullItem(Fixture f) {
+		ensurePortfolioFull(f);
+		return pfItem(f, "APPROVED", "GUARDIANS");
 	}
 
 	// ---- school fees, part 1 (M31a) -------------------------------------------------------------------------------

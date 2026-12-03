@@ -79,10 +79,14 @@ public class PortfolioItemService {
 
 	private final CountryResolver countries;
 
+	private final PortfolioItemExtras extras;
+
 	PortfolioItemService(JdbcClient jdbc, PortfolioAccess access, PortfolioAudience audience, PortfolioConsent consent,
 			PortfolioMedia media, PortfolioViews views, PortfolioSettings settings, PortfolioLedger ledger, AuditLog audit,
-			ApplicationEventPublisher events, RateLimiter limiter, Clock clock, CountryResolver countries) {
+			ApplicationEventPublisher events, RateLimiter limiter, Clock clock, CountryResolver countries,
+			PortfolioItemExtras extras) {
 		this.countries = countries;
+		this.extras = extras;
 		this.jdbc = jdbc;
 		this.access = access;
 		this.audience = audience;
@@ -386,6 +390,7 @@ public class PortfolioItemService {
 			.update();
 		this.jdbc.sql("delete from portfolio_item_tags where item_id = :id").param("id", item.id()).update();
 		this.jdbc.sql("update portfolio_comments set status = 'DELETED', body = null where item_id = :id").param("id", item.id()).update();
+		this.extras.retract(item.id());
 		this.media.discardAll(item.id());
 	}
 
@@ -456,7 +461,7 @@ public class PortfolioItemService {
 	}
 
 	/** The class of a student's item: one they are ACTIVE in; when omitted, their only ACTIVE class (else none). */
-	private UUID classOf(UUID studentId, UUID schoolId, UUID requested) {
+	UUID classOf(UUID studentId, UUID schoolId, UUID requested) {
 		List<StudentClass> active = this.access.memberships().activeClassesOf(List.of(studentId)).getOrDefault(studentId, List.of());
 		if (requested != null) {
 			boolean member = active.stream().anyMatch((c) -> c.classId().equals(requested));
@@ -469,7 +474,7 @@ public class PortfolioItemService {
 		return (active.size() == 1) ? active.getFirst().classId() : null;
 	}
 
-	private void requireSubject(UUID schoolId, UUID subjectId) {
+	void requireSubject(UUID schoolId, UUID subjectId) {
 		if (subjectId == null) {
 			return;
 		}
@@ -508,7 +513,7 @@ public class PortfolioItemService {
 		}
 	}
 
-	private UUID portfolioOf(UUID studentId, UUID schoolId) {
+	UUID portfolioOf(UUID studentId, UUID schoolId) {
 		this.jdbc.sql("insert into portfolios (student_id, school_id) values (:student, :school) on conflict (student_id, school_id) do nothing")
 			.param("student", studentId)
 			.param("school", schoolId)
