@@ -113,13 +113,16 @@ class AssessmentPlanTest extends MarklistTestSupport {
 		assertThat(failure(HttpMethod.PUT, plans(g, g.class1A()) + "/" + plan, g.lead(), map("components", halves), 400)).isEqualTo("grading.reason_required");
 		// ... and recomputes the lines from the marks: (90 * 50 + 80 * 50) / 100 = 85
 		call(HttpMethod.PUT, plans(g, g.class1A()) + "/" + plan, g.lead(), map("components", halves, "reasonCode", "CORRECTION"), 200);
-		assertThat(dec(get(g.cls(g.class1A()) + "/period-grades?subjectId=" + g.maths() + "&academicPeriodId=" + g.period1(), g.lead()).get(0).get("computedScore"))).isNotNull();
+		// the student's own line (the order of the lines is not what this test is about: another student has no marks)
 		JsonNode lines = get(g.cls(g.class1A()) + "/period-grades?subjectId=" + g.maths() + "&academicPeriodId=" + g.period1(), g.lead());
+		JsonNode recomputed = null;
 		for (JsonNode l : lines) {
 			if (g.a1().toString().equals(l.get("studentId").asString())) {
-				assertThat(dec(l.get("computedScore"))).isEqualByComparingTo("85");
+				recomputed = l;
 			}
 		}
+		assertThat(recomputed).isNotNull();
+		assertThat(dec(recomputed.get("computedScore"))).isEqualByComparingTo("85");
 		// a locked plan cannot be deleted; a component with assessments cannot go
 		assertThat(failure(HttpMethod.DELETE, plans(g, g.class1A()) + "/" + plan, g.lead(), null, 409)).isEqualTo("grading.plan_locked");
 		assertThat(failure(HttpMethod.PUT, plans(g, g.class1A()) + "/" + plan, g.lead(),

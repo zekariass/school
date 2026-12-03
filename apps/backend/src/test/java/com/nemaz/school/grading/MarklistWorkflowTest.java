@@ -92,7 +92,10 @@ class MarklistWorkflowTest extends MarklistTestSupport {
 		settle(g.schoolId());
 		assertThat(inbox(g.a1())).hasSize(1);
 		for (JsonNode n : inbox(g.a1())) {
-			assertThat(n.toString()).doesNotContain("Maths").doesNotContain("80");
+			// the words a family sees (the whole notification also holds ids, which may contain "80" by chance)
+			String text = n.get("title").asString() + " " + n.get("body").asString();
+			assertThat(text).doesNotContain("Maths").doesNotContain("80");
+			assertThat(n.toString()).doesNotContain("Maths");
 		}
 		assertThat(inbox(g.gRestricted().userId())).isEmpty();
 		assertThat(inbox(g.gNoAcademics().userId())).isEmpty();
