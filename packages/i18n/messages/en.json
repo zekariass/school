@@ -12943,7 +12943,8 @@
       "profile": "Profile",
       "qualifications": "Qualifications",
       "verification": "Verification",
-      "listing": "Listing"
+      "listing": "Listing",
+      "teaching": "Teaching"
     },
     "returnedToReview": "You changed something that has to be checked again, so your profile went back to review.",
     "create": {
@@ -13135,6 +13136,95 @@
       "NOT_ACCEPTED": "This kind of document is not accepted.",
       "NOT_ELIGIBLE": "This account is not eligible.",
       "OTHER": "A reviewer could not approve this."
+    },
+    "teaching": {
+      "settings": {
+        "title": "Lessons and rate",
+        "hint": "How and whom you teach. Families can filter by these.",
+        "delivery": "How you teach",
+        "radius": "How far you travel (km)",
+        "radiusHint": "Optional, a whole number from 1 to 200.",
+        "ages": "Learners you teach",
+        "amount": "Rate from ({currency})",
+        "amountHint": "Optional and for information only. Leave it empty to show no rate.",
+        "unit": "Rate is per",
+        "unitNone": "Choose",
+        "noCurrency": "A rate can't be entered because the currency of your country isn't available right now.",
+        "accepting": "I am accepting new learners",
+        "save": "Save lessons and rate",
+        "problem": {
+          "deliveryRequired": "Choose at least one: in person or online.",
+          "radiusInvalid": "Enter a whole number from 1 to 200.",
+          "rateInvalid": "Enter an amount, for example 250.",
+          "rateUnitMissing": "Choose what the rate is for."
+        }
+      },
+      "places": {
+        "title": "Where you teach",
+        "hint": "Areas only, at most {max}. Never add a street address or anything that shows where you live.",
+        "empty": "No places yet.",
+        "remove": "Remove {name}",
+        "neighbourhood": "Neighbourhood (optional)",
+        "neighbourhoodLong": "At most {max} characters.",
+        "main": "Main place",
+        "choose": "Choose an area",
+        "add": "Add place",
+        "reviewNote": "Changing a neighbourhood name sends a listed profile back to review.",
+        "save": "Save places",
+        "problem": {
+          "tooMany": "The list is full.",
+          "duplicate": "It is already in the list."
+        }
+      },
+      "availability": {
+        "title": "Usual weekly times",
+        "hint": "When you usually teach. Families see these as information: nothing is booked.",
+        "zone": "Times are in the time zone {zone}.",
+        "empty": "No times yet.",
+        "day": "Day",
+        "from": "From",
+        "to": "Until",
+        "remove": "Remove time {number}",
+        "active": "Show to families",
+        "add": "Add a time",
+        "save": "Save times",
+        "problem": {
+          "timesRequired": "Enter both times.",
+          "endNotAfterStart": "The end must be after the start.",
+          "overlap": "This overlaps another time on the same day."
+        }
+      },
+      "curriculum": {
+        "title": "Curriculum and levels",
+        "hint": "Optionally link each subject to the national curriculum so families can filter by subject and level.",
+        "noSubjects": "Add your subjects under Profile first.",
+        "none": "No curriculum is published for your country yet.",
+        "loadFailed": "We couldn't load the curriculum.",
+        "subject": "Curriculum subject",
+        "noLink": "Not linked",
+        "from": "From level",
+        "to": "To level",
+        "noLevel": "Not set",
+        "retired": "Current choice (no longer offered)",
+        "retiredChange": "Part of this choice is no longer offered, so a level can't be taken away on its own. Choose \"Not linked\" to remove the link first.",
+        "save": "Save {name}"
+      }
+    },
+    "preview": {
+      "title": "As families see it",
+      "hint": "Your public profile as the directory would show it, and whether you are in the directory.",
+      "show": "Show the preview",
+      "hide": "Hide the preview",
+      "loadFailed": "We couldn't load the preview.",
+      "visible": "You are in the directory.",
+      "hidden": "Families can't find you yet.",
+      "reason": {
+        "DIRECTORY_OFF": "The directory is not open.",
+        "NOT_VERIFIED": "Your identity is not verified.",
+        "SUSPENDED": "Your profile is suspended.",
+        "LISTING_NOT_APPROVED": "Your listing has not been approved.",
+        "ACCOUNT_INACTIVE": "Your account is not active."
+      }
     }
   },
   "governance": {
@@ -13275,6 +13365,118 @@
       "placedOn": "placed {when}",
       "liftedOn": "lifted {when}",
       "lift": "Lift hold"
+    }
+  },
+  "tutorDirectory": {
+    "title": "Find a tutor",
+    "subtitle": "Tutors in your country whose identity and listing a reviewer has checked. Lessons are not booked or paid for here.",
+    "notVerified": "Only adults whose account has been verified can use the tutor directory. Your account isn't verified yet.",
+    "loadFailed": "We couldn't load this. Please try again.",
+    "searchFailed": "We couldn't search right now. Please try again.",
+    "results": "Search results",
+    "empty": "No tutors match this search. Try fewer filters.",
+    "back": "Back to search",
+    "verified": "Verified",
+    "photoAlt": "Photo of {name}",
+    "years": "Years of experience: {years}",
+    "mainPlace": "Main place",
+    "activeWeek": "Listing last changed in the week of {date}",
+    "entry": {
+      "title": "Find a tutor",
+      "hint": "Search tutors whose identity and listing a reviewer has checked.",
+      "open": "Open the tutor directory"
+    },
+    "filters": {
+      "label": "Search tutors",
+      "words": "Search words",
+      "wordsHint": "A subject, a tutor's name or words of a headline (at least 2 characters).",
+      "subject": "Subject",
+      "mode": "How lessons happen",
+      "any": "Any",
+      "areaHint": "Includes the places inside the area you choose.",
+      "more": "More filters",
+      "fewer": "Fewer filters",
+      "level": "Level",
+      "language": "Teaching language",
+      "age": "Learner",
+      "day": "Day of the week",
+      "minRate": "Lowest rate ({currency})",
+      "maxRate": "Highest rate ({currency})",
+      "rateUnit": "Rate is per",
+      "acceptingOnly": "Only tutors accepting new learners",
+      "search": "Search",
+      "reset": "Clear filters",
+      "problem": {
+        "queryShort": "Type at least 2 characters, or leave it empty.",
+        "queryLong": "The search words are too long.",
+        "rateInvalid": "Enter an amount, for example 250.",
+        "rateOrder": "The lowest rate is above the highest rate."
+      }
+    },
+    "area": {
+      "area": "Area",
+      "within": "Within {name}",
+      "all": "All of it",
+      "none": "No areas are set up for your country yet.",
+      "loadFailed": "We couldn't load the areas."
+    },
+    "ordering": {
+      "title": "How results are ordered",
+      "factor": {
+        "RELEVANCE": "How well the name, headline and subjects match your search words",
+        "RECENT_ACTIVITY": "The week the tutor last changed their listing",
+        "DAILY_ROTATION": "A daily rotation among tutors who are otherwise equal"
+      },
+      "noPaidPlacement": "Nobody can pay to be shown higher."
+    },
+    "mode": {
+      "IN_PERSON": "In person",
+      "ONLINE": "Online"
+    },
+    "age": {
+      "PRIMARY": "Primary school",
+      "LOWER_SECONDARY": "Lower secondary",
+      "UPPER_SECONDARY": "Upper secondary",
+      "ADULT": "Adults"
+    },
+    "rate": {
+      "unit": {
+        "HOUR": "Hour",
+        "SESSION": "Session",
+        "WEEK": "Week",
+        "MONTH": "Month"
+      },
+      "from": {
+        "HOUR": "From {amount} per hour",
+        "SESSION": "From {amount} per session",
+        "WEEK": "From {amount} per week",
+        "MONTH": "From {amount} per month"
+      },
+      "notGiven": "No rate given",
+      "note": "For information only. Nothing is booked or paid through this platform."
+    },
+    "accepting": {
+      "yes": "Accepting new learners",
+      "no": "Not accepting new learners"
+    },
+    "profile": {
+      "about": "About",
+      "subjects": "Subjects",
+      "noSubjects": "No subjects listed.",
+      "levelRange": "{from} to {to}",
+      "languages": "Languages",
+      "lessons": "Lessons",
+      "delivery": "How",
+      "radius": "up to {km} km",
+      "ages": "Learners",
+      "rate": "Rate",
+      "accepting": "New learners",
+      "places": "Places",
+      "noPlaces": "No places listed.",
+      "availability": "Usual weekly times",
+      "noAvailability": "No times listed.",
+      "zone": "Times are in the time zone {zone}.",
+      "availabilityNote": "These are usual times, not bookings."
     }
   }
 }
