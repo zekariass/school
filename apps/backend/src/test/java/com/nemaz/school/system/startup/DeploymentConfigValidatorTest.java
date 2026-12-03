@@ -653,6 +653,148 @@ class DeploymentConfigValidatorTest {
 			.isEmpty();
 	}
 
+	// t3 payments (M22b) ----------------------------------------------------------------------------------
+
+	private static final String CHAPA_KEY = "CHASECK-liveKeyOfTheMerchant7Qz4Wm2Rt8Yp";
+
+	private static final String CHAPA_WEBHOOK = "Hq7!vR2#mZ9$wK4&tP6*yB1^nC8@xD3%";
+
+	private static final String ARIFPAY_KEY = "arifpay-live-merchant-key-Lr5Tq9Wz";
+
+	private static final String ARIFPAY_WEBHOOK = "Gt4$kW8!pM2#zQ6&rV9*sN1^bJ5@hX7%";
+
+	private static void chapa(MockEnvironment env) {
+		env.setProperty("school.payments.return-url", "https://app.school.org/payments/return");
+		env.setProperty("school.payments.providers.chapa.enabled", "true");
+		env.setProperty("school.payments.providers.chapa.base-url", "https://api.chapa.co");
+		env.setProperty("school.payments.providers.chapa.secret-key", CHAPA_KEY);
+		env.setProperty("school.payments.providers.chapa.webhook-secret", CHAPA_WEBHOOK);
+		env.setProperty("school.payments.providers.chapa.currencies", "ETB");
+		env.setProperty("school.payments.providers.chapa.expected-mode", "live");
+	}
+
+	private static void arifpay(MockEnvironment env) {
+		env.setProperty("school.payments.return-url", "https://app.school.org/payments/return");
+		env.setProperty("school.payments.providers.arifpay.enabled", "true");
+		env.setProperty("school.payments.providers.arifpay.base-url", "https://gateway.arifpay.net");
+		env.setProperty("school.payments.providers.arifpay.api-key", ARIFPAY_KEY);
+		env.setProperty("school.payments.providers.arifpay.webhook-secret", ARIFPAY_WEBHOOK);
+		env.setProperty("school.payments.providers.arifpay.notify-url", "https://api.school.org/api/v1/payments/webhooks/ARIFPAY");
+		env.setProperty("school.payments.providers.arifpay.currencies", "ETB");
+	}
+
+	@Test
+	void realPaymentProvidersWithTheirCredentialsPass() {
+		assertThat(problems("prod", (env) -> {
+			chapa(env);
+			arifpay(env);
+		})).isEmpty();
+		assertThat(problems("staging", (env) -> {
+			chapa(env);
+			env.setProperty("school.payments.providers.chapa.expected-mode", "test");
+			env.setProperty("school.payments.providers.chapa.secret-key", "CHASECK_TEST-stagingKey9Rt2Wq");
+			arifpay(env);
+			env.setProperty("school.payments.providers.arifpay.sandbox", "true");
+		})).isEmpty();
+		// switched off: nothing is required
+		assertThat(problems("prod", (env) -> env.setProperty("school.payments.providers.chapa.enabled", "false"))).isEmpty();
+	}
+
+	@Test
+	void aPaymentProviderSwitchedOnWithoutItsCredentialsIsRefused() {
+		for (String[] missing : new String[][] { { "school.payments.providers.chapa.secret-key", "SCHOOL_PAYMENTS_CHAPA_SECRET_KEY" },
+				{ "school.payments.providers.chapa.webhook-secret", "SCHOOL_PAYMENTS_CHAPA_WEBHOOK_SECRET" },
+				{ "school.payments.providers.chapa.currencies", "SCHOOL_PAYMENTS_CHAPA_CURRENCIES" },
+				{ "school.payments.return-url", "SCHOOL_PAYMENTS_RETURN_URL" } }) {
+			assertSingleProblem(problems("staging", (env) -> {
+				chapa(env);
+				env.setProperty(missing[0], "");
+			}), missing[1]);
+		}
+		for (String[] missing : new String[][] { { "school.payments.providers.arifpay.api-key", "SCHOOL_PAYMENTS_ARIFPAY_API_KEY" },
+				{ "school.payments.providers.arifpay.webhook-secret", "SCHOOL_PAYMENTS_ARIFPAY_WEBHOOK_SECRET" },
+				{ "school.payments.providers.arifpay.base-url", "SCHOOL_PAYMENTS_ARIFPAY_BASE_URL" },
+				{ "school.payments.providers.arifpay.notify-url", "SCHOOL_PAYMENTS_ARIFPAY_NOTIFY_URL" },
+				{ "school.payments.providers.arifpay.currencies", "SCHOOL_PAYMENTS_ARIFPAY_CURRENCIES" } }) {
+			assertSingleProblem(problems("prod", (env) -> {
+				arifpay(env);
+				env.setProperty(missing[0], "");
+			}), missing[1]);
+		}
+	}
+
+	@Test
+	void paymentProviderSecretsMustBeRealAndNeverEchoed() {
+		List<String> weak = problems("prod", (env) -> {
+			chapa(env);
+			env.setProperty("school.payments.providers.chapa.webhook-secret", "too-short-secret");
+		});
+		assertSingleProblem(weak, "SCHOOL_PAYMENTS_CHAPA_WEBHOOK_SECRET is too short");
+		assertThat(weak.getFirst()).doesNotContain("too-short-secret");
+		assertSingleProblem(problems("prod", (env) -> {
+			chapa(env);
+			env.setProperty("school.payments.providers.chapa.webhook-secret", "change-me-to-a-long-random-webhook-secret");
+		}), "SCHOOL_PAYMENTS_CHAPA_WEBHOOK_SECRET is a documented sample");
+		assertSingleProblem(problems("prod", (env) -> {
+			chapa(env);
+			env.setProperty("school.payments.providers.chapa.webhook-secret", "a".repeat(40));
+		}), "SCHOOL_PAYMENTS_CHAPA_WEBHOOK_SECRET has too little variety");
+		assertSingleProblem(problems("staging", (env) -> {
+			arifpay(env);
+			env.setProperty("school.payments.providers.arifpay.api-key", "arif-sandbox-portal-key");
+		}), "SCHOOL_PAYMENTS_ARIFPAY_API_KEY is a documented sample, sandbox");
+		List<String> placeholder = problems("staging", (env) -> {
+			chapa(env);
+			env.setProperty("school.payments.providers.chapa.secret-key", "CHASECK-xxxxxxxxxxxxxxxx");
+		});
+		assertSingleProblem(placeholder, "SCHOOL_PAYMENTS_CHAPA_SECRET_KEY is a documented sample");
+		assertThat(placeholder.getFirst()).doesNotContain("CHASECK-xxxx");
+	}
+
+	@Test
+	void productionRefusesTestKeysSandboxRoutesAndTestModeAnswers() {
+		assertSingleProblem(problems("prod", (env) -> {
+			chapa(env);
+			env.setProperty("school.payments.providers.chapa.secret-key", "CHASECK_TEST-someTestKey8Hq2Lp");
+		}), "SCHOOL_PAYMENTS_CHAPA_SECRET_KEY is a test-mode key");
+		assertSingleProblem(problems("prod", (env) -> {
+			chapa(env);
+			env.setProperty("school.payments.providers.chapa.expected-mode", "test");
+		}), "SCHOOL_PAYMENTS_CHAPA_EXPECTED_MODE must be live");
+		assertSingleProblem(problems("prod", (env) -> {
+			chapa(env);
+			env.setProperty("school.payments.providers.chapa.expected-mode", "");
+		}), "SCHOOL_PAYMENTS_CHAPA_EXPECTED_MODE must be live");
+		assertSingleProblem(problems("staging", (env) -> {
+			chapa(env);
+			env.setProperty("school.payments.providers.chapa.expected-mode", "sandbox");
+		}), "SCHOOL_PAYMENTS_CHAPA_EXPECTED_MODE must be live or test");
+		assertSingleProblem(problems("prod", (env) -> {
+			arifpay(env);
+			env.setProperty("school.payments.providers.arifpay.sandbox", "true");
+		}), "SCHOOL_PAYMENTS_ARIFPAY_SANDBOX must be false");
+	}
+
+	@Test
+	void paymentProviderUrlsAndCurrenciesMustBeUsable() {
+		assertSingleProblem(problems("prod", (env) -> {
+			chapa(env);
+			env.setProperty("school.payments.providers.chapa.base-url", "http://api.chapa.co");
+		}), "SCHOOL_PAYMENTS_CHAPA_BASE_URL must be an https");
+		assertSingleProblem(problems("staging", (env) -> {
+			arifpay(env);
+			env.setProperty("school.payments.providers.arifpay.base-url", "https://127.0.0.1:9000");
+		}), "SCHOOL_PAYMENTS_ARIFPAY_BASE_URL must name a public host");
+		assertSingleProblem(problems("prod", (env) -> {
+			arifpay(env);
+			env.setProperty("school.payments.providers.arifpay.notify-url", "https://api.school.org/hooks/arifpay");
+		}), "SCHOOL_PAYMENTS_ARIFPAY_NOTIFY_URL must be this API's webhook path");
+		assertSingleProblem(problems("prod", (env) -> {
+			chapa(env);
+			env.setProperty("school.payments.providers.chapa.currencies", "etb,birr");
+		}), "SCHOOL_PAYMENTS_CHAPA_CURRENCIES must be ISO 4217");
+	}
+
 	// ----------------------------------------------------------------- fixtures
 
 	private static ECKey newKey(boolean withPrivate) {

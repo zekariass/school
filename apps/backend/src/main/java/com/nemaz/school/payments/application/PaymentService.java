@@ -30,6 +30,7 @@ import com.nemaz.school.payments.domain.PaymentProvider.CheckoutSession;
 import com.nemaz.school.payments.domain.PaymentStatus;
 import com.nemaz.school.payments.domain.ProviderUnavailableException;
 import com.nemaz.school.system.RateLimiter;
+import com.nemaz.school.tenancy.CountryResolver;
 import com.nemaz.school.tenancy.FeatureService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -85,9 +86,12 @@ public class PaymentService {
 
 	private final PaymentProperties props;
 
+	private final CountryResolver countries;
+
 	PaymentService(PayableSources sources, PaymentProviders providers, PaymentStore store, PaymentVerifier verifier,
 			FeatureService features, RateLimiter limiter, AuditLog audit, TransactionTemplate tx, Clock clock,
-			PaymentProperties props) {
+			PaymentProperties props, CountryResolver countries) {
+		this.countries = countries;
 		this.sources = sources;
 		this.providers = providers;
 		this.store = store;
@@ -124,6 +128,11 @@ public class PaymentService {
 		}
 		if (payable.schoolId() != null && !this.features.isEnabled(FEATURE, payable.schoolId())) {
 			throw ApiException.notFound("payment.payable_not_found");
+		}
+		// t3 payments (M22b): the providers of a school's payable are those of the school's own country (CountryResolver); an
+		// owner that names another country is a programming error, never a way to pick another country's provider
+		if (payable.schoolId() != null && !this.countries.forSchool(payable.schoolId()).code().equals(payable.countryCode())) {
+			throw new IllegalStateException("A payable source answered with a country other than its school's");
 		}
 		String key = idempotencyKey(payerId, payable, clientKey);
 		Optional<PaymentRow> earlier = this.store.findByIdempotencyKey(key);

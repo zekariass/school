@@ -1716,6 +1716,21 @@ create table portfolio_approvals (               -- status history (append-only)
 
 Learning-objective tags for portfolio items use `curriculum_mappings` with target_type PORTFOLIO_ITEM (P2).
 
+*As built (M20, `V41_01`, provisional number; rule book `docs/Portfolio_Rules.md` P10 to P13):* everything below ships switched off (school setting `portfolio.full.enabled`, default false).
+`portfolio_collections` adds `school_id`, `student_id`, `class_id` (review rights, like an item's; composite FKs to `portfolios` and `classes`), `status` (the item workflow:
+`DRAFT|SUBMITTED|CHANGES_REQUESTED|APPROVED|REJECTED|ARCHIVED`), `visibility` (only `STUDENT_TEACHER|GUARDIANS`: a collection has no report path, so it never reaches the class or the school),
+the review and archive columns of an item, and a soft delete (`deleted_at`, `deleted_by`; the title and description are erased, the row stays as a tombstone); `collection_type` is
+`SUBJECT|PROJECT|LEARNING_GOAL|CUSTOM`, `created_by` is always the student. **`portfolio_items.collection_id` is not built:** a new join table `portfolio_collection_items(collection_id, item_id, school_id,
+sort_order)` lets an item sit in several collections (what a viewer sees of each item is the item's own rule). New append-only `portfolio_collection_approvals` (the history of a
+collection: `SUBMITTED, APPROVED, CHANGES_REQUESTED, REJECTED, ARCHIVED, UNARCHIVED, REOPENED, DELETED`; the trigger refuses UPDATE and DELETE except in a retention transaction, like `portfolio_approvals`).
+`portfolio_feedback` takes `school_id` (composite FK to the item), `author_id references users` (not `teacher_profiles`: teachers are users), `body` (at most 2000, erased on retraction), `status`
+`PUBLISHED|RETRACTED`, `edited_at`, `retracted_at`, and **snapshots** of the rubric: `rubric_title`, `score` and `max_score` (weighted totals); `rubric_id` references
+`assessment_rubrics (id, school_id)` with `on delete set null (rubric_id)`, so a deleted rubric never blocks or rewrites a feedback. New `portfolio_feedback_scores(feedback_id, criterion_id,
+level_id, criterion_title, level_label, weight, points, max_points, comment, sort_order)` holds one chosen level per criterion as it was when chosen (no foreign key to the rubric tables).
+`portfolio_items.featured_scope` (`CLASS` default, `SCHOOL`) says where an `is_featured` item is highlighted; the mark never widens an audience. Objective tags need no table
+(`curriculum_mappings`, target type `PORTFOLIO_ITEM`, written through `curriculum.CurriculumTagging`). Retention: deleted collections are removed with the category
+`PORTFOLIO_DELETED_ITEMS`; export and erasure are in the `portfolio` hook.
+
 ### 4.17 Moderation & safeguarding (P1)
 
 ```sql
@@ -2605,6 +2620,10 @@ create table payment_webhook_events (            -- idempotent webhook intake
 - **`payment_providers`** has a code CHECK and a `provider_type` CHECK; seeded with `SIMULATED` only (an adapter that exists in the local and test profiles only). **`country_payment_providers`** is empty: no country enables a provider. **`payment_methods`** (§4.36) is created here, empty, with CHECKs on `kind` and `secondary_identifier`; M31c seeds it.
 - **`platform_invoices`** is not created: it needs subscription billing (M31) and tutor profiles (M25); the core does not need it.
 - Permission `platform.payments.read` (PLATFORM_ADMIN): the manual reconciliation report.
+
+**As built (M22b, migration `payment_providers`, 2 December 2026).** The first real adapters, Chapa and ArifPay (`docs/as-built/M22b.md`); nothing is switched on.
+- **`payment_providers`** gains `CHAPA` and `ARIFPAY` (`AGGREGATOR`). **`country_payment_providers`** stays empty: an operator enables a provider for a country (Runbook §16); the enabled row with the lowest `sort_order` is the country's default, so a country switches providers by data. Its `config` stays unused (non-secret); the currencies a provider collects are the merchant account's, in the adapter's configuration.
+- **New `payment_provider_methods`** (`provider_code` → `payment_providers`, `method_code` → `payment_methods`, `is_enabled` default **false**, `sort_order`; primary key the pair; index on `method_code`): which methods of a country a provider collects, like `verification_provider_methods` for the verification service. Created empty, and no `payment_methods` row is seeded here (the hosted checkouts show the merchant account's methods themselves; M31c seeds the shared method codes).
 
 ### 4.27 Tutor directory (P4)
 

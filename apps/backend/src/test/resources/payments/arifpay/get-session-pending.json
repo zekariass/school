@@ -1,0 +1,17 @@
+{
+  "error": false,
+  "msg": null,
+  "data": {
+    "uuid": "ED54BDB4D5BF2D",
+    "nonce": "AAAa123asds",
+    "phone": "251912345678",
+    "totalAmount": 100.0,
+    "successUrl": "https://example.com/success",
+    "errorUrl": "https://example.com/error",
+    "cancelUrl": "https://example.com/cancel",
+    "notifyUrl": "https://example.com/notify",
+    "transaction": {
+      "transactionStatus": "PENDING"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+ArifPay answers used by ArifPayPaymentProviderTest (no network: a local stub serves them). Read on 2 December 2026 on the
+developer portal https://developer.arifpay.net (and its Postman collections /postman/ArifPay-Production.postman_collection.json
+and /postman/ArifPay-Sandbox.postman_collection.json).
+
+Verbatim from the documentation examples:
+  create-session-success.json  https://developer.arifpay.net/docs/create-checkout-session (200 example response)
+  get-session-pending.json     https://developer.arifpay.net/docs/get-checkout-session (success response)
+  webhook-success.json         https://developer.arifpay.net/docs/webhook-shape (notification payload, on one line; the
+                               example's placeholder nonce replaced by the get-session example's nonce so both name one payment)
+
+Built by hand from the documented envelope { error, msg, data } and the sandbox note "Reuse same nonce -> session already
+exist" (https://developer.arifpay.net/docs/transaction-lifecycle):
+  error-envelope.json          error true with HTTP 200
+
+Derived in the test from get-session-pending.json, changing only the named field (the documentation names the statuses
+PENDING, SUCCESS, FAILED, CANCELLED/CANCELED, EXPIRED in transaction.transactionStatus, and the webhook example carries
+transaction.transactionId): transaction.transactionStatus SUCCESS / FAILED / CANCELED / EXPIRED / UNAUTHORIZED, a
+transactionId, another nonce, another totalAmount, and a hypothetical "currency" field (the documented session answer has
+none; the test proves that the adapter reports one only when the answer carries it).

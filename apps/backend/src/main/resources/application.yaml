@@ -157,6 +157,25 @@ school:
     return-url: ${SCHOOL_PAYMENTS_RETURN_URL:}
     simulated:
       enabled: false
+    # t3 payments (M22b): the real provider adapters, both off. Switching one on creates its adapter; a country uses it only once
+    # an operator enables it in country_payment_providers (docs/ops/Runbook.md, "Switch a payment provider on for a country").
+    # Credentials only from the environment (secrets store); DeploymentConfigValidator refuses an adapter switched on without them.
+    providers:
+      chapa:
+        enabled: ${SCHOOL_PAYMENTS_CHAPA_ENABLED:false}
+        base-url: ${SCHOOL_PAYMENTS_CHAPA_BASE_URL:https://api.chapa.co}
+        secret-key: ${SCHOOL_PAYMENTS_CHAPA_SECRET_KEY:}
+        webhook-secret: ${SCHOOL_PAYMENTS_CHAPA_WEBHOOK_SECRET:}     # the "secret hash" of the Chapa dashboard's Webhooks tab
+        currencies: ${SCHOOL_PAYMENTS_CHAPA_CURRENCIES:}             # ISO 4217 codes of the merchant account, comma separated
+        expected-mode: ${SCHOOL_PAYMENTS_CHAPA_EXPECTED_MODE:}       # live (production) or test (staging)
+      arifpay:
+        enabled: ${SCHOOL_PAYMENTS_ARIFPAY_ENABLED:false}
+        base-url: ${SCHOOL_PAYMENTS_ARIFPAY_BASE_URL:}               # the gateway host ArifPay gives the merchant
+        api-key: ${SCHOOL_PAYMENTS_ARIFPAY_API_KEY:}
+        webhook-secret: ${SCHOOL_PAYMENTS_ARIFPAY_WEBHOOK_SECRET:}   # OUR random key (ArifPay signs nothing), 32+ characters
+        notify-url: ${SCHOOL_PAYMENTS_ARIFPAY_NOTIFY_URL:}           # https://<api host>/api/v1/payments/webhooks/ARIFPAY
+        currencies: ${SCHOOL_PAYMENTS_ARIFPAY_CURRENCIES:}
+        sandbox: ${SCHOOL_PAYMENTS_ARIFPAY_SANDBOX:false}            # developer-portal sandbox routes; refused in production
   security:
     public-api-docs: false
     public-metrics: false

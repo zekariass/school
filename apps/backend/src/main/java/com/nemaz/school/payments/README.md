@@ -5,8 +5,8 @@ payable's country. It knows nothing about invoices, listings or plans, and no pr
 Sources: `docs/Database_Design.md` §4.26 (and its "As built (M22a)" block), spec §61, decisions D30, D37, D42.
 
 Everything here ships **off**: the feature `payments` (default off) gates every school payable, no country has an enabled
-provider (`country_payment_providers` is empty), and the only adapter that exists is `SIMULATED`, which runs only in the
-`local` and `test` profiles.
+provider (`country_payment_providers` is empty), the real adapters `CHAPA` and `ARIFPAY` (M22b) exist only when switched on
+with their credentials, and `SIMULATED` runs only in the `local` and `test` profiles.
 
 ## The rules every change must keep
 
@@ -59,19 +59,52 @@ provider (`country_payment_providers` is empty), and the only adapter that exist
   gated only by your module's own flag and by the providers enabled for the country.
 - **Refunds do not exist** (D30, D37): money returned to a payer is a reversal recorded by finance (M29), never a provider call.
 
-## For provider adapters (M22b)
+## Which provider a payment uses (M22b: country-aware, data only)
 
-- Implement `domain.PaymentProvider` in `infrastructure`, as a bean whose `code()` is a row of `payment_providers` (seed it in
-  your migration) and enable it per country in `country_payment_providers` (data, by an operator; never in code). Methods (banks,
-  wallets) are rows of `payment_methods`.
-- `verifyWebhook`: the signature first, constant time (`MessageDigest.isEqual`), stale timestamps refused where the provider
-  signs one; parse only after; throw `InvalidWebhookException` with a reason (never the parser's exception: it quotes the body).
-- `queryStatus`: server to server; map into `ProviderStatus`; a missing field is never success. Every network failure, timeout or
-  5xx is `ProviderUnavailableException`. Add timeouts and a circuit breaker; never log a body.
-- Pass the provider only what it requires (amount, currency, our merchant reference, the return URL; a payer contact only if the
-  provider demands one, and then the minimum).
-- Add the adapter's secrets to `DeploymentConfigValidator` (required, not a sample value) and a `KNOWN_*` refusal for any
-  development value, with tests; update `docs/security/Threat_Model.md` (TB13) for the new third party.
+- The providers of a payment are the **enabled rows of `country_payment_providers` for the payable's country**, in
+  `sort_order` (then code): the first is the country's default, and a payer may name another enabled provider of the country
+  (`providerCode`). Rows whose adapter is not configured on the instance, or whose adapter does not collect the payable's currency
+  (`school.payments.providers.<code>.currencies`), are skipped. Nothing is cached: an operator's change applies to the next payment.
+- A **school payable's country is the school's own** (`tenancy.CountryResolver.forSchool`); an owner that names another country
+  is refused (programming error, nothing opened). A platform charge uses the country its owner resolved.
+- **Switching a country between providers** (Ethiopia: Chapa or ArifPay) is a data change: `sort_order` or `is_enabled`
+  (`docs/ops/Runbook.md` §16). There is no per-school choice: the platform holds one merchant account per provider.
+- `PaymentProvidersCheck` logs an ERROR at start (it never refuses to start: one operator row must not take the platform down) when a country enables a provider whose adapter is not
+  configured. Methods (banks, wallets, cards) are rows of `payment_methods` linked to their provider by `payment_provider_methods`
+  (both seeded by the operator; never a list in code).
+
+## Provider adapters (M22b: `CHAPA`, `ARIFPAY`; later M-Pesa, Flutterwave, Pesapal ...)
+
+- **One bean per provider** in `infrastructure`, conditional on `school.payments.providers.<code>.enabled`, whose `code()` is a
+  row of `payment_providers` (seeded in the adapter's migration), with one `@ConfigurationProperties` record (credentials from
+  the environment, redacting `toString`) and a constructor that refuses to start without its credentials.
+- **Every call through `ProviderHttpClient`**: connect and request timeouts, redirects never followed, answers bounded to 64 KiB,
+  one retry of a GET (status query) for a network error or timeout and **never of a POST** (a create may have reached the
+  provider; our merchant reference is the provider's idempotency key, so a repeated create is refused there), a circuit breaker,
+  a per-instance call limit and a 429's `Retry-After`. No body is logged; exceptions are `ProviderUnavailableException` codes.
+- **Send only what the provider requires** (amount, currency, our merchant reference, the return URL; a payer contact only if the
+  provider demands it for a hosted checkout, and then the minimum) and assert the request body field by field in the contract test.
+- **Map, never decide**: `queryStatus` maps the provider's own answer field by field into `ProviderStatus`; an unknown status is
+  PENDING, an HTTP 200 with a failure envelope is "unavailable", a missing field is reported missing (never filled in from the
+  request: a provider that does not report its currency gives no currency, and `PaymentMatch` refuses success). Amounts go
+  through `ProviderAmounts` (exact, `currencies.minor_units`, never rounded).
+- **Webhooks**: the provider's own signature over the raw body, in constant time, before parsing; when a provider signs nothing
+  (ArifPay), a per-payment HMAC token in the notification URL we give it (`WebhookRequest.query`). Where the provider sends no
+  event id, the event id is the SHA-256 of the signed body. Throw `InvalidWebhookException` with a reason (never the parser's
+  exception: it quotes the body).
+- **Contract tests without network**: a stub on the loopback interface serving the provider's documented answers, stored as test
+  resources with a `SOURCES.txt` naming each page; success, failure, pending, cancelled, amount, currency and reference
+  mismatches, malformed answers, HTTP 200 failures, timeouts, 5xx, and every webhook refusal.
+- **Deployment rules** in `DeploymentConfigValidator` (required, not a sample or test value, https, the provider's test mode
+  refused in production), a Threat_Model row for the new third party (TB13) and a Runbook entry.
+- Per provider (details, documentation read and what must be confirmed in each sandbox: `docs/as-built/M22b.md`):
+  - **Chapa**: `POST /v1/transaction/initialize` (`amount`, `currency`, `tx_ref`, `return_url`), `GET /v1/transaction/verify/{tx_ref}`;
+    webhook `x-chapa-signature` = hex HMAC-SHA256(secret hash, raw body) only (the static `chapa-signature` is refused);
+    `expected-mode` keeps test-mode answers out of production.
+  - **ArifPay**: `POST /api/checkout/session` (`nonce` = our reference, one generic item, `currency`, redirect URLs, our
+    per-payment `notifyUrl`), `GET /api/checkout/session/{sessionId}`; the notification is authenticated by our token
+    (`sig` = base64url HMAC-SHA256(our key, "arifpay-notify:v1:" + ref)) and its `nonce`; ArifPay does not retry notifications,
+    so the status poller matters.
 
 ## API
 
@@ -90,6 +123,13 @@ address), `initiate-per-hour` (20 per payer), `confirm-per-minute` (10 per payer
 `return-url` (`SCHOOL_PAYMENTS_RETURN_URL`, https in deployed profiles), `reconciliation-max-days` (93);
 `simulated.enabled` (default false; refused outside `local`/`test`), `simulated.webhook-secret`, `simulated.tolerance` (PT5M).
 
+`providers.chapa.*` (`SCHOOL_PAYMENTS_CHAPA_*`): `enabled` (false), `base-url` (`https://api.chapa.co`), `secret-key`,
+`webhook-secret`, `currencies`, `expected-mode` (`live` required in production). `providers.arifpay.*`
+(`SCHOOL_PAYMENTS_ARIFPAY_*`): `enabled` (false), `base-url`, `api-key`, `webhook-secret` (ours, 32+ characters), `notify-url`
+(`https://<api host>/api/v1/payments/webhooks/ARIFPAY`), `currencies`, `sandbox` (refused in production), `item-name`
+("Payment"). Both: `connect-timeout` (PT5S), `request-timeout` (PT20S), `max-calls-per-minute` (120), `failure-threshold` (5),
+`open-for` (PT30S).
+
 ## Jobs
 
 `payments.status-poll` (every minute, ShedLock, returns `Integer`): claims due open payments with `FOR UPDATE SKIP LOCKED`,
@@ -102,3 +142,7 @@ leases them five minutes ahead, asks the provider outside any transaction, backs
 `PaymentNoSecretLeakTest`, `PaymentReconciliationReportTest`, `domain.PaymentMatchTest`,
 `application.SimulatedProviderNeverDeployedTest`, `DeploymentConfigValidatorTest` (payments cases), the payment cases of
 `AuthorizationMatrixTest`. Tests use `support.FakePayableSource` (type `TEST_CHARGE`) and drive `SimulatedPaymentProvider`.
+M22b: `infrastructure.ChapaPaymentProviderTest`, `infrastructure.ArifPayPaymentProviderTest` (contract tests against the
+documented answers in `src/test/resources/payments/<provider>`), `infrastructure.ProviderHttpClientTest`,
+`infrastructure.ProviderAmountsTest`, `infrastructure.ProviderAdaptersWiringTest`, `application.PaymentProviderSelectionTest`,
+`application.PaymentWebhooksQueryTest`, `PaymentCountryTest`.

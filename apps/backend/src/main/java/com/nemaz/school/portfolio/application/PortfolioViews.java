@@ -97,6 +97,9 @@ public class PortfolioViews {
 		Map<UUID, PersonCard> cards = this.access.people().cards(peopleIds);
 		Map<UUID, String> notes = latestNotes(ids);
 		Map<UUID, Integer> comments = commentCounts(ids);
+		Map<UUID, Integer> feedback = feedbackCounts(ids);
+		Map<UUID, Boolean> full = new HashMap<>();
+		Map<UUID, Boolean> oversees = new HashMap<>();
 		List<PortfolioItemView> views = new ArrayList<>();
 		for (int n = 0; n < items.size(); n++) {
 			ItemRow item = items.get(n);
@@ -105,6 +108,9 @@ public class PortfolioViews {
 			boolean hidden = reason != Withheld.NONE && !rel.self() && !rel.reviewer()
 					&& !(reason == Withheld.OWN_CONSENT && rel.ownGuardian());
 			PortfolioVisibility effective = this.settings.effective(item.visibility(), item.schoolId());
+			boolean fullOn = full.computeIfAbsent(item.schoolId(), this.settings::fullEnabled);
+			boolean schoolOverseer = fullOn && item.status() == PortfolioStatus.APPROVED
+					&& oversees.computeIfAbsent(item.schoolId(), (school) -> this.audience.oversees(user, school));
 			List<PortfolioMediaView> shown = hidden ? List.of() : files.getOrDefault(item.id(), List.of());
 			Set<UUID> itemTags = tags.getOrDefault(item.id(), Set.of());
 			boolean staffSide = rel.self() || rel.reviewer();
@@ -127,12 +133,15 @@ public class PortfolioViews {
 					item.createdBy().equals(item.studentId()) ? PortfolioAuthorRole.STUDENT : PortfolioAuthorRole.TEACHER,
 					item.createdAt(), item.submittedAt(), item.reviewedAt(), shown, mediaWithheld, item.showsOthers(),
 					item.hasConfirmation(), itemTags.size(), tagged, staffSide ? notes.get(item.id()) : null,
-					rel.readsComments() ? comments.getOrDefault(item.id(), 0) : 0, capabilities(user, item, rel, effective)));
+					rel.readsComments() ? comments.getOrDefault(item.id(), 0) : 0, capabilities(user, item, rel, effective, fullOn, schoolOverseer),
+					item.featured() ? item.featuredScope() : null,
+					(fullOn && PortfolioFeedbackService.readable(rel, item, effective)) ? feedback.getOrDefault(item.id(), 0) : 0));
 		}
 		return views;
 	}
 
-	PortfolioItemCapabilities capabilities(CurrentUser user, ItemRow item, Relation rel, PortfolioVisibility effective) {
+	PortfolioItemCapabilities capabilities(CurrentUser user, ItemRow item, Relation rel, PortfolioVisibility effective, boolean fullOn,
+			boolean schoolOverseer) {
 		PortfolioStatus s = item.status();
 		boolean studentWrites = rel.self() && item.createdBy().equals(item.studentId()) && this.settings.studentCreate(item.schoolId());
 		// an item a moderation case took down (only its creator still reads it) can be deleted but not changed, sent or discussed
@@ -146,7 +155,11 @@ public class PortfolioViews {
 		boolean report = !item.hidden() && s != PortfolioStatus.DRAFT && !item.createdBy().equals(user.userId());
 		return new PortfolioItemCapabilities(editable, editable, delete, rel.reviewer() && s == PortfolioStatus.SUBMITTED,
 				(rel.self() || rel.reviewer()) && s == PortfolioStatus.APPROVED, rel.reviewer() && s == PortfolioStatus.ARCHIVED,
-				rel.reviewer() && s == PortfolioStatus.APPROVED, comment, false, report);
+				rel.reviewer() && s == PortfolioStatus.APPROVED, comment, false, report,
+				fullOn && rel.reviewer() && PortfolioFeedbackService.writable(item),
+				fullOn && rel.reviewer() && !item.hidden() && s != PortfolioStatus.ARCHIVED && s != PortfolioStatus.DRAFT
+						&& this.settings.curriculumEnabled(item.schoolId()),
+				fullOn && schoolOverseer && !item.hidden());
 	}
 
 	private Map<UUID, String> latestNotes(Collection<UUID> ids) {
@@ -162,6 +175,18 @@ public class PortfolioViews {
 			.list()
 			.forEach((n) -> notes.put(n.item(), n.note()));
 		return notes;
+	}
+
+	private Map<UUID, Integer> feedbackCounts(Collection<UUID> ids) {
+		Map<UUID, Integer> counts = new HashMap<>();
+		record Count(UUID item, int n) {
+		}
+		this.jdbc.sql("select item_id, count(*) as n from portfolio_feedback where item_id in (:ids) and status = 'PUBLISHED' group by item_id")
+			.param("ids", ids)
+			.query((rs, i) -> new Count(Rows.uuid(rs, "item_id"), rs.getInt("n")))
+			.list()
+			.forEach((c) -> counts.put(c.item(), c.n()));
+		return counts;
 	}
 
 	private Map<UUID, Integer> commentCounts(Collection<UUID> ids) {

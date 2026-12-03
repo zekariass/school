@@ -1,6 +1,8 @@
 package com.nemaz.school.payments;
 
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +16,9 @@ import com.nemaz.school.payments.domain.PaymentProvider.CheckoutSession;
 import com.nemaz.school.payments.domain.PaymentProvider.StatusQuery;
 import com.nemaz.school.payments.domain.PaymentProvider.WebhookNotice;
 import com.nemaz.school.payments.domain.PaymentProvider.WebhookRequest;
+import com.nemaz.school.payments.infrastructure.ArifPayProperties;
+import com.nemaz.school.payments.infrastructure.ChapaProperties;
+import com.nemaz.school.payments.infrastructure.ProviderHttpClient;
 import com.nemaz.school.payments.infrastructure.SimulatedPaymentProperties;
 import com.nemaz.school.support.Persona;
 import org.junit.jupiter.api.Test;
@@ -116,6 +121,17 @@ class PaymentNoSecretLeakTest extends PaymentTestSupport {
 		assertThat(new PaymentView(UUID.randomUUID(), "T", UUID.randomUUID(), "P", "PENDING", false, 1, "ETB", "https://x/" + secret,
 				Instant.now(), Instant.now(), null).toString()).doesNotContain(secret);
 		assertThat(this.provider.toString()).doesNotContain(this.simulated.webhookSecret());
+		// t3 payments (M22b): the real adapters' credentials (their adapters and HTTP answers are covered by
+		// ChapaPaymentProviderTest and ArifPayPaymentProviderTest, which also check logs and exceptions)
+		assertThat(new WebhookRequest(Map.of(), Map.of("sig", secret), secret.getBytes(StandardCharsets.UTF_8), Instant.now()).toString())
+			.doesNotContain(secret);
+		assertThat(new StatusQuery(secret, secret, "ETB").toString()).doesNotContain(secret);
+		assertThat(new ChapaProperties(true, URI.create("https://api.chapa.co"), secret, secret, List.of("ETB"), "live", Duration.ofSeconds(1),
+				Duration.ofSeconds(1), 1, 1, Duration.ofSeconds(1)).toString()).doesNotContain(secret);
+		assertThat(new ArifPayProperties(true, URI.create("https://gw.example"), secret, secret, URI.create("https://n.example/" + secret),
+				List.of("ETB"), false, "Payment", Duration.ofSeconds(1), Duration.ofSeconds(1), 1, 1, Duration.ofSeconds(1)).toString())
+			.doesNotContain(secret);
+		assertThat(new ProviderHttpClient.Answer(200, secret.getBytes(StandardCharsets.UTF_8)).toString()).doesNotContain(secret);
 	}
 
 	private static String mask(String secret) {

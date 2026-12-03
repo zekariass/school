@@ -17917,6 +17917,128 @@
         "tags" : [ "points" ]
       }
     },
+    "/api/v1/schools/{schoolId}/classes/{classId}/portfolio/collections/review-queue" : {
+      "get" : {
+        "operationId" : "listPortfolioCollectionReviewQueue",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPagePortfolioCollectionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "SUBMITTED collections of the class, oldest first (the submission time), for its reviewers only. 403 portfolio.review_not_allowed for other people who see the class, 404 for those who cannot",
+        "tags" : [ "portfolio" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/portfolio/featured" : {
+      "get" : {
+        "operationId" : "listClassPortfolioFeatured",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPagePortfolioItemView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The class's showcase (M20): APPROVED items of the class that a reviewer featured, whose effective visibility is CLASS or SCHOOL, for the class's students and teachers (BASIC student data only). A feature never widens an audience. 403 portfolio.full_disabled while the full portfolio is off",
+        "tags" : [ "portfolio" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/classes/{classId}/portfolio/gallery" : {
       "get" : {
         "operationId" : "listClassPortfolioGallery",
@@ -29425,6 +29547,551 @@
         "tags" : [ "portfolio" ]
       }
     },
+    "/api/v1/schools/{schoolId}/portfolio/collections" : {
+      "post" : {
+        "operationId" : "createPortfolioCollection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortfolioCollectionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioCollectionView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A student creates a collection (a term, a project, a learning goal) of their own items, as a DRAFT. Only an ACTIVE student of the school while portfolio.student_create.enabled (403 portfolio.student_only / portfolio.student_create_disabled) and the full portfolio is on (403 portfolio.full_disabled). visibility STUDENT_TEACHER or GUARDIANS (400 portfolio.collection_visibility_invalid for wider). At most 50 items, all the student's own (400 portfolio.collection_item_invalid). 429 portfolio.rate_limited",
+        "tags" : [ "portfolio" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}" : {
+      "delete" : {
+        "operationId" : "deletePortfolioCollection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "collectionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Deletes a collection (soft; its text is erased, its items are dropped from it, the history stays): the student's own DRAFT, SUBMITTED or CHANGES_REQUESTED one, or any non-draft one by a reviewer. The items themselves are never touched. 403 portfolio.delete_not_allowed for the others",
+        "tags" : [ "portfolio" ]
+      },
+      "get" : {
+        "operationId" : "getPortfolioCollection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "collectionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioCollectionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One collection as the caller may see it: its student in every status, its reviewers in every status but DRAFT, the student's own guardians (live link) only while it is APPROVED and guardian-visible. Nobody else: 404 portfolio.collection_not_found. items are only the items the caller may see through the item's own rules (consent withholding included); itemCount counts only those",
+        "tags" : [ "portfolio" ]
+      },
+      "patch" : {
+        "operationId" : "updatePortfolioCollection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "collectionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortfolioCollectionUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioCollectionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Edits a DRAFT or CHANGES_REQUESTED collection (its student only; 409 portfolio.invalid_state otherwise, reopen an APPROVED one first). itemIds replaces the items",
+        "tags" : [ "portfolio" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/archive" : {
+      "post" : {
+        "operationId" : "archivePortfolioCollection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "collectionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortfolioNoteRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioCollectionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Archives an APPROVED collection (its student or a reviewer): hidden from the family",
+        "tags" : [ "portfolio" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/history" : {
+      "get" : {
+        "operationId" : "getPortfolioCollectionHistory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "collectionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PortfolioHistoryEntry"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The status history (append-only), oldest first, with the reviewers' notes. For the student and the reviewers only (403 portfolio.history_not_allowed for the others who see the collection)",
+        "tags" : [ "portfolio" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/reopen" : {
+      "post" : {
+        "operationId" : "reopenPortfolioCollection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "collectionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioCollectionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Takes an APPROVED collection back to DRAFT so that its student can change it; it leaves the family's view until a teacher approves it again",
+        "tags" : [ "portfolio" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/review" : {
+      "post" : {
+        "operationId" : "reviewPortfolioCollection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "collectionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortfolioReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioCollectionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Decides on a SUBMITTED collection (its reviewers: the class's LEAD and CO_TEACHERs, its SUBJECT_TEACHER when the subject matches, class managers, holders of school.portfolios.review): APPROVE, REQUEST_CHANGES or REJECT (a note is required). May lower the audience, never raise it. 403 portfolio.review_not_allowed, 409 portfolio.invalid_state",
+        "tags" : [ "portfolio" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/submit" : {
+      "post" : {
+        "operationId" : "submitPortfolioCollection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "collectionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioCollectionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Sends a DRAFT collection, or a CHANGES_REQUESTED one again, to the teachers for approval (its student). At least one item (400 portfolio.collection_items_required). Appends a SUBMITTED row to the history; the reviewing teachers are told. 409 portfolio.invalid_state",
+        "tags" : [ "portfolio" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/unarchive" : {
+      "post" : {
+        "operationId" : "unarchivePortfolioCollection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "collectionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortfolioNoteRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioCollectionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Brings an ARCHIVED collection back to APPROVED (reviewers only)",
+        "tags" : [ "portfolio" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/portfolio/featured" : {
+      "get" : {
+        "operationId" : "listSchoolPortfolioFeatured",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPagePortfolioItemView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's showcase (M20): APPROVED items featured for the school (by holders of school.portfolios.review) whose effective visibility is SCHOOL, for the school's ACTIVE students and staff (never guardians of other children). 403 portfolio.full_disabled while the full portfolio is off",
+        "tags" : [ "portfolio" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/portfolio/gallery" : {
       "get" : {
         "operationId" : "listSchoolPortfolioGallery",
@@ -29986,7 +30653,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Removes the featured mark (reviewers); idempotent",
+        "summary" : "Removes the featured mark (reviewers; one set for the whole school only by holders of school.portfolios.review); idempotent",
         "tags" : [ "portfolio" ]
       },
       "put" : {
@@ -30006,6 +30673,14 @@
           "schema" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "scope",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "CLASS", "SCHOOL" ]
           }
         } ],
         "responses" : {
@@ -30030,7 +30705,231 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Features an APPROVED item (reviewers); idempotent",
+        "summary" : "Features an APPROVED item (reviewers); idempotent. scope CLASS (the default) highlights it for the class, scope SCHOOL for the whole school's showcase (holders of school.portfolios.review only, 403 portfolio.feature_school_not_allowed; needs portfolio.full.enabled, 403 portfolio.full_disabled). A feature is a mark: the showcases list it only to people the item's effective visibility reaches",
+        "tags" : [ "portfolio" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/portfolio/items/{itemId}/feedback" : {
+      "get" : {
+        "operationId" : "listPortfolioFeedback",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPagePortfolioFeedbackView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The item's feedback, oldest first, keyset paged: for the student, their own guardians (live link; only while the item is APPROVED and its effective visibility reaches the guardians) and the item's reviewers. 403 portfolio.feedback_not_allowed for classmates and everybody else who sees the item",
+        "tags" : [ "portfolio" ]
+      },
+      "post" : {
+        "operationId" : "createPortfolioFeedback",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortfolioFeedbackRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioFeedbackView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Adds formal feedback to a SUBMITTED or APPROVED item (its reviewers: the class's LEAD and CO_TEACHERs, the SUBJECT_TEACHER of its subject, class managers, holders of school.portfolios.review). Plain text (at most 2000 characters) and/or a rubric of the school the caller may use (grading rubrics) with exactly one level per criterion; the rubric is kept as a snapshot. 400 portfolio.feedback_required / portfolio.rubric_invalid / portfolio.feedback_scores_invalid, 403 portfolio.review_not_allowed, 409 portfolio.feedback_not_available (draft, archived, rejected) or moderation.content_held, 429 portfolio.rate_limited",
+        "tags" : [ "portfolio" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/portfolio/items/{itemId}/feedback/{feedbackId}" : {
+      "delete" : {
+        "operationId" : "retractPortfolioFeedback",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "feedbackId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The author withdraws their feedback: the text and the rubric scores are erased. 403 portfolio.feedback_edit_not_allowed for somebody else's",
+        "tags" : [ "portfolio" ]
+      },
+      "patch" : {
+        "operationId" : "updatePortfolioFeedback",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "feedbackId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortfolioFeedbackRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioFeedbackView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The author replaces their feedback (same body as creating it). 403 portfolio.feedback_edit_not_allowed for somebody else's, 409 portfolio.feedback_not_available once the item is not SUBMITTED or APPROVED",
         "tags" : [ "portfolio" ]
       }
     },
@@ -30080,6 +30979,112 @@
           }
         },
         "summary" : "The status history (append-only), oldest first, with the reviewers' notes. For the student and the reviewers only (403 portfolio.history_not_allowed for the others who see the item)",
+        "tags" : [ "portfolio" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/portfolio/items/{itemId}/objectives" : {
+      "get" : {
+        "operationId" : "getPortfolioItemObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumObjectiveTag"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The learning objectives the item is tagged with: whoever may read the item (empty while the school's curriculum feature is off; 403 portfolio.full_disabled while the full portfolio is off)",
+        "tags" : [ "portfolio" ]
+      },
+      "put" : {
+        "operationId" : "replacePortfolioItemObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortfolioObjectivesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumObjectiveTag"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Makes the item's tags exactly objectiveIds (an empty list removes them all): the item's reviewers, not on an ARCHIVED item. 403 curriculum.tag_denied for a reader who may not, curriculum.feature_disabled while the school's curriculum feature is off",
         "tags" : [ "portfolio" ]
       }
     },
@@ -35966,6 +36971,75 @@
           }
         },
         "summary" : "A student's portfolio: for the student, their own guardians (live link), their teachers, class managers and holders of school.portfolios.review; 404 student.not_found for everybody else. Each caller gets the items they may see (guardians: APPROVED and guardian-visible only). Filters status, itemType, classId, subjectId, featured",
+        "tags" : [ "portfolio" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/students/{studentId}/portfolio/collections" : {
+      "get" : {
+        "operationId" : "listStudentPortfolioCollections",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMITTED", "CHANGES_REQUESTED", "APPROVED", "REJECTED", "ARCHIVED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPagePortfolioCollectionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A student's collections, newest first, without their items (open one for those): for the student, their own guardians (live link; APPROVED and guardian-visible ones only), their teachers, class managers and holders of school.portfolios.review; 404 student.not_found for everybody else. Optional status filter",
         "tags" : [ "portfolio" ]
       }
     },
@@ -46600,6 +47674,22 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPagePortfolioCollectionView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PortfolioCollectionView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPagePortfolioCommentView" : {
         "type" : "object",
         "properties" : {
@@ -46607,6 +47697,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/PortfolioCommentView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPagePortfolioFeedbackView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PortfolioFeedbackView"
             }
           },
           "nextCursor" : {
@@ -54572,6 +55678,10 @@
               "format" : "uuid"
             }
           },
+          "fullEnabled" : {
+            "type" : "boolean",
+            "description" : "Collections, formal feedback with rubrics, objective tags and showcases are switched on for the school (portfolio.full.enabled)"
+          },
           "guardianComments" : {
             "type" : "boolean"
           },
@@ -54596,6 +55706,10 @@
           "studentMayCreate" : {
             "type" : "boolean"
           },
+          "studentMayCurate" : {
+            "type" : "boolean",
+            "description" : "The caller may propose collections of their own (a student of the school, with student creation and the full portfolio on)"
+          },
           "unsupportedItemTypes" : {
             "type" : "array",
             "items" : {
@@ -54606,6 +55720,192 @@
           }
         },
         "required" : [ "captureClassIds", "itemTypes", "maxVisibility", "unsupportedItemTypes" ]
+      },
+      "PortfolioCollectionCapabilities" : {
+        "type" : "object",
+        "description" : "What the caller may do with the collection now; the server decides, clients only show or hide controls",
+        "properties" : {
+          "canArchive" : {
+            "type" : "boolean"
+          },
+          "canDelete" : {
+            "type" : "boolean"
+          },
+          "canEdit" : {
+            "type" : "boolean"
+          },
+          "canReopen" : {
+            "type" : "boolean"
+          },
+          "canReview" : {
+            "type" : "boolean"
+          },
+          "canSubmit" : {
+            "type" : "boolean"
+          },
+          "canUnarchive" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PortfolioCollectionRequest" : {
+        "type" : "object",
+        "description" : "A student's new collection of their own items (a term, a project, a learning goal). Plain text. visibility is STUDENT_TEACHER or GUARDIANS (default GUARDIANS; a collection never reaches classmates). itemIds are the student's own items, in the order wanted",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "collectionType" : {
+            "type" : "string",
+            "enum" : [ "SUBJECT", "PROJECT", "LEARNING_GOAL", "CUSTOM" ]
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 4000,
+            "minLength" : 0
+          },
+          "itemIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "visibility" : {
+            "type" : "string",
+            "enum" : [ "STUDENT_TEACHER", "GUARDIANS", "CLASS", "SCHOOL" ]
+          }
+        },
+        "required" : [ "title" ]
+      },
+      "PortfolioCollectionUpdateRequest" : {
+        "type" : "object",
+        "description" : "Edits a DRAFT or CHANGES_REQUESTED collection (its student only). A null field is unchanged; an empty description clears it; itemIds replaces the items",
+        "properties" : {
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "collectionType" : {
+            "type" : "string",
+            "enum" : [ "SUBJECT", "PROJECT", "LEARNING_GOAL", "CUSTOM" ]
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 4000,
+            "minLength" : 0
+          },
+          "itemIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "visibility" : {
+            "type" : "string",
+            "enum" : [ "STUDENT_TEACHER", "GUARDIANS", "CLASS", "SCHOOL" ]
+          }
+        }
+      },
+      "PortfolioCollectionView" : {
+        "type" : "object",
+        "description" : "A collection as the caller may see it. items (only on the single read) are the collection's items the caller may see, each exactly as the item itself would be shown; itemCount counts only those. reviewNote is for the student and reviewers only",
+        "properties" : {
+          "capabilities" : {
+            "$ref" : "#/components/schemas/PortfolioCollectionCapabilities"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "collectionType" : {
+            "type" : "string",
+            "enum" : [ "SUBJECT", "PROJECT", "LEARNING_GOAL", "CUSTOM" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "effectiveVisibility" : {
+            "type" : "string",
+            "enum" : [ "STUDENT_TEACHER", "GUARDIANS", "CLASS", "SCHOOL" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "itemCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PortfolioItemView"
+            }
+          },
+          "reviewNote" : {
+            "type" : "string"
+          },
+          "reviewedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMITTED", "CHANGES_REQUESTED", "APPROVED", "REJECTED", "ARCHIVED" ]
+          },
+          "student" : {
+            "$ref" : "#/components/schemas/PortfolioStudentView"
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "visibility" : {
+            "type" : "string",
+            "enum" : [ "STUDENT_TEACHER", "GUARDIANS", "CLASS", "SCHOOL" ]
+          }
+        },
+        "required" : [ "capabilities", "collectionType", "effectiveVisibility", "id", "schoolId", "status", "student", "visibility" ]
       },
       "PortfolioCommentRequest" : {
         "type" : "object",
@@ -54655,6 +55955,85 @@
           }
         },
         "required" : [ "authorRole", "createdAt", "id", "status" ]
+      },
+      "PortfolioFeedbackRequest" : {
+        "type" : "object",
+        "description" : "Formal feedback of a reviewing teacher: plain text and/or a rubric of the school with one level per criterion (every criterion exactly once). Guardians never change it",
+        "properties" : {
+          "body" : {
+            "type" : "string",
+            "maxLength" : 6000,
+            "minLength" : 0
+          },
+          "rubricId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "scores" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PortfolioRubricScoreRequest"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          }
+        }
+      },
+      "PortfolioFeedbackView" : {
+        "type" : "object",
+        "description" : "A formal feedback. The author is named (a reviewer); score and maxScore are the weighted rubric totals (null without a rubric). A retracted feedback has no text",
+        "properties" : {
+          "authorName" : {
+            "type" : "string"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "canEdit" : {
+            "type" : "boolean"
+          },
+          "canRetract" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "editedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "maxScore" : {
+            "type" : "number"
+          },
+          "mine" : {
+            "type" : "boolean"
+          },
+          "rubricId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rubricTitle" : {
+            "type" : "string"
+          },
+          "score" : {
+            "type" : "number"
+          },
+          "scores" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PortfolioRubricScoreView"
+            }
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "id", "scores", "status" ]
       },
       "PortfolioHideRequest" : {
         "type" : "object",
@@ -54721,6 +56100,14 @@
           "canFeature" : {
             "type" : "boolean"
           },
+          "canFeatureForSchool" : {
+            "type" : "boolean",
+            "description" : "The caller may feature the item for the school's showcase (holders of school.portfolios.review; class reviewers feature for the class)"
+          },
+          "canGiveFeedback" : {
+            "type" : "boolean",
+            "description" : "The caller may add formal feedback with an optional rubric (a reviewer of a SUBMITTED or APPROVED item; needs portfolio.full.enabled)"
+          },
           "canReport" : {
             "type" : "boolean",
             "description" : "The caller may report this item (the moderation report: POST /moderation/reports with targetType PORTFOLIO_ITEM). False for its own creator and for an item a moderation case has taken down"
@@ -54733,6 +56120,10 @@
           },
           "canSubmit" : {
             "type" : "boolean"
+          },
+          "canTagObjectives" : {
+            "type" : "boolean",
+            "description" : "The caller may change the item's learning-objective tags (a reviewer, not on an ARCHIVED item; needs portfolio.full.enabled and the curriculum feature)"
           },
           "canUnarchive" : {
             "type" : "boolean"
@@ -54914,6 +56305,16 @@
           "featured" : {
             "type" : "boolean"
           },
+          "featuredScope" : {
+            "type" : "string",
+            "description" : "CLASS or SCHOOL while the item is featured, null otherwise. A feature marks the item for a showcase; the showcase still lists it only to people the item's effective visibility reaches",
+            "enum" : [ "CLASS", "SCHOOL" ]
+          },
+          "feedbackCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many PUBLISHED formal feedbacks the caller may read on this item (0 while portfolio.full.enabled is off)"
+          },
           "id" : {
             "type" : "string",
             "format" : "uuid"
@@ -55042,6 +56443,21 @@
           }
         }
       },
+      "PortfolioObjectivesRequest" : {
+        "type" : "object",
+        "description" : "The learning objectives of an item (curriculum objective ids from the objective picker); an empty list removes every tag",
+        "properties" : {
+          "objectiveIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
+          }
+        }
+      },
       "PortfolioQuickCaptureRequest" : {
         "type" : "object",
         "description" : "A teacher's quick capture for a student of the class: the item is approved at once. showsOtherChildren defaults to TRUE when omitted (restrictive); with files and no tagged student, confirmNoUnconsentedStudents must be true",
@@ -55133,6 +56549,59 @@
           }
         },
         "required" : [ "decision" ]
+      },
+      "PortfolioRubricScoreRequest" : {
+        "type" : "object",
+        "description" : "One chosen rubric level for a criterion, with an optional comment (plain text, at most 300 characters)",
+        "properties" : {
+          "comment" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "criterionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "levelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "criterionId", "levelId" ]
+      },
+      "PortfolioRubricScoreView" : {
+        "type" : "object",
+        "description" : "A rubric line of a feedback, as it was when the teacher chose it (the rubric may change later)",
+        "properties" : {
+          "comment" : {
+            "type" : "string"
+          },
+          "criterionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "criterionTitle" : {
+            "type" : "string"
+          },
+          "levelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "levelLabel" : {
+            "type" : "string"
+          },
+          "maxPoints" : {
+            "type" : "number"
+          },
+          "points" : {
+            "type" : "number"
+          },
+          "weight" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "criterionId", "criterionTitle", "levelId", "levelLabel", "maxPoints", "points", "weight" ]
       },
       "PortfolioStudentView" : {
         "type" : "object",

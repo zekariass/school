@@ -55,6 +55,10 @@ insert into notification_types (code, category, default_channels, can_be_urgent,
   ('PORTFOLIO_SUBMITTED',     'LEARNING',  '{IN_APP,PUSH}', false, true,  'A portfolio item waits for review (to the class''s reviewing teachers; generic text, never the title or the child)', false, false),
   ('PORTFOLIO_NEW_ITEM',      'LEARNING',  '{IN_APP,PUSH}', false, true,  'A guardian-visible portfolio item of the child was approved (to the guardians, once per item; generic text)', false, false),
   ('PORTFOLIO_COMMENT',       'LEARNING',  '{IN_APP}',      false, true,  'Somebody commented on the student''s portfolio item (to the student; never the comment)', false, false),
+  -- t1 portfolio (M20): generic texts, never a title, a note, the feedback, a score or a child's name
+  ('PORTFOLIO_COLLECTION_SUBMITTED', 'LEARNING', '{IN_APP,PUSH}', false, true, 'A portfolio collection waits for approval (to the class''s reviewing teachers; generic text)', false, false),
+  ('PORTFOLIO_COLLECTION_REVIEWED',  'LEARNING', '{IN_APP,PUSH}', false, true, 'A portfolio collection was reviewed (to the student; never the decision or the note)', false, false),
+  ('PORTFOLIO_FEEDBACK',             'LEARNING', '{IN_APP}',      false, true, 'A teacher gave feedback on a portfolio item (to the student; never the feedback or a score)', false, false),
   -- U-11: a file was quarantined by the malware scan (to the uploader; one generic text, never the file name, the reason or the signature)
   ('MEDIA_REJECTED',          'ACCOUNT',   '{IN_APP,PUSH}', false, true,  'A file the user uploaded did not pass the malware scan and was not accepted (to the uploader; generic text)', false, false),
   -- M15d: a password was set, changed or reset (to the account's owner; one generic text, never the password or who changed it)

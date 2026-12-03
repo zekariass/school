@@ -218,6 +218,37 @@ public class PortfolioQueries {
 				cursor, limit);
 	}
 
+	/**
+	 * The showcase of a class (M20, rule book P13): APPROVED items of the class that a reviewer featured (for the class or for the
+	 * school), whose effective visibility reaches the class (CLASS or SCHOOL), for the class's members. The mark never widens an
+	 * audience: the same predicate as the single read decides, and the school cap still lowers the effective visibility live.
+	 */
+	public CursorPage<PortfolioItemView> classFeatured(CurrentUser user, UUID schoolId, UUID classId, String cursor, Integer limit) {
+		this.access.requireSchool(user, schoolId);
+		this.access.requireFull(schoolId);
+		this.access.viewableClass(user, schoolId, classId);
+		SqlFragment rank = this.audience.effectiveRank(List.of(schoolId), "i");
+		Map<String, Object> params = new HashMap<>(rank.params());
+		params.put("q_class", classId);
+		return newestFirst(user, List.of(schoolId),
+				"i.class_id = :q_class and i.status = 'APPROVED' and i.is_featured and " + rank.sql() + " >= 2", params, cursor, limit);
+	}
+
+	/** The showcase of the school: APPROVED items featured for the school whose effective visibility is SCHOOL, for the school's active members. */
+	public CursorPage<PortfolioItemView> schoolFeatured(CurrentUser user, UUID schoolId, String cursor, Integer limit) {
+		this.access.requireSchool(user, schoolId);
+		this.access.requireFull(schoolId);
+		if (!this.access.people().isActiveStudent(schoolId, user.userId()) && !isActiveStaff(user, schoolId)
+				&& !this.gate.can(user, schoolId, Permissions.SCHOOL_PORTFOLIOS_REVIEW)) {
+			throw ApiException.forbidden("portfolio.access_denied");
+		}
+		SqlFragment rank = this.audience.effectiveRank(List.of(schoolId), "i");
+		Map<String, Object> params = new HashMap<>(rank.params());
+		params.put("q_school", schoolId);
+		return newestFirst(user, List.of(schoolId), "i.school_id = :q_school and i.status = 'APPROVED' and i.is_featured"
+				+ " and i.featured_scope = 'SCHOOL' and " + rank.sql() + " >= 3", params, cursor, limit);
+	}
+
 	/** A guardian's combined view across their children: APPROVED and guardian-visible items only, optionally one child. */
 	public CursorPage<PortfolioItemView> myChildren(CurrentUser user, UUID studentId, String cursor, Integer limit) {
 		Set<UUID> guarded = new LinkedHashSet<>(this.access.guardedStudents(user));
@@ -280,9 +311,10 @@ public class PortfolioQueries {
 					.single();
 		List<PortfolioItemType> supported = new ArrayList<>(List.of(PortfolioItemType.TEXT, PortfolioItemType.PHOTO,
 				PortfolioItemType.DRAWING, PortfolioItemType.SCAN, PortfolioItemType.DOCUMENT));
+		boolean full = this.settings.fullEnabled(schoolId);
 		return new PortfolioCapabilities(student, !capture.isEmpty(), capture, reviewer, this.settings.maxVisibility(schoolId),
 				this.settings.guardianComments(schoolId), false, supported,
-				List.of(PortfolioItemType.AUDIO, PortfolioItemType.VIDEO));
+				List.of(PortfolioItemType.AUDIO, PortfolioItemType.VIDEO), full, full && student);
 	}
 
 	// --- helpers -----------------------------------------------------------------------------------
@@ -296,7 +328,7 @@ public class PortfolioQueries {
 	}
 
 	/** Who may open a student's portfolio: the student, their own guardians, their teachers, class managers, oversight holders. */
-	private boolean mayOpenPortfolioOf(CurrentUser user, UUID schoolId, UUID studentId) {
+	boolean mayOpenPortfolioOf(CurrentUser user, UUID schoolId, UUID studentId) {
 		if (user.userId().equals(studentId)) {
 			return this.access.people().isActiveStudent(schoolId, studentId);
 		}

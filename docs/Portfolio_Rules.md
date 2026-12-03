@@ -10,8 +10,8 @@ consent come first.
 - Every rule has at least one automated test, named after the rule (`Class.method`, all in
   `apps/backend/src/test/java/com/nemaz/school/portfolio`, except the endpoint matrix). The names below are a promise: if
   one is missing or red, the rule is not enforced.
-- Collections, feedback, rubrics and learning objectives are P2 and are **not built** (`portfolio_feedback` and
-  `portfolio_collections` do not exist yet).
+- Collections, formal feedback with rubrics, objective tags and featured work for the class and the school are built (M20, P10 to P13)
+  and ship **switched off** behind the school setting `portfolio.full.enabled` (P8). Sharing to the class story stays deferred (P6).
 
 ## Words used in the rules
 
@@ -125,6 +125,9 @@ Tests: `PortfolioWorkflowTest.everyLegalTransitionWorks`, `.everyIllegalTransiti
    portfolio"): no item title, reflection, comment, note or child's name. `data.path` is `/portfolio/items/{id}`.
 6. Listeners are idempotent (`alreadyNotified`); a redelivered event creates nothing new. The guardian notification is
    re-checked live when the listener runs (an item that is no longer guardian-visible, or a link that was restricted meanwhile, notifies nobody).
+
+7. (M20) Three more types follow the same rules (generic text, idempotent, re-read when the handler runs, nothing while `portfolio.full.enabled` is off):
+   `PORTFOLIO_COLLECTION_SUBMITTED`, `PORTFOLIO_COLLECTION_REVIEWED` (P10) and `PORTFOLIO_FEEDBACK` (P11).
 
 Tests: `PortfolioNotificationTest.submissionNotifiesReviewersGenerically`, `.reviewNotifiesTheStudentGenerically`,
 `.approvalNotifiesEligibleGuardiansOncePerItem`, `.guardiansAreNotNotifiedWhenTheSettingIsOff`,
@@ -241,7 +244,9 @@ Tests: `PortfolioListsTest.studentPortfolioForStudentGuardianAndReviewers`, `.mi
 
 ## P8 Settings, permission, flag
 
-Settings (school scope, repeatable seed `R__20`): `portfolio.student_create.enabled` false, `portfolio.max_visibility` GUARDIANS,
+Settings (school scope, repeatable seed `R__20`): `portfolio.full.enabled` false (M20: collections, formal feedback, objective tags,
+showcases and the school-level feature; while off, every one of those endpoints answers 403 `portfolio.full_disabled` after the 404 for strangers,
+and no item shows feedback counts or the M20 controls), `portfolio.student_create.enabled` false, `portfolio.max_visibility` GUARDIANS,
 `portfolio.assistants_can_capture` false, `portfolio.notify_guardians` true, `portfolio.share_to_story.enabled` false (reserved),
 `portfolio.comments.guardians_enabled` true. Permission `school.portfolios.review` (`R__40`, `Permissions`; PLATFORM, COUNTRY,
 ORGANIZATION and SCHOOL administrators). Feature flag **`portfolio`** (the existing key; 403 `portfolio.feature_disabled`).
@@ -267,12 +272,132 @@ A portfolio item is a reportable target (`docs/Safeguarding_Rules.md` rules 30 t
 
 Tests: `PortfolioModerationTest`, `PortfolioModerationNoTextLeakTest`, `AuthorizationMatrixTest` (`POST report a portfolio item`).
 
+## P10 Collections (M20)
+
+A collection is a set of a student's **own** items that the student curates (a term, a project, a learning goal, anything) and a teacher
+approves before the family sees it. It is the student's text (title, description) about their own work.
+
+1. **Switched off** until the school turns `portfolio.full.enabled` on (403 `portfolio.full_disabled`, after the 404 for people who cannot see the
+   school). A student also needs `portfolio.student_create.enabled` (as for items) to create, edit, submit, reopen and archive.
+2. **Creating.** An ACTIVE student creates a collection with a title (120), a description (1000), a type (SUBJECT, PROJECT, LEARNING_GOAL or
+   CUSTOM), an optional class (the same default as an item: the only class they are ACTIVE in), an optional subject of the school and up to 50
+   **own, not deleted** items (400 `portfolio.collection_item_invalid`; 400 `portfolio.collection_too_many_items`). The same item may be in several
+   collections. 20 collections a day (429). Text is plain text like all portfolio text.
+3. **Audience (the most restrictive choice, added by the implementer).** A collection can be shown to STUDENT_TEACHER or GUARDIANS only (400
+   `portfolio.collection_visibility_invalid` for CLASS or SCHOOL; default GUARDIANS), lowered by the school cap exactly like an item. Reason: a
+   collection's text has no report path (rule P9 covers items and comments), so it never reaches classmates, other families or the school.
+   It is read by: its student (any status), the collection's **reviewers** (any status but DRAFT; the people who review an item of that class and
+   subject: LEAD and CO teachers, the SUBJECT_TEACHER of its subject, class managers, holders of `school.portfolios.review`) and, only while it is
+   APPROVED and its effective visibility is GUARDIANS, the student's own guardians (ACTIVE, not custody-restricted, `can_view_academics`, read live).
+   ARCHIVED is for the student and the reviewers only. Everybody else gets the same 404 as for an unknown id. One SQL predicate
+   (`PortfolioAudience.viewableCollection`) serves the single read, every list and the review queue.
+4. **The items inside never get a wider audience.** A viewer sees a collection's item only if the item's own rule (P4: status, effective
+   visibility, own guardians, consent withholding) lets them see it, and sees it exactly as the item itself would be shown (files withheld while
+   consent is missing). `itemCount` counts only the items the viewer may see. Putting an item in a collection, or approving the collection,
+   never makes the item visible to anybody new.
+5. **Workflow** (`PortfolioCollectionWorkflow`, the moves of P2 plus one): DRAFT, submit (at least one item: 400 `portfolio.collection_items_required`),
+   SUBMITTED, a reviewer approves, asks for changes (note required) or rejects (note required, REJECTED is the end), APPROVED, archive (the
+   student or a reviewer), unarchive (reviewers only). **Reopen** (the student) takes an APPROVED collection back to DRAFT; it then leaves the
+   family's view until a teacher approves it again. A student edits (title, text, items, audience) only a DRAFT or CHANGES_REQUESTED collection
+   (409 `portfolio.invalid_state` otherwise). A reviewer may lower the audience while approving, never raise it. Every move appends to the
+   append-only `portfolio_collection_approvals` (database trigger; only the retention transaction's hatch deletes). The note is visible to the
+   student and the reviewers, never to guardians. The history (`GET .../history`) is for the student and the reviewers.
+6. **Deleting.** The student deletes their own DRAFT, SUBMITTED or CHANGES_REQUESTED collection; a reviewer deletes any non-draft one. Soft delete:
+   the title and description are erased, the list of items is dropped, the row and the history stay as a tombstone. **The items are never touched.**
+7. **Reading.** `GET /students/{s}/portfolio/collections` (the same people as the student's portfolio: P7.1; lists carry counts, not items),
+   `GET .../collections/{id}` (with the visible items) and `GET /classes/{c}/portfolio/collections/review-queue` (SUBMITTED, oldest first, reviewers only).
+   An oversight read (only through `school.portfolios.review`) is audited like an item's (`portfolio.collection.read_oversight`, ids only).
+8. **Notifications** (generic text, `data.path` `/portfolio/collections/{id}`): `PORTFOLIO_COLLECTION_SUBMITTED` to the class's reviewing teachers (LEAD,
+   CO_TEACHER, a matching SUBJECT_TEACHER); `PORTFOLIO_COLLECTION_REVIEWED` to the student. Guardians are not told (they open the child's list).
+   Re-read when the handler runs, idempotent, nothing while the full portfolio is off.
+
+Tests: `PortfolioCollectionTest.studentBuildsATermCollectionTheTeacherApprovesItAndTheGuardianSeesIt`, `.theFullPortfolioIsOffUntilTheSchoolTurnsItOn`,
+`.onlyTheStudentsOwnItemsMayBeCollected`, `.aCollectionIsForTeachersAndFamilyOnlyNeverTheClassOrTheSchool`, `.everyLegalCollectionTransitionWorksAndEveryIllegalOneIsRefused`,
+`.rejectedIsTheEndAndAGuardianCannotDoAnything`, `.reviewersAreTheItemReviewersAndMayOnlyLowerTheAudience`, `.theSchoolCapLowersACollectionLiveAndRaisingItRestoresIt`,
+`.guardianLinksAreReadLiveForCollections`, `.anItemInACollectionKeepsItsOwnConsentGate`, `.deletingACollectionNeverTouchesItsItems`,
+`.historyIsForTheStudentAndReviewersAndNeverRewritable`, `.theReviewQueueListsSubmittedCollectionsOfTheClassForItsReviewersOnly`,
+`.collectionsNeedAnActiveStudentWhoWritesAboutThemselves`; `PortfolioFullVisibilityMatrixTest.collectionsFollowTheirOwnNarrowerMatrix` (status x audience x 19 people, single
+reads and lists); `PortfolioFullNotificationTest.aSubmittedCollectionTellsTheReviewersAndTheDecisionTellsTheStudentGenerically`, `.listenersAreIdempotentUnderRedelivery`;
+`AppendOnlyTablesTest.portfolioCollectionApprovalsRefuseUpdateAndDeleteButTheRetentionHatchDeletes`.
+
+## P11 Formal feedback with rubrics (M20)
+
+1. **Who writes.** The item's reviewers (P2.5) on a SUBMITTED or APPROVED item that no moderation case took down (409 `portfolio.feedback_not_available`
+   for other statuses, 409 `moderation.content_held`); 403 `portfolio.review_not_allowed` for the student, the guardians and non-reviewers who see
+   the item, 404 for the rest. 60 an hour per teacher (429). A guardian cannot write, change or answer formal feedback (guardians have comments, P5).
+2. **Content.** Plain text of at most 2000 characters and/or a rubric of the school that the teacher may use (the gradebook's rule, through the
+   `grading.RubricCatalog` port: the teacher's own, one shared with the SCHOOL, any for a holder of `school.grading.manage`; 400
+   `portfolio.rubric_invalid` otherwise, without saying whether it exists). With a rubric the teacher picks **exactly one level per criterion**
+   (each with an optional comment of at most 300 characters; 400 `portfolio.feedback_scores_invalid`); the weighted total and the rubric's maximum are
+   stored. Neither text nor rubric is 400 `portfolio.feedback_required`.
+3. **Snapshots.** The rubric's title, the criteria and levels chosen (title, label, weight, points, the best level of the criterion) are copied into
+   `portfolio_feedback_scores` when the feedback is given; editing or deleting the rubric afterwards never changes what a family read.
+4. **Who reads (one rule, `PortfolioFeedbackService.readable`).** The student and the item's reviewers whenever they see the item; the student's own guardians
+   (live link) **only while the item is APPROVED and its effective visibility reaches the guardians** (so not after the school lowers its cap, or after an
+   archive); **never classmates, other families or other teachers, even on CLASS and SCHOOL items** (403 `portfolio.feedback_not_allowed` when they see
+   the item, 404 when they do not). The list, the `feedbackCount` shown on an item and the capabilities use the same rule. A retracted feedback is
+   read by nobody.
+5. **Author's rights.** The author (still a reviewer of the item) replaces their feedback (`editedAt` is shown) or retracts it (the text, the rubric
+   snapshot and the scores are erased, the row stays); nobody else changes it (403 `portfolio.feedback_edit_not_allowed`).
+6. **Notifications.** `PORTFOLIO_FEEDBACK` to the student, in-app only, generic text (never the feedback or a score); guardians are not told **(added
+   by the implementer: to keep the volume low, as for comments; open question 13)**.
+7. Deleting an item retracts its feedback (text and scores erased) and a data-subject erasure of the student or the teacher erases it (see
+   "Data governance of the full portfolio").
+
+Tests: `PortfolioFeedbackTest.aTeacherGivesRubricFeedbackAndTheStudentAndTheGuardianReadIt`, `.feedbackIsOffUntilTheSchoolTurnsTheFullPortfolioOn`,
+`.classmatesAndOtherFamiliesNeverReadFeedbackWhateverTheAudienceOfTheItem`, `.guardiansReadFeedbackOnlyWhileTheItemIsApprovedAndReachesThem`,
+`.guardiansCannotWriteOrChangeFeedbackAndNeitherCanStudentsOrNonReviewers`, `.feedbackIsGivenOnSubmittedAndApprovedItemsOnly`,
+`.aRubricMustBeOneTheTeacherMayUseAndEveryCriterionNeedsOneLevel`, `.rubricScoresAreSnapshotsThatSurviveTheRubric`,
+`.theAuthorChangesOrWithdrawsTheirOwnFeedbackOnly`, `.deletingTheItemErasesItsFeedback`, `.feedbackIsRateLimitedPerTeacher`;
+`PortfolioFullVisibilityMatrixTest.feedbackFollowsTheItemsMatrixAndNeverReachesMoreThanTheStudentTheReviewersAndTheOwnGuardians` (status x audience x 19
+people, the list and the count agree); `PortfolioFullNotificationTest.feedbackTellsTheStudentOnlyAndNeverSaysWhatItSaid`.
+
+## P12 Learning-objective tags (M20)
+
+Items are tagged with curriculum objectives through the M16a port (`curriculum.CurriculumTagging`, target type PORTFOLIO_ITEM). The portfolio is the
+only authority over its items: `PortfolioTagPolicy` answers **read** with the item's own predicate (`PortfolioAudience.viewable`: whoever may read the
+item reads its tags, nobody for a draft, a deleted item or one a moderation case took down) and **write** with the item's reviewers, not on an
+ARCHIVED, DRAFT or case-held item (403 `curriculum.tag_denied` for a reader who may not). Nothing is shown or written while the school has not been
+given the full portfolio (403 `portfolio.full_disabled`) or has the curriculum feature off (`curriculum.feature_disabled`; no tags are returned).
+A deleted item loses its tags (`removeAllTags`). Endpoints: `GET|PUT /schools/{s}/portfolio/items/{i}/objectives`. Tags are curriculum text, not
+the child's, and feed no evidence yet.
+
+Tests: `PortfolioObjectivesTest.reviewersTagAnItemAndWhoeverMayReadTheItemReadsItsTags`, `.tagsFollowTheItemsVisibilityLive`,
+`.objectivesNeedTheFullPortfolioAndTheCurriculumFeature`, `.deletingTheItemRemovesItsTagsAndADraftIsNeverTagged`.
+
+## P13 Featured work and showcases (M20)
+
+1. **Marks.** An APPROVED item can be featured by its reviewers (P2.7) for the **class** (the default: what the M12a endpoint always did) or, with
+   `?scope=SCHOOL`, for the **school**. A school-level feature, taking one away, or lowering it to the class is for the holders of
+   `school.portfolios.review` only (403 `portfolio.feature_school_not_allowed`; class teachers feature for the class). A school-level feature needs
+   `portfolio.full.enabled`. The history records FEATURED or UNFEATURED with the scope as a code. Archiving or deleting clears the mark (as before).
+2. **A feature is a mark, never an audience.** The class showcase (`GET /classes/{c}/portfolio/featured`: APPROVED, featured at either scope, effective
+   visibility CLASS or SCHOOL, for the class's members) and the school showcase (`GET /portfolio/featured`: featured at SCHOOL, effective visibility
+   SCHOOL, for the school's ACTIVE students and staff, never for guardians) apply the same predicate as the single read, so an item never shows to
+   more people than it already reaches, files are withheld while consent is missing, and the **school cap lowers or restores a showcase live**
+   (the stored visibility and the mark are never rewritten). Both showcases are keyset paged and need `portfolio.full.enabled`.
+3. The M12a rules of featuring (P2.7: only APPROVED items, reviewers only) and the `featured` filter of the student's portfolio are unchanged.
+
+Tests: `PortfolioFeaturedTest.classTeachersFeatureForTheClassAndOnlyTheSchoolsReviewersFeatureForTheWholeSchool`,
+`.aSchoolFeatureNeedsTheFullPortfolioButTheClassMarkKeepsWorking`, `.theClassShowcaseListsFeaturedWorkTheClassMaySeeAndNothingElse`,
+`.theSchoolShowcaseListsSchoolFeaturedWorkForTheSchoolsStudentsAndStaffNotGuardians`, `.theShowcaseWithholdsFilesWhoseConsentIsMissing`,
+`.featuredListsAreKeysetPaged`; `PortfolioFullVisibilityMatrixTest.showcasesNeverListMoreThanTheSingleReadOfTheItemAllows`.
+
+## Data governance of the full portfolio (M20)
+
+The `portfolio` hook exports the student's own collections (title, description, status, audience, dates, the ids of the items) and the feedback
+**text** a teacher wrote (never rubric scores, never feedback about a child, never anybody else's collection), and erases a student's collections (with their
+append-only history, through the one retention hatch of `PortfolioRetention`), the feedback about their items (with the items) and the text of the
+feedback a teacher wrote (the rows stay as RETRACTED; not on an item a moderation case holds). A school under a legal hold keeps all of it. Deleted
+collections are removed with the retention category `PORTFOLIO_DELETED_ITEMS` (the same period as deleted items). Tests: `PortfolioFullGovernanceTest`.
+
 ## Never in logs, events, audit or notifications
 
 The title, description, reflection, text, notes and comments of a portfolio exist in the portfolio tables and nowhere else. Audit
 rows carry ids, status, visibility, counts; events carry ids only; notification texts are generic.
 
-Tests: `PortfolioNoTextLeakTest.portfolioTextIsNeverInAuditEventsNotificationsOrLogs`; endpoint rules:
+Tests: `PortfolioNoTextLeakTest.portfolioTextIsNeverInAuditEventsNotificationsOrLogs`, and for the M20 text (collection titles, descriptions and notes,
+feedback, rubric words and comments) `PortfolioFullNoTextLeakTest.collectionAndFeedbackTextIsNeverInAuditEventsNotificationsOrLogs`; endpoint rules:
 `AuthorizationMatrixTest` (every portfolio endpoint x every persona, including another school's administrator, a guardian of
 another child, a student and a teacher of another class).
 
@@ -292,3 +417,12 @@ another child, a student and a teacher of another class).
 10. Portfolios are an entitlement of SCHOOL_BASIC and up (the existing plan matrix); schools on SCHOOL_FREE get 403 `portfolio.feature_disabled`.
     Is that the intended product decision for a feature that stores children's own work?
 11. Whether SUBJECT_TEACHERs of other subjects and assistants should see CLASS-visible items (today: yes, as class members, but they cannot comment or review).
+12. (M20) May a collection ever reach the class or the school? Today it cannot (it has no report path); a wider audience needs a decision and a
+    report target for collections.
+13. (M20) Should guardians be told about formal feedback and an approved collection (today only the student is, like comments)?
+14. (M20) Feedback is given on SUBMITTED and APPROVED items only. Should a teacher also give formal feedback while asking for changes or after an
+    archive?
+15. (M20) A school-level feature is for holders of `school.portfolios.review` only. Should a head of year or a LEAD teacher be able to nominate work?
+16. (M20) A student who left the school still has approved SCHOOL-visible items in the school gallery and showcases for the other students and staff
+    (the M12a predicate hides a withdrawn student's work only from the student and their guardians): is that intended? (found while building
+    the showcases; behaviour unchanged.)

@@ -1,0 +1,10 @@
+{
+  "message": "Invalid API Key or User doesn't exist",
+  "status": "failed",
+  "data": {
+    "status": "success",
+    "tx_ref": "chewatatest-6669",
+    "amount": 100,
+    "currency": "ETB"
+  }
+}
