@@ -241,10 +241,11 @@ class MarklistWorkflowTest extends MarklistTestSupport {
 		assertThat(csv).contains("Abel").contains("Bethlehem").contains("Quiz (%)");
 		assertThat(statusOf(HttpMethod.GET, marklists(g, g.class1A()) + "/" + s.marklist() + "/report.csv", g.studentA1(), null)).isEqualTo(403);
 		assertThat(statusOf(HttpMethod.GET, marklists(g, g.class1A()) + "/" + s.marklist() + "/report.csv", g.gA1(), null)).isIn(403, 404);
-		// the audit entry of the export has ids and a count, no mark and no name
+		// the audit entry of the export has ids and a count, no mark and no name (a mark is looked for as a value: the ids are
+		// hexadecimal and may contain "80" by chance)
 		String audit = this.jdbc.queryForList("select metadata::text from audit_logs where action = 'grading.marklist.export' and metadata::text like ?", String.class,
 				"%" + g.class1A() + "%").toString();
-		assertThat(audit).doesNotContain("Abel").doesNotContain("80");
+		assertThat(audit).contains(g.class1A().toString()).doesNotContain("Abel").doesNotContainPattern(":\\s*\"?80(\\.0+)?\"?\\s*[,}]");
 	}
 
 }
