@@ -8417,6 +8417,100 @@
         "tags" : [ "platform-tutors" ]
       }
     },
+    "/api/v1/platform/tutors/requirements/{countryCode}" : {
+      "get" : {
+        "operationId" : "listTutorRequirements",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "countryCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TutorRequirementPolicyView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The verification requirements of a country in the order tutors see them (empty for a country without any), with the name in the caller's language. platform.tutors.requirements.manage",
+        "tags" : [ "platform-tutors" ]
+      }
+    },
+    "/api/v1/platform/tutors/requirements/{countryCode}/{requirementCode}" : {
+      "patch" : {
+        "operationId" : "updateTutorRequirement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "countryCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "requirementCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutorRequirementPolicyUpdate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorRequirementPolicyView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Changes whether a requirement is mandatory and its sort order (a value left out stays; audited). It changes the rule only: no profile or request is touched, a VERIFIED tutor stays verified, and the new rule applies to the next submission and the next verification, a request already waiting included. 404 tutor.requirement_not_found; 409 tutor.requirement_last_mandatory (a country keeps at least one mandatory document). platform.tutors.requirements.manage",
+        "tags" : [ "platform-tutors" ]
+      }
+    },
     "/api/v1/platform/tutors/verification-requests" : {
       "get" : {
         "operationId" : "listTutorVerificationRequests",
@@ -65015,6 +65109,43 @@
           }
         },
         "required" : [ "decision" ]
+      },
+      "TutorRequirementPolicyUpdate" : {
+        "type" : "object",
+        "description" : "Change whether a requirement is mandatory and where it is listed; a value left out stays",
+        "properties" : {
+          "mandatory" : {
+            "type" : "boolean"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 32767,
+            "minimum" : 0
+          }
+        }
+      },
+      "TutorRequirementPolicyView" : {
+        "type" : "object",
+        "description" : "One verification requirement of a country as the platform configures it",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "mandatory" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "requiresDocument" : {
+            "type" : "boolean"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
       },
       "TutorRequirementView" : {
         "type" : "object",

@@ -242,4 +242,15 @@ public final class TutorModels {
 	public record SuspendRequest(@NotNull(message = "validation.required") ReasonCode reasonCode) {
 	}
 
+	// --- what a country asks of a tutor (platform configuration) -------------------------------------
+
+	@Schema(name = "TutorRequirementPolicyView", description = "One verification requirement of a country as the platform configures it")
+	public record RequirementPolicyView(String code, String name, boolean mandatory, boolean requiresDocument, int sortOrder) {
+	}
+
+	@Schema(name = "TutorRequirementPolicyUpdate", description = "Change whether a requirement is mandatory and where it is listed; a value left out stays")
+	public record RequirementPolicyUpdate(Boolean mandatory,
+			@Min(value = 0, message = "validation.invalid") @Max(value = 32767, message = "validation.invalid") Integer sortOrder) {
+	}
+
 }
