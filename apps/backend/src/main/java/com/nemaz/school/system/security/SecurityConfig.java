@@ -62,6 +62,13 @@ public class SecurityConfig {
 	 */
 	public static final String[] PUBLIC_GET_ENDPOINTS = { "/api/v1/policies/{policyType}", "/api/v1/safety/emergency-info" };
 
+	// t1 report cards (M41)
+	/**
+	 * Unauthenticated POSTs that are reads: the check of a printed report card or transcript. The token travels in the body, the
+	 * caller is never looked at (bearer headers are ignored) and the lookup is rate limited per client address.
+	 */
+	public static final String[] PUBLIC_LOOKUP_ENDPOINTS = { "/api/v1/documents/verify" };
+
 	// t3 payments (M22a)
 	/**
 	 * Payment provider webhooks (POST only): the provider's signature is the credential, checked first by the payments module
@@ -89,6 +96,7 @@ public class SecurityConfig {
 			.authorizeHttpRequests((auth) -> {
 				auth.requestMatchers(HttpMethod.GET, "/api/v1/meta").permitAll();
 				auth.requestMatchers(HttpMethod.POST, PUBLIC_AUTH_ENDPOINTS).permitAll();
+				auth.requestMatchers(HttpMethod.POST, PUBLIC_LOOKUP_ENDPOINTS).permitAll();
 				auth.requestMatchers(HttpMethod.GET, PUBLIC_GET_ENDPOINTS).permitAll();
 				auth.requestMatchers(HttpMethod.POST, PUBLIC_WEBHOOK_ENDPOINTS).permitAll();
 				// WebSocket handshake: the credential is checked at STOMP CONNECT (realtime module)
@@ -113,7 +121,8 @@ public class SecurityConfig {
 		List<String> publicPaths = List.of(PUBLIC_AUTH_ENDPOINTS);
 		return (HttpServletRequest request) -> {
 			String path = request.getRequestURI().substring(request.getContextPath().length());
-			if (publicPaths.contains(path) || ("GET".equals(request.getMethod())
+			if (publicPaths.contains(path) || ("POST".equals(request.getMethod()) && List.of(PUBLIC_LOOKUP_ENDPOINTS).contains(path))
+					|| ("GET".equals(request.getMethod())
 					&& (path.startsWith("/api/v1/policies/") || path.equals("/api/v1/safety/emergency-info")))
 					|| ("POST".equals(request.getMethod()) && path.startsWith(WEBHOOK_PATH_PREFIX))) {
 				return null;

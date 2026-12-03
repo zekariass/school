@@ -52,7 +52,9 @@ class RateLimitCallersTest {
 			// t3 fees (M31b): recording cash, cheques and slips, and the second person's verify, reject and void (money records)
 			"fee-payment-record-user", "fee-payment-decide-user",
 			// t1 marklists (M40): the CSV exports of a class's marks and ranks
-			"marklist-export");
+			"marklist-export",
+			// t1 report cards (M41): the public check of a printed document (guessing), issuing, and printing from a snapshot
+			"document-verify-address", "document-verify-failures", "document-verify-prefix", "reportcards-issue", "reportcards-render");
 
 	private static final Pattern CALL = Pattern.compile("\\.(consume|check|consumeStrict)\\(");
 

@@ -122,6 +122,15 @@ school:
       # development values live in application-local.yaml only.
       active-key-id: ${SCHOOL_ATTENDANCE_SECRETS_ACTIVE_KEY_ID:}
       qr-key: ${SCHOOL_ATTENDANCE_SECRETS_QR_KEY:}
+  documents:
+    # Report cards and transcripts (M41, docs/ops/Runbook.md section 6): the HMAC keys of the verification tokens are a map
+    # (SCHOOL_DOCUMENTS_SECRETS_KEYS_K1=<base64 of 32 random bytes>, ..._K2 for rotation; key ids are lower case), the ACTIVE
+    # one hashes new documents and every listed one still verifies. The module ships switched off, so no value is required:
+    # while they are missing nothing can be issued. The development key lives in application-local.yaml only.
+    secrets:
+      active-key-id: ${SCHOOL_DOCUMENTS_SECRETS_ACTIVE_KEY_ID:}
+    # The web application's address printed in a document's QR code ({base}/{language}/verify/{token}).
+    verify-base-url: ${SCHOOL_DOCUMENTS_VERIFY_BASE_URL:${SCHOOL_GUARDIANS_INVITE_BASE_URL:}}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
   storage:

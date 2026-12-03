@@ -798,6 +798,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(quizCases()); // t1 quizzes (M18b)
 		cases.addAll(marklistCases()); // t1 marklists (M40)
 		cases.addAll(lessonPlanCases()); // t2 lesson planning (M39)
+		cases.addAll(reportCardCases()); // t1 report cards (M41)
 		return cases;
 	}
 
@@ -3032,6 +3033,10 @@ class AuthorizationMatrixTest {
 		// public (a child on the sign-in screen must see it): nobody is refused, a suspended account and an anonymous caller included
 		cases.add(new M13Case("GET emergency information (public)", HttpMethod.GET, (f) -> "/api/v1/safety/emergency-info?country=ET", null,
 				m13(200), 200, true));
+
+		// t1 report cards (M41): public like the emergency information (a printed document is checked by anybody who holds it)
+		cases.add(new M13Case("POST check a printed document (public)", HttpMethod.POST, (f) -> "/api/v1/documents/verify",
+				(f) -> Map.of("token", Ids.newId().toString().replace("-", "").substring(10)), m13(200), 200, true));
 
 		// --- queues and cases
 		cases.add(new M13Case("GET the school's moderation queue", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + "/moderation/cases", null, queueSeers, 404));
@@ -5731,6 +5736,127 @@ class AuthorizationMatrixTest {
 					"MATRIX_" + id.toString().replace("-", "").toUpperCase());
 			return PLATFORM + "/lesson-plan-templates/" + id + "/active";
 		}, (f) -> Map.of("active", false), allow(200, PLATFORM_ADMIN)));
+		return cases;
+	}
+
+	// ---- t1 report cards (M41): issued documents -------------------------------------------------------------------------------
+
+	/** Report cards are part of SCHOOL_BASIC and up and ship off: school A gets that plan and the flag (removed after the case). */
+	private void ensureReportCards(Fixture f) {
+		boolean has = this.jdbc.queryForObject("select exists (select 1 from subscriptions where school_id = ? and status = 'ACTIVE')", Boolean.class,
+				f.schoolA());
+		if (!has) {
+			this.jdbc.update("insert into subscriptions (plan_id, subscriber_type, school_id, status) "
+					+ "select id, 'SCHOOL', ?, 'ACTIVE' from subscription_plans where code = 'SCHOOL_BASIC'", f.schoolA());
+			this.portfolioPlanAdded = true;
+		}
+		this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'reportcards', 'SCHOOL', ?, true "
+				+ "where not exists (select 1 from feature_overrides where feature_key = 'reportcards' and scope_type = 'SCHOOL' and school_id = ?)",
+				f.schoolA(), f.schoolA());
+		this.caches.getCache("school-configuration").clear();
+	}
+
+	private static String documentsUrl(Fixture f, String rest) {
+		return SCHOOLS + f.schoolA() + "/documents" + rest;
+	}
+
+	/** A report card of a fresh student of 8A, waiting for its signature or issued (without a file), prepared by nobody a case calls. */
+	private UUID schoolDocument(Fixture f, boolean issued) {
+		UUID period = grPeriod(f);
+		ensureReportCards(f);
+		UUID preparer = this.personas.newTeacher(f.schoolA(), "matrix-preparer");
+		UUID student = this.personas.newStudent(f.schoolA(), "matrix-document");
+		UUID id = Ids.newId();
+		String snapshot = """
+				{"schema":1,"documentType":"REPORT_CARD","templateCode":"GENERIC_REPORT_CARD","templateVersion":1,"language":"en",
+				 "calendar":"GREGORIAN","authority":[],"school":{"name":"Matrix","areas":[]},"student":{"name":"Matrix"},
+				 "preparedOn":"01/01/2026","preparedByName":"Matrix","years":[{"academicYearId":"%s","yearLabel":"2026","className":"8A",
+				 "periodNames":["T"],"averageColumn":false,"subjects":[],"periodSummaries":[{}]}],"decision":{"code":"NONE"},
+				 "showRank":false,"markScale":100,"yearsPerPage":1,"minSubjectRows":0,"photoBox":false,
+				 "showTeacherComments":false}""".formatted(f.yearA());
+		this.jdbc.update("""
+				insert into school_documents (id, school_id, student_id, document_type, class_id, academic_period_id, template_id, template_version,
+				                              language_code, snapshot, content_sha256, status, prepared_by, prepared_at)
+				select ?, ?, ?, 'REPORT_CARD', ?, ?, t.id, 1, 'en', ?, repeat('0', 64), 'PENDING_SIGNATURE', ?, now()
+				from report_card_templates t where t.code = 'GENERIC_REPORT_CARD'""", id, f.schoolA(), student, f.class8A(), period, snapshot, preparer);
+		if (issued) {
+			this.jdbc.update("""
+					update school_documents set status = 'ISSUED', verification_hash = encode(sha256(convert_to(id::text, 'UTF8')), 'hex'),
+					       issued_at = now(), issued_on = current_date where id = ?""", id);
+		}
+		return id;
+	}
+
+	private UUID transcriptRequest(Fixture f) {
+		ensureReportCards(f);
+		UUID student = this.personas.newStudent(f.schoolA(), "matrix-asker");
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into transcript_requests (id, school_id, student_id, requested_by, purpose, requested_at)
+				values (?, ?, ?, ?, 'OTHER', now())""", id, f.schoolA(), student, student);
+		return id;
+	}
+
+	List<Case> reportCardCases() {
+		List<Case> cases = new ArrayList<>();
+		// issue, sign and read the registry: the school's administrators and those above; members 403, everybody else 404
+		Name[] managers = SCHOOL_A_MANAGERS;
+		Name[] notManagers = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		cases.add(school("GET report card capabilities", HttpMethod.GET, (f) -> {
+			ensureReportCards(f);
+			return documentsUrl(f, "/capabilities");
+		}, null, 200, managers, notManagers));
+		cases.add(school("GET document templates", HttpMethod.GET, (f) -> {
+			ensureReportCards(f);
+			return documentsUrl(f, "/templates");
+		}, null, 200, managers, notManagers));
+		cases.add(school("POST issue the report cards of a class", HttpMethod.POST, (f) -> {
+			ensureReportCards(f);
+			return SCHOOLS + f.schoolA() + "/classes/" + f.class8A() + "/report-cards";
+		}, (f) -> Map.of("academicPeriodId", grPeriod(f), "studentIds", List.of(UUID.randomUUID())), 200, managers, notManagers));
+		cases.add(school("POST prepare a transcript (nothing published)", HttpMethod.POST, (f) -> {
+			ensureReportCards(f);
+			return SCHOOLS + f.schoolA() + "/students/" + this.personas.newStudent(f.schoolA(), "matrix-transcript") + "/transcripts";
+		}, (f) -> Map.of("purpose", "OTHER"), 409, managers, notManagers));
+		cases.add(school("GET the registry of documents", HttpMethod.GET, (f) -> {
+			ensureReportCards(f);
+			return documentsUrl(f, "");
+		}, null, 200, managers, notManagers));
+		cases.add(school("GET one document", HttpMethod.GET, (f) -> documentsUrl(f, "/" + schoolDocument(f, false)), null, 200, managers, notManagers));
+		// the stored snapshot is not what the (absent) published results give: an allowed signer is told so
+		cases.add(school("POST sign a document (results changed)", HttpMethod.POST,
+				(f) -> documentsUrl(f, "/" + schoolDocument(f, false) + "/sign"), null, 409, managers, notManagers));
+		cases.add(school("POST cancel a waiting document", HttpMethod.POST, (f) -> documentsUrl(f, "/" + schoolDocument(f, false) + "/cancel"), null,
+				200, managers, notManagers));
+		cases.add(school("POST revoke a document", HttpMethod.POST, (f) -> documentsUrl(f, "/" + schoolDocument(f, true) + "/revoke"),
+				(f) -> Map.of("reasonCode", "OTHER"), 200, managers, notManagers));
+		cases.add(school("GET the preview of a document", HttpMethod.GET, (f) -> documentsUrl(f, "/" + schoolDocument(f, false) + "/preview"), null,
+				200, managers, notManagers));
+		cases.add(school("GET the data-only print of a document", HttpMethod.GET,
+				(f) -> documentsUrl(f, "/" + schoolDocument(f, true) + "/print-data"), null, 200, managers, notManagers));
+		cases.add(school("GET the transcript requests", HttpMethod.GET, (f) -> {
+			ensureReportCards(f);
+			return SCHOOLS + f.schoolA() + "/transcript-requests";
+		}, null, 200, managers, notManagers));
+		cases.add(school("POST decline a transcript request", HttpMethod.POST,
+				(f) -> SCHOOLS + f.schoolA() + "/transcript-requests/" + transcriptRequest(f) + "/decline", (f) -> Map.of("reasonCode", "OTHER"), 200,
+				managers, notManagers));
+		// --- families: the child themself and a guardian with an active, unrestricted link; everybody else 404
+		cases.add(new Case("GET the documents of a student (family)", HttpMethod.GET, (f) -> {
+			ensureReportCards(f);
+			return SCHOOLS + f.schoolA() + "/my-documents?studentId=" + userOf(STUDENT_A1);
+		}, null, allow(200, STUDENT_A1, GUARDIAN_A1), 404));
+		cases.add(new Case("GET the transcript requests of a student (family)", HttpMethod.GET, (f) -> {
+			ensureReportCards(f);
+			return SCHOOLS + f.schoolA() + "/my-transcript-requests?studentId=" + userOf(STUDENT_A1);
+		}, null, allow(200, STUDENT_A1, GUARDIAN_A1), 404));
+		cases.add(new Case("POST ask for a transcript (family)", HttpMethod.POST, (f) -> {
+			ensureReportCards(f);
+			return SCHOOLS + f.schoolA() + "/transcript-requests";
+		}, (f) -> {
+			this.jdbc.update("delete from transcript_requests where school_id = ? and student_id = ?", f.schoolA(), userOf(STUDENT_A1));
+			return Map.of("studentId", userOf(STUDENT_A1), "purpose", "OTHER");
+		}, allow(201, STUDENT_A1, GUARDIAN_A1), 404));
 		return cases;
 	}
 

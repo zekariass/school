@@ -311,6 +311,13 @@ public final class Permissions {
 	/** The school's own lesson-plan templates and the appointment of reviewers. */
 	public static final String SCHOOL_LESSON_PLANS_MANAGE = "school.lesson_plans.manage";
 
+	// t1 report cards (M41)
+	/** Prepare, issue, replace, revoke and print report cards and transcripts, and answer transcript requests. */
+	public static final String SCHOOL_REPORTCARDS_ISSUE = "school.reportcards.issue";
+
+	/** Approve, as the second person, a document somebody else prepared (never one's own). */
+	public static final String SCHOOL_REPORTCARDS_SIGN = "school.reportcards.sign";
+
 	/** Every permission code, in seed order. */
 	public static final List<String> ALL = List.of(PLATFORM_ORGANIZATIONS_MANAGE, PLATFORM_SCHOOLS_MANAGE,
 			PLATFORM_SUBSCRIPTIONS_MANAGE, PLATFORM_FEATURES_MANAGE, PLATFORM_SETTINGS_MANAGE, PLATFORM_ROLES_MANAGE,
@@ -338,7 +345,9 @@ public final class Permissions {
 			// t0 tutor requirements
 			PLATFORM_TUTOR_REQUIREMENTS_MANAGE,
 			// t2 lesson planning (M39)
-			PLATFORM_LESSON_PLANS_MANAGE, SCHOOL_LESSON_PLANS_READ, SCHOOL_LESSON_PLANS_REVIEW, SCHOOL_LESSON_PLANS_MANAGE);
+			PLATFORM_LESSON_PLANS_MANAGE, SCHOOL_LESSON_PLANS_READ, SCHOOL_LESSON_PLANS_REVIEW, SCHOOL_LESSON_PLANS_MANAGE,
+			// t1 report cards (M41)
+			SCHOOL_REPORTCARDS_ISSUE, SCHOOL_REPORTCARDS_SIGN);
 
 	private Permissions() {
 	}

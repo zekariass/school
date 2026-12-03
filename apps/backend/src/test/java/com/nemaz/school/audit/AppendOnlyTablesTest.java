@@ -222,8 +222,10 @@ class AppendOnlyTablesTest {
 		// t1 marklists (M40): the grading retention, which purges the ledger of amendments to published results
 		// t2 lesson planning (M39): the lesson-plan retention, which is also the erasure of a data-subject request (the append-only
 		// submissions and decisions are refused/inserted/purged in lessonplans.LessonPlanDatabaseTest)
+		// t1 report cards (M41): the report cards retention, which is also the erasure of a data-subject request (issued documents are
+		// refused/inserted/purged in reportcards.ReportCardApiTest and ReportCardGovernanceTest)
 		assertThat(users).containsExactly("GradingRetention.java", "LessonPlanRetention.java", "ModerationRetention.java",
-				"PortfolioRetention.java", "SafeguardingRetention.java");
+				"PortfolioRetention.java", "ReportCardsRetention.java", "SafeguardingRetention.java");
 	}
 
 	/**

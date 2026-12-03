@@ -23,6 +23,8 @@
 		<awssdk.version>2.59.11</awssdk.version>
 		<twelvemonkeys.version>3.15.3</twelvemonkeys.version>
 		<pdfbox.version>3.0.8</pdfbox.version>
+		<!-- t1 report cards (M41): the verification QR (Apache-2.0, pure Java) -->
+		<zxing.version>3.5.4</zxing.version>
 		<commons-imaging.version>1.0.0-alpha6</commons-imaging.version>
 		<poi.version>6.0.0</poi.version>
 		<commons-csv.version>1.14.1</commons-csv.version>
@@ -186,6 +188,12 @@
 			<groupId>org.apache.pdfbox</groupId>
 			<artifactId>pdfbox</artifactId>
 			<version>${pdfbox.version}</version>
+		</dependency>
+		<!-- Report cards and transcripts (M41): the QR code of the verification link; core only, no AWT or CLI modules -->
+		<dependency>
+			<groupId>com.google.zxing</groupId>
+			<artifactId>core</artifactId>
+			<version>${zxing.version}</version>
 		</dependency>
 
 		<!-- Roster import (M4): XLSX read with POI's event API (never a loaded workbook) and written for templates; CSV -->

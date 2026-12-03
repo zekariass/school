@@ -94,3 +94,9 @@ update plan_entitlements e set enabled = true
 from subscription_plans p
 where p.id = e.plan_id and e.feature_key = 'lesson_planning'
   and p.code in ('SCHOOL_BASIC', 'SCHOOL_STANDARD', 'SCHOOL_PREMIUM', 'ENTERPRISE');
+
+-- t1 report cards (M41): entitled from SCHOOL_BASIC up (the flag itself ships off, R__20).
+update plan_entitlements e set enabled = true
+from subscription_plans p
+where p.id = e.plan_id and e.feature_key = 'reportcards'
+  and p.code in ('SCHOOL_BASIC', 'SCHOOL_STANDARD', 'SCHOOL_PREMIUM', 'ENTERPRISE');

@@ -12,6 +12,16 @@ public interface MediaPurposePolicy {
 
 	MediaPurpose purpose();
 
+	/**
+	 * Whether clients upload media of this purpose at all. A purpose whose files the platform only writes itself
+	 * ({@link MediaService#storeGenerated}) answers no: an upload request is refused like an unsupported purpose
+	 * ({@code media.purpose_not_supported}) and the purpose is not listed by {@code GET /media/policies}; the policy
+	 * still decides who reads.
+	 */
+	default boolean acceptsUploads() {
+		return true;
+	}
+
 	/** May {@code user} upload media of this purpose to {@code context}? */
 	boolean canCreate(CurrentUser user, MediaContext context);
 

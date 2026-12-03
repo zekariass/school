@@ -85,7 +85,7 @@ A school without the flag answers 403 `grading.feature_disabled` (after the perm
 ## Not here (yet)
 
 Question banks, exam sittings and integrity signals (M42, which builds on the quiz tables), the removal of evidence of results that were taken back (M16b), the link from a
-graded assignment (M17), report cards and transcripts (M41), and every web and phone screen. (Assessment plans, marklists, period results,
+graded assignment (M17), and every web and phone screen. (Assessment plans, marklists, period results,
 ranking and amendments are M40, below, rules 15 to 20.)
 
 ## M40: assessment plans, marklists, period results, ranking and amendments
@@ -123,3 +123,7 @@ Nothing here changes a school that creates no plan: M18a's weights path stays as
 20. **Data governance:** the export holds the person's published period results (a rank only where OWN) and the amendments to their
     published results (values, labels, reason code, date; never the note or the people); the erasure removes period results and open
     proposals with the marks and keeps the amendment ledger (`LEGAL_RECORD`) until retention ends.
+21. **Official documents (M41)** read results only through `grading.PublishedResults` (implemented by `PublishedResultsReader`): PUBLISHED
+    rows, one student at a time. Its standing answers the student's own competition rank by the rules of rule 18 **whatever the
+    school's rank visibility is** (owner decision D50 prints it on the transcript); a caller without such a decision asks
+    `familiesSeeRank` first. It is not an access check and must never feed a list.

@@ -23,14 +23,14 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>
  * What legitimately stays code: the calendar conversion algorithm and the {@code DateSystem} enum
- * ({@code imports/domain/EthiopianCalendar.java}).
+ * ({@code common/calendar/EthiopianCalendar.java}).
  */
 class NoCountryHardcodingTest {
 
 	private static final Path SOURCES = Path.of("src/main/java");
 
 	/** Files that may name Ethiopia: the Ethiopian calendar algorithm. */
-	private static final Set<String> ALLOWED = Set.of("com/nemaz/school/imports/domain/EthiopianCalendar.java");
+	private static final Set<String> ALLOWED = Set.of("com/nemaz/school/common/calendar/EthiopianCalendar.java");
 
 	private static final List<Pattern> FORBIDDEN = List.of(Pattern.compile("\"ET\""),
 			Pattern.compile("\"Africa/Addis_Ababa\""), Pattern.compile("\"ETB\""), Pattern.compile("\"\\+251"),
