@@ -92,7 +92,10 @@ class MarklistWorkflowTest extends MarklistTestSupport {
 		settle(g.schoolId());
 		assertThat(inbox(g.a1())).hasSize(1);
 		for (JsonNode n : inbox(g.a1())) {
-			assertThat(n.toString()).doesNotContain("Maths").doesNotContain("80");
+			// the words a family sees (the whole notification also holds ids, which may contain "80" by chance)
+			String text = n.get("title").asString() + " " + n.get("body").asString();
+			assertThat(text).doesNotContain("Maths").doesNotContain("80");
+			assertThat(n.toString()).doesNotContain("Maths");
 		}
 		assertThat(inbox(g.gRestricted().userId())).isEmpty();
 		assertThat(inbox(g.gNoAcademics().userId())).isEmpty();
@@ -241,10 +244,11 @@ class MarklistWorkflowTest extends MarklistTestSupport {
 		assertThat(csv).contains("Abel").contains("Bethlehem").contains("Quiz (%)");
 		assertThat(statusOf(HttpMethod.GET, marklists(g, g.class1A()) + "/" + s.marklist() + "/report.csv", g.studentA1(), null)).isEqualTo(403);
 		assertThat(statusOf(HttpMethod.GET, marklists(g, g.class1A()) + "/" + s.marklist() + "/report.csv", g.gA1(), null)).isIn(403, 404);
-		// the audit entry of the export has ids and a count, no mark and no name
+		// the audit entry of the export has ids and a count, no mark and no name (a mark is looked for as a value: the ids are
+		// hexadecimal and may contain "80" by chance)
 		String audit = this.jdbc.queryForList("select metadata::text from audit_logs where action = 'grading.marklist.export' and metadata::text like ?", String.class,
 				"%" + g.class1A() + "%").toString();
-		assertThat(audit).doesNotContain("Abel").doesNotContain("80");
+		assertThat(audit).contains(g.class1A().toString()).doesNotContain("Abel").doesNotContainPattern(":\\s*\"?80(\\.0+)?\"?\\s*[,}]");
 	}
 
 }
