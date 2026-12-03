@@ -242,3 +242,18 @@ describe("resolveDeepLink", () => {
     expect(resolveDeepLink({ path: 5 })).toBeNull();
   });
 });
+
+describe("lesson plan notifications", () => {
+  const planId = "0192f0a0-1111-7222-8333-444455556666";
+  const data = { path: `/lesson-plans/${planId}` };
+
+  it("opens the plan in the workspace of the notification's school", () => {
+    expect(deepLinkNeedsSchool(data)).toBe(true);
+    expect(resolveDeepLink(data, { schoolSlug: "sunrise" })).toBe(`/s/sunrise/lesson-plans/${planId}`);
+  });
+
+  it("opens nothing without a school or for anything but a plan id", () => {
+    expect(resolveDeepLink(data)).toBeNull();
+    expect(deepLinkNeedsSchool({ path: "/lesson-plans/not-an-id" })).toBe(false);
+  });
+});
