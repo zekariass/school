@@ -50,7 +50,11 @@ export function useApplyProfile() {
   const queryClient = useQueryClient();
   return async (profile: TutorProfile) => {
     queryClient.setQueryData(tk.profile, profile);
-    await Promise.all([queryClient.invalidateQueries({ queryKey: tk.verification }), queryClient.invalidateQueries({ queryKey: tk.capabilities })]);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: tk.verification }),
+      queryClient.invalidateQueries({ queryKey: tk.capabilities }),
+      queryClient.invalidateQueries({ queryKey: tk.preview }),
+    ]);
   };
 }
 
