@@ -76,6 +76,13 @@ export function resolveDeepLink(
     return slug && SLUG.test(slug) ? `/s/${slug}/timetable${dateQuery(safe)}` : null;
   }
   if (TIMETABLE_CLASS.test(base)) return `/family/timetable${dateQuery(safe)}`;
+  // `LESSON_PLAN_REVIEWED` names only the plan: the school's slug comes from the notification. The page shows what the person
+  // may see (a plan they may not read is "not found").
+  const lessonPlan = LESSON_PLAN.exec(base);
+  if (lessonPlan) {
+    const slug = context.schoolSlug;
+    return slug && SLUG.test(slug) ? `/s/${slug}/lesson-plans/${lessonPlan[1]}` : null;
+  }
   if (base === FEED_APPROVALS) {
     const slug = context.schoolSlug;
     return slug && SLUG.test(slug) ? `/s/${slug}/feed/approvals` : null;
@@ -91,7 +98,7 @@ export function deepLinkNeedsSchool(data: unknown): boolean {
   if (typeof data !== "object" || data === null) return false;
   const path = (data as { path?: unknown }).path;
   const base = typeof path === "string" ? (path.split(/[?#]/)[0] ?? "") : "";
-  return CLASS_INBOX.test(base) || base === FEED_APPROVALS || base === TIMETABLE;
+  return CLASS_INBOX.test(base) || base === FEED_APPROVALS || base === TIMETABLE || LESSON_PLAN.test(base);
 }
 
 interface MeSchools {
@@ -121,6 +128,7 @@ const GRADES = "/grades";
 const FEE_INVOICE = /^\/fees\/invoices\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEE_RUN = /^\/s\/([a-z0-9][a-z0-9-]*)\/fees\/runs\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEED_APPROVALS = "/feed/approvals";
+const LESSON_PLAN = /^\/lesson-plans\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const TIMETABLE = "/timetable";
 const TIMETABLE_CLASS = /^\/timetable\/classes\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CALENDAR = "/calendar";
