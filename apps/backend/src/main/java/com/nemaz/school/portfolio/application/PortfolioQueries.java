@@ -198,10 +198,12 @@ public class PortfolioQueries {
 		this.access.requireSchool(user, schoolId);
 		this.access.viewableClass(user, schoolId, classId);
 		SqlFragment rank = this.audience.effectiveRank(List.of(schoolId), "i");
+		SqlFragment presented = this.audience.presentedAuthor(List.of(schoolId), "i");
 		Map<String, Object> params = new HashMap<>(rank.params());
+		params.putAll(presented.params());
 		params.put("q_class", classId);
-		return newestFirst(user, List.of(schoolId), "i.class_id = :q_class and i.status = 'APPROVED' and " + rank.sql() + " >= 2", params,
-				cursor, limit);
+		return newestFirst(user, List.of(schoolId), "i.class_id = :q_class and i.status = 'APPROVED' and " + rank.sql() + " >= 2 and "
+				+ presented.sql(), params, cursor, limit);
 	}
 
 	/** Approved items whose effective visibility is SCHOOL, for the school's active members. */
@@ -212,10 +214,12 @@ public class PortfolioQueries {
 			throw ApiException.forbidden("portfolio.access_denied");
 		}
 		SqlFragment rank = this.audience.effectiveRank(List.of(schoolId), "i");
+		SqlFragment presented = this.audience.presentedAuthor(List.of(schoolId), "i");
 		Map<String, Object> params = new HashMap<>(rank.params());
+		params.putAll(presented.params());
 		params.put("q_school", schoolId);
-		return newestFirst(user, List.of(schoolId), "i.school_id = :q_school and i.status = 'APPROVED' and " + rank.sql() + " >= 3", params,
-				cursor, limit);
+		return newestFirst(user, List.of(schoolId), "i.school_id = :q_school and i.status = 'APPROVED' and " + rank.sql() + " >= 3 and "
+				+ presented.sql(), params, cursor, limit);
 	}
 
 	/**
@@ -228,10 +232,12 @@ public class PortfolioQueries {
 		this.access.requireFull(schoolId);
 		this.access.viewableClass(user, schoolId, classId);
 		SqlFragment rank = this.audience.effectiveRank(List.of(schoolId), "i");
+		SqlFragment presented = this.audience.presentedAuthor(List.of(schoolId), "i");
 		Map<String, Object> params = new HashMap<>(rank.params());
+		params.putAll(presented.params());
 		params.put("q_class", classId);
-		return newestFirst(user, List.of(schoolId),
-				"i.class_id = :q_class and i.status = 'APPROVED' and i.is_featured and " + rank.sql() + " >= 2", params, cursor, limit);
+		return newestFirst(user, List.of(schoolId), "i.class_id = :q_class and i.status = 'APPROVED' and i.is_featured and " + rank.sql()
+				+ " >= 2 and " + presented.sql(), params, cursor, limit);
 	}
 
 	/** The showcase of the school: APPROVED items featured for the school whose effective visibility is SCHOOL, for the school's active members. */
@@ -243,10 +249,12 @@ public class PortfolioQueries {
 			throw ApiException.forbidden("portfolio.access_denied");
 		}
 		SqlFragment rank = this.audience.effectiveRank(List.of(schoolId), "i");
+		SqlFragment presented = this.audience.presentedAuthor(List.of(schoolId), "i");
 		Map<String, Object> params = new HashMap<>(rank.params());
+		params.putAll(presented.params());
 		params.put("q_school", schoolId);
 		return newestFirst(user, List.of(schoolId), "i.school_id = :q_school and i.status = 'APPROVED' and i.is_featured"
-				+ " and i.featured_scope = 'SCHOOL' and " + rank.sql() + " >= 3", params, cursor, limit);
+				+ " and i.featured_scope = 'SCHOOL' and " + rank.sql() + " >= 3 and " + presented.sql(), params, cursor, limit);
 	}
 
 	/** A guardian's combined view across their children: APPROVED and guardian-visible items only, optionally one child. */

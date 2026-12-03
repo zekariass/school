@@ -247,6 +247,10 @@ from (values
   ('portfolio.full.enabled', 'portfolio',
    '{"type": "boolean"}', 'false',
    'The full portfolio: students curate collections that a teacher approves, teachers give formal feedback with rubrics and tag items with learning objectives, and featured work is shown in the class and school showcases (off until a school turns it on; students still need portfolio.student_create.enabled to curate)'),
+  -- t0 portfolio work of students who left (owner decision, December 2026)
+  ('portfolio.showcase.include_withdrawn', 'portfolio',
+   '{"type": "boolean"}', 'false',
+   'Keep the approved class and school work of students who are no longer enrolled (withdrawn, transferred, graduated or suspended) in the galleries and showcases. Off (the default) hides it from classmates, other students and staff who do not review it'),
   -- t2 timetable (M37a)
   ('timetable.notify_guardians', 'timetable',
    '{"type": "boolean"}', 'true',

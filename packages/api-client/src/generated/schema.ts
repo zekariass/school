@@ -5039,7 +5039,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The class's showcase (M20): APPROVED items of the class that a reviewer featured, whose effective visibility is CLASS or SCHOOL, for the class's students and teachers (BASIC student data only). A feature never widens an audience. 403 portfolio.full_disabled while the full portfolio is off */
+        /** The class's showcase (M20): APPROVED items of the class that a reviewer featured, whose effective visibility is CLASS or SCHOOL, for the class's students and teachers (BASIC student data only). A feature never widens an audience. 403 portfolio.full_disabled while the full portfolio is off. Work of a student who is no longer ACTIVE in the school is left out for every caller unless portfolio.showcase.include_withdrawn is on */
         get: operations["listClassPortfolioFeatured"];
         put?: never;
         post?: never;
@@ -5056,7 +5056,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** APPROVED items of the class whose effective visibility is CLASS or SCHOOL, for the class's students and teachers (BASIC student data only, no guardian data). Empty unless the school raised portfolio.max_visibility */
+        /** APPROVED items of the class whose effective visibility is CLASS or SCHOOL, for the class's students and teachers (BASIC student data only, no guardian data). Empty unless the school raised portfolio.max_visibility. Work of a student who is no longer ACTIVE in the school is left out for every caller unless portfolio.showcase.include_withdrawn is on */
         get: operations["listClassPortfolioGallery"];
         put?: never;
         post?: never;
@@ -8132,7 +8132,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The school's showcase (M20): APPROVED items featured for the school (by holders of school.portfolios.review) whose effective visibility is SCHOOL, for the school's ACTIVE students and staff (never guardians of other children). 403 portfolio.full_disabled while the full portfolio is off */
+        /** The school's showcase (M20): APPROVED items featured for the school (by holders of school.portfolios.review) whose effective visibility is SCHOOL, for the school's ACTIVE students and staff (never guardians of other children). 403 portfolio.full_disabled while the full portfolio is off. Work of a student who is no longer ACTIVE in the school is left out for every caller unless portfolio.showcase.include_withdrawn is on */
         get: operations["listSchoolPortfolioFeatured"];
         put?: never;
         post?: never;
@@ -8149,7 +8149,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** APPROVED items whose effective visibility is SCHOOL, for the school's ACTIVE students and staff (guardians of other children never see it). Empty unless the school raised portfolio.max_visibility to SCHOOL */
+        /** APPROVED items whose effective visibility is SCHOOL, for the school's ACTIVE students and staff (guardians of other children never see it). Empty unless the school raised portfolio.max_visibility to SCHOOL. Work of a student who is no longer ACTIVE in the school is left out for every caller unless portfolio.showcase.include_withdrawn is on */
         get: operations["listSchoolPortfolioGallery"];
         put?: never;
         post?: never;
