@@ -171,12 +171,33 @@ Tests: `PortfolioNotificationTest.submissionNotifiesReviewersGenerically`, `.rev
    of a deleted item by nobody. A signed URL is never issued for an image original (images only as re-encoded variants).
 8. Oversight reads (**added by the implementer**): when somebody sees an item only because they hold `school.portfolios.review` (not as
    a teacher of the class), the read is audited (`portfolio.item.read_oversight`, ids only; spec 131).
+9. **Work of a student who is no longer enrolled** (owner decision D49, 3 December 2026). When the student has no ACTIVE enrollment in
+   the item's school, their approved work is **not shown to the CLASS or SCHOOL audience**: classmates, other students and staff who
+   do not review the item get the same 404 as for an unknown item in the single read, the files answer 404, and it is in no list. The
+   school setting `portfolio.showcase.include_withdrawn` (default **false**) keeps it instead.
+   - **Who counts as no longer enrolled (added by the implementer: the most restrictive reading):** every enrollment status but ACTIVE:
+     WITHDRAWN, TRANSFERRED, GRADUATED, SUSPENDED and PENDING. A student who is ACTIVE again (reinstated, suspension lifted) is shown
+     again without any other action; nothing about the item is rewritten.
+   - **Reviewers keep their access** (P2.5, including holders of `school.portfolios.review`): the single read, the files, the student's
+     portfolio, the history and their actions (archive, delete, feature) are unchanged.
+   - **Galleries and showcases list the same work to everybody** (added by the implementer): the school gallery, the school showcase,
+     the class gallery and the class showcase leave the work out for reviewers and administrators too, while the setting is off.
+   - **The class audience** follows the same rule. Leaving the school through the usual paths also ends the class membership, which
+     already hides CLASS work from classmates (P4.4); the setting never lifts that, so keeping the work brings back the school-wide
+     view only for such a student.
+   - **Leaving only a class** (still ACTIVE in the school) is not leaving the school: nothing changes beyond P4.2 and P4.4.
+   - The setting widens nothing else: the stored visibility, the school cap, the consent gate (P4.5, P4.6), moderation take-downs and the
+     rules for guardians (the student's own guardians already lose access, P4.4) apply as before.
 
 Tests: `PortfolioVisibilityMatrixTest.everyStatusVisibilityAndPersonFollowsTheMatrix` (status x effective visibility x 14 personas,
 single reads and list inclusion), `.theSchoolCapLowersEffectiveVisibilityAndRaisingItRestoresIt`,
 `.guardianAudienceNeedsALiveActiveUnrestrictedLinkWithAcademics`, `.formerAndWithdrawnStudentsLoseAccess`,
 `.classAudienceSeesBasicStudentDataAndNoGuardianData`, `.payloadsNeverCarryPrivateStudentFields`,
-`.oversightReadsAreAudited`; `PortfolioConsentTest.classAndSchoolMediaNeedConsentAtApproval`, `.ownGuardiansNeedNoConsent`,
+`.oversightReadsAreAudited`; `PortfolioWithdrawnStudentTest.aWithdrawnStudentsWorkIsHiddenFromOtherStudentsAndStaffByDefault`,
+`.reviewersKeepTheirAccessButNoGalleryOrShowcaseListsTheWorkToThem`, `.theSchoolMayKeepTheWorkAndSwitchingItOffHidesItAtOnce`,
+`.keepingTheWorkNeverLiftsTheMediaConsentGate`, `.everyStatusOtherThanActiveCountsAsNoLongerEnrolledForTheClassToo`,
+`.aReinstatedStudentsWorkIsShownAgain`, `.leavingOnlyTheClassDoesNotCountAsLeavingTheSchool`,
+`.theSwitchIsPerSchoolAndOnlyTheSchoolsSettingsManagersTurnIt`; `PortfolioConsentTest.classAndSchoolMediaNeedConsentAtApproval`, `.ownGuardiansNeedNoConsent`,
 `.withdrawalWithholdsFromClassmatesButNotFromStudentReviewersOrOwnGuardians`, `.grantingConsentAgainRestoresTheMedia`,
 `.aTaggedChildWithoutConsentWithholdsEvenFromOwnGuardians`, `.confirmationIsRequiredWithoutTagsAndIsAudited`,
 `.confirmationIsDroppedWhenFilesOrTagsChange`, `.raisingTheCapNeverExposesUnconsentedMedia`, `.textOnlyItemsNeedNoConsent`,
@@ -231,8 +252,10 @@ cannot see the school, student or item and 403 to members who lack the permissio
 2. `GET /schools/{s}/portfolio/mine`: the items the caller created or that are about them, in every status.
 3. `GET /schools/{s}/classes/{c}/portfolio/review-queue`: SUBMITTED items of the class, oldest first, for reviewers only (a
    subject teacher sees only their subject's items).
-4. `GET /schools/{s}/classes/{c}/portfolio/gallery`: APPROVED items of effective visibility CLASS or SCHOOL, for members of the class.
-5. `GET /schools/{s}/portfolio/gallery`: APPROVED items of effective visibility SCHOOL, for ACTIVE members of the school.
+4. `GET /schools/{s}/classes/{c}/portfolio/gallery`: APPROVED items of effective visibility CLASS or SCHOOL, for members of the class,
+   without the work of students who are no longer enrolled (P4.9).
+5. `GET /schools/{s}/portfolio/gallery`: APPROVED items of effective visibility SCHOOL, for ACTIVE members of the school, without the
+   work of students who are no longer enrolled (P4.9).
 6. `GET /me/portfolio`: a guardian's combined view across their children, **APPROVED and guardian-visible only**, optional `studentId`.
 7. Payloads carry media ids and variant names, never URLs. Students appear with BASIC data only (id, name, avatar): date of birth,
    gender and username never appear. The review note and history only for the student and reviewers. One portfolio per
@@ -248,7 +271,7 @@ Settings (school scope, repeatable seed `R__20`): `portfolio.full.enabled` false
 showcases and the school-level feature; while off, every one of those endpoints answers 403 `portfolio.full_disabled` after the 404 for strangers,
 and no item shows feedback counts or the M20 controls), `portfolio.student_create.enabled` false, `portfolio.max_visibility` GUARDIANS,
 `portfolio.assistants_can_capture` false, `portfolio.notify_guardians` true, `portfolio.share_to_story.enabled` false (reserved),
-`portfolio.comments.guardians_enabled` true. Permission `school.portfolios.review` (`R__40`, `Permissions`; PLATFORM, COUNTRY,
+`portfolio.comments.guardians_enabled` true, `portfolio.showcase.include_withdrawn` false (P4.9). Permission `school.portfolios.review` (`R__40`, `Permissions`; PLATFORM, COUNTRY,
 ORGANIZATION and SCHOOL administrators). Feature flag **`portfolio`** (the existing key; 403 `portfolio.feature_disabled`).
 
 ## P9 Reporting and moderation (U-27)
@@ -375,7 +398,8 @@ Tests: `PortfolioObjectivesTest.reviewersTagAnItemAndWhoeverMayReadTheItemReadsI
    visibility CLASS or SCHOOL, for the class's members) and the school showcase (`GET /portfolio/featured`: featured at SCHOOL, effective visibility
    SCHOOL, for the school's ACTIVE students and staff, never for guardians) apply the same predicate as the single read, so an item never shows to
    more people than it already reaches, files are withheld while consent is missing, and the **school cap lowers or restores a showcase live**
-   (the stored visibility and the mark are never rewritten). Both showcases are keyset paged and need `portfolio.full.enabled`.
+   (the stored visibility and the mark are never rewritten). Work of a student who is no longer enrolled is in neither showcase unless the
+   school keeps it (P4.9); the mark stays on the item. Both showcases are keyset paged and need `portfolio.full.enabled`.
 3. The M12a rules of featuring (P2.7: only APPROVED items, reviewers only) and the `featured` filter of the student's portfolio are unchanged.
 
 Tests: `PortfolioFeaturedTest.classTeachersFeatureForTheClassAndOnlyTheSchoolsReviewersFeatureForTheWholeSchool`,
@@ -423,6 +447,6 @@ another child, a student and a teacher of another class).
 14. (M20) Feedback is given on SUBMITTED and APPROVED items only. Should a teacher also give formal feedback while asking for changes or after an
     archive?
 15. (M20) A school-level feature is for holders of `school.portfolios.review` only. Should a head of year or a LEAD teacher be able to nominate work?
-16. (M20) A student who left the school still has approved SCHOOL-visible items in the school gallery and showcases for the other students and staff
-    (the M12a predicate hides a withdrawn student's work only from the student and their guardians): is that intended? (found while building
-    the showcases; behaviour unchanged.)
+16. **Closed (D49, owner, 3 December 2026).** Approved school-wide work of a student who is no longer enrolled is hidden by default from other
+    students and staff, and each school may keep it (`portfolio.showcase.include_withdrawn`): see P4.9. Still to confirm: P4.9 counts
+    graduated, transferred and suspended students like withdrawn ones, and the galleries leave the work out for reviewers too.
