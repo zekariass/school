@@ -68,7 +68,7 @@ What this document is not: it is not a penetration test, and nothing in it was v
 | ClamAV | Malware scanner for non-image uploads, over the clamd protocol on the internal network | `BE/media/infrastructure/ClamAvScanner.java` |
 | Third parties | Cloudflare (TLS, tunnel, WAF), Expo push, an SMS provider (**not built**), a translation provider (**SPI only**), Sentry (optional, off) | see section 4.7 |
 | CI/CD | GitHub Actions, GHCR images, an SSH deploy to the VM | `.github/workflows` |
-| Payment providers | Per country, enabled by data (`country_payment_providers`, empty today); behind the `PaymentProvider` port. Only the in-memory simulated adapter exists (local and test profiles); the real adapter is M22b | `BE/payments` |
+| Payment providers | Per country, enabled by data (`country_payment_providers`, empty today); behind the `PaymentProvider` port. Adapters: Chapa and ArifPay (M22b, both switched off; credentials from the environment), and the in-memory simulated adapter (local and test profiles only) | `BE/payments` |
 
 ### 2.2 Data-flow diagram
 
@@ -99,7 +99,7 @@ flowchart LR
     SMS["SMS provider (not built)"]
     TR["Translation provider (SPI only)"]
     SE["Sentry (optional, off)"]
-    PP["Payment provider (M22a: simulated only)"]
+    PP["Payment providers (Chapa, ArifPay; off)"]
   end
 
   subgraph CICD["Build and deploy"]
@@ -124,7 +124,7 @@ flowchart LR
   API -.->|"TB8 masked text, off by default"| TR
   API -.->|"TB8 scrubbed errors"| SE
   API -.->|"TB13 checkout and status query"| PP
-  PP -.->|"TB13 signed webhook, public endpoint"| CF
+  PP -.->|"TB13 signed or tokened webhook, public endpoint"| CF
   GH -->|"TB9 SSH deploy, images by digest"| HOST
 ```
 
@@ -144,7 +144,7 @@ flowchart LR
 | TB10 | Privilege boundary inside the API: platform staff and support | Account search, locks, support views | Permissions, reason codes, time boxes, audit |
 | TB11 | **Tenant boundary** (school A, school B, family) inside the API and the database | Every school-owned row | `school_id` on rows, `SchoolGate`, `ClassAccess`, `GuardianAccess`, live SQL predicates |
 | TB12 | **Adult-to-child boundary** (messaging, feed, support, reviewers) | Messages, posts, comments, reports | Messaging rule book, safeguarding floor, consent gates |
-| TB13 | **Payment providers** (M22a; only the simulated provider exists) | Checkout requests (our merchant reference, amount, currency) and status queries out; signed webhooks in, unauthenticated | Signature first, the server's own status query decides, once per event id, body limit, fail-closed rate limit (T-150 to T-157) |
+| TB13 | **Payment providers** (M22a core; M22b adapters Chapa and ArifPay, switched off, enabled per country by data) | Checkout requests (our merchant reference, amount, currency, return and notification URLs) and status queries out over TLS with the merchant's key; webhooks in on a public endpoint (Chapa: HMAC signature over the body; ArifPay: unsigned by the provider, so a per-payment token of ours in the notification URL) | Signature or token first, the server's own status query decides, once per event id, body limit, fail-closed rate limit, bounded HTTP client (T-150 to T-157, T-230 to T-238) |
 
 ---
 
@@ -264,7 +264,7 @@ Each table row is one threat. Columns: **ID**, **S/T/R/I/D/E** category, **Threa
 
 | ID | Cat. | Threat | Existing mitigation and pointer | Residual | Action |
 |---|---|---|---|---|---|
-| T-80 | I | **Push provider sees device tokens and notification text.** A1, A3; X9 | The only outbound HTTP client in the backend is the Expo sender with a fixed base URL (`BE/notifications/infrastructure/ExpoPushSender.java`; a search for `RestClient`, `HttpClient` and `URL(` finds no other); texts are generic; the `log` provider is refused in `prod`. No data-processing agreement exists yet (M15 step 4) | Low | U-10 and M15 step 4 |
+| T-80 | I | **Push provider sees device tokens and notification text.** A1, A3; X9 | The outbound HTTP clients in the backend are the Expo sender with a fixed base URL (`BE/notifications/infrastructure/ExpoPushSender.java`) and, from M22b, the payment adapters' `ProviderHttpClient` (switched off; TB13, T-230 to T-238); a search for `RestClient`, `HttpClient` and `URL(` finds no other; texts are generic; the `log` provider is refused in `prod`. No data-processing agreement exists yet (M15 step 4) | Low | U-10 and M15 step 4 |
 | T-81 | I | **SMS provider sees phone numbers, one-time codes and invitation links.** A3, A5; X9 | The adapter does not exist; only the console provider (it writes codes to the log) which `prod` refuses and `staging` allows only with `SCHOOL_SMS_ALLOW_CONSOLE=true` (`DeploymentConfigValidator.providers`); announcement SMS is off by default, capped, opt-outs apply (`docs/ops/sms-provider-adapter.md`). Staging logs contain codes: never ship them (Runbook 7) | **Med** once the provider is chosen | U-08 |
 | T-82 | I | **Children's text sent to a translation provider.** A1; X9 | The SPI `TranslationProvider` has no production implementation (only a test double); translation is off by default, sends masked text of published content only (`BE/feed/application/TranslationService.java`, `BE/messaging/application/MessageTranslations.java`; `BT/feed/TranslationTest.java`, `BT/messaging/TranslationTest.java`) | Low now, **Med** if enabled | owner decision (section 9) |
 | T-83 | I | **The storage and edge providers see everything they carry.** A1, A8; X9 | Cloudflare terminates TLS, so it sees traffic in the clear; R2 stores media. Both are inherent to the hosting choice (`docs/ops/Hosting_Options.md`); media is stored with random keys and served through short links; region and data-processing terms are open (counsel, section 9) | **Med** (legal, not technical) | M15 step 4 |
@@ -483,7 +483,7 @@ QR check-in credentials:
 | T-144 | I | A scan reveals whether a token belongs to another school | Unknown, malformed, expired and other-school tokens are the same `REJECTED_INVALID` | Low |
 | T-145 | D | Scan floods | Per-user, per-session rate limits (`CheckinService`: `attendance-scan`, `attendance-checkin`, `attendance-checkin-session`) | Low |
 
-Payment core (M22a, trust boundary TB13; added 2 December 2026). Only the simulated provider exists; the real adapter (M22b) adds its own rows when it is built. Rules: `BE/payments/README.md`.
+Payment core (M22a, trust boundary TB13; added 2 December 2026). The provider adapters of M22b have their own rows below (T-230 to T-238). Rules: `BE/payments/README.md`.
 
 | ID | Cat. | Threat | Existing mitigation and pointer | Residual |
 |---|---|---|---|---|
@@ -495,6 +495,20 @@ Payment core (M22a, trust boundary TB13; added 2 December 2026). Only the simula
 | T-155 | I | Webhook bodies, signatures, checkout links or provider keys leak into logs, audit, events or tables | Bodies are never stored (the event keeps the normalized notice), exceptions carry codes only, records that hold a secret redact `toString`, checkout links are dropped when a payment ends; canary `BT/payments/PaymentNoSecretLeakTest.java` | Low |
 | T-156 | E | The simulated provider (it confirms payments without money) runs in a deployed environment | Three guards: the adapter bean exists only in the `local` and `test` profiles and only when switched on; the provider registry refuses a simulated adapter outside them; `DeploymentConfigValidator` refuses the switch in every other profile, a bare `docker run` included (`BT/payments/application/SimulatedProviderNeverDeployedTest.java`, `BT/system/startup/DeploymentConfigValidatorTest.java`) | Low |
 | T-157 | E, I | Somebody pays for, reads or confirms another person's payment | The payable's owner decides who may pay (404 otherwise, the same as "does not exist"); a payment is visible and confirmable by its payer only (404 for everybody else); one live attempt per payable; the reconciliation report is for platform administrators only (`platform.payments.read`), audited, rate limited, without payer data; `AuthorizationMatrixTest` payment cases | Low |
+
+Payment provider adapters (M22b, trust boundary TB13; added 2 December 2026): two new third parties, **Chapa** and **ArifPay**, both switched off and enabled per country by data. They receive the amount, the currency, our random merchant reference and our return and notification URLs; the payer types their phone or card details on the provider's own page, which the platform never sees. Rules: `BE/payments/README.md`; documentation read and what each sandbox must still confirm: `docs/as-built/M22b.md`.
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual |
+|---|---|---|---|---|
+| T-230 | S, T | A forged or altered Chapa notice moves a payment | Only `x-chapa-signature` = HMAC-SHA256(secret hash, raw body) is accepted, compared in constant time before the body is parsed; the `chapa-signature` header (the same value for every notice) is refused on its own; a valid notice only makes the server ask Chapa itself (`BE/payments/infrastructure/ChapaPaymentProvider.java`; `BT/payments/infrastructure/ChapaPaymentProviderTest.java`: missing, invalid, tampered, re-serialized, static and other-key signatures) | Low |
+| T-231 | S, T | A forged ArifPay notice (ArifPay documents no signature) | Each payment gets its own notification URL with a token, base64url HMAC-SHA256 of its reference under a key only we hold; a notice needs the matching token (constant time, before parsing) and a body whose `nonce` is that reference; a token opens the doorbell of that one payment, and the outcome always comes from our own merchant-keyed status query (`BE/payments/infrastructure/ArifPayPaymentProvider.java`; `ArifPayPaymentProviderTest`: missing, forged, other payment's and other key's tokens) | Low |
+| T-232 | T, R | A notice without a timestamp or an event id is replayed | The event id is the SHA-256 of the signed body, so a redelivery is answered once (`payment_webhook_events` unique key); any accepted notice only triggers a status query, under the fail-closed per-address limit (`payment-webhook-ip`); outcomes are applied once under a row lock (T-151) | Low |
+| T-233 | T | A provider answer for another payment, amount, currency or mode, or an HTTP 200 failure, is taken as paid | The adapters only map the provider's answer; `PaymentMatch` decides (exact reference, amount and currency); unknown statuses are pending; a failure envelope with HTTP 200 is read as nothing; amounts are converted exactly with the currency's `minor_units` or not at all; a currency the answer does not name is never filled in; Chapa answers of the other mode are refused (`expected-mode`, `live` required in production); contract tests with the documented answers (`BT/payments/infrastructure/ChapaPaymentProviderTest.java`, `ArifPayPaymentProviderTest.java`, `ProviderAmountsTest.java`) | Low |
+| T-234 | I | Provider keys, webhook secrets, request or answer bodies or the payer's details leak (logs, errors, tables, another host) | Credentials only from the environment, records redact `toString`; the deployed profiles refuse missing, short, sample and test values (`DeploymentConfigValidator.paymentProviders`); no redirect is followed, so the key never travels to another host; TLS verification is the JDK default; no body is logged or stored, exceptions carry codes; answers bounded to 64 KiB; payer names and phones in an answer are never read (`BE/payments/infrastructure/ProviderHttpClient.java`; `BT/payments/PaymentNoSecretLeakTest.java`, the leak tests of both adapters, `BT/system/startup/DeploymentConfigValidatorTest.java`) | Low |
+| T-235 | D | A slow or failing provider ties up the API or the poller | Connect and request timeouts, a circuit breaker (failures in a row open it, one trial closes it), a per-instance call limit and the provider's `Retry-After`; an outage is a 503 to the payer and a back-off for the poller, never a decision (`ProviderHttpClientTest`) | Low |
+| T-236 | T | A retried create opens a second checkout, so one payment is charged twice | A create (POST) is never retried; our merchant reference is the provider's idempotency key (Chapa refuses a used `tx_ref`, ArifPay a used `nonce`); one live attempt per payable (`ux_payments_live_payable`); a create that may have reached the provider leaves the payment INITIATED until it expires (`ProviderHttpClientTest`, both adapter tests) | Low |
+| T-237 | E, T | A payment is routed to a provider or country it should not use, or a test configuration runs in production | The provider comes only from enabled `country_payment_providers` rows; a school payable uses the school's own country (`CountryResolver`; `BT/payments/PaymentCountryTest.java`); a country row for an adapter that is not configured on the instance is skipped by the registry and reported as an ERROR at start (`PaymentProvidersCheck`; `BT/payments/application/PaymentProviderSelectionTest.java`); production refuses test keys, test mode and sandbox routes | Low |
+| T-238 | I | More than needed is sent to a provider (children's or payers' data) | Only amount, currency, our random reference, the return and notification URLs and a configured generic item name are sent; no payer name, phone, e-mail, child's name, school or invoice text; both contract tests assert the request body field by field. Data-processing terms with each provider are open (counsel, before a provider is enabled) | Low |
 
 Student numbers, ID cards and the transferred status (M35, backend; ships off; added 2 December 2026). Rules: `BE/idcards/README.md`, `BE/people/package-info.java`.
 
@@ -616,7 +630,7 @@ Two rows of the plan are both called U-46 (section 8, item 7); this milestone di
 
 **Not verified**: the GitHub workflows have never run (they were checked for YAML syntax only); no environment exists; no browser or device was used; Spring Security's default response headers are described from its documented behaviour, and no test in the repository asserts them; ClamAV, Cloudflare and the storage provider were not exercised; the number of authorization gaps (if any) is unknown by construction (that is T-60).
 
-**Out of scope of this version**: payments and school fees beyond the provider-neutral core of M22a (which has its own rows, T-150 to T-157, and boundary TB13; the real provider adapter M22b and M31 add theirs), tutors (M25 to M27), the AI assistant, assignments, assessments, the library and the other curriculum consumers (M17 to M42; the curriculum itself, M16, has its own rows, T-158 to T-163). Each needs its own threat-model section when built; M22, M31b and M31c and M27 are marked **Opus** in the plan for that reason.
+**Out of scope of this version**: payments and school fees beyond the provider-neutral core of M22a (which has its own rows, T-150 to T-157, and boundary TB13; the provider adapters of M22b have theirs, T-230 to T-238, and M31 adds its own), tutors (M25 to M27), the AI assistant, assignments, assessments, the library and the other curriculum consumers (M17 to M42; the curriculum itself, M16, has its own rows, T-158 to T-163). Each needs its own threat-model section when built; M22, M31b and M31c and M27 are marked **Opus** in the plan for that reason.
 
 **Re-check if the repository becomes public** (it is private now): the history for secrets and personal data (gitleaks over everything, plus a look at `docs/`, `infra/`, fixtures and the dev-only credentials in `application-local.yaml`); whether this directory, which lists known weaknesses, should be published before they are fixed; the `SECURITY.md` contact and private vulnerability reporting; branch protection; and the first dependency-review and CodeQL results.
 

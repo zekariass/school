@@ -37,7 +37,7 @@ Invalid configuration for profile(s) [staging]: 3 problems
   3. CORS_ALLOWED_ORIGINS every origin must use https:// (found: http://localhost:3100)
 ```
 
-Rules (`system.startup.DeploymentConfigValidator`, covered by unit tests): database settings present, not localhost, no development password and at least 12 characters; `REDIS_URL` present and not localhost; `CORS_ALLOWED_ORIGINS` non-empty, `https://` only, exact origins, no `*`; JWT keys a valid JWK Set of EC P-256 keys whose first key has its private part, ephemeral keys off; OTP pepper at least 32 characters and none of the documented sample values; SMS provider `console` refused in `prod` and allowed in `staging` only with `SCHOOL_SMS_ALLOW_CONSOLE=true`; push provider `log` likewise; guardian invitation base URL https; `SCHOOL_WEB_FORWARDED_IP_SECRET` required (always in `prod`; in `staging` unless `SCHOOL_WEB_FORWARDED_IP_ALLOW_UNSET=true`, for a staging without real users), at least 32 characters, not a sample and not repetitive; storage endpoint, bucket and keys present, no localhost endpoints, public (presigned) endpoint https, `create-bucket` false, no development bucket or keys; malware scanner: `SCHOOL_MEDIA_SCANNER_PROVIDER` must be `clamav` with a host that is not localhost (`none` is refused in production and, in staging, unless `SCHOOL_MEDIA_SCANNER_ALLOW_NONE=true`; section 7.1); the dev administrator (`+251900000001`) refused; `local`/`test` profiles must not be combined with a deployed one; in `prod`, public metrics and API docs off. Any other profile (for example none) only checks the two settings that would otherwise fall back to localhost: database and Redis.
+Rules (`system.startup.DeploymentConfigValidator`, covered by unit tests): database settings present, not localhost, no development password and at least 12 characters; `REDIS_URL` present and not localhost; `CORS_ALLOWED_ORIGINS` non-empty, `https://` only, exact origins, no `*`; JWT keys a valid JWK Set of EC P-256 keys whose first key has its private part, ephemeral keys off; OTP pepper at least 32 characters and none of the documented sample values; SMS provider `console` refused in `prod` and allowed in `staging` only with `SCHOOL_SMS_ALLOW_CONSOLE=true`; push provider `log` likewise; guardian invitation base URL https; `SCHOOL_WEB_FORWARDED_IP_SECRET` required (always in `prod`; in `staging` unless `SCHOOL_WEB_FORWARDED_IP_ALLOW_UNSET=true`, for a staging without real users), at least 32 characters, not a sample and not repetitive; storage endpoint, bucket and keys present, no localhost endpoints, public (presigned) endpoint https, `create-bucket` false, no development bucket or keys; malware scanner: `SCHOOL_MEDIA_SCANNER_PROVIDER` must be `clamav` with a host that is not localhost (`none` is refused in production and, in staging, unless `SCHOOL_MEDIA_SCANNER_ALLOW_NONE=true`; section 7.1); the dev administrator (`+251900000001`) refused; `local`/`test` profiles must not be combined with a deployed one; in `prod`, public metrics and API docs off; the simulated payment provider off, and a payment provider adapter switched on only with all its credentials, never a sample or test value, and in `prod` never a test key, test mode or sandbox routes (section 16). Any other profile (for example none) only checks the two settings that would otherwise fall back to localhost: database and Redis.
 
 **Consequence worth knowing:** only the `console` SMS provider exists today, so `prod` cannot start until a real SMS provider is implemented and chosen (Hosting_Options.md, SMS). Staging runs with `SCHOOL_SMS_ALLOW_CONSOLE=true` (one-time codes appear in the log, so use only test phone numbers).
 
@@ -136,6 +136,8 @@ All application secrets live in the server's `/opt/school/.env` (mode 600, owner
 | `EXPO_ACCESS_TOKEN`, `SPRING_MAIL_PASSWORD`, `SENTRY_DSN` | push, email, error tracking | respective consoles | Per provider. A DSN is low risk (it only allows sending events) but rotate if leaked. |
 | `DEPLOY_SSH_PRIVATE_KEY` (GitHub) | deploy over SSH | dedicated ed25519 key | Generate a new key, append the public half on the server, update the secret, delete the old public key. |
 | Cloudflare API tokens, Expo/EAS token | IaC, mobile builds | per service | Least privilege, expiry dates, owned by a shared role account, not a person. |
+| `SCHOOL_PAYMENTS_CHAPA_SECRET_KEY`, `SCHOOL_PAYMENTS_CHAPA_WEBHOOK_SECRET` (t3 payments, M22b) | Chapa: the merchant's secret API key (bearer token of every call) and the "secret hash" that signs Chapa's webhooks (`x-chapa-signature`) | The key from the Chapa dashboard (live key in production: the backend refuses a `CHASECK_TEST` key there); the secret hash: `openssl rand -base64 48 \| tr -d '\n'`, typed into the dashboard's Webhooks tab and `.env` | Key: create a new one in the dashboard, update `.env`, deploy, revoke the old one. Secret hash: change it in the dashboard and `.env` in the same quiet window and deploy; notices signed with the old hash in between are refused (401) and Chapa retries them, and the status poller asks about every open payment anyway. See section 16. |
+| `SCHOOL_PAYMENTS_ARIFPAY_API_KEY`, `SCHOOL_PAYMENTS_ARIFPAY_WEBHOOK_SECRET` (t3 payments, M22b) | ArifPay: the merchant's API key (`x-arifpay-key`) and **our own** key of the per-payment notification token (ArifPay signs nothing) | The key from the ArifPay dashboard (API Management); our key: `openssl rand -base64 48 \| tr -d '\n'` (32+ characters) | API key: create a new one in the dashboard, update `.env`, deploy, delete the old one. Our key: changing it invalidates the notification URLs of payments already opened (their notices are refused; the status poller still settles them): rotate in a quiet window. See section 16. |
 
 If a secret leaks: rotate it, then look for use (audit log, provider logs), then record the incident (section 12). A leaked JWT signing key means every token can be forged: rotate at once and also revoke sessions (`UPDATE auth_sessions SET revoked_at = now() WHERE revoked_at IS NULL`, or `logout-all` through the API for affected users).
 
@@ -385,3 +387,59 @@ What the pipeline checks automatically (M15a), who reads it, and what to do with
 **If the repository is ever made public**, re-check before the switch: that no secret, personal data or internal hostname is in the history (run gitleaks over the full history, and look at `docs/`, `infra/` and the fixtures by eye); that `docs/security/` (which lists the known weaknesses) is acceptable to publish, or move it out; that `SECURITY.md` has a working contact and private vulnerability reporting is on; that branch protection and the required checks are on; and that the first runs of dependency review and CodeQL are triaged (U-56).
 
 **First run.** Expect the first runs on GitHub to need small adjustments (the dependency graph switched on, an action version bumped, code scanning enabled for the SARIF upload, the Trivy database download rate-limited). Do not make any of these jobs a required check until it has run green for a few weeks.
+
+## 16. Switch a payment provider on for a country (t3 payments, M22b)
+
+Which provider collects a country's payments is **data**, not code: the enabled rows of `country_payment_providers` for the country, the one with the lowest `sort_order` being the default. Ethiopia can use Chapa or ArifPay; another country gets its own adapter later (one bean, one `payment_providers` row). Everything ships off: no country has an enabled row, and both adapters are switched off. Do the steps **in staging first** (with the provider's sandbox or test keys), then in production with the live keys. Background and what must be confirmed in each sandbox before go-live: `docs/as-built/M22b.md`; rules: `apps/backend/src/main/java/com/nemaz/school/payments/README.md`.
+
+### 16.1 Before you start
+
+- The commercial agreement with the provider is signed, the merchant account is verified, and the owner has decided how school fee money reaches each school (one platform account, sub-accounts or split payments: `docs/as-built/M22b.md`, follow-up 2).
+- The sandbox confirmations of `docs/as-built/M22b.md` (follow-up 1) are done and recorded. **ArifPay:** until it is confirmed where its session answer reports the currency, every ArifPay success is held for a person ("needs review") instead of being confirmed automatically, so do not enable ArifPay for a country before that is settled.
+- The web app's return page exists (M31b) and `SCHOOL_PAYMENTS_RETURN_URL` points at it (https).
+
+### 16.2 Configure the adapter (environment, `.env`)
+
+Set the variables of `infra/deploy/.env.example` ("payments"); secrets in the password manager (section 6):
+
+- **Chapa:** `SCHOOL_PAYMENTS_CHAPA_ENABLED=true`, `SCHOOL_PAYMENTS_CHAPA_SECRET_KEY` (dashboard; live key in production), `SCHOOL_PAYMENTS_CHAPA_WEBHOOK_SECRET` (generate it, then enter the same value as the "secret hash" in the dashboard's Webhooks tab), `SCHOOL_PAYMENTS_CHAPA_CURRENCIES` (the account's ISO 4217 codes, comma separated), `SCHOOL_PAYMENTS_CHAPA_EXPECTED_MODE` (`test` in staging, `live` in production). `SCHOOL_PAYMENTS_CHAPA_BASE_URL` only if Chapa gives another API host.
+- **ArifPay:** `SCHOOL_PAYMENTS_ARIFPAY_ENABLED=true`, `SCHOOL_PAYMENTS_ARIFPAY_BASE_URL` (the gateway host ArifPay gives you), `SCHOOL_PAYMENTS_ARIFPAY_API_KEY` (dashboard, API Management), `SCHOOL_PAYMENTS_ARIFPAY_WEBHOOK_SECRET` (generate it; it stays with us, ArifPay never sees it), `SCHOOL_PAYMENTS_ARIFPAY_NOTIFY_URL=https://<api host>/api/v1/payments/webhooks/ARIFPAY`, `SCHOOL_PAYMENTS_ARIFPAY_CURRENCIES`; `SCHOOL_PAYMENTS_ARIFPAY_SANDBOX=true` in a staging that uses the developer-portal sandbox only (refused in production).
+
+Deploy (section 5). The backend **refuses to start** with an adapter switched on and a credential missing, short, a sample value, a test key or the sandbox in production (`DeploymentConfigValidator`; the message names every variable to fix, never a value).
+
+### 16.3 Register the webhook URL with the provider
+
+- **Chapa:** dashboard, Webhooks tab: URL `https://<api host>/api/v1/payments/webhooks/CHAPA` and the secret hash above. Chapa retries a notice that is not answered 200 (every 10 minutes, up to 72 hours).
+- **ArifPay:** nothing to register: the adapter gives ArifPay a notification URL per payment (the notify URL above plus that payment's token). ArifPay does not retry notifications; the status poller (`payments.status-poll`, every minute) settles every open payment anyway.
+- The path is public by design and the API bounds and rate limits it (64 KiB, `payment-webhook-ip`); nothing in Caddy or Cloudflare may require a login or a browser challenge on it (a Cloudflare bot challenge would block the provider: add a WAF skip rule for that path only).
+
+### 16.4 Enable the provider for the country (data)
+
+As the database owner role (section 6.1), in one transaction:
+
+```sql
+-- enable, as the country's default (sort_order 0)
+insert into country_payment_providers (country_code, provider_code, is_enabled, sort_order)
+values ('<country>', '<CHAPA or ARIFPAY>', true, 0)
+on conflict (country_code, provider_code) do update set is_enabled = true, sort_order = 0;
+```
+
+- **Switch the country to the other provider:** enable it with `sort_order` 0 and give the old one `sort_order` 1 (both stay available: a payer may still name the second), or set the old one's `is_enabled = false` (a payment already open with it is still checked and settled through its adapter; only new payments move). Keep both adapters configured while any payment of the old one is open.
+- **Switch payments off for a country:** `update country_payment_providers set is_enabled = false where country_code = '<country>'`. New payments answer 422 `payment.no_provider`; open ones are still settled.
+- The change applies to the next payment (nothing is cached). A row enabled for an adapter that is **not** configured on the instance is skipped (that country has one provider fewer) and logged as an ERROR at start (`PaymentProvidersCheck`); the instance still starts. Configure the adapter or disable the row.
+- Methods (banks, wallets, cards) for display: add rows of `payment_methods` for the country and link them with `payment_provider_methods` (`is_enabled = false` until the method is confirmed on the merchant account). Payments work without them (the provider's page offers the account's methods).
+- Schools also need the `payments` feature (default off, plan entitlement) before any school payable can be paid.
+
+### 16.5 Staging smoke test (with the provider's sandbox or test keys)
+
+1. The backend starts; `GET /actuator/health/readiness` is UP; the log shows no `PaymentProvidersCheck` error.
+2. With a test payable (M31b) start a payment: the answer has a `checkoutUrl` on the provider's host; the payment row is `PENDING` with the provider's code.
+3. Pay on the provider's test page and come back: `POST /api/v1/payments/{id}/confirm` answers `SUCCEEDED` (Chapa). For ArifPay: until the currency question is settled, expect `needsReview`.
+4. The provider's notice arrives: `payment_webhook_events` has a `PROCESSED` row for it (`select status, failure_code from payment_webhook_events order by received_at desc limit 5`); a notice with a wrong signature (send one by hand with `curl`) is answered 401 and stores nothing.
+5. A failed and a cancelled test payment end `FAILED` / `CANCELLED`; one left open ends `CANCELLED` (`EXPIRED`) after the checkout time plus the grace.
+6. The log and `payment_transactions` contain no key, no webhook body and no payer name or phone (search the log for the key's first characters).
+7. Record the answers of each case as contract-test fixtures (`apps/backend/src/test/resources/payments/<provider>`) if they differ from the documented ones, and fix the adapter in a pull request before production.
+
+### 16.6 Watch
+
+The weekly checklist of section 7 gains: payments stuck in `PENDING` past their expiry (the poller cannot reach the provider), `payment_webhook_events` with `status = 'FAILED'`, mismatches (`verification_status = 'MISMATCH'`, a person decides: M29), and repeated `<provider>_circuit_open` or `<provider>_http_5xx` warnings in the log.

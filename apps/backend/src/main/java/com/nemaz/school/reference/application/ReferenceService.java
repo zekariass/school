@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -97,6 +98,16 @@ public class ReferenceService implements ReferenceData {
 	@Override
 	public boolean currencyExists(String currencyCode) {
 		return this.currencies.existsById(currencyCode);
+	}
+
+	@Override
+	public OptionalInt currencyMinorUnits(String currencyCode) {
+		if (currencyCode == null) {
+			return OptionalInt.empty();
+		}
+		return this.currencies.findById(currencyCode)
+			.map((currency) -> OptionalInt.of(currency.getMinorUnits()))
+			.orElse(OptionalInt.empty());
 	}
 
 	@Override

@@ -59,7 +59,26 @@ public class PaymentProviders {
 			.toList();
 	}
 
-	/** The requested provider when it is available, else the country's first; empty when none is. */
+	/**
+	 * Provider codes that some country enables but that have no adapter on this instance (switched off, or its credentials
+	 * missing): such a country silently has fewer providers than its rows say. {@link PaymentProvidersCheck} refuses to start a
+	 * deployed instance with any.
+	 */
+	public List<String> enabledWithoutAdapter() {
+		return this.jdbc.sql("""
+				select distinct provider_code from country_payment_providers where is_enabled order by provider_code""")
+			.query(String.class)
+			.list()
+			.stream()
+			.filter((code) -> !this.adapters.containsKey(code))
+			.toList();
+	}
+
+	/**
+	 * The requested provider when it is available, else the country's first; empty when none is. "First" is the country's
+	 * configured choice: the enabled row with the lowest {@code sort_order} (then the code), so an operator switches a country
+	 * from one provider to another by changing data only (docs/ops/Runbook.md, "Switch a payment provider on for a country").
+	 */
 	public Optional<PaymentProvider> choose(String countryCode, String currencyCode, String requested) {
 		List<PaymentProvider> available = available(countryCode, currencyCode);
 		if (requested == null) {

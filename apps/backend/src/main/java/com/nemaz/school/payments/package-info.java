@@ -8,8 +8,9 @@
  * payment id). The amount and currency always come from the owner, never from a client.</li>
  * <li><b>Providers</b> are adapters behind the internal {@code PaymentProvider} port, enabled per country by data
  * ({@code country_payment_providers}); banks and wallets are rows of {@code payment_methods}. No country, provider or method
- * is named in code. Only the {@code SIMULATED} adapter exists (local and test profiles only; the deployed profiles refuse
- * it).</li>
+ * is named in code. The {@code CHAPA} and {@code ARIFPAY} adapters (M22b) exist only when switched on with their credentials;
+ * the {@code SIMULATED} adapter runs in the local and test profiles only (the deployed profiles refuse it). A school payable
+ * uses the providers of the school's own country ({@code tenancy.CountryResolver}).</li>
  * <li><b>Success (D30):</b> a payment becomes SUCCEEDED only when the provider's own status query, made by the server,
  * reports success with the payment's amount, currency and references; a webhook (after a valid signature, once per event id)
  * or the payer's return from checkout only triggers that query, and a database CHECK refuses SUCCEEDED without

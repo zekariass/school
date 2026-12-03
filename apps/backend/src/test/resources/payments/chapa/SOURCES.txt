@@ -1,0 +1,21 @@
+Chapa answers used by ChapaPaymentProviderTest (no network: a local stub serves them). Read on 2 December 2026.
+
+Verbatim from the documentation examples:
+  initialize-success.json      https://developer.chapa.co/integrations/accept-payments (Accept Payments, "Successful Response")
+  initialize-failure.json      https://developer.chapa.co/integrations/accept-payments (Accept Payments, "Failed Response"; HTTP 401)
+  verify-success.json          https://developer.chapa.co/integrations/verify-payments (Verify Payments, "Successful Response")
+  verify-not-found.json        https://developer.chapa.co/integrations/verify-payments (Verify Payments, "Failed Response"; HTTP 404)
+  webhook-charge-success.json  https://developer.chapa.co/integrations/webhooks (Webhooks, "Structure of a webhook payload"; the
+                               example's field values, written on one line; the phone number is replaced by a test number)
+
+Built by hand from the Error Codes page (https://developer.chapa.co/integrations/responses), whose tables give the HTTP status,
+message, status and data of each error, in the documented envelope { message, status, data }:
+  initialize-duplicate.json    HTTP 400 "Transaction reference has been used before"
+  verify-not-paid.json         HTTP 404 "Payment not paid yet" (status null)
+  verify-200-failure.json      a failure envelope with HTTP 200 whose data claims a success (the documentation does not show this
+                               case; the adapter must read nothing from it)
+
+Derived in the test from verify-success.json, changing only the named field (the documentation lists the statuses pending,
+success and failed for callbacks and the event charge.failed/cancelled for webhooks, but shows no verify example of them):
+data.status pending / failed / failed/cancelled / something unknown, data.amount as the string "100.00" or with a third decimal,
+data.currency USD, data.tx_ref another reference, data.mode live, and a body that is not JSON.

@@ -63,6 +63,9 @@ public final class DeploymentConfigValidator {
 
 	static final int MIN_FORWARDED_IP_SECRET_LENGTH = 32;
 
+	/** t3 payments (M22b): the shortest webhook key of a payment provider adapter. */
+	static final int MIN_WEBHOOK_SECRET_LENGTH = 32;
+
 	/** Documented sample and development values that must never run in a deployed environment. */
 	private static final Set<String> KNOWN_PEPPERS = Set.of("local-development-pepper-not-a-secret-0123456789",
 			"test-pepper-not-a-secret-0123456789abcdef", "change-me-to-a-long-random-secret-0123456789");
@@ -151,6 +154,8 @@ public final class DeploymentConfigValidator {
 				exposure();
 				// t3 payments (M22a)
 				payments();
+				// t3 payments (M22b)
+				paymentProviders();
 			}
 		}
 	}
@@ -616,6 +621,115 @@ public final class DeploymentConfigValidator {
 			else if (hasLoopbackHost(List.of(nullToEmpty(hostOf(returnUrl))))) {
 				problem("SCHOOL_PAYMENTS_RETURN_URL", "points at localhost");
 			}
+		}
+	}
+
+	// t3 payments (M22b)
+	/**
+	 * The real payment provider adapters (M22b). An adapter switched on must have all its credentials, real ones (not a sample
+	 * value), a public https API and the return URL the payer comes back to; production also refuses test keys, the sandbox
+	 * routes and a Chapa adapter that does not insist on live-mode answers. A country that enables an adapter that is off is
+	 * refused at start by {@code payments.application.PaymentProvidersCheck} (it needs the database). Values are never echoed.
+	 */
+	private void paymentProviders() {
+		boolean chapa = bool("school.payments.providers.chapa.enabled");
+		boolean arifpay = bool("school.payments.providers.arifpay.enabled");
+		if ((chapa || arifpay) && text("school.payments.return-url") == null) {
+			problem("SCHOOL_PAYMENTS_RETURN_URL", "is not set: a payment provider is switched on, and it must send the payer back to "
+					+ "the app's return page (https)");
+		}
+		if (chapa) {
+			String key = text("school.payments.providers.chapa.secret-key");
+			if (key == null) {
+				problem("SCHOOL_PAYMENTS_CHAPA_SECRET_KEY", "is not set (the merchant's secret key from the Chapa dashboard)");
+			}
+			else if (containsMarker(key)) {
+				problem("SCHOOL_PAYMENTS_CHAPA_SECRET_KEY", "is a documented sample or development value");
+			}
+			else if (production() && key.toUpperCase(Locale.ROOT).startsWith("CHASECK_TEST")) {
+				problem("SCHOOL_PAYMENTS_CHAPA_SECRET_KEY", "is a test-mode key; production needs the live key");
+			}
+			webhookSecret("SCHOOL_PAYMENTS_CHAPA_WEBHOOK_SECRET", text("school.payments.providers.chapa.webhook-secret"),
+					"the \"secret hash\" set in the Chapa dashboard's Webhooks tab");
+			providerUrl("SCHOOL_PAYMENTS_CHAPA_BASE_URL", text("school.payments.providers.chapa.base-url"));
+			providerCurrencies("SCHOOL_PAYMENTS_CHAPA_CURRENCIES", "school.payments.providers.chapa.currencies");
+			String mode = lower(text("school.payments.providers.chapa.expected-mode"));
+			if (mode != null && !"live".equals(mode) && !"test".equals(mode)) {
+				problem("SCHOOL_PAYMENTS_CHAPA_EXPECTED_MODE", "must be live or test");
+			}
+			else if (production() && !"live".equals(mode)) {
+				problem("SCHOOL_PAYMENTS_CHAPA_EXPECTED_MODE", "must be live in production (a test-mode answer must never count)");
+			}
+		}
+		if (arifpay) {
+			String key = text("school.payments.providers.arifpay.api-key");
+			if (key == null) {
+				problem("SCHOOL_PAYMENTS_ARIFPAY_API_KEY", "is not set (the merchant's API key from the ArifPay dashboard)");
+			}
+			else if (containsMarker(key) || key.toLowerCase(Locale.ROOT).startsWith("arif-sandbox")) {
+				problem("SCHOOL_PAYMENTS_ARIFPAY_API_KEY", "is a documented sample, sandbox or development value");
+			}
+			webhookSecret("SCHOOL_PAYMENTS_ARIFPAY_WEBHOOK_SECRET", text("school.payments.providers.arifpay.webhook-secret"),
+					"our own random key of the per-payment notification token");
+			String base = text("school.payments.providers.arifpay.base-url");
+			if (base == null) {
+				problem("SCHOOL_PAYMENTS_ARIFPAY_BASE_URL", "is not set (the gateway host ArifPay gives the merchant)");
+			}
+			else {
+				providerUrl("SCHOOL_PAYMENTS_ARIFPAY_BASE_URL", base);
+			}
+			String notify = text("school.payments.providers.arifpay.notify-url");
+			if (notify == null) {
+				problem("SCHOOL_PAYMENTS_ARIFPAY_NOTIFY_URL", "is not set (https://<api host>/api/v1/payments/webhooks/ARIFPAY)");
+			}
+			else {
+				providerUrl("SCHOOL_PAYMENTS_ARIFPAY_NOTIFY_URL", notify);
+				if (!notify.endsWith("/api/v1/payments/webhooks/ARIFPAY")) {
+					problem("SCHOOL_PAYMENTS_ARIFPAY_NOTIFY_URL", "must be this API's webhook path, ending in "
+							+ "/api/v1/payments/webhooks/ARIFPAY, with no query");
+				}
+			}
+			providerCurrencies("SCHOOL_PAYMENTS_ARIFPAY_CURRENCIES", "school.payments.providers.arifpay.currencies");
+			if (production() && bool("school.payments.providers.arifpay.sandbox")) {
+				problem("SCHOOL_PAYMENTS_ARIFPAY_SANDBOX", "must be false in production");
+			}
+		}
+	}
+
+	private void webhookSecret(String name, String secret, String what) {
+		if (secret == null) {
+			problem(name, "is not set (" + what + ", at least " + MIN_WEBHOOK_SECRET_LENGTH + " random characters)");
+		}
+		else if (secret.length() < MIN_WEBHOOK_SECRET_LENGTH) {
+			problem(name, "is too short (minimum " + MIN_WEBHOOK_SECRET_LENGTH + " characters)");
+		}
+		else if (containsMarker(secret)) {
+			problem(name, "is a documented sample or development value; generate a random one");
+		}
+		else if (secret.chars().distinct().count() < 8) {
+			problem(name, "has too little variety to be random; generate a random one");
+		}
+	}
+
+	private void providerUrl(String name, String url) {
+		if (url == null) {
+			return;
+		}
+		if (!url.startsWith("https://")) {
+			problem(name, "must be an https:// URL");
+		}
+		else if (hostOf(url) == null || hasLoopbackHost(List.of(nullToEmpty(hostOf(url))))) {
+			problem(name, "must name a public host");
+		}
+	}
+
+	private void providerCurrencies(String name, String key) {
+		List<String> currencies = list(key);
+		if (currencies.isEmpty()) {
+			problem(name, "is not set: list the ISO 4217 codes the merchant account collects in (comma separated)");
+		}
+		else if (currencies.stream().anyMatch((code) -> !code.matches("^[A-Z]{3}$"))) {
+			problem(name, "must be ISO 4217 codes (three capital letters), comma separated");
 		}
 	}
 
