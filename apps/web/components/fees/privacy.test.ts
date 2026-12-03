@@ -8,7 +8,10 @@ import { describe, expect, it } from "vitest";
  * in storage, the address, the document title, a log or a toast. This reads the sources of the fee screens and its logic.
  */
 const here = fileURLToPath(new URL(".", import.meta.url));
-const roots = [here, join(here, "..", "..", "lib", "fees")];
+const roots = [here, join(here, "..", "..", "lib", "fees"), join(here, "..", "..", "lib", "payments")];
+
+/** The one file that may remember something across checkout: two ids of the payment in this tab (its own test checks that). */
+const REMEMBERS = "lib/payments/return-memory.ts";
 
 function sources(): { file: string; text: string }[] {
   return roots.flatMap((dir) =>
@@ -32,7 +35,13 @@ describe("what the fee screens keep to themselves", () => {
   });
 
   it.each(FORBIDDEN)("never does this: %s", (_, pattern) => {
-    expect(sources().filter(({ text }) => pattern.test(text)).map(({ file }) => file)).toEqual([]);
+    expect(sources().filter(({ file, text }) => pattern.test(text) && !(file === REMEMBERS && pattern.source.includes("sessionStorage"))).map(({ file }) => file)).toEqual([]);
+  });
+
+  it("remembers in this tab only, never on the device", () => {
+    const memory = sources().find(({ file }) => file === REMEMBERS);
+    expect(memory?.text).toMatch(/sessionStorage\.setItem/);
+    expect(memory?.text).not.toMatch(/localStorage|indexedDB|document\.cookie/);
   });
 
   it("keeps every query of the fee data on a short gc time", () => {

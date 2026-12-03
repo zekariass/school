@@ -16,11 +16,12 @@ import { balanceHasOverdue, totalsByCurrency } from "@/lib/fees/view";
 import { cn } from "@/lib/utils";
 import { InvoiceStatusBadge, ListBody, Money, useFeeList, useMoney } from "./fees-ui";
 import { InvoiceBody } from "./invoice-parts";
+import { PayInvoice } from "./pay-invoice";
 
 /**
  * A guardian's view of what their children's schools have billed (`GET /me/fees/...`): what is open per child, then the
  * invoices, newest first. Only what the API returns is shown: a child whose link is restricted, or whose school has fees
- * off, simply is not there; a discount is an amount, never its reason. Nothing here pays: that is M31b.
+ * off, simply is not there; a discount is an amount, never its reason. Paying is on the invoice's page (`PayInvoice`).
  */
 export function FamilyFees() {
   const t = useTranslations("family.fees");
@@ -37,11 +38,17 @@ export function FamilyFees() {
 
   return (
     <section aria-labelledby="family-fees-title" className="flex flex-col gap-6" data-testid="family-fees">
-      <header className="flex flex-col gap-1">
-        <h1 id="family-fees-title" className="text-3xl font-bold">
-          {t("title")}
-        </h1>
-        <p className="text-muted-foreground">{t("subtitle")}</p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 id="family-fees-title" className="text-3xl font-bold">
+            {t("title")}
+          </h1>
+          <p className="text-muted-foreground">{t("subtitle")}</p>
+        </div>
+        <Link href="/family/fees/receipts" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">
+          <ReceiptTextIcon className="size-4" aria-hidden />
+          {t("receipts")}
+        </Link>
       </header>
 
       <div className="flex flex-col gap-3">
@@ -188,7 +195,11 @@ export function FamilyInvoice({ invoiceId }: { invoiceId: string }) {
         </div>
         <InvoiceStatusBadge status={data.status} />
       </header>
+      <PayInvoice invoice={data} />
       <InvoiceBody currency={data.currencyCode} lines={data.lines} installments={data.installments} totals={data} />
+      <Link href="/family/fees/receipts" className="inline-flex min-h-11 items-center self-start font-semibold text-primary underline-offset-4 hover:underline">
+        {t("receipts")}
+      </Link>
     </section>
   );
 }

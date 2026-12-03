@@ -15,7 +15,8 @@ import { Link } from "@/i18n/navigation";
 import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { errorMessage } from "@/lib/console/errors";
-import { canManageFees } from "@/lib/fees/access";
+import { canManageFees, canRecordPayments } from "@/lib/fees/access";
+import { invoiceTakesPayment } from "@/lib/fees/payments";
 import { CANCEL_REASONS, FEES_GC_MS, fetchInvoice, fk, type CancelReason } from "@/lib/fees/queries";
 import { invoiceCanCancel } from "@/lib/fees/view";
 import { InvoiceStatusBadge, useProblemMessage } from "./fees-ui";
@@ -59,6 +60,11 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <InvoiceStatusBadge status={data.status} />
+          {canRecordPayments(permissions) && invoiceTakesPayment(data.status) ? (
+            <Button asChild>
+              <Link href={`${base}/payments/new?studentId=${data.studentId}&invoiceId=${data.id}`}>{t("recordPayment")}</Link>
+            </Button>
+          ) : null}
           {canManageFees(permissions) && invoiceCanCancel(data) ? (
             <Button variant="outline" onClick={() => setCancelling(true)}>
               <BanIcon className="size-4" aria-hidden />
@@ -67,6 +73,11 @@ export function InvoiceDetail({ invoiceId }: { invoiceId: string }) {
           ) : null}
         </div>
       </div>
+      <p className="text-sm">
+        <Link href={`${base}/receipts?studentId=${data.studentId}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+          {t("studentReceipts")}
+        </Link>
+      </p>
       {data.runId ? (
         <p className="text-sm">
           <Link href={`${base}/runs/${data.runId}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">

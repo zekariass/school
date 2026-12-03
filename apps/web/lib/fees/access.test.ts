@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { navItems, schoolAccess, type MeLike } from "@/lib/school/access";
-import { activeFeesTab, canAssignFeeRoles, canManageFees, canReadFees, feesTabs } from "./access";
+import { activeFeesTab, canAssignFeeRoles, canManageFees, canReadFees, canRecordPayments, canVerifyPayments, canVoidPayments, feesTabs } from "./access";
 
 const as = (...permissions: string[]) => new Set(permissions);
 const me = (...permissions: string[]): MeLike => ({ scopes: [{ scope: { type: "SCHOOL" }, schoolSlug: "sunrise", permissions }] });
@@ -16,9 +16,19 @@ describe("fee permissions", () => {
   });
 });
 
+describe("the money permissions", () => {
+  it("keeps recording, verifying and voiding apart", () => {
+    const bursar = as("school.fees.read", "school.fees.record");
+    expect([canRecordPayments(bursar), canVerifyPayments(bursar), canVoidPayments(bursar)]).toEqual([true, false, false]);
+    expect(canVerifyPayments(as("school.fees.verify"))).toBe(true);
+    expect(canVoidPayments(as("school.fees.void"))).toBe(true);
+    expect(canRecordPayments(as("school.fees.read", "school.fees.manage"))).toBe(false);
+  });
+});
+
 describe("the fees tabs", () => {
   it("shows the finance tabs to readers and the roles tab to the staff permission", () => {
-    expect(feesTabs(as("school.fees.read"))).toEqual(["invoices", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans"]);
+    expect(feesTabs(as("school.fees.read"))).toEqual(["invoices", "payments", "receipts", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans"]);
     expect(feesTabs(as("school.fees.read", "school.staff.manage"))).toContain("roles");
     expect(feesTabs(as("school.staff.manage"))).toEqual(["roles"]);
     expect(feesTabs(as())).toEqual([]);
@@ -30,6 +40,8 @@ describe("the fees tabs", () => {
     expect(activeFeesTab(`${base}/invoices/abc`, base)).toBe("invoices");
     expect(activeFeesTab(`${base}/students/abc`, base)).toBe("invoices");
     expect(activeFeesTab(`${base}/runs/abc`, base)).toBe("runs");
+    expect(activeFeesTab(`${base}/payments/new`, base)).toBe("payments");
+    expect(activeFeesTab(`${base}/receipts/abc`, base)).toBe("receipts");
     expect(activeFeesTab(`${base}/plans`, base)).toBe("plans");
     expect(activeFeesTab(`${base}/roles`, base)).toBe("roles");
   });
