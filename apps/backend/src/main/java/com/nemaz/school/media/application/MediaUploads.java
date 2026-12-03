@@ -87,6 +87,9 @@ public class MediaUploads {
 	@Transactional
 	public Ticket request(CurrentUser user, UploadRequest r) {
 		MediaPurposePolicy policy = this.policies.require(r.purpose());
+		if (!policy.acceptsUploads()) {
+			throw ApiException.forbidden("media.purpose_not_supported");
+		}
 		PurposeRules.Rule rule = PurposeRules.of(r.purpose());
 		MediaContext context = resolveContext(user, r.purpose(), r.context());
 		if (!rule.contexts().contains(context.type())) {

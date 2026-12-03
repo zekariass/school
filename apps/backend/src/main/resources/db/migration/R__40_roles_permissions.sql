@@ -74,6 +74,12 @@ on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
 
+-- t1 report cards (M41): own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('school.reportcards.issue', 'reportcards', 'Prepare, issue, replace, revoke and print report cards and transcripts, and answer transcript requests (reading issued documents needs school.grading.read or this)'),
+  ('school.reportcards.sign',  'reportcards', 'Approve, as the second person, a transcript or report card somebody else prepared (never one''s own)')
+on conflict (code) do update set module = excluded.module, description = excluded.description;
+
 -- t2 idcards (M35): own statement so that other lanes' additions merge cleanly.
 insert into permissions (code, module, description) values
   ('school.idcards.manage',          'idcards',       'Set the school''s student number format and number existing students, design ID card templates, issue, reissue and revoke student and staff cards, and print card batches (the student and their guardians read their own card without it)')
@@ -427,6 +433,17 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('COUNTRY_ADMIN', 'school.exams.manage'),
   ('ORGANIZATION_ADMIN', 'school.exams.manage'),
   ('SCHOOL_ADMIN', 'school.exams.manage');
+
+-- t1 report cards (M41): every administrator who may grant SCHOOL_ADMIN (the same no-escalation rule as above)
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'school.reportcards.issue'),
+  ('PLATFORM_ADMIN', 'school.reportcards.sign'),
+  ('COUNTRY_ADMIN', 'school.reportcards.issue'),
+  ('COUNTRY_ADMIN', 'school.reportcards.sign'),
+  ('ORGANIZATION_ADMIN', 'school.reportcards.issue'),
+  ('ORGANIZATION_ADMIN', 'school.reportcards.sign'),
+  ('SCHOOL_ADMIN', 'school.reportcards.issue'),
+  ('SCHOOL_ADMIN', 'school.reportcards.sign');
 
 insert into role_permissions (role_code, permission_code)
 select role_code, permission_code from declared_role_permissions

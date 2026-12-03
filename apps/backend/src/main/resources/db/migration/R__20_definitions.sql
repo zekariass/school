@@ -28,6 +28,8 @@ insert into feature_definitions (key, description, default_enabled) values
   ('idcards',         'Student numbers and ID cards: a number format, bulk numbering, card templates, cards with a QR credential (P2)', false),
   -- t2 lesson planning (M39): ships off, entitled from SCHOOL_BASIC (R__30)
   ('lesson_planning', 'Lesson planning: staff-only annual, term, weekly and daily plans with review (P2)', false),
+  -- t1 report cards (M41): ships off, entitled from SCHOOL_BASIC (R__30)
+  ('reportcards',     'Report cards and transcripts: issued documents with a verification code (P2)', false),
   ('max_students',    'Capacity entitlement: maximum active students (limit_value)', true),
   ('storage_bytes',   'Capacity entitlement: media storage in bytes (limit_value)', true)
 on conflict (key) do update
@@ -442,6 +444,25 @@ insert into setting_definitions (key, module, value_schema, default_value, allow
 values ('lesson_plans.notify_on_review', 'lesson_plans', '{"type": "boolean"}', 'false',
         array['PLATFORM', 'COUNTRY', 'ORGANIZATION', 'SCHOOL'],
         'Tell a teacher that a lesson plan of theirs was reviewed (the school''s name only: never the plan, the subject, the decision or the comment)')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
+-- t1 report cards (M41): own statement so that other lanes' additions merge cleanly. The contact lines are printed on a school's
+-- documents (optional; empty prints nothing).
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+select d.key, 'reportcards', d.value_schema::jsonb, d.default_value::jsonb, array['SCHOOL'], d.description
+from (values
+  ('reportcards.second_signature_required', '{"type": "boolean"}', 'false',
+   'A report card is issued only after a second person (a holder of school.reportcards.sign) approves it. A transcript always needs a second person'),
+  ('reportcards.contact_po_box', '{"type": "string", "maxLength": 40}', '""', 'The P.O. box printed on report cards and transcripts'),
+  ('reportcards.contact_fax', '{"type": "string", "maxLength": 40}', '""', 'The fax number printed on report cards and transcripts'),
+  ('reportcards.contact_phone', '{"type": "string", "maxLength": 40}', '""',
+   'The telephone number printed on report cards and transcripts (empty: the school''s phone number)')
+) as d(key, value_schema, default_value, description)
 on conflict (key) do update
   set module = excluded.module,
       value_schema = excluded.value_schema,

@@ -25,7 +25,7 @@ import com.nemaz.school.imports.application.SchoolLookups.Loaded;
 import com.nemaz.school.imports.domain.Cells;
 import com.nemaz.school.imports.domain.DateParser;
 import com.nemaz.school.imports.domain.DateParser.DateSystem;
-import com.nemaz.school.imports.domain.EthiopianCalendar;
+import com.nemaz.school.common.calendar.EthiopianCalendar;
 import com.nemaz.school.imports.domain.Genders;
 import com.nemaz.school.imports.domain.ImportType;
 import com.nemaz.school.people.PeopleImports;

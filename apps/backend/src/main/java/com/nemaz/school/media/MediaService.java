@@ -30,6 +30,26 @@ public interface MediaService {
 	Optional<MediaContent> content(UUID mediaId);
 
 	/**
+	 * Stores a document the <b>platform itself generated</b> from its own data (a report card or transcript, M41) as READY
+	 * media. There is no upload and no malware scan, because no byte of it came from a client; it is therefore accepted for
+	 * {@link MediaPurpose#REPORT} PDFs only (an {@link IllegalArgumentException} otherwise). Not an access check: the owning
+	 * module decides who may create it, and its {@link MediaPurposePolicy} who may read it. Runs in the caller's transaction;
+	 * the object is removed again when that transaction does not commit.
+	 */
+	UUID storeGenerated(GeneratedDocument document);
+
+	/** What {@link #storeGenerated} writes; {@code filename} is the download name and must name no person. */
+	record GeneratedDocument(MediaPurpose purpose, MediaContext context, UUID ownerId, String filename, String mimeType,
+			byte[] content) {
+
+		@Override
+		public String toString() {
+			return "GeneratedDocument[purpose=" + this.purpose + ", bytes=" + this.content.length + "]";
+		}
+
+	}
+
+	/**
 	 * Deletes media that is no longer referenced (soft delete, then its objects are removed). Unknown ids are ignored, and so is
 	 * media under {@code legal_hold} (it stays until the hold is lifted).
 	 */

@@ -54,7 +54,9 @@ class RateLimitCallersTest {
 			// t1 marklists (M40): the CSV exports of a class's marks and ranks
 			"marklist-export",
 			// t1 exams (M42): guessing the access code of an exam
-			"exam-access-code");
+			"exam-access-code",
+			// t1 report cards (M41): the public check of a printed document (guessing), issuing, and printing from a snapshot
+			"document-verify-address", "document-verify-failures", "document-verify-prefix", "reportcards-issue", "reportcards-render");
 
 	private static final Pattern CALL = Pattern.compile("\\.(consume|check|consumeStrict)\\(");
 

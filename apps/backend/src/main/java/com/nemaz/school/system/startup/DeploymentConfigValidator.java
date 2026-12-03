@@ -78,6 +78,11 @@ public final class DeploymentConfigValidator {
 	private static final Set<String> KNOWN_SAFEGUARDING_KEYS = Set.of("ZpMvTuBbu45fW1DPsfAjLbkM70qGZACjbSFvt31V1WE=",
 			"3XW2ygDFVBin17tAEfBguxoWYqoElaHNMzBdJ/X10Lc=");
 
+	// t1 report cards (M41)
+	/** The development and test keys of document verification (they are in the repository): never deployed. */
+	private static final Set<String> KNOWN_DOCUMENT_KEYS = Set.of("x1l1x5VjNm5oXdT6PVQFGnla71+NwAxCmhWTj99XH+A=",
+			"RW7BKlaJTn9pwXpGtPjKlxFpM9j80jHrNfJRvPtUyFw=", "Y2RCKlWItVa8zFy8QRdfHOc6mCiKu6YU8UEe1uJXjXU=");
+
 	/** The development and test keys of the attendance QR check-in (they are in the repository): never deployed. */
 	private static final Set<String> KNOWN_ATTENDANCE_KEYS = Set.of("Hf9wPtZqZ8P5OV7B9Mok7tIpN72WnK1OVDcjtLwgMRA=",
 			"6hFNRriTkGy3V2iYiHYqwAjOttPd7WiG+Iymfduxxlg=", "7e+HlmBvZ51mlWtawaTop83ghsWRxYWjkpvTtcRRrFQ=",
@@ -146,6 +151,8 @@ public final class DeploymentConfigValidator {
 				webForwardedIpSecret();
 				safeguardingKeys();
 				attendanceSecrets();
+				// t1 report cards (M41)
+				documentSecrets();
 				providers();
 				invitations();
 				storage();
@@ -418,6 +425,39 @@ public final class DeploymentConfigValidator {
 		}
 		else {
 			randomKey("SCHOOL_ATTENDANCE_SECRETS_QR_KEY", qr);
+		}
+	}
+
+	// t1 report cards (M41)
+	/**
+	 * The keys of document verification (M41). The module ships switched off, so none is required; but a configured key must be
+	 * random, 32 bytes and not one from the repository, the active one among them, and the address printed in the QR codes an
+	 * https one that is not this machine. Values are never echoed.
+	 */
+	private void documentSecrets() {
+		String active = text("school.documents.secrets.active-key-id");
+		Map<String, String> keys = keyMap("school.documents.secrets.keys");
+		if (active == null && keys.isEmpty()) {
+			return;
+		}
+		if (active == null || !keys.containsKey(active)) {
+			problem("SCHOOL_DOCUMENTS_SECRETS_ACTIVE_KEY_ID", "must name one of the configured SCHOOL_DOCUMENTS_SECRETS_KEYS_*");
+		}
+		for (Map.Entry<String, String> entry : keys.entrySet()) {
+			String name = "SCHOOL_DOCUMENTS_SECRETS_KEYS_" + entry.getKey().toUpperCase(Locale.ROOT);
+			if (!SAFEGUARDING_KEY_ID.matcher(entry.getKey()).matches()) {
+				problem("SCHOOL_DOCUMENTS_SECRETS_KEYS", "has a key id that is not valid (letters, digits, _ and -)");
+			}
+			else if (KNOWN_DOCUMENT_KEYS.contains(entry.getValue())) {
+				problem(name, "is a development or test key that ships in the repository; generate a random one");
+			}
+			else {
+				randomKey(name, entry.getValue());
+			}
+		}
+		String base = text("school.documents.verify-base-url");
+		if (base == null || !base.startsWith("https://") || hasLoopbackHost(List.of(nullToEmpty(hostOf(base))))) {
+			problem("SCHOOL_DOCUMENTS_VERIFY_BASE_URL", "must be the public https:// address of the web application");
 		}
 	}
 

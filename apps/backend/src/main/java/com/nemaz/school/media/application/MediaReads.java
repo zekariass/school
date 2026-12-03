@@ -178,7 +178,7 @@ public class MediaReads {
 	public List<PurposeLimits> policies() {
 		List<PurposeLimits> result = new java.util.ArrayList<>();
 		for (MediaPurpose purpose : MediaPurpose.values()) {
-			if (this.policies.supported().contains(purpose)) {
+			if (this.policies.find(purpose).filter(MediaPurposePolicy::acceptsUploads).isPresent()) {
 				PurposeRules.Rule rule = PurposeRules.of(purpose);
 				result.add(new PurposeLimits(purpose, List.copyOf(rule.contexts()),
 						new LinkedHashMap<>(rule.maxBytesByMimeType())));

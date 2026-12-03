@@ -136,3 +136,16 @@ on conflict (code) do update
       description = excluded.description,
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- t1 report cards (M41): to the student and their guardians; the school's name only, never the kind of document, a child or a mark
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('SCHOOL_DOCUMENT_ISSUED', 'LEARNING', '{IN_APP,PUSH}', false, true, 'A school issued a document (a report card or transcript, new or replacing one) for the student (the school''s name only, never a mark, a rank or the child''s name)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;

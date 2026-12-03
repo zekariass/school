@@ -50,6 +50,13 @@ school:
       keys:
         dev: Hf9wPtZqZ8P5OV7B9Mok7tIpN72WnK1OVDcjtLwgMRA=
       qr-key: 6hFNRriTkGy3V2iYiHYqwAjOttPd7WiG+Iymfduxxlg=
+  documents:
+    secrets:
+      # DEVELOPMENT KEY, not a secret: it is in the repository, so a deployed profile refuses it (DeploymentConfigValidator).
+      active-key-id: dev
+      keys:
+        dev: x1l1x5VjNm5oXdT6PVQFGnla71+NwAxCmhWTj99XH+A=
+    verify-base-url: ${SCHOOL_DOCUMENTS_VERIFY_BASE_URL:http://localhost:3100}
   media:
     scanner:
       # "none" (default): every document is clean, nothing to start. To scan locally: npm run infra:up:scan (starts the optional

@@ -3265,6 +3265,14 @@ create table transcripts (                       -- cumulative record across yea
 - `grading_schemes.rounding_places` (0 to 2, default 2) and `rounding_mode` (`HALF_UP`, `HALF_EVEN`, `CEILING`, `FLOOR`, default `HALF_UP`): applied once at the end of a plan's computation of a period score and of a period average.
 - Settings (module `grading`): `grading.marklist_approval_required` (false), `grading.rank.visibility` (`NONE`; a COUNTRY row for the seeded Ethiopia says `OWN`), `grading.rank.requires_all_subjects` (true), `grading.rank.grade_enabled` (false), `grading.pass_percent` (50). Permission `school.grading.approve`. Notification type `RESULT_AMENDED`. The `report_jobs` types of this section are not built (U-34 is open): the CSV exports are synchronous.
 
+**As built (M41, backend, the report cards migration and the seed `R__85_document_templates.sql`).** Built: `report_card_templates`, `school_documents`, `transcript_counters`, `transcript_requests`. Differences from the DDL above:
+- `report_cards` and `transcripts` are **one table**, `school_documents` (`document_type` REPORT_CARD or TRANSCRIPT, with CHECKs for the columns of each kind): the verification lookup, the media policy, the immutability trigger, erasure and retention are then written once. `transcripts.scope`, `from_year_id` and `to_year_id` are not columns (the years are in the snapshot); `requested_by` lives in `transcript_requests`; `transcript_no` is `serial_no`, numbered per school by `transcript_counters` (numbers of cancelled preparations are not reused).
+- `snapshot` is `text` (checked `is json object`), not `jsonb`, so that `content_sha256` covers exactly the stored bytes. Added: `language_code`, `pdf_sha256`, `verification_key_id`, `prepared_by`/`prepared_at` (`issued_by` of the design), `signer_name`, `issued_on` (the school-local date the public check answers), `ended_at`/`ended_by`/`end_reason_code`, `replaces_id` (instead of `replaced_by`), status `PENDING_SIGNATURE` and `CANCELLED`.
+- `verification_hash` is `HMAC-SHA256` of the token under a configured key and is null until issue.
+- The trigger `tr_school_documents_immutable` refuses every change of what a document says, writes the issue values once, moves the status only forward and refuses DELETE outside a retention or erasure transaction.
+- `report_card_templates` has no `school_id` (schools do not write templates yet); it has `code`, `document_type`, `country_code` (null: generic).
+- Not built: `report_jobs` types (U-34), `fees.hold_records_on_arrears`, school contact columns for P.O. box and fax (they are school settings, `reportcards.contact_*`).
+
 ### 4.33 Question banks & secure online exams (P2)
 
 *Added 26 November 2026 (D23–D24). Spec §134.4.* The shared quiz engine (§4.22) keeps its tables. A **bank** is a reusable pool of questions organised by subject and grade; a quiz **copies** the questions it uses, so editing a bank later never changes an exam that was already taken.

@@ -133,6 +133,17 @@ public class Media extends BaseEntity {
 	}
 
 	/**
+	 * t1 report cards (M41): a document the platform generated itself, READY at once. No client byte is in it, so there is nothing
+	 * to scan; {@code scannedBy} says why. Only {@code DefaultMediaService.storeGenerated} calls this.
+	 */
+	public void generated(Instant at) {
+		this.status = MediaStatus.READY;
+		this.uploadedAt = at;
+		this.scannedAt = at;
+		this.scannedBy = "generated";
+	}
+
+	/**
 	 * Waiting for or in the malware scan. {@code leaseUntil} is when another worker may take over (the current one crashed) and,
 	 * after an error, when the next attempt is due.
 	 */

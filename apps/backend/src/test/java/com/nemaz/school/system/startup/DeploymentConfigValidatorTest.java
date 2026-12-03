@@ -515,6 +515,33 @@ class DeploymentConfigValidatorTest {
 			.doesNotContain("password=school");
 	}
 
+	// ------------------------------------------------ t1 report cards (M41): document verification keys
+
+	@Test
+	void theDocumentKeysAreOptionalButAConfiguredKeyMustBeARealOne() {
+		// nothing configured: the module ships switched off, so a deployment without it starts
+		assertThat(problems("prod", (env) -> {
+		})).isEmpty();
+		String fresh = java.util.Base64.getEncoder().encodeToString("0123456789abcdefghijklmnopqrstuv".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+		Consumer<MockEnvironment> configured = (env) -> {
+			env.setProperty("school.documents.secrets.active-key-id", "k1");
+			env.setProperty("school.documents.secrets.keys.k1", fresh);
+			env.setProperty("school.documents.verify-base-url", "https://app.school.example");
+		};
+		assertThat(problems("prod", configured)).isEmpty();
+		// application-local.yaml and application-test.yaml
+		for (String key : new String[] { "x1l1x5VjNm5oXdT6PVQFGnla71+NwAxCmhWTj99XH+A=",
+				"RW7BKlaJTn9pwXpGtPjKlxFpM9j80jHrNfJRvPtUyFw=", "Y2RCKlWItVa8zFy8QRdfHOc6mCiKu6YU8UEe1uJXjXU=" }) {
+			List<String> problems = problems("prod", configured.andThen((env) -> env.setProperty("school.documents.secrets.keys.k1", key)));
+			assertSingleProblem(problems, "SCHOOL_DOCUMENTS_SECRETS_KEYS_K1 is a development or test key");
+			assertThat(problems.getFirst()).doesNotContain(key);
+		}
+		assertSingleProblem(problems("staging", configured.andThen((env) -> env.setProperty("school.documents.secrets.active-key-id", "k9"))),
+				"SCHOOL_DOCUMENTS_SECRETS_ACTIVE_KEY_ID must name");
+		assertSingleProblem(problems("prod", configured.andThen((env) -> env.setProperty("school.documents.verify-base-url", "http://localhost:3100"))),
+				"SCHOOL_DOCUMENTS_VERIFY_BASE_URL");
+	}
+
 	// ------------------------------------------------ attendance QR secrets (M7e)
 
 	@Test

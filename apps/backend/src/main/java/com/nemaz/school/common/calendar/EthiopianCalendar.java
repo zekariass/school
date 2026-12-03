@@ -1,4 +1,4 @@
-package com.nemaz.school.imports.domain;
+package com.nemaz.school.common.calendar;
 
 import java.time.LocalDate;
 

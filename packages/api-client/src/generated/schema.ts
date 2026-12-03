@@ -402,6 +402,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Checks the token of a printed report card or transcript. PUBLIC: no sign-in and the caller is never looked at. The answer holds only the status (VALID, SUPERSEDED, REVOKED or UNKNOWN), the kind of document, the school's name and the date of issue: nothing about the student. An unknown and a malformed token both answer UNKNOWN. Limited per client address and per token start (429 reportcards.verify_rate_limited) */
+        post: operations["verifyDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{eventId}": {
         parameters: {
             query?: never;
@@ -5662,6 +5679,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/classes/{classId}/report-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Makes the report cards of a class and period from the published results (school.reportcards.issue), one answer per student: ISSUED, AWAITING_SIGNATURE (the school asks for a second person), ALREADY_ISSUED, ALREADY_PENDING, NO_PUBLISHED_RESULT or UNPRINTABLE_TEXT. Repeating changes nothing unless replace is true: then the new card supersedes the old one. 400 reportcards.period_invalid; 404 reportcards.class_not_found; 409 reportcards.nothing_to_issue; 429 reportcards.rate_limited; 503 reportcards.secrets_unavailable */
+        post: operations["issueReportCards"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/classes/{classId}/restore": {
         parameters: {
             query?: never;
@@ -6222,6 +6256,159 @@ export interface paths {
         get: operations["getSchoolRetentionPolicies"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The registry of documents, newest first (school.grading.read, school.reportcards.issue or .sign); no marks, no ranks */
+        get: operations["listSchoolDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/documents/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the caller may do with the school's documents, for staff menus (school.grading.read, school.reportcards.issue or .sign); a school without report cards answers enabled=false */
+        get: operations["getReportCardCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/documents/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The templates the school may use: its country's and the generic ones */
+        get: operations["listDocumentTemplates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One document of the registry. 404 reportcards.document_not_found */
+        get: operations["getSchoolDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/documents/{documentId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Drops a document that waits for its signature. 409 reportcards.document_status */
+        post: operations["cancelSchoolDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/documents/{documentId}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The document as it will print, watermarked and without a verification code, for the person who is about to approve it */
+        get: operations["previewSchoolDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/documents/{documentId}/print-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The values alone, to print onto pre-printed stationery (school.reportcards.issue, ISSUED only); offsetXMm and offsetYMm (-30 to 30) shift the page for a printer. It carries no verification code. 400 reportcards.offset_invalid */
+        get: operations["printSchoolDocumentData"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/documents/{documentId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revokes an issued or superseded document (school.reportcards.issue): its PDF is no longer served and its code answers REVOKED. 409 reportcards.document_status */
+        post: operations["revokeSchoolDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/documents/{documentId}/sign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The second person approves and issues a prepared document (school.reportcards.sign), never the preparer. 409 reportcards.signer_same_person / document_status / results_changed */
+        post: operations["signSchoolDocument"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8447,6 +8634,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/my-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The issued documents of the student; the PDF is opened with GET /media/{mediaId}/url. 404 reportcards.student_not_found */
+        get: operations["listMyDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/my-posts": {
         parameters: {
             query?: never;
@@ -8456,6 +8660,23 @@ export interface paths {
         };
         /** The caller's own posts and contributions in the school in every status (drafts, scheduled, pending approval, rejected, published, archived), newest first */
         get: operations["listMyPosts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/my-transcript-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The student's own requests, newest first */
+        get: operations["listMyTranscriptRequests"];
         put?: never;
         post?: never;
         delete?: never;
@@ -10780,6 +11001,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/students/{studentId}/transcripts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prepares a transcript of the school's own published results (school.reportcards.issue). It waits for the signature of a second person (POST .../documents/{id}/sign) before it is issued. 400 reportcards.year_invalid / replaces_invalid; 404 reportcards.student_not_found / request_not_found; 409 reportcards.nothing_to_issue; 422 reportcards.unprintable_text */
+        post: operations["prepareTranscript"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/students/{studentId}/withdraw": {
         parameters: {
             query?: never;
@@ -11353,6 +11591,41 @@ export interface paths {
         put?: never;
         /** Publish a DRAFT from effectiveFrom (a date in the school's zone: today or later, inside the academic year, later than the version it replaces). The version it replaces becomes SUPERSEDED and ends the day before; a published version never changes again. Tells the teachers of the version. 409 timetable.version_not_draft / version_empty / effective_in_past / effective_outside_year / effective_date_conflict / campus_scope_conflict */
         post: operations["publishTimetableVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/transcript-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The requests families made (school.reportcards.issue), newest first */
+        get: operations["listTranscriptRequests"];
+        put?: never;
+        /** A student or guardian asks the school for a transcript (one open request per student, 409 reportcards.request_exists) */
+        post: operations["requestTranscript"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/transcript-requests/{requestId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Declines an open request with a reason code (school.reportcards.issue). 404 reportcards.request_not_found */
+        post: operations["declineTranscriptRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -14724,6 +14997,11 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageSchoolDocument: {
+            items: components["schemas"]["SchoolDocument"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageSchoolResponse: {
             items: components["schemas"]["SchoolResponse"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -14776,6 +15054,11 @@ export interface components {
         };
         CursorPageTimelineItem: {
             items: components["schemas"]["TimelineItem"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTranscriptRequestItem: {
+            items: components["schemas"]["TranscriptRequestItem"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -14991,6 +15274,19 @@ export interface components {
             /** Format: uuid */
             schoolId?: string;
             title: string;
+        };
+        DocumentVerification: {
+            /** @enum {string} */
+            documentType?: "REPORT_CARD" | "TRANSCRIPT";
+            /** Format: date */
+            issuedOn?: string;
+            schoolName?: string;
+            /** @enum {string} */
+            status: "VALID" | "SUPERSEDED" | "REVOKED" | "UNKNOWN";
+        };
+        DocumentVerificationRequest: {
+            /** @description The token of the document's QR code */
+            token?: string;
         };
         EditMessageRequest: {
             body: string;
@@ -18108,6 +18404,21 @@ export interface components {
             /** Format: uuid */
             policyVersionId: string;
         };
+        MySchoolDocument: {
+            className?: string;
+            /** @enum {string} */
+            documentType: "REPORT_CARD" | "TRANSCRIPT";
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            issuedOn: string;
+            /** Format: uuid */
+            mediaId: string;
+            periodName?: string;
+            /** @enum {string} */
+            purpose?: "TRANSFER" | "STUDENT_COPY" | "SCHOLARSHIP" | "OTHER";
+            serialNo?: string;
+        };
         NotificationView: {
             body?: string;
             /** Format: date-time */
@@ -19869,6 +20180,37 @@ export interface components {
         RemoveConversationMemberRequest: {
             reason: string;
         };
+        ReportCardCapabilities: {
+            canIssue?: boolean;
+            canRead?: boolean;
+            canSign?: boolean;
+            enabled?: boolean;
+            languages: string[];
+            /** @description False while the server has no verification key or address configured: nothing can be issued */
+            readyToIssue?: boolean;
+            secondSignatureRequired?: boolean;
+        };
+        ReportCardIssueItem: {
+            /** Format: uuid */
+            documentId?: string;
+            /** @enum {string} */
+            outcome: "ISSUED" | "AWAITING_SIGNATURE" | "ALREADY_ISSUED" | "ALREADY_PENDING" | "NO_PUBLISHED_RESULT" | "UNPRINTABLE_TEXT";
+            /** Format: uuid */
+            studentId: string;
+        };
+        ReportCardIssueRequest: {
+            /** Format: uuid */
+            academicPeriodId: string;
+            language?: string;
+            /** @description Correct cards already issued: the new card supersedes the old one */
+            replace?: boolean;
+            studentIds?: string[];
+            /** Format: uuid */
+            templateId?: string;
+        };
+        ReportCardIssueResult: {
+            items: components["schemas"]["ReportCardIssueItem"][];
+        };
         ReportMessageRequest: {
             note?: string;
             /** @enum {string} */
@@ -20462,6 +20804,61 @@ export interface components {
             subjectUserId: string;
             /** @enum {string} */
             type: "EXPORT" | "ERASURE";
+        };
+        SchoolDocument: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** Format: uuid */
+            classId?: string;
+            className?: string;
+            /** @enum {string} */
+            documentType: "REPORT_CARD" | "TRANSCRIPT";
+            /** Format: date-time */
+            endedAt?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            issuedAt?: string;
+            /** Format: date */
+            issuedOn?: string;
+            language: string;
+            /**
+             * Format: uuid
+             * @description The PDF (GET /media/{id}/url); only while ISSUED
+             */
+            mediaId?: string;
+            periodName?: string;
+            /** Format: date-time */
+            preparedAt: string;
+            /** @description True when the caller prepared it, so they cannot sign it */
+            preparedByMe?: boolean;
+            /** @enum {string} */
+            purpose?: "TRANSFER" | "STUDENT_COPY" | "SCHOLARSHIP" | "OTHER";
+            /** Format: uuid */
+            replacesId?: string;
+            serialNo?: string;
+            /** @enum {string} */
+            status: "PENDING_SIGNATURE" | "ISSUED" | "SUPERSEDED" | "REVOKED" | "CANCELLED";
+            /** Format: uuid */
+            studentId: string;
+            studentName?: string;
+        };
+        SchoolDocumentRevokeRequest: {
+            /** @enum {string} */
+            reasonCode: "CORRECTION" | "ISSUED_IN_ERROR" | "FRAUD" | "OTHER";
+        };
+        SchoolDocumentTemplate: {
+            code: string;
+            /** @description Used when a request names no template */
+            defaultTemplate?: boolean;
+            /** @enum {string} */
+            documentType: "REPORT_CARD" | "TRANSCRIPT";
+            /** Format: uuid */
+            id: string;
+            name: string;
+            showsRank?: boolean;
+            /** Format: int32 */
+            version?: number;
         };
         SchoolLanguageResponse: {
             code: string;
@@ -22132,6 +22529,57 @@ export interface components {
             studentId: string;
             /** @enum {string} */
             type: "AWARD" | "REVERSAL" | "CORRECTION";
+        };
+        TranscriptPrepareRequest: {
+            /** @description The academic years to include; absent = every year with published results */
+            academicYearIds?: string[];
+            language?: string;
+            /** @enum {string} */
+            purpose: "TRANSFER" | "STUDENT_COPY" | "SCHOLARSHIP" | "OTHER";
+            /**
+             * Format: uuid
+             * @description An issued transcript of the same student that the new one supersedes
+             */
+            replacesDocumentId?: string;
+            /**
+             * Format: uuid
+             * @description A family's open transcript request this transcript answers
+             */
+            requestId?: string;
+            /** Format: uuid */
+            templateId?: string;
+        };
+        TranscriptRequestCreate: {
+            /** @enum {string} */
+            purpose: "TRANSFER" | "STUDENT_COPY" | "SCHOLARSHIP" | "OTHER";
+            /**
+             * Format: uuid
+             * @description The child (guardians); absent for a student asking for themself
+             */
+            studentId?: string;
+        };
+        TranscriptRequestDecline: {
+            /** @enum {string} */
+            reasonCode: "NO_PUBLISHED_RESULTS" | "DUPLICATE" | "CONTACT_SCHOOL" | "OTHER";
+        };
+        TranscriptRequestItem: {
+            /** Format: date-time */
+            decidedAt?: string;
+            /** @enum {string} */
+            declineReason?: "NO_PUBLISHED_RESULTS" | "DUPLICATE" | "CONTACT_SCHOOL" | "OTHER";
+            /** Format: uuid */
+            documentId?: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            purpose: "TRANSFER" | "STUDENT_COPY" | "SCHOLARSHIP" | "OTHER";
+            /** Format: date-time */
+            requestedAt: string;
+            /** @enum {string} */
+            status: "OPEN" | "FULFILLED" | "DECLINED";
+            /** Format: uuid */
+            studentId: string;
+            studentName?: string;
         };
         /** @description A cached or fresh machine translation. Always labelled: machineTranslated is true */
         TranslationView: {
@@ -23952,6 +24400,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GroupAdminView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    verifyDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentVerificationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentVerification"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -37082,6 +37563,42 @@ export interface operations {
             };
         };
     };
+    issueReportCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportCardIssueRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCardIssueResult"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     restoreClass: {
         parameters: {
             query?: never;
@@ -38363,6 +38880,306 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SchoolRetentionPolicies"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSchoolDocuments: {
+        parameters: {
+            query?: {
+                type?: "REPORT_CARD" | "TRANSCRIPT";
+                status?: "PENDING_SIGNATURE" | "ISSUED" | "SUPERSEDED" | "REVOKED" | "CANCELLED";
+                studentId?: string;
+                classId?: string;
+                academicPeriodId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageSchoolDocument"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getReportCardCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCardCapabilities"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listDocumentTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolDocumentTemplate"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSchoolDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolDocument"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelSchoolDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolDocument"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    previewSchoolDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    printSchoolDocumentData: {
+        parameters: {
+            query?: {
+                offsetXMm?: number;
+                offsetYMm?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    revokeSchoolDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolDocumentRevokeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolDocument"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    signSchoolDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolDocument"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -44185,6 +45002,39 @@ export interface operations {
             };
         };
     };
+    listMyDocuments: {
+        parameters: {
+            query?: {
+                studentId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MySchoolDocument"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listMyPosts: {
         parameters: {
             query?: {
@@ -44208,6 +45058,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursorPagePostView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listMyTranscriptRequests: {
+        parameters: {
+            query?: {
+                studentId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscriptRequestItem"][];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -50124,6 +51007,42 @@ export interface operations {
             };
         };
     };
+    prepareTranscript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranscriptPrepareRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolDocument"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     withdrawStudent: {
         parameters: {
             query?: never;
@@ -51834,6 +52753,112 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimetableVersion"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTranscriptRequests: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "FULFILLED" | "DECLINED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTranscriptRequestItem"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    requestTranscript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranscriptRequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscriptRequestItem"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    declineTranscriptRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranscriptRequestDecline"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscriptRequestItem"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

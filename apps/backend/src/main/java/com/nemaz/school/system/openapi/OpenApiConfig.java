@@ -38,7 +38,8 @@ public class OpenApiConfig {
 	/** Operations that need no access token (as configured in SecurityConfig). */
 	static final List<String> PUBLIC_PATHS = java.util.stream.Stream
 		.of(java.util.stream.Stream.of("/api/v1/meta"), java.util.Arrays.stream(SecurityConfig.PUBLIC_AUTH_ENDPOINTS),
-				java.util.Arrays.stream(SecurityConfig.PUBLIC_GET_ENDPOINTS))
+				java.util.Arrays.stream(SecurityConfig.PUBLIC_GET_ENDPOINTS),
+				java.util.Arrays.stream(SecurityConfig.PUBLIC_LOOKUP_ENDPOINTS))
 		.flatMap(java.util.function.Function.identity())
 		.toList();
 

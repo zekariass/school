@@ -61,6 +61,11 @@ services:
       # rotation slots: passed through only when set in .env
       SCHOOL_ATTENDANCE_SECRETS_KEYS_K2:
       SCHOOL_ATTENDANCE_SECRETS_KEYS_K3:
+      # report cards (M41): optional, passed through only when set in .env
+      SCHOOL_DOCUMENTS_SECRETS_ACTIVE_KEY_ID:
+      SCHOOL_DOCUMENTS_SECRETS_KEYS_K1:
+      SCHOOL_DOCUMENTS_SECRETS_KEYS_K2:
+      SCHOOL_DOCUMENTS_VERIFY_BASE_URL:
       SCHOOL_AUTH_JWT_ISSUER: ${SCHOOL_AUTH_JWT_ISSUER:-school-api}
       SCHOOL_AUTH_JWT_AUDIENCE: ${SCHOOL_AUTH_JWT_AUDIENCE:-school-apps}
       SCHOOL_SMS_PROVIDER: ${SCHOOL_SMS_PROVIDER:-}

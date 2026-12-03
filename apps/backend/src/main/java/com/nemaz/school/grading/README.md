@@ -85,7 +85,7 @@ A school without the flag answers 403 `grading.feature_disabled` (after the perm
 ## Not here (yet)
 
 Web and phone screens of banks and exams (M42 is backend only, below), the removal of evidence of results that were taken back (M16b), the link from a
-graded assignment (M17), report cards and transcripts (M41), and every web and phone screen. (Assessment plans, marklists, period results,
+graded assignment (M17), and every web and phone screen (M41 report cards are backend only, below). (Assessment plans, marklists, period results,
 ranking and amendments are M40, below, rules 15 to 20.)
 
 ## M40: assessment plans, marklists, period results, ranking and amendments
@@ -161,3 +161,9 @@ Rule sources: `docs/Database_Design.md` §4.33 ("As built (M42)"), `docs/Spec_Re
     time and signals, and for staff their banks and question ids (never content); erasure removes the student's attempts, signals and
     extra time. `GradingRetention` purges `EXAM_INTEGRITY_RECORDS` (signals and extra time) on its own shorter period.
 
+## M41: report cards and transcripts (what grading gives them)
+
+29. **Official documents (M41)** read results only through `grading.PublishedResults` (implemented by `PublishedResultsReader`): PUBLISHED
+    rows, one student at a time. Its standing answers the student's own competition rank by the rules of rule 18 **whatever the
+    school's rank visibility is** (owner decision D50 prints it on the transcript); a caller without such a decision asks
+    `familiesSeeRank` first. It is not an access check and must never feed a list.

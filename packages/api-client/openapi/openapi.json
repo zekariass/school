@@ -1333,6 +1333,46 @@
         "tags" : [ "messaging" ]
       }
     },
+    "/api/v1/documents/verify" : {
+      "post" : {
+        "operationId" : "verifyDocument",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DocumentVerificationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentVerification"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Checks the token of a printed report card or transcript. PUBLIC: no sign-in and the caller is never looked at. The answer holds only the status (VALID, SUPERSEDED, REVOKED or UNKNOWN), the kind of document, the school's name and the date of issue: nothing about the student. An unknown and a malformed token both answer UNKNOWN. Limited per client address and per token start (429 reportcards.verify_rate_limited)",
+        "tags" : [ "document-verification" ]
+      }
+    },
     "/api/v1/events/{eventId}" : {
       "delete" : {
         "operationId" : "deleteEvent",
@@ -20694,6 +20734,62 @@
         "tags" : [ "exams" ]
       }
     },
+    "/api/v1/schools/{schoolId}/classes/{classId}/report-cards" : {
+      "post" : {
+        "operationId" : "issueReportCards",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportCardIssueRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportCardIssueResult"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Makes the report cards of a class and period from the published results (school.reportcards.issue), one answer per student: ISSUED, AWAITING_SIGNATURE (the school asks for a second person), ALREADY_ISSUED, ALREADY_PENDING, NO_PUBLISHED_RESULT or UNPRINTABLE_TEXT. Repeating changes nothing unless replace is true: then the new card supersedes the old one. 400 reportcards.period_invalid; 404 reportcards.class_not_found; 409 reportcards.nothing_to_issue; 429 reportcards.rate_limited; 503 reportcards.secrets_unavailable",
+        "tags" : [ "report-cards" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/classes/{classId}/restore" : {
       "post" : {
         "operationId" : "restoreClass",
@@ -22725,6 +22821,484 @@
         },
         "summary" : "The retention period that applies to each data category for this school (its own policy, else its country's, else the platform's; none: never purged) and whether purges run. Read only: the platform sets policies. school.data_governance.manage",
         "tags" : [ "data-governance" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/documents" : {
+      "get" : {
+        "operationId" : "listSchoolDocuments",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "REPORT_CARD", "TRANSCRIPT" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PENDING_SIGNATURE", "ISSUED", "SUPERSEDED", "REVOKED", "CANCELLED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "classId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "academicPeriodId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageSchoolDocument"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The registry of documents, newest first (school.grading.read, school.reportcards.issue or .sign); no marks, no ranks",
+        "tags" : [ "report-cards" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/documents/capabilities" : {
+      "get" : {
+        "operationId" : "getReportCardCapabilities",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportCardCapabilities"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What the caller may do with the school's documents, for staff menus (school.grading.read, school.reportcards.issue or .sign); a school without report cards answers enabled=false",
+        "tags" : [ "report-cards" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/documents/templates" : {
+      "get" : {
+        "operationId" : "listDocumentTemplates",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SchoolDocumentTemplate"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The templates the school may use: its country's and the generic ones",
+        "tags" : [ "report-cards" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/documents/{documentId}" : {
+      "get" : {
+        "operationId" : "getSchoolDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolDocument"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One document of the registry. 404 reportcards.document_not_found",
+        "tags" : [ "report-cards" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/documents/{documentId}/cancel" : {
+      "post" : {
+        "operationId" : "cancelSchoolDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolDocument"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Drops a document that waits for its signature. 409 reportcards.document_status",
+        "tags" : [ "report-cards" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/documents/{documentId}/preview" : {
+      "get" : {
+        "operationId" : "previewSchoolDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The document as it will print, watermarked and without a verification code, for the person who is about to approve it",
+        "tags" : [ "report-cards" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/documents/{documentId}/print-data" : {
+      "get" : {
+        "operationId" : "printSchoolDocumentData",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "offsetXMm",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "float",
+            "default" : 0.0
+          }
+        }, {
+          "in" : "query",
+          "name" : "offsetYMm",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "float",
+            "default" : 0.0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The values alone, to print onto pre-printed stationery (school.reportcards.issue, ISSUED only); offsetXMm and offsetYMm (-30 to 30) shift the page for a printer. It carries no verification code. 400 reportcards.offset_invalid",
+        "tags" : [ "report-cards" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/documents/{documentId}/revoke" : {
+      "post" : {
+        "operationId" : "revokeSchoolDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SchoolDocumentRevokeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolDocument"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Revokes an issued or superseded document (school.reportcards.issue): its PDF is no longer served and its code answers REVOKED. 409 reportcards.document_status",
+        "tags" : [ "report-cards" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/documents/{documentId}/sign" : {
+      "post" : {
+        "operationId" : "signSchoolDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolDocument"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The second person approves and issues a prepared document (school.reportcards.sign), never the preparer. 409 reportcards.signer_same_person / document_status / results_changed",
+        "tags" : [ "report-cards" ]
       }
     },
     "/api/v1/schools/{schoolId}/events" : {
@@ -31532,6 +32106,55 @@
         "tags" : [ "moderation" ]
       }
     },
+    "/api/v1/schools/{schoolId}/my-documents" : {
+      "get" : {
+        "operationId" : "listMyDocuments",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MySchoolDocument"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The issued documents of the student; the PDF is opened with GET /media/{mediaId}/url. 404 reportcards.student_not_found",
+        "tags" : [ "report-cards" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/my-posts" : {
       "get" : {
         "operationId" : "listMyPosts",
@@ -31599,6 +32222,55 @@
         },
         "summary" : "The caller's own posts and contributions in the school in every status (drafts, scheduled, pending approval, rejected, published, archived), newest first",
         "tags" : [ "feed" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/my-transcript-requests" : {
+      "get" : {
+        "operationId" : "listMyTranscriptRequests",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TranscriptRequestItem"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The student's own requests, newest first",
+        "tags" : [ "report-cards" ]
       }
     },
     "/api/v1/schools/{schoolId}/point-categories" : {
@@ -40769,6 +41441,62 @@
         "tags" : [ "students" ]
       }
     },
+    "/api/v1/schools/{schoolId}/students/{studentId}/transcripts" : {
+      "post" : {
+        "operationId" : "prepareTranscript",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TranscriptPrepareRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolDocument"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Prepares a transcript of the school's own published results (school.reportcards.issue). It waits for the signature of a second person (POST .../documents/{id}/sign) before it is issued. 400 reportcards.year_invalid / replaces_invalid; 404 reportcards.student_not_found / request_not_found; 409 reportcards.nothing_to_issue; 422 reportcards.unprintable_text",
+        "tags" : [ "report-cards" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/students/{studentId}/withdraw" : {
       "post" : {
         "operationId" : "withdrawStudent",
@@ -43346,6 +44074,169 @@
         },
         "summary" : "Publish a DRAFT from effectiveFrom (a date in the school's zone: today or later, inside the academic year, later than the version it replaces). The version it replaces becomes SUPERSEDED and ends the day before; a published version never changes again. Tells the teachers of the version. 409 timetable.version_not_draft / version_empty / effective_in_past / effective_outside_year / effective_date_conflict / campus_scope_conflict",
         "tags" : [ "timetable" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/transcript-requests" : {
+      "get" : {
+        "operationId" : "listTranscriptRequests",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "FULFILLED", "DECLINED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageTranscriptRequestItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The requests families made (school.reportcards.issue), newest first",
+        "tags" : [ "report-cards" ]
+      },
+      "post" : {
+        "operationId" : "requestTranscript",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TranscriptRequestCreate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TranscriptRequestItem"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A student or guardian asks the school for a transcript (one open request per student, 409 reportcards.request_exists)",
+        "tags" : [ "report-cards" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/transcript-requests/{requestId}/decline" : {
+      "post" : {
+        "operationId" : "declineTranscriptRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "requestId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TranscriptRequestDecline"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TranscriptRequestItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Declines an open request with a reason code (school.reportcards.issue). 404 reportcards.request_not_found",
+        "tags" : [ "report-cards" ]
       }
     },
     "/api/v1/sync" : {
@@ -51933,6 +52824,22 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageSchoolDocument" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SchoolDocument"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageSchoolResponse" : {
         "type" : "object",
         "properties" : {
@@ -52100,6 +53007,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/TimelineItem"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageTranscriptRequestItem" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TranscriptRequestItem"
             }
           },
           "nextCursor" : {
@@ -52580,6 +53503,36 @@
           }
         },
         "required" : [ "id", "policyType", "title" ]
+      },
+      "DocumentVerification" : {
+        "type" : "object",
+        "properties" : {
+          "documentType" : {
+            "type" : "string",
+            "enum" : [ "REPORT_CARD", "TRANSCRIPT" ]
+          },
+          "issuedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "schoolName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "VALID", "SUPERSEDED", "REVOKED", "UNKNOWN" ]
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "DocumentVerificationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "description" : "The token of the document's QR code"
+          }
+        }
       },
       "EditMessageRequest" : {
         "type" : "object",
@@ -60053,6 +61006,41 @@
         },
         "required" : [ "decidedAt", "decision", "policyVersionId" ]
       },
+      "MySchoolDocument" : {
+        "type" : "object",
+        "properties" : {
+          "className" : {
+            "type" : "string"
+          },
+          "documentType" : {
+            "type" : "string",
+            "enum" : [ "REPORT_CARD", "TRANSCRIPT" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "issuedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "mediaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodName" : {
+            "type" : "string"
+          },
+          "purpose" : {
+            "type" : "string",
+            "enum" : [ "TRANSFER", "STUDENT_COPY", "SCHOLARSHIP", "OTHER" ]
+          },
+          "serialNo" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "documentType", "id", "issuedOn", "mediaId" ]
+      },
       "NotificationView" : {
         "type" : "object",
         "properties" : {
@@ -64444,6 +65432,99 @@
         },
         "required" : [ "reason" ]
       },
+      "ReportCardCapabilities" : {
+        "type" : "object",
+        "properties" : {
+          "canIssue" : {
+            "type" : "boolean"
+          },
+          "canRead" : {
+            "type" : "boolean"
+          },
+          "canSign" : {
+            "type" : "boolean"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "languages" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "readyToIssue" : {
+            "type" : "boolean",
+            "description" : "False while the server has no verification key or address configured: nothing can be issued"
+          },
+          "secondSignatureRequired" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "languages" ]
+      },
+      "ReportCardIssueItem" : {
+        "type" : "object",
+        "properties" : {
+          "documentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "outcome" : {
+            "type" : "string",
+            "enum" : [ "ISSUED", "AWAITING_SIGNATURE", "ALREADY_ISSUED", "ALREADY_PENDING", "NO_PUBLISHED_RESULT", "UNPRINTABLE_TEXT" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "outcome", "studentId" ]
+      },
+      "ReportCardIssueRequest" : {
+        "type" : "object",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "language" : {
+            "type" : "string",
+            "maxLength" : 8,
+            "minLength" : 0
+          },
+          "replace" : {
+            "type" : "boolean",
+            "description" : "Correct cards already issued: the new card supersedes the old one"
+          },
+          "studentIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          },
+          "templateId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "academicPeriodId" ]
+      },
+      "ReportCardIssueResult" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportCardIssueItem"
+            }
+          }
+        },
+        "required" : [ "items" ]
+      },
       "ReportMessageRequest" : {
         "type" : "object",
         "properties" : {
@@ -65819,6 +66900,125 @@
           }
         },
         "required" : [ "actingAs", "createdAt", "decision", "id", "requestedBy", "status", "subjectUserId", "type" ]
+      },
+      "SchoolDocument" : {
+        "type" : "object",
+        "properties" : {
+          "academicPeriodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "className" : {
+            "type" : "string"
+          },
+          "documentType" : {
+            "type" : "string",
+            "enum" : [ "REPORT_CARD", "TRANSCRIPT" ]
+          },
+          "endedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "issuedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "issuedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "mediaId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The PDF (GET /media/{id}/url); only while ISSUED"
+          },
+          "periodName" : {
+            "type" : "string"
+          },
+          "preparedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "preparedByMe" : {
+            "type" : "boolean",
+            "description" : "True when the caller prepared it, so they cannot sign it"
+          },
+          "purpose" : {
+            "type" : "string",
+            "enum" : [ "TRANSFER", "STUDENT_COPY", "SCHOLARSHIP", "OTHER" ]
+          },
+          "replacesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serialNo" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING_SIGNATURE", "ISSUED", "SUPERSEDED", "REVOKED", "CANCELLED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "documentType", "id", "language", "preparedAt", "status", "studentId" ]
+      },
+      "SchoolDocumentRevokeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "CORRECTION", "ISSUED_IN_ERROR", "FRAUD", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
+      },
+      "SchoolDocumentTemplate" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "defaultTemplate" : {
+            "type" : "boolean",
+            "description" : "Used when a request names no template"
+          },
+          "documentType" : {
+            "type" : "string",
+            "enum" : [ "REPORT_CARD", "TRANSCRIPT" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "showsRank" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "code", "documentType", "id", "name" ]
       },
       "SchoolLanguageResponse" : {
         "type" : "object",
@@ -69637,6 +70837,111 @@
           }
         },
         "required" : [ "categoryId", "context", "createdAt", "id", "polarity", "studentId", "type" ]
+      },
+      "TranscriptPrepareRequest" : {
+        "type" : "object",
+        "properties" : {
+          "academicYearIds" : {
+            "type" : "array",
+            "description" : "The academic years to include; absent = every year with published results",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 12,
+            "minItems" : 0
+          },
+          "language" : {
+            "type" : "string",
+            "maxLength" : 8,
+            "minLength" : 0
+          },
+          "purpose" : {
+            "type" : "string",
+            "enum" : [ "TRANSFER", "STUDENT_COPY", "SCHOLARSHIP", "OTHER" ]
+          },
+          "replacesDocumentId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "An issued transcript of the same student that the new one supersedes"
+          },
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "A family's open transcript request this transcript answers"
+          },
+          "templateId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "purpose" ]
+      },
+      "TranscriptRequestCreate" : {
+        "type" : "object",
+        "properties" : {
+          "purpose" : {
+            "type" : "string",
+            "enum" : [ "TRANSFER", "STUDENT_COPY", "SCHOLARSHIP", "OTHER" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The child (guardians); absent for a student asking for themself"
+          }
+        },
+        "required" : [ "purpose" ]
+      },
+      "TranscriptRequestDecline" : {
+        "type" : "object",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "NO_PUBLISHED_RESULTS", "DUPLICATE", "CONTACT_SCHOOL", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
+      },
+      "TranscriptRequestItem" : {
+        "type" : "object",
+        "properties" : {
+          "decidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "declineReason" : {
+            "type" : "string",
+            "enum" : [ "NO_PUBLISHED_RESULTS", "DUPLICATE", "CONTACT_SCHOOL", "OTHER" ]
+          },
+          "documentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "purpose" : {
+            "type" : "string",
+            "enum" : [ "TRANSFER", "STUDENT_COPY", "SCHOLARSHIP", "OTHER" ]
+          },
+          "requestedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "FULFILLED", "DECLINED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "purpose", "requestedAt", "status", "studentId" ]
       },
       "TranslationView" : {
         "type" : "object",
