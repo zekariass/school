@@ -15,6 +15,7 @@ import { ListingTab } from "./listing-tab";
 import { ProfileTab } from "./profile-tab";
 import { QualificationsTab } from "./qualifications-tab";
 import { ToneBadge } from "./shared";
+import { TeachingTab } from "./teaching-tab";
 import { VerificationTab } from "./verification-tab";
 
 /**
@@ -70,7 +71,7 @@ function ProfileArea({ userId }: { userId: string }) {
       ) : null}
       <Tabs defaultValue="profile">
         <TabsList aria-label={t("tabs.label")} className="h-auto w-full flex-wrap justify-start gap-1">
-          {(["profile", "qualifications", "verification", "listing"] as const).map((tab) => (
+          {(["profile", "teaching", "qualifications", "verification", "listing"] as const).map((tab) => (
             <TabsTrigger key={tab} value={tab} className="min-h-11 px-4">
               {t(`tabs.${tab}`)}
             </TabsTrigger>
@@ -78,6 +79,9 @@ function ProfileArea({ userId }: { userId: string }) {
         </TabsList>
         <TabsContent value="profile">
           <ProfileTab profile={data} />
+        </TabsContent>
+        <TabsContent value="teaching">
+          <TeachingTab profile={data} />
         </TabsContent>
         <TabsContent value="qualifications">
           <QualificationsTab profile={data} userId={userId} />

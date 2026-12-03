@@ -12,6 +12,11 @@ export type TutorQualificationRequest = S["TutorQualificationRequest"];
 export type TutorQualificationUpdate = S["TutorQualificationUpdateRequest"];
 export type TutorProfileUpdate = S["UpdateTutorProfileRequest"];
 export type TutorProfileCreate = S["CreateTutorProfileRequest"];
+export type TutorSubject = S["TutorSubjectView"];
+export type TutorDirectorySettingsUpdate = S["TutorDirectorySettingsRequest"];
+export type TutorLocationEntry = S["TutorLocationRequest"];
+export type TutorAvailabilitySlot = S["TutorAvailabilitySlotRequest"];
+export type TutorSubjectDetails = S["TutorSubjectDetailsRequest"];
 
 export type TutorReviewDetail = S["TutorReviewDetail"];
 export type TutorReviewDocument = S["TutorReviewDocumentView"];

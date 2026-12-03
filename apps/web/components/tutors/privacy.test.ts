@@ -20,6 +20,13 @@ const TUTOR_SIDE = [
   ["components", "tutors", "tutor-entry-card.tsx"],
   ["components", "tutors", "tutor-hub.tsx"],
   ["components", "tutors", "verification-tab.tsx"],
+  // M26: the tutor's directory settings and preview.
+  ["components", "tutors", "availability-card.tsx"],
+  ["components", "tutors", "curriculum-card.tsx"],
+  ["components", "tutors", "places-card.tsx"],
+  ["components", "tutors", "preview-card.tsx"],
+  ["components", "tutors", "settings-card.tsx"],
+  ["components", "tutors", "teaching-tab.tsx"],
   ["app", "[locale]", "(app)", "tutor", "page.tsx"],
 ].map((parts) => join(WEB, ...parts));
 
@@ -36,6 +43,7 @@ const LIB = [
   ["lib", "tutors", "queries.ts"],
   ["lib", "tutors", "view.ts"],
   ["lib", "tutors", "types.ts"],
+  ["lib", "tutors", "teaching.ts"],
 ].map((parts) => join(WEB, ...parts));
 
 const SCREENS = [...TUTOR_SIDE, ...REVIEW_SIDE, ...LIB];
@@ -130,7 +138,7 @@ describe("what is read here is not kept", () => {
     for (const call of calls(lists, "useInfiniteQuery")) expect(call).toMatch(/gcTime: REVIEW_LIST_GC_MS/);
     for (const path of TUTOR_SIDE.filter((p) => p.endsWith(".tsx"))) {
       const source = read(path);
-      for (const call of [...calls(source, "useQuery"), ...calls(source, "useInfiniteQuery")]) expect(call, name(path)).toMatch(/gcTime: TUTOR_GC_MS|staleTime/);
+      for (const call of [...calls(source, "useQuery"), ...calls(source, "useInfiniteQuery")]) expect(call, name(path)).toMatch(/gcTime: (TUTOR|DIRECTORY)_GC_MS|staleTime/);
     }
   });
 
