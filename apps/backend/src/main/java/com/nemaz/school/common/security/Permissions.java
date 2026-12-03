@@ -179,6 +179,14 @@ public final class Permissions {
 	 */
 	public static final String PLATFORM_TUTORS_REVIEW = "platform.tutors.review";
 
+	// t0 tutor requirements
+
+	/**
+	 * Configure what a country asks of a tutor (owner decision D51): whether each verification requirement is mandatory and the order
+	 * they are listed in. Platform administrators only: moderators review tutors, they do not set the rules they review against.
+	 */
+	public static final String PLATFORM_TUTOR_REQUIREMENTS_MANAGE = "platform.tutor_requirements.manage";
+
 	// t2 timetable (M37a)
 
 	/**
@@ -312,7 +320,9 @@ public final class Permissions {
 			// t1 marklists (M40)
 			SCHOOL_GRADING_APPROVE,
 			// t2 idcards (M35)
-			SCHOOL_IDCARDS_MANAGE);
+			SCHOOL_IDCARDS_MANAGE,
+			// t0 tutor requirements
+			PLATFORM_TUTOR_REQUIREMENTS_MANAGE);
 
 	private Permissions() {
 	}
