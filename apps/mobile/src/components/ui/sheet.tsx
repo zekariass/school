@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
@@ -13,6 +13,8 @@ export interface SheetProps {
   onClose: () => void;
   /** Heading of the sheet (also its accessible name). */
   title?: string;
+  /** The sheet holds text fields near its bottom: on iOS it moves above the keyboard. */
+  avoidKeyboard?: boolean;
   children: ReactNode;
 }
 
@@ -20,7 +22,7 @@ export interface SheetProps {
  * A bottom sheet: dims the screen, slides up (or fades with "reduce motion"), closes with the backdrop, the
  * system back gesture or the close button. Content scrolls when it is taller than 85% of the screen.
  */
-export function Sheet({ visible, onClose, title, children }: SheetProps) {
+export function Sheet({ visible, onClose, title, avoidKeyboard = false, children }: SheetProps) {
   const t = useTranslations();
   const { colors, radii, spacing } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -34,7 +36,7 @@ export function Sheet({ visible, onClose, title, children }: SheetProps) {
       animationType={reduceMotion ? 'fade' : 'slide'}
       onRequestClose={onClose}
       supportedOrientations={['portrait', 'landscape']}>
-      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+      <KeyboardAvoidingView enabled={avoidKeyboard} behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.cancel')}
@@ -45,6 +47,7 @@ export function Sheet({ visible, onClose, title, children }: SheetProps) {
           accessibilityViewIsModal
           style={{
             maxHeight: height * 0.85,
+            flexShrink: avoidKeyboard ? 1 : undefined,
             backgroundColor: colors.background,
             borderTopLeftRadius: radii['2xl'],
             borderTopRightRadius: radii['2xl'],
@@ -63,7 +66,7 @@ export function Sheet({ visible, onClose, title, children }: SheetProps) {
             {children}
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
