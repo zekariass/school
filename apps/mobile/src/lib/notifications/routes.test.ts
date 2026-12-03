@@ -57,6 +57,20 @@ describe('routeForPath', () => {
       expect(routeForPath(`/portfolio/items/${itemId}`, HOME, { schoolId, title: 'My secret drawing', body: 'x' })).toBe(`/portfolio/item/${itemId}?schoolId=${schoolId}`);
     });
   });
+  describe('the published results', () => {
+    const schoolId = '0192f8a0-1111-7000-8000-000000000001';
+    it('opens the results screen for a signed-in role, with the school when the push names it', () => {
+      expect(routeForPath('/grades', '/(student)/home')).toBe('/grading/results');
+      expect(routeForPath('/grades', '/(guardian)/home', { schoolId })).toBe(`/grading/results?schoolId=${schoolId}`);
+      expect(routeForPath('/grades', '/(guardian)/home', { body: { schoolId } })).toBe(`/grading/results?schoolId=${schoolId}`);
+    });
+    it('follows nothing else', () => {
+      expect(routeForPath('/grades', null)).toBeNull();
+      expect(routeForPath('/grades/abc', '/(student)/home')).toBeNull();
+      expect(routeForPath('/grades', '/(student)/home', { schoolId: '../x', studentId: schoolId })).toBe('/grading/results');
+    });
+  });
+
   describe('the assignments', () => {
     const assignmentId = '7e1d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed';
     const schoolId = '3a9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed';

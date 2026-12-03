@@ -11,6 +11,7 @@ import { ActionTiles } from '@/components/action-tiles';
 import { ScreenBand } from '@/components/band';
 import { ProblemBanner } from '@/components/problem-banner';
 import { useChildHasAssignments } from '@/components/assignments/entries';
+import { useChildHasResults } from '@/components/grading/entries';
 import { useChildHasTimetable } from '@/components/timetable/entries';
 import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
 import { useMyChildren } from '@/lib/family/queries';
@@ -34,6 +35,7 @@ export default function ChildPoints() {
   const child = children.data?.children.find((candidate) => candidate.studentId === studentId);
   const hasTimetable = useChildHasTimetable(child);
   const hasAssignments = useChildHasAssignments(child);
+  const hasResults = useChildHasResults(child);
 
   async function refresh() {
     setRefreshing(true);
@@ -115,6 +117,18 @@ export default function ChildPoints() {
                   icon: { ios: 'checklist', android: 'assignment' } as const,
                   tone: 'warning' as const,
                   onPress: () => router.push({ pathname: '/assignments/child/[studentId]', params: { studentId: child.studentId } }),
+                },
+              ]
+            : []),
+          // The child's published results: only when the link allows academics and a school of the child has grading on.
+          ...(hasResults
+            ? [
+                {
+                  key: 'results',
+                  label: t('mobile.grading.child.open', { name: firstName }),
+                  icon: { ios: 'graduationcap', android: 'school' } as const,
+                  tone: 'info' as const,
+                  onPress: () => router.push({ pathname: '/grading/results', params: { studentId: child.studentId } }),
                 },
               ]
             : []),

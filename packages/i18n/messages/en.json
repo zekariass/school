@@ -3035,6 +3035,67 @@
         "takeBackTitle": "Take back the mark for {name}?",
         "takeBackBody": "The student can hand in work again."
       }
+    },
+    "grading": {
+      "entry": {
+        "title": "My results",
+        "body": "The results your teachers have published."
+      },
+      "child": {
+        "open": "{name}'s results"
+      },
+      "offline": {
+        "title": "You need a connection",
+        "body": "Marks are not kept on the phone. Connect to the internet to see them."
+      },
+      "gone": {
+        "title": "Not available",
+        "body": "This is not available to you."
+      },
+      "tryAgain": "Please try again.",
+      "more": "Show more",
+      "teacher": {
+        "open": "Marks",
+        "title": "Marks",
+        "assessment": "Assessment",
+        "webNote": "Creating assessments, period grades and marklists is done on the web.",
+        "empty": "No assessments yet. Create them on the web.",
+        "readOnly": "You cannot change these marks now.",
+        "editHint": "Opens the mark of this student.",
+        "save": "Save",
+        "saveNext": "Save and go to the next student",
+        "nothingToSave": "There is nothing to save.",
+        "offlineSave": "No connection. Nothing was saved. Keep this open and try again.",
+        "offlinePublish": "No connection. Nothing was published.",
+        "discardTitle": "Discard what you typed?",
+        "discardBody": "This mark has not been saved.",
+        "keepEditing": "Keep editing",
+        "discard": "Discard"
+      }
+    },
+    "quizzes": {
+      "entry": {
+        "title": "Quizzes",
+        "body": "Quizzes your teachers have given to your classes."
+      },
+      "offline": {
+        "title": "You need a connection",
+        "body": "A quiz is taken online and nothing of it is kept on the phone.",
+        "start": "No connection. The quiz was not started.",
+        "submit": "No connection. Your quiz was not handed in."
+      },
+      "gone": {
+        "title": "Not available",
+        "body": "This quiz is not available to you."
+      },
+      "attempt": {
+        "offline": "No connection. Your answers are not saved until you are back online. Keep this screen open.",
+        "leaveBody": "If you leave now, the answers that were not saved are lost.",
+        "stay": "Stay",
+        "leave": "Leave anyway"
+      },
+      "tryAgain": "Please try again.",
+      "more": "Show more"
     }
   },
   "schoolPicker": {
