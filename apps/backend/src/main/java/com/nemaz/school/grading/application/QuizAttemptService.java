@@ -24,14 +24,11 @@ import com.nemaz.school.common.tx.AdvisoryLocks;
 import com.nemaz.school.grading.application.GradingModels.AssessmentStatus;
 import com.nemaz.school.grading.application.QuizModels.AttemptStatus;
 import com.nemaz.school.grading.application.QuizPaperModels.CardState;
-import com.nemaz.school.grading.application.QuizPaperModels.PaperAnswer;
-import com.nemaz.school.grading.application.QuizPaperModels.PaperAnswerEntry;
 import com.nemaz.school.grading.application.QuizPaperModels.PaperAttempt;
 import com.nemaz.school.grading.application.QuizPaperModels.PaperCard;
 import com.nemaz.school.grading.application.QuizPaperModels.PaperSaveRequest;
 import com.nemaz.school.grading.application.QuizPaperModels.PaperSaved;
 import com.nemaz.school.grading.application.QuizPaperModels.PaperStartRequest;
-import com.nemaz.school.grading.application.QuizPaperQueries.Definition;
 import com.nemaz.school.grading.application.QuizRows.AttemptRow;
 import com.nemaz.school.grading.application.QuizRows.QuizRow;
 
@@ -75,11 +72,14 @@ public class QuizAttemptService {
 
 	private final QuizAttemptFinalizer finalizer;
 
+	private final QuizAnswerWriter writer;
+
 	private final Clock clock;
 
 	private final Duration grace;
 
-	QuizAttemptService(JdbcClient jdbc, AuditLog audit, GradingAccess access, QuizRows rows, QuizPaperQueries paper, QuizAttemptFinalizer finalizer, Clock clock,
+	QuizAttemptService(JdbcClient jdbc, AuditLog audit, GradingAccess access, QuizRows rows, QuizPaperQueries paper, QuizAttemptFinalizer finalizer,
+			QuizAnswerWriter writer, Clock clock,
 			@Value("${school.quizzes.submit-grace-seconds:5}") long graceSeconds) {
 		this.jdbc = jdbc;
 		this.audit = audit;
@@ -87,6 +87,7 @@ public class QuizAttemptService {
 		this.rows = rows;
 		this.paper = paper;
 		this.finalizer = finalizer;
+		this.writer = writer;
 		this.clock = clock;
 		this.grace = Duration.ofSeconds(Math.max(0, graceSeconds));
 	}
@@ -109,7 +110,9 @@ public class QuizAttemptService {
 		StringBuilder sql = new StringBuilder("select " + QuizRows.QUIZ_COLUMNS + ", a.class_id, a.subject_id, a.status as assessment_status, s.name as subject_name "
 				+ "from quizzes q join assessments a on a.quiz_id = q.id and a.school_id = q.school_id left join subjects s on s.id = a.subject_id "
 				+ "where q.school_id = :school and q.status = 'PUBLISHED' and exists (select 1 from class_students cs where cs.class_id = a.class_id "
-				+ "and cs.student_id = :child" + (student ? " and cs.status = 'ACTIVE'" : "") + ")" + (student ? "" : " and a.status = 'PUBLISHED'"));
+				+ "and cs.student_id = :child" + (student ? " and cs.status = 'ACTIVE'" : "") + ")" + (student ? "" : " and a.status = 'PUBLISHED'")
+				// t1 exams (M42): a quiz with a sitting is listed by the exam endpoints; here only once its marks are published (for the review)
+				+ " and (a.status = 'PUBLISHED' or not exists (select 1 from exam_sittings es where es.quiz_id = q.id and es.status = 'SCHEDULED'))");
 		Map<String, Object> params = new HashMap<>();
 		params.put("school", schoolId);
 		params.put("child", child);
@@ -248,32 +251,12 @@ public class QuizAttemptService {
 		if (request.clientOpId().equals(attempt.lastOpId())) {
 			return new PaperSaved(0, true, now, attempt.effectiveDeadline(seat.quiz()));
 		}
-		Map<UUID, Definition> definitions = this.paper.definitions(quizId);
-		Map<UUID, PaperAnswer> cleaned = new HashMap<>();
-		for (PaperAnswerEntry e : request.answers()) {
-			Definition d = definitions.get(e.questionId());
-			if (d == null || cleaned.containsKey(e.questionId())) {
-				throw ApiException.badRequest("quiz.question_invalid");
-			}
-			cleaned.put(e.questionId(), QuizGrader.cleanAnswer(d.type(), d.stored().options(), d.stored().targets(), e.answer()));
-		}
-		for (Map.Entry<UUID, PaperAnswer> e : cleaned.entrySet()) {
-			this.jdbc.sql("""
-					insert into quiz_attempt_answers (attempt_id, question_id, school_id, answer, answered_at)
-					values (:attempt, :question, :school, cast(:answer as jsonb), :at)
-					on conflict (attempt_id, question_id) do update set answer = excluded.answer, answered_at = excluded.answered_at""")
-				.param("attempt", attemptId)
-				.param("question", e.getKey())
-				.param("school", schoolId)
-				.param("answer", this.rows.storeAnswer(e.getValue()))
-				.param("at", Timestamp.from(now))
-				.update();
-		}
+		int saved = this.writer.write(quizId, attemptId, schoolId, request.answers(), now);
 		this.jdbc.sql("update quiz_attempts set last_op_id = :op, updated_at = now(), version = version + 1 where id = :id")
 			.param("op", request.clientOpId())
 			.param("id", attemptId)
 			.update();
-		return new PaperSaved(cleaned.size(), false, now, attempt.effectiveDeadline(seat.quiz()));
+		return new PaperSaved(saved, false, now, attempt.effectiveDeadline(seat.quiz()));
 	}
 
 	@Transactional(noRollbackFor = ApiException.class)
@@ -346,7 +329,9 @@ public class QuizAttemptService {
 		this.jdbc.sql("select " + QuizRows.QUIZ_COLUMNS + ", a.class_id, a.id as assessment_id, a.status as assessment_status "
 				+ "from quizzes q join assessments a on a.quiz_id = q.id and a.school_id = q.school_id "
 				+ "where q.id = :quiz and q.school_id = :school and q.status = 'PUBLISHED' and exists (select 1 from class_students cs "
-				+ "where cs.class_id = a.class_id and cs.student_id = :student and cs.status = 'ACTIVE')")
+				+ "where cs.class_id = a.class_id and cs.student_id = :student and cs.status = 'ACTIVE') "
+				// t1 exams (M42): an exam is started, answered and handed in only through ExamAttemptService (access code, network, device)
+				+ "and not exists (select 1 from exam_sittings es where es.quiz_id = q.id and es.status = 'SCHEDULED')")
 			.param("quiz", quizId)
 			.param("school", schoolId)
 			.param("student", user.userId())

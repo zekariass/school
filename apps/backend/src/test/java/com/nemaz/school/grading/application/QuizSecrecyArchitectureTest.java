@@ -18,6 +18,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import com.nemaz.school.grading.api.ExamAttemptController;
 import com.nemaz.school.grading.api.QuizAttemptController;
 import com.nemaz.school.grading.api.QuizController;
 import org.junit.jupiter.api.Test;
@@ -240,6 +241,101 @@ class QuizSecrecyArchitectureTest {
 		}
 	}
 
+	// --- the exam door (M42) --------------------------------------------------------------------------------------------------
+
+	@Test
+	void theStudentExamControllerReturnsOnlyPaperRecords() {
+		assertThat(endpoints(ExamAttemptController.class).stream().map(Method::getName).toList())
+			.containsExactlyInAnyOrder("list", "start", "page", "save", "submit", "signals");
+		List<String> problems = new ArrayList<>();
+		Set<Class<?>> seen = new LinkedHashSet<>();
+		for (Method m : endpoints(ExamAttemptController.class)) {
+			for (Class<?> c : returned(m)) {
+				if (!c.getName().startsWith("com.nemaz")) {
+					continue;
+				}
+				seen.add(c);
+				if (!inModels(c, QuizPaperModels.class) && !inModels(c, ExamPaperModels.class) && !sharedEnum(c)
+						&& !c.getName().startsWith("com.nemaz.school.common")) {
+					problems.add(m.getName() + " returns " + c.getName() + ", which is not a paper record");
+				}
+				for (String p : propertiesOf(c)) {
+					if (forbidden(p)) {
+						problems.add(m.getName() + ": " + c.getSimpleName() + "." + p + " looks like part of an answer key");
+					}
+				}
+				if (c.isRecord()) {
+					for (RecordComponent rc : c.getRecordComponents()) {
+						if (opaque(rc.getGenericType())) {
+							problems.add(m.getName() + ": " + c.getSimpleName() + "." + rc.getName() + " is an opaque type, in which a key could hide");
+						}
+					}
+				}
+			}
+		}
+		assertThat(seen).contains(ExamPaperModels.ExamPage.class, ExamPaperModels.ExamSession.class, QuizPaperModels.PaperQuestion.class);
+		assertThat(problems).isEmpty();
+	}
+
+	@Test
+	void everyTypeOfExamPaperModelsIsFreeOfKeys() {
+		List<String> problems = new ArrayList<>();
+		for (Class<?> c : ExamPaperModels.class.getDeclaredClasses()) {
+			for (String p : propertiesOf(c)) {
+				if (forbidden(p)) {
+					problems.add(c.getSimpleName() + "." + p);
+				}
+			}
+			if (c.isRecord()) {
+				for (RecordComponent rc : c.getRecordComponents()) {
+					if (opaque(rc.getGenericType())) {
+						problems.add(c.getSimpleName() + "." + rc.getName() + " (opaque)");
+					}
+				}
+			}
+		}
+		assertThat(problems).isEmpty();
+	}
+
+	@Test
+	void theExamStudentsPathNeverNamesTheKeyAVerdictOrAGradeNorAStaffClass() throws IOException {
+		String controller = code("api/ExamAttemptController.java");
+		assertThat(controller).doesNotContain("KeyedQueries").doesNotContain("QuizAnswerKey").doesNotContain("QuizModels")
+			.doesNotContain("BankModels").doesNotContain("ExamModels").doesNotContain("QuizGrader");
+		for (String file : List.of("application/ExamAttemptService.java", "application/ExamPaperModels.java", "application/ExamSittings.java",
+				"application/QuizAnswerWriter.java")) {
+			String text = code(file);
+			assertThat(KEY_COLUMNS.matcher(text).find()).as(file + " must not name the key, a verdict or a grade").isFalse();
+			assertThat(text).as(file).doesNotContain("KeyedQueries").doesNotContain("QuizAnswerKey").doesNotContain("QuizGrader.grade")
+				.doesNotContain("BankModels").doesNotContain("bank_questions");
+		}
+	}
+
+	/** Signals are evidence for a conversation, never a penalty: nothing that gives points or marks reads them. */
+	@Test
+	void noScoringClassReadsTheIntegritySignals() throws IOException {
+		for (String file : List.of("application/QuizAttemptFinalizer.java", "application/QuizGrader.java", "application/QuizAttemptGrading.java",
+				"application/ResultService.java", "application/PeriodGradeService.java", "application/PeriodResultService.java")) {
+			assertThat(code(file)).as(file).doesNotContain("quiz_attempt_events").doesNotContain("ExamSittings").doesNotContain("SignalType");
+		}
+	}
+
+	/** Bank tables are read by the bank classes, the composer and data governance only. */
+	@Test
+	void bankQuestionsAreReadByTheBankClassesOnly() throws IOException {
+		List<String> readers = new ArrayList<>();
+		try (Stream<Path> files = Files.walk(Path.of(BASE))) {
+			for (Path p : files.filter((f) -> f.toString().endsWith(".java")).toList()) {
+				String text = Files.readString(p).replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)//.*$", "");
+				if (Pattern.compile("(from|into|update|join)\\s+bank_questions").matcher(text).find()) {
+					readers.add(p.getFileName().toString());
+				}
+			}
+		}
+		assertThat(readers).containsExactlyInAnyOrder("BankKeyedQueries.java", "QuestionBankService.java", "ExamComposer.java", "BankQuestionTargetPolicy.java",
+				"BankTags.java", "GradingDataSubject.java");
+	}
+
 	// --- the sources ------------------------------------------------------------------------------------------------------------
 
 	private static String code(String file) throws IOException {
@@ -266,8 +362,10 @@ class QuizSecrecyArchitectureTest {
 		}
 		// the keyed queries read both; the authoring service writes them; the staff models, the released models, the staff attempt view and the
 		// review carry them in their records (the review only after its gates, see the test below); no other class names either
+		// M42 adds the bank's own staff classes: its keyed queries, its service, the staff records, the CSV reader and the composer (which copies)
 		assertThat(readers).as("classes of the grading module that name the key or the explanation").containsExactlyInAnyOrder("QuizKeyedQueries.java",
-				"QuizAuthoringService.java", "QuizModels.java", "QuizReleasedModels.java", "QuizReviewService.java", "QuizAttemptGrading.java");
+				"QuizAuthoringService.java", "QuizModels.java", "QuizReleasedModels.java", "QuizReviewService.java", "QuizAttemptGrading.java",
+				"BankKeyedQueries.java", "QuestionBankService.java", "BankModels.java", "BankImport.java", "ExamComposer.java");
 	}
 
 	@Test

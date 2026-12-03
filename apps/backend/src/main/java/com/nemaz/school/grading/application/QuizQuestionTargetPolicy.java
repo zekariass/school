@@ -26,20 +26,25 @@ class QuizQuestionTargetPolicy implements CurriculumTargetPolicy {
 
 	private final GradingAccess access;
 
-	QuizQuestionTargetPolicy(JdbcClient jdbc, GradingAccess access) {
+	private final ExamAccess exams;
+
+	QuizQuestionTargetPolicy(JdbcClient jdbc, GradingAccess access, ExamAccess exams) {
 		this.jdbc = jdbc;
 		this.access = access;
+		this.exams = exams;
 	}
 
-	private record Target(UUID schoolId, UUID classId, UUID subjectId, boolean published) {
+	private record Target(UUID schoolId, UUID classId, UUID subjectId, boolean published, UUID quizId, UUID createdBy) {
 	}
 
 	private Optional<Target> target(UUID questionId) {
 		return this.jdbc.sql("""
-				select a.school_id, a.class_id, a.subject_id, a.status = 'PUBLISHED' as published
-				from quiz_questions qq join assessments a on a.quiz_id = qq.quiz_id and a.school_id = qq.school_id where qq.id = :id""")
+				select a.school_id, a.class_id, a.subject_id, a.status = 'PUBLISHED' as published, q.id as quiz_id, q.created_by
+				from quiz_questions qq join quizzes q on q.id = qq.quiz_id
+				join assessments a on a.quiz_id = qq.quiz_id and a.school_id = qq.school_id where qq.id = :id""")
 			.param("id", questionId)
-			.query((rs, i) -> new Target(Rows.uuid(rs, "school_id"), Rows.uuid(rs, "class_id"), Rows.uuid(rs, "subject_id"), rs.getBoolean("published")))
+			.query((rs, i) -> new Target(Rows.uuid(rs, "school_id"), Rows.uuid(rs, "class_id"), Rows.uuid(rs, "subject_id"), rs.getBoolean("published"),
+					Rows.uuid(rs, "quiz_id"), Rows.uuid(rs, "created_by")))
 			.optional();
 	}
 
@@ -50,14 +55,21 @@ class QuizQuestionTargetPolicy implements CurriculumTargetPolicy {
 
 	@Override
 	public boolean canRead(CurrentUser user, UUID targetId) {
-		return target(targetId).flatMap((t) -> this.access.findClassRights(user, t.schoolId(), t.classId()).filter((r) -> r.canRead(t.subjectId()))).isPresent();
+		return target(targetId).filter((t) -> visible(user, t))
+			.flatMap((t) -> this.access.findClassRights(user, t.schoolId(), t.classId()).filter((r) -> r.canRead(t.subjectId())))
+			.isPresent();
 	}
 
 	@Override
 	public boolean canTag(CurrentUser user, UUID targetId) {
-		return target(targetId).filter((t) -> !t.published())
+		return target(targetId).filter((t) -> !t.published() && visible(user, t))
 			.flatMap((t) -> this.access.findClassRights(user, t.schoolId(), t.classId()).filter((r) -> writable(r, t.subjectId())))
 			.isPresent();
+	}
+
+	/** M42: the questions of an exam that has not opened exist only for those who manage its sitting. */
+	private boolean visible(CurrentUser user, Target t) {
+		return !this.exams.paperHidden(user, t.schoolId(), t.classId(), t.quizId(), t.createdBy());
 	}
 
 	private static boolean writable(ClassRights rights, UUID subjectId) {

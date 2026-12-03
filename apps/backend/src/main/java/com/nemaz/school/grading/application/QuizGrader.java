@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 import com.nemaz.school.common.error.ApiException;
@@ -183,6 +184,37 @@ final class QuizGrader {
 			out.add(new PaperOption(id, text));
 		}
 		return List.copyOf(out);
+	}
+
+	// --- ids at publication -------------------------------------------------------------------------------------------------
+
+	/**
+	 * Gives every option and target of a question a new id from {@code ids} and moves the key to them (M42). Used when a quiz is
+	 * given to students, so that an id the student sees says nothing about a position, an order or a pairing.
+	 */
+	static Normalized withFreshIds(List<PaperOption> options, List<PaperOption> targets, QuizAnswerKey key, Supplier<String> ids) {
+		Set<String> used = new HashSet<>();
+		Map<String, String> left = new HashMap<>();
+		Map<String, String> right = new HashMap<>();
+		List<PaperOption> newOptions = options.stream().map((o) -> new PaperOption(left.computeIfAbsent(o.id(), (k) -> unused(ids, used)), o.text())).toList();
+		List<PaperOption> newTargets = targets.stream().map((o) -> new PaperOption(right.computeIfAbsent(o.id(), (k) -> unused(ids, used)), o.text())).toList();
+		if (key == null) {
+			return new Normalized(newOptions, newTargets, null);
+		}
+		QuizAnswerKey moved = new QuizAnswerKey((key.optionId() == null) ? null : left.get(key.optionId()),
+				(key.optionIds() == null) ? null : key.optionIds().stream().map(left::get).toList(), key.value(), key.acceptedAnswers(), key.caseSensitive(),
+				key.number(), key.tolerance(),
+				(key.pairs() == null) ? null : key.pairs().stream().map((p) -> new PaperPair(left.get(p.leftId()), right.get(p.rightId()))).toList(),
+				(key.order() == null) ? null : key.order().stream().map(left::get).toList());
+		return new Normalized(newOptions, newTargets, moved);
+	}
+
+	private static String unused(Supplier<String> ids, Set<String> used) {
+		String id = ids.get();
+		while (!used.add(id)) {
+			id = ids.get();
+		}
+		return id;
 	}
 
 	// --- saving an answer -------------------------------------------------------------------------------------------------
