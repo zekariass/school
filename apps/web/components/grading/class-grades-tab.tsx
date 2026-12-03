@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { GraduationCapIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { SelectField } from "@/components/school/fields";
 import { useSchool } from "@/components/school/school-context";
@@ -22,8 +22,11 @@ import { PeriodGradesView } from "./period-grades";
 import { PlanView } from "./plan-view";
 import { useAssessments, useGradingCapabilities, useMarklists } from "./use-grading";
 
-type View = "grid" | "assessments" | "period" | "plan" | "marklist" | "results";
-const VIEWS: readonly View[] = ["grid", "assessments", "period", "plan", "marklist", "results"];
+type View = "grid" | "assessments" | "period" | "plan" | "marklist" | "results" | "quizzes";
+const VIEWS: readonly View[] = ["grid", "assessments", "period", "plan", "marklist", "results", "quizzes"];
+
+/** The quiz screens are loaded when a teacher opens the view. */
+const QuizzesView = lazy(() => import("@/components/quizzes/staff/quizzes-view").then((m) => ({ default: m.QuizzesView })));
 
 /** Teaching roles that may be offered "New assessment" (the API decides again: its refusal is shown as it is). */
 function offersNewAssessment(cls: Pick<ClassView, "myMembership" | "myTeacherRole">, canManage: boolean): boolean {
@@ -46,6 +49,7 @@ function offersClassResults(cls: Pick<ClassView, "myMembership" | "myTeacherRole
  */
 export function ClassGradesTab({ cls }: { cls: ClassView }) {
   const t = useTranslations("school.grading");
+  const tq = useTranslations("school.quizzes");
   const { school } = useSchool();
   const classId = cls.id;
   const [view, setView] = useState<View>("grid");
@@ -54,6 +58,8 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
   const [creating, setCreating] = useState(false);
   // Marks typed and not saved: the subject and period stay as they are until they are saved or discarded.
   const [unsaved, setUnsaved] = useState(0);
+  // Questions typed and not saved keep the quiz view (hidden) while another view is open.
+  const [quizDirty, setQuizDirty] = useState(false);
 
   const { query, items } = useAssessments(school.id, classId);
   // The grid needs every assessment of the class (to know which have a rubric): the list is read to its end.
@@ -103,7 +109,7 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
         <ErrorNotice message={errorMessage(query.error, t("tab.loadFailed"))} onRetry={() => void query.refetch()} />
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2" hidden={view === "quizzes"}>
             <SelectField
               label={t("filters.subject")}
               value={subjectId}
@@ -133,7 +139,7 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
                 data-testid={`grades-view-${value}`}
                 className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", view === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
               >
-                {t(`views.${value}`)}
+                {value === "quizzes" ? tq("tab") : t(`views.${value}`)}
               </button>
             ))}
           </div>
@@ -187,6 +193,22 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
             />
           ) : null}
           {view === "results" ? <ClassResultsView key={periodId} schoolId={school.id} classId={classId} periodId={periodId} canTakeBack={canManage} /> : null}
+          {view === "quizzes" || quizDirty ? (
+            <div hidden={view !== "quizzes"}>
+              <Suspense fallback={<LoadingRows rows={3} />}>
+                <QuizzesView
+                  classId={classId}
+                  subjects={classSubjects}
+                  periods={periods.data ?? []}
+                  subjectId={subjectId}
+                  periodId={periodId}
+                  canCreate={canCreate}
+                  onShowAssessments={() => setView("assessments")}
+                  onDirtyChange={setQuizDirty}
+                />
+              </Suspense>
+            </div>
+          ) : null}
         </>
       )}
 

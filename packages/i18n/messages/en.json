@@ -266,7 +266,8 @@
     "idcards": "ID cards",
     "idcard": "ID card",
     "curriculum": "Curriculum",
-    "dataGovernance": "Data governance"
+    "dataGovernance": "Data governance",
+    "quizzes": "Quizzes"
   },
   "locale": {
     "label": "Language"
@@ -11908,6 +11909,264 @@
         "decided": "Your decision was saved.",
         "decideFailed": "We could not save the decision."
       }
+    },
+    "quizzes": {
+      "tab": "Quizzes",
+      "help": "Write a quiz, give it to the class and mark the answers that wait for you.",
+      "new": "New quiz",
+      "empty": "No quizzes yet.",
+      "loadFailed": "Quizzes could not be loaded.",
+      "back": "All quizzes",
+      "failed": "That did not work. Try again.",
+      "done": "Done",
+      "column": "This column belongs to a quiz. Change or delete it under Quizzes.",
+      "giveNeedsQuestions": "Add and save questions before giving the quiz to the class.",
+      "publishHint": "Students see marks only after the quiz's column is published: under Assessments, or with the marklist if it is part of a plan.",
+      "goToAssessments": "Go to assessments",
+      "transferred": "Scores sent to the gradebook: {saved} saved, {unchanged} unchanged, {conflicts} changed elsewhere, {rejected} refused.",
+      "status": {
+        "DRAFT": "Draft",
+        "PUBLISHED": "Given to the class",
+        "ARCHIVED": "Archived",
+        "closed": "Closed"
+      },
+      "row": {
+        "questions": "{count, plural, one {# question} other {# questions}}",
+        "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+        "waiting": "{count} waiting for marking",
+        "closes": "Closes {time}"
+      },
+      "facts": {
+        "opens": "Opens",
+        "closes": "Closes",
+        "noTime": "No set time",
+        "timeLimit": "Time limit",
+        "minutes": "{minutes} min",
+        "noLimit": "No limit",
+        "attempts": "Attempts allowed",
+        "scoring": "Which attempt counts",
+        "release": "Answers",
+        "released": "Released to students",
+        "totalPoints": "Total points",
+        "started": "Attempts so far",
+        "attemptCounts": "{total} started, {inProgress} running, {waiting} to mark",
+        "gradebook": "Gradebook column"
+      },
+      "actions": {
+        "edit": "Edit settings",
+        "delete": "Delete",
+        "open": "Give to the class",
+        "close": "Close now",
+        "release": "Release answers",
+        "transfer": "Send scores to gradebook"
+      },
+      "confirm": {
+        "open": {
+          "title": "Give this quiz to the class?",
+          "body": "The questions and settings can no longer be changed.",
+          "confirm": "Give to the class"
+        },
+        "close": {
+          "title": "Close the quiz now?",
+          "body": "Attempts still running end at once with the answers saved so far.",
+          "confirm": "Close now"
+        },
+        "release": {
+          "title": "Release the answers?",
+          "body": "Once the marks are published, students can read the correct answers and explanations.",
+          "confirm": "Release answers"
+        },
+        "delete": {
+          "title": "Delete this quiz?",
+          "body": "The quiz, its questions and its gradebook column are removed.",
+          "confirm": "Delete"
+        },
+        "transfer": {
+          "title": "Send scores to the gradebook?",
+          "body": "The counted score of each student who took the quiz is written into its column. Marks of other students are left alone.",
+          "confirm": "Send scores"
+        },
+        "leave": {
+          "title": "Leave without saving?",
+          "body": "Your changes to the questions will be lost.",
+          "confirm": "Leave"
+        }
+      },
+      "settings": {
+        "newTitle": "New quiz",
+        "editTitle": "Quiz settings",
+        "help": "A quiz gets its own column in the gradebook.",
+        "title": "Title",
+        "instructions": "Instructions (optional)",
+        "subject": "Subject",
+        "noSubject": "No subject",
+        "period": "Period",
+        "noPeriod": "No period",
+        "weight": "Weight",
+        "weightHint": "Its share of the period grade, 0 to 100.",
+        "timeLimit": "Time limit (minutes)",
+        "timeLimitHint": "Leave empty for no limit.",
+        "opens": "Opens",
+        "closes": "Closes",
+        "zoneNote": "Times are in the school's time zone ({zone}).",
+        "attempts": "Attempts allowed",
+        "scoring": "Which attempt counts",
+        "scoringPolicy": {
+          "BEST": "The best attempt",
+          "LAST": "The last attempt",
+          "FIRST": "The first attempt"
+        },
+        "release": "Showing answers to students",
+        "releaseOption": {
+          "NEVER": "Never",
+          "MANUAL": "When I release them",
+          "AT_CLOSE": "When the quiz closes"
+        },
+        "releaseHint": "Students can read answers only after the marks are published.",
+        "shuffleQuestions": "Shuffle the order of the questions",
+        "shuffleOptions": "Shuffle the order of the choices",
+        "create": "Create quiz",
+        "save": "Save",
+        "created": "Quiz created",
+        "saved": "Quiz saved",
+        "failed": "The quiz could not be saved.",
+        "problems": {
+          "titleRequired": "Enter a title.",
+          "titleTooLong": "The title is too long.",
+          "instructionsTooLong": "The instructions are too long.",
+          "weightInvalid": "Enter 0 to 100, with at most two decimals.",
+          "timeLimitInvalid": "Enter 1 to 480 minutes.",
+          "attemptsInvalid": "Enter 1 to 10.",
+          "opensInvalid": "This time is not valid.",
+          "closesInvalid": "This time is not valid.",
+          "windowOrder": "The quiz must close after it opens."
+        }
+      },
+      "questions": {
+        "title": "Questions",
+        "empty": "No questions yet.",
+        "add": "Add question",
+        "save": "Save questions",
+        "saved": "Questions saved",
+        "unsaved": "You have changes that are not saved.",
+        "discard": "Discard changes",
+        "needsAttention": "Some questions need attention before they can be saved.",
+        "failed": "The questions could not be saved."
+      },
+      "question": {
+        "number": "Question {number}",
+        "up": "Move question {number} up",
+        "down": "Move question {number} down",
+        "remove": "Remove question {number}",
+        "type": "Kind of question",
+        "types": {
+          "SINGLE_CHOICE": "One choice",
+          "MULTI_CHOICE": "Several choices",
+          "TRUE_FALSE": "True or false",
+          "SHORT_TEXT": "Short answer",
+          "NUMERIC": "Number",
+          "ESSAY": "Essay",
+          "MATCHING": "Matching",
+          "ORDERING": "Putting in order"
+        },
+        "points": "Points",
+        "pointsValue": "{points} points",
+        "prompt": "Question",
+        "explanation": "Explanation",
+        "explanationHint": "Optional. Students read it only when answers are released.",
+        "rightAnswer": "Correct answer",
+        "choicesOne": "Choices (mark the correct one)",
+        "choicesMany": "Choices (mark all correct ones)",
+        "choice": "Choice {number}",
+        "isCorrect": "Choice {number} is correct",
+        "removeChoice": "Remove choice {number}",
+        "addChoice": "Add choice",
+        "true": "True",
+        "false": "False",
+        "orderItems": "Items, in the correct order",
+        "item": "Item {number}",
+        "itemUp": "Move item {number} up",
+        "itemDown": "Move item {number} down",
+        "removeItem": "Remove item {number}",
+        "addItem": "Add item",
+        "matchItems": "Items to match",
+        "matchTargets": "Choices to match with",
+        "matchesWith": "Item {number} matches",
+        "choose": "Choose",
+        "target": "Match choice {number}",
+        "removeTarget": "Remove match choice {number}",
+        "addTarget": "Add match choice",
+        "accepted": "Accepted answers",
+        "acceptedHint": "One per line.",
+        "caseSensitive": "Capital letters matter",
+        "numberValue": "Correct number",
+        "tolerance": "Allowed difference (optional)",
+        "toleranceValue": "Allowed difference: {tolerance}",
+        "essay": "A teacher marks this answer.",
+        "noKey": "None",
+        "problems": {
+          "promptRequired": "Write the question.",
+          "promptTooLong": "The question is too long.",
+          "explanationTooLong": "The explanation is too long.",
+          "pointsInvalid": "Enter 0.01 to 1000, with at most two decimals.",
+          "optionsTooFew": "Add at least two choices.",
+          "optionRequired": "Fill in every choice and item.",
+          "optionTooLong": "A choice or item is too long.",
+          "correctMissing": "Mark the correct choice.",
+          "truthMissing": "Choose true or false.",
+          "acceptedMissing": "Enter at least one accepted answer.",
+          "acceptedTooMany": "At most 20 accepted answers.",
+          "acceptedTooLong": "An accepted answer is too long.",
+          "numberInvalid": "Enter a number, with at most 6 decimals.",
+          "toleranceInvalid": "Enter zero or a positive number.",
+          "targetsTooFew": "Add at least as many match choices as items.",
+          "matchMissing": "Choose a match for every item."
+        }
+      },
+      "attempts": {
+        "title": "Attempts",
+        "refresh": "Refresh",
+        "loadFailed": "Attempts could not be loaded.",
+        "empty": "Nobody has taken this quiz yet.",
+        "unnamed": "Student",
+        "number": "Attempt {number}",
+        "auto": "ended when time ran out",
+        "status": {
+          "IN_PROGRESS": "Taking it now",
+          "SUBMITTED": "Waiting for marking",
+          "GRADED": "Marked"
+        },
+        "waiting": "{count} to mark",
+        "score": "{score} of {max}",
+        "noScore": "No score yet",
+        "grade": "Mark",
+        "view": "View"
+      },
+      "grading": {
+        "title": "Attempt",
+        "help": "Give points to the answers that wait for you. You can also correct the other points.",
+        "readOnly": "These marks cannot be changed here.",
+        "inProgress": "The student is still taking this attempt.",
+        "loadFailed": "The attempt could not be loaded.",
+        "close": "Close",
+        "score": "Score: {score} of {max}",
+        "waiting": "Waiting for you",
+        "byTeacher": "Marked by a teacher",
+        "studentAnswer": "Student's answer",
+        "noAnswer": "No answer",
+        "checkRight": "Automatic check: right",
+        "checkWrong": "Automatic check: not right",
+        "points": "Points (of {max})",
+        "awarded": "Points: {points} of {max}",
+        "notScored": "No points yet",
+        "feedback": "Feedback to the student",
+        "save": "Save marks",
+        "saved": "Marks saved",
+        "failed": "The marks could not be saved.",
+        "nothing": "Nothing has changed.",
+        "pointsInvalid": "Enter 0 to {max}, with at most two decimals.",
+        "pointsMissing": "Enter points for this answer."
+      }
     }
   },
   "family": {
@@ -12464,6 +12723,108 @@
       "filter": "Child",
       "noSchool": "This child is not in a school yet.",
       "pick": "Choose a child above."
+    },
+    "quizzes": {
+      "title": "Quizzes",
+      "subtitle": "Quizzes your teachers have given to your classes.",
+      "school": "School",
+      "empty": "No quizzes right now.",
+      "off": "Quizzes are not available at this school.",
+      "loadFailed": "Quizzes could not be loaded.",
+      "refresh": "Refresh",
+      "state": {
+        "NOT_OPEN": "Not open yet",
+        "OPEN": "Open",
+        "CLOSED": "Closed"
+      },
+      "opens": "Opens {time}",
+      "closes": "Closes {time}",
+      "timeLimit": "Time limit: {minutes} min",
+      "noLimit": "No time limit",
+      "attemptsUsed": "Attempts used: {used} of {allowed}.",
+      "start": "Start",
+      "continue": "Continue",
+      "seeAnswers": "See answers",
+      "results": "See results",
+      "startFailed": "The quiz could not be started.",
+      "startConfirm": {
+        "title": "Start this quiz?",
+        "timed": "You have {minutes} minutes once you start. The time keeps running if you leave the page.",
+        "untimed": "Your answers are saved as you go.",
+        "confirm": "Start now"
+      },
+      "attempt": {
+        "back": "All quizzes",
+        "loadFailed": "Your attempt could not be loaded.",
+        "attemptNumber": "Attempt {number}",
+        "question": "Question {number} of {total}",
+        "points": "Points: {points}",
+        "answered": "Answered: {count} of {total}",
+        "jumpLabel": "Go to a question",
+        "jump": "Go to question {number}",
+        "jumpAnswered": "Go to question {number}, answered",
+        "timeLeft": "Time left: {time}",
+        "noLimit": "No time limit",
+        "ends": "Ends {time}",
+        "warning": {
+          "five": "Less than 5 minutes left.",
+          "one": "Less than 1 minute left.",
+          "up": "Time is up. Checking your saved answers."
+        },
+        "save": {
+          "saved": "All answers saved.",
+          "saving": "Saving your answers.",
+          "retrying": "Not saved yet. We will keep trying. Check your connection.",
+          "failed": "Some answers could not be saved.",
+          "closed": "This attempt has ended."
+        },
+        "submit": "Hand in",
+        "submitTitle": "Hand in your answers?",
+        "submitBody": "You cannot change them afterwards.",
+        "unanswered": "Questions without an answer: {count}.",
+        "submitFailed": "Your quiz could not be handed in. Try again.",
+        "unsavedTitle": "Some answers are not saved",
+        "unsavedBody": "You can wait and try again, or hand in only the answers that were saved.",
+        "submitSaved": "Hand in saved answers",
+        "handedIn": "Your quiz is handed in.",
+        "handedInAt": "Handed in {time}",
+        "timeRanOut": "Time ran out, so it was handed in with the answers that were saved.",
+        "marksLater": "You will see your marks when your teacher publishes them."
+      },
+      "answer": {
+        "yours": "Your answer",
+        "several": "You can choose more than one.",
+        "true": "True",
+        "false": "False",
+        "clear": "Clear answer",
+        "numberInvalid": "Enter a number, with at most 6 decimals.",
+        "notMatched": "Not matched",
+        "orderHelp": "Use the arrow buttons to put these in order.",
+        "up": "Move {item} up",
+        "down": "Move {item} down",
+        "moved": "{item} is now number {position}.",
+        "ordered": "Your order is chosen.",
+        "notOrdered": "No order chosen yet.",
+        "keepOrder": "Keep this order"
+      },
+      "review": {
+        "back": "All quizzes",
+        "unavailable": "The answers of this quiz are not available.",
+        "attempt": "Attempt {number}",
+        "score": "Score: {score} of {max}",
+        "question": "Question {number}",
+        "yourAnswer": "Your answer",
+        "rightAnswer": "Correct answer",
+        "noAnswer": "No answer",
+        "true": "True",
+        "false": "False",
+        "tolerance": "Allowed difference: {tolerance}",
+        "explanation": "Explanation",
+        "feedback": "Your teacher's feedback",
+        "points": "Points: {awarded} of {max}",
+        "checkRight": "Automatic check: right",
+        "checkWrong": "Automatic check: not right"
+      }
     }
   },
   "invite": {

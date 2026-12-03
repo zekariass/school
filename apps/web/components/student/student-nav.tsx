@@ -1,20 +1,22 @@
 "use client";
 
-import { CalendarDaysIcon, GraduationCapIcon, HomeIcon, IdCardIcon, MessageCircleIcon, NotebookPenIcon, PaletteIcon, type LucideIcon } from "lucide-react";
+import { CalendarDaysIcon, ClipboardCheckIcon, GraduationCapIcon, HomeIcon, IdCardIcon, MessageCircleIcon, NotebookPenIcon, PaletteIcon, type LucideIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useAssignmentsAvailable } from "@/components/assignments/use-assignments";
 import { useResultsAvailable } from "@/components/grading/use-grading";
 import { useUnreadCount } from "@/components/messaging/use-messaging";
+import { useQuizzesAvailable } from "@/components/quizzes/student/use-quizzes-available";
 import { Link, usePathname } from "@/i18n/navigation";
 import { fetchMyCards, ik, IDCARDS_GC_MS } from "@/lib/idcards/queries";
 import { unreadBadge } from "@/lib/messaging/inbox";
 import { cn } from "@/lib/utils";
 
-const TABS: readonly { href: string; key: "home" | "portfolio" | "assignments" | "grades" | "messages" | "calendar" | "idcard"; icon: LucideIcon }[] = [
+const TABS: readonly { href: string; key: "home" | "portfolio" | "assignments" | "quizzes" | "grades" | "messages" | "calendar" | "idcard"; icon: LucideIcon }[] = [
   { href: "/student-app", key: "home", icon: HomeIcon },
   { href: "/portfolio", key: "portfolio", icon: PaletteIcon },
   { href: "/assignments", key: "assignments", icon: NotebookPenIcon },
+  { href: "/quizzes", key: "quizzes", icon: ClipboardCheckIcon },
   { href: "/grades", key: "grades", icon: GraduationCapIcon },
   { href: "/messages", key: "messages", icon: MessageCircleIcon },
   { href: "/calendar", key: "calendar", icon: CalendarDaysIcon },
@@ -23,7 +25,7 @@ const TABS: readonly { href: string; key: "home" | "portfolio" | "assignments" |
 
 /**
  * The student's places as pills: home (points and attendance), portfolio, work (only where a school of theirs has assignments on),
- * results (only where a school of theirs has grading on), messages (with the unread number) and calendar.
+ * quizzes and results (only where a school of theirs has grading on), messages (with the unread number) and calendar.
  */
 export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: string; studentId: string }[] }) {
   const t = useTranslations("nav");
@@ -34,10 +36,11 @@ export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: st
   // The ID card pill appears once the student has a card (`GET /me/id-cards` is empty while the school has the feature off).
   const hasCard = (useQuery({ queryKey: ik.mine, queryFn: fetchMyCards, gcTime: IDCARDS_GC_MS, retry: false, staleTime: 5 * 60_000 }).data?.length ?? 0) > 0;
   const gradesOn = useResultsAvailable(schools.map((s) => s.schoolId));
+  const quizzesOn = useQuizzesAvailable(schools.map((s) => s.schoolId));
   return (
     <nav aria-label={t("primary")}>
       <ul className="flex flex-nowrap gap-1">
-        {TABS.filter((tab) => (tab.key !== "assignments" || assignmentsOn) && (tab.key !== "grades" || gradesOn) && (tab.key !== "idcard" || hasCard)).map((tab) => {
+        {TABS.filter((tab) => (tab.key !== "assignments" || assignmentsOn) && (tab.key !== "grades" || gradesOn) && (tab.key !== "quizzes" || quizzesOn) && (tab.key !== "idcard" || hasCard)).map((tab) => {
           const active = tab.key === "home" ? pathname === "/student-app" || pathname === "/points" : pathname.startsWith(tab.href);
           return (
             <li key={tab.href} className="shrink-0">
