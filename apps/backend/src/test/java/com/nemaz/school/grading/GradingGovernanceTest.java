@@ -172,7 +172,7 @@ class GradingGovernanceTest extends GradingTestSupport {
 		hold("SCHOOL", g.schoolId());
 		purge().purgeExpired();
 		assertThat(rows("assessment_results", b)).isEqualTo(1);
-		assertThat(purge().categories()).containsOnlyKeys("GRADING_RECORDS");
+		assertThat(purge().categories()).containsOnlyKeys("GRADING_RECORDS", "EXAM_INTEGRITY_RECORDS");
 	}
 
 }

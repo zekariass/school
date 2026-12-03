@@ -76,7 +76,7 @@ public class QuizMaintenance {
 				if (quiz == null) {
 					return 0;
 				}
-				int done = this.finalizer.finishExpired(quiz, this.grace);
+				int done = this.finalizer.finishExpired(quiz, graceOf(quizId));
 				openColumn(quiz);
 				return done;
 			});
@@ -96,6 +96,16 @@ public class QuizMaintenance {
 			touched += Boolean.TRUE.equals(moved) ? 1 : 0;
 		}
 		return touched;
+	}
+
+	/** t1 exams (M42): a sitting names its own grace for the network. */
+	private Duration graceOf(UUID quizId) {
+		return this.jdbc.sql("select grace_s from exam_sittings where quiz_id = :quiz and status = 'SCHEDULED'")
+			.param("quiz", quizId)
+			.query(Integer.class)
+			.optional()
+			.map((s) -> Duration.ofSeconds(s))
+			.orElse(this.grace);
 	}
 
 	private boolean openColumn(QuizRow quiz) {

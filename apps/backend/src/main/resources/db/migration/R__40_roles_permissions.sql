@@ -58,6 +58,14 @@ on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
 
+-- t1 exams (M42): own statement, like the curriculum's below
+insert into permissions (code, module, description) values
+  ('school.exams.manage',           'grading',       'Manage the school''s online exams and question banks: schedule and change exam sittings of any class one may grade, read a paper before it opens, give extra time, and manage the banks shared with the school or a subject team'),
+  ('platform.questionbank.manage',  'grading',       'Write the platform-curated question banks that every school with online exams may read')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
 -- t1 curriculum (M16a): the permissions of the curriculum module. Own statement so that other lanes' additions merge cleanly.
 insert into permissions (code, module, description) values
   ('platform.curriculum.manage',     'curriculum',    'Manage the national curriculum catalogue (education systems, versions, levels, subjects, topics and objectives) and read every version, whatever its status'),
@@ -373,6 +381,15 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('COUNTRY_ADMIN', 'school.idcards.manage'),
   ('ORGANIZATION_ADMIN', 'school.idcards.manage'),
   ('SCHOOL_ADMIN', 'school.idcards.manage');
+
+-- t1 exams (M42): every administrator who may grant SCHOOL_ADMIN holds the school permission (the same no-escalation rule as above);
+-- platform banks are written by platform administrators only
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'school.exams.manage'),
+  ('PLATFORM_ADMIN', 'platform.questionbank.manage'),
+  ('COUNTRY_ADMIN', 'school.exams.manage'),
+  ('ORGANIZATION_ADMIN', 'school.exams.manage'),
+  ('SCHOOL_ADMIN', 'school.exams.manage');
 
 insert into role_permissions (role_code, permission_code)
 select role_code, permission_code from declared_role_permissions

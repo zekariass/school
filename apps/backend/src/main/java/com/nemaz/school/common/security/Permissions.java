@@ -289,6 +289,18 @@ public final class Permissions {
 	 */
 	public static final String SCHOOL_IDCARDS_MANAGE = "school.idcards.manage";
 
+	// t1 exams (M42)
+
+	/**
+	 * Manage the school's online exams and question banks (M42): schedule and change exam sittings of a class one may grade, read a
+	 * paper before its sitting opens, give learners extra time, and manage banks shared with the school or a subject team (never
+	 * another person's private bank). Teachers work with their own banks and quizzes without it.
+	 */
+	public static final String SCHOOL_EXAMS_MANAGE = "school.exams.manage";
+
+	/** Write the platform-curated question banks that schools with online exams may read (M42). Platform administrators. */
+	public static final String PLATFORM_QUESTIONBANK_MANAGE = "platform.questionbank.manage";
+
 	/** Every permission code, in seed order. */
 	public static final List<String> ALL = List.of(PLATFORM_ORGANIZATIONS_MANAGE, PLATFORM_SCHOOLS_MANAGE,
 			PLATFORM_SUBSCRIPTIONS_MANAGE, PLATFORM_FEATURES_MANAGE, PLATFORM_SETTINGS_MANAGE, PLATFORM_ROLES_MANAGE,
@@ -312,7 +324,9 @@ public final class Permissions {
 			// t1 marklists (M40)
 			SCHOOL_GRADING_APPROVE,
 			// t2 idcards (M35)
-			SCHOOL_IDCARDS_MANAGE);
+			SCHOOL_IDCARDS_MANAGE,
+			// t1 exams (M42)
+			SCHOOL_EXAMS_MANAGE, PLATFORM_QUESTIONBANK_MANAGE);
 
 	private Permissions() {
 	}

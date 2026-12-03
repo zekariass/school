@@ -84,7 +84,7 @@ A school without the flag answers 403 `grading.feature_disabled` (after the perm
 
 ## Not here (yet)
 
-Question banks, exam sittings and integrity signals (M42, which builds on the quiz tables), the removal of evidence of results that were taken back (M16b), the link from a
+Web and phone screens of banks and exams (M42 is backend only, below), the removal of evidence of results that were taken back (M16b), the link from a
 graded assignment (M17), report cards and transcripts (M41), and every web and phone screen. (Assessment plans, marklists, period results,
 ranking and amendments are M40, below, rules 15 to 20.)
 
@@ -123,3 +123,41 @@ Nothing here changes a school that creates no plan: M18a's weights path stays as
 20. **Data governance:** the export holds the person's published period results (a rank only where OWN) and the amendments to their
     published results (values, labels, reason code, date; never the note or the people); the erasure removes period results and open
     proposals with the marks and keeps the amendment ledger (`LEGAL_RECORD`) until retention ends.
+
+## M42: question banks and secure online exams
+
+Rule sources: `docs/Database_Design.md` §4.33 ("As built (M42)"), `docs/Spec_Review.md` D23 and D24, spec §134.4, `docs/as-built/M42.md`.
+**Ships off:** feature `exams` (default off; entitled from `SCHOOL_BASIC`) and `grading` are both needed (403 `exam.feature_disabled` /
+`grading.feature_disabled`), permissions `school.exams.manage` and `platform.questionbank.manage`, setting
+`quizzes.bank.review_required` (default off). No notification type, event or scheduled job of its own.
+
+21. **Solutions and the paper first.** A student receives only `ExamPaperModels` and `QuizPaperModels` records; the exam classes on a
+    student's path (`ExamAttemptService`, `ExamSittings`, `QuizAnswerWriter`) name no solution, verdict or points column. A bank question's
+    solution is read by `BankKeyedQueries` and copied by `ExamComposer`; the answers to creates and to composing carry no content, so a
+    stored idempotent response never holds a solution. `QuizSecrecyArchitectureTest` and `ExamSecrecyTest` must keep passing; a new class
+    that names `correct_answer`, `explanation` or `bank_questions` is added to the architecture test on purpose.
+22. **Ids at publication.** `QuizAuthoringService.publish` (opening a quiz or scheduling a sitting) gives every option and target a new
+    random id and moves the key with it: clients read ids from the paper or the quiz detail after opening, never keep their own.
+23. **Banks** (`BankAccess`, one place): teachers (not assistants) and `school.exams.manage`, never students, guardians or another
+    school. PRIVATE is the owner only; SUBJECT_TEAM the subject's teachers and managers; SCHOOL all of them; contributing and managing a
+    shared bank is narrower than reading it. Platform banks (`school_id` null) are written with `platform.questionbank.manage` and are
+    read only in schools, which may copy them. Questions are versioned; only APPROVED ones are copied; any change is a new DRAFT
+    version; with review required the approver is neither author nor last editor. A copy in a quiz keeps `bank_question_id` and version
+    and never changes with the bank. Objective tags go through `CurriculumTagging` (`BankQuestionTargetPolicy`).
+24. **A sitting** (`ExamSittingService`) turns a DRAFT quiz into an exam: one attempt, the window and duration, shuffles and release rule
+    are written to the quiz and the engine publishes it. Managed by the quiz's creator, the class's lead and `school.exams.manage`
+    (each needing the gradebook's right). **Until `opens_at` the quiz exists only for them** (`ExamAccess.paperHidden`, used by
+    `QuizLocator`, the quiz list and the question tag policy). Changed only before it opens; cancelled only without attempts (the quiz is
+    a DRAFT again). **The quiz endpoints of a student refuse a quiz that has a sitting**, whatever the switches say.
+25. **Taking it** (`ExamAttemptService`): the student only; the deadline is the server's (`min(start + duration + extra time, closing)`);
+    late is 409 `exam.attempt_closed` and recorded; the paper comes one page at a time in the attempt's own order; saves carry a growing
+    sequence; the access code (digest only, returned once, guesses limited failing closed) is needed to start and to move; with
+    `singleDevice` the last device holds the attempt; the optional network allowlist is checked on every paper read and write.
+26. **Signals** are evidence for a conversation: six kinds with times, shown to the class's graders, read by no scoring code. Extra time
+    and its reason code are read and written by the sitting's managers only and never reach audit metadata, events or notifications.
+27. Grading, closing, releasing answers, transfer to the gradebook and publication are the quiz engine's and the gradebook's (rules 11 to
+    14); a change after publication is an M40 amendment.
+28. **Data governance:** the `grading` hook exports the person's attempts (an exam's questions only once its marks are published), extra
+    time and signals, and for staff their banks and question ids (never content); erasure removes the student's attempts, signals and
+    extra time. `GradingRetention` purges `EXAM_INTEGRITY_RECORDS` (signals and extra time) on its own shorter period.
+

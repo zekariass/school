@@ -797,6 +797,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(libraryCases());
 		cases.addAll(quizCases()); // t1 quizzes (M18b)
 		cases.addAll(marklistCases()); // t1 marklists (M40)
+		cases.addAll(examCases()); // t1 exams (M42)
 		return cases;
 	}
 
@@ -5559,5 +5560,219 @@ class AuthorizationMatrixTest {
 		}, null, allow(200, STUDENT_A1, GUARDIAN_A1), 404));
 		return cases;
 	}
+
+	// ---- t1 exams (M42) ------------------------------------------------------------------------------------
+
+	private static final String EXAM_DEVICE = "matrix-device-key-0000001";
+
+	/** Exams need grading and their own flag; both are removed with the other feature overrides after the run. */
+	private void ensureExams(Fixture f) {
+		ensureGrading(f);
+		this.jdbc.update("insert into feature_overrides (feature_key, scope_type, school_id, enabled) select 'exams', 'SCHOOL', ?, true "
+				+ "where not exists (select 1 from feature_overrides where feature_key = 'exams' and scope_type = 'SCHOOL' and school_id = ?)", f.schoolA(),
+				f.schoolA());
+		this.caches.getCache("school-configuration").clear();
+	}
+
+	private record MxBank(UUID bank, UUID question) {
+	}
+
+	/** A bank of the lead shared with the school (or, school null, a platform bank) with one question in the asked status; fresh per call. */
+	private MxBank mxBank(Fixture f, boolean platform, String status) {
+		ensureExams(f);
+		UUID bank = Ids.newId();
+		UUID question = Ids.newId();
+		UUID owner = userOf(platform ? PLATFORM_ADMIN : TEACHER_LEAD_A);
+		UUID school = platform ? null : f.schoolA();
+		this.jdbc.update("insert into question_banks (id, school_id, owner_id, name, visibility) values (?, ?, ?, 'Matrix bank', 'SCHOOL')", bank, school, owner);
+		this.jdbc.update("""
+				insert into bank_questions (id, bank_id, school_id, question_type, prompt, correct_answer, status, approved_by, approved_at, created_by, updated_by)
+				values (?, ?, ?, 'TRUE_FALSE', 'Is it true?', '{"value":true}'::jsonb, ?, case when ? then cast(? as uuid) end, case when ? then now() end, ?, ?)""",
+				question, bank, school, status, status.equals("APPROVED"), owner, status.equals("APPROVED"), owner, owner);
+		return new MxBank(bank, question);
+	}
+
+	private record MxExam(UUID quiz, UUID sitting, UUID attempt, UUID trueFalse) {
+	}
+
+	private volatile MxExam mxLast;
+
+	private static String examDigest(UUID sitting, String value) {
+		try {
+			return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+				.digest((sitting + "\n" + value).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+		}
+		catch (java.security.NoSuchAlgorithmException ex) {
+			throw new IllegalStateException(ex);
+		}
+	}
+
+	/**
+	 * A quiz of class 8A written by the lead with a sitting: PENDING (opens tomorrow) or OPEN (opened an hour ago); with no attempt of
+	 * STUDENT_A1 or one IN_PROGRESS or SUBMITTED (its essay waits). Fresh per call.
+	 */
+	private MxExam mxExam(Fixture f, String sittingState, String attemptState) {
+		ensureExams(f);
+		boolean pending = sittingState.equals("PENDING");
+		QzState quiz = qzQuiz(f, "OPEN", "NONE");
+		UUID sitting = Ids.newId();
+		this.jdbc.update("""
+				insert into exam_sittings (id, school_id, class_id, assessment_id, quiz_id, opens_at, closes_at, duration_s, created_by)
+				values (?, ?, ?, ?, ?, now() + cast(? as interval), now() + interval '2 days', 3600, ?)""", sitting, f.schoolA(), f.class8A(), quiz.assessment(), quiz.quiz(),
+				pending ? "1 day" : "-1 hour", userOf(TEACHER_LEAD_A));
+		UUID attempt = null;
+		if (!attemptState.equals("NONE")) {
+			attempt = Ids.newId();
+			boolean done = attemptState.equals("SUBMITTED");
+			this.jdbc.update("""
+					insert into quiz_attempts (id, school_id, quiz_id, student_id, assessment_id, attempt_number, status, shuffle_seed, started_at, deadline_at, submitted_at,
+					                           exam_sitting_id, device_hash)
+					values (?, ?, ?, ?, ?, 1, ?, 5, now(), now() + interval '1 hour', case when ? then now() end, ?, ?)""", attempt, f.schoolA(), quiz.quiz(), userOf(STUDENT_A1),
+					quiz.assessment(), attemptState, done, sitting, examDigest(sitting, EXAM_DEVICE));
+			if (done) {
+				this.jdbc.update("insert into quiz_attempt_answers (attempt_id, question_id, school_id, answer) values (?, ?, ?, '{\"text\":\"An essay\"}'::jsonb)", attempt,
+						quiz.essay(), f.schoolA());
+			}
+		}
+		MxExam exam = new MxExam(quiz.quiz(), sitting, attempt, quiz.trueFalse());
+		this.mxLast = exam;
+		return exam;
+	}
+
+	private static Map<String, Object> examSchedule() {
+		return Map.of("opensAt", java.time.Instant.now().plus(java.time.Duration.ofDays(1)).toString(), "closesAt",
+				java.time.Instant.now().plus(java.time.Duration.ofDays(2)).toString(), "durationMinutes", 30);
+	}
+
+	List<Case> examCases() {
+		List<Case> cases = new ArrayList<>();
+		Map<String, Object> aQuestion = Map.of("type", "TRUE_FALSE", "prompt", "Yes?", "points", 1, "key", Map.of("value", true));
+		// the school's banks: its teachers and exam managers; other members (the campus administrator, students) 403; everybody else 404
+		Name[] staff = concat(SCHOOL_A_MANAGERS, SCHOOL_A_TEACHERS);
+		Name[] members = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_STUDENTS);
+		// a SCHOOL bank of the lead is changed by the lead and the exam managers only
+		Name[] writers = concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A });
+		Name[] readOnly = concat(members, new Name[] { TEACHER_SUBJECT_A, TEACHER_OTHER_A });
+		String root = "/question-banks";
+		Function<Fixture, String> bankUrl = (f) -> SCHOOLS + f.schoolA() + root + "/" + mxBank(f, false, "DRAFT").bank();
+		java.util.function.BiFunction<Fixture, String, String> questionUrl = (f, status) -> {
+			MxBank b = mxBank(f, false, status);
+			return SCHOOLS + f.schoolA() + root + "/" + b.bank() + "/questions/" + b.question();
+		};
+		cases.add(school("GET question banks", HttpMethod.GET, (f) -> {
+			ensureExams(f);
+			return SCHOOLS + f.schoolA() + root;
+		}, null, 200, staff, members));
+		cases.add(school("POST question bank", HttpMethod.POST, (f) -> {
+			ensureExams(f);
+			return SCHOOLS + f.schoolA() + root;
+		}, (f) -> Map.of("name", "Matrix " + Ids.newId()), 201, staff, members));
+		cases.add(school("GET question bank", HttpMethod.GET, bankUrl, null, 200, staff, members));
+		cases.add(school("PATCH question bank", HttpMethod.PATCH, bankUrl, (f) -> Map.of("name", "Renamed"), 200, writers, readOnly));
+		cases.add(school("POST copy a platform question bank", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + root + "/" + mxBank(f, true, "APPROVED").bank() + "/copy",
+				(f) -> Map.of(), 201, staff, members));
+		cases.add(school("GET bank questions", HttpMethod.GET, (f) -> bankUrl.apply(f) + "/questions", null, 200, staff, members));
+		cases.add(school("POST bank question", HttpMethod.POST, (f) -> bankUrl.apply(f) + "/questions", (f) -> aQuestion, 201, writers, readOnly));
+		cases.add(school("GET bank question (with its key)", HttpMethod.GET, (f) -> questionUrl.apply(f, "APPROVED"), null, 200, staff, members));
+		cases.add(school("PUT bank question", HttpMethod.PUT, (f) -> questionUrl.apply(f, "DRAFT"), (f) -> Map.of("expectedVersion", 1, "question", aQuestion), 200, writers,
+				readOnly));
+		cases.add(school("POST approve bank questions", HttpMethod.POST, (f) -> {
+			MxBank b = mxBank(f, false, "DRAFT");
+			this.mxApprove = b.question();
+			return SCHOOLS + f.schoolA() + root + "/" + b.bank() + "/questions/approve";
+		}, (f) -> Map.of("questions", List.of(Map.of("questionId", this.mxApprove, "expectedVersion", 1))), 200, writers, readOnly));
+		cases.add(school("POST retire a bank question", HttpMethod.POST, (f) -> questionUrl.apply(f, "DRAFT") + "/retire", null, 200, writers, readOnly));
+		cases.add(school("POST import bank questions", HttpMethod.POST, (f) -> bankUrl.apply(f) + "/import",
+				(f) -> Map.of("csv", "type,prompt,answer\nTRUE_FALSE,Yes?,true\n"), 200, writers, readOnly));
+		cases.add(school("GET objectives of a bank question", HttpMethod.GET, (f) -> questionUrl.apply(f, "DRAFT") + "/objectives", null, 200, staff, members));
+		cases.add(school("PUT objectives of a bank question", HttpMethod.PUT, (f) -> {
+			ensureCurriculum(f);
+			return questionUrl.apply(f, "DRAFT") + "/objectives";
+		}, (f) -> Map.of("objectiveIds", List.of()), 200, writers, readOnly));
+
+		// the platform banks: platform.questionbank.manage (platform administrators only)
+		String platform = PLATFORM + "/question-banks";
+		Name[] platformOnly = { PLATFORM_ADMIN };
+		Function<Fixture, String> platformBank = (f) -> platform + "/" + mxBank(f, true, "DRAFT").bank();
+		Function<Fixture, String> platformQuestion = (f) -> {
+			MxBank b = mxBank(f, true, "DRAFT");
+			return platform + "/" + b.bank() + "/questions/" + b.question();
+		};
+		cases.add(new Case("GET platform question banks", HttpMethod.GET, (f) -> platform, null, allow(200, platformOnly)));
+		cases.add(new Case("POST platform question bank", HttpMethod.POST, (f) -> platform, (f) -> Map.of("name", "Matrix " + Ids.newId()), allow(201, platformOnly)));
+		cases.add(new Case("PATCH platform question bank", HttpMethod.PATCH, platformBank, (f) -> Map.of("name", "Renamed"), allow(200, platformOnly)));
+		cases.add(new Case("GET platform bank questions", HttpMethod.GET, (f) -> platformBank.apply(f) + "/questions", null, allow(200, platformOnly)));
+		cases.add(new Case("POST platform bank question", HttpMethod.POST, (f) -> platformBank.apply(f) + "/questions", (f) -> aQuestion, allow(201, platformOnly)));
+		cases.add(new Case("GET platform bank question", HttpMethod.GET, platformQuestion, null, allow(200, platformOnly)));
+		cases.add(new Case("PUT platform bank question", HttpMethod.PUT, platformQuestion, (f) -> Map.of("expectedVersion", 1, "question", aQuestion),
+				allow(200, platformOnly)));
+		cases.add(new Case("POST approve platform bank questions", HttpMethod.POST, (f) -> {
+			MxBank b = mxBank(f, true, "DRAFT");
+			this.mxApprove = b.question();
+			return platform + "/" + b.bank() + "/questions/approve";
+		}, (f) -> Map.of("questions", List.of(Map.of("questionId", this.mxApprove, "expectedVersion", 1))), allow(200, platformOnly)));
+		cases.add(new Case("POST retire a platform bank question", HttpMethod.POST, (f) -> platformQuestion.apply(f) + "/retire", null, allow(200, platformOnly)));
+		cases.add(new Case("POST import platform bank questions", HttpMethod.POST, (f) -> platformBank.apply(f) + "/import",
+				(f) -> Map.of("csv", "type,prompt,answer\nTRUE_FALSE,Yes?,true\n"), allow(200, platformOnly)));
+		cases.add(new Case("GET objectives of a platform bank question", HttpMethod.GET, (f) -> platformQuestion.apply(f) + "/objectives", null, allow(200, platformOnly)));
+		cases.add(new Case("PUT objectives of a platform bank question", HttpMethod.PUT, (f) -> {
+			ensureCurriculum(f);
+			return platformQuestion.apply(f) + "/objectives";
+		}, (f) -> Map.of("objectiveIds", List.of()), allow(200, platformOnly)));
+
+		// composing and sittings: the graders of class 8A, and for a change the quiz's creator or lead and the exam managers
+		String quizzes = "/classes/";
+		Function<Fixture, String> quizRoot = (f) -> SCHOOLS + f.schoolA() + quizzes + f.class8A() + "/quizzes/";
+		Name[] graders = concat(SCHOOL_A_MANAGERS, new Name[] { TEACHER_LEAD_A, TEACHER_SUBJECT_A });
+		Name[] student = { STUDENT_A1 };
+		Name[] managers = writers;
+		cases.add(school("POST compose a quiz from banks", HttpMethod.POST, (f) -> {
+			this.mxApprove = mxBank(f, false, "APPROVED").question();
+			return quizRoot.apply(f) + qzQuiz(f, "DRAFT", "NONE").quiz() + "/questions/from-bank";
+		}, (f) -> Map.of("questionIds", List.of(this.mxApprove)), 200, graders, student));
+		cases.add(school("POST schedule an exam sitting", HttpMethod.POST, (f) -> {
+			ensureExams(f);
+			return quizRoot.apply(f) + qzQuiz(f, "DRAFT", "NONE").quiz() + "/sitting";
+		}, (f) -> examSchedule(), 201, managers, new Name[] { TEACHER_SUBJECT_A, STUDENT_A1 }));
+		cases.add(school("GET exam sitting", HttpMethod.GET, (f) -> quizRoot.apply(f) + mxExam(f, "OPEN", "NONE").quiz() + "/sitting", null, 200, graders, student));
+		// before it opens the quiz does not exist for the subject teacher who did not write it (404, not 403)
+		Function<Fixture, String> pending = (f) -> quizRoot.apply(f) + mxExam(f, "PENDING", "NONE").quiz() + "/sitting";
+		cases.add(school("PUT exam sitting", HttpMethod.PUT, pending, (f) -> examSchedule(), 200, managers, student));
+		cases.add(school("POST cancel exam sitting", HttpMethod.POST, (f) -> pending.apply(f) + "/cancel", null, 204, managers, student));
+		cases.add(school("POST exam access code", HttpMethod.POST, (f) -> pending.apply(f) + "/access-code", null, 201, managers, student));
+		cases.add(school("DELETE exam access code", HttpMethod.DELETE, (f) -> pending.apply(f) + "/access-code", null, 204, managers, student));
+		cases.add(school("GET exam accommodations", HttpMethod.GET, (f) -> pending.apply(f) + "/accommodations", null, 200, managers, student));
+		cases.add(school("PUT exam accommodation", HttpMethod.PUT, (f) -> pending.apply(f) + "/accommodations/" + userOf(STUDENT_A1),
+				(f) -> Map.of("extraTimePct", 25, "reasonCode", "OTHER"), 200, managers, student));
+		cases.add(school("DELETE exam accommodation", HttpMethod.DELETE, (f) -> pending.apply(f) + "/accommodations/" + userOf(STUDENT_A1), null, 204, managers, student));
+		cases.add(school("GET exam live status", HttpMethod.GET, (f) -> quizRoot.apply(f) + mxExam(f, "OPEN", "IN_PROGRESS").quiz() + "/sitting/status", null, 200, graders,
+				student));
+		cases.add(school("GET exam signal timeline", HttpMethod.GET, (f) -> {
+			MxExam x = mxExam(f, "OPEN", "IN_PROGRESS");
+			return quizRoot.apply(f) + x.quiz() + "/sitting/attempts/" + x.attempt() + "/signals";
+		}, null, 200, graders, student));
+		cases.add(school("GET exam grading queue", HttpMethod.GET, (f) -> quizRoot.apply(f) + mxExam(f, "OPEN", "SUBMITTED").quiz() + "/sitting/grading-queue", null, 200,
+				graders, student));
+
+		// sitting an exam: the student themself, ACTIVE in the class; never staff or a guardian
+		cases.add(new Case("GET my exams", HttpMethod.GET, (f) -> {
+			mxExam(f, "OPEN", "NONE");
+			return SCHOOLS + f.schoolA() + "/exams";
+		}, null, allow(200, SCHOOL_A_STUDENTS), 404));
+		cases.add(new Case("POST start an exam", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + "/exams/" + mxExam(f, "OPEN", "NONE").sitting() + "/start",
+				(f) -> Map.of("deviceKey", EXAM_DEVICE), allow(200, STUDENT_A1), 404));
+		cases.add(new Case("POST a page of an exam paper", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + "/exams/" + mxExam(f, "OPEN", "IN_PROGRESS").sitting() + "/paper",
+				(f) -> Map.of("deviceKey", EXAM_DEVICE, "page", 0), allow(200, STUDENT_A1), 404));
+		cases.add(new Case("PUT save exam answers", HttpMethod.PUT, (f) -> SCHOOLS + f.schoolA() + "/exams/" + mxExam(f, "OPEN", "IN_PROGRESS").sitting() + "/answers",
+				(f) -> Map.of("deviceKey", EXAM_DEVICE, "sequence", 1, "answers", List.of(Map.of("questionId", this.mxLast.trueFalse(), "answer", Map.of("value", true)))),
+				allow(200, STUDENT_A1), 404));
+		cases.add(new Case("POST submit an exam", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + "/exams/" + mxExam(f, "OPEN", "IN_PROGRESS").sitting() + "/submit",
+				(f) -> Map.of("deviceKey", EXAM_DEVICE), allow(200, STUDENT_A1), 404));
+		cases.add(new Case("POST report exam signals", HttpMethod.POST, (f) -> SCHOOLS + f.schoolA() + "/exams/" + mxExam(f, "OPEN", "IN_PROGRESS").sitting() + "/signals",
+				(f) -> Map.of("deviceKey", EXAM_DEVICE, "signals", List.of(Map.of("type", "FOCUS_LOST"))), allow(204, STUDENT_A1), 404));
+		return cases;
+	}
+
+	private volatile UUID mxApprove;
 
 }

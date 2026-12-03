@@ -234,7 +234,7 @@ class QuizEngineTest extends QuizTestSupport {
 		assertThat(this.jdbc.queryForObject("select count(*) from quiz_attempts where quiz_id = ?", Integer.class, quiz)).isEqualTo(1);
 		// a retried save changes nothing
 		UUID saveOp = UUID.randomUUID();
-		Map<UUID, Object> answers = Map.of(questionOf(first, "SINGLE_CHOICE"), map("optionId", "b"));
+		Map<UUID, Object> answers = Map.of(questionOf(first, "SINGLE_CHOICE"), map("optionId", optionId(first, "SINGLE_CHOICE", "Nairobi")));
 		assertThat(save(g, quiz, attempt, g.studentA1(), saveOp, answers, 200).get("replayed").asBoolean()).isFalse();
 		JsonNode replay = save(g, quiz, attempt, g.studentA1(), saveOp, answers, 200);
 		assertThat(replay.get("replayed").asBoolean()).isTrue();
@@ -282,7 +282,7 @@ class QuizEngineTest extends QuizTestSupport {
 		UUID attempt = id2(paper);
 		UUID single = questionOf(paper, "SINGLE_CHOICE");
 		UUID tf = questionOf(paper, "TRUE_FALSE");
-		save(g, quiz, attempt, g.studentA1(), UUID.randomUUID(), Map.of(single, map("optionId", "a")), 200);
+		save(g, quiz, attempt, g.studentA1(), UUID.randomUUID(), Map.of(single, map("optionId", optionId(paper, "SINGLE_CHOICE", "Addis Ababa"))), 200);
 		// a little late, within the grace for the network: accepted
 		this.clock.advance(Duration.ofMinutes(10).plusSeconds(3));
 		save(g, quiz, attempt, g.studentA1(), UUID.randomUUID(), Map.of(tf, map("value", true)), 200);

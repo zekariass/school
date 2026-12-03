@@ -31,24 +31,35 @@ class QuizLocator {
 
 	private final QuizRows rows;
 
-	QuizLocator(JdbcClient jdbc, GradingAccess access, QuizRows rows) {
+	private final ExamAccess exams;
+
+	QuizLocator(JdbcClient jdbc, GradingAccess access, QuizRows rows, ExamAccess exams) {
 		this.jdbc = jdbc;
 		this.access = access;
 		this.rows = rows;
+		this.exams = exams;
 	}
 
 	/** For reading: the caller may read the quiz's subject. */
 	Located read(CurrentUser user, UUID schoolId, UUID classId, UUID quizId, boolean lock) {
 		ClassRights rights = this.access.classRights(user, schoolId, classId);
-		return find(rights, quizId, lock);
+		return requirePaperVisible(user, find(rights, quizId, lock));
 	}
 
 	/** For writing: the caller may write the quiz's subject and the class is not archived. */
 	Located write(CurrentUser user, UUID schoolId, UUID classId, UUID quizId) {
 		ClassRights rights = this.access.classRights(user, schoolId, classId);
-		Located found = find(rights, quizId, true);
+		Located found = requirePaperVisible(user, find(rights, quizId, true));
 		GradingAccess.requireWrite(rights, found.assessment().subjectId());
 		GradingAccess.requireOpen(rights);
+		return found;
+	}
+
+	/** M42: until its sitting opens, the paper of an exam exists only for those who manage the sitting (404 for other graders). */
+	private Located requirePaperVisible(CurrentUser user, Located found) {
+		if (this.exams.paperHidden(user, found.rights().ref().schoolId(), found.rights().ref().id(), found.quiz().id(), found.quiz().createdBy())) {
+			throw ApiException.notFound("quiz.not_found");
+		}
 		return found;
 	}
 

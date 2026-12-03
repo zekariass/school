@@ -1,6 +1,7 @@
 package com.nemaz.school.grading.application;
 
 import java.math.BigDecimal;
+import java.security.SecureRandom;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.DateTimeException;
@@ -9,6 +10,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -79,10 +81,14 @@ public class QuizAuthoringService {
 
 	private final CurriculumTagging tagging;
 
+	private final ExamAccess exams;
+
 	private final Clock clock;
 
+	private final SecureRandom random = new SecureRandom();
+
 	QuizAuthoringService(JdbcClient jdbc, AuditLog audit, GradingAccess access, AssessmentService assessments, QuizLocator locator, QuizRows rows,
-			QuizKeyedQueries keyed, QuizAttemptFinalizer finalizer, CurriculumTagging tagging, Clock clock) {
+			QuizKeyedQueries keyed, QuizAttemptFinalizer finalizer, CurriculumTagging tagging, ExamAccess exams, Clock clock) {
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.access = access;
@@ -92,6 +98,7 @@ public class QuizAuthoringService {
 		this.keyed = keyed;
 		this.finalizer = finalizer;
 		this.tagging = tagging;
+		this.exams = exams;
 		this.clock = clock;
 	}
 
@@ -109,6 +116,12 @@ public class QuizAuthoringService {
 		if (!rights.readsEverything()) {
 			sql.append(" and a.subject_id in (:allowed)");
 			params.put("allowed", rights.subjects());
+		}
+		// t1 exams (M42): the paper of a sitting that has not opened is not listed for other graders (ExamAccess.paperHidden is the same rule)
+		if (!this.exams.managesEveryPaper(user, schoolId, classId)) {
+			sql.append(" and (q.created_by = :me or not exists (select 1 from exam_sittings es where es.quiz_id = q.id and es.status = 'SCHEDULED' and es.opens_at > :clock))");
+			params.put("me", user.userId());
+			params.put("clock", Timestamp.from(this.clock.instant()));
 		}
 		if (cursor != null) {
 			sql.append(" and q.id < :after");
@@ -336,6 +349,19 @@ public class QuizAuthoringService {
 	/** Opens the quiz: its questions are frozen, the assessment becomes OPEN with the total of the points as its maximum. */
 	public QuizDetail open(CurrentUser user, UUID schoolId, UUID classId, UUID quizId) {
 		Located l = this.locator.write(user, schoolId, classId, quizId);
+		publish(l);
+		return detail(this.locator.find(l.rights(), quizId, false));
+	}
+
+	/**
+	 * Freezes the questions of a DRAFT the caller was already authorized to write and gives the quiz to the students (also how a
+	 * sitting is scheduled, M42). Every option and target gets a new random id first, so no id the student sees says anything about
+	 * the order or pairing the teacher typed them in.
+	 */
+	void publish(Located l) {
+		UUID quizId = l.quiz().id();
+		UUID schoolId = l.rights().ref().schoolId();
+		UUID classId = l.rights().ref().id();
 		requireDraft(l.quiz());
 		BigDecimal total = totalPoints(quizId);
 		int count = questionCount(quizId);
@@ -354,12 +380,32 @@ public class QuizAuthoringService {
 			.param("max", total)
 			.param("id", l.assessment().id())
 			.update();
+		assignOptionIds(quizId);
 		this.audit.record(AuditEntry.of("quiz.open", AuditOutcome.SUCCESS)
 			.target("quiz", quizId)
 			.school(schoolId)
 			.metadata("classId", classId.toString())
 			.metadata("questions", count));
-		return detail(this.locator.find(l.rights(), quizId, false));
+	}
+
+	private void assignOptionIds(UUID quizId) {
+		for (Keyed q : this.keyed.questions(quizId)) {
+			if (q.stored().options().isEmpty() && q.stored().targets().isEmpty()) {
+				continue;
+			}
+			Normalized fresh = QuizGrader.withFreshIds(q.stored().options(), q.stored().targets(), q.key(), this::randomOptionId);
+			this.jdbc.sql("update quiz_questions set options = cast(:options as jsonb), correct_answer = cast(:key as jsonb) where id = :id")
+				.param("options", this.rows.storeOptions(fresh.options(), fresh.targets()))
+				.param("key", this.rows.storeKey(fresh.key()))
+				.param("id", q.id())
+				.update();
+		}
+	}
+
+	private String randomOptionId() {
+		byte[] bytes = new byte[6];
+		this.random.nextBytes(bytes);
+		return "x" + HexFormat.of().formatHex(bytes);
 	}
 
 	/** Closes the quiz now: attempts still running end at this moment (graded where the machine can), and the gradebook column opens for marks. */
@@ -369,6 +415,10 @@ public class QuizAuthoringService {
 			throw ApiException.conflict("quiz.not_open");
 		}
 		Instant now = this.clock.instant();
+		// t1 exams (M42): a sitting that has not opened is cancelled or changed, never closed
+		if (this.exams.pendingSitting(quizId)) {
+			throw ApiException.conflict("exam.not_open_yet");
+		}
 		if (!l.quiz().closed(now)) {
 			this.jdbc.sql("update quizzes set closed_at = :at, updated_at = now(), version = version + 1 where id = :id")
 				.param("at", Timestamp.from(now))
