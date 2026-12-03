@@ -415,7 +415,8 @@ public class QuizAuthoringService {
 			throw ApiException.conflict("quiz.not_open");
 		}
 		Instant now = this.clock.instant();
-		// t1 exams (M42): a sitting that has not opened is cancelled or changed, never closed
+		// t1 exams (M42): only the sitting's managers end an exam, and a sitting that has not opened is cancelled or changed, never closed
+		this.exams.requireMayRunSitting(user, schoolId, classId, quizId, l.quiz().createdBy());
 		if (this.exams.pendingSitting(quizId)) {
 			throw ApiException.conflict("exam.not_open_yet");
 		}
@@ -439,6 +440,7 @@ public class QuizAuthoringService {
 	/** Lets students read the key and their answers (after the marks are published) once the quiz is over. */
 	public QuizDetail releaseAnswers(CurrentUser user, UUID schoolId, UUID classId, UUID quizId) {
 		Located l = this.locator.write(user, schoolId, classId, quizId);
+		this.exams.requireMayRunSitting(user, schoolId, classId, quizId, l.quiz().createdBy());
 		Instant now = this.clock.instant();
 		if (!l.quiz().closed(now)) {
 			throw ApiException.conflict("quiz.not_closed");

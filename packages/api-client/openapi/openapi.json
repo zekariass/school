@@ -7093,6 +7093,589 @@
         "tags" : [ "platform-configuration" ]
       }
     },
+    "/api/v1/platform/question-banks" : {
+      "get" : {
+        "operationId" : "listPlatformQuestionBanks",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageQuestionBank"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "tags" : [ "question-banks" ]
+      },
+      "post" : {
+        "operationId" : "createPlatformQuestionBank",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuestionBankRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuestionBank"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "tags" : [ "question-banks" ]
+      }
+    },
+    "/api/v1/platform/question-banks/{bankId}" : {
+      "patch" : {
+        "operationId" : "updatePlatformQuestionBank",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuestionBankUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuestionBank"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Name and status (an ARCHIVED platform bank is not offered to schools)",
+        "tags" : [ "question-banks" ]
+      }
+    },
+    "/api/v1/platform/question-banks/{bankId}/import" : {
+      "post" : {
+        "operationId" : "importPlatformBankQuestions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BankImportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BankImportResult"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "tags" : [ "question-banks" ]
+      }
+    },
+    "/api/v1/platform/question-banks/{bankId}/questions" : {
+      "get" : {
+        "operationId" : "listPlatformBankQuestions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "DRAFT (being written or changed), APPROVED (may be used in quizzes and exams) or RETIRED",
+            "enum" : [ "DRAFT", "APPROVED", "RETIRED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "difficulty",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageBankQuestionSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "tags" : [ "question-banks" ]
+      },
+      "post" : {
+        "operationId" : "addPlatformBankQuestion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BankQuestionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BankQuestionRef"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "tags" : [ "question-banks" ]
+      }
+    },
+    "/api/v1/platform/question-banks/{bankId}/questions/approve" : {
+      "post" : {
+        "operationId" : "approvePlatformBankQuestions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BankApproveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BankApproved"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "tags" : [ "question-banks" ]
+      }
+    },
+    "/api/v1/platform/question-banks/{bankId}/questions/{questionId}" : {
+      "get" : {
+        "operationId" : "getPlatformBankQuestion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BankQuestionDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "tags" : [ "question-banks" ]
+      },
+      "put" : {
+        "operationId" : "updatePlatformBankQuestion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BankQuestionUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BankQuestionRef"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "tags" : [ "question-banks" ]
+      }
+    },
+    "/api/v1/platform/question-banks/{bankId}/questions/{questionId}/objectives" : {
+      "get" : {
+        "operationId" : "getPlatformBankQuestionObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumObjectiveTag"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "tags" : [ "question-banks" ]
+      },
+      "put" : {
+        "operationId" : "putPlatformBankQuestionObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GradingObjectivesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumObjectiveTag"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "tags" : [ "question-banks" ]
+      }
+    },
+    "/api/v1/platform/question-banks/{bankId}/questions/{questionId}/retire" : {
+      "post" : {
+        "operationId" : "retirePlatformBankQuestion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BankQuestionRef"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "tags" : [ "question-banks" ]
+      }
+    },
     "/api/v1/platform/role-assignments" : {
       "get" : {
         "operationId" : "listRoleAssignments",
@@ -18912,6 +19495,70 @@
         "tags" : [ "quizzes" ]
       }
     },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/questions/from-bank" : {
+      "post" : {
+        "operationId" : "composeQuizFromBanks",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExamComposeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamComposeResult"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Copies picked and randomly drawn approved bank questions into a DRAFT quiz. 404 exam.question_not_found / exam.bank_not_found; 409 quiz.not_draft / exam.question_not_approved / exam.draw_not_enough / exam.too_many_questions / exam.bank_archived",
+        "tags" : [ "exams" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/questions/{questionId}/objectives" : {
       "get" : {
         "operationId" : "getQuizQuestionObjectives",
@@ -19156,6 +19803,684 @@
         },
         "summary" : "Copies each student's counted score into the quiz's gradebook column through the gradebook's own write (it is published separately, as any assessment). 409 quiz.not_closed / quiz.grading_incomplete / grading.assessment_published",
         "tags" : [ "quizzes" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting" : {
+      "get" : {
+        "operationId" : "getExamSitting",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamSittingDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The quiz's online exam sitting. 404 exam.sitting_not_found",
+        "tags" : [ "exams" ]
+      },
+      "post" : {
+        "operationId" : "scheduleExamSitting",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExamSittingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamSittingDetail"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Schedules a DRAFT quiz as an online exam: the questions are frozen. 400 exam.window_invalid / exam.network_invalid; 403 exam.not_allowed; 409 exam.sitting_exists / quiz.not_draft / quiz.no_questions",
+        "tags" : [ "exams" ]
+      },
+      "put" : {
+        "operationId" : "updateExamSitting",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExamSittingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamSittingDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Replaces the schedule before the exam opens. 409 exam.sitting_started / exam.accommodation_window",
+        "tags" : [ "exams" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/access-code" : {
+      "delete" : {
+        "operationId" : "deleteExamAccessCode",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "tags" : [ "exams" ]
+      },
+      "post" : {
+        "operationId" : "createExamAccessCode",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamAccessCode"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A new access code to read out in the room, returned once (never an Idempotency-Key). 409 exam.closed",
+        "tags" : [ "exams" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/accommodations" : {
+      "get" : {
+        "operationId" : "listExamAccommodations",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExamAccommodation"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Extra time per student with its reason code (managers of the sitting only)",
+        "tags" : [ "exams" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/accommodations/{studentId}" : {
+      "delete" : {
+        "operationId" : "deleteExamAccommodation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Only before the student starts. 409 exam.accommodation_in_use",
+        "tags" : [ "exams" ]
+      },
+      "put" : {
+        "operationId" : "putExamAccommodation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExamAccommodationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamAccommodation"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Gives a student extra time. 404 exam.student_not_in_class; 409 exam.accommodation_window / exam.accommodation_in_use / exam.attempt_closed",
+        "tags" : [ "exams" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/attempts/{attemptId}/signals" : {
+      "get" : {
+        "operationId" : "getExamTimeline",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamTimeline"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The signals of one attempt, oldest first: never a verdict. 404 exam.attempt_not_found",
+        "tags" : [ "exams" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/cancel" : {
+      "post" : {
+        "operationId" : "cancelExamSitting",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Cancels a sitting nobody started; the quiz is a draft again. 409 exam.has_attempts",
+        "tags" : [ "exams" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/grading-queue" : {
+      "get" : {
+        "operationId" : "getExamGradingQueue",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExamGradingItem"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Essays waiting for points and short texts the machine did not accept",
+        "tags" : [ "exams" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/status" : {
+      "get" : {
+        "operationId" : "getExamLiveStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamLiveStatus"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Where every student stands, with signal counts. Poll it while the exam runs",
+        "tags" : [ "exams" ]
       }
     },
     "/api/v1/schools/{schoolId}/classes/{classId}/restore" : {
@@ -21275,6 +22600,332 @@
         },
         "summary" : "What the caller may create in the school's calendar (school-wide events, events for given classes, parent meetings), for menus. 404 for callers who cannot see the school, 403 calendar.feature_disabled",
         "tags" : [ "calendar" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/exams" : {
+      "get" : {
+        "operationId" : "listMyExams",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageExamCard"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The online exams of the caller's classes (students only), without anything of their questions. 404 exam.sitting_not_found; 403 exam.feature_disabled",
+        "tags" : [ "exams" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/exams/{sittingId}/answers" : {
+      "put" : {
+        "operationId" : "saveExamAnswers",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sittingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExamSaveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamSaved"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Saves answers (autosave; a passed sequence changes nothing). After the deadline the attempt ends with what was saved and this is 409 exam.attempt_closed. 409 exam.device_changed; 403 exam.network_not_allowed",
+        "tags" : [ "exams" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/exams/{sittingId}/paper" : {
+      "post" : {
+        "operationId" : "getExamPage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sittingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExamPageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamPage"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One question set of the caller's paper. 404 exam.attempt_not_found; 409 exam.device_changed / exam.attempt_closed; 400 exam.page_invalid; 403 exam.network_not_allowed",
+        "tags" : [ "exams" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/exams/{sittingId}/signals" : {
+      "post" : {
+        "operationId" : "reportExamSignals",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sittingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExamSignalsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What the exam screen noticed (focus, connection). Shown to the teacher; changes nothing. 409 exam.device_changed",
+        "tags" : [ "exams" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/exams/{sittingId}/start" : {
+      "post" : {
+        "operationId" : "startExam",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sittingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExamStartRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamSession"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Starts the caller's attempt or resumes it (no Idempotency-Key). The server computes the deadline. 409 exam.not_open_yet / exam.closed / exam.attempt_closed; 403 exam.access_code_invalid / exam.network_not_allowed; 429 exam.access_code_rate_limited",
+        "tags" : [ "exams" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/exams/{sittingId}/submit" : {
+      "post" : {
+        "operationId" : "submitExam",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sittingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExamSubmitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamSession"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Hands the attempt in (idempotent). After the deadline it is 409 exam.attempt_closed. 409 exam.device_changed",
+        "tags" : [ "exams" ]
       }
     },
     "/api/v1/schools/{schoolId}/feed" : {
@@ -32505,6 +34156,797 @@
         "tags" : [ "feed" ]
       }
     },
+    "/api/v1/schools/{schoolId}/question-banks" : {
+      "get" : {
+        "operationId" : "listQuestionBanks",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageQuestionBank"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The banks the caller may read, newest first. 403 exam.not_allowed / exam.feature_disabled",
+        "tags" : [ "question-banks" ]
+      },
+      "post" : {
+        "operationId" : "createQuestionBank",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuestionBankRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuestionBank"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A new bank owned by the caller. 400 exam.subject_required / grading.subject_invalid / exam.grade_invalid",
+        "tags" : [ "question-banks" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}" : {
+      "get" : {
+        "operationId" : "getQuestionBank",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuestionBank"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "404 exam.bank_not_found",
+        "tags" : [ "question-banks" ]
+      },
+      "patch" : {
+        "operationId" : "updateQuestionBank",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuestionBankUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuestionBank"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Name, visibility, status. 403 exam.not_allowed / exam.bank_read_only",
+        "tags" : [ "question-banks" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}/copy" : {
+      "post" : {
+        "operationId" : "copyPlatformQuestionBank",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuestionBankCopyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuestionBank"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A private copy of a platform bank in the school, its questions as drafts. 409 exam.copy_platform_only",
+        "tags" : [ "question-banks" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}/import" : {
+      "post" : {
+        "operationId" : "importBankQuestions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BankImportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BankImportResult"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Imports CSV questions as drafts, all or nothing; problems are line numbers and codes",
+        "tags" : [ "question-banks" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}/questions" : {
+      "get" : {
+        "operationId" : "listBankQuestions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "DRAFT (being written or changed), APPROVED (may be used in quizzes and exams) or RETIRED",
+            "enum" : [ "DRAFT", "APPROVED", "RETIRED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "difficulty",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageBankQuestionSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The questions without options or solution",
+        "tags" : [ "question-banks" ]
+      },
+      "post" : {
+        "operationId" : "addBankQuestion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BankQuestionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BankQuestionRef"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A new DRAFT question. 400 quiz.question_invalid / quiz.key_invalid / exam.language_invalid; 409 exam.bank_archived",
+        "tags" : [ "question-banks" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}/questions/approve" : {
+      "post" : {
+        "operationId" : "approveBankQuestions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BankApproveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BankApproved"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Approves questions at the versions read. 403 exam.approver_is_author; 409 exam.question_changed",
+        "tags" : [ "question-banks" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}/questions/{questionId}" : {
+      "get" : {
+        "operationId" : "getBankQuestion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BankQuestionDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A question with its solution (staff only). 404 exam.question_not_found",
+        "tags" : [ "question-banks" ]
+      },
+      "put" : {
+        "operationId" : "updateBankQuestion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BankQuestionUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BankQuestionRef"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A new version, back to DRAFT. 409 exam.question_changed / exam.question_retired",
+        "tags" : [ "question-banks" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}/questions/{questionId}/objectives" : {
+      "get" : {
+        "operationId" : "getBankQuestionObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumObjectiveTag"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The learning objectives of a question (empty while curriculum is off)",
+        "tags" : [ "question-banks" ]
+      },
+      "put" : {
+        "operationId" : "putBankQuestionObjectives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GradingObjectivesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CurriculumObjectiveTag"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "403 curriculum.tag_denied / curriculum.feature_disabled; 422 curriculum.objective_unavailable",
+        "tags" : [ "question-banks" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}/questions/{questionId}/retire" : {
+      "post" : {
+        "operationId" : "retireBankQuestion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "bankId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BankQuestionRef"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Never used again; copies already in quizzes stay",
+        "tags" : [ "question-banks" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/quizzes" : {
       "get" : {
         "operationId" : "listMyQuizzes",
@@ -43259,6 +45701,281 @@
         },
         "required" : [ "code", "criteria", "criteriaType", "descriptions", "id", "name", "names" ]
       },
+      "BankApproveItem" : {
+        "type" : "object",
+        "properties" : {
+          "expectedVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "expectedVersion", "questionId" ]
+      },
+      "BankApproveRequest" : {
+        "type" : "object",
+        "description" : "Approves questions, each at the version that was read",
+        "properties" : {
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BankApproveItem"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "questions" ]
+      },
+      "BankApproved" : {
+        "type" : "object",
+        "properties" : {
+          "approved" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "approved" ]
+      },
+      "BankImportProblem" : {
+        "type" : "object",
+        "description" : "A problem of one line, as a code (never the text of the cell)",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "line" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "code", "line" ]
+      },
+      "BankImportRequest" : {
+        "type" : "object",
+        "description" : "Questions as CSV text with a header line: type, prompt, options, targets, answer, points, difficulty, language, explanation (type and prompt required). Lists are separated by |. answer: SINGLE_CHOICE the number of the right option (1 is the first); MULTI_CHOICE numbers separated by |; TRUE_FALSE true or false; SHORT_TEXT the accepted texts; NUMERIC a number, optionally ~tolerance; MATCHING for each option the number of its target; ORDERING the numbers in the right order, or empty when the options are already written in it; ESSAY empty. At most 500 questions. Imported questions are DRAFT. All or nothing.",
+        "properties" : {
+          "csv" : {
+            "type" : "string",
+            "maxLength" : 200000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "csv" ]
+      },
+      "BankImportResult" : {
+        "type" : "object",
+        "description" : "imported is 0 when there is any problem",
+        "properties" : {
+          "imported" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "problems" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BankImportProblem"
+            }
+          }
+        },
+        "required" : [ "imported", "problems" ]
+      },
+      "BankQuestionDetail" : {
+        "type" : "object",
+        "description" : "A question with its options and solution. STAFF ONLY",
+        "properties" : {
+          "bankId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "canApprove" : {
+            "type" : "boolean",
+            "description" : "The caller may approve this version"
+          },
+          "canEdit" : {
+            "type" : "boolean"
+          },
+          "difficulty" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "explanation" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "key" : {
+            "$ref" : "#/components/schemas/QuizAnswerKey"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizOption"
+            }
+          },
+          "points" : {
+            "type" : "number"
+          },
+          "prompt" : {
+            "type" : "string"
+          },
+          "questionVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "DRAFT (being written or changed), APPROVED (may be used in quizzes and exams) or RETIRED",
+            "enum" : [ "DRAFT", "APPROVED", "RETIRED" ]
+          },
+          "targets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizOption"
+            }
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "SINGLE_CHOICE", "MULTI_CHOICE", "TRUE_FALSE", "SHORT_TEXT", "NUMERIC", "ESSAY", "MATCHING", "ORDERING" ]
+          }
+        },
+        "required" : [ "bankId", "canApprove", "canEdit", "id", "options", "points", "prompt", "questionVersion", "status", "targets", "type" ]
+      },
+      "BankQuestionRef" : {
+        "type" : "object",
+        "description" : "A question that was written: its id, version and status (never its content)",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "questionVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "DRAFT (being written or changed), APPROVED (may be used in quizzes and exams) or RETIRED",
+            "enum" : [ "DRAFT", "APPROVED", "RETIRED" ]
+          }
+        },
+        "required" : [ "id", "questionVersion", "status" ]
+      },
+      "BankQuestionRequest" : {
+        "type" : "object",
+        "description" : "A question, with the shapes of a quiz question (options, targets, key, points). difficulty 1 to 5; language is a language code of the platform.",
+        "properties" : {
+          "difficulty" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1
+          },
+          "explanation" : {
+            "type" : "string",
+            "maxLength" : 4000,
+            "minLength" : 0
+          },
+          "key" : {
+            "$ref" : "#/components/schemas/QuizAnswerKey"
+          },
+          "language" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizOption"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "points" : {
+            "type" : "number",
+            "maximum" : 1000,
+            "minimum" : 0.01
+          },
+          "prompt" : {
+            "type" : "string",
+            "maxLength" : 4000,
+            "minLength" : 0
+          },
+          "targets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizOption"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "SINGLE_CHOICE", "MULTI_CHOICE", "TRUE_FALSE", "SHORT_TEXT", "NUMERIC", "ESSAY", "MATCHING", "ORDERING" ]
+          }
+        },
+        "required" : [ "points", "prompt", "type" ]
+      },
+      "BankQuestionSummary" : {
+        "type" : "object",
+        "description" : "A question in the list of a bank, without options or solution",
+        "properties" : {
+          "difficulty" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "points" : {
+            "type" : "number"
+          },
+          "prompt" : {
+            "type" : "string"
+          },
+          "questionVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "DRAFT (being written or changed), APPROVED (may be used in quizzes and exams) or RETIRED",
+            "enum" : [ "DRAFT", "APPROVED", "RETIRED" ]
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "SINGLE_CHOICE", "MULTI_CHOICE", "TRUE_FALSE", "SHORT_TEXT", "NUMERIC", "ESSAY", "MATCHING", "ORDERING" ]
+          }
+        },
+        "required" : [ "id", "points", "prompt", "questionVersion", "status", "type" ]
+      },
+      "BankQuestionUpdateRequest" : {
+        "type" : "object",
+        "description" : "The whole question as it should be. expectedVersion is the questionVersion that was read. The change makes a new version, which is a DRAFT until approved",
+        "properties" : {
+          "expectedVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "question" : {
+            "$ref" : "#/components/schemas/BankQuestionRequest"
+          }
+        },
+        "required" : [ "expectedVersion", "question" ]
+      },
       "BlockPersonRequest" : {
         "type" : "object",
         "properties" : {
@@ -47082,6 +49799,22 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageBankQuestionSummary" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BankQuestionSummary"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageCampusResponse" : {
         "type" : "object",
         "properties" : {
@@ -47281,6 +50014,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/DiscountView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageExamCard" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExamCard"
             }
           },
           "nextCursor" : {
@@ -47745,6 +50494,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/PostView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageQuestionBank" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuestionBank"
             }
           },
           "nextCursor" : {
@@ -48617,6 +51382,779 @@
             "description" : "Seconds in which the awarder may undo an award; 0 when the quick undo is off"
           }
         }
+      },
+      "ExamAccessCode" : {
+        "type" : "object",
+        "description" : "The code to read out in the room, returned once; only a digest is kept. Making a new one replaces it",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code" ]
+      },
+      "ExamAccommodation" : {
+        "type" : "object",
+        "properties" : {
+          "extraTimePct" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "Why a learner has extra time: a code only, never a diagnosis",
+            "enum" : [ "LEARNING_SUPPORT", "LANGUAGE_SUPPORT", "ACCESS_NEED", "OTHER" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "extraTimePct", "reasonCode", "studentId" ]
+      },
+      "ExamAccommodationRequest" : {
+        "type" : "object",
+        "description" : "Extra time for one student, as a percentage of the exam's duration (1 to 100) with a reason code. The exam's window must be long enough to give it",
+        "properties" : {
+          "extraTimePct" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "Why a learner has extra time: a code only, never a diagnosis",
+            "enum" : [ "LEARNING_SUPPORT", "LANGUAGE_SUPPORT", "ACCESS_NEED", "OTHER" ]
+          }
+        },
+        "required" : [ "extraTimePct", "reasonCode" ]
+      },
+      "ExamCard" : {
+        "type" : "object",
+        "description" : "An online exam of one of the student's classes: when it is, how long the student has (their own time) and where they stand. Nothing of its questions. timeZone is the school's, to show opensAt and closesAt in.",
+        "properties" : {
+          "accessCodeRequired" : {
+            "type" : "boolean"
+          },
+          "attempt" : {
+            "type" : "string",
+            "description" : "The caller's own attempt at the exam",
+            "enum" : [ "NOT_STARTED", "IN_PROGRESS", "SUBMITTED" ]
+          },
+          "canStart" : {
+            "type" : "boolean"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "closesAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Minutes from the caller's start"
+          },
+          "opensAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "quizId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serverTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "singleDevice" : {
+            "type" : "boolean"
+          },
+          "sittingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "SCHEDULED (not open yet), OPEN or CLOSED",
+            "enum" : [ "SCHEDULED", "OPEN", "CLOSED" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "accessCodeRequired", "attempt", "canStart", "classId", "closesAt", "durationMinutes", "opensAt", "quizId", "serverTime", "singleDevice", "sittingId", "state", "timeZone", "title" ]
+      },
+      "ExamComposeRequest" : {
+        "type" : "object",
+        "description" : "Copies bank questions into a DRAFT quiz: the picked ones, then the draws. The copy keeps the question's id and version, so a later change of the bank never changes the quiz. A question already in the quiz is skipped. The same seed over the same banks draws the same questions.",
+        "properties" : {
+          "draws" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExamQuestionDraw"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "questionIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
+          "seed" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ExamComposeResult" : {
+        "type" : "object",
+        "description" : "What was added (read the questions through the quiz). seed repeats the draw",
+        "properties" : {
+          "added" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questionCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "quizId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skipped" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalPoints" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "added", "questionCount", "quizId", "seed", "skipped", "totalPoints" ]
+      },
+      "ExamGradingItem" : {
+        "type" : "object",
+        "description" : "An answer for a teacher to look at: an essay waiting for points (needsGrading), or a short text the machine did not accept. Read and grade it through the attempt of the quiz (attemptVersion is that attempt's expectedVersion).",
+        "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "attemptVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "needsGrading" : {
+            "type" : "boolean"
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "SINGLE_CHOICE", "MULTI_CHOICE", "TRUE_FALSE", "SHORT_TEXT", "NUMERIC", "ESSAY", "MATCHING", "ORDERING" ]
+          }
+        },
+        "required" : [ "attemptId", "attemptVersion", "needsGrading", "questionId", "studentId", "type" ]
+      },
+      "ExamLiveStatus" : {
+        "type" : "object",
+        "description" : "Where every student of the class stands in the exam, by name. Poll it while the exam runs",
+        "properties" : {
+          "questionCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "serverTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "SCHEDULED (not open yet), OPEN or CLOSED",
+            "enum" : [ "SCHEDULED", "OPEN", "CLOSED" ]
+          },
+          "students" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExamStudentStatus"
+            }
+          }
+        },
+        "required" : [ "questionCount", "serverTime", "state", "students" ]
+      },
+      "ExamPage" : {
+        "type" : "object",
+        "description" : "One question set of the caller's paper, in this attempt's own order, with what the caller already saved on it",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizSavedAnswer"
+            }
+          },
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "deadlineAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pageCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizPaperQuestion"
+            }
+          },
+          "serverTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "answers", "attemptId", "page", "pageCount", "questions", "serverTime" ]
+      },
+      "ExamPageRequest" : {
+        "type" : "object",
+        "description" : "One page of the caller's paper (0 is the first)",
+        "properties" : {
+          "deviceKey" : {
+            "type" : "string",
+            "description" : "A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device",
+            "pattern" : "^[A-Za-z0-9_-]{16,100}$"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "deviceKey" ]
+      },
+      "ExamQuestionDraw" : {
+        "type" : "object",
+        "description" : "count approved questions drawn at random from one bank, optionally only of some difficulties, types, a language or a learning objective",
+        "properties" : {
+          "bankId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          },
+          "difficulties" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32",
+              "maximum" : 5,
+              "minimum" : 1
+            },
+            "maxItems" : 5,
+            "minItems" : 0
+          },
+          "language" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "objectiveId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "points" : {
+            "type" : "number",
+            "maximum" : 1000,
+            "minimum" : 0.01
+          },
+          "types" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "SINGLE_CHOICE", "MULTI_CHOICE", "TRUE_FALSE", "SHORT_TEXT", "NUMERIC", "ESSAY", "MATCHING", "ORDERING" ]
+            },
+            "maxItems" : 8,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "bankId", "count" ]
+      },
+      "ExamSaveRequest" : {
+        "type" : "object",
+        "description" : "Saves answers of the attempt in progress; each entry replaces that question's answer. sequence grows with every save of the attempt: a save whose sequence was already passed (a retry, or an older request arriving late) changes nothing.",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuizAnswerEntry"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
+          "deviceKey" : {
+            "type" : "string",
+            "description" : "A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device",
+            "pattern" : "^[A-Za-z0-9_-]{16,100}$"
+          },
+          "sequence" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 1000000,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "answers", "deviceKey", "sequence" ]
+      },
+      "ExamSaved" : {
+        "type" : "object",
+        "description" : "How many answers were written and the server's clock; never anything about an answer. replayed: nothing was written because the sequence was already passed",
+        "properties" : {
+          "deadlineAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lastSequence" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "replayed" : {
+            "type" : "boolean"
+          },
+          "saved" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "serverTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "lastSequence", "replayed", "saved", "serverTime" ]
+      },
+      "ExamSession" : {
+        "type" : "object",
+        "description" : "The caller's attempt at an exam. deadlineAt and serverTime are the server's clock: count down from them, the device clock decides nothing. Questions are read one page at a time. lastSequence is the number of the last save that was applied: the next save uses a higher one.",
+        "properties" : {
+          "answeredCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "autoSubmitted" : {
+            "type" : "boolean"
+          },
+          "deadlineAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "instructions" : {
+            "type" : "string"
+          },
+          "lastSequence" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pageCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questionCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questionsPerPage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "quizId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serverTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "sittingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "What a student may know about the stage of an attempt: it is in progress or handed in. Whether it is graded, and how, is not told",
+            "enum" : [ "IN_PROGRESS", "SUBMITTED" ]
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "answeredCount", "attemptId", "lastSequence", "pageCount", "questionCount", "questionsPerPage", "quizId", "serverTime", "sittingId", "startedAt", "status", "title" ]
+      },
+      "ExamSignal" : {
+        "type" : "object",
+        "description" : "One signal: occurredAt is the server's clock when it was recorded, clientTime what the device said",
+        "properties" : {
+          "clientTime" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "FOCUS_LOST", "FOCUS_RETURNED", "OFFLINE", "RECONNECTED", "DEVICE_CHANGED", "LATE_SUBMIT_REFUSED" ]
+          }
+        },
+        "required" : [ "occurredAt", "type" ]
+      },
+      "ExamSignalCounts" : {
+        "type" : "object",
+        "description" : "How often each signal was recorded: context for a conversation, never a verdict and never a penalty",
+        "properties" : {
+          "deviceChanged" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "focusLost" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "lateSubmitRefused" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "offline" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "deviceChanged", "focusLost", "lateSubmitRefused", "offline" ]
+      },
+      "ExamSignalEntry" : {
+        "type" : "object",
+        "properties" : {
+          "clientTime" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The device's clock, for context only"
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "What the exam screen may report: the page lost or regained focus, went offline or reconnected",
+            "enum" : [ "FOCUS_LOST", "FOCUS_RETURNED", "OFFLINE", "RECONNECTED" ]
+          }
+        },
+        "required" : [ "type" ]
+      },
+      "ExamSignalsRequest" : {
+        "type" : "object",
+        "description" : "Signals the exam screen noticed (also those collected while offline). They are shown to the teacher as a timeline and change nothing",
+        "properties" : {
+          "deviceKey" : {
+            "type" : "string",
+            "description" : "A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device",
+            "pattern" : "^[A-Za-z0-9_-]{16,100}$"
+          },
+          "signals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExamSignalEntry"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "deviceKey", "signals" ]
+      },
+      "ExamSittingDetail" : {
+        "type" : "object",
+        "description" : "The sitting of a quiz as the teachers read it. The access code is never returned here; accessCodeSet says there is one",
+        "properties" : {
+          "accessCodeSet" : {
+            "type" : "boolean"
+          },
+          "allowedNetworks" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "assessmentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "canManage" : {
+            "type" : "boolean",
+            "description" : "The caller may change this sitting"
+          },
+          "classId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "closesAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "graceSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "opensAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "questionsPerPage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "quizId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "resultsRelease" : {
+            "type" : "string",
+            "description" : "When students may see their answers and the solutions, always only once the marks are published too: NEVER, MANUAL (a teacher releases them after the exam) or AFTER_CLOSE",
+            "enum" : [ "NEVER", "MANUAL", "AFTER_CLOSE" ]
+          },
+          "shuffleOptions" : {
+            "type" : "boolean"
+          },
+          "shuffleQuestions" : {
+            "type" : "boolean"
+          },
+          "singleDevice" : {
+            "type" : "boolean"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "SCHEDULED (not open yet), OPEN or CLOSED",
+            "enum" : [ "SCHEDULED", "OPEN", "CLOSED" ]
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "accessCodeSet", "allowedNetworks", "assessmentId", "canManage", "classId", "closesAt", "durationMinutes", "graceSeconds", "id", "opensAt", "questionsPerPage", "quizId", "resultsRelease", "shuffleOptions", "shuffleQuestions", "singleDevice", "state", "timeZone", "version" ]
+      },
+      "ExamSittingRequest" : {
+        "type" : "object",
+        "description" : "Schedules a quiz as an online exam (or replaces the schedule before it opens). Each student has one attempt of durationMinutes from their own start, never past closesAt. allowedNetworks (addresses or CIDR ranges of the school's network; IPv4 prefix 8 to 32, IPv6 16 to 128) restricts where it may be taken from. Defaults: graceSeconds 10, singleDevice, shuffleQuestions and shuffleOptions true, resultsRelease MANUAL, questionsPerPage 5.",
+        "properties" : {
+          "allowedNetworks" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 49,
+              "minLength" : 0
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "closesAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 480,
+            "minimum" : 1
+          },
+          "graceSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 0
+          },
+          "opensAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "questionsPerPage" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1
+          },
+          "resultsRelease" : {
+            "type" : "string",
+            "description" : "When students may see their answers and the solutions, always only once the marks are published too: NEVER, MANUAL (a teacher releases them after the exam) or AFTER_CLOSE",
+            "enum" : [ "NEVER", "MANUAL", "AFTER_CLOSE" ]
+          },
+          "shuffleOptions" : {
+            "type" : "boolean"
+          },
+          "shuffleQuestions" : {
+            "type" : "boolean"
+          },
+          "singleDevice" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "closesAt", "durationMinutes", "opensAt" ]
+      },
+      "ExamStartRequest" : {
+        "type" : "object",
+        "description" : "Starts the caller's attempt, or resumes it. accessCode is needed to start and to move to another device when the exam has one",
+        "properties" : {
+          "accessCode" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "deviceKey" : {
+            "type" : "string",
+            "description" : "A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device",
+            "pattern" : "^[A-Za-z0-9_-]{16,100}$"
+          }
+        },
+        "required" : [ "deviceKey" ]
+      },
+      "ExamStudentStatus" : {
+        "type" : "object",
+        "properties" : {
+          "answeredCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "autoSubmitted" : {
+            "type" : "boolean"
+          },
+          "deadlineAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "signals" : {
+            "$ref" : "#/components/schemas/ExamSignalCounts"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "NOT_STARTED, IN_PROGRESS, SUBMITTED (waiting for a teacher) or GRADED",
+            "enum" : [ "NOT_STARTED", "IN_PROGRESS", "SUBMITTED", "GRADED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "answeredCount", "signals", "state", "studentId" ]
+      },
+      "ExamSubmitRequest" : {
+        "type" : "object",
+        "properties" : {
+          "deviceKey" : {
+            "type" : "string",
+            "description" : "A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device",
+            "pattern" : "^[A-Za-z0-9_-]{16,100}$"
+          }
+        },
+        "required" : [ "deviceKey" ]
+      },
+      "ExamTimeline" : {
+        "type" : "object",
+        "description" : "The signals of one attempt, oldest first: context for a conversation, never a verdict and never a penalty",
+        "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "signals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExamSignal"
+            }
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "attemptId", "signals", "studentId" ]
       },
       "ExportSection" : {
         "type" : "object",
@@ -57389,6 +60927,118 @@
           }
         },
         "required" : [ "closesAt", "date", "id", "openedBy", "opensAt", "status", "subjectKind", "timeZone" ]
+      },
+      "QuestionBank" : {
+        "type" : "object",
+        "description" : "A bank as the caller may use it. platform: a read-only bank curated by the platform",
+        "properties" : {
+          "approvedCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "canContribute" : {
+            "type" : "boolean",
+            "description" : "The caller may add and approve questions"
+          },
+          "canManage" : {
+            "type" : "boolean",
+            "description" : "The caller may rename, share or archive the bank"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "gradeLevelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "owned" : {
+            "type" : "boolean"
+          },
+          "platform" : {
+            "type" : "boolean"
+          },
+          "questionCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "ARCHIVED" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "visibility" : {
+            "type" : "string",
+            "description" : "PRIVATE (the owner), SUBJECT_TEAM (the teachers of the bank's subject) or SCHOOL (all teachers). Never students or guardians, never another school",
+            "enum" : [ "PRIVATE", "SUBJECT_TEAM", "SCHOOL" ]
+          }
+        },
+        "required" : [ "approvedCount", "canContribute", "canManage", "createdAt", "id", "name", "owned", "platform", "questionCount", "status", "visibility" ]
+      },
+      "QuestionBankCopyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        }
+      },
+      "QuestionBankRequest" : {
+        "type" : "object",
+        "description" : "A new bank, owned by the caller. SUBJECT_TEAM needs subjectId. A platform bank has no subject, grade or visibility",
+        "properties" : {
+          "gradeLevelId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "visibility" : {
+            "type" : "string",
+            "description" : "PRIVATE (the owner), SUBJECT_TEAM (the teachers of the bank's subject) or SCHOOL (all teachers). Never students or guardians, never another school",
+            "enum" : [ "PRIVATE", "SUBJECT_TEAM", "SCHOOL" ]
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "QuestionBankUpdateRequest" : {
+        "type" : "object",
+        "description" : "Absent fields stay",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "ARCHIVED" ]
+          },
+          "visibility" : {
+            "type" : "string",
+            "description" : "PRIVATE (the owner), SUBJECT_TEAM (the teachers of the bank's subject) or SCHOOL (all teachers). Never students or guardians, never another school",
+            "enum" : [ "PRIVATE", "SUBJECT_TEAM", "SCHOOL" ]
+          }
+        }
       },
       "QuizAnswer" : {
         "type" : "object",

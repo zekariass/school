@@ -146,7 +146,7 @@ Rule sources: `docs/Database_Design.md` §4.33 ("As built (M42)"), `docs/Spec_Re
     and never changes with the bank. Objective tags go through `CurriculumTagging` (`BankQuestionTargetPolicy`).
 24. **A sitting** (`ExamSittingService`) turns a DRAFT quiz into an exam: one attempt, the window and duration, shuffles and release rule
     are written to the quiz and the engine publishes it. Managed by the quiz's creator, the class's lead and `school.exams.manage`
-    (each needing the gradebook's right). **Until `opens_at` the quiz exists only for them** (`ExamAccess.paperHidden`, used by
+    (each needing the gradebook's right); closing it early and releasing its answers are theirs too. **Until `opens_at` the quiz exists only for them** (`ExamAccess.paperHidden`, used by
     `QuizLocator`, the quiz list and the question tag policy). Changed only before it opens; cancelled only without attempts (the quiz is
     a DRAFT again). **The quiz endpoints of a student refuse a quiz that has a sitting**, whatever the switches say.
 25. **Taking it** (`ExamAttemptService`): the student only; the deadline is the server's (`min(start + duration + extra time, closing)`);
@@ -157,7 +157,7 @@ Rule sources: `docs/Database_Design.md` §4.33 ("As built (M42)"), `docs/Spec_Re
     and its reason code are read and written by the sitting's managers only and never reach audit metadata, events or notifications.
 27. Grading, closing, releasing answers, transfer to the gradebook and publication are the quiz engine's and the gradebook's (rules 11 to
     14); a change after publication is an M40 amendment.
-28. **Data governance:** the `grading` hook exports the person's attempts (an exam's questions only once its marks are published), extra
+28. **Data governance:** the `grading` hook exports the person's attempts (an exam's questions only once its marks are published and its window is over), extra
     time and signals, and for staff their banks and question ids (never content); erasure removes the student's attempts, signals and
     extra time. `GradingRetention` purges `EXAM_INTEGRITY_RECORDS` (signals and extra time) on its own shorter period.
 

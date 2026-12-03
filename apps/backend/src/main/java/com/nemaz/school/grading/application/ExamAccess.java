@@ -77,6 +77,17 @@ class ExamAccess {
 		return user.userId().equals(quizCreatedBy) || managesEveryPaper(user, schoolId, classId);
 	}
 
+	/** Ending an exam early or releasing its answers touches everyone who sits it: only those who manage the sitting. */
+	void requireMayRunSitting(CurrentUser user, UUID schoolId, UUID classId, UUID quizId, UUID quizCreatedBy) {
+		boolean scheduled = this.jdbc.sql("select exists (select 1 from exam_sittings where quiz_id = :quiz and status = 'SCHEDULED')")
+			.param("quiz", quizId)
+			.query(Boolean.class)
+			.single();
+		if (scheduled && !managesSitting(user, schoolId, classId, quizCreatedBy)) {
+			throw ApiException.forbidden("exam.not_allowed");
+		}
+	}
+
 	/** The quiz has a sitting that has not opened yet. */
 	boolean pendingSitting(UUID quizId) {
 		return this.jdbc.sql("select exists (select 1 from exam_sittings where quiz_id = :quiz and status = 'SCHEDULED' and opens_at > :now)")

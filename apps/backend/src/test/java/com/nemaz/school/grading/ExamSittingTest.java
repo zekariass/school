@@ -134,6 +134,9 @@ class ExamSittingTest extends ExamTestSupport {
 		this.clock.advance(Duration.ofMinutes(61));
 		assertThat(get(quizzes(g, g.class1A()) + "/" + quiz, g.co()).toString()).contains(PAPER);
 		assertThat(get(quizzes(g, g.class1A()), g.co()).get("items")).hasSize(1);
+		// but ending it or releasing its answers stays with those who manage the sitting
+		assertThat(failure(HttpMethod.POST, quizzes(g, g.class1A()) + "/" + quiz + "/close", g.co(), null, 403)).isEqualTo("exam.not_allowed");
+		assertThat(failure(HttpMethod.POST, quizzes(g, g.class1A()) + "/" + quiz + "/release-answers", g.co(), null, 403)).isEqualTo("exam.not_allowed");
 		assertThat(failure(HttpMethod.PUT, sitting(g, quiz), g.mathsTeacher(), schedule(60), 409)).isEqualTo("exam.sitting_started");
 	}
 

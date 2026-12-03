@@ -2235,6 +2235,135 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/question-banks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPlatformQuestionBanks"];
+        put?: never;
+        post: operations["createPlatformQuestionBank"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/question-banks/{bankId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Name and status (an ARCHIVED platform bank is not offered to schools) */
+        patch: operations["updatePlatformQuestionBank"];
+        trace?: never;
+    };
+    "/api/v1/platform/question-banks/{bankId}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["importPlatformBankQuestions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/question-banks/{bankId}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPlatformBankQuestions"];
+        put?: never;
+        post: operations["addPlatformBankQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/question-banks/{bankId}/questions/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approvePlatformBankQuestions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/question-banks/{bankId}/questions/{questionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPlatformBankQuestion"];
+        put: operations["updatePlatformBankQuestion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/question-banks/{bankId}/questions/{questionId}/objectives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPlatformBankQuestionObjectives"];
+        put: operations["putPlatformBankQuestionObjectives"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/question-banks/{bankId}/questions/{questionId}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["retirePlatformBankQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/role-assignments": {
         parameters: {
             query?: never;
@@ -5256,6 +5385,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/questions/from-bank": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copies picked and randomly drawn approved bank questions into a DRAFT quiz. 404 exam.question_not_found / exam.bank_not_found; 409 quiz.not_draft / exam.question_not_approved / exam.draw_not_enough / exam.too_many_questions / exam.bank_archived */
+        post: operations["composeQuizFromBanks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/questions/{questionId}/objectives": {
         parameters: {
             query?: never;
@@ -5302,6 +5448,145 @@ export interface paths {
         put?: never;
         /** Copies each student's counted score into the quiz's gradebook column through the gradebook's own write (it is published separately, as any assessment). 409 quiz.not_closed / quiz.grading_incomplete / grading.assessment_published */
         post: operations["transferQuizResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The quiz's online exam sitting. 404 exam.sitting_not_found */
+        get: operations["getExamSitting"];
+        /** Replaces the schedule before the exam opens. 409 exam.sitting_started / exam.accommodation_window */
+        put: operations["updateExamSitting"];
+        /** Schedules a DRAFT quiz as an online exam: the questions are frozen. 400 exam.window_invalid / exam.network_invalid; 403 exam.not_allowed; 409 exam.sitting_exists / quiz.not_draft / quiz.no_questions */
+        post: operations["scheduleExamSitting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/access-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A new access code to read out in the room, returned once (never an Idempotency-Key). 409 exam.closed */
+        post: operations["createExamAccessCode"];
+        delete: operations["deleteExamAccessCode"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/accommodations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Extra time per student with its reason code (managers of the sitting only) */
+        get: operations["listExamAccommodations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/accommodations/{studentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Gives a student extra time. 404 exam.student_not_in_class; 409 exam.accommodation_window / exam.accommodation_in_use / exam.attempt_closed */
+        put: operations["putExamAccommodation"];
+        post?: never;
+        /** Only before the student starts. 409 exam.accommodation_in_use */
+        delete: operations["deleteExamAccommodation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/attempts/{attemptId}/signals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signals of one attempt, oldest first: never a verdict. 404 exam.attempt_not_found */
+        get: operations["getExamTimeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels a sitting nobody started; the quiz is a draft again. 409 exam.has_attempts */
+        post: operations["cancelExamSitting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/grading-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Essays waiting for points and short texts the machine did not accept */
+        get: operations["getExamGradingQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where every student stands, with signal counts. Poll it while the exam runs */
+        get: operations["getExamLiveStatus"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5902,6 +6187,108 @@ export interface paths {
         get: operations["getCalendarCapabilities"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The online exams of the caller's classes (students only), without anything of their questions. 404 exam.sitting_not_found; 403 exam.feature_disabled */
+        get: operations["listMyExams"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/exams/{sittingId}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Saves answers (autosave; a passed sequence changes nothing). After the deadline the attempt ends with what was saved and this is 409 exam.attempt_closed. 409 exam.device_changed; 403 exam.network_not_allowed */
+        put: operations["saveExamAnswers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/exams/{sittingId}/paper": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One question set of the caller's paper. 404 exam.attempt_not_found; 409 exam.device_changed / exam.attempt_closed; 400 exam.page_invalid; 403 exam.network_not_allowed */
+        post: operations["getExamPage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/exams/{sittingId}/signals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What the exam screen noticed (focus, connection). Shown to the teacher; changes nothing. 409 exam.device_changed */
+        post: operations["reportExamSignals"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/exams/{sittingId}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts the caller's attempt or resumes it (no Idempotency-Key). The server computes the deadline. 409 exam.not_open_yet / exam.closed / exam.attempt_closed; 403 exam.access_code_invalid / exam.network_not_allowed; 429 exam.access_code_rate_limited */
+        post: operations["startExam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/exams/{sittingId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hands the attempt in (idempotent). After the deadline it is 409 exam.attempt_closed. 409 exam.device_changed */
+        post: operations["submitExam"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8743,6 +9130,164 @@ export interface paths {
         put?: never;
         /** Record that the caller saw the post (once per viewer). Only a count is ever returned (seenCount), to the author and the class's staff; names are never exposed */
         post: operations["markPostSeen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/question-banks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The banks the caller may read, newest first. 403 exam.not_allowed / exam.feature_disabled */
+        get: operations["listQuestionBanks"];
+        put?: never;
+        /** A new bank owned by the caller. 400 exam.subject_required / grading.subject_invalid / exam.grade_invalid */
+        post: operations["createQuestionBank"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 404 exam.bank_not_found */
+        get: operations["getQuestionBank"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Name, visibility, status. 403 exam.not_allowed / exam.bank_read_only */
+        patch: operations["updateQuestionBank"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A private copy of a platform bank in the school, its questions as drafts. 409 exam.copy_platform_only */
+        post: operations["copyPlatformQuestionBank"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Imports CSV questions as drafts, all or nothing; problems are line numbers and codes */
+        post: operations["importBankQuestions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The questions without options or solution */
+        get: operations["listBankQuestions"];
+        put?: never;
+        /** A new DRAFT question. 400 quiz.question_invalid / quiz.key_invalid / exam.language_invalid; 409 exam.bank_archived */
+        post: operations["addBankQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}/questions/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approves questions at the versions read. 403 exam.approver_is_author; 409 exam.question_changed */
+        post: operations["approveBankQuestions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}/questions/{questionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A question with its solution (staff only). 404 exam.question_not_found */
+        get: operations["getBankQuestion"];
+        /** A new version, back to DRAFT. 409 exam.question_changed / exam.question_retired */
+        put: operations["updateBankQuestion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}/questions/{questionId}/objectives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The learning objectives of a question (empty while curriculum is off) */
+        get: operations["getBankQuestionObjectives"];
+        /** 403 curriculum.tag_denied / curriculum.feature_disabled; 422 curriculum.objective_unavailable */
+        put: operations["putBankQuestionObjectives"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/question-banks/{bankId}/questions/{questionId}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Never used again; copies already in quizzes stay */
+        post: operations["retireBankQuestion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11955,6 +12500,115 @@ export interface components {
             /** Format: int32 */
             sortOrder?: number;
         };
+        BankApproveItem: {
+            /** Format: int32 */
+            expectedVersion: number;
+            /** Format: uuid */
+            questionId: string;
+        };
+        /** @description Approves questions, each at the version that was read */
+        BankApproveRequest: {
+            questions: components["schemas"]["BankApproveItem"][];
+        };
+        BankApproved: {
+            /** Format: int32 */
+            approved: number;
+        };
+        /** @description A problem of one line, as a code (never the text of the cell) */
+        BankImportProblem: {
+            code: string;
+            /** Format: int32 */
+            line: number;
+        };
+        /** @description Questions as CSV text with a header line: type, prompt, options, targets, answer, points, difficulty, language, explanation (type and prompt required). Lists are separated by |. answer: SINGLE_CHOICE the number of the right option (1 is the first); MULTI_CHOICE numbers separated by |; TRUE_FALSE true or false; SHORT_TEXT the accepted texts; NUMERIC a number, optionally ~tolerance; MATCHING for each option the number of its target; ORDERING the numbers in the right order, or empty when the options are already written in it; ESSAY empty. At most 500 questions. Imported questions are DRAFT. All or nothing. */
+        BankImportRequest: {
+            csv: string;
+        };
+        /** @description imported is 0 when there is any problem */
+        BankImportResult: {
+            /** Format: int32 */
+            imported: number;
+            problems: components["schemas"]["BankImportProblem"][];
+        };
+        /** @description A question with its options and solution. STAFF ONLY */
+        BankQuestionDetail: {
+            /** Format: uuid */
+            bankId: string;
+            /** @description The caller may approve this version */
+            canApprove: boolean;
+            canEdit: boolean;
+            /** Format: int32 */
+            difficulty?: number;
+            explanation?: string;
+            /** Format: uuid */
+            id: string;
+            key?: components["schemas"]["QuizAnswerKey"];
+            language?: string;
+            options: components["schemas"]["QuizOption"][];
+            points: number;
+            prompt: string;
+            /** Format: int32 */
+            questionVersion: number;
+            /**
+             * @description DRAFT (being written or changed), APPROVED (may be used in quizzes and exams) or RETIRED
+             * @enum {string}
+             */
+            status: "DRAFT" | "APPROVED" | "RETIRED";
+            targets: components["schemas"]["QuizOption"][];
+            /** @enum {string} */
+            type: "SINGLE_CHOICE" | "MULTI_CHOICE" | "TRUE_FALSE" | "SHORT_TEXT" | "NUMERIC" | "ESSAY" | "MATCHING" | "ORDERING";
+        };
+        /** @description A question that was written: its id, version and status (never its content) */
+        BankQuestionRef: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            questionVersion: number;
+            /**
+             * @description DRAFT (being written or changed), APPROVED (may be used in quizzes and exams) or RETIRED
+             * @enum {string}
+             */
+            status: "DRAFT" | "APPROVED" | "RETIRED";
+        };
+        /** @description A question, with the shapes of a quiz question (options, targets, key, points). difficulty 1 to 5; language is a language code of the platform. */
+        BankQuestionRequest: {
+            /** Format: int32 */
+            difficulty?: number;
+            explanation?: string;
+            key?: components["schemas"]["QuizAnswerKey"];
+            language?: string;
+            options?: components["schemas"]["QuizOption"][];
+            points: number;
+            prompt: string;
+            targets?: components["schemas"]["QuizOption"][];
+            /** @enum {string} */
+            type: "SINGLE_CHOICE" | "MULTI_CHOICE" | "TRUE_FALSE" | "SHORT_TEXT" | "NUMERIC" | "ESSAY" | "MATCHING" | "ORDERING";
+        };
+        /** @description A question in the list of a bank, without options or solution */
+        BankQuestionSummary: {
+            /** Format: int32 */
+            difficulty?: number;
+            /** Format: uuid */
+            id: string;
+            language?: string;
+            points: number;
+            prompt: string;
+            /** Format: int32 */
+            questionVersion: number;
+            /**
+             * @description DRAFT (being written or changed), APPROVED (may be used in quizzes and exams) or RETIRED
+             * @enum {string}
+             */
+            status: "DRAFT" | "APPROVED" | "RETIRED";
+            /** @enum {string} */
+            type: "SINGLE_CHOICE" | "MULTI_CHOICE" | "TRUE_FALSE" | "SHORT_TEXT" | "NUMERIC" | "ESSAY" | "MATCHING" | "ORDERING";
+        };
+        /** @description The whole question as it should be. expectedVersion is the questionVersion that was read. The change makes a new version, which is a DRAFT until approved */
+        BankQuestionUpdateRequest: {
+            /** Format: int32 */
+            expectedVersion: number;
+            question: components["schemas"]["BankQuestionRequest"];
+        };
         BlockPersonRequest: {
             /** Format: uuid */
             conversationId: string;
@@ -13477,6 +14131,11 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageBankQuestionSummary: {
+            items: components["schemas"]["BankQuestionSummary"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageCampusResponse: {
             items: components["schemas"]["CampusResponse"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -13539,6 +14198,11 @@ export interface components {
         };
         CursorPageDiscountView: {
             items: components["schemas"]["DiscountView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageExamCard: {
+            items: components["schemas"]["ExamCard"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -13684,6 +14348,11 @@ export interface components {
         };
         CursorPagePostView: {
             items: components["schemas"]["PostView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageQuestionBank: {
+            items: components["schemas"]["QuestionBank"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -14030,6 +14699,350 @@ export interface components {
              * @description Seconds in which the awarder may undo an award; 0 when the quick undo is off
              */
             undoWindowSeconds?: number;
+        };
+        /** @description The code to read out in the room, returned once; only a digest is kept. Making a new one replaces it */
+        ExamAccessCode: {
+            code: string;
+        };
+        ExamAccommodation: {
+            /** Format: int32 */
+            extraTimePct: number;
+            /**
+             * @description Why a learner has extra time: a code only, never a diagnosis
+             * @enum {string}
+             */
+            reasonCode: "LEARNING_SUPPORT" | "LANGUAGE_SUPPORT" | "ACCESS_NEED" | "OTHER";
+            /** Format: uuid */
+            studentId: string;
+            studentName?: string;
+        };
+        /** @description Extra time for one student, as a percentage of the exam's duration (1 to 100) with a reason code. The exam's window must be long enough to give it */
+        ExamAccommodationRequest: {
+            /** Format: int32 */
+            extraTimePct: number;
+            /**
+             * @description Why a learner has extra time: a code only, never a diagnosis
+             * @enum {string}
+             */
+            reasonCode: "LEARNING_SUPPORT" | "LANGUAGE_SUPPORT" | "ACCESS_NEED" | "OTHER";
+        };
+        /** @description An online exam of one of the student's classes: when it is, how long the student has (their own time) and where they stand. Nothing of its questions. timeZone is the school's, to show opensAt and closesAt in. */
+        ExamCard: {
+            accessCodeRequired: boolean;
+            /**
+             * @description The caller's own attempt at the exam
+             * @enum {string}
+             */
+            attempt: "NOT_STARTED" | "IN_PROGRESS" | "SUBMITTED";
+            canStart: boolean;
+            /** Format: uuid */
+            classId: string;
+            /** Format: date-time */
+            closesAt: string;
+            /**
+             * Format: int32
+             * @description Minutes from the caller's start
+             */
+            durationMinutes: number;
+            /** Format: date-time */
+            opensAt: string;
+            /** Format: uuid */
+            quizId: string;
+            /** Format: date-time */
+            serverTime: string;
+            singleDevice: boolean;
+            /** Format: uuid */
+            sittingId: string;
+            /**
+             * @description SCHEDULED (not open yet), OPEN or CLOSED
+             * @enum {string}
+             */
+            state: "SCHEDULED" | "OPEN" | "CLOSED";
+            /** Format: uuid */
+            subjectId?: string;
+            subjectName?: string;
+            timeZone: string;
+            title: string;
+        };
+        /** @description Copies bank questions into a DRAFT quiz: the picked ones, then the draws. The copy keeps the question's id and version, so a later change of the bank never changes the quiz. A question already in the quiz is skipped. The same seed over the same banks draws the same questions. */
+        ExamComposeRequest: {
+            draws?: components["schemas"]["ExamQuestionDraw"][];
+            questionIds?: string[];
+            /** Format: int32 */
+            seed?: number;
+        };
+        /** @description What was added (read the questions through the quiz). seed repeats the draw */
+        ExamComposeResult: {
+            /** Format: int32 */
+            added: number;
+            /** Format: int32 */
+            questionCount: number;
+            /** Format: uuid */
+            quizId: string;
+            /** Format: int32 */
+            seed: number;
+            /** Format: int32 */
+            skipped: number;
+            totalPoints: number;
+        };
+        /** @description An answer for a teacher to look at: an essay waiting for points (needsGrading), or a short text the machine did not accept. Read and grade it through the attempt of the quiz (attemptVersion is that attempt's expectedVersion). */
+        ExamGradingItem: {
+            /** Format: uuid */
+            attemptId: string;
+            /** Format: int32 */
+            attemptVersion: number;
+            needsGrading: boolean;
+            /** Format: uuid */
+            questionId: string;
+            /** Format: uuid */
+            studentId: string;
+            studentName?: string;
+            /** @enum {string} */
+            type: "SINGLE_CHOICE" | "MULTI_CHOICE" | "TRUE_FALSE" | "SHORT_TEXT" | "NUMERIC" | "ESSAY" | "MATCHING" | "ORDERING";
+        };
+        /** @description Where every student of the class stands in the exam, by name. Poll it while the exam runs */
+        ExamLiveStatus: {
+            /** Format: int32 */
+            questionCount: number;
+            /** Format: date-time */
+            serverTime: string;
+            /**
+             * @description SCHEDULED (not open yet), OPEN or CLOSED
+             * @enum {string}
+             */
+            state: "SCHEDULED" | "OPEN" | "CLOSED";
+            students: components["schemas"]["ExamStudentStatus"][];
+        };
+        /** @description One question set of the caller's paper, in this attempt's own order, with what the caller already saved on it */
+        ExamPage: {
+            answers: components["schemas"]["QuizSavedAnswer"][];
+            /** Format: uuid */
+            attemptId: string;
+            /** Format: date-time */
+            deadlineAt?: string;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageCount: number;
+            questions: components["schemas"]["QuizPaperQuestion"][];
+            /** Format: date-time */
+            serverTime: string;
+        };
+        /** @description One page of the caller's paper (0 is the first) */
+        ExamPageRequest: {
+            /** @description A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device */
+            deviceKey: string;
+            /** Format: int32 */
+            page?: number;
+        };
+        /** @description count approved questions drawn at random from one bank, optionally only of some difficulties, types, a language or a learning objective */
+        ExamQuestionDraw: {
+            /** Format: uuid */
+            bankId: string;
+            /** Format: int32 */
+            count: number;
+            difficulties?: number[];
+            language?: string;
+            /** Format: uuid */
+            objectiveId?: string;
+            points?: number;
+            types?: ("SINGLE_CHOICE" | "MULTI_CHOICE" | "TRUE_FALSE" | "SHORT_TEXT" | "NUMERIC" | "ESSAY" | "MATCHING" | "ORDERING")[];
+        };
+        /** @description Saves answers of the attempt in progress; each entry replaces that question's answer. sequence grows with every save of the attempt: a save whose sequence was already passed (a retry, or an older request arriving late) changes nothing. */
+        ExamSaveRequest: {
+            answers: components["schemas"]["QuizAnswerEntry"][];
+            /** @description A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device */
+            deviceKey: string;
+            /** Format: int32 */
+            sequence: number;
+        };
+        /** @description How many answers were written and the server's clock; never anything about an answer. replayed: nothing was written because the sequence was already passed */
+        ExamSaved: {
+            /** Format: date-time */
+            deadlineAt?: string;
+            /** Format: int32 */
+            lastSequence: number;
+            replayed: boolean;
+            /** Format: int32 */
+            saved: number;
+            /** Format: date-time */
+            serverTime: string;
+        };
+        /** @description The caller's attempt at an exam. deadlineAt and serverTime are the server's clock: count down from them, the device clock decides nothing. Questions are read one page at a time. lastSequence is the number of the last save that was applied: the next save uses a higher one. */
+        ExamSession: {
+            /** Format: int32 */
+            answeredCount: number;
+            /** Format: uuid */
+            attemptId: string;
+            autoSubmitted?: boolean;
+            /** Format: date-time */
+            deadlineAt?: string;
+            instructions?: string;
+            /** Format: int32 */
+            lastSequence: number;
+            /** Format: int32 */
+            pageCount: number;
+            /** Format: int32 */
+            questionCount: number;
+            /** Format: int32 */
+            questionsPerPage: number;
+            /** Format: uuid */
+            quizId: string;
+            /** Format: date-time */
+            serverTime: string;
+            /** Format: uuid */
+            sittingId: string;
+            /** Format: date-time */
+            startedAt: string;
+            /**
+             * @description What a student may know about the stage of an attempt: it is in progress or handed in. Whether it is graded, and how, is not told
+             * @enum {string}
+             */
+            status: "IN_PROGRESS" | "SUBMITTED";
+            /** Format: date-time */
+            submittedAt?: string;
+            title: string;
+        };
+        /** @description One signal: occurredAt is the server's clock when it was recorded, clientTime what the device said */
+        ExamSignal: {
+            /** Format: date-time */
+            clientTime?: string;
+            /** Format: date-time */
+            occurredAt: string;
+            /** @enum {string} */
+            type: "FOCUS_LOST" | "FOCUS_RETURNED" | "OFFLINE" | "RECONNECTED" | "DEVICE_CHANGED" | "LATE_SUBMIT_REFUSED";
+        };
+        /** @description How often each signal was recorded: context for a conversation, never a verdict and never a penalty */
+        ExamSignalCounts: {
+            /** Format: int32 */
+            deviceChanged: number;
+            /** Format: int32 */
+            focusLost: number;
+            /** Format: int32 */
+            lateSubmitRefused: number;
+            /** Format: int32 */
+            offline: number;
+        };
+        ExamSignalEntry: {
+            /**
+             * Format: date-time
+             * @description The device's clock, for context only
+             */
+            clientTime?: string;
+            /**
+             * @description What the exam screen may report: the page lost or regained focus, went offline or reconnected
+             * @enum {string}
+             */
+            type: "FOCUS_LOST" | "FOCUS_RETURNED" | "OFFLINE" | "RECONNECTED";
+        };
+        /** @description Signals the exam screen noticed (also those collected while offline). They are shown to the teacher as a timeline and change nothing */
+        ExamSignalsRequest: {
+            /** @description A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device */
+            deviceKey: string;
+            signals: components["schemas"]["ExamSignalEntry"][];
+        };
+        /** @description The sitting of a quiz as the teachers read it. The access code is never returned here; accessCodeSet says there is one */
+        ExamSittingDetail: {
+            accessCodeSet: boolean;
+            allowedNetworks: string[];
+            /** Format: uuid */
+            assessmentId: string;
+            /** @description The caller may change this sitting */
+            canManage: boolean;
+            /** Format: uuid */
+            classId: string;
+            /** Format: date-time */
+            closesAt: string;
+            /** Format: int32 */
+            durationMinutes: number;
+            /** Format: int32 */
+            graceSeconds: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            opensAt: string;
+            /** Format: int32 */
+            questionsPerPage: number;
+            /** Format: uuid */
+            quizId: string;
+            /**
+             * @description When students may see their answers and the solutions, always only once the marks are published too: NEVER, MANUAL (a teacher releases them after the exam) or AFTER_CLOSE
+             * @enum {string}
+             */
+            resultsRelease: "NEVER" | "MANUAL" | "AFTER_CLOSE";
+            shuffleOptions: boolean;
+            shuffleQuestions: boolean;
+            singleDevice: boolean;
+            /**
+             * @description SCHEDULED (not open yet), OPEN or CLOSED
+             * @enum {string}
+             */
+            state: "SCHEDULED" | "OPEN" | "CLOSED";
+            timeZone: string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @description Schedules a quiz as an online exam (or replaces the schedule before it opens). Each student has one attempt of durationMinutes from their own start, never past closesAt. allowedNetworks (addresses or CIDR ranges of the school's network; IPv4 prefix 8 to 32, IPv6 16 to 128) restricts where it may be taken from. Defaults: graceSeconds 10, singleDevice, shuffleQuestions and shuffleOptions true, resultsRelease MANUAL, questionsPerPage 5. */
+        ExamSittingRequest: {
+            allowedNetworks?: string[];
+            /** Format: date-time */
+            closesAt: string;
+            /** Format: int32 */
+            durationMinutes: number;
+            /** Format: int32 */
+            graceSeconds?: number;
+            /** Format: date-time */
+            opensAt: string;
+            /** Format: int32 */
+            questionsPerPage?: number;
+            /**
+             * @description When students may see their answers and the solutions, always only once the marks are published too: NEVER, MANUAL (a teacher releases them after the exam) or AFTER_CLOSE
+             * @enum {string}
+             */
+            resultsRelease?: "NEVER" | "MANUAL" | "AFTER_CLOSE";
+            shuffleOptions?: boolean;
+            shuffleQuestions?: boolean;
+            singleDevice?: boolean;
+        };
+        /** @description Starts the caller's attempt, or resumes it. accessCode is needed to start and to move to another device when the exam has one */
+        ExamStartRequest: {
+            accessCode?: string;
+            /** @description A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device */
+            deviceKey: string;
+        };
+        ExamStudentStatus: {
+            /** Format: int32 */
+            answeredCount: number;
+            /** Format: uuid */
+            attemptId?: string;
+            autoSubmitted?: boolean;
+            /** Format: date-time */
+            deadlineAt?: string;
+            signals: components["schemas"]["ExamSignalCounts"];
+            /** Format: date-time */
+            startedAt?: string;
+            /**
+             * @description NOT_STARTED, IN_PROGRESS, SUBMITTED (waiting for a teacher) or GRADED
+             * @enum {string}
+             */
+            state: "NOT_STARTED" | "IN_PROGRESS" | "SUBMITTED" | "GRADED";
+            /** Format: uuid */
+            studentId: string;
+            studentName?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+        };
+        ExamSubmitRequest: {
+            /** @description A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device */
+            deviceKey: string;
+        };
+        /** @description The signals of one attempt, oldest first: context for a conversation, never a verdict and never a penalty */
+        ExamTimeline: {
+            /** Format: uuid */
+            attemptId: string;
+            signals: components["schemas"]["ExamSignal"][];
+            /** Format: uuid */
+            studentId: string;
         };
         ExportSection: {
             data?: {
@@ -17607,6 +18620,62 @@ export interface components {
             status: string;
             subjectKind: string;
             timeZone: string;
+        };
+        /** @description A bank as the caller may use it. platform: a read-only bank curated by the platform */
+        QuestionBank: {
+            /** Format: int32 */
+            approvedCount: number;
+            /** @description The caller may add and approve questions */
+            canContribute: boolean;
+            /** @description The caller may rename, share or archive the bank */
+            canManage: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            gradeLevelId?: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            owned: boolean;
+            platform: boolean;
+            /** Format: int32 */
+            questionCount: number;
+            /** @enum {string} */
+            status: "ACTIVE" | "ARCHIVED";
+            /** Format: uuid */
+            subjectId?: string;
+            /**
+             * @description PRIVATE (the owner), SUBJECT_TEAM (the teachers of the bank's subject) or SCHOOL (all teachers). Never students or guardians, never another school
+             * @enum {string}
+             */
+            visibility: "PRIVATE" | "SUBJECT_TEAM" | "SCHOOL";
+        };
+        QuestionBankCopyRequest: {
+            name?: string;
+        };
+        /** @description A new bank, owned by the caller. SUBJECT_TEAM needs subjectId. A platform bank has no subject, grade or visibility */
+        QuestionBankRequest: {
+            /** Format: uuid */
+            gradeLevelId?: string;
+            name: string;
+            /** Format: uuid */
+            subjectId?: string;
+            /**
+             * @description PRIVATE (the owner), SUBJECT_TEAM (the teachers of the bank's subject) or SCHOOL (all teachers). Never students or guardians, never another school
+             * @enum {string}
+             */
+            visibility?: "PRIVATE" | "SUBJECT_TEAM" | "SCHOOL";
+        };
+        /** @description Absent fields stay */
+        QuestionBankUpdateRequest: {
+            name?: string;
+            /** @enum {string} */
+            status?: "ACTIVE" | "ARCHIVED";
+            /**
+             * @description PRIVATE (the owner), SUBJECT_TEAM (the teachers of the bank's subject) or SCHOOL (all teachers). Never students or guardians, never another school
+             * @enum {string}
+             */
+            visibility?: "PRIVATE" | "SUBJECT_TEAM" | "SCHOOL";
         };
         /** @description What a student answered, typed by the question: SINGLE_CHOICE optionId; MULTI_CHOICE optionIds; TRUE_FALSE value; SHORT_TEXT and ESSAY text; NUMERIC number; MATCHING pairs; ORDERING order (the option ids, first to last). Fields that do not belong to the question's type must be absent. */
         QuizAnswer: {
@@ -26687,6 +27756,415 @@ export interface operations {
             };
         };
     };
+    listPlatformQuestionBanks: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageQuestionBank"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createPlatformQuestionBank: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionBankRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionBank"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updatePlatformQuestionBank: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bankId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionBankUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionBank"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    importPlatformBankQuestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bankId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankImportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankImportResult"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformBankQuestions: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "APPROVED" | "RETIRED";
+                difficulty?: number;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                bankId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageBankQuestionSummary"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    addPlatformBankQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bankId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankQuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankQuestionRef"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    approvePlatformBankQuestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bankId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankApproveRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankApproved"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformBankQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bankId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankQuestionDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updatePlatformBankQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bankId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankQuestionUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankQuestionRef"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformBankQuestionObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bankId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putPlatformBankQuestionObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bankId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingObjectivesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    retirePlatformBankQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bankId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankQuestionRef"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listRoleAssignments: {
         parameters: {
             query?: {
@@ -34237,6 +35715,43 @@ export interface operations {
             };
         };
     };
+    composeQuizFromBanks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamComposeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamComposeResult"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getQuizQuestionObjectives: {
         parameters: {
             query?: never;
@@ -34362,6 +35877,411 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuizTransferResult"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getExamSitting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamSittingDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateExamSitting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamSittingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamSittingDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    scheduleExamSitting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamSittingRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamSittingDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createExamAccessCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamAccessCode"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteExamAccessCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listExamAccommodations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamAccommodation"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putExamAccommodation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamAccommodationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamAccommodation"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteExamAccommodation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getExamTimeline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamTimeline"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelExamSitting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getExamGradingQueue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamGradingItem"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getExamLiveStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamLiveStatus"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -35722,6 +37642,218 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CalendarCapabilities"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listMyExams: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageExamCard"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    saveExamAnswers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                sittingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamSaveRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamSaved"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getExamPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                sittingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamPageRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPage"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    reportExamSignals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                sittingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamSignalsRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    startExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                sittingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamStartRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamSession"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    submitExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                sittingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamSubmitRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamSession"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -43099,6 +45231,497 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listQuestionBanks: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageQuestionBank"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createQuestionBank: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionBankRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionBank"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getQuestionBank: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                bankId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionBank"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateQuestionBank: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                bankId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionBankUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionBank"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    copyPlatformQuestionBank: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                bankId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionBankCopyRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionBank"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    importBankQuestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                bankId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankImportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankImportResult"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listBankQuestions: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "APPROVED" | "RETIRED";
+                difficulty?: number;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                bankId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageBankQuestionSummary"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    addBankQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                bankId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankQuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankQuestionRef"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    approveBankQuestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                bankId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankApproveRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankApproved"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getBankQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                bankId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankQuestionDetail"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateBankQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                bankId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankQuestionUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankQuestionRef"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getBankQuestionObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                bankId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putBankQuestionObjectives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                bankId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingObjectivesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumObjectiveTag"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    retireBankQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                bankId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankQuestionRef"];
+                };
             };
             /** @description Error (RFC 9457 problem details) */
             default: {
