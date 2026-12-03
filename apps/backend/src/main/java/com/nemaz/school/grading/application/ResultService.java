@@ -84,8 +84,11 @@ public class ResultService {
 
 	private final CurriculumTagging tagging;
 
+	private final PlanQueries plans;
+
 	ResultService(JdbcClient jdbc, AuditLog audit, GradingAccess access, AssessmentService assessments, RubricService rubrics,
-			GradingScales scales, ResultQueries queries, ApplicationEventPublisher events, Clock clock, CurriculumTagging tagging) {
+			GradingScales scales, ResultQueries queries, ApplicationEventPublisher events, Clock clock, CurriculumTagging tagging, PlanQueries plans) {
+		this.plans = plans;
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.access = access;
@@ -117,6 +120,9 @@ public class ResultService {
 		ClassRights rights = this.access.classRights(user, schoolId, classId);
 		Row row = this.assessments.loadWritable(rights, assessmentId, true);
 		requireGradable(row);
+		if (row.componentId() != null) {
+			this.assessments.requireMarksOpen(assessmentId);
+		}
 		Set<UUID> requested = new HashSet<>();
 		for (ResultEntry e : request.entries()) {
 			if (!requested.add(e.studentId())) {
@@ -226,6 +232,9 @@ public class ResultService {
 			saved++;
 			changed.add(e.studentId());
 		}
+		if (saved > 0 && row.componentId() != null) {
+			lockPlan(schoolId, assessmentId, now);
+		}
 		if (saved > 0 && row.status() == AssessmentStatus.DRAFT) {
 			this.jdbc.sql("update assessments set status = 'GRADING', updated_at = now(), version = version + 1 where id = :id")
 				.param("id", assessmentId)
@@ -261,6 +270,10 @@ public class ResultService {
 		ClassRights rights = this.access.classRights(user, schoolId, classId);
 		Row row = this.assessments.loadWritable(rights, assessmentId, true);
 		requireGradable(row);
+		if (row.componentId() != null) {
+			// an assessment of a plan is published with its marklist, never alone (M40)
+			throw ApiException.conflict("grading.marklist_required");
+		}
 		int marks = this.jdbc.sql("""
 				select count(*) from assessment_results where assessment_id = :id and (score is not null or is_absent or is_excused)""")
 			.param("id", assessmentId)
@@ -301,6 +314,9 @@ public class ResultService {
 		if (row.status() != AssessmentStatus.PUBLISHED) {
 			throw ApiException.conflict("grading.assessment_not_published");
 		}
+		if (row.componentId() != null) {
+			throw ApiException.conflict("grading.marklist_required");
+		}
 		this.jdbc.sql("update assessment_results set status = 'DRAFT', updated_at = now(), version = version + 1 where assessment_id = :id and status = 'PUBLISHED'")
 			.param("id", assessmentId)
 			.update();
@@ -327,6 +343,19 @@ public class ResultService {
 	}
 
 	// --- internals ----------------------------------------------------------------------------------------
+
+	/** The first result of an assessment of an ACTIVE plan locks the plan: from now on a change needs a reason (M40). */
+	private void lockPlan(UUID schoolId, UUID assessmentId, Instant now) {
+		this.plans.linkOf(assessmentId).filter((l) -> l.planStatus() == MarklistModels.PlanStatus.ACTIVE).ifPresent((l) -> {
+			int locked = this.jdbc.sql("update assessment_plans set status = 'LOCKED', locked_at = :at, updated_at = now(), version = version + 1 where id = :id and status = 'ACTIVE'")
+				.param("at", java.sql.Timestamp.from(now))
+				.param("id", l.planId())
+				.update();
+			if (locked > 0) {
+				this.audit.record(AuditEntry.of("grading.plan.lock", AuditOutcome.SUCCESS).target("assessment_plan", l.planId()).school(schoolId));
+			}
+		});
+	}
 
 	private static void requireGradable(Row row) {
 		if (row.status() == AssessmentStatus.PUBLISHED) {

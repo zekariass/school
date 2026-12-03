@@ -33,6 +33,9 @@ class RateLimitCallersTest {
 			// t1 assignments (M17a): a teacher's new assignments and a student's attempts per day, floods of one's own content; a retry of
 			// an offline submission must not be refused because Redis is down
 			"assignment-create", "assignment-submit",
+			// t1 portfolio, full (M20): a student's new collections per day and a teacher's feedback per hour, floods of one's own
+			// content (every write is checked and audited; nothing is read through them)
+			"portfolio-collection-create", "portfolio-feedback",
 			// reports and safety information must stay reachable
 			"feed-report-user", "messaging-report", "moderation-report", "safeguarding-raise", "safety-emergency-info");
 
@@ -45,7 +48,9 @@ class RateLimitCallersTest {
 			"support-read-agent", "safeguarding-list", "safeguarding-open", "messaging-review-list", "messaging-review-read",
 			"moderation-content",
 			// t3 payments (M22a): the unauthenticated webhook, each attempt and check that calls a provider, and the money report
-			"payment-webhook-ip", "payment-initiate-user", "payment-confirm-user", "payment-reconciliation-export");
+			"payment-webhook-ip", "payment-initiate-user", "payment-confirm-user", "payment-reconciliation-export",
+			// t1 marklists (M40): the CSV exports of a class's marks and ranks
+			"marklist-export");
 
 	private static final Pattern CALL = Pattern.compile("\\.(consume|check|consumeStrict)\\(");
 

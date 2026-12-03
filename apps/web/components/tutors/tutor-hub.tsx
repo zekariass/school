@@ -1,0 +1,94 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { GraduationCapIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { ErrorNotice, EmptyNotice, LoadingRows } from "@/components/console/states";
+import { NothingHere } from "@/components/moderation/nothing-here";
+import { PageHeader } from "@/components/school/page-header";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { errorMessage } from "@/lib/console/errors";
+import { TUTOR_GC_MS, fetchCapabilities, fetchProfile, tk } from "@/lib/tutors/queries";
+import { tutorGate, verificationTone } from "@/lib/tutors/view";
+import { CreateProfile } from "./create-profile";
+import { ListingTab } from "./listing-tab";
+import { ProfileTab } from "./profile-tab";
+import { QualificationsTab } from "./qualifications-tab";
+import { ToneBadge } from "./shared";
+import { VerificationTab } from "./verification-tab";
+
+/**
+ * The tutor's own area. Everything is decided by what `GET /tutors/capabilities` answers: directory off for the
+ * country (`enabled=false`) shows nothing about tutors, an account that may not become a tutor is told so, and an
+ * account without a profile is offered the one form that creates it. What a tutor typed or uploaded lives in TanStack
+ * memory for a few minutes and nowhere else (no storage, address, title, toast or log).
+ */
+export function TutorHub({ userId }: { userId: string }) {
+  const t = useTranslations("tutors");
+  const capabilities = useQuery({ queryKey: tk.capabilities, queryFn: fetchCapabilities, gcTime: TUTOR_GC_MS, retry: false });
+  const gate = tutorGate(capabilities.data);
+
+  if (capabilities.isError) {
+    return <ErrorNotice message={errorMessage(capabilities.error, t("loadFailed"))} onRetry={() => void capabilities.refetch()} />;
+  }
+  if (gate === "loading") return <LoadingRows rows={3} />;
+  if (gate === "hidden") return <NothingHere />;
+  if (gate === "unavailable") {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader icon={GraduationCapIcon} title={t("title")} />
+        <EmptyNotice icon={GraduationCapIcon}>{t("notEligible")}</EmptyNotice>
+      </div>
+    );
+  }
+  if (gate === "create") return <CreateProfile countryCode={capabilities.data?.countryCode ?? ""} />;
+  return <ProfileArea userId={userId} />;
+}
+
+function ProfileArea({ userId }: { userId: string }) {
+  const t = useTranslations("tutors");
+  const profile = useQuery({ queryKey: tk.profile, queryFn: fetchProfile, gcTime: TUTOR_GC_MS, retry: false });
+
+  if (profile.isError) {
+    return <ErrorNotice message={errorMessage(profile.error, t("loadFailed"))} onRetry={() => void profile.refetch()} />;
+  }
+  if (!profile.data) return <LoadingRows rows={3} />;
+  const data = profile.data;
+
+  return (
+    <div className="flex flex-col gap-6" data-testid="tutor-area">
+      <PageHeader
+        icon={GraduationCapIcon}
+        title={t("title")}
+        description={t("subtitle")}
+        actions={<ToneBadge tone={verificationTone(data.verificationStatus)}>{t(`status.verification.${data.verificationStatus ?? "UNVERIFIED"}`)}</ToneBadge>}
+      />
+      {data.returnedToReview ? (
+        <p role="status" className="rounded-xl border border-warning/50 bg-warning/10 p-3 text-sm font-medium" data-testid="tutor-returned">
+          {t("returnedToReview")}
+        </p>
+      ) : null}
+      <Tabs defaultValue="profile">
+        <TabsList aria-label={t("tabs.label")} className="h-auto w-full flex-wrap justify-start gap-1">
+          {(["profile", "qualifications", "verification", "listing"] as const).map((tab) => (
+            <TabsTrigger key={tab} value={tab} className="min-h-11 px-4">
+              {t(`tabs.${tab}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="profile">
+          <ProfileTab profile={data} />
+        </TabsContent>
+        <TabsContent value="qualifications">
+          <QualificationsTab profile={data} userId={userId} />
+        </TabsContent>
+        <TabsContent value="verification">
+          <VerificationTab userId={userId} />
+        </TabsContent>
+        <TabsContent value="listing">
+          <ListingTab profile={data} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Link, useRouter } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { familyKeys, fetchMyChildren, type MyChild } from "@/lib/family/queries";
+import { withActiveSchools } from "@/lib/family/schools";
 import { MESSAGING_GC_MS, mk } from "@/lib/messaging/keys";
 import { fetchMyClasses, startDirect } from "@/lib/messaging/queries";
 import type { Contact } from "@/lib/messaging/types";
@@ -33,7 +34,7 @@ export function NewConversationView() {
   const { school } = useMessagesPlace();
   const children = useQuery({ queryKey: familyKeys.children, queryFn: fetchMyChildren, retry: false, gcTime: MESSAGING_GC_MS });
   const classes = useQuery({ queryKey: ["messaging", "my-classes"], queryFn: fetchMyClasses, retry: false, gcTime: MESSAGING_GC_MS });
-  const childList = (children.data?.children ?? []).filter((c) => !school || c.schools.some((s) => s.schoolId === school.id));
+  const childList = (children.data?.children ?? []).map(withActiveSchools).filter((c) => !school || c.schools.some((s) => s.schoolId === school.id));
   const teaching = (classes.data ?? []).filter((c) => c.role === "TEACHER" && c.status === "ACTIVE" && (!school || c.schoolId === school.id));
   const loading = children.isPending || classes.isPending;
 

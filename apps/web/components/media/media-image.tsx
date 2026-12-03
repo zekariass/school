@@ -21,6 +21,8 @@ interface MediaImageProps {
   className?: string;
   /** Shown when there is no media (or it cannot be loaded). */
   fallback?: React.ReactNode;
+  /** Load at once instead of when scrolled near: for a page that is printed (a lazy picture below the fold would print blank). */
+  eager?: boolean;
 }
 
 /**
@@ -31,7 +33,7 @@ interface MediaImageProps {
  * `variant` is what the screen asks for: THUMB/SMALL in lists, MEDIUM only in viewers. With the data saver on
  * (`lib/data-saver.ts`) a list gets THUMB and a viewer SMALL plus a "Load full quality" button.
  */
-export function MediaImage({ mediaId, variant, alt, width, height, className, fallback }: MediaImageProps) {
+export function MediaImage({ mediaId, variant, alt, width, height, className, fallback, eager = false }: MediaImageProps) {
   const t = useTranslations("media.errors");
   const tSaver = useTranslations("media.dataSaver");
   const queryClient = useQueryClient();
@@ -63,7 +65,7 @@ export function MediaImage({ mediaId, variant, alt, width, height, className, fa
       width={width}
       height={height}
       className={className}
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
       decoding="async"
       onError={() => {
         if (retried.current) return;
