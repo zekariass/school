@@ -3,8 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { EmptyNotice, ErrorNotice } from "@/components/console/states";
+import { lazy, Suspense, useState } from "react";
+import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { SelectField } from "@/components/school/fields";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -24,6 +24,10 @@ import { cn } from "@/lib/utils";
 import { ItemFormDialog } from "./item-form";
 import { ItemList } from "./item-list";
 import { usePortfolioCapabilities } from "./use-portfolio";
+
+// Collections and showcases (M20) are loaded only where the school has the full portfolio and the tab is opened.
+const StudentCollections = lazy(() => import("./student-collections").then((m) => ({ default: m.StudentCollections })));
+const Showcase = lazy(() => import("./showcase").then((m) => ({ default: m.Showcase })));
 
 export interface StudentSchool {
   schoolId: string;
@@ -67,6 +71,7 @@ function SchoolPortfolio({ school }: { school: StudentSchool }) {
   const [creating, setCreating] = useState(false);
   const caps = usePortfolioCapabilities(school.schoolId);
   const href = (item: { id: string }) => itemPath(school.schoolId, item.id);
+  const full = !!caps.data?.fullEnabled;
 
   if (caps.isError) return <ErrorNotice message={errorMessage(caps.error, t("unavailable"))} onRetry={() => void caps.refetch()} />;
   return (
@@ -86,6 +91,11 @@ function SchoolPortfolio({ school }: { school: StudentSchool }) {
           <TabsTrigger value="mine" className="min-h-10 flex-none px-4" data-testid="tab-portfolio-mine">
             {t("tabs.mine")}
           </TabsTrigger>
+          {full ? (
+            <TabsTrigger value="collections" className="min-h-10 flex-none px-4" data-testid="tab-portfolio-collections">
+              {t("tabs.collections")}
+            </TabsTrigger>
+          ) : null}
           <TabsTrigger value="class" className="min-h-10 flex-none px-4" data-testid="tab-portfolio-class">
             {t("tabs.class")}
           </TabsTrigger>
@@ -96,10 +106,24 @@ function SchoolPortfolio({ school }: { school: StudentSchool }) {
         <TabsContent value="mine" className="pt-4">
           <MyWork school={school} itemHref={href} />
         </TabsContent>
+        {full ? (
+          <TabsContent value="collections" className="pt-4">
+            <Suspense fallback={<LoadingRows rows={3} />}>
+              <StudentCollections schoolId={school.schoolId} studentId={school.studentId} mayCurate={!!caps.data?.studentMayCurate} />
+            </Suspense>
+          </TabsContent>
+        ) : null}
         <TabsContent value="class" className="pt-4">
-          <ClassGalleryPicker school={school} itemHref={href} />
+          <ClassGalleryPicker school={school} itemHref={href} showcase={full} />
         </TabsContent>
         <TabsContent value="school" className="pt-4">
+          {full ? (
+            <div className="pb-6">
+              <Suspense fallback={<LoadingRows rows={2} />}>
+                <Showcase schoolId={school.schoolId} itemHref={href} />
+              </Suspense>
+            </div>
+          ) : null}
           <p className="pb-3 text-sm text-muted-foreground">{t("galleryHelp")}</p>
           <ItemList
             queryKey={pfk.schoolGallery(school.schoolId)}
@@ -150,7 +174,7 @@ function MyWork({ school, itemHref }: { school: StudentSchool; itemHref: (item: 
   );
 }
 
-function ClassGalleryPicker({ school, itemHref }: { school: StudentSchool; itemHref: (item: { id: string }) => string }) {
+function ClassGalleryPicker({ school, itemHref, showcase }: { school: StudentSchool; itemHref: (item: { id: string }) => string; showcase: boolean }) {
   const t = useTranslations("school.portfolio.student");
   const classes = useQuery({ queryKey: pfk.myClasses, queryFn: fetchMyClasses, staleTime: 60_000, gcTime: PORTFOLIO_GC_MS });
   const mine = (classes.data ?? []).filter((c) => c.schoolId === school.schoolId && c.role === "STUDENT" && c.status === "ACTIVE");
@@ -162,6 +186,11 @@ function ClassGalleryPicker({ school, itemHref }: { school: StudentSchool; itemH
     <div className="flex flex-col gap-4">
       {mine.length > 1 ? (
         <SelectField label={t("class")} value={classId} onChange={setPicked} options={mine.map((c) => ({ value: c.id, label: c.name }))} className="max-w-sm" />
+      ) : null}
+      {showcase && classId ? (
+        <Suspense fallback={<LoadingRows rows={2} />}>
+          <Showcase key={classId} schoolId={school.schoolId} classId={classId} itemHref={itemHref} />
+        </Suspense>
       ) : null}
       <p className="text-sm text-muted-foreground">{t("galleryHelp")}</p>
       <ItemList

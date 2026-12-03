@@ -36,6 +36,10 @@ export function resolveDeepLink(
   // Portfolio links name only the item: the school comes from the notification itself, and the item page needs it.
   const portfolio = PORTFOLIO_ITEM.exec(base);
   if (portfolio) return context.schoolId && UUID.test(context.schoolId) ? `/portfolio/items/${context.schoolId}/${portfolio[1]}` : null;
+  // Collection links (`PORTFOLIO_COLLECTION_SUBMITTED`, `PORTFOLIO_COLLECTION_REVIEWED`) work the same way. Formal feedback
+  // (`PORTFOLIO_FEEDBACK`) uses the item's path above: the item page shows it.
+  const collection = PORTFOLIO_COLLECTION.exec(base);
+  if (collection) return context.schoolId && UUID.test(context.schoolId) ? `/portfolio/collections/${context.schoolId}/${collection[1]}` : null;
   // Assignment links (`NEW_ASSIGNMENT`, `ASSIGNMENT_RETURNED`, `ASSIGNMENT_DUE_SOON`) name only the assignment: the school comes
   // from the notification itself. The page works out who is looking (student, guardian, teacher).
   const assignment = ASSIGNMENT.exec(base);
@@ -111,6 +115,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FEED_POST = /^\/feed\/posts\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEED_STORY = /^\/feed\/stories\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const PORTFOLIO_ITEM = /^\/portfolio\/items\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const PORTFOLIO_COLLECTION = /^\/portfolio\/collections\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const ASSIGNMENT = /^\/assignments\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const GRADES = "/grades";
 const FEE_INVOICE = /^\/fees\/invoices\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;

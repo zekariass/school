@@ -17,8 +17,12 @@ export function usePortfolioCapabilities(schoolId: string | undefined, enabled =
   });
 }
 
-/** A keyset-paged list of items, merged with duplicates dropped. Held in memory for a few minutes only. */
-export function usePortfolioPages(queryKey: QueryKey, fetchPage: (cursor?: string) => Promise<PageLike<PortfolioItem>>, enabled = true) {
+/** A keyset-paged list (items, collections, feedback), merged with duplicates dropped. Held in memory for a few minutes only. */
+export function usePortfolioPages<T extends { id: string } = PortfolioItem>(
+  queryKey: QueryKey,
+  fetchPage: (cursor?: string) => Promise<PageLike<T>>,
+  enabled = true,
+) {
   const query = useInfiniteQuery({
     queryKey,
     queryFn: ({ pageParam }) => fetchPage(pageParam),

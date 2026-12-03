@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { errorMessage } from "@/lib/console/errors";
 import { familyKeys, fetchMyChildren } from "@/lib/family/queries";
@@ -10,6 +10,9 @@ import { itemPath } from "@/lib/portfolio/paths";
 import { fetchFamilyPortfolio, pfk } from "@/lib/portfolio/queries";
 import { cn } from "@/lib/utils";
 import { ItemList } from "./item-list";
+
+// The children's collections (M20): the part loads on its own and shows nothing for a school without the full portfolio.
+const FamilyCollections = lazy(() => import("./family-collections").then((m) => ({ default: m.FamilyCollections })));
 
 /**
  * A guardian's view of their children's portfolios (`GET /me/portfolio`): approved items the API shows to this
@@ -47,6 +50,9 @@ export function FamilyPortfolio({ initialStudentId }: { initialStudentId?: strin
           ))}
         </div>
       ) : null}
+      <Suspense fallback={null}>
+        <FamilyCollections childrenShown={selected === null ? kids : kids.filter((c) => c.studentId === selected)} />
+      </Suspense>
       <ItemList
         key={selected ?? "all"}
         queryKey={pfk.family(selected)}

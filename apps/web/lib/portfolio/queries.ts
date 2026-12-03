@@ -18,10 +18,18 @@ export type PortfolioItemUpdate = S["PortfolioItemUpdateRequest"];
 export type PortfolioQuickCapture = S["PortfolioQuickCaptureRequest"];
 export type PortfolioReview = S["PortfolioReviewRequest"];
 export type PortfolioDecision = PortfolioReview["decision"];
+export type PortfolioFeatureScope = NonNullable<PortfolioItem["featuredScope"]>;
+export type PortfolioCollection = S["PortfolioCollectionView"];
+export type PortfolioCollectionType = PortfolioCollection["collectionType"];
+export type PortfolioCollectionCreate = S["PortfolioCollectionRequest"];
+export type PortfolioCollectionUpdate = S["PortfolioCollectionUpdateRequest"];
+export type PortfolioFeedback = S["PortfolioFeedbackView"];
+export type PortfolioFeedbackBody = S["PortfolioFeedbackRequest"];
 
 /** Page size of the lists ("Load more"). */
 export const PORTFOLIO_PAGE = 12;
 const COMMENT_PAGE = 20;
+const FEEDBACK_PAGE = 20;
 
 /**
  * Portfolio data is a child's own work: it lives in TanStack memory only, and only briefly after the screen that
@@ -44,6 +52,17 @@ export const pfk = {
   history: (schoolId: string, itemId: string) => ["portfolio", schoolId, "item", itemId, "history"] as const,
   comments: (schoolId: string, itemId: string) => ["portfolio", schoolId, "item", itemId, "comments"] as const,
   myClasses: ["portfolio", "my-classes"] as const,
+  classShowcase: (schoolId: string, classId: string) => ["portfolio", schoolId, "showcase", "class", classId] as const,
+  schoolShowcase: (schoolId: string) => ["portfolio", schoolId, "showcase", "school"] as const,
+  /** The student's own work, as offered in the collection builder. */
+  pickItems: (schoolId: string, studentId: string) => ["portfolio", schoolId, "pick", studentId] as const,
+  collections: (schoolId: string, studentId: string) => ["portfolio", schoolId, "collections", studentId] as const,
+  collectionQueue: (schoolId: string, classId: string) => ["portfolio", schoolId, "collection-queue", classId] as const,
+  collection: (schoolId: string, collectionId: string) => ["portfolio", schoolId, "collection", collectionId] as const,
+  collectionHistory: (schoolId: string, collectionId: string) => ["portfolio", schoolId, "collection", collectionId, "history"] as const,
+  feedback: (schoolId: string, itemId: string) => ["portfolio", schoolId, "item", itemId, "feedback"] as const,
+  /** The rubrics the teacher may use in feedback (the school's own texts, no child data). */
+  rubrics: (schoolId: string) => ["portfolio", schoolId, "rubrics"] as const,
 };
 
 export const fetchCapabilities = async (schoolId: string) =>
@@ -148,10 +167,13 @@ export const unarchiveItem = async (schoolId: string, itemId: string, note?: str
     }),
   );
 
-export const setFeatured = async (schoolId: string, itemId: string, featured: boolean) =>
+/** `scope` is left out for an ordinary (class) feature; the school's reviewers send SCHOOL, or CLASS to lower a school feature. */
+export const setFeatured = async (schoolId: string, itemId: string, featured: boolean, scope?: PortfolioFeatureScope) =>
   unwrap(
     featured
-      ? await api().PUT("/api/v1/schools/{schoolId}/portfolio/items/{itemId}/featured", { params: { path: { schoolId, itemId } } })
+      ? await api().PUT("/api/v1/schools/{schoolId}/portfolio/items/{itemId}/featured", {
+          params: { path: { schoolId, itemId }, query: { scope } },
+        })
       : await api().DELETE("/api/v1/schools/{schoolId}/portfolio/items/{itemId}/featured", { params: { path: { schoolId, itemId } } }),
   );
 
@@ -176,5 +198,152 @@ export const deleteComment = async (schoolId: string, itemId: string, commentId:
   ensureOk(
     await api().DELETE("/api/v1/schools/{schoolId}/portfolio/items/{itemId}/comments/{commentId}", {
       params: { path: { schoolId, itemId, commentId } },
+    }),
+  );
+
+// --- showcases (M20) ---------------------------------------------------------------------------
+
+export const fetchClassShowcase = async (schoolId: string, classId: string, cursor?: string) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/classes/{classId}/portfolio/featured", {
+      params: { path: { schoolId, classId }, query: { cursor, limit: PORTFOLIO_PAGE } },
+    }),
+  );
+
+export const fetchSchoolShowcase = async (schoolId: string, cursor?: string) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/portfolio/featured", {
+      params: { path: { schoolId }, query: { cursor, limit: PORTFOLIO_PAGE } },
+    }),
+  );
+
+// --- collections (M20) -------------------------------------------------------------------------
+
+export const fetchStudentItems = async (schoolId: string, studentId: string, cursor?: string) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/students/{studentId}/portfolio", {
+      params: { path: { schoolId, studentId }, query: { cursor, limit: PORTFOLIO_PAGE } },
+    }),
+  );
+
+export const fetchStudentCollections = async (schoolId: string, studentId: string, cursor?: string) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/students/{studentId}/portfolio/collections", {
+      params: { path: { schoolId, studentId }, query: { cursor, limit: PORTFOLIO_PAGE } },
+    }),
+  );
+
+export const fetchCollectionQueue = async (schoolId: string, classId: string, cursor?: string) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/classes/{classId}/portfolio/collections/review-queue", {
+      params: { path: { schoolId, classId }, query: { cursor, limit: PORTFOLIO_PAGE } },
+    }),
+  );
+
+export const fetchCollection = async (schoolId: string, collectionId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}", { params: { path: { schoolId, collectionId } } }));
+
+export const fetchCollectionHistory = async (schoolId: string, collectionId: string) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/history", {
+      params: { path: { schoolId, collectionId } },
+    }),
+  );
+
+export const createCollection = async (schoolId: string, body: PortfolioCollectionCreate, key: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/portfolio/collections", {
+      params: { path: { schoolId } },
+      headers: { "Idempotency-Key": key },
+      body,
+    }),
+  );
+
+export const updateCollection = async (schoolId: string, collectionId: string, body: PortfolioCollectionUpdate) =>
+  unwrap(
+    await api().PATCH("/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}", {
+      params: { path: { schoolId, collectionId } },
+      body,
+    }),
+  );
+
+export const submitCollection = async (schoolId: string, collectionId: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/submit", {
+      params: { path: { schoolId, collectionId } },
+    }),
+  );
+
+export const reopenCollection = async (schoolId: string, collectionId: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/reopen", {
+      params: { path: { schoolId, collectionId } },
+    }),
+  );
+
+export const reviewCollection = async (schoolId: string, collectionId: string, body: PortfolioReview) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/review", {
+      params: { path: { schoolId, collectionId } },
+      body,
+    }),
+  );
+
+export const archiveCollection = async (schoolId: string, collectionId: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/archive", {
+      params: { path: { schoolId, collectionId } },
+      body: {},
+    }),
+  );
+
+export const unarchiveCollection = async (schoolId: string, collectionId: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/unarchive", {
+      params: { path: { schoolId, collectionId } },
+      body: {},
+    }),
+  );
+
+export const deleteCollection = async (schoolId: string, collectionId: string) =>
+  ensureOk(
+    await api().DELETE("/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}", {
+      params: { path: { schoolId, collectionId } },
+    }),
+  );
+
+// --- formal feedback (M20) ---------------------------------------------------------------------
+
+export const fetchFeedback = async (schoolId: string, itemId: string, cursor?: string) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/portfolio/items/{itemId}/feedback", {
+      params: { path: { schoolId, itemId }, query: { cursor, limit: FEEDBACK_PAGE } },
+    }),
+  );
+
+export const fetchRubricChoices = async (schoolId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/grading/rubrics", { params: { path: { schoolId } } }));
+
+export const createFeedback = async (schoolId: string, itemId: string, body: PortfolioFeedbackBody, key: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/portfolio/items/{itemId}/feedback", {
+      params: { path: { schoolId, itemId } },
+      headers: { "Idempotency-Key": key },
+      body,
+    }),
+  );
+
+export const updateFeedback = async (schoolId: string, itemId: string, feedbackId: string, body: PortfolioFeedbackBody) =>
+  unwrap(
+    await api().PATCH("/api/v1/schools/{schoolId}/portfolio/items/{itemId}/feedback/{feedbackId}", {
+      params: { path: { schoolId, itemId, feedbackId } },
+      body,
+    }),
+  );
+
+export const retractFeedback = async (schoolId: string, itemId: string, feedbackId: string) =>
+  ensureOk(
+    await api().DELETE("/api/v1/schools/{schoolId}/portfolio/items/{itemId}/feedback/{feedbackId}", {
+      params: { path: { schoolId, itemId, feedbackId } },
     }),
   );

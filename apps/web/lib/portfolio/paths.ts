@@ -18,3 +18,9 @@ export const familyPortfolioPath = (studentId?: string): string => (studentId ? 
 
 /** The school gallery page in the workspace. */
 export const workspacePortfolioPath = (slug: string): string => `/s/${encodeURIComponent(slug)}/portfolio`;
+
+/** The collection page outside the workspace: `/portfolio/collections/{schoolId}/{collectionId}` (students, families, notifications). */
+export const collectionPath = (schoolId: string, collectionId: string): string => `/portfolio/collections/${schoolId}/${collectionId}`;
+
+/** The collection page inside a school's workspace. */
+export const workspaceCollectionPath = (slug: string, collectionId: string): string => `/s/${encodeURIComponent(slug)}/portfolio/collections/${collectionId}`;

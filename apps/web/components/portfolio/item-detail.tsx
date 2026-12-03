@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftIcon, FlagIcon, Loader2Icon, StarIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { toast } from "sonner";
 import { useFormatDate, useFormatInstant } from "@/components/calendar-preference";
 import { EmptyNotice, LoadingRows } from "@/components/console/states";
@@ -13,7 +13,7 @@ import { StudentAvatar } from "@/components/school/student-avatar";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
-import { itemActions } from "@/lib/portfolio/actions";
+import { itemActions, showsFeedback } from "@/lib/portfolio/actions";
 import {
   archiveItem,
   deleteItem,
@@ -35,6 +35,9 @@ import { ItemMedia } from "./media-view";
 import { ReviewDialog } from "./review-dialog";
 import { GateNotice } from "./gate-notice";
 import { parseGateError, type PortfolioGateError } from "@/lib/portfolio/consent-error";
+
+// Formal feedback (with its rubric picker) is loaded only for an item that has some to show or to write.
+const FeedbackPanel = lazy(() => import("./feedback-panel").then((m) => ({ default: m.FeedbackPanel })));
 
 /**
  * One item with everything the API allows the caller to do with it. Buttons come from the item's `capabilities`
@@ -108,7 +111,7 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
           {item.featured ? (
             <span className="inline-flex items-center gap-1 text-sm font-medium">
               <StarIcon className="size-4" aria-hidden />
-              {t("featured")}
+              {t(item.featuredScope === "SCHOOL" ? "featuredSchool" : "featured")}
             </span>
           ) : null}
         </div>
@@ -198,6 +201,11 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
         </section>
       ) : null}
 
+      {showsFeedback(item) ? (
+        <Suspense fallback={<LoadingRows rows={2} />}>
+          <FeedbackPanel item={item} />
+        </Suspense>
+      ) : null}
       {readsComments ? <CommentsPanel schoolId={schoolId} itemId={item.id} canComment={actions.comment} /> : null}
       {mayReadHistory(item) ? <HistoryPanel schoolId={schoolId} itemId={item.id} /> : null}
 
@@ -208,6 +216,8 @@ function ItemBody({ item, selfStudentId }: { item: PortfolioItem; selfStudentId?
     </>
   );
 }
+
+type Move = "submit" | "feature" | "featureSchool" | "featureClass" | "unfeature" | "unarchive";
 
 function ActionBar({
   item,
@@ -231,12 +241,16 @@ function ActionBar({
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: pfk.all });
   const run = useMutation({
-    mutationFn: async (action: "submit" | "feature" | "unfeature" | "unarchive") => {
+    mutationFn: async (action: Move) => {
       switch (action) {
         case "submit":
           return submitItem(schoolId, item.id);
         case "feature":
           return setFeatured(schoolId, item.id, true);
+        case "featureSchool":
+          return setFeatured(schoolId, item.id, true, "SCHOOL");
+        case "featureClass":
+          return setFeatured(schoolId, item.id, true, "CLASS");
         case "unfeature":
           return setFeatured(schoolId, item.id, false);
         case "unarchive":
@@ -254,10 +268,10 @@ function ActionBar({
     },
   });
 
-  const any = actions.edit || actions.submit || actions.delete || actions.review || actions.archive || actions.unarchive || actions.feature || actions.unfeature;
+  const any = actions.edit || actions.submit || actions.delete || actions.review || actions.archive || actions.unarchive || actions.feature || actions.unfeature || actions.featureSchool || actions.featureClass;
   if (!any) return null;
   const pending = run.isPending;
-  const go = (action: "submit" | "feature" | "unfeature" | "unarchive") => {
+  const go = (action: Move) => {
     setGate(null);
     setFailure(null);
     run.mutate(action);
@@ -286,6 +300,16 @@ function ActionBar({
             {t("feature")}
           </Button>
         ) : null}
+        {actions.featureSchool ? (
+          <Button type="button" variant="outline" onClick={() => go("featureSchool")} disabled={pending} data-testid="portfolio-action-feature-school">
+            {t("featureSchool")}
+          </Button>
+        ) : null}
+        {actions.featureClass ? (
+          <Button type="button" variant="outline" onClick={() => go("featureClass")} disabled={pending} data-testid="portfolio-action-feature-class">
+            {t("featureClass")}
+          </Button>
+        ) : null}
         {actions.unfeature ? (
           <Button type="button" variant="outline" onClick={() => go("unfeature")} disabled={pending} data-testid="portfolio-action-unfeature">
             {t("unfeature")}
@@ -307,6 +331,7 @@ function ActionBar({
           </Button>
         ) : null}
       </div>
+      {actions.featureSchool || actions.featureClass ? <p className="text-sm text-muted-foreground">{t("featureHelp")}</p> : null}
       {gate ? <GateNotice error={gate} audience="reviewer" /> : null}
       {failure ? (
         <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive" data-testid="portfolio-action-error">
