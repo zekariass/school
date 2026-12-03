@@ -894,7 +894,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** What each of the caller's children owes, per school: the open invoices only (children with nothing open are not listed). canPay is the caller's own can_pay_fees flag */
+        /** What each of the caller's children owes, per school: the open invoices only (children with nothing open are not listed). canPay: the caller's can_pay_fees flag and the school can take an online payment in this currency now */
         get: operations["listMyChildrenFeeBalances"];
         put?: never;
         post?: never;
@@ -12722,7 +12722,7 @@ export interface components {
             /** Format: uuid */
             studentId: string;
         };
-        /** @description What a child owes: the open invoices of one school. canPay reflects the guardian's own can_pay_fees flag */
+        /** @description What a child owes: the open invoices of one school. canPay: the guardian's can_pay_fees flag and the school can take an online payment now */
         ChildBalanceView: {
             canPay: boolean;
             currencyCode: string;

@@ -21,6 +21,7 @@ import com.nemaz.school.fees.application.FeeModels.InvoiceStatus;
 import com.nemaz.school.guardians.GuardianAccess;
 import com.nemaz.school.guardians.GuardianAccess.GuardianGrant;
 import com.nemaz.school.guardians.GuardianPermission;
+import com.nemaz.school.payments.OnlinePayments;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -52,7 +53,10 @@ public class GuardianFeeService {
 
 	private final JdbcClient jdbc;
 
-	GuardianFeeService(GuardianAccess guardians, FeeSettings settings, InvoiceRows rows, JdbcClient jdbc) {
+	private final OnlinePayments online;
+
+	GuardianFeeService(GuardianAccess guardians, FeeSettings settings, InvoiceRows rows, JdbcClient jdbc, OnlinePayments online) {
+		this.online = online;
 		this.guardians = guardians;
 		this.settings = settings;
 		this.rows = rows;
@@ -83,7 +87,7 @@ public class GuardianFeeService {
 					result.add(new ChildBalanceView(student, rs.getString("display_name"), school, rs.getString("school_name"),
 							rs.getString("currency_code").trim(), rs.getLong("outstanding"), rs.getLong("overdue"),
 							Rows.date(rs, "next_due"), rs.getInt("open_invoices"),
-							grants.get(student).allows(GuardianPermission.PAY_FEES)));
+							canPay(grants.get(student), school, rs.getString("currency_code").trim())));
 				}
 				return 0;
 			})
@@ -129,7 +133,12 @@ public class GuardianFeeService {
 		long discount = this.jdbc.sql("select discount_minor from invoices where id = :id").param("id", invoiceId).query(Long.class).single();
 		return new GuardianInvoiceView(s.id(), s.number(), s.schoolId(), s.schoolName(), s.studentId(), s.studentName(), s.currencyCode(),
 				s.issueDate(), s.dueDate(), subtotal, discount, s.totalMinor(), s.paidMinor(), s.balanceMinor(), s.status(),
-				grant.allows(GuardianPermission.PAY_FEES), this.rows.lines(invoiceId), this.rows.installments(invoiceId));
+				canPay(grant, s.schoolId(), s.currencyCode()), this.rows.lines(invoiceId), this.rows.installments(invoiceId));
+	}
+
+	/** The guardian's own {@code can_pay_fees} flag, at a school that can take the payment now (never a button that fails). */
+	private boolean canPay(GuardianGrant grant, UUID schoolId, String currencyCode) {
+		return grant.allows(GuardianPermission.PAY_FEES) && this.online.offered(schoolId, currencyCode);
 	}
 
 	/** The children the user may see fees of: ACTIVE, unrestricted links that carry {@code can_view_fees}. */
