@@ -6,6 +6,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.nemaz.school.grading.GradesPublished;
+import com.nemaz.school.grading.ResultAmended;
 import com.nemaz.school.notifications.NotificationRequest;
 import com.nemaz.school.notifications.NotificationService;
 import com.nemaz.school.tenancy.SettingScope;
@@ -28,6 +29,8 @@ class GradingNotifications {
 
 	static final String SETTING = "grading.notify_on_publish";
 
+	static final String AMENDED = "RESULT_AMENDED";
+
 	private final NotificationService notifications;
 
 	private final JdbcClient jdbc;
@@ -42,6 +45,10 @@ class GradingNotifications {
 
 	@ApplicationModuleListener
 	void on(GradesPublished event) {
+		if (event.kind() == GradesPublished.Kind.MARKLIST_ASSESSMENT) {
+			// the marklist's one PERIOD event tells the families (once); this one only feeds the evidence
+			return;
+		}
 		if (!this.settings.getBoolean(SETTING, SettingScope.school(event.schoolId()))) {
 			return;
 		}
@@ -72,6 +79,48 @@ class GradingNotifications {
 			.path("/grades")
 			.school(event.schoolId())
 			.source("grading_publication", event.batchId())
+			.build());
+	}
+
+	/**
+	 * A published result was amended (M40): the student and their guardians (ACTIVE, not custody-restricted, notifications and academics
+	 * allowed) are told, once, that a result in a subject changed on a date. Never the marks, a rank or the reason. Not switched off by
+	 * {@code grading.notify_on_publish}: a family must learn that what it was told changed (a person may still mute the type).
+	 */
+	@ApplicationModuleListener
+	void on(ResultAmended event) {
+		boolean active = this.jdbc.sql("select exists (select 1 from school_students where school_id = :school and student_id = :student and status = 'ACTIVE')")
+			.param("school", event.schoolId())
+			.param("student", event.studentId())
+			.query(Boolean.class)
+			.single();
+		if (!active) {
+			return;
+		}
+		Set<UUID> people = new LinkedHashSet<>();
+		people.add(event.studentId());
+		people.addAll(this.jdbc.sql("""
+				select distinct sg.guardian_id from student_guardians sg
+				where sg.student_id = :student and sg.status = 'ACTIVE' and not sg.custody_restricted
+				  and sg.can_receive_notifications and sg.can_view_academics""")
+			.param("student", event.studentId())
+			.query(UUID.class)
+			.list());
+		Set<UUID> fresh = new LinkedHashSet<>();
+		for (UUID person : people) {
+			if (!this.notifications.alreadyNotified(person, AMENDED, "grading_amendment", event.eventId())) {
+				fresh.add(person);
+			}
+		}
+		if (fresh.isEmpty()) {
+			return;
+		}
+		String subject = this.jdbc.sql("select name from subjects where id = :id").param("id", event.subjectId()).query(String.class).optional().orElse("");
+		this.notifications.notify(NotificationRequest.to(AMENDED, fresh)
+			.args(subject, event.amendedOn().toString())
+			.path("/grades")
+			.school(event.schoolId())
+			.source("grading_amendment", event.eventId())
 			.build());
 	}
 

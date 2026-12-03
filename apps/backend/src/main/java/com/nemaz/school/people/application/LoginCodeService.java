@@ -63,6 +63,10 @@ public class LoginCodeService implements LoginCodeRedeemer {
 
 	static final int MAX_TTL_DAYS = 730;
 
+	static final int MAX_BULK_CLASSES = 40;
+
+	static final int MAX_BULK_STUDENTS = 2000;
+
 	private final SecureRandom random = new SecureRandom();
 
 	private final JdbcClient jdbc;
@@ -107,13 +111,7 @@ public class LoginCodeService implements LoginCodeRedeemer {
 	}
 
 	public List<IssuedCode> issue(CurrentUser user, UUID schoolId, UUID classId, IssueRequest r) {
-		ClassRef ref = this.access.find(classId).filter((c) -> c.schoolId().equals(schoolId)).orElse(null);
-		if (ref == null || !this.access.canView(user, classId)) {
-			throw ApiException.notFound("class.not_found");
-		}
-		if (!this.access.canTeach(user, classId)) {
-			throw ApiException.forbidden("class.access_denied");
-		}
+		ClassRef ref = requireTeachable(user, schoolId, classId);
 		Set<UUID> classStudents = this.memberships.activeStudentIds(classId);
 		Set<UUID> students = (r.studentIds() == null || r.studentIds().isEmpty()) ? classStudents
 				: new LinkedHashSet<>(r.studentIds());
@@ -123,14 +121,80 @@ public class LoginCodeService implements LoginCodeRedeemer {
 		if (students.isEmpty()) {
 			return List.of();
 		}
-		int ttlDays = (r.ttlDays() != null) ? r.ttlDays()
+		int ttlDays = ttlDays(schoolId, r.ttlDays());
+		return issueTo(user, schoolId, ref.id(), students, (r.type() != null) ? r.type() : CodeType.TEXT, ttlDays);
+	}
+
+	// t0 rollover: several classes at once (the start of a school year: print every class sheet in one go)
+	/**
+	 * Issues new codes for every ACTIVE student of each class (all-or-none: a class the caller cannot see is 404, one they cannot
+	 * teach 403, before anything is written). A student in more than one of the classes gets one code, on the first class that
+	 * names them. Same rules as {@link #issue}: earlier live codes are revoked, the plaintext is returned once.
+	 */
+	public List<ClassSheet> issueForClasses(CurrentUser user, UUID schoolId, BulkIssueRequest r) {
+		Set<UUID> classIds = new LinkedHashSet<>(r.classIds());
+		if (classIds.isEmpty()) {
+			throw ApiException.badRequest("validation.required");
+		}
+		if (classIds.size() > MAX_BULK_CLASSES) {
+			throw ApiException.badRequest("login_code.too_many_classes", MAX_BULK_CLASSES);
+		}
+		Map<UUID, ClassRef> refs = new java.util.LinkedHashMap<>();
+		Map<UUID, Set<UUID>> studentsOf = new java.util.LinkedHashMap<>();
+		Set<UUID> taken = new LinkedHashSet<>();
+		for (UUID classId : classIds) {
+			ClassRef ref = requireTeachable(user, schoolId, classId);
+			refs.put(classId, ref);
+			Set<UUID> students = new LinkedHashSet<>(this.memberships.activeStudentIds(classId));
+			students.removeAll(taken);
+			taken.addAll(students);
+			studentsOf.put(classId, students);
+		}
+		if (taken.size() > MAX_BULK_STUDENTS) {
+			throw ApiException.badRequest("login_code.too_many_students", MAX_BULK_STUDENTS);
+		}
+		int ttlDays = ttlDays(schoolId, r.ttlDays());
+		CodeType type = (r.type() != null) ? r.type() : CodeType.TEXT;
+		List<ClassSheet> sheets = new ArrayList<>();
+		int total = 0;
+		for (UUID classId : classIds) {
+			List<IssuedCode> codes = studentsOf.get(classId).isEmpty() ? List.of()
+					: issueTo(user, schoolId, classId, studentsOf.get(classId), type, ttlDays);
+			total += codes.size();
+			sheets.add(new ClassSheet(classId, refs.get(classId).name(), codes));
+		}
+		this.audit.record(AuditEntry.of("login_code.issue_bulk", AuditOutcome.SUCCESS)
+			.school(schoolId)
+			.metadata("classes", classIds.size())
+			.metadata("students", total)
+			.metadata("type", type.name()));
+		return sheets;
+	}
+
+	private ClassRef requireTeachable(CurrentUser user, UUID schoolId, UUID classId) {
+		ClassRef ref = this.access.find(classId).filter((c) -> c.schoolId().equals(schoolId)).orElse(null);
+		if (ref == null || !this.access.canView(user, classId)) {
+			throw ApiException.notFound("class.not_found");
+		}
+		if (!this.access.canTeach(user, classId)) {
+			throw ApiException.forbidden("class.access_denied");
+		}
+		return ref;
+	}
+
+	private int ttlDays(UUID schoolId, Integer requested) {
+		int ttlDays = (requested != null) ? requested
 				: this.settings.getInt("students.login_code.ttl_days", SettingScope.school(schoolId)).orElse(365);
 		if (ttlDays < 1 || ttlDays > MAX_TTL_DAYS) {
 			throw ApiException.badRequest("login_code.invalid_ttl", MAX_TTL_DAYS);
 		}
+		return ttlDays;
+	}
+
+	/** Revokes the students' live codes and stores and returns new ones for the class's sheet. */
+	private List<IssuedCode> issueTo(CurrentUser user, UUID schoolId, UUID classId, Set<UUID> students, CodeType type, int ttlDays) {
 		Instant now = this.clock.instant();
 		Instant expiresAt = now.plus(Duration.ofDays(ttlDays));
-		CodeType type = (r.type() != null) ? r.type() : CodeType.TEXT;
 		for (UUID studentId : students) {
 			revokeLive(schoolId, studentId, "REPLACED", user.userId(), now);
 		}
@@ -200,6 +264,11 @@ public class LoginCodeService implements LoginCodeRedeemer {
 	/** Revokes the student's live codes in the school (used by withdrawal); returns how many. */
 	int revokeAllForWithdrawal(UUID schoolId, UUID studentId, UUID actorId) {
 		return revokeLive(schoolId, studentId, "WITHDRAWN", actorId, this.clock.instant());
+	}
+
+	/** Revokes the student's live codes in the school (used by the year-end rollover when they graduate); returns how many. */
+	int revokeAllForGraduation(UUID schoolId, UUID studentId, UUID actorId) {
+		return revokeLive(schoolId, studentId, "GRADUATED", actorId, this.clock.instant());
 	}
 
 	// --- redeem (called by identity) --------------------------------------------------------
@@ -305,6 +374,19 @@ public class LoginCodeService implements LoginCodeRedeemer {
 	}
 
 	public record IssueRequest(List<UUID> studentIds, CodeType type, Integer ttlDays) {
+	}
+
+	public record BulkIssueRequest(List<UUID> classIds, CodeType type, Integer ttlDays) {
+	}
+
+	/** One class's sheet of a bulk issue; the codes are visible only in this response. */
+	public record ClassSheet(@NotNull UUID classId, @NotNull String className, @NotNull List<IssuedCode> codes) {
+
+		@Override
+		public String toString() {
+			return "ClassSheet[redacted]";
+		}
+
 	}
 
 	/** The only time the codes are visible. {@code qrToken} goes inside a QR code; {@code textCode} is {@code XXXXX-XXXXX}. */

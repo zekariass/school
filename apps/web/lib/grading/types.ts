@@ -1,0 +1,35 @@
+import type { components } from "@school/api-client";
+
+type S = components["schemas"];
+
+export type Assessment = S["GradingAssessment"];
+export type AssessmentType = Assessment["assessmentType"];
+export type AssessmentStatus = Assessment["status"];
+export type AssessmentCreate = S["GradingAssessmentRequest"];
+export type AssessmentUpdate = S["GradingAssessmentUpdateRequest"];
+export type AssessmentResults = S["GradingAssessmentResults"];
+export type Gradebook = S["GradingGradebook"];
+export type GradebookAssessment = S["GradingGradebookAssessment"];
+export type GradebookStudent = S["GradingGradebookStudent"];
+export type GradingResult = S["GradingResult"];
+export type ResultEntry = S["GradingResultEntry"];
+export type ResultOutcome = S["GradingResultOutcome"];
+export type ResultsWritten = S["GradingResultsWritten"];
+export type RubricScoreEntry = S["GradingRubricScoreEntry"];
+export type PeriodGrade = S["GradingPeriodGrade"];
+export type PeriodComputed = S["GradingPeriodComputed"];
+export type OverrideReason = S["GradingOverrideRequest"]["reasonCode"];
+export type UnpublishReason = S["GradingUnpublishRequest"]["reasonCode"];
+export type Scheme = S["GradingScheme"];
+export type SchemeType = Scheme["schemeType"];
+export type SchemeRequest = S["GradingSchemeRequest"];
+export type Band = S["GradingBand"];
+export type BandRequest = S["GradingBandRequest"];
+export type Rubric = S["GradingRubric"];
+export type RubricRequest = S["GradingRubricRequest"];
+export type RubricCriterion = S["GradingRubricCriterion"];
+export type Capabilities = S["GradingCapabilities"];
+export type FamilyResult = S["GradingFamilyResult"];
+export type FamilyPeriodGrade = S["GradingFamilyPeriodGrade"];
+export type ObjectiveTag = S["CurriculumObjectiveTag"];
+export type Objective = S["CurriculumObjective"];

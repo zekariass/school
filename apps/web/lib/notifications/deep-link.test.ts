@@ -21,6 +21,12 @@ describe("resolveDeepLink", () => {
     expect(resolveDeepLink({ path: "/points", studentId })).toBe("/points");
   });
 
+  it("opens the family page for STUDENT_ENROLMENT_CHANGED (M35: the path is /children, the school's name is all the notification says)", () => {
+    const schoolId = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f71";
+    expect(resolveDeepLink({ path: "/children", schoolId }, { schoolId })).toBe("/family");
+    expect(deepLinkNeedsSchool({ path: "/children", schoolId })).toBe(false);
+  });
+
   it("opens the attendance section of the child's page when the notification names the day", () => {
     const studentId = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f70";
     expect(resolveDeepLink({ path: "/children", studentId, date: "2026-11-25" })).toBe(`/family/children/${studentId}#attendance`);
@@ -90,6 +96,19 @@ describe("resolveDeepLink", () => {
     it("needs the school and a strict id, otherwise just marks the item read", () => {
       expect(resolveDeepLink({ path: `/assignments/${id}` })).toBeNull();
       expect(resolveDeepLink({ path: `/assignments/${id}` }, { schoolId: "../x" })).toBeNull();
+    });
+  });
+
+  describe("results links", () => {
+    const schoolId = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f01";
+
+    it("opens the results of the notification's school (the page works out student or guardian)", () => {
+      expect(resolveDeepLink({ path: "/grades" }, { schoolId })).toBe(`/grades/${schoolId}`);
+    });
+
+    it("falls back to the student's own list without a valid school", () => {
+      expect(resolveDeepLink({ path: "/grades" })).toBe("/grades");
+      expect(resolveDeepLink({ path: "/grades" }, { schoolId: "../x" })).toBe("/grades");
     });
   });
 

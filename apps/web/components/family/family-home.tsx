@@ -14,6 +14,8 @@ import { errorMessage } from "@/lib/console/errors";
 import { fetchMyChildren, fetchMyConsents, familyKeys, type MyChild, type PendingLink } from "@/lib/family/queries";
 import { openDecisionCount, teacherNames } from "@school/validation/family";
 import { FamilyFeed } from "@/components/feed/family-feed";
+import { isTransferredSchool } from "@/lib/family/schools";
+import { TransferredNotice } from "@/components/idcards/family-cards";
 import { ConnectCodeCard } from "./connect-code-card";
 
 /** "My children": the adult's children with their classes and teachers, waiting requests and open consent decisions. */
@@ -106,6 +108,10 @@ function ChildCard({ child, needsDecision }: { child: MyChild; needsDecision: "n
           </div>
 
           {child.schools.map((school) => {
+            // A school that marked the child transferred (M35): its name, "Transferred" and the day; none of its classes or teachers.
+            if (isTransferredSchool(school)) {
+              return <TransferredNotice key={school.schoolId} schoolName={school.schoolName} leftOn={school.leftOn} childName={child.givenName || child.displayName} />;
+            }
             const teachers = teacherNames(school);
             return (
               <section key={school.schoolId} className="flex flex-col gap-2 rounded-xl bg-muted/50 p-3">

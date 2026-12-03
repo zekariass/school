@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canModerateMessages, canOpenMessages, canReviewMessages, canManageAnnouncements, canOpenAnnouncements, canOpenApprovals, canOpenFeed, canPostSchoolWide, canSendUrgentAnnouncements, isStudentOnly, isTeacherOnly, navItems, schoolAccess, type MeLike, canManageCalendar, canOpenCalendar, canOpenPortfolio } from "./access";
+import { canModerateMessages, canOpenMessages, canReviewMessages, canManageAnnouncements, canOpenAnnouncements, canOpenApprovals, canOpenFeed, canPostSchoolWide, canSendUrgentAnnouncements, isStudentOnly, isTeacherOnly, navItems, NAV_PATH, schoolAccess, type MeLike, canManageCalendar, canOpenCalendar, canOpenPortfolio } from "./access";
 
 const ADMIN = [
   "school.read",
@@ -34,6 +34,16 @@ describe("navItems", () => {
     ]);
   });
 
+  it("shows data governance only with school.data_governance.manage", () => {
+    const withGovernance: MeLike = {
+      scopes: [{ scope: { type: "SCHOOL" }, schoolSlug: "sunrise", permissions: ["school.data_governance.manage"] }],
+    };
+    expect(navItems(schoolAccess(withGovernance, "sunrise"))).toEqual(["dashboard", "dataGovernance"]);
+    expect(navItems(schoolAccess(withGovernance, "moon"))).not.toContain("dataGovernance");
+    expect(navItems(schoolAccess(teacher, "sunrise"))).not.toContain("dataGovernance");
+    expect(NAV_PATH.dataGovernance).toBe("data-governance");
+  });
+
   it("shows the import section only with school.import.manage", () => {
     const withImport: MeLike = {
       scopes: [{ scope: { type: "SCHOOL" }, schoolSlug: "sunrise", permissions: ["school.import.manage"] }],
@@ -47,6 +57,14 @@ describe("navItems", () => {
     expect(navItems(schoolAccess(withImport, "moon"))).not.toContain("import");
   });
 
+  it("offers the grading setup only to a manager of a school that has grading on", () => {
+    const manager: MeLike = { scopes: [{ scope: { type: "SCHOOL" }, schoolSlug: "sunrise", permissions: ["school.grading.manage"] }] };
+    expect(navItems(schoolAccess(manager, "sunrise"))).not.toContain("grading");
+    expect(navItems(schoolAccess(manager, "sunrise"), { gradingEnabled: true })).toContain("grading");
+    expect(navItems(schoolAccess(schoolAdmin, "sunrise"), { gradingEnabled: true })).not.toContain("grading");
+    expect(navItems(schoolAccess(teacher, "sunrise"), { gradingEnabled: true })).not.toContain("grading");
+  });
+
   it("gives teachers the dashboard, their classes and the families queue", () => {
     expect(navItems(schoolAccess(teacher, "sunrise"))).toEqual(["dashboard", "myClasses", "families", "attendance", "points", "feed", "portfolio", "announcements", "messages", "concern", "calendar"]);
   });
@@ -56,6 +74,15 @@ describe("navItems", () => {
       scopes: [{ scope: { type: "SCHOOL" }, schoolSlug: "sunrise", permissions: ["school.read", "school.guardians.manage"] }],
     };
     expect(navItems(schoolAccess(guardianAdmin, "sunrise"))).toEqual(["dashboard", "families", "features"]);
+  });
+
+  it("shows ID cards only with school.idcards.manage (the menu hides it where the school has the feature off)", () => {
+    const manager: MeLike = {
+      scopes: [{ scope: { type: "SCHOOL" }, schoolSlug: "sunrise", permissions: ["school.read", "school.idcards.manage"] }],
+    };
+    expect(navItems(schoolAccess(manager, "sunrise"))).toEqual(["dashboard", "idcards", "features"]);
+    expect(navItems(schoolAccess(schoolAdmin, "sunrise"))).not.toContain("idcards");
+    expect(navItems(schoolAccess(teacher, "sunrise"))).not.toContain("idcards");
   });
 
   it("shows a campus administrator the classes and the read-only features", () => {

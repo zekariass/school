@@ -122,7 +122,11 @@ class GradingDatabaseTest extends GradingTestSupport {
 			.isInstanceOf(DataIntegrityViolationException.class);
 		// a quiz link only on a QUIZ
 		assertThatThrownBy(() -> this.jdbc.update(base, g.schoolId(), g.class1A(), "EXAM", by, "DRAFT", null, UUID.randomUUID())).isInstanceOf(DataIntegrityViolationException.class);
-		this.jdbc.update(base, g.schoolId(), g.class1A(), "QUIZ", by, "DRAFT", null, UUID.randomUUID());
+		// (M18b) the link is a foreign key to a quiz of the same school
+		assertThatThrownBy(() -> this.jdbc.update(base, g.schoolId(), g.class1A(), "QUIZ", by, "DRAFT", null, UUID.randomUUID())).isInstanceOf(DataIntegrityViolationException.class);
+		UUID quiz = UUID.randomUUID();
+		this.jdbc.update("insert into quizzes (id, owner_type, school_id, created_by, title) values (?, 'SCHOOL', ?, ?, 'T')", quiz, g.schoolId(), by);
+		this.jdbc.update(base, g.schoolId(), g.class1A(), "QUIZ", by, "DRAFT", null, quiz);
 		// a period line has an override and its reason together, and is PUBLISHED exactly when it has a time
 		String line = "insert into period_grades (school_id, student_id, class_id, subject_id, academic_period_id, final_score, override_reason_code, status, published_at) "
 				+ "values (?, ?, ?, ?, ?, ?, ?, ?, ?)";

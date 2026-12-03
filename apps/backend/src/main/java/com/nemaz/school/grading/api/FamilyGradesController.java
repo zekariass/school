@@ -9,6 +9,8 @@ import com.nemaz.school.grading.application.FamilyViews;
 import com.nemaz.school.grading.application.GradingModels.Capabilities;
 import com.nemaz.school.grading.application.GradingModels.FamilyPeriodGrade;
 import com.nemaz.school.grading.application.GradingModels.FamilyResult;
+import com.nemaz.school.grading.application.MarklistModels.FamilyPeriodResult;
+import com.nemaz.school.grading.application.PeriodResultService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -30,8 +32,11 @@ public class FamilyGradesController {
 
 	private final FamilyViews views;
 
-	FamilyGradesController(FamilyViews views) {
+	private final PeriodResultService periodResults;
+
+	FamilyGradesController(FamilyViews views, PeriodResultService periodResults) {
 		this.views = views;
+		this.periodResults = periodResults;
 	}
 
 	@GetMapping("/capabilities")
@@ -56,6 +61,14 @@ public class FamilyGradesController {
 	public List<FamilyPeriodGrade> periodGrades(@PathVariable UUID schoolId, @RequestParam(required = false) UUID studentId,
 			@RequestParam(required = false) UUID academicPeriodId) {
 		return this.views.periodGrades(CurrentUser.require(), schoolId, studentId, academicPeriodId);
+	}
+
+	@GetMapping("/period-results")
+	@Operation(operationId = "listPublishedPeriodResults",
+			summary = "The child's published period results (total, average, label, conduct, comment, promotion at year end). The rank and the size of the ranked group are present only when the school's rank visibility is OWN and the child is ranked: only the child's own, never a list or another child (D26). A student reads their own; a guardian passes studentId. 404 grading.student_not_found")
+	public List<FamilyPeriodResult> periodResults(@PathVariable UUID schoolId, @RequestParam(required = false) UUID studentId,
+			@RequestParam(required = false) UUID academicPeriodId) {
+		return this.periodResults.familyResults(CurrentUser.require(), schoolId, studentId, academicPeriodId);
 	}
 
 }

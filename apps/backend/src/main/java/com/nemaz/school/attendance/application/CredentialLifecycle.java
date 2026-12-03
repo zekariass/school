@@ -1,6 +1,7 @@
 package com.nemaz.school.attendance.application;
 
 import com.nemaz.school.people.StaffDeactivated;
+import com.nemaz.school.people.StudentGraduated;
 import com.nemaz.school.people.StudentWithdrawnFromSchool;
 
 import org.springframework.modulith.events.ApplicationModuleListener;
@@ -22,6 +23,12 @@ class CredentialLifecycle {
 
 	@ApplicationModuleListener
 	void on(StudentWithdrawnFromSchool event) {
+		this.credentials.revokeForLeaver(event.schoolId(), true, event.studentId(), event.actorId());
+	}
+
+	// t0 rollover: a graduate's card dies with their enrollment
+	@ApplicationModuleListener
+	void on(StudentGraduated event) {
 		this.credentials.revokeForLeaver(event.schoolId(), true, event.studentId(), event.actorId());
 	}
 

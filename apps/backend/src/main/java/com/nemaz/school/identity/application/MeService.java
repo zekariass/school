@@ -195,7 +195,8 @@ public class MeService {
 				this.reference.findCountry(school.countryCode()).ifPresent((c) -> countries.put(c.code(), c));
 			}
 		}
-		return new Me(user, this.credentials.existsById(user.getId()),
+		PasswordCredential credential = this.credentials.findById(user.getId()).orElse(null);
+		return new Me(user, credential != null, credential != null && credential.isMustChange(),
 				this.roleAssignments.activeAssignments(user.getId(), locale), avatar, schools, country,
 				List.copyOf(countries.values()));
 	}
@@ -230,6 +231,7 @@ public class MeService {
 			change = SignInMethodChanged.Change.PASSWORD_SET;
 		}
 		this.credentials.save(credential);
+		this.snapshots.evictAfterCommit(user.getId());
 		List<java.util.UUID> signedOut = this.tokens.revokeAll(user.getId(), current.sessionId(), "PASSWORD_CHANGED");
 		this.audit.record(AuditEntry.of("identity.password.change", AuditOutcome.SUCCESS)
 			.target("user", user.getId())
@@ -258,7 +260,7 @@ public class MeService {
 	 * {@code country} is the country that applies to the user (their home country, else the platform default);
 	 * {@code countries} are the configurations of that country and of the countries of the user's school memberships.
 	 */
-	public record Me(User user, boolean hasPassword, List<AssignmentView> assignments, MediaSummary avatar,
+	public record Me(User user, boolean hasPassword, boolean mustChangePassword, List<AssignmentView> assignments, MediaSummary avatar,
 			List<SchoolMembership> memberships, CountryInfo country, List<CountryInfo> countries) {
 	}
 

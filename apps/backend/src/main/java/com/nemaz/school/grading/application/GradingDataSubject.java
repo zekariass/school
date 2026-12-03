@@ -38,9 +38,12 @@ class GradingDataSubject implements PersonalDataHook {
 
 	private final GradingRecords records;
 
-	GradingDataSubject(JdbcClient jdbc, GradingRecords records) {
+	private final RankPolicy ranks;
+
+	GradingDataSubject(JdbcClient jdbc, GradingRecords records, RankPolicy ranks) {
 		this.jdbc = jdbc;
 		this.records = records;
+		this.ranks = ranks;
 	}
 
 	@Override
@@ -132,7 +135,80 @@ class GradingDataSubject implements PersonalDataHook {
 				return row;
 			})
 			.list();
-		if (results.isEmpty() && periods.isEmpty() && rubrics.isEmpty() && created.isEmpty()) {
+		// t1 marklists (M40): the published period results (a rank only where the school lets the student see their own), and the
+		// changes made to the person's published results (values, labels, reason code and date; never the note or who decided)
+		List<Map<String, Object>> periodResults = this.jdbc.sql("""
+				select r.school_id, r.class_id, r.academic_period_id, r.total_score, r.average_score, r.subjects_counted, r.grade_label, r.class_rank,
+				       r.class_size, r.grade_rank, r.grade_size, r.conduct_label, r.promotion_decision, r.homeroom_comment, r.published_at
+				from period_results r where r.student_id = :id and r.status = 'PUBLISHED' order by r.published_at, r.id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				UUID school = (UUID) rs.getObject("school_id");
+				boolean rank = this.ranks.familyMaySee(school);
+				row.put("schoolId", school.toString());
+				row.put("classId", rs.getObject("class_id").toString());
+				row.put("periodId", rs.getObject("academic_period_id").toString());
+				put(row, "totalScore", (rs.getBigDecimal("total_score") != null) ? rs.getBigDecimal("total_score").toPlainString() : null);
+				put(row, "averageScore", (rs.getBigDecimal("average_score") != null) ? rs.getBigDecimal("average_score").toPlainString() : null);
+				put(row, "grade", rs.getString("grade_label"));
+				put(row, "conduct", rs.getString("conduct_label"));
+				row.put("promotion", rs.getString("promotion_decision"));
+				put(row, "homeroomComment", rs.getString("homeroom_comment"));
+				if (rank) {
+					put(row, "classRank", (rs.getObject("class_rank") != null) ? rs.getInt("class_rank") : null);
+					put(row, "classSize", (rs.getObject("class_size") != null) ? rs.getInt("class_size") : null);
+					put(row, "gradeRank", (rs.getObject("grade_rank") != null) ? rs.getInt("grade_rank") : null);
+					put(row, "gradeSize", (rs.getObject("grade_size") != null) ? rs.getInt("grade_size") : null);
+				}
+				row.put("publishedAt", rs.getTimestamp("published_at").toInstant().toString());
+				return row;
+			})
+			.list();
+		List<Map<String, Object>> amendments = this.jdbc.sql("""
+				select school_id, target_type, assessment_id, old_score, new_score, old_label, new_label, reason_code, amended_at
+				from result_amendments where student_id = :id order by amended_at, id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("schoolId", rs.getObject("school_id").toString());
+				row.put("target", rs.getString("target_type"));
+				put(row, "assessmentId", (rs.getObject("assessment_id") != null) ? rs.getObject("assessment_id").toString() : null);
+				put(row, "oldScore", (rs.getBigDecimal("old_score") != null) ? rs.getBigDecimal("old_score").toPlainString() : null);
+				put(row, "newScore", (rs.getBigDecimal("new_score") != null) ? rs.getBigDecimal("new_score").toPlainString() : null);
+				put(row, "oldGrade", rs.getString("old_label"));
+				put(row, "newGrade", rs.getString("new_label"));
+				row.put("reason", rs.getString("reason_code"));
+				row.put("amendedAt", rs.getTimestamp("amended_at").toInstant().toString());
+				return row;
+			})
+			.list();
+		List<Map<String, Object>> attempts = this.jdbc.sql("""
+				select t.id, t.school_id, t.quiz_id, q.title, t.attempt_number, t.started_at, t.submitted_at, t.auto_submitted,
+				       case when a.status = 'PUBLISHED' then t.score end as score, case when a.status = 'PUBLISHED' then t.max_score end as max_score,
+				       coalesce((select jsonb_agg(jsonb_build_object('question', qq.prompt, 'answer', ans.answer) order by qq.sort_order)
+				                 from quiz_attempt_answers ans join quiz_questions qq on qq.id = ans.question_id
+				                 where ans.attempt_id = t.id and ans.answer is not null), '[]'::jsonb)::text as answers
+				from quiz_attempts t join quizzes q on q.id = t.quiz_id left join assessments a on a.id = t.assessment_id and a.school_id = t.school_id
+				where t.student_id = :id and t.status <> 'IN_PROGRESS' order by t.started_at, t.id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("quizId", rs.getObject("quiz_id").toString());
+				row.put("schoolId", rs.getObject("school_id").toString());
+				row.put("title", rs.getString("title"));
+				row.put("attempt", rs.getInt("attempt_number"));
+				row.put("startedAt", rs.getTimestamp("started_at").toInstant().toString());
+				row.put("submittedAt", rs.getTimestamp("submitted_at").toInstant().toString());
+				row.put("autoSubmitted", rs.getBoolean("auto_submitted"));
+				put(row, "score", (rs.getBigDecimal("score") != null) ? rs.getBigDecimal("score").toPlainString() : null);
+				put(row, "maxScore", (rs.getBigDecimal("max_score") != null) ? rs.getBigDecimal("max_score").toPlainString() : null);
+				row.put("yourAnswers", rs.getString("answers"));
+				return row;
+			})
+			.list();
+		if (results.isEmpty() && periods.isEmpty() && rubrics.isEmpty() && created.isEmpty() && periodResults.isEmpty() && amendments.isEmpty()
+				&& attempts.isEmpty()) {
 			return ExportSection.empty(module());
 		}
 		Map<String, Object> data = new LinkedHashMap<>();
@@ -140,6 +216,9 @@ class GradingDataSubject implements PersonalDataHook {
 		data.put("publishedPeriodGrades", periods);
 		data.put("rubricsWritten", rubrics);
 		data.put("assessmentsCreated", created);
+		data.put("quizAttempts", attempts);
+		data.put("publishedPeriodResults", periodResults);
+		data.put("amendmentsToPublishedResults", amendments);
 		return new ExportSection(module(), data);
 	}
 
@@ -149,9 +228,14 @@ class GradingDataSubject implements PersonalDataHook {
 		UUID id = context.subjectUserId();
 		Set<RetainedReason> kept = EnumSet.noneOf(RetainedReason.class);
 		Set<UUID> held = context.heldSchools();
-		boolean any = this.records.has(id, null, Set.of());
+		boolean amendments = this.records.hasAmendments(id, null, Set.of());
+		boolean any = this.records.has(id, null, Set.of()) || amendments;
 		if (!held.isEmpty() && heldRowsExist(id, held)) {
 			kept.add(RetainedReason.LEGAL_HOLD);
+		}
+		if (amendments) {
+			// t1 marklists (M40): the append-only ledger of amendments to published results stays until the school's retention period ends
+			kept.add(RetainedReason.LEGAL_RECORD);
 		}
 		this.records.erase(id, null, held);
 		return ErasureResult.of(any, kept);
@@ -161,7 +245,9 @@ class GradingDataSubject implements PersonalDataHook {
 		List<UUID> schools = new ArrayList<>(held);
 		return this.jdbc.sql("""
 				select exists (select 1 from assessment_results where student_id = :id and school_id = any(:held))
-				    or exists (select 1 from period_grades where student_id = :id and school_id = any(:held))""")
+				    or exists (select 1 from period_grades where student_id = :id and school_id = any(:held))
+				    or exists (select 1 from period_results where student_id = :id and school_id = any(:held))
+				    or exists (select 1 from quiz_attempts where student_id = :id and school_id = any(:held))""")
 			.param("id", id)
 			.param("held", schools.toArray(UUID[]::new))
 			.query(Boolean.class)

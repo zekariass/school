@@ -47,7 +47,7 @@ class AssessmentEvidenceFeed {
 
 	@ApplicationModuleListener
 	void on(GradesPublished event) {
-		if (event.kind() != GradesPublished.Kind.ASSESSMENT || event.objectiveIds().isEmpty()) {
+		if ((event.kind() != GradesPublished.Kind.ASSESSMENT && event.kind() != GradesPublished.Kind.MARKLIST_ASSESSMENT) || event.objectiveIds().isEmpty()) {
 			return;
 		}
 		List<Mark> marks = this.jdbc.sql("""

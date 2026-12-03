@@ -58,7 +58,10 @@ public class AssessmentService {
 
 	private final CurriculumTagging tagging;
 
-	AssessmentService(JdbcClient jdbc, AuditLog audit, GradingAccess access, RubricService rubrics, CurriculumTagging tagging) {
+	private final PlanQueries plans;
+
+	AssessmentService(JdbcClient jdbc, AuditLog audit, GradingAccess access, RubricService rubrics, CurriculumTagging tagging, PlanQueries plans) {
+		this.plans = plans;
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.access = access;
@@ -69,19 +72,19 @@ public class AssessmentService {
 	/** An assessment as the rules need it. */
 	record Row(UUID id, UUID schoolId, UUID classId, UUID subjectId, UUID periodId, AssessmentType type, String title, UUID schemeId,
 			UUID rubricId, BigDecimal maxScore, BigDecimal weight, LocalDate assessedOn, AssessmentStatus status, Instant publishedAt,
-			int version) {
+			int version, UUID componentId) {
 	}
 
 	static final String COLUMNS = """
 			a.id, a.school_id, a.class_id, a.subject_id, a.academic_period_id, a.assessment_type, a.title, a.grading_scheme_id, a.rubric_id,
-			a.max_score, a.weight, a.assessed_on, a.status, a.results_published_at, a.version""";
+			a.max_score, a.weight, a.assessed_on, a.status, a.results_published_at, a.version, a.assessment_plan_component_id""";
 
 	static Row row(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
 		return new Row(Rows.uuid(rs, "id"), Rows.uuid(rs, "school_id"), Rows.uuid(rs, "class_id"), Rows.uuid(rs, "subject_id"),
 				Rows.uuid(rs, "academic_period_id"), AssessmentType.valueOf(rs.getString("assessment_type")), rs.getString("title"),
 				Rows.uuid(rs, "grading_scheme_id"), Rows.uuid(rs, "rubric_id"), rs.getBigDecimal("max_score"), rs.getBigDecimal("weight"),
 				Rows.date(rs, "assessed_on"), AssessmentStatus.valueOf(rs.getString("status")), Rows.instant(rs, "results_published_at"),
-				rs.getInt("version"));
+				rs.getInt("version"), Rows.uuid(rs, "assessment_plan_component_id"));
 	}
 
 	/** The assessment of the class, locked when asked; 404 {@code grading.assessment_not_found} when it is not in this class. */
@@ -222,6 +225,15 @@ public class AssessmentService {
 		if (row.status() == AssessmentStatus.PUBLISHED) {
 			throw ApiException.conflict("grading.assessment_published");
 		}
+		if (row.type() == AssessmentType.QUIZ && (r.maxScore() != null || r.rubricId() != null || r.gradingSchemeId() != null)) {
+			throw ApiException.conflict("grading.quiz_assessment_fixed"); // a quiz's maximum is the total of its questions
+		}
+		if (row.componentId() != null) {
+			requireMarksOpen(assessmentId);
+			if (r.academicPeriodId() != null && !r.academicPeriodId().equals(row.periodId())) {
+				throw ApiException.conflict("grading.assessment_in_plan");
+			}
+		}
 		boolean structural = r.maxScore() != null || r.gradingSchemeId() != null || r.rubricId() != null;
 		if (structural && hasResults(assessmentId)) {
 			throw ApiException.conflict("grading.assessment_has_results");
@@ -273,11 +285,17 @@ public class AssessmentService {
 	public void delete(CurrentUser user, UUID schoolId, UUID classId, UUID assessmentId) {
 		ClassRights rights = this.access.classRights(user, schoolId, classId);
 		Row row = loadWritable(rights, assessmentId, true);
+		if (row.type() == AssessmentType.QUIZ) {
+			throw ApiException.conflict("grading.quiz_assessment_fixed"); // deleted with its quiz (DELETE quizzes/{id})
+		}
 		if (row.status() == AssessmentStatus.PUBLISHED) {
 			throw ApiException.conflict("grading.assessment_published");
 		}
 		if (hasMarks(assessmentId)) {
 			throw ApiException.conflict("grading.assessment_has_results");
+		}
+		if (row.componentId() != null) {
+			requireMarksOpen(assessmentId);
 		}
 		this.tagging.removeAllTags(CurriculumTargetType.ASSESSMENT, assessmentId);
 		this.jdbc.sql("delete from assessments where id = :id").param("id", assessmentId).update();
@@ -285,6 +303,13 @@ public class AssessmentService {
 			.target("assessment", assessmentId)
 			.school(schoolId)
 			.metadata("classId", classId.toString()));
+	}
+
+	/** An assessment of a plan whose marklist is submitted, approved or published cannot change (M40): reopen the marklist first. */
+	void requireMarksOpen(UUID assessmentId) {
+		this.plans.linkOf(assessmentId).filter(PlanQueries.Link::marksLocked).ifPresent((l) -> {
+			throw ApiException.conflict("grading.marklist_locked");
+		});
 	}
 
 	// --- views --------------------------------------------------------------------------------------------
@@ -316,7 +341,7 @@ public class AssessmentService {
 
 	static AssessmentView view(Row r, Counts counts) {
 		return new AssessmentView(r.id(), r.classId(), r.subjectId(), r.periodId(), r.type(), r.title(), r.schemeId(), r.rubricId(),
-				r.maxScore(), r.weight(), r.assessedOn(), r.status(), r.publishedAt(), counts, r.version());
+				r.maxScore(), r.weight(), r.assessedOn(), r.status(), r.publishedAt(), counts, r.version(), r.componentId());
 	}
 
 	// --- checks -----------------------------------------------------------------------------------------------

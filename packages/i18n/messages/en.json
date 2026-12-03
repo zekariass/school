@@ -260,7 +260,13 @@
     "timetable": "Timetable",
     "fees": "Fees",
     "assignments": "Assignments",
-    "library": "Library"
+    "library": "Library",
+    "grading": "Grading",
+    "grades": "Results",
+    "idcards": "ID cards",
+    "idcard": "ID card",
+    "curriculum": "Curriculum",
+    "dataGovernance": "Data governance"
   },
   "locale": {
     "label": "Language"
@@ -3070,7 +3076,9 @@
       },
       "badge": "Platform console",
       "releaseGates": "Release gates",
-      "tutors": "Tutors"
+      "tutors": "Tutors",
+      "curriculum": "Curriculum",
+      "dataGovernance": "Data governance"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -3084,7 +3092,9 @@
       "support": "Open a time-limited, read-only view of one account to help with a problem. Every opening is recorded.",
       "health": "Whether the platform is ready, how its scheduled jobs ran and what is stuck or failing.",
       "releaseGates": "Weekly figures that show whether the pilot is ready: adoption, family engagement, classroom use, learning and safety. Counts and rates per school, no personal data.",
-      "tutors": "Review tutors who apply to be listed: identity documents, qualifications and listing text. Every opening of a request is recorded."
+      "tutors": "Review tutors who apply to be listed: identity documents, qualifications and listing text. Every opening of a request is recorded.",
+      "curriculum": "Education systems, their versions and content, and the CSV import of a syllabus. Drafts are edited; active versions are read-only.",
+      "dataGovernance": "Retention periods, legal holds and the requests of people to see or erase their data."
     },
     "filters": {
       "status": "Status",
@@ -3684,6 +3694,423 @@
         "approveConfirm": "Approve",
         "changed": "The tutor changed the listing meanwhile. The list was refreshed; read the new text first."
       }
+    },
+    "curriculum": {
+      "title": "Curriculum",
+      "subtitle": "Education systems and their versions: levels, subjects, topics and learning objectives. A new version is a copy of an old one.",
+      "newSystem": "New education system",
+      "newVersion": "New version",
+      "systems": "Education systems",
+      "versions": "Versions",
+      "noSystems": "There is no education system yet. Create one, then add its first version.",
+      "noVersions": "No version matches. Change the filters or create a new version.",
+      "international": "International",
+      "inactive": "Not offered",
+      "versionCount": "{count, plural, one {# version} other {# versions}}",
+      "editSystem": "Edit the education system {name}",
+      "loadFailed": "The curriculum could not be loaded.",
+      "window": "In force {from} to {to}",
+      "windowOpen": "In force from {from}",
+      "counts": "{levels} levels, {subjects} subjects, {objectives} objectives",
+      "filters": {
+        "system": "Education system",
+        "allSystems": "All systems",
+        "status": "Status",
+        "allStatuses": "All"
+      },
+      "versionStatus": {
+        "DRAFT": "Draft",
+        "ACTIVE": "Active",
+        "RETIRED": "Retired"
+      },
+      "objectiveType": {
+        "OBJECTIVE": "Objective",
+        "COMPETENCY": "Competency",
+        "STANDARD": "Standard"
+      },
+      "texts": {
+        "addLanguage": "Add a language",
+        "chooseLanguage": "Choose a language",
+        "add": "Add"
+      },
+      "system": {
+        "createTitle": "New education system",
+        "editTitle": "Edit education system",
+        "help": "An education system is the name of a national or international syllabus. Its versions hold the content.",
+        "code": "Code",
+        "codeHint": "Capital letters, digits and underscores, 2 to 40 characters. It cannot be changed later.",
+        "codeRequired": "Enter a code.",
+        "codeInvalid": "Use capital letters, digits and underscores only (2 to 40 characters).",
+        "name": "Name",
+        "nameRequired": "Enter a name.",
+        "nameTooLong": "The name is too long.",
+        "description": "Description",
+        "descriptionTooLong": "The description is too long.",
+        "active": "Offered to schools",
+        "activeHint": "Turn off to stop offering the system to schools. Schools that follow it keep it.",
+        "country": "Country",
+        "countryHint": "The one country this system belongs to. Leave it international for a system any school may use.",
+        "international": "International (any country)",
+        "created": "Education system created.",
+        "updated": "Education system saved.",
+        "conflict": "Somebody changed this system first. Close this window and open it again.",
+        "failed": "The education system could not be saved."
+      },
+      "versionForm": {
+        "createTitle": "New version",
+        "createHelp": "A new version starts as a draft. Add its content or import it from a CSV file, then activate it.",
+        "editTitle": "Edit version",
+        "editHelp": "Change the details of this draft.",
+        "editLimited": "An active version keeps its label and start date. You can change its name, its source, owner and licence, and when it ends.",
+        "cloneTitle": "Copy to a new draft",
+        "cloneHelp": "Copies all content of version {label} into a new draft, with new identifiers. The original does not change.",
+        "system": "Education system",
+        "chooseSystem": "Choose a system",
+        "name": "Name",
+        "versionLabel": "Version label",
+        "versionLabelHint": "For example the year or edition. It must be new for this system.",
+        "effectiveFrom": "In force from",
+        "effectiveTo": "In force until",
+        "effectiveToHint": "Leave empty while it has no end date.",
+        "source": "Source",
+        "sourceHint": "Where the content comes from, for example a ministry document.",
+        "owner": "Owner",
+        "license": "Licence",
+        "licenseHint": "The terms the content may be used under.",
+        "created": "Version created.",
+        "updated": "Version saved.",
+        "cloned": "A new draft was created from the copy.",
+        "conflict": "Somebody changed this version first. Close this window and open it again.",
+        "failed": "The version could not be saved.",
+        "errors": {
+          "required": "This is required.",
+          "tooLong": "This is too long.",
+          "invalidDate": "Enter a valid date.",
+          "endBeforeStart": "The end date cannot be before the start date."
+        }
+      },
+      "retire": {
+        "title": "Retire version {label}",
+        "help": "A retired version can no longer be adopted by schools. Schools keep what they already tagged, and the version stays readable.",
+        "date": "Last day in force",
+        "dateHint": "Leave empty to end it today.",
+        "dateInvalid": "Enter a valid date that is not before the start.",
+        "confirm": "Retire version",
+        "done": "Version retired.",
+        "failed": "The version could not be retired."
+      },
+      "activate": {
+        "title": "Activate version {label}",
+        "body": "An active version can be adopted by schools, and its content can no longer be changed. To change it later you make a copy as a new draft. Continue?",
+        "confirm": "Activate",
+        "done": "Version activated.",
+        "failed": "The version could not be activated."
+      },
+      "deleteVersion": {
+        "title": "Delete version {label}",
+        "body": "The draft and all its content are deleted. This cannot be undone.",
+        "confirm": "Delete version",
+        "failed": "The version could not be deleted."
+      },
+      "version": {
+        "back": "All curriculum versions",
+        "subtitle": "{system}, version {label}",
+        "edit": "Edit details",
+        "clone": "Copy to a new draft",
+        "activate": "Activate",
+        "retire": "Retire",
+        "delete": "Delete",
+        "failed": "The version could not be loaded.",
+        "readOnly": {
+          "ACTIVE": "This version is active, so its content cannot be changed: schools tag their work with these objectives and must keep their meaning. Copy it to a new draft to make changes.",
+          "RETIRED": "This version is retired and cannot be changed. Copy it to a new draft to make a new version."
+        },
+        "activationEmpty": "A draft needs at least one level, one subject and one objective before it can be activated.",
+        "tabsLabel": "Version sections",
+        "tabs": {
+          "content": "Content",
+          "import": "CSV import"
+        },
+        "fields": {
+          "status": "Status",
+          "from": "In force from",
+          "to": "In force until",
+          "source": "Source",
+          "owner": "Owner",
+          "license": "Licence",
+          "counts": "Content"
+        },
+        "openEnded": "No end date",
+        "none": "Not given",
+        "counts": "{levels} levels, {subjects} subjects, {topics} topics, {objectives} objectives"
+      },
+      "tree": {
+        "loadFailed": "This part of the curriculum could not be loaded.",
+        "objectiveCount": "{count, plural, one {# objective} other {# objectives}}",
+        "topicEmpty": "This topic has no objectives yet."
+      },
+      "content": {
+        "loadFailed": "The content could not be loaded.",
+        "levels": "Levels",
+        "subjects": "Subjects",
+        "topics": "Topics and objectives",
+        "all": "All",
+        "filterSubject": "Subject",
+        "filterLevel": "Level",
+        "editRow": "Edit {name}",
+        "deleteRow": "Delete {name}",
+        "sequence": "Order",
+        "sequenceHint": "A whole number. Lower numbers come first.",
+        "code": "Code",
+        "codeHint": "Letters, digits, dots, dashes and underscores. It names the row in the CSV import and cannot be changed later.",
+        "errors": {
+          "required": "This is required.",
+          "invalid": "Enter a whole number.",
+          "codeInvalid": "Use letters, digits, dots, dashes and underscores only.",
+          "tooLong": "This text is too long."
+        },
+        "failed": "The change could not be saved.",
+        "level": {
+          "add": "Add a level",
+          "empty": "This version has no levels yet.",
+          "ages": "Ages {min} to {max}",
+          "createTitle": "New level",
+          "editTitle": "Edit level",
+          "help": "A level is a step of the syllabus, for example a grade or a stage.",
+          "name": "Name ({language})",
+          "created": "Level added.",
+          "updated": "Level saved.",
+          "ageMin": "Typical age from",
+          "ageMax": "Typical age to",
+          "agesInvalid": "Give both ages as whole numbers, the second not lower than the first, or leave both empty."
+        },
+        "subject": {
+          "add": "Add a subject",
+          "empty": "This version has no subjects yet.",
+          "createTitle": "New subject",
+          "editTitle": "Edit subject",
+          "help": "A subject of the syllabus, for example Mathematics.",
+          "name": "Name ({language})",
+          "created": "Subject added.",
+          "updated": "Subject saved."
+        },
+        "topic": {
+          "add": "Add a topic",
+          "addHint": "Choose a subject and a level above to add a topic to them.",
+          "addChild": "Add a sub-topic",
+          "edit": "Edit topic",
+          "delete": "Delete topic",
+          "empty": "There are no topics here yet.",
+          "createTitle": "New topic",
+          "createChildTitle": "New sub-topic",
+          "editTitle": "Edit topic",
+          "help": "A topic belongs to one subject and one level. Its subject, level and parent cannot be changed later: delete the topic and add it again.",
+          "code": "Code (optional)",
+          "codeHint": "Needed only to name the topic in the CSV import.",
+          "title": "Title ({language})",
+          "created": "Topic added.",
+          "updated": "Topic saved."
+        },
+        "objective": {
+          "add": "Add an objective",
+          "createTitle": "New objective",
+          "editTitle": "Edit objective",
+          "help": "What a student should know or be able to do. Teachers tag their work with objectives.",
+          "code": "Code (optional)",
+          "codeHint": "The reference teachers know, for example 4.2.1.",
+          "description": "Description ({language})",
+          "type": "Kind",
+          "reference": "Standard reference (optional)",
+          "referenceHint": "The identifier in the official document.",
+          "created": "Objective added.",
+          "updated": "Objective saved."
+        },
+        "delete": {
+          "level": {
+            "title": "Delete this level?",
+            "body": "The level is deleted. This is refused while topics use it."
+          },
+          "subject": {
+            "title": "Delete this subject?",
+            "body": "The subject is deleted. This is refused while topics use it."
+          },
+          "topic": {
+            "title": "Delete this topic?",
+            "body": "The topic is deleted. This is refused while it has sub-topics or objectives."
+          },
+          "objective": {
+            "title": "Delete this objective?",
+            "body": "The objective is deleted."
+          },
+          "confirm": "Delete",
+          "done": "Deleted.",
+          "failed": "It could not be deleted."
+        }
+      },
+      "import": {
+        "title": "Import a CSV file",
+        "help": "Check the file first: nothing is written until you commit, and a commit writes everything or nothing. The same file again changes nothing. Rows missing from the file are never deleted.",
+        "choose": "Choose a CSV file",
+        "chooseAnother": "Choose another file",
+        "template": "Download a template",
+        "chosen": "{name}, {kb} KB",
+        "fileProblem": {
+          "empty": "The file is empty.",
+          "tooLarge": "The file is larger than 10 MB.",
+          "notCsv": "Choose a file ending in .csv, .tsv or .txt."
+        },
+        "check": "Check the file",
+        "checking": "Checking",
+        "commit": "Commit the import",
+        "committing": "Writing",
+        "checkFirst": "Check the file first. You can commit when the check finds no problem.",
+        "fileChanged": "The file changed since it was checked. Check it again before committing.",
+        "failed": "The import could not be completed.",
+        "committed": "The import was written.",
+        "draftOnly": "Only a draft takes an import. Copy this version to a new draft to import into it.",
+        "report": {
+          "checked": "Result of the check",
+          "done": "Result of the import",
+          "writtenAll": "Everything was written.",
+          "noProblems": "No problems in {rows} rows. You can commit the import.",
+          "problems": "{count, plural, one {# problem was found. Nothing can be written until it is fixed.} other {# problems were found. Nothing can be written until they are fixed.}}",
+          "created": "To create",
+          "updated": "To update",
+          "unchanged": "Unchanged",
+          "kind": {
+            "levels": "Levels",
+            "subjects": "Subjects",
+            "topics": "Topics",
+            "objectives": "Objectives"
+          },
+          "tally": "{created} new, {updated} changed, {unchanged} unchanged",
+          "line": "Line",
+          "column": "Column",
+          "code": "Code",
+          "message": "Problem",
+          "moreProblems": "{count, plural, one {One more problem is not listed.} other {# more problems are not listed.}}"
+        },
+        "history": {
+          "title": "Earlier imports",
+          "failed": "The import history could not be loaded.",
+          "none": "Nothing has been imported into this version yet.",
+          "rows": "{count, plural, one {# row} other {# rows}}"
+        }
+      }
+    },
+    "governance": {
+      "title": "Data governance",
+      "subtitle": "Retention periods, legal holds and the requests of people to see or erase their data.",
+      "tabsLabel": "Data governance sections",
+      "tabs": {
+        "requests": "Requests",
+        "holds": "Legal holds",
+        "retention": "Retention"
+      },
+      "retention": {
+        "intro": "One period per kind of data, for the whole platform, a country or one school. A school's own period wins, then its country's, then the platform's. Data without a period is never removed.",
+        "new": "Set a policy",
+        "loadFailed": "We could not load the policies.",
+        "off": "Automatic deletion is switched off for the platform. Policies can be prepared, but nothing is removed.",
+        "saved": "The policy was saved.",
+        "saveFailed": "We could not save the policy.",
+        "removed": "The policy was removed.",
+        "removeFailed": "We could not remove the policy.",
+        "removeTitle": "Remove this policy?",
+        "removeBody": "The policy that applies next will be used for {category}.",
+        "removeConfirm": "Remove",
+        "noPlatformPolicy": "No platform policy: this data is never removed.",
+        "scopePlatform": "Platform",
+        "scopeCountry": "Country {country}",
+        "scopeSchool": "School {school}",
+        "period": "{days} days",
+        "reviewed": "legally reviewed",
+        "notReviewed": "not yet reviewed",
+        "change": "Change",
+        "remove": "Remove"
+      },
+      "policy": {
+        "titleNew": "Set a retention policy",
+        "titleEdit": "Change the retention policy",
+        "description": "A new policy replaces the one for the same kind of data and scope.",
+        "submit": "Save policy",
+        "scope": "Applies to",
+        "scopes": {
+          "PLATFORM": "The whole platform",
+          "COUNTRY": "One country",
+          "SCHOOL": "One school"
+        },
+        "country": "Country",
+        "countryChoose": "Choose a country",
+        "school": "School",
+        "schoolChoose": "Choose a school",
+        "category": "Kind of data",
+        "categoryChoose": "Choose the kind of data",
+        "action": "What happens at the end: {action}",
+        "days": "Days to keep",
+        "daysHint": "A whole number from {min} to {max}.",
+        "reviewed": "Counsel has confirmed this period",
+        "reviewedHint": "Tick this only after the legal review. Periods that are not reviewed are placeholders.",
+        "errors": {
+          "required": "This is required.",
+          "invalid": "This is not valid."
+        }
+      },
+      "holds": {
+        "filter": "Show",
+        "filterActive": "In force",
+        "filterAll": "All",
+        "place": "Place a hold",
+        "intro": "A legal hold stops every removal and erasure of the data of a person or a school until it is lifted. Any hold can be lifted here, a school's too.",
+        "loadFailed": "We could not load the holds.",
+        "empty": "No legal holds.",
+        "placed": "The hold was placed.",
+        "placeFailed": "We could not place the hold.",
+        "lifted": "The hold was lifted.",
+        "liftFailed": "We could not lift the hold.",
+        "liftTitle": "Lift this hold?",
+        "liftBody": "Removal can resume. Requests that were held are not resumed by this: resume each one yourself.",
+        "liftConfirm": "Lift hold"
+      },
+      "requests": {
+        "filter": "Status",
+        "filterAll": "All",
+        "intro": "Every request of a person to copy or erase their data. Open one to see the approvals and what each part of the platform did.",
+        "loadFailed": "We could not load the requests.",
+        "empty": "No requests.",
+        "type": {
+          "EXPORT": "Copy of data",
+          "ERASURE": "Erasure"
+        },
+        "actingAs": {
+          "SELF": "by the person",
+          "GUARDIAN": "by a guardian"
+        },
+        "details": "Details",
+        "subject": "About account {id}",
+        "requester": "filed by {id}",
+        "filedOn": "sent {when}",
+        "attempts": "Attempts",
+        "downloads": "Downloads",
+        "expires": "Available until",
+        "finished": "Finished",
+        "refusal": "Refusal reason",
+        "approvals": "Approvals",
+        "noApprovals": "No approval is needed.",
+        "platform": "Platform",
+        "decision": {
+          "PENDING": "Waiting",
+          "APPROVED": "Approved",
+          "REFUSED": "Refused"
+        },
+        "outcomes": "What each part did",
+        "noOutcomes": "Nothing has run yet.",
+        "approve": "Approve for the platform",
+        "resume": "Resume",
+        "refuse": "Refuse",
+        "decided": "The decision was saved.",
+        "decideFailed": "We could not save the decision."
+      }
     }
   },
   "analytics": {
@@ -3849,6 +4276,89 @@
       "description": "Uses small pictures, does not preload other pages and checks for news less often. Good for slow or expensive connections. Saved on this device only.",
       "label": "Use data saver",
       "browserAsks": "Your browser asks to save data, so this starts on. Your choice here overrides it."
+    },
+    "data": {
+      "title": "Your data",
+      "description": "Ask for a copy of your data, or ask for it to be erased. You can also do this for a child you are a guardian of.",
+      "unavailable": "Requests about your data are not available yet.",
+      "exportButton": "Get a copy of my data",
+      "erasureButton": "Ask to erase my data",
+      "managedAccount": "This account is managed by a school. Ask your guardian or your school to make a request.",
+      "filed": "Your request was sent.",
+      "fileFailed": "We could not send the request. Try again.",
+      "cancelled": "The request was cancelled.",
+      "cancelFailed": "We could not cancel the request.",
+      "downloadFailed": "We could not download the file. Try again.",
+      "kept": {
+        "title": "What we always keep",
+        "intro": "When your data is erased, some records must stay, because the safety of children and the law ask for it:",
+        "items": {
+          "safeguarding": "Records of safety concerns, and the rules that say who may not see a child.",
+          "moderation": "Content that was reported and is still being looked at, until the review ends. It is hidden from everyone in the meantime.",
+          "consent": "The record of what you or your guardian agreed to, as proof that we acted correctly.",
+          "requests": "The record of this request itself, so we can show that it was handled.",
+          "administrators": "The account of a person who still holds an administrator role. The roles must be removed first.",
+          "law": "Anything else we are required to keep by law. We say nothing more about it."
+        },
+        "outro": "Your account is not deleted: your name, contact details and photo are removed from it and it is closed."
+      },
+      "dialog": {
+        "forWhom": "For whom",
+        "myself": "Myself",
+        "aChild": "A child",
+        "forChild": "This request is for {name}.",
+        "EXPORT": {
+          "title": "Get a copy of your data",
+          "body": "We collect the data we hold about the person into one file that you can save. The file is made when you download it and is not kept.",
+          "submit": "Send the request"
+        },
+        "ERASURE": {
+          "title": "Ask to erase the data",
+          "body": "The school or schools that hold records of this person must approve the erasure first. This cannot be undone once it runs.",
+          "submit": "Send the request",
+          "understood": "I understand that the data will be erased and cannot be recovered, except what is always kept.",
+          "understoodRequired": "Tick the box to continue."
+        }
+      },
+      "reauth": {
+        "body": "For your safety we ask you to sign in again before a request. You will come back to this page.",
+        "button": "Sign in again"
+      },
+      "requests": {
+        "title": "Your requests",
+        "loadFailed": "We could not load your requests.",
+        "empty": "You have not made a request yet.",
+        "type": {
+          "EXPORT": "Copy of data",
+          "ERASURE": "Erasure"
+        },
+        "forMe": "For you",
+        "forChild": "For {name}",
+        "statusHint": {
+          "IN_REVIEW": "Waiting for review. We will update this page when there is a decision.",
+          "IN_PROGRESS": "Approved. The data is being erased.",
+          "READY": "Ready. You can download the file.",
+          "COMPLETED": "Done.",
+          "REFUSED": "Not approved.",
+          "CANCELLED": "You cancelled this request.",
+          "EXPIRED": "The time to download the file has ended. You can ask again."
+        },
+        "filedOn": "Sent {when}",
+        "finishedOn": "finished {when}",
+        "availableUntil": "You can download it until {when}.",
+        "downloadsLeft": "Downloads left: {count}.",
+        "refusedBecause": "Reason: {reason}",
+        "download": "Download the file",
+        "downloading": "Preparing the file…",
+        "cancel": "Cancel request",
+        "cancelTitle": "Cancel this request?",
+        "cancelBody": "The request will stop. You can make a new one later.",
+        "cancelConfirm": "Cancel request"
+      },
+      "notYet": {
+        "title": "Not yet included",
+        "body": "These parts of the platform cannot yet be copied or erased by this page. They are handled by hand on request."
+      }
     }
   },
   "notifications": {
@@ -4684,7 +5194,11 @@
         "gender": "Gender",
         "admission": "Admitted",
         "left": "Left",
-        "basicNote": "You can see this student's name and picture. More details are only visible to their teachers and school administrators."
+        "basicNote": "You can see this student's name and picture. More details are only visible to their teachers and school administrators.",
+        "markTransferred": "Mark as transferred",
+        "reinstate": "Reinstate",
+        "transferredNote": "This student was marked as transferred. Their class places, login codes and cards have ended.",
+        "transferredNoteOn": "This student left on {date} and was marked as transferred. Their class places, login codes and cards have ended."
       },
       "withdraw": {
         "title": "Withdraw {name}?",
@@ -4839,7 +5353,9 @@
         "absences": "Absences",
         "feed": "Feed",
         "portfolio": "Portfolio",
-        "assignments": "Assignments"
+        "assignments": "Assignments",
+        "grades": "Grades",
+        "curriculum": "Curriculum"
       },
       "tabsLabel": "Class sections"
     },
@@ -5005,7 +5521,8 @@
       "sectionsLabel": "Sections",
       "groupCount": "{count, plural, one {# setting} other {# settings}}, {own} set for your school",
       "ownCount": "{count} set for your school",
-      "numbersLink": "Your numbers"
+      "numbersLink": "Your numbers",
+      "studentNumbersLink": "Student numbers"
     },
     "numbers": {
       "title": "Your numbers",
@@ -10041,6 +10558,989 @@
         "failed": "We couldn't add it. Please try again."
       },
       "manageCategories": "Categories"
+    },
+    "grading": {
+      "tab": {
+        "title": "Grades",
+        "help": "Assessments, marks and the grades families will see. Nothing reaches a student or a parent before you publish it.",
+        "new": "New assessment",
+        "loadFailed": "Could not load the assessments."
+      },
+      "off": "Grading is not turned on for this school.",
+      "filters": {
+        "subject": "Subject",
+        "period": "Period",
+        "allSubjects": "All subjects",
+        "allPeriods": "All periods",
+        "locked": "Save or discard the marks you typed before changing the subject."
+      },
+      "views": {
+        "label": "View",
+        "grid": "Gradebook",
+        "assessments": "Assessments",
+        "period": "Period grades"
+      },
+      "types": {
+        "EXAM": "Exam",
+        "PROJECT": "Project",
+        "PARTICIPATION": "Participation",
+        "CUSTOM": "Custom",
+        "QUIZ": "Quiz",
+        "ASSIGNMENT": "Assignment"
+      },
+      "status": {
+        "DRAFT": "Draft",
+        "OPEN": "Open",
+        "GRADING": "Being marked",
+        "PUBLISHED": "Published"
+      },
+      "assessments": {
+        "filter": "Filter by status",
+        "all": "All",
+        "empty": "No assessments yet. Create one to start entering marks.",
+        "emptyFiltered": "No assessments with this status.",
+        "loadFailed": "Could not load the assessments.",
+        "max": "Out of {max}",
+        "weight": "Weight {weight}",
+        "progress": "{marked} of {total} marked"
+      },
+      "form": {
+        "newTitle": "New assessment",
+        "editTitle": "Edit assessment",
+        "help": "Choose what is marked, in which subject and period, and how much it counts towards the period grade.",
+        "title": "Title",
+        "type": "Kind",
+        "subject": "Subject",
+        "noSubject": "No subject",
+        "subjectHint": "Without a subject only the class's lead and co-teachers can mark it, and it does not count in a period grade.",
+        "period": "Period",
+        "noPeriod": "No period",
+        "periodHint": "The period grade counts only assessments of its period.",
+        "date": "Date",
+        "rubric": "Rubric",
+        "noRubric": "No rubric (enter a mark)",
+        "rubricHint": "With a rubric the mark is worked out from the levels you choose.",
+        "lockedAfterMarks": "Fixed once a mark is entered.",
+        "max": "Maximum mark",
+        "maxHint": "The highest mark a student can get.",
+        "maxFromRubric": "Taken from the rubric.",
+        "weight": "Weight",
+        "weightHint": "Its share of the period grade. Leave empty or 0 to keep it out.",
+        "scheme": "Grading scheme",
+        "defaultScheme": "The school's default",
+        "schemeHint": "The scale that gives each mark its grade label.",
+        "save": "Save",
+        "create": "Create assessment",
+        "saved": "Assessment saved.",
+        "created": "Assessment created.",
+        "failed": "Could not save the assessment.",
+        "problems": {
+          "titleRequired": "Enter a title.",
+          "titleTooLong": "The title can have at most {max} characters.",
+          "maxRequired": "Enter the maximum mark.",
+          "maxInvalid": "The maximum must be a number above 0, with at most two decimals.",
+          "weightInvalid": "The weight must be a number with at most two decimals.",
+          "dateInvalid": "Pick a valid date."
+        }
+      },
+      "dialog": {
+        "loading": "Assessment",
+        "loadFailed": "Could not load the assessment.",
+        "failed": "That did not work.",
+        "publishedNote": "Results are published.",
+        "publishedHelp": "Published results cannot be changed. A school manager can take them back.",
+        "facts": {
+          "max": "Maximum mark",
+          "weight": "Weight",
+          "date": "Date",
+          "marked": "Marked",
+          "markedValue": "{marked} of {total}",
+          "absent": "Absent",
+          "excused": "Excused"
+        },
+        "edit": "Edit",
+        "delete": "Delete",
+        "publish": "Publish results",
+        "unpublish": "Take results back",
+        "published": "Results published.",
+        "unpublished": "Results taken back.",
+        "deleted": "Assessment deleted.",
+        "confirmPublish": {
+          "title": "Publish these results?",
+          "body": "Students and their guardians will see the marks and be notified. A published result cannot be changed afterwards.",
+          "confirm": "Publish"
+        },
+        "confirmDelete": {
+          "title": "Delete this assessment?",
+          "body": "An assessment with marks cannot be deleted.",
+          "confirm": "Delete"
+        },
+        "confirmUnpublish": {
+          "title": "Take the results back?",
+          "body": "Students and guardians will no longer see them, and the period grades of this subject return to draft."
+        }
+      },
+      "unpublish": {
+        "reason": "Reason",
+        "reasonHint": "Kept in the school's audit log.",
+        "confirm": "Take back",
+        "reasons": {
+          "ENTERED_IN_ERROR": "Entered in error",
+          "CORRECTION": "Correction",
+          "OTHER": "Other"
+        }
+      },
+      "objectives": {
+        "title": "Learning objectives",
+        "edit": "Choose objectives",
+        "none": "No objectives chosen.",
+        "dialogTitle": "Learning objectives",
+        "dialogHelp": "Tag what this assessment measures. The objectives of the school's curriculum are searched by code or words.",
+        "chosen": "Chosen: {count} of {max}",
+        "remove": "Remove objective",
+        "search": "Search the curriculum",
+        "searchHint": "Type at least {min} characters.",
+        "searching": "Searching…",
+        "searchFailed": "The search failed.",
+        "noResults": "No objectives found.",
+        "added": "Added",
+        "add": "Add",
+        "saved": "Objectives saved.",
+        "failed": "Could not save the objectives."
+      },
+      "grid": {
+        "loadFailed": "Could not load the gradebook.",
+        "noStudents": "This class has no active students.",
+        "noAssessments": "There are no assessments for this subject and period yet.",
+        "legend": "Type a mark, A for absent, E for excused. Arrows, Enter and Tab move between cells, F2 opens the details of a mark, and a column pasted from a spreadsheet fills the cells below.",
+        "caption": "Marks of the class: students down, assessments across",
+        "student": "Student",
+        "outOf": "out of {max}",
+        "cellLabel": "{student}, {assessment}",
+        "details": "Details of the mark: {student}, {assessment}",
+        "absentShort": "Absent",
+        "excusedShort": "Excused",
+        "choose": "Choose…",
+        "noMark": "no mark",
+        "save": "Save marks",
+        "discard": "Discard changes",
+        "noChanges": "No changes",
+        "changes": "{count} unsaved",
+        "saveFailed": "Could not save the marks.",
+        "summary": "Saved: {saved}. Unchanged: {unchanged}. To settle: {conflicts}. Not accepted: {rejected}.",
+        "settle": {
+          "title": "Marks to settle",
+          "where": "{student}, {assessment}",
+          "conflict": "Someone else changed this mark while you were typing. Theirs: {theirs}. Yours: {mine}.",
+          "keepTheirs": "Keep theirs",
+          "useMine": "Use mine"
+        },
+        "rejected": {
+          "scoreOutOfRange": "The mark is outside the range of this assessment.",
+          "scoreInvalid": "The mark is not valid.",
+          "studentNotInClass": "This student is no longer in the class.",
+          "resultInvalid": "This combination of mark, absent and excused is not valid.",
+          "rubricScoreInvalid": "The rubric levels are not valid. Choose a level for every criterion.",
+          "other": "The mark was not accepted."
+        },
+        "invalid": {
+          "notNumber": "Type a number, A or E.",
+          "tooManyDecimals": "Use at most two decimals.",
+          "negative": "A mark cannot be negative.",
+          "rubricOnly": "This assessment uses a rubric. Open the details and choose the levels.",
+          "rubricIncomplete": "Choose a level for every criterion."
+        },
+        "cell": {
+          "saved": "Saved",
+          "unchanged": "Unchanged",
+          "conflict": "Needs a decision",
+          "rejected": "Not accepted"
+        }
+      },
+      "mark": {
+        "title": "Mark for {name}",
+        "subtitle": "{title}",
+        "apply": "Apply",
+        "status": "State of the mark",
+        "statuses": {
+          "marked": "Marked",
+          "absent": "Absent",
+          "excused": "Excused",
+          "none": "No mark yet"
+        },
+        "rubricFailed": "Could not load the rubric.",
+        "rubricMissing": "The rubric of this assessment is not available to you.",
+        "score": "Mark",
+        "scoreHint": "Out of {max}.",
+        "scoreInvalid": "Enter a mark with at most two decimals.",
+        "rubricIncomplete": "Choose a level for every criterion.",
+        "feedback": "Note for the student",
+        "feedbackHint": "Seen by the student and their guardians once the results are published.",
+        "feedbackTooLong": "The note can have at most {max} characters.",
+        "points": "{points} pt",
+        "criterionComment": "Comment on this criterion (optional)",
+        "preview": "Mark from the levels: {score} of {max}"
+      },
+      "period": {
+        "choose": "Choose a subject and a period to see its grades.",
+        "loadFailed": "Could not load the period grades.",
+        "failed": "That did not work.",
+        "computed": "Period grades worked out.",
+        "published": "Period grades published.",
+        "unpublished": "Period grades taken back.",
+        "compute": "Work out the grades",
+        "recompute": "Work them out again",
+        "publish": "Publish period grades",
+        "unpublish": "Take period grades back",
+        "state": {
+          "none": "Not worked out yet",
+          "draft": "Draft",
+          "published": "Published",
+          "mixed": "Partly published"
+        },
+        "help": "Each grade is the weighted result of the marks of this subject and period. It is worked out from the marks; you can set your own score with a reason.",
+        "noStudents": "This class has no active students.",
+        "caption": "Period grades of the class",
+        "columns": {
+          "student": "Student",
+          "computed": "Worked out",
+          "override": "Your score",
+          "counts": "Counts",
+          "status": "State",
+          "actions": "Actions"
+        },
+        "lineStatus": {
+          "DRAFT": "Draft",
+          "FINAL": "Final",
+          "PUBLISHED": "Published",
+          "NONE": "Not worked out"
+        },
+        "reasons": {
+          "CORRECTION": "Correction",
+          "MODERATION": "Moderation",
+          "EXTRA_WORK": "Extra work",
+          "POLICY": "School policy",
+          "OTHER": "Other"
+        },
+        "confirmPublish": {
+          "title": "Publish the period grades?",
+          "body": "The grades are worked out again from the marks, then students and guardians see them. Every assessment that counts must be published first.",
+          "confirm": "Publish"
+        },
+        "confirmUnpublish": {
+          "title": "Take the period grades back?",
+          "body": "Students and guardians will no longer see them."
+        },
+        "override": {
+          "open": "Set score",
+          "title": "Score for {name}",
+          "help": "Your score replaces the worked out one until you take it back. It is a percentage, with a reason.",
+          "computed": "Worked out: {score}",
+          "score": "Your score (percent)",
+          "scoreHint": "From 0 to 100, at most two decimals.",
+          "scoreInvalid": "Enter a number from 0 to 100.",
+          "reason": "Reason",
+          "clear": "Take my score back",
+          "save": "Save score",
+          "saved": "Score saved.",
+          "cleared": "Score taken back.",
+          "failed": "Could not save the score."
+        },
+        "comment": {
+          "open": "Comment",
+          "openFor": "Comment for {name}",
+          "title": "Comment for {name}",
+          "help": "Seen with the grade once it is published.",
+          "label": "Comment",
+          "tooLong": "The comment can have at most {max} characters.",
+          "save": "Save comment",
+          "saved": "Comment saved.",
+          "failed": "Could not save the comment."
+        }
+      },
+      "admin": {
+        "title": "Grading",
+        "subtitle": "Grading schemes and rubrics of the school.",
+        "off": "Grading is not turned on for this school.",
+        "loadFailed": "Could not load grading.",
+        "tabs": {
+          "label": "Grading setup",
+          "schemes": "Schemes",
+          "rubrics": "Rubrics"
+        }
+      },
+      "schemes": {
+        "loadFailed": "Could not load the schemes.",
+        "failed": "That did not work.",
+        "own": {
+          "title": "The school's schemes",
+          "empty": "The school has no scheme of its own yet. Copy a template or create one."
+        },
+        "new": "New scheme",
+        "edit": "Edit",
+        "makeDefault": "Make default",
+        "delete": "Delete",
+        "default": "Default",
+        "scale": "Scale: 0 to {max}",
+        "bands": "Bands",
+        "bandRange": "{min} to {max}",
+        "templates": {
+          "title": "Templates",
+          "help": "Starting points for your country. Copy one to change it.",
+          "empty": "There are no templates for your country."
+        },
+        "copy": "Copy",
+        "defaultSet": "Default scheme changed.",
+        "deleted": "Scheme deleted.",
+        "confirmDelete": {
+          "title": "Delete this scheme?",
+          "body": "A scheme that assessments use cannot be deleted.",
+          "confirm": "Delete"
+        },
+        "types": {
+          "PERCENTAGE": "Percentage",
+          "NUMERIC": "Numeric",
+          "LETTER": "Letters",
+          "GPA": "Grade points",
+          "PASS_FAIL": "Pass or fail",
+          "CUSTOM": "Custom"
+        },
+        "copyDialog": {
+          "title": "Copy a template",
+          "help": "Makes a scheme of the school from \"{name}\", which you can then edit.",
+          "name": "Name",
+          "submit": "Copy",
+          "done": "Scheme created.",
+          "failed": "Could not copy the template."
+        },
+        "form": {
+          "newTitle": "New scheme",
+          "editTitle": "Edit scheme",
+          "help": "A mark is scaled to the scheme's scale and gets the label of the band it falls in.",
+          "name": "Name",
+          "type": "Kind",
+          "scale": "Highest value of the scale",
+          "scaleHint": "For example 100. A mark of 34 out of 40 becomes 85.",
+          "bands": "Bands",
+          "bandsHint": "From the lowest to the highest. A value belongs to the band with the highest minimum at or below it.",
+          "band": {
+            "label": "Label",
+            "min": "From",
+            "max": "To",
+            "points": "Points (optional)",
+            "up": "Move band {number} up",
+            "down": "Move band {number} down",
+            "remove": "Remove band {number}",
+            "add": "Add a band"
+          },
+          "makeDefault": "Use as the school's default scheme",
+          "save": "Save scheme",
+          "saved": "Scheme saved.",
+          "created": "Scheme created.",
+          "failed": "Could not save the scheme.",
+          "problems": {
+            "nameRequired": "Enter a name.",
+            "nameTooLong": "The name can have at most {max} characters.",
+            "maxInvalid": "The scale must be a number above 0.",
+            "tooManyBands": "A scheme can have at most {bands} bands.",
+            "bandLabel": "Every band needs a label.",
+            "bandRange": "Every band needs a start and an end inside the scale, the start not above the end.",
+            "bandGpa": "Points must be numbers."
+          }
+        }
+      },
+      "rubrics": {
+        "loadFailed": "Could not load the rubrics.",
+        "failed": "That did not work.",
+        "help": "A rubric lists criteria, each with levels worth points. Teachers use it to mark an assessment.",
+        "new": "New rubric",
+        "empty": "There are no rubrics yet.",
+        "inUse": "In use",
+        "summary": "{criteria} criteria, {points} points at most",
+        "edit": "Edit",
+        "delete": "Delete",
+        "deleted": "Rubric deleted.",
+        "visibility": {
+          "PRIVATE": "Only me",
+          "SCHOOL": "Shared with teachers"
+        },
+        "confirmDelete": {
+          "title": "Delete this rubric?",
+          "body": "A rubric that an assessment uses cannot be deleted.",
+          "confirm": "Delete"
+        },
+        "form": {
+          "newTitle": "New rubric",
+          "editTitle": "Edit rubric",
+          "help": "Each criterion has two to ten levels. The mark is the points of the chosen levels times the weight of each criterion, added up.",
+          "inUseHelp": "An assessment already uses this rubric, so its criteria and levels can no longer change.",
+          "title": "Title",
+          "description": "Description (optional)",
+          "visibility": "Who can use it",
+          "visibilityHint": "Shared rubrics can be used by every teacher of the school.",
+          "criterion": "Criterion {number}",
+          "criterionTitle": "Criterion",
+          "weight": "Weight",
+          "removeCriterion": "Remove criterion {number}",
+          "levelLabel": "Level {number}",
+          "levelPoints": "Points",
+          "removeLevel": "Remove level {number} of criterion {criterion}",
+          "addLevel": "Add a level",
+          "addCriterion": "Add a criterion",
+          "maxPoints": "Most points: {points}",
+          "save": "Save rubric",
+          "saved": "Rubric saved.",
+          "created": "Rubric created.",
+          "failed": "Could not save the rubric.",
+          "problems": {
+            "titleRequired": "Enter a title.",
+            "titleTooLong": "The title can have at most {max} characters.",
+            "noCriteria": "Add at least one criterion.",
+            "tooManyCriteria": "A rubric can have at most {criteria} criteria.",
+            "criterionTitle": "Every criterion needs a title.",
+            "levelCount": "Every criterion needs {min} to {levels} levels.",
+            "levelLabel": "Every level needs a label.",
+            "levelPoints": "Points must be numbers with at most two decimals.",
+            "weightInvalid": "A weight must be a number above 0."
+          }
+        }
+      }
+    },
+    "idcards": {
+      "title": "ID cards",
+      "subtitle": "Student and staff cards: print them, replace a lost one and keep the templates.",
+      "featureOff": "ID cards and student numbers aren't switched on for this school.",
+      "loadFailed": "We couldn't load the ID cards.",
+      "tabs": {
+        "label": "ID card sections",
+        "cards": "Cards",
+        "batch": "Print a batch",
+        "templates": "Templates"
+      },
+      "field": {
+        "NAME": "Name",
+        "CLASS": "Class",
+        "STUDENT_NUMBER": "Student number",
+        "JOB_TITLE": "Job title",
+        "CARD_NO": "Card number",
+        "VALID_UNTIL": "Valid until",
+        "SCHOOL_NAME": "School name"
+      },
+      "accent": {
+        "PRIMARY": "Brand colour",
+        "ACCENT": "Soft brand colour",
+        "NEUTRAL": "Neutral grey"
+      },
+      "face": {
+        "photoAlt": "Photo of {name}",
+        "qrLabel": "QR code of the ID card of {name}",
+        "qrCaption": "Scan to check in"
+      },
+      "card": {
+        "title": "ID card",
+        "intro": "The school's printed ID card. Its QR code is the attendance code: a teacher scans it to mark the student present. The student number is only printed on the card, never in the QR code.",
+        "loadFailed": "We couldn't load the card.",
+        "none": "No ID card has been issued.",
+        "state": {
+          "ACTIVE": "Valid",
+          "EXPIRED": "Expired",
+          "REPLACED": "Replaced",
+          "REVOKED": "Revoked"
+        },
+        "reason": {
+          "LOST": "lost",
+          "DAMAGED": "damaged",
+          "REPLACED": "replaced",
+          "LEFT_SCHOOL": "left the school",
+          "TRANSFERRED": "transferred",
+          "SUSPECTED_COPY": "possible copy",
+          "OTHER": "other reason"
+        },
+        "issuedOn": "Issued {date}",
+        "validUntil": "Valid until {date}",
+        "printedOn": "Printed {date}",
+        "notPrinted": "Not printed yet",
+        "endedOn": "Ended {date}: {reason}",
+        "photoTitle": "Photo for the card",
+        "photoHint": "Used on the card only. It is kept in the school's record and is not shown anywhere else.",
+        "photoAlt": "ID photo of {name}",
+        "photoChoose": "Choose a photo",
+        "photoChange": "Change the photo",
+        "photoRemove": "Remove the photo",
+        "photoSaved": "The photo was saved.",
+        "noPhoto": "No photo",
+        "issue": "Issue card",
+        "replace": "Replace card",
+        "revoke": "Revoke card",
+        "revoked": "The card was revoked.",
+        "reasonLabel": "Reason",
+        "revokeTitle": "Revoke the card of {name}?",
+        "revokeBody": "The next scan of this card is refused and logged, and the person is sent to the office. This cannot be undone: you can issue a new card afterwards.",
+        "revokeConfirm": "Revoke",
+        "replaceTitle": "Replace the card of {name}?",
+        "replaceBody": "The current card stops working and a new one is made with the same photo. The new QR code is shown once.",
+        "replaceConfirm": "Replace",
+        "failed": "We couldn't complete this.",
+        "needsActive": "Only people who are active in the school can have a card.",
+        "template": "Template",
+        "noTemplate": "There is no card template yet.",
+        "goTemplates": "Create a template",
+        "issued": {
+          "title": "New card for {name}",
+          "validUntil": "Valid until {date}.",
+          "noEnd": "The card has no end date.",
+          "warning": "This QR code is shown only now. Print the card before you close this window: nobody can see it again.",
+          "qrLabel": "QR code of the ID card of {name}. A teacher scans it with the School app to mark the person present.",
+          "noQr": "This card's template shows no QR code. You can print it from the batch page.",
+          "print": "Print this card",
+          "done": "Done"
+        }
+      },
+      "batch": {
+        "title": "Print a batch",
+        "intro": "Make the cards of a whole class at once: every active student without a card gets one (at most {max} students). The QR codes are shown on the print page only.",
+        "classesFailed": "We couldn't load the classes.",
+        "noTemplate": "Create a student card template first (Templates tab).",
+        "class": "Class",
+        "classPlaceholder": "Choose a class",
+        "template": "Template",
+        "templateHint": "Leave on the newest to use the school's newest active template.",
+        "newestTemplate": "The newest template",
+        "replaceLabel": "Also replace the cards students already have",
+        "replaceHint": "Their current cards stop working at once.",
+        "nothingNew": "Everybody in this class already has a card. Tick the box to replace them.",
+        "failed": "We couldn't make the cards.",
+        "generate": "Make the cards",
+        "confirmTitle": "Make the cards of {class}?",
+        "confirmBody": "Every active student without a card gets one. The QR codes are shown once, on the next page: print them there.",
+        "confirmReplaceBody": "Every student in the class gets a new card and the cards they have now stop working at once. The QR codes are shown once, on the next page: print them there.",
+        "confirm": "Make the cards"
+      },
+      "list": {
+        "title": "All cards",
+        "intro": "Every card of the school with its state. A QR code is never shown here.",
+        "kindLabel": "Whose",
+        "kind": {
+          "ALL": "Students and staff",
+          "STUDENT": "Students",
+          "STAFF": "Staff"
+        },
+        "stateLabel": "State",
+        "state": {
+          "ACTIVE": "Valid",
+          "EXPIRED": "Expired",
+          "REPLACED": "Replaced",
+          "REVOKED": "Revoked",
+          "ALL": "All"
+        },
+        "loadFailed": "We couldn't load the cards.",
+        "empty": "There are no cards here yet. Print a batch for a class, or issue a card on a student's page.",
+        "revokedToast": "The card was revoked.",
+        "staffTag": "Staff",
+        "endsSoon": "Ends soon",
+        "printed": "Printed",
+        "notPrinted": "Not printed",
+        "openStudent": "Open student",
+        "revokeFor": "Revoke the card of {name}"
+      },
+      "templates": {
+        "title": "Card templates",
+        "intro": "How a card looks: which lines it shows, its accent, the logo, the photo and the QR code. The choices are fixed, so every card of the school looks the same.",
+        "new": "New template",
+        "loadFailed": "We couldn't load the templates.",
+        "empty": "No template yet. Make one to issue cards.",
+        "active": "In use",
+        "inactive": "Not in use",
+        "kind": {
+          "STUDENT": "Student card",
+          "STAFF": "Staff card"
+        },
+        "summary": "{months} months · {accent}",
+        "withPhoto": "photo",
+        "withQr": "QR code",
+        "edit": "Edit",
+        "editFor": "Edit the template {name}",
+        "saved": "The template was saved.",
+        "created": "The template was created.",
+        "failed": "We couldn't save the template.",
+        "editTitle": "Edit the template",
+        "newTitle": "New template",
+        "dialogIntro": "Choose what the card shows. Cards already issued keep working; a new print uses the changed template.",
+        "save": "Save",
+        "create": "Create",
+        "name": "Name",
+        "kindLabel": "For",
+        "validity": "Valid for (months)",
+        "validityHint": "From the day the card is issued. {min} to {max} months; empty is {default}.",
+        "fields": "Lines on the card",
+        "accent": "Accent",
+        "accentHint": "The colour of the band at the top, from the school's theme.",
+        "showLogo": "Show the school's logo",
+        "showsPhoto": "Show the photo",
+        "showsQr": "Show the QR code",
+        "showsQrHint": "Without a QR code the card is for the eye only: it cannot check anyone in.",
+        "activeLabel": "In use",
+        "activeHint": "A template that is not in use is not offered when a card is issued.",
+        "errors": {
+          "name": {
+            "required": "Enter a name.",
+            "long": "Use at most {max} characters."
+          },
+          "validity": "Enter a whole number of months from {min} to {max}.",
+          "fields": "Choose at least one line."
+        }
+      },
+      "numbers": {
+        "back": "Back to settings",
+        "title": "Student numbers",
+        "subtitle": "How the school numbers its students, and a number for the students who have none.",
+        "loadFailed": "We couldn't load the student numbers.",
+        "activeTitle": "The format in use",
+        "noneActive": "No format is in use, so new students get no number. Choose one below.",
+        "campusFormat": "Campus",
+        "schoolFormat": "Whole school",
+        "next": "Next number:",
+        "deactivate": "Stop using it",
+        "deactivated": "The format is no longer used.",
+        "deactivateTitle": "Stop using this format?",
+        "deactivateBody": "New students will get no number until you choose another format. Numbers already given stay as they are.",
+        "history": "Earlier formats ({count})",
+        "failed": "We couldn't complete this.",
+        "partPrefix": "prefix {prefix}",
+        "partNoPrefix": "no prefix",
+        "partYear": "with the year",
+        "partNoYear": "without the year",
+        "partWidth": "{width} digits",
+        "partCheck": "check digit",
+        "partNoCheck": "no check digit",
+        "partYearly": "starts again each year",
+        "partNever": "never starts again",
+        "newTitle": "Choose a format",
+        "newIntro": "A new format replaces the one in use; the sequence goes on and a number is never used twice. Numbers already given are not changed.",
+        "prefix": "Prefix",
+        "prefixHint": "Letters and digits, up to {max}. Can be empty.",
+        "width": "Digits of the sequence",
+        "widthHint": "{min} to {max}.",
+        "includeYear": "Put the admission year in the number",
+        "includeYearHint": "Two digits, such as 26.",
+        "checkDigit": "Add a check digit",
+        "checkDigitHint": "One digit at the end that catches a mistyped number.",
+        "reset": "The sequence",
+        "resetPolicy": {
+          "NEVER": "Goes on for ever",
+          "YEARLY": "Starts again each year"
+        },
+        "campus": "Applies to",
+        "campusHint": "A campus's own format wins over the school's.",
+        "wholeSchool": "The whole school",
+        "replaces": "This replaces the format now in use for the same place.",
+        "previewTitle": "Examples for {year}",
+        "previewNote": "Nothing was saved. The numbers go on from the last one given.",
+        "preview": "Show examples",
+        "activate": "Use this format",
+        "activateTitle": "Use this format?",
+        "activateBody": "New students get a number in this format.",
+        "activateReplaceBody": "New students get a number in this format. The format now in use stops, and the sequence goes on from the last number given.",
+        "activated": "The format is in use.",
+        "errors": {
+          "prefix": "Use letters and digits only, up to {max}.",
+          "width": "Enter a whole number from {min} to {max}.",
+          "needsYear": "A sequence that starts again each year needs the year in the number."
+        },
+        "bulk": {
+          "title": "Number the students who have none",
+          "intro": "Look first: nothing changes until you confirm. Students are numbered by admission date, then by name.",
+          "needsFormat": "Choose a format first.",
+          "check": "See who needs a number",
+          "failed": "We couldn't complete this.",
+          "noneNeedFormat": "Nobody can be numbered yet: {count} students are at a campus with no format.",
+          "nobody": "Every student already has a number.",
+          "total": "Students without a number",
+          "first": "First number",
+          "last": "Last number",
+          "order": "This is the order the numbers will be given in.",
+          "truncated": "Only the first {count} are listed.",
+          "moreCalls": "A run numbers at most {batch} students. Run it again for the rest.",
+          "withoutFormat": "{count} more students are at a campus with no format and are left out.",
+          "run": "Number {count} students",
+          "done": "{count} students were numbered.",
+          "doneMore": "{count} are still waiting: run it again.",
+          "confirmTitle": "Number {count} students?",
+          "confirmBody": "Each student gets the number shown. A number is never given twice, even if a student leaves. This cannot be undone.",
+          "confirm": "Give the numbers"
+        }
+      },
+      "transfer": {
+        "title": "Mark {name} as transferred?",
+        "body": "Use this when the student has moved to another school. Only the status is kept: the school does not record where they went.",
+        "confirm": "Mark as transferred",
+        "done": "The student was marked as transferred.",
+        "failed": "We couldn't mark the student as transferred.",
+        "effects": {
+          "classes": "Their class places end.",
+          "codes": "Their login codes and attendance code stop working.",
+          "cards": "Their ID card stops working.",
+          "guardians": "Their guardians are told that the enrolment changed (with the school's name only).",
+          "kept": "Their guardian links and their records stay as they are, and you can reinstate them later."
+        },
+        "leftOn": "Day they left",
+        "leftOnHint": "Leave empty for today.",
+        "errors": {
+          "invalid": "Enter a valid date.",
+          "future": "The day cannot be in the future.",
+          "beforeAdmission": "The day cannot be before the student was admitted."
+        }
+      },
+      "reinstate": {
+        "title": "Reinstate {name}?",
+        "body": "The student is enrolled again. Class places, login codes and the ID card are not restored: add them again.",
+        "confirm": "Reinstate",
+        "done": "The student was reinstated.",
+        "failed": "We couldn't reinstate the student."
+      },
+      "print": {
+        "title": "Print ID cards",
+        "heading": "ID cards: {title}",
+        "back": "Back",
+        "summary": "{count, plural, one {# card} other {# cards}} on {pages, plural, one {# page} other {# pages}} (ten to an A4 page)",
+        "skipped": "{count, plural, one {# student already had a card and is not on this sheet.} other {# students already had a card and are not on this sheet.}}",
+        "print": "Print",
+        "done": "Done",
+        "page": "Page {number}",
+        "marked": "The cards were noted as printed.",
+        "markFailed": "We couldn't note that the cards were printed.",
+        "warning": "The QR codes are shown only on this page. Print the sheet now and keep it safe: anyone who holds a card can be scanned as that person. If you leave this page, the codes are gone.",
+        "lostTitle": "These cards are no longer here",
+        "lostBody": "The QR codes of a card are shown once and are never kept. To print a card again, replace it on the student's page or make the batch again.",
+        "goBack": "Go to ID cards"
+      }
+    },
+    "curriculum": {
+      "title": "Curriculum",
+      "subtitle": "The syllabus your school follows, and how your grades and subjects match it.",
+      "off": "The curriculum is not turned on for your school.",
+      "loadFailed": "The curriculum settings could not be loaded.",
+      "system": {
+        "title": "Education system",
+        "help": "Choose the system your school follows. Without a choice, the international systems and those of your country are offered.",
+        "label": "Education system",
+        "none": "No choice",
+        "noneHint": "Teachers see the versions of the systems that are offered to your school.",
+        "save": "Save",
+        "saving": "Saving",
+        "cancel": "Cancel",
+        "saved": "Education system saved.",
+        "failed": "The education system could not be saved.",
+        "loadFailed": "The education systems could not be loaded."
+      },
+      "adoption": {
+        "title": "Versions your school follows",
+        "help": "A school follows an active version from a start date. Teachers tag their work with its objectives and record mastery against them.",
+        "noneCurrent": "Your school does not follow a version yet.",
+        "adopt": "Follow a version",
+        "nothingToAdopt": "There is no other version to follow right now.",
+        "end": "Stop following",
+        "since": "Since {date}",
+        "until": "Until {date}",
+        "range": "{from} to {to}",
+        "history": "Earlier",
+        "adoptTitle": "Follow a version",
+        "adoptHelp": "Choose an active version of an education system offered to your school.",
+        "version": "Version",
+        "chooseVersion": "Choose a version",
+        "versionRequired": "Choose a version.",
+        "from": "From",
+        "fromHint": "Leave empty to start today.",
+        "dateInvalid": "Enter a valid date.",
+        "adopted": "Your school now follows this version.",
+        "endTitle": "Stop following version {label}",
+        "endHelp": "Your school keeps its history and its mappings, but teachers can no longer choose this version for new work.",
+        "to": "Last day",
+        "toHint": "Leave empty to stop today.",
+        "endConfirm": "Stop following",
+        "ended": "Your school no longer follows this version.",
+        "failed": "The change could not be saved.",
+        "loadFailed": "The versions could not be loaded."
+      },
+      "mapping": {
+        "title": "Match grades and subjects",
+        "help": "Match each grade of your school to a level and each subject to a subject of a version you follow. Without a matched subject, teachers cannot record mastery for it.",
+        "adoptFirst": "Follow a version first, then match your grades and subjects to it.",
+        "grades": "Grades",
+        "subjects": "Subjects",
+        "subjectsHelp": "Mastery can be recorded only for subjects that are matched.",
+        "noGrades": "Your school has no grades yet.",
+        "noSubjects": "Your school has no subjects yet.",
+        "progress": "{mapped} of {total} matched",
+        "notMapped": "Not matched",
+        "saved": "Saved.",
+        "failed": "The match could not be saved.",
+        "loadFailed": "The matches could not be loaded.",
+        "stale": "{name} (a version you no longer follow)",
+        "staleBadge": "Old version"
+      },
+      "picker": {
+        "failed": "The curriculum could not be loaded.",
+        "noVersions": "There is no curriculum version to choose from yet.",
+        "chosenOne": "Chosen",
+        "use": "Choose",
+        "added": "Added",
+        "add": "Add",
+        "chosenTitleOne": "Chosen objective",
+        "chosen": "Chosen objectives: {count} of {max}",
+        "none": "Nothing chosen yet.",
+        "remove": "Remove {name}",
+        "full": "You can choose at most {max} objectives.",
+        "version": "Version",
+        "allVersions": "All versions",
+        "subject": "Subject",
+        "any": "Any",
+        "pickVersionFirst": "Choose a version to narrow by subject.",
+        "level": "Level",
+        "tabsLabel": "Find objectives",
+        "tabs": {
+          "search": "Search",
+          "browse": "Browse"
+        },
+        "search": "Search objectives",
+        "searchHint": "Type at least {min} characters: a code, a standard reference or words from the objective.",
+        "searching": "Searching",
+        "searchFailed": "The search could not be completed.",
+        "noResults": "No objective matches.",
+        "browseEmpty": "There are no topics here."
+      },
+      "level": {
+        "NOT_STARTED": "Not started",
+        "EMERGING": "Emerging",
+        "DEVELOPING": "Developing",
+        "PROFICIENT": "Proficient",
+        "MASTERED": "Mastered"
+      },
+      "evidenceSource": {
+        "ASSESSMENT_RESULT": "Assessment result",
+        "QUIZ_ATTEMPT": "Quiz attempt",
+        "PORTFOLIO_ITEM": "Portfolio item"
+      },
+      "record": {
+        "title": "Record a level for {name}",
+        "help": "Choose the objective and where the student stands now. This is your decision as the teacher: results and portfolio items are evidence, but never set a level themselves.",
+        "submit": "Record level",
+        "saved": "Level recorded.",
+        "denied": "You cannot record this level.",
+        "failed": "The level could not be recorded.",
+        "objectiveRequired": "Choose an objective.",
+        "level": "Level",
+        "chooseLevel": "Choose a level",
+        "levelRequired": "Choose a level.",
+        "note": "Why this level (optional)",
+        "noteHint": "Only teachers see this note. {count} of {max} characters.",
+        "noteTooLong": "The note is too long."
+      },
+      "progress": {
+        "title": "Learning progress",
+        "help": "The level a teacher has recorded on each objective, and the work that supports it. Evidence is shown separately: only a teacher decides a level.",
+        "tabsLabel": "Progress sections",
+        "tabs": {
+          "mastery": "Levels",
+          "evidence": "Evidence"
+        },
+        "record": "Record a level",
+        "thisStudent": "this student",
+        "nothing": "There is nothing to show here.",
+        "off": "Learning progress is not turned on for this school.",
+        "loadFailed": "The progress could not be loaded.",
+        "masteryEmpty": "No level has been recorded yet.",
+        "evidenceEmpty": "There is no evidence yet.",
+        "evidenceHelp": "Results, quiz attempts and portfolio items that touched an objective. They do not set a level by themselves.",
+        "summary": "Levels shown",
+        "decidedOn": "Recorded {when}",
+        "teacherNote": "Teacher's note:",
+        "score": "Score {percent}%"
+      },
+      "classTab": {
+        "loadFailed": "The class could not be loaded.",
+        "empty": "This class has no students yet.",
+        "help": "Choose a student to see their levels and evidence, and to record a level.",
+        "students": "Students",
+        "pick": "Choose a student above."
+      },
+      "own": {
+        "title": "My learning progress",
+        "subtitle": "Where you stand on the objectives of your classes, and the work behind it.",
+        "school": "School",
+        "notStudent": "There is no student account here."
+      }
+    },
+    "governance": {
+      "title": "Data governance",
+      "subtitle": "How long data is kept, legal holds, and the requests to erase people's data.",
+      "tabsLabel": "Data governance sections",
+      "tabs": {
+        "requests": "Erasure requests",
+        "holds": "Legal holds",
+        "retention": "Retention"
+      },
+      "retention": {
+        "intro": "How long each kind of data is kept at this school. The platform sets these periods; you can read them here.",
+        "loadFailed": "We could not load the retention periods.",
+        "off": "Automatic deletion is not switched on yet. Nothing is removed because of these periods.",
+        "never": "No period is set: this data is never removed automatically.",
+        "period": "Kept for {days} days",
+        "notReviewed": "Not yet reviewed",
+        "action": {
+          "DELETE": "Then deleted",
+          "ANONYMIZE": "Then made anonymous"
+        },
+        "source": {
+          "PLATFORM": "Platform period",
+          "COUNTRY": "Country period",
+          "SCHOOL": "This school's period"
+        }
+      },
+      "holds": {
+        "filter": "Show",
+        "filterActive": "In force",
+        "filterAll": "All",
+        "place": "Place a hold",
+        "intro": "A legal hold stops the removal of the data of a person, or of the whole school, until you lift it. Use it for a legal case or an investigation.",
+        "loadFailed": "We could not load the holds.",
+        "empty": "No legal holds.",
+        "placed": "The hold was placed.",
+        "placeFailed": "We could not place the hold.",
+        "lifted": "The hold was lifted.",
+        "liftFailed": "We could not lift the hold.",
+        "liftTitle": "Lift this hold?",
+        "liftBody": "The data can be removed again when its time comes. Requests that were waiting are resumed by the platform.",
+        "liftConfirm": "Lift hold"
+      },
+      "requests": {
+        "filter": "Show",
+        "filterPending": "Waiting for us",
+        "filterAll": "All",
+        "intro": "People who hold a record at this school can ask for their data to be erased. The school must approve or refuse. One refusal refuses the whole request.",
+        "loadFailed": "We could not load the requests.",
+        "emptyPending": "No request is waiting for this school.",
+        "empty": "No requests.",
+        "erasure": "Erasure",
+        "decision": {
+          "PENDING": "Waiting for us",
+          "APPROVED": "We approved",
+          "REFUSED": "We refused"
+        },
+        "actingAs": {
+          "SELF": "the person",
+          "GUARDIAN": "a guardian"
+        },
+        "about": "About account {id}",
+        "filedBy": "Filed by {who} (account {id})",
+        "filedOn": "sent {when}",
+        "decidedOn": "decided {when}",
+        "because": "Reason: {reason}",
+        "approve": "Approve",
+        "refuse": "Refuse",
+        "decided": "Your decision was saved.",
+        "decideFailed": "We could not save the decision."
+      }
     }
   },
   "family": {
@@ -10503,6 +12003,83 @@
         "notStudent": "This page is for students. Parents see their children's work under \"My children\".",
         "back": "Back to my work"
       }
+    },
+    "grading": {
+      "title": "Results",
+      "subtitle": "The results your school has published.",
+      "loadFailed": "Could not load the results.",
+      "off": "The school has not turned results on.",
+      "empty": "No results have been published yet.",
+      "noChildren": "No child is linked to you with access to results.",
+      "noSchools": "No school to show for this child.",
+      "filter": "Child",
+      "noSubject": "Other",
+      "period": {
+        "badge": "Period grade",
+        "unnamed": "Period",
+        "score": "{score} percent"
+      },
+      "result": {
+        "absent": "Absent",
+        "excused": "Excused",
+        "noMark": "No mark",
+        "score": "{score} out of {max}",
+        "points": "{points} points",
+        "rubric": "Marked against",
+        "feedback": "Note from the teacher",
+        "published": "Published {when}"
+      },
+      "student": {
+        "title": "My results",
+        "subtitle": "The results your teachers have published.",
+        "school": "School",
+        "notStudent": "Results are shown to students of a school."
+      }
+    },
+    "idcards": {
+      "photoAlt": "ID photo of {name}",
+      "noPhoto": "No photo",
+      "state": {
+        "ACTIVE": "Valid",
+        "EXPIRED": "Expired",
+        "REPLACED": "Replaced",
+        "REVOKED": "Revoked"
+      },
+      "studentNumber": "Student number",
+      "classes": "Class",
+      "jobTitle": "Job title",
+      "cardNo": "Card number",
+      "validUntil": "Valid until",
+      "wasValidUntil": "Was valid until",
+      "ended": {
+        "LOST": "Reported lost.",
+        "DAMAGED": "Replaced because it was damaged.",
+        "LEFT_SCHOOL": "The school ended it when the student left.",
+        "TRANSFERRED": "The school ended it when the student transferred.",
+        "SUSPECTED_COPY": "Ended as a precaution.",
+        "OTHER": "Ended by the school."
+      },
+      "childTitle": "ID card of {name}",
+      "noQr": "This shows the state of the school's printed card. It has no QR code: ask the school office if a card is lost or needs replacing.",
+      "myTitle": "My ID card",
+      "mySubtitle": "The school ID card issued to you.",
+      "myEmpty": "No ID card has been issued to you yet.",
+      "loadFailed": "We couldn't load the ID card.",
+      "transferred": {
+        "badge": "Transferred",
+        "body": "{name} was marked as transferred from this school. Nothing of this school is shown here any more.",
+        "bodyOn": "{name} left this school on {date} and was marked as transferred. Nothing of this school is shown here any more."
+      }
+    },
+    "progressLink": "{name}'s learning progress",
+    "progress": {
+      "title": "Learning progress",
+      "subtitle": "The level your child's teachers have recorded on each objective, and the work behind it.",
+      "loadFailed": "The children could not be loaded.",
+      "noChildren": "There is no child whose progress you can see.",
+      "filter": "Child",
+      "noSchool": "This child is not in a school yet.",
+      "pick": "Choose a child above."
     }
   },
   "invite": {
@@ -10813,6 +12390,146 @@
       "NOT_ACCEPTED": "This kind of document is not accepted.",
       "NOT_ELIGIBLE": "This account is not eligible.",
       "OTHER": "A reviewer could not approve this."
+    }
+  },
+  "governance": {
+    "status": {
+      "public": {
+        "IN_REVIEW": "In review",
+        "IN_PROGRESS": "In progress",
+        "READY": "Ready",
+        "COMPLETED": "Completed",
+        "REFUSED": "Refused",
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Expired"
+      },
+      "stored": {
+        "AWAITING_APPROVAL": "Awaiting approval",
+        "HELD": "Held",
+        "APPROVED": "Approved",
+        "READY": "Ready",
+        "COMPLETED": "Completed",
+        "PARTIALLY_COMPLETED": "Partly completed",
+        "REFUSED": "Refused",
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Expired"
+      }
+    },
+    "reason": {
+      "SCHOOL_RECORD_REQUIRED": "The school must keep the record",
+      "LEGAL_OBLIGATION": "A legal duty to keep the data",
+      "IDENTITY_NOT_CONFIRMED": "The identity was not confirmed",
+      "OTHER": "Other reason"
+    },
+    "holdReason": {
+      "LITIGATION": "Legal case",
+      "INVESTIGATION": "Investigation",
+      "REGULATOR_REQUEST": "Request of an authority",
+      "SAFEGUARDING": "Child safety",
+      "OTHER": "Other reason"
+    },
+    "action": {
+      "DELETE": "Delete",
+      "ANONYMIZE": "Make anonymous"
+    },
+    "outcome": {
+      "ERASED": "Erased",
+      "PARTLY_RETAINED": "Partly kept",
+      "RETAINED": "Kept",
+      "NOTHING_HELD": "Nothing held",
+      "NOT_SUPPORTED": "Not supported yet",
+      "FAILED": "Failed, will retry"
+    },
+    "retained": {
+      "LEGAL_HOLD": "Legal hold",
+      "MODERATION_EVIDENCE": "Review evidence",
+      "SAFEGUARDING_RECORD": "Safeguarding record",
+      "LEGAL_RECORD": "Legal record",
+      "ACTIVE_ROLE": "Active role"
+    },
+    "category": {
+      "NOTIFICATIONS": "Notifications",
+      "PORTFOLIO_DELETED_ITEMS": "Deleted portfolio items",
+      "GUARDIAN_INVITATIONS": "Guardian invitations",
+      "DATA_SUBJECT_REQUESTS": "Requests about data"
+    },
+    "module": {
+      "academic": "Classes and years",
+      "attendance": "Attendance",
+      "audit": "Audit log",
+      "authorization": "Roles and access",
+      "calendar": "Calendar",
+      "communications": "Announcements",
+      "consent": "Consent",
+      "curriculum": "Curriculum and evidence",
+      "engagement": "Points and badges",
+      "feed": "Feed",
+      "governance": "Data requests",
+      "guardians": "Guardians",
+      "identity": "Account and sign-in",
+      "imports": "Imports",
+      "media": "Photos and files",
+      "messaging": "Messages",
+      "moderation": "Reports and review",
+      "notifications": "Notifications",
+      "people": "Students and staff",
+      "platformadmin": "Platform administration",
+      "portfolio": "Portfolio",
+      "safeguarding": "Safeguarding",
+      "sync": "Offline sync",
+      "system": "System records",
+      "timetable": "Timetable"
+    },
+    "decision": {
+      "reasonLabel": "Reason",
+      "reasonChoose": "Choose a reason",
+      "reasonRequired": "Choose a reason.",
+      "APPROVE": {
+        "title": "Approve the erasure?",
+        "body": "The data of this person that this part of the platform holds can be erased. Records that must be kept stay. This cannot be undone once it runs.",
+        "confirm": "Approve"
+      },
+      "REFUSE": {
+        "title": "Refuse the request?",
+        "body": "The request stops here. The person is told only that it was refused and the reason you choose.",
+        "confirm": "Refuse"
+      },
+      "RESUME": {
+        "title": "Resume the request?",
+        "body": "Check that no legal hold still applies. The request continues from where it stopped.",
+        "confirm": "Resume"
+      }
+    },
+    "hold": {
+      "title": "Place a legal hold",
+      "description": "Data under a hold is not removed or erased, and requests about it wait, until the hold is lifted.",
+      "submit": "Place hold",
+      "target": "Hold on",
+      "targetUser": "A person",
+      "targetSchool": "A school",
+      "targetThisSchool": "This school",
+      "personId": "Account id of the person",
+      "personIdHint": "The long id of the account, as shown on the person's record.",
+      "school": "School",
+      "schoolChoose": "Choose a school",
+      "reason": "Reason",
+      "reasonChoose": "Choose a reason",
+      "note": "Note (optional)",
+      "noteHint": "Plain text, only seen on this hold. {count} of {max} characters.",
+      "errors": {
+        "required": "This is required.",
+        "invalid": "This is not a valid id.",
+        "tooLong": "The note is too long."
+      },
+      "targetKind": {
+        "USER": "Person",
+        "SCHOOL": "School"
+      },
+      "inForce": "In force",
+      "lifted": "Lifted",
+      "placedOn": "placed {when}",
+      "liftedOn": "lifted {when}",
+      "lift": "Lift hold"
     }
   }
 }
