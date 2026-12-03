@@ -1,5 +1,6 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -12,6 +13,7 @@ import { usePlaceOfSchool } from '@/lib/country/place';
 import { useDataSaver } from '@/lib/data-saver/use-data-saver';
 import { scaledInterval } from '@/lib/data-saver/rules';
 import { isOfflineError, isQuizOff, isRefused } from '@/lib/quizzes/errors';
+import { cardsKey } from '@/lib/quizzes/keys';
 import { ENDING_POLL_MS } from '@/lib/quizzes/model';
 import { usePaper } from '@/lib/quizzes/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -61,6 +63,11 @@ export default function Attempt() {
 function HandedIn({ schoolId, title, submittedAt, timeRanOut }: { schoolId: string; title: string; submittedAt: string | undefined; timeRanOut: boolean }) {
   const t = useTranslations();
   const format = useFormatInstant(usePlaceOfSchool(schoolId)?.timeZone);
+  const queryClient = useQueryClient();
+  // However it ended (handed in, or the time ran out), the list of quizzes says something else now.
+  useEffect(() => {
+    void queryClient.invalidateQueries({ queryKey: cardsKey(schoolId) });
+  }, [queryClient, schoolId]);
   return (
     <EmptyState icon={{ ios: 'checkmark.circle.fill', android: 'check_circle' }} title={t('family.quizzes.attempt.handedIn')} body={title}>
       {submittedAt ? <Text style={{ textAlign: 'center' }}>{t('family.quizzes.attempt.handedInAt', { time: format(submittedAt) })}</Text> : null}

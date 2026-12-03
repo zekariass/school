@@ -179,7 +179,7 @@ export function AttemptPaper({ schoolId, quizId, attemptId, attempt, receivedAt,
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 96 : 0}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 96 : 0}>
       {/* The time, how much is answered and whether it is saved stay in view while the paper scrolls. */}
       <View style={{ gap: spacing[1], paddingHorizontal: spacing[5], paddingVertical: spacing[3], borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
         <Text variant="heading" accessibilityRole="timer" tone={left !== null && left <= 60_000 ? 'destructive' : 'default'}>
