@@ -110,6 +110,8 @@ export function AssessmentFormDialog({
 
   const ownSchemes = (schemes.data ?? []).filter((s) => !s.template);
   const rubricChosen = state.rubricId !== "";
+  // A quiz's maximum is the total of its questions' points.
+  const ofQuiz = state.assessmentType === "QUIZ";
 
   return (
     <FormDialog
@@ -175,7 +177,7 @@ export function AssessmentFormDialog({
                 {...props}
                 inputMode="decimal"
                 value={state.maxScore}
-                disabled={rubricChosen || marked}
+                disabled={rubricChosen || marked || ofQuiz}
                 onChange={(e) => set({ maxScore: e.target.value })}
                 data-testid="assessment-max"
               />
