@@ -38,6 +38,7 @@ export const SP = {
   curriculumManage: "school.curriculum.manage",
   idcardsManage: "school.idcards.manage",
   gradingManage: "school.grading.manage",
+  gradingApprove: "school.grading.approve",
 } as const;
 
 export interface ScopeLike {

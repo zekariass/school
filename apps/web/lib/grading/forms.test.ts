@@ -87,8 +87,10 @@ describe("schemes", () => {
   });
 
   it("builds the request and reads a scheme back lowest band first", () => {
-    const body = schemeBody({ name: " Letters ", schemeType: "LETTER", maxValue: "100", makeDefault: true, bands: [{ label: "A", minValue: "90", maxValue: "100", gpaValue: "4" }, { label: "B", minValue: "80", maxValue: "89.99", gpaValue: "" }] });
+    const body = schemeBody({ name: " Letters ", schemeType: "LETTER", maxValue: "100", makeDefault: true, bands: [{ label: "A", minValue: "90", maxValue: "100", gpaValue: "4" }, { label: "B", minValue: "80", maxValue: "89.99", gpaValue: "" }], roundingPlaces: "1", roundingMode: "FLOOR" });
     expect(body).toEqual({
+      roundingPlaces: 1,
+      roundingMode: "FLOOR",
       name: "Letters",
       schemeType: "LETTER",
       maxValue: 100,

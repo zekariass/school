@@ -11,26 +11,19 @@ import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/console/errors";
 import { fetchPeriods, fetchSubjects, sk, type ClassView } from "@/lib/school/queries";
 import { GRADING_GC_MS } from "@/lib/grading/queries";
-import { isFeatureOff, tabAvailable } from "@/lib/grading/view";
+import { isFeatureOff } from "@/lib/grading/view";
 import { cn } from "@/lib/utils";
 import { AssessmentFormDialog } from "./assessment-form";
 import { AssessmentsList } from "./assessments-list";
+import { ClassResultsView } from "./class-results";
 import { GradebookGrid } from "./gradebook-grid";
+import { MarklistView } from "./marklist-view";
 import { PeriodGradesView } from "./period-grades";
-import { useAssessments, useGradingCapabilities } from "./use-grading";
+import { PlanView } from "./plan-view";
+import { useAssessments, useGradingCapabilities, useMarklists } from "./use-grading";
 
-type View = "grid" | "assessments" | "period";
-const VIEWS: readonly View[] = ["grid", "assessments", "period"];
-
-/**
- * Whether the class page offers the Grades tab: the first page of the class's assessments is asked once (the same query the
- * tab uses) and the tab is shown unless the API says the school has not turned grading on (a 403 `grading.feature_disabled`).
- * While the answer is not in, the tab is not shown.
- */
-export function useGradesTab(schoolId: string, classId: string): boolean {
-  const { query } = useAssessments(schoolId, classId);
-  return tabAvailable(query);
-}
+type View = "grid" | "assessments" | "period" | "plan" | "marklist" | "results";
+const VIEWS: readonly View[] = ["grid", "assessments", "period", "plan", "marklist", "results"];
 
 /** Teaching roles that may be offered "New assessment" (the API decides again: its refusal is shown as it is). */
 function offersNewAssessment(cls: Pick<ClassView, "myMembership" | "myTeacherRole">, canManage: boolean): boolean {
@@ -38,7 +31,16 @@ function offersNewAssessment(cls: Pick<ClassView, "myMembership" | "myTeacherRol
 }
 
 /**
- * The class's grades: assessments, the gradebook grid and the period grades, for one subject and period at a time. Everything
+ * The class results across subjects are for those who read every subject of the class (its lead and co-teachers and grading
+ * readers); a subject teacher is not offered the view (the API refuses it anyway).
+ */
+function offersClassResults(cls: Pick<ClassView, "myMembership" | "myTeacherRole">, canReadAll: boolean): boolean {
+  return canReadAll || (cls.myMembership === "TEACHER" && (cls.myTeacherRole === "LEAD" || cls.myTeacherRole === "CO_TEACHER"));
+}
+
+/**
+ * The class's grades: assessments, the gradebook grid, the period grades and the subject's assessment plan and marklist for one
+ * subject and period at a time, and the class's results of a period. Everything
  * shown and every button follows what the API sent (`canWrite` per column, `GET /grading/capabilities`, the 403s); nothing is
  * derived about which subjects a teacher may grade.
  */
@@ -71,6 +73,10 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
   });
   const classSubjects = (subjects.data ?? []).filter((s) => cls.subjectIds.includes(s.id));
   const canCreate = offersNewAssessment(cls, canManage);
+  const views = VIEWS.filter((v) => v !== "results" || offersClassResults(cls, capabilities.data?.canReadAll === true));
+  // A submitted or approved marklist locks its marks: say so above the grid (the API refuses the write).
+  const marklists = useMarklists(school.id, classId, subjectId, periodId);
+  const marksLocked = marklists.data?.some((m) => m.status === "SUBMITTED" || m.status === "APPROVED") === true;
 
   return (
     <section aria-labelledby="class-grades-title" className="flex flex-col gap-4" data-testid="class-grades">
@@ -118,7 +124,7 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
           </div>
 
           <div role="group" aria-label={t("views.label")} className="flex flex-wrap gap-2">
-            {VIEWS.map((value) => (
+            {views.map((value) => (
               <button
                 key={value}
                 type="button"
@@ -134,6 +140,11 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
 
           {/* The grid stays mounted while another view is open, so marks typed and not yet saved are not lost. */}
           <div hidden={view !== "grid"}>
+            {marksLocked ? (
+              <p role="status" className="mb-3 rounded-xl bg-muted p-3 text-sm font-medium" data-testid="grid-marklist-locked">
+                {t("grid.marklistLocked")}
+              </p>
+            ) : null}
             <GradebookGrid
               key={`${subjectId}:${periodId}`}
               schoolId={school.id}
@@ -160,6 +171,22 @@ export function ClassGradesTab({ cls }: { cls: ClassView }) {
             />
           ) : null}
           {view === "period" ? <PeriodGradesView schoolId={school.id} classId={classId} subjectId={subjectId} periodId={periodId} canManage={canManage} /> : null}
+          {view === "plan" ? (
+            <PlanView key={`${subjectId}:${periodId}`} schoolId={school.id} classId={classId} subjectId={subjectId} periodId={periodId} assessments={items} canEdit={canCreate} />
+          ) : null}
+          {view === "marklist" ? (
+            <MarklistView
+              key={`${subjectId}:${periodId}`}
+              schoolId={school.id}
+              classId={classId}
+              subjectId={subjectId}
+              periodId={periodId}
+              assessments={items}
+              canOpen={canCreate}
+              onShowPlan={() => setView("plan")}
+            />
+          ) : null}
+          {view === "results" ? <ClassResultsView key={periodId} schoolId={school.id} classId={classId} periodId={periodId} canTakeBack={canManage} /> : null}
         </>
       )}
 
