@@ -9,7 +9,7 @@ given a named test). Schema: `docs/Database_Design.md` §4.16 ("As built (M12a)"
 
 | What | Where |
 |---|---|
-| Feature flag `portfolio` (entitled from `SCHOOL_BASIC`) and the school settings `portfolio.student_create.enabled` (default **false**), `portfolio.max_visibility` (GUARDIANS), `portfolio.assistants_can_capture`, `portfolio.notify_guardians`, `portfolio.comments.guardians_enabled`, `portfolio.share_to_story.enabled` (reserved) | `R__20_definitions.sql`, `application.PortfolioSettings` |
+| Feature flag `portfolio` (entitled from `SCHOOL_BASIC`) and the school settings `portfolio.student_create.enabled` (default **false**), `portfolio.max_visibility` (GUARDIANS), `portfolio.assistants_can_capture`, `portfolio.notify_guardians`, `portfolio.comments.guardians_enabled`, `portfolio.showcase.include_withdrawn` (default **false**, rule 12), `portfolio.share_to_story.enabled` (reserved) | `R__20_definitions.sql`, `application.PortfolioSettings` |
 | **M20: `portfolio.full.enabled` (default false)**: collections, formal feedback, objective tags, showcases and the school-level feature. Off means 403 `portfolio.full_disabled` (after the 404 for strangers), no feedback count and no M20 control on an item, no notification | `PortfolioAccess.requireFull`, `PortfolioSettings.fullEnabled` |
 | Permission `school.portfolios.review` (oversight: school, organization, country and platform administrators) | `R__40_roles_permissions.sql`, `Permissions` |
 | Notification types `PORTFOLIO_SUBMITTED|REVIEWED|NEW_ITEM|COMMENT`, and (M20) `PORTFOLIO_COLLECTION_SUBMITTED|REVIEWED`, `PORTFOLIO_FEEDBACK` | `R__50_notification_types.sql`, both message bundles |
@@ -41,3 +41,6 @@ given a named test). Schema: `docs/Database_Design.md` §4.16 ("As built (M12a)"
    predicate; write: the item's reviewers, not on an archived, draft or case-held item) and answers false while `portfolio.full.enabled` is off.
 10. **Errors** are `ApiException` codes in both bundles; every new endpoint has a case in `AuthorizationMatrixTest` and a unique OpenAPI operation id and schema name.
 11. **Sharing to the class story is deferred** (P6): do not build it without a media-copy operation that keeps the feed consent gate intact.
+12. **Work of a student who is no longer enrolled (P4.9)** leaves the class and school audiences unless the school keeps it.
+    `PortfolioAudience.presentedAuthor` is the one definition: `viewable` applies it to CLASS and SCHOOL, and every gallery and
+    showcase list adds it for all callers (reviewers included). A new list that presents work to a class or the school adds it too.
