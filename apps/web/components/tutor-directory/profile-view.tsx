@@ -15,7 +15,16 @@ import { useRateText } from "./rate-text";
  * Everything the tutor wrote is plain text (React escapes it: no links, no markup). There is no contact detail and no
  * way to contact anybody from here.
  */
-export function ProfileView({ profile, heading: Heading = "h1" }: { profile: DirectoryProfile; heading?: "h1" | "h3" }) {
+export function ProfileView({
+  profile,
+  heading: Heading = "h1",
+  showVerified = true,
+}: {
+  profile: DirectoryProfile;
+  heading?: "h1" | "h3";
+  /** False in the tutor's preview while the API says they are not verified. */
+  showVerified?: boolean;
+}) {
   const t = useTranslations("tutorDirectory");
   const tp = useTranslations("tutors.proficiency");
   const locale = useLocale();
@@ -34,7 +43,7 @@ export function ProfileView({ profile, heading: Heading = "h1" }: { profile: Dir
         <TutorPhoto mediaId={profile.photoMediaId} name={profile.displayName ?? ""} size="large" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <Heading className="text-2xl font-bold break-words">{profile.displayName}</Heading>
-          {profile.verified ? <VerifiedBadge /> : null}
+          {profile.verified && showVerified ? <VerifiedBadge /> : null}
           {profile.headline ? <p className="text-lg break-words">{profile.headline}</p> : null}
           {profile.yearsExperience !== undefined ? <p className="text-sm text-muted-foreground">{t("years", { years: profile.yearsExperience })}</p> : null}
         </div>
@@ -138,8 +147,8 @@ export function ProfileView({ profile, heading: Heading = "h1" }: { profile: Dir
 export function VerifiedBadge() {
   const t = useTranslations("tutorDirectory");
   return (
-    <Badge variant="secondary" className="w-fit gap-1">
-      <BadgeCheckIcon className="size-3.5 text-primary" aria-hidden />
+    <Badge className="w-fit gap-1">
+      <BadgeCheckIcon className="size-3.5" aria-hidden />
       {t("verified")}
     </Badge>
   );

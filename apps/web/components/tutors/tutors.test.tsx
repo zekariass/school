@@ -471,7 +471,7 @@ describe("the tutor's directory profile (M26)", () => {
     const preview = {
       visible: false,
       hiddenReasons: ["NOT_VERIFIED" as const, "LISTING_NOT_APPROVED" as const],
-      profile: { tutorId: TUTOR, displayName: "Amina W.", headline: "Maths for teenagers" },
+      profile: { tutorId: TUTOR, displayName: "Amina W.", headline: "Maths for teenagers", verified: true },
     };
     const closed = render(<DirectoryPreviewCard />, (client) => client.setQueryData(tk.preview, preview));
     expect(closed).toContain('aria-expanded="false"');
@@ -481,5 +481,9 @@ describe("the tutor's directory profile (M26)", () => {
     expect(open).toContain(en.tutors.preview.reason.NOT_VERIFIED);
     expect(open).toContain(en.tutors.preview.reason.LISTING_NOT_APPROVED);
     expect(open).toContain("Amina W.");
+    // No "Verified" mark while the API's own reasons say the tutor is not verified.
+    expect(open).not.toContain(`</svg>${en.tutorDirectory.verified}<`);
+    const listed = render(<DirectoryPreviewCard initiallyOpen />, (client) => client.setQueryData(tk.preview, { ...preview, visible: true, hiddenReasons: [] }));
+    expect(listed).toContain(`</svg>${en.tutorDirectory.verified}<`);
   });
 });

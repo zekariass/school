@@ -21,6 +21,8 @@ export function DirectoryPreviewCard({ initiallyOpen = false }: { initiallyOpen?
   const preview = useQuery({ queryKey: tk.preview, queryFn: fetchPreview, enabled: open, gcTime: TUTOR_GC_MS, retry: false });
   const data = preview.data;
   const reasons = (data?.hiddenReasons ?? []).filter((reason) => HIDDEN_REASONS.includes(reason));
+  // The preview's profile is the public shape, which says "verified" for everybody: the reasons say whether that is so.
+  const verified = !reasons.includes("NOT_VERIFIED") && !reasons.includes("SUSPENDED");
 
   return (
     <Card>
@@ -48,7 +50,7 @@ export function DirectoryPreviewCard({ initiallyOpen = false }: { initiallyOpen?
                 </ul>
               ) : null}
             </div>
-            {data.profile ? <ProfileView profile={data.profile} heading="h3" /> : null}
+            {data.profile ? <ProfileView profile={data.profile} heading="h3" showVerified={verified} /> : null}
           </>
         ) : null}
       </CardContent>

@@ -70,9 +70,9 @@ function ProfileArea({ userId }: { userId: string }) {
         </p>
       ) : null}
       <Tabs defaultValue="profile">
-        <TabsList aria-label={t("tabs.label")} className="h-auto w-full flex-wrap justify-start gap-1">
+        <TabsList aria-label={t("tabs.label")} className="w-full flex-wrap justify-start gap-1 group-data-[orientation=horizontal]/tabs:h-auto">
           {(["profile", "teaching", "qualifications", "verification", "listing"] as const).map((tab) => (
-            <TabsTrigger key={tab} value={tab} className="min-h-11 px-4">
+            <TabsTrigger key={tab} value={tab} className="h-11 flex-none px-4">
               {t(`tabs.${tab}`)}
             </TabsTrigger>
           ))}
