@@ -88,6 +88,16 @@ on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
 
+-- t2 lesson planning (M39): own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('platform.lesson_plans.manage',   'lessonplans',   'Add and retire the platform, country and education-system lesson-plan templates (formats are data)'),
+  ('school.lesson_plans.read',       'lessonplans',   'Read the school''s lesson plans that have been submitted for review at least once (never a teacher''s private draft)'),
+  ('school.lesson_plans.review',     'lessonplans',   'Read and review every lesson plan of the school: approve it or ask for changes (never one''s own)'),
+  ('school.lesson_plans.manage',     'lessonplans',   'Manage the school''s own lesson-plan templates and appoint reviewers such as heads of department')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
 -- t6 governance (M21a): retention policies, legal holds and data-subject requests
 insert into permissions (code, module, description) values
   ('platform.data_governance.manage', 'governance', 'Set retention policies (platform, country, school), place and lift legal holds on any person or school, decide data-subject requests nobody''s school decides and resume held ones'),
@@ -111,6 +121,13 @@ insert into permissions (code, module, description) values
   ('school.fees.verify', 'fees', 'Verify recorded payments and review payment claims (M31b, M31c)'),
   ('school.fees.void',   'fees', 'Void a recorded payment and its receipt with a reason (M31b)'),
   ('school.fees.report', 'fees', 'Export the fee reports: arrears, collection, cash book, receipts register (M31d)')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
+-- t0 tutor requirements (D51): own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('platform.tutor_requirements.manage', 'tutors', 'Set what a country asks of a tutor: whether each verification requirement is mandatory and the order they are listed in (audited; touches no tutor profile or request)')
 on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
@@ -381,6 +398,26 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('COUNTRY_ADMIN', 'school.idcards.manage'),
   ('ORGANIZATION_ADMIN', 'school.idcards.manage'),
   ('SCHOOL_ADMIN', 'school.idcards.manage');
+
+-- t0 tutor requirements (D51): platform administrators only; moderators review tutors but do not set the rules.
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'platform.tutor_requirements.manage');
+
+-- t2 lesson planning (M39): every administrator who may grant SCHOOL_ADMIN (the same no-escalation rule as above)
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'platform.lesson_plans.manage'),
+  ('PLATFORM_ADMIN', 'school.lesson_plans.read'),
+  ('PLATFORM_ADMIN', 'school.lesson_plans.review'),
+  ('PLATFORM_ADMIN', 'school.lesson_plans.manage'),
+  ('COUNTRY_ADMIN', 'school.lesson_plans.read'),
+  ('COUNTRY_ADMIN', 'school.lesson_plans.review'),
+  ('COUNTRY_ADMIN', 'school.lesson_plans.manage'),
+  ('ORGANIZATION_ADMIN', 'school.lesson_plans.read'),
+  ('ORGANIZATION_ADMIN', 'school.lesson_plans.review'),
+  ('ORGANIZATION_ADMIN', 'school.lesson_plans.manage'),
+  ('SCHOOL_ADMIN', 'school.lesson_plans.read'),
+  ('SCHOOL_ADMIN', 'school.lesson_plans.review'),
+  ('SCHOOL_ADMIN', 'school.lesson_plans.manage');
 
 -- t1 exams (M42): every administrator who may grant SCHOOL_ADMIN holds the school permission (the same no-escalation rule as above);
 -- platform banks are written by platform administrators only

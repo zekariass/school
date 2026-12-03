@@ -32,12 +32,19 @@ export const SP = {
   safeguardingRead: "school.safeguarding.read",
   feesRead: "school.fees.read",
   feesManage: "school.fees.manage",
+  feesRecord: "school.fees.record",
+  feesVerify: "school.fees.verify",
+  feesVoid: "school.fees.void",
   timetableManage: "school.timetable.manage",
   libraryManage: "school.library.manage",
   dataGovernance: "school.data_governance.manage",
   curriculumManage: "school.curriculum.manage",
   idcardsManage: "school.idcards.manage",
   gradingManage: "school.grading.manage",
+  gradingApprove: "school.grading.approve",
+  lessonPlansRead: "school.lesson_plans.read",
+  lessonPlansReview: "school.lesson_plans.review",
+  lessonPlansManage: "school.lesson_plans.manage",
 } as const;
 
 export interface ScopeLike {
@@ -107,6 +114,7 @@ export type NavId =
   | "calendar"
   | "fees"
   | "timetable"
+  | "lessonPlans"
   | "library"
   | "curriculum"
   | "idcards"
@@ -123,6 +131,8 @@ export interface NavOptions {
   curriculumEnabled?: boolean;
   /** Whether the school has grading on (`GET .../grading/capabilities` says `enabled`; the feature ships off). */
   gradingEnabled?: boolean;
+  /** Whether lesson planning is on and the caller can do something with it (`GET .../lesson-plans/capabilities`; the feature ships off). */
+  lessonPlansEnabled?: boolean;
 }
 
 /** The workspace menu for this access, in display order. */
@@ -163,6 +173,8 @@ export function navItems(access: SchoolAccess, options: NavOptions = {}): NavId[
   if (can(SP.feesRead)) items.push("fees");
   // The timetable: members who work at the school, and only where the school has it on (`GET .../timetable/capabilities`).
   if (options.timetableEnabled && canOpenTimetable(access)) items.push("timetable");
+  // Lesson plans (staff only): only where the school has them on and the API says the caller can do something with them.
+  if (options.lessonPlansEnabled && canOpenLessonPlans(access)) items.push("lessonPlans");
   // The digital library: members who work at the school and library managers, and only where the school has it on.
   if (options.libraryEnabled && canOpenLibrary(access)) items.push("library");
   // Curriculum settings (the system, the adopted versions, the mapping of grades and subjects): holders of `school.curriculum.manage`, where the school has it on.
@@ -218,6 +230,11 @@ export function canOpenCalendar(access: SchoolAccess): boolean {
 /** The school's timetable pages: teachers, other staff and timetable managers (families read it through their children's pages). */
 export function canOpenTimetable(access: SchoolAccess): boolean {
   return access.isTeacher || access.isStaff || access.permissions.has(SP.timetableManage);
+}
+
+/** Who may be asked about lesson plans: people who work at the school and holders of a lesson-plan permission (never students or guardians). */
+export function canOpenLessonPlans(access: SchoolAccess): boolean {
+  return access.isTeacher || access.isStaff || [SP.lessonPlansRead, SP.lessonPlansReview, SP.lessonPlansManage].some((p) => access.permissions.has(p));
 }
 
 /** The school's library pages: teachers, other staff and library managers (guardians and students read it on their own screens). */
@@ -293,6 +310,7 @@ export const NAV_PATH: Record<NavId, string> = {
   calendar: "calendar",
   fees: "fees",
   timetable: "timetable",
+  lessonPlans: "lesson-plans",
   library: "library",
   curriculum: "curriculum",
   idcards: "id-cards",

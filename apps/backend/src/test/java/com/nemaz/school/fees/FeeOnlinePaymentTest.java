@@ -152,6 +152,21 @@ class FeeOnlinePaymentTest extends FeePaymentsTestSupport {
 	}
 
 	@Test
+	void theGuardianIsOfferedPaymentOnlyWhereTheSchoolCanTakeIt() throws Exception {
+		Px p = payments("fee-canpay");
+		UUID abel = student(p.fx(), "Abel");
+		UUID invoice = invoice(p, abel, 45_000);
+		Persona mother = guardian(abel, "fee-canpay-mother");
+		assertThat(get("/api/v1/me/fees/invoices/" + invoice, mother).get("canPay").asBoolean()).isTrue();
+		assertThat(get("/api/v1/me/fees/balances", mother).get(0).get("canPay").asBoolean()).isTrue();
+
+		this.jdbc.update("update feature_overrides set enabled = false where school_id = ? and feature_key = 'payments'", p.schoolId());
+		this.cacheManager.getCache("school-configuration").clear();
+		assertThat(get("/api/v1/me/fees/invoices/" + invoice, mother).get("canPay").asBoolean()).isFalse();
+		assertThat(get("/api/v1/me/fees/balances", mother).get(0).get("canPay").asBoolean()).isFalse();
+	}
+
+	@Test
 	void anInstalmentIsPaidByItselfAndTheInvoiceHasOneCheckoutAtATime() throws Exception {
 		Px p = payments("fee-inst");
 		UUID abel = student(p.fx(), "Abel");

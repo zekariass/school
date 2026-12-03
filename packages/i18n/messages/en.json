@@ -266,7 +266,9 @@
     "idcards": "ID cards",
     "idcard": "ID card",
     "curriculum": "Curriculum",
-    "dataGovernance": "Data governance"
+    "dataGovernance": "Data governance",
+    "quizzes": "Quizzes",
+    "lessonPlans": "Lesson plans"
   },
   "locale": {
     "label": "Language"
@@ -3034,6 +3036,67 @@
         "takeBackTitle": "Take back the mark for {name}?",
         "takeBackBody": "The student can hand in work again."
       }
+    },
+    "grading": {
+      "entry": {
+        "title": "My results",
+        "body": "The results your teachers have published."
+      },
+      "child": {
+        "open": "{name}'s results"
+      },
+      "offline": {
+        "title": "You need a connection",
+        "body": "Marks are not kept on the phone. Connect to the internet to see them."
+      },
+      "gone": {
+        "title": "Not available",
+        "body": "This is not available to you."
+      },
+      "tryAgain": "Please try again.",
+      "more": "Show more",
+      "teacher": {
+        "open": "Marks",
+        "title": "Marks",
+        "assessment": "Assessment",
+        "webNote": "Creating assessments, period grades and marklists is done on the web.",
+        "empty": "No assessments yet. Create them on the web.",
+        "readOnly": "You cannot change these marks now.",
+        "editHint": "Opens the mark of this student.",
+        "save": "Save",
+        "saveNext": "Save and go to the next student",
+        "nothingToSave": "There is nothing to save.",
+        "offlineSave": "No connection. Nothing was saved. Keep this open and try again.",
+        "offlinePublish": "No connection. Nothing was published.",
+        "discardTitle": "Discard what you typed?",
+        "discardBody": "This mark has not been saved.",
+        "keepEditing": "Keep editing",
+        "discard": "Discard"
+      }
+    },
+    "quizzes": {
+      "entry": {
+        "title": "Quizzes",
+        "body": "Quizzes your teachers have given to your classes."
+      },
+      "offline": {
+        "title": "You need a connection",
+        "body": "A quiz is taken online and nothing of it is kept on the phone.",
+        "start": "No connection. The quiz was not started.",
+        "submit": "No connection. Your quiz was not handed in."
+      },
+      "gone": {
+        "title": "Not available",
+        "body": "This quiz is not available to you."
+      },
+      "attempt": {
+        "offline": "No connection. Your answers are not saved until you are back online. Keep this screen open.",
+        "leaveBody": "If you leave now, the answers that were not saved are lost.",
+        "stay": "Stay",
+        "leave": "Leave anyway"
+      },
+      "tryAgain": "Please try again.",
+      "more": "Show more"
     }
   },
   "schoolPicker": {
@@ -8389,7 +8452,9 @@
         "withheld": "The files are hidden until the families have agreed.",
         "withheldOthers": "Hidden from others until the families have agreed.",
         "comments": "{count, plural, one {# comment} other {# comments}}",
-        "changesAsked": "Changes were asked for."
+        "changesAsked": "Changes were asked for.",
+        "featuredSchool": "Featured for the school",
+        "feedback": "{count, plural, one {# note from a teacher} other {# notes from teachers}}"
       },
       "form": {
         "loading": "Loading…",
@@ -8503,7 +8568,8 @@
         "description": "About this work",
         "reflection": "What was learned",
         "tagged": "Other children in the files",
-        "taggedUnnamed": "A child"
+        "taggedUnnamed": "A child",
+        "featuredSchool": "Featured for the school"
       },
       "actions": {
         "label": "Actions for this item",
@@ -8523,7 +8589,9 @@
           "unfeature": "Removed from featured.",
           "unarchive": "Restored.",
           "archive": "Archived.",
-          "delete": "Deleted."
+          "delete": "Deleted.",
+          "featureSchool": "Featured for the school.",
+          "featureClass": "Featured for the class only."
         },
         "confirm": {
           "delete": {
@@ -8535,7 +8603,10 @@
             "body": "It is hidden from everyone except the student and the teachers. A teacher can restore it."
           }
         },
-        "report": "Report"
+        "report": "Report",
+        "featureSchool": "Feature for the whole school",
+        "featureClass": "Feature for the class only",
+        "featureHelp": "Featuring never changes who can see a piece of work. The school showcase lists it only when the whole school may see it."
       },
       "review": {
         "title": "Review this work",
@@ -8589,7 +8660,12 @@
           "UNARCHIVED": "Restored",
           "FEATURED": "Featured",
           "UNFEATURED": "Removed from featured",
-          "DELETED": "Deleted"
+          "DELETED": "Deleted",
+          "REOPENED": "Reopened"
+        },
+        "featureScope": {
+          "CLASS": "For the class",
+          "SCHOOL": "For the whole school"
         }
       },
       "comments": {
@@ -8639,7 +8715,8 @@
         "tabs": {
           "mine": "My work",
           "class": "My class",
-          "school": "My school"
+          "school": "My school",
+          "collections": "Collections"
         },
         "filter": "Show my work that is",
         "all": "All",
@@ -8663,13 +8740,200 @@
         "gallery": "Class gallery",
         "galleryHelp": "Approved work that the school lets the whole class see.",
         "galleryEmpty": "No work has been shared with the class yet.",
-        "galleryFailed": "We couldn't load the gallery."
+        "galleryFailed": "We couldn't load the gallery.",
+        "collectionQueue": "Collections to review",
+        "collectionQueueHelp": "Collections the students sent in, oldest first.",
+        "collectionQueueEmpty": "No collection is waiting for review.",
+        "collectionQueueFailed": "We couldn't load the collections to review."
       },
       "schoolPage": {
         "title": "School portfolio gallery",
         "subtitle": "Approved work that the school lets everyone at the school see.",
         "empty": "No work has been shared with the school yet.",
-        "failed": "We couldn't load the gallery."
+        "failed": "We couldn't load the gallery.",
+        "galleryTitle": "Gallery"
+      },
+      "showcase": {
+        "classTitle": "Class showcase",
+        "schoolTitle": "School showcase",
+        "help": "Work the teachers chose to feature. Each piece is seen only by the people who may already see it.",
+        "empty": "Nothing is featured yet.",
+        "failed": "We couldn't load the showcase."
+      },
+      "collections": {
+        "types": {
+          "SUBJECT": "Subject",
+          "PROJECT": "Project",
+          "LEARNING_GOAL": "Learning goal",
+          "CUSTOM": "Other"
+        },
+        "untitled": "Untitled collection",
+        "itemCount": "{count, plural, one {# piece of work} other {# pieces of work}}",
+        "changesAsked": "Changes were asked for.",
+        "studentHelp": "Group your work for a term, a project or a goal, and send the collection to your teacher.",
+        "new": "New collection",
+        "createOff": "Making collections is switched off at your school for now.",
+        "mineEmpty": "You have not made a collection yet.",
+        "failed": "We couldn't load the collections.",
+        "form": {
+          "newTitle": "New collection",
+          "editTitle": "Edit collection",
+          "help": "Choose your work and put it in order. You send the collection to your teacher from its page.",
+          "name": "Name",
+          "description": "Description (optional)",
+          "type": "Kind of collection",
+          "class": "Class",
+          "noClass": "No class",
+          "subject": "Subject",
+          "noSubject": "No subject",
+          "audience": "Who can see it",
+          "audienceHelp": "A collection is never shown to classmates or to the whole school.",
+          "chosen": "In this collection ({count} of {max})",
+          "chosenEmpty": "Nothing chosen yet. You can add work now or later.",
+          "familyHint": "Your family sees only approved work in a collection.",
+          "moveUp": "Move {title} up",
+          "moveDown": "Move {title} down",
+          "remove": "Take {title} out",
+          "pick": "Your work",
+          "pickEmpty": "You have not added any work yet.",
+          "pickFailed": "We couldn't load your work.",
+          "create": "Create collection",
+          "save": "Save changes",
+          "created": "Collection saved as a draft.",
+          "saved": "Saved.",
+          "failed": "We couldn't save the collection. Please try again.",
+          "problems": {
+            "titleRequired": "Give the collection a name.",
+            "titleTooLong": "The name is too long (at most 120 characters).",
+            "descriptionTooLong": "The description is too long (at most 1000 characters).",
+            "tooManyItems": "Too much work in one collection (at most 50 pieces)."
+          }
+        },
+        "detail": {
+          "back": "Back",
+          "gone": "This collection is not available.",
+          "items": "Work in this collection",
+          "itemsHelp": "Each piece keeps its own status and audience: a collection never shows it to anybody new.",
+          "noItems": "There is no work to show in this collection."
+        },
+        "actions": {
+          "label": "Actions for this collection",
+          "review": "Review",
+          "edit": "Edit",
+          "submit": "Send for review",
+          "resubmit": "Send again for review",
+          "reopen": "Change it again",
+          "archive": "Archive",
+          "unarchive": "Restore",
+          "delete": "Delete",
+          "failed": "That did not work. Please try again.",
+          "done": {
+            "submit": "Sent for review.",
+            "unarchive": "Restored.",
+            "reopen": "Back to draft.",
+            "archive": "Archived.",
+            "delete": "Deleted."
+          },
+          "confirm": {
+            "reopen": {
+              "title": "Change this collection again?",
+              "body": "It goes back to a draft. The family cannot see it until a teacher approves it again."
+            },
+            "archive": {
+              "title": "Archive this collection?",
+              "body": "It is hidden from everyone except the student and the teachers. A teacher can restore it."
+            },
+            "delete": {
+              "title": "Delete this collection?",
+              "body": "The collection is removed for everyone. The work in it is kept. This cannot be undone."
+            }
+          }
+        },
+        "review": {
+          "title": "Review this collection",
+          "help": "The student reads your note. Approving a collection does not approve the work in it: each piece keeps its own review and audience.",
+          "decisionHelp": {
+            "APPROVE": "The family can see the collection when the audience below includes them.",
+            "REQUEST_CHANGES": "The student can change it and send it again.",
+            "REJECT": "The student cannot send it again."
+          }
+        }
+      },
+      "feedback": {
+        "title": "Teacher feedback",
+        "privacy": "Only the student, their family and their teachers can see this feedback. A family sees it only once the work is approved and shared with them.",
+        "give": "Give feedback",
+        "loadFailed": "We couldn't load the feedback.",
+        "empty": "No feedback yet.",
+        "you": "You",
+        "teacher": "A teacher",
+        "edited": "Changed {when}",
+        "points": "{points} of {max}",
+        "total": "Score: {score} of {max}",
+        "edit": "Edit",
+        "retract": "Withdraw",
+        "retractTitle": "Withdraw this feedback?",
+        "retractBody": "The text and the scores are erased. This cannot be undone.",
+        "retracted": "Feedback withdrawn.",
+        "retractFailed": "We couldn't withdraw the feedback.",
+        "newTitle": "Give feedback",
+        "editTitle": "Change your feedback",
+        "help": "Write a note, use a rubric, or both. The student and their family can read it; classmates never do.",
+        "note": "Note",
+        "count": "{count} of {max}",
+        "rubric": "Rubric (optional)",
+        "noRubric": "No rubric",
+        "chooseRubric": "Choose a rubric",
+        "rubricsUnavailable": "Rubrics are not available.",
+        "rubricGone": "The rubric used before is not available any more. Choose another one, or continue without a rubric.",
+        "withoutRubric": "Continue without a rubric",
+        "send": "Send feedback",
+        "save": "Save changes",
+        "sent": "Feedback sent.",
+        "saved": "Saved.",
+        "failed": "We couldn't save your feedback. Please try again.",
+        "problems": {
+          "required": "Write a note or choose a rubric.",
+          "tooLong": "The note is too long (at most 2000 characters).",
+          "rubricUnavailable": "Choose a rubric, or continue without one.",
+          "rubricIncomplete": "Choose a level for every criterion.",
+          "commentTooLong": "A comment on a criterion is too long (at most 300 characters)."
+        }
+      },
+      "settings": {
+        "module": "Portfolios",
+        "studentCreate": {
+          "title": "Students may add their own work",
+          "description": "Students can put their own work in their portfolio. A teacher can always add work for a student."
+        },
+        "maxVisibility": {
+          "title": "Widest audience of a piece of work",
+          "description": "STUDENT_TEACHER, GUARDIANS, CLASS or SCHOOL. Showing files to the class or the school also needs media consent."
+        },
+        "assistantsCapture": {
+          "title": "Assistant teachers may add work",
+          "description": "Assistant teachers can add work for the students of the classes they assist."
+        },
+        "notifyGuardians": {
+          "title": "Tell families about approved work",
+          "description": "Guardians are told once when work they can see is approved."
+        },
+        "shareToStory": {
+          "title": "Share to the class story",
+          "description": "Reserved: sharing portfolio work to the class story is not available yet."
+        },
+        "guardianComments": {
+          "title": "Guardians may comment",
+          "description": "Guardians can leave encouraging comments on their child's approved work."
+        },
+        "full": {
+          "title": "Collections, teacher feedback and showcases",
+          "description": "Students put collections together for a teacher to approve, teachers give feedback with rubrics, and featured work appears in class and school showcases. To make collections, students must also be allowed to add their own work."
+        },
+        "includeWithdrawn": {
+          "title": "Keep the work of students who left in galleries and showcases",
+          "description": "Applies to approved work shared with the class or the school by students who are no longer enrolled (withdrawn, transferred, graduated or suspended). When off, it is hidden from classmates, other students and staff who do not review it."
+        }
       }
     },
     "attendanceQr": {
@@ -9395,7 +9659,9 @@
         "discounts": "Discounts",
         "items": "Fee items",
         "plans": "Payment plans",
-        "roles": "Finance team"
+        "roles": "Finance team",
+        "payments": "Payments",
+        "receipts": "Receipts"
       },
       "invoiceStatus": {
         "DRAFT": "Draft",
@@ -9483,7 +9749,9 @@
           "DUPLICATE": "Duplicate",
           "WITHDRAWN": "The student left",
           "OTHER": "Another reason"
-        }
+        },
+        "recordPayment": "Record a payment",
+        "studentReceipts": "See this student's receipts"
       },
       "statement": {
         "back": "Back to the invoices",
@@ -9504,7 +9772,9 @@
           "paid": "Paid",
           "balance": "Balance",
           "status": "Status"
-        }
+        },
+        "recordPayment": "Record a payment",
+        "receipts": "Receipts"
       },
       "items": {
         "intro": "What the school charges for. Changing a price never changes an invoice that was already issued.",
@@ -9913,6 +10183,182 @@
           "person": "Person",
           "pick": "Choose",
           "role": "Role"
+        }
+      },
+      "methods": {
+        "ONLINE": "Paid online",
+        "CASH": "Cash",
+        "CHEQUE": "Cheque",
+        "BANK_DEPOSIT_SLIP": "Bank deposit slip"
+      },
+      "paymentStatus": {
+        "PENDING": "Waiting for verification",
+        "VERIFIED": "Verified",
+        "REJECTED": "Rejected",
+        "VOIDED": "Voided"
+      },
+      "receiptStatus": {
+        "ISSUED": "Valid",
+        "VOIDED": "Voided"
+      },
+      "payments": {
+        "intro": "Cash, cheques and deposit slips received at the school. Each one counts only after a second person has verified it.",
+        "record": "Record a payment",
+        "filters": {
+          "status": "Status",
+          "all": "Any status",
+          "clearStudent": "Show all students"
+        },
+        "columns": {
+          "received": "Received",
+          "student": "Student",
+          "method": "Method",
+          "amount": "Amount",
+          "recordedBy": "Recorded by",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "open": "Open",
+        "openNamed": "Open the payment of {name}",
+        "loadFailed": "Could not load the payments.",
+        "empty": "No payments here.",
+        "emptyPending": "Nothing is waiting for verification."
+      },
+      "payment": {
+        "back": "Back to the payments",
+        "loadFailed": "Could not load this payment.",
+        "pendingNote": "Nothing has been applied to an invoice yet. A second person verifies it or rejects it.",
+        "singlePerson": "One person both recorded and decided on this payment, as this school allows. It is marked for review.",
+        "receivedOn": "Received on",
+        "reference": "Cheque or slip number",
+        "noReference": "None",
+        "invoice": "Invoice",
+        "openInvoice": "Open the invoice",
+        "oldestFirst": "The oldest open invoices first",
+        "allowCredit": "Keep any excess as credit",
+        "yes": "Yes",
+        "no": "No",
+        "recordedBy": "Recorded by",
+        "verifiedAt": "Verified",
+        "rejectedAt": "Rejected",
+        "voidedAt": "Voided",
+        "seeReceipt": "See the receipt",
+        "verify": "Verify",
+        "verifyTitle": "Verify this payment?",
+        "verifyBody": "Check that {amount} from {name} really arrived. It is then applied to the invoices and a receipt is issued. Only a void can take it back.",
+        "verifyDone": "The payment was verified and the receipt issued.",
+        "reject": "Reject",
+        "rejectTitle": "Reject this payment?",
+        "rejectBody": "No money is applied. The record stays, with the reason.",
+        "rejectDone": "The payment was rejected.",
+        "void": "Void",
+        "voidTitle": "Void this payment?",
+        "voidBody": "What it paid is reversed and its receipt becomes void. The history stays.",
+        "voidDone": "The payment was voided.",
+        "reason": "Reason",
+        "pickReason": "Choose a reason",
+        "saveFailed": "Could not complete this step.",
+        "rejectionReasons": {
+          "NOT_RECEIVED": "The money did not arrive",
+          "WRONG_AMOUNT": "Wrong amount",
+          "WRONG_STUDENT": "Wrong student",
+          "DUPLICATE": "Recorded twice",
+          "OTHER": "Another reason"
+        },
+        "voidReasons": {
+          "ERROR": "Recorded by mistake",
+          "DUPLICATE": "Recorded twice",
+          "WRONG_STUDENT": "Wrong student",
+          "BOUNCED": "The cheque bounced",
+          "RETURNED": "The money was returned",
+          "OTHER": "Another reason"
+        }
+      },
+      "desk": {
+        "back": "Back to the payments",
+        "title": "Record a payment",
+        "intro": "Enter money the school has received. A second person verifies it before it counts.",
+        "student": "Student",
+        "fromInvoice": "You can also open the student's invoice and choose Record a payment there.",
+        "openInvoices": "Open the invoices",
+        "changeStudent": "Change student",
+        "loadFailed": "Could not load this student's fees.",
+        "openBalance": "Open balance: {amount}",
+        "noInvoices": "This student has no invoices.",
+        "creditHeld": "Credit held: {amount}",
+        "invoice": "Invoice",
+        "oldestFirst": "The oldest open invoices first",
+        "invoiceOption": "{number}: {amount} open, due {date}",
+        "method": "Method",
+        "amount": "Amount received ({currency})",
+        "amountHint": "Exactly what was handed over, for example 1250.50.",
+        "receivedOn": "Received on",
+        "reference": "Cheque or slip number",
+        "referenceHint": "Optional.",
+        "allowCredit": "Keep what is more than the open amount as credit",
+        "allowCreditHint": "Without this, an amount above what is open is refused.",
+        "review": "Check and record",
+        "confirmTitle": "Record this payment?",
+        "confirmBody": "{amount}, {method}, received on {date}, for {name}. Invoice: {invoice}. Another person must verify it before it counts.",
+        "confirm": "Record",
+        "failed": "We could not confirm that it was recorded. Recording again with the same details is safe: it is not recorded twice.",
+        "done": "Recorded. It waits for a second person to verify it.",
+        "openPayment": "Open the payment",
+        "another": "Record another",
+        "errors": {
+          "required": "This is required.",
+          "amount": "Enter an amount such as 1250.50.",
+          "date": "Enter a valid date.",
+          "future": "This date cannot be in the future.",
+          "tooLong": "Use at most 60 characters."
+        }
+      },
+      "receipts": {
+        "intro": "Every receipt the school has issued. A voided receipt stays listed.",
+        "filters": {
+          "status": "Status",
+          "all": "Any status",
+          "clearStudent": "Show all students"
+        },
+        "columns": {
+          "number": "Receipt",
+          "issued": "Issued",
+          "student": "Student",
+          "method": "Method",
+          "amount": "Amount",
+          "status": "Status"
+        },
+        "loadFailed": "Could not load the receipts.",
+        "empty": "No receipts yet."
+      },
+      "receipt": {
+        "back": "Back to the receipts",
+        "title": "Receipt {number}",
+        "loadFailed": "Could not load this receipt.",
+        "issued": "Issued {date}",
+        "line": "Paid for",
+        "amount": "Amount",
+        "invoiceLine": "Invoice {number}",
+        "installmentLine": "Invoice {number}, instalment {installment}",
+        "creditLine": "Kept as credit",
+        "allocated": "Applied to invoices",
+        "credit": "Kept as credit",
+        "received": "Amount received",
+        "voided": "This receipt was voided on {date}.",
+        "voidedNoDate": "This receipt was voided.",
+        "voidReason": "Reason: {reason}.",
+        "openPayment": "Open the recorded payment",
+        "fingerprint": "Receipt fingerprint: {value}"
+      },
+      "credit": {
+        "title": "Credit",
+        "none": "This student holds no credit.",
+        "balance": "Credit held: {amount}",
+        "note": "Applying credit to an invoice or returning it is not available yet.",
+        "loadFailed": "Could not load the credit.",
+        "kinds": {
+          "OVERPAYMENT": "Paid more than was due",
+          "REVERSAL": "Reversed"
         }
       }
     },
@@ -10578,7 +11024,10 @@
         "label": "View",
         "grid": "Gradebook",
         "assessments": "Assessments",
-        "period": "Period grades"
+        "period": "Period grades",
+        "plan": "Plan",
+        "marklist": "Marklist",
+        "results": "Class results"
       },
       "types": {
         "EXAM": "Exam",
@@ -10678,7 +11127,8 @@
         "confirmUnpublish": {
           "title": "Take the results back?",
           "body": "Students and guardians will no longer see them, and the period grades of this subject return to draft."
-        }
+        },
+        "inPlan": "This assessment belongs to the assessment plan. It is published with the marklist of the subject."
       },
       "unpublish": {
         "reason": "Reason",
@@ -10755,7 +11205,8 @@
           "unchanged": "Unchanged",
           "conflict": "Needs a decision",
           "rejected": "Not accepted"
-        }
+        },
+        "marklistLocked": "The marklist of this subject is submitted, so its marks cannot be changed until it is sent back."
       },
       "mark": {
         "title": "Mark for {name}",
@@ -10856,7 +11307,8 @@
           "save": "Save comment",
           "saved": "Comment saved.",
           "failed": "Could not save the comment."
-        }
+        },
+        "planned": "This subject has an assessment plan, so its grades are published with the marklist."
       },
       "admin": {
         "title": "Grading",
@@ -10946,6 +11398,15 @@
             "bandLabel": "Every band needs a label.",
             "bandRange": "Every band needs a start and an end inside the scale, the start not above the end.",
             "bandGpa": "Points must be numbers."
+          },
+          "roundingPlaces": "Decimals of a period score",
+          "roundingHint": "How many decimals a worked out period score keeps.",
+          "roundingMode": "Rounding",
+          "roundingModes": {
+            "HALF_UP": "To the nearest, half up",
+            "HALF_EVEN": "To the nearest, half to even",
+            "CEILING": "Always up",
+            "FLOOR": "Always down"
           }
         }
       },
@@ -11003,6 +11464,358 @@
             "levelPoints": "Points must be numbers with at most two decimals.",
             "weightInvalid": "A weight must be a number above 0."
           }
+        }
+      },
+      "plan": {
+        "choose": "Choose a subject and a period to see its assessment plan.",
+        "loadFailed": "Could not load the assessment plan.",
+        "failed": "That did not work.",
+        "empty": "There is no assessment plan for this subject and period.",
+        "new": "New plan",
+        "edit": "Edit",
+        "delete": "Delete",
+        "activate": "Activate",
+        "activated": "Plan activated.",
+        "deleted": "Plan deleted.",
+        "linked": "Assessment updated.",
+        "weightTotal": "Weights add up to {total} percent",
+        "componentFacts": "Weight {weight} percent, out of {max}, assessments: {assessments}",
+        "dropLowest": "Lowest marks left out: {count}",
+        "status": {
+          "DRAFT": "Draft",
+          "ACTIVE": "Active",
+          "LOCKED": "Locked"
+        },
+        "help": {
+          "DRAFT": "A draft counts for nothing. Activate it once the weights add up to 100.",
+          "ACTIVE": "The period grade of this subject is worked out from this plan.",
+          "LOCKED": "Marks are entered, so a change needs a reason and the grades are worked out again."
+        },
+        "componentTypes": {
+          "QUIZ": "Quiz",
+          "TEST": "Test",
+          "ASSIGNMENT": "Assignment",
+          "MIDTERM": "Mid-term",
+          "FINAL": "Final",
+          "PROJECT": "Project",
+          "PARTICIPATION": "Participation",
+          "CUSTOM": "Other"
+        },
+        "reasons": {
+          "CORRECTION": "Correction",
+          "SCHOOL_POLICY": "School policy",
+          "ENTERED_IN_ERROR": "Entered in error",
+          "OTHER": "Other"
+        },
+        "assessments": {
+          "title": "Assessments of the plan",
+          "help": "Choose the component each assessment of this subject and period belongs to.",
+          "empty": "There are no assessments for this subject and period yet.",
+          "component": "Component of {title}",
+          "none": "Not in the plan"
+        },
+        "confirmActivate": {
+          "title": "Activate this plan?",
+          "body": "The period grade of this subject will be worked out from it, and published with the marklist."
+        },
+        "confirmDelete": {
+          "title": "Delete this plan?",
+          "body": "A plan with assessments or a marklist cannot be deleted."
+        },
+        "changeReason": {
+          "title": "Why is the plan changing?",
+          "body": "Marks are already entered. The grades will be worked out again.",
+          "confirm": "Change"
+        },
+        "form": {
+          "newTitle": "New assessment plan",
+          "editTitle": "Edit assessment plan",
+          "help": "Each component has a share of the period grade. The shares must add up to 100 before the plan can be activated.",
+          "components": "Components",
+          "name": "Name",
+          "type": "Kind",
+          "weight": "Weight (%)",
+          "max": "Out of",
+          "drop": "Drop lowest",
+          "remove": "Remove component {number}",
+          "add": "Add a component",
+          "weightSoFar": "Weights so far: {total} percent",
+          "scheme": "Grading scheme",
+          "defaultScheme": "The school's default",
+          "schemeHint": "Gives the grade labels and the rounding rule.",
+          "reason": "Reason for the change",
+          "chooseReason": "Choose a reason",
+          "reasonHint": "Kept in the school's audit log.",
+          "save": "Save plan",
+          "saved": "Plan saved.",
+          "created": "Plan created.",
+          "failed": "Could not save the plan.",
+          "problems": {
+            "noComponents": "Add at least one component.",
+            "tooMany": "A plan can have at most {components} components.",
+            "name": "Every component needs a name of at most {max} characters.",
+            "weight": "Every weight must be above 0 and at most 100, with at most two decimals.",
+            "max": "Every component needs the marks it is out of, above 0.",
+            "drop": "Drop lowest is a whole number from 0 to {drop}.",
+            "reason": "Marks are already entered: choose a reason."
+          }
+        }
+      },
+      "marklist": {
+        "choose": "Choose a subject and a period to see its marklist.",
+        "loadFailed": "Could not load the marklist.",
+        "failed": "That did not work.",
+        "needsPlan": "A marklist needs an active assessment plan for this subject and period.",
+        "toPlan": "Go to the plan",
+        "notOpened": "The marklist of this subject and period is not opened yet.",
+        "open": "Open the marklist",
+        "opened": "Marklist opened.",
+        "submit": "Submit",
+        "approve": "Approve",
+        "publish": "Publish",
+        "reopen": "Send back",
+        "unpublish": "Take back",
+        "export": "Download CSV",
+        "publishedAt": "Published {when}",
+        "approvedAt": "Approved {when}",
+        "submittedAt": "Submitted {when}",
+        "approvalRequired": "This school requires an approval, by somebody other than the person who submits, before publication.",
+        "reopenedBecause": "Sent back: {reason}",
+        "status": {
+          "DRAFT": "Draft",
+          "SUBMITTED": "Submitted",
+          "APPROVED": "Approved",
+          "PUBLISHED": "Published",
+          "REOPENED": "Sent back"
+        },
+        "help": {
+          "DRAFT": "Enter the marks in the gradebook, then submit the marklist.",
+          "SUBMITTED": "The marks are locked while the marklist is submitted.",
+          "APPROVED": "The marklist is approved and can be published.",
+          "PUBLISHED": "Students and guardians can see these grades. A change is now an amendment.",
+          "REOPENED": "Correct the marks, then submit the marklist again."
+        },
+        "reopenReasons": {
+          "CORRECTION": "Correction",
+          "INCOMPLETE": "Incomplete",
+          "ENTERED_IN_ERROR": "Entered in error",
+          "OTHER": "Other"
+        },
+        "done": {
+          "submit": "Marklist submitted.",
+          "approve": "Marklist approved.",
+          "publish": "Marklist published.",
+          "reopen": "Marklist sent back.",
+          "unpublish": "Marklist taken back."
+        },
+        "confirm": {
+          "submit": {
+            "title": "Submit this marklist?",
+            "body": "The grades are worked out from the marks and the marks are locked. Every assessment of the plan needs marks."
+          },
+          "approve": {
+            "title": "Approve this marklist?",
+            "body": "Approve only after you have checked the marks."
+          },
+          "publish": {
+            "title": "Publish this marklist?",
+            "body": "Students and their guardians will see the marks and grades and be notified. After that a change needs an amendment."
+          },
+          "reopen": {
+            "title": "Send the marklist back?",
+            "body": "The marks become drafts again so they can be corrected."
+          },
+          "unpublish": {
+            "title": "Take the marklist back?",
+            "body": "Students and guardians will no longer see these grades."
+          }
+        },
+        "sheet": {
+          "caption": "Marklist: students down, components across",
+          "noStudents": "This class has no active students.",
+          "student": "Student",
+          "componentHead": "{weight}%, out of {max}",
+          "computed": "Worked out",
+          "override": "Teacher's score",
+          "score": "Counts",
+          "state": "State",
+          "marks": "{marks} marks",
+          "percent": "{percent}%"
+        },
+        "statistics": {
+          "show": "Show statistics",
+          "hide": "Hide statistics",
+          "title": "Subject statistics",
+          "loadFailed": "Could not load the statistics.",
+          "students": "Students",
+          "mean": "Mean",
+          "median": "Median",
+          "lowest": "Lowest",
+          "highest": "Highest",
+          "passRate": "Passed (from {percent}%)",
+          "percent": "{percent}%",
+          "distribution": "Distribution of scores",
+          "range": "Score range",
+          "bucket": "{from} to {to}"
+        }
+      },
+      "amendments": {
+        "title": "Amendments",
+        "help": "A published result changes only when a second person approves the proposal.",
+        "loadFailed": "Could not load the amendments.",
+        "failed": "That did not work.",
+        "empty": "No change has been proposed.",
+        "new": "Propose a change",
+        "approve": "Approve",
+        "reject": "Reject",
+        "approved": "Change approved.",
+        "rejected": "Change rejected.",
+        "formerStudent": "A student who left the class",
+        "assessment": "Assessment mark",
+        "periodScore": "Period score",
+        "proposed": "New value: {score}",
+        "changed": "From {from} to {to}",
+        "requestedAt": "Proposed {when}",
+        "ownRequest": "Somebody else has to decide your proposal.",
+        "status": {
+          "PENDING": "Waiting",
+          "APPROVED": "Approved",
+          "REJECTED": "Rejected"
+        },
+        "reasons": {
+          "MARKING_ERROR": "Marking error",
+          "RECHECK": "Recheck",
+          "ENTRY_ERROR": "Entry error",
+          "APPEAL": "Appeal",
+          "OTHER": "Other"
+        },
+        "confirmApprove": {
+          "title": "Approve this change?",
+          "body": "The result changes, the grades are worked out again and the family is told that a result was updated."
+        },
+        "confirmReject": {
+          "title": "Reject this change?",
+          "body": "Nothing changes."
+        },
+        "form": {
+          "title": "Propose a change",
+          "help": "Somebody else decides. Nothing changes until it is approved.",
+          "student": "Student",
+          "choose": "Choose",
+          "target": "What changes",
+          "targets": {
+            "RESULT": "The mark of an assessment",
+            "PERIOD_GRADE": "The period score"
+          },
+          "assessment": "Assessment",
+          "score": "New value",
+          "scoreHintResult": "A mark, at most the maximum of the assessment.",
+          "scoreHintPeriod": "A percentage from 0 to 100.",
+          "reason": "Reason",
+          "note": "Note (optional)",
+          "noteHint": "Read only by the graders of the subject.",
+          "submit": "Send proposal",
+          "sent": "Proposal sent.",
+          "failed": "Could not send the proposal.",
+          "problems": {
+            "student": "Choose a student.",
+            "assessment": "Choose an assessment.",
+            "score": "Enter a number with at most two decimals.",
+            "note": "The note can have at most {max} characters."
+          }
+        }
+      },
+      "results": {
+        "choose": "Choose a period to see the class's results.",
+        "loadFailed": "Could not load the class results.",
+        "failed": "That did not work.",
+        "help": "Worked out from the published grades of every subject. The list is in name order.",
+        "rankRule": {
+          "NONE": "This school does not use ranks.",
+          "STAFF": "Ranks are seen by staff only.",
+          "OWN": "Each family sees only its own child’s rank."
+        },
+        "compute": "Work out the results",
+        "recompute": "Work them out again",
+        "publish": "Publish results",
+        "unpublish": "Take results back",
+        "export": "Download CSV",
+        "computed": "Results worked out.",
+        "published": "Results published.",
+        "unpublished": "Results taken back.",
+        "empty": "The results of this period are not worked out yet.",
+        "caption": "Results of the class across subjects",
+        "unnamed": "Student",
+        "rank": "{rank} of {size}",
+        "columns": {
+          "student": "Student",
+          "total": "Total",
+          "average": "Average",
+          "subjects": "Subjects",
+          "classRank": "Class rank",
+          "gradeRank": "Grade rank",
+          "conduct": "Conduct",
+          "promotion": "Promotion",
+          "status": "State",
+          "actions": "Actions"
+        },
+        "promotions": {
+          "NONE": "Not decided",
+          "PROMOTED": "Promoted",
+          "REPEAT": "Repeats the year",
+          "CONDITIONAL": "Promoted with conditions"
+        },
+        "homeroom": {
+          "open": "Words",
+          "openFor": "Conduct and comment for {name}",
+          "title": "Conduct and comment for {name}",
+          "help": "Seen with the result once it is published. An empty field clears it.",
+          "conduct": "Conduct",
+          "comment": "Homeroom comment",
+          "promotion": "Promotion decision",
+          "tooLong": "At most {max} characters.",
+          "save": "Save",
+          "saved": "Saved.",
+          "failed": "Could not save."
+        },
+        "confirmPublish": {
+          "title": "Publish the class results?",
+          "body": "The results are worked out again, then each student and their guardians can see their own. No notification is sent."
+        },
+        "confirmUnpublish": {
+          "title": "Take the class results back?",
+          "body": "Students and guardians will no longer see them."
+        }
+      },
+      "settings": {
+        "module": "Grading",
+        "absentCountsAsZero": {
+          "title": "Absent counts as zero",
+          "description": "When off, an absent result is left out of the period grade like an excused one."
+        },
+        "notifyOnPublish": {
+          "title": "Tell families when results are published",
+          "description": "The message only says that new results are available, never a subject or a mark."
+        },
+        "marklistApprovalRequired": {
+          "title": "Marklists need approval",
+          "description": "A submitted marklist must be approved by somebody else before it can be published."
+        },
+        "rankVisibility": {
+          "title": "Who sees ranks",
+          "description": "NONE: nobody, and ranks are not worked out. STAFF: staff only. OWN: staff, and each family sees only its own child."
+        },
+        "rankRequiresAllSubjects": {
+          "title": "Rank only complete results",
+          "description": "A student is ranked only when every graded subject of the period has a finished mark."
+        },
+        "gradeRankEnabled": {
+          "title": "Also rank across the grade level",
+          "description": "Ranks students across the classes of the same grade level, under the same visibility rule."
+        },
+        "passPercent": {
+          "title": "Pass mark (percent)",
+          "description": "The percentage from which a student passes a subject, used in the statistics."
         }
       }
     },
@@ -11541,6 +12354,502 @@
         "decided": "Your decision was saved.",
         "decideFailed": "We could not save the decision."
       }
+    },
+    "quizzes": {
+      "tab": "Quizzes",
+      "help": "Write a quiz, give it to the class and mark the answers that wait for you.",
+      "new": "New quiz",
+      "empty": "No quizzes yet.",
+      "loadFailed": "Quizzes could not be loaded.",
+      "back": "All quizzes",
+      "failed": "That did not work. Try again.",
+      "done": "Done",
+      "column": "This column belongs to a quiz. Change or delete it under Quizzes.",
+      "giveNeedsQuestions": "Add and save questions before giving the quiz to the class.",
+      "publishHint": "Students see marks only after the quiz's column is published: under Assessments, or with the marklist if it is part of a plan.",
+      "goToAssessments": "Go to assessments",
+      "transferred": "Scores sent to the gradebook: {saved} saved, {unchanged} unchanged, {conflicts} changed elsewhere, {rejected} refused.",
+      "status": {
+        "DRAFT": "Draft",
+        "PUBLISHED": "Given to the class",
+        "ARCHIVED": "Archived",
+        "closed": "Closed"
+      },
+      "row": {
+        "questions": "{count, plural, one {# question} other {# questions}}",
+        "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+        "waiting": "{count} waiting for marking",
+        "closes": "Closes {time}"
+      },
+      "facts": {
+        "opens": "Opens",
+        "closes": "Closes",
+        "noTime": "No set time",
+        "timeLimit": "Time limit",
+        "minutes": "{minutes} min",
+        "noLimit": "No limit",
+        "attempts": "Attempts allowed",
+        "scoring": "Which attempt counts",
+        "release": "Answers",
+        "released": "Released to students",
+        "totalPoints": "Total points",
+        "started": "Attempts so far",
+        "attemptCounts": "{total} started, {inProgress} running, {waiting} to mark",
+        "gradebook": "Gradebook column"
+      },
+      "actions": {
+        "edit": "Edit settings",
+        "delete": "Delete",
+        "open": "Give to the class",
+        "close": "Close now",
+        "release": "Release answers",
+        "transfer": "Send scores to gradebook"
+      },
+      "confirm": {
+        "open": {
+          "title": "Give this quiz to the class?",
+          "body": "The questions and settings can no longer be changed.",
+          "confirm": "Give to the class"
+        },
+        "close": {
+          "title": "Close the quiz now?",
+          "body": "Attempts still running end at once with the answers saved so far.",
+          "confirm": "Close now"
+        },
+        "release": {
+          "title": "Release the answers?",
+          "body": "Once the marks are published, students can read the correct answers and explanations.",
+          "confirm": "Release answers"
+        },
+        "delete": {
+          "title": "Delete this quiz?",
+          "body": "The quiz, its questions and its gradebook column are removed.",
+          "confirm": "Delete"
+        },
+        "transfer": {
+          "title": "Send scores to the gradebook?",
+          "body": "The counted score of each student who took the quiz is written into its column. Marks of other students are left alone.",
+          "confirm": "Send scores"
+        },
+        "leave": {
+          "title": "Leave without saving?",
+          "body": "Your changes to the questions will be lost.",
+          "confirm": "Leave"
+        }
+      },
+      "settings": {
+        "newTitle": "New quiz",
+        "editTitle": "Quiz settings",
+        "help": "A quiz gets its own column in the gradebook.",
+        "title": "Title",
+        "instructions": "Instructions (optional)",
+        "subject": "Subject",
+        "noSubject": "No subject",
+        "period": "Period",
+        "noPeriod": "No period",
+        "weight": "Weight",
+        "weightHint": "Its share of the period grade, 0 to 100.",
+        "timeLimit": "Time limit (minutes)",
+        "timeLimitHint": "Leave empty for no limit.",
+        "opens": "Opens",
+        "closes": "Closes",
+        "zoneNote": "Times are in the school's time zone ({zone}).",
+        "attempts": "Attempts allowed",
+        "scoring": "Which attempt counts",
+        "scoringPolicy": {
+          "BEST": "The best attempt",
+          "LAST": "The last attempt",
+          "FIRST": "The first attempt"
+        },
+        "release": "Showing answers to students",
+        "releaseOption": {
+          "NEVER": "Never",
+          "MANUAL": "When I release them",
+          "AT_CLOSE": "When the quiz closes"
+        },
+        "releaseHint": "Students can read answers only after the marks are published.",
+        "shuffleQuestions": "Shuffle the order of the questions",
+        "shuffleOptions": "Shuffle the order of the choices",
+        "create": "Create quiz",
+        "save": "Save",
+        "created": "Quiz created",
+        "saved": "Quiz saved",
+        "failed": "The quiz could not be saved.",
+        "problems": {
+          "titleRequired": "Enter a title.",
+          "titleTooLong": "The title is too long.",
+          "instructionsTooLong": "The instructions are too long.",
+          "weightInvalid": "Enter 0 to 100, with at most two decimals.",
+          "timeLimitInvalid": "Enter 1 to 480 minutes.",
+          "attemptsInvalid": "Enter 1 to 10.",
+          "opensInvalid": "This time is not valid.",
+          "closesInvalid": "This time is not valid.",
+          "windowOrder": "The quiz must close after it opens."
+        }
+      },
+      "questions": {
+        "title": "Questions",
+        "empty": "No questions yet.",
+        "add": "Add question",
+        "save": "Save questions",
+        "saved": "Questions saved",
+        "unsaved": "You have changes that are not saved.",
+        "discard": "Discard changes",
+        "needsAttention": "Some questions need attention before they can be saved.",
+        "failed": "The questions could not be saved."
+      },
+      "question": {
+        "number": "Question {number}",
+        "up": "Move question {number} up",
+        "down": "Move question {number} down",
+        "remove": "Remove question {number}",
+        "type": "Kind of question",
+        "types": {
+          "SINGLE_CHOICE": "One choice",
+          "MULTI_CHOICE": "Several choices",
+          "TRUE_FALSE": "True or false",
+          "SHORT_TEXT": "Short answer",
+          "NUMERIC": "Number",
+          "ESSAY": "Essay",
+          "MATCHING": "Matching",
+          "ORDERING": "Putting in order"
+        },
+        "points": "Points",
+        "pointsValue": "{points} points",
+        "prompt": "Question",
+        "explanation": "Explanation",
+        "explanationHint": "Optional. Students read it only when answers are released.",
+        "rightAnswer": "Correct answer",
+        "choicesOne": "Choices (mark the correct one)",
+        "choicesMany": "Choices (mark all correct ones)",
+        "choice": "Choice {number}",
+        "isCorrect": "Choice {number} is correct",
+        "removeChoice": "Remove choice {number}",
+        "addChoice": "Add choice",
+        "true": "True",
+        "false": "False",
+        "orderItems": "Items, in the correct order",
+        "item": "Item {number}",
+        "itemUp": "Move item {number} up",
+        "itemDown": "Move item {number} down",
+        "removeItem": "Remove item {number}",
+        "addItem": "Add item",
+        "matchItems": "Items to match",
+        "matchTargets": "Choices to match with",
+        "matchesWith": "Item {number} matches",
+        "choose": "Choose",
+        "target": "Match choice {number}",
+        "removeTarget": "Remove match choice {number}",
+        "addTarget": "Add match choice",
+        "accepted": "Accepted answers",
+        "acceptedHint": "One per line.",
+        "caseSensitive": "Capital letters matter",
+        "numberValue": "Correct number",
+        "tolerance": "Allowed difference (optional)",
+        "toleranceValue": "Allowed difference: {tolerance}",
+        "essay": "A teacher marks this answer.",
+        "noKey": "None",
+        "problems": {
+          "promptRequired": "Write the question.",
+          "promptTooLong": "The question is too long.",
+          "explanationTooLong": "The explanation is too long.",
+          "pointsInvalid": "Enter 0.01 to 1000, with at most two decimals.",
+          "optionsTooFew": "Add at least two choices.",
+          "optionRequired": "Fill in every choice and item.",
+          "optionTooLong": "A choice or item is too long.",
+          "correctMissing": "Mark the correct choice.",
+          "truthMissing": "Choose true or false.",
+          "acceptedMissing": "Enter at least one accepted answer.",
+          "acceptedTooMany": "At most 20 accepted answers.",
+          "acceptedTooLong": "An accepted answer is too long.",
+          "numberInvalid": "Enter a number, with at most 6 decimals.",
+          "toleranceInvalid": "Enter zero or a positive number.",
+          "targetsTooFew": "Add at least as many match choices as items.",
+          "matchMissing": "Choose a match for every item."
+        }
+      },
+      "attempts": {
+        "title": "Attempts",
+        "refresh": "Refresh",
+        "loadFailed": "Attempts could not be loaded.",
+        "empty": "Nobody has taken this quiz yet.",
+        "unnamed": "Student",
+        "number": "Attempt {number}",
+        "auto": "ended when time ran out",
+        "status": {
+          "IN_PROGRESS": "Taking it now",
+          "SUBMITTED": "Waiting for marking",
+          "GRADED": "Marked"
+        },
+        "waiting": "{count} to mark",
+        "score": "{score} of {max}",
+        "noScore": "No score yet",
+        "grade": "Mark",
+        "view": "View"
+      },
+      "grading": {
+        "title": "Attempt",
+        "help": "Give points to the answers that wait for you. You can also correct the other points.",
+        "readOnly": "These marks cannot be changed here.",
+        "inProgress": "The student is still taking this attempt.",
+        "loadFailed": "The attempt could not be loaded.",
+        "close": "Close",
+        "score": "Score: {score} of {max}",
+        "waiting": "Waiting for you",
+        "byTeacher": "Marked by a teacher",
+        "studentAnswer": "Student's answer",
+        "noAnswer": "No answer",
+        "checkRight": "Automatic check: right",
+        "checkWrong": "Automatic check: not right",
+        "points": "Points (of {max})",
+        "awarded": "Points: {points} of {max}",
+        "notScored": "No points yet",
+        "feedback": "Feedback to the student",
+        "save": "Save marks",
+        "saved": "Marks saved",
+        "failed": "The marks could not be saved.",
+        "nothing": "Nothing has changed.",
+        "pointsInvalid": "Enter 0 to {max}, with at most two decimals.",
+        "pointsMissing": "Enter points for this answer."
+      }
+    },
+    "lessonPlans": {
+      "page": {
+        "title": "Lesson plans",
+        "subtitle": "Annual, term, weekly and daily plans, submitted for review.",
+        "newPlan": "New plan",
+        "planWeek": "Plan this week"
+      },
+      "gate": {
+        "loadFailed": "We couldn't check whether lesson planning is available. Please try again.",
+        "off": "Lesson planning is not turned on for this school yet."
+      },
+      "tabs": {
+        "label": "Which plans to show",
+        "mine": "My plans",
+        "review": "To review",
+        "all": "All plans"
+      },
+      "levels": {
+        "ANNUAL": "Annual",
+        "TERM": "Term",
+        "WEEKLY": "Weekly",
+        "DAILY": "Daily"
+      },
+      "statuses": {
+        "DRAFT": "Draft",
+        "SUBMITTED": "Waiting for review",
+        "CHANGES_REQUESTED": "Changes asked",
+        "APPROVED": "Approved",
+        "ARCHIVED": "Archived"
+      },
+      "list": {
+        "level": "Kind of plan",
+        "anyLevel": "Any kind",
+        "status": "Status",
+        "anyStatus": "Any status",
+        "class": "Class",
+        "anyClass": "Any class",
+        "failed": "We couldn't load the plans.",
+        "emptyFiltered": "No plan matches these filters. Choose other filters.",
+        "emptyReview": "Nothing is waiting for your review.",
+        "emptyMineCreate": "You have no plans yet. Start with New plan, or make this week's daily plans from your timetable.",
+        "emptyMine": "You have no plans here.",
+        "emptyAll": "There are no plans you can read yet.",
+        "weekOf": "Week of {date}",
+        "by": "By {name}",
+        "revision": "Revision {number}",
+        "updated": "Changed {time}"
+      },
+      "sample": {
+        "notice": "This is a sample format, not an official one. Check which format your school or education office asks for."
+      },
+      "create": {
+        "title": "New lesson plan",
+        "help": "Choose what the plan is for. You write its sections next.",
+        "submit": "Create draft",
+        "failed": "We couldn't create the plan.",
+        "created": "Draft created.",
+        "level": "Kind of plan",
+        "class": "Class",
+        "subject": "Subject",
+        "choose": "Choose",
+        "noClasses": "You don't teach an active class, so there is nothing to plan for.",
+        "noSubjects": "This class has no active subject.",
+        "planTitle": "Title",
+        "term": "Term",
+        "week": "Week",
+        "weekRange": "Monday {from} to Sunday {to}",
+        "weekHint": "Pick any day of the week.",
+        "date": "Date",
+        "parent": "Part of ({level})",
+        "noParent": "No plan above it",
+        "template": "Format",
+        "templateLoading": "Loading formats…",
+        "noTemplate": "There is no format for this kind of plan yet.",
+        "sampleOption": "{name} (sample)"
+      },
+      "week": {
+        "title": "Plan this week",
+        "help": "Makes an empty daily draft for each lesson you lead in the published timetable that has no plan yet.",
+        "submit": "Make drafts",
+        "done": "Done",
+        "failed": "We couldn't make the drafts.",
+        "week": "Week",
+        "weekRange": "Monday {from} to Sunday {to}",
+        "weekHint": "Pick any day of the week.",
+        "noLessons": "The published timetable has no lesson you lead in that week.",
+        "summary": "New drafts: {created}. Lessons that already had a plan: {planned}. Lessons you lead that week: {lessons}."
+      },
+      "problems": {
+        "classRequired": "Choose a class.",
+        "subjectRequired": "Choose a subject.",
+        "titleRequired": "Give the plan a title.",
+        "titleTooLong": "The title can be at most {max} characters.",
+        "periodRequired": "Choose a term.",
+        "weekRequired": "Choose a week.",
+        "dateRequired": "Choose a date.",
+        "tooLong": "Too long: at most {max} characters.",
+        "activityDescription": "Describe each activity that has a time, or remove the row.",
+        "activityMinutes": "Minutes must be a whole number from {min} to {minutes}.",
+        "tooManyActivities": "At most {max} activities.",
+        "commentRequired": "Say what should change.",
+        "commentTooLong": "The comment can be at most {max} characters."
+      },
+      "content": {
+        "empty": "Not filled in",
+        "emptyRequired": "Not filled in yet (needed to submit)",
+        "minutes": "{count} min",
+        "totalMinutes": "Total: {count} min"
+      },
+      "editor": {
+        "leaveWarning": "What you typed is not saved. Leave anyway?",
+        "newRevisionNote": "This plan was already submitted. Saving a change starts a new draft revision, which must be submitted and reviewed again.",
+        "learnerNote": "Do not write notes about a particular learner here; use portfolio feedback for that.",
+        "about": "About the plan",
+        "planTitle": "Title",
+        "parent": "Part of ({level})",
+        "noParent": "No plan above it",
+        "currentParent": "The plan it is part of now",
+        "required": "Needed to submit",
+        "sectionRefused": "This section was not accepted.",
+        "checkSections": "Check the marked sections.",
+        "save": "Save",
+        "saved": "Plan saved.",
+        "cancel": "Cancel",
+        "failed": "We couldn't save the plan. What you typed is still here.",
+        "conflict": "This plan was changed somewhere else while you were writing. Your text is still here. Choose which to keep.",
+        "overwrite": "Save my text over it",
+        "useLatest": "Show the newer plan",
+        "discardTitle": "Discard what you typed?",
+        "discardBody": "Your unsaved changes will be lost.",
+        "discard": "Discard",
+        "activityDescription": "Activity {number}: what happens",
+        "activityMinutes": "Activity {number}: minutes",
+        "minutesPlaceholder": "Min",
+        "moveUp": "Move activity {number} up",
+        "moveDown": "Move activity {number} down",
+        "removeActivity": "Remove activity {number}",
+        "addActivity": "Add activity",
+        "totalMinutes": "Total: {count} min",
+        "count": "{used} of {max} characters"
+      },
+      "detail": {
+        "failed": "We couldn't load this plan.",
+        "back": "All lesson plans",
+        "edit": "Edit",
+        "submit": "Submit for review",
+        "submitted": "Plan submitted.",
+        "archive": "Archive",
+        "archived": "Plan archived.",
+        "delete": "Delete",
+        "deleted": "Plan deleted.",
+        "revision": "Revision {number}",
+        "format": "Format: {name}",
+        "parent": "Open the plan it is part of",
+        "weekOf": "Week of {date}",
+        "by": "By {name}",
+        "actionFailed": "That didn't work. Please try again.",
+        "missing": "Fill in before submitting: {sections}",
+        "newRevisionTitle": "Start a new draft revision?",
+        "newRevisionSubmitted": "This plan is waiting for review. A change takes it out of the review queue and starts a new draft revision; what you submitted is kept as it was. Submit again when you are done.",
+        "newRevisionDecided": "This plan was already reviewed. A change starts a new draft revision; what was reviewed is kept as it was, and the new revision must be submitted and reviewed again.",
+        "newRevisionConfirm": "Make changes",
+        "submitTitle": "Submit this plan?",
+        "submitBody": "Reviewers see it as it is now. If you change it later, you must submit it again.",
+        "archiveTitle": "Archive this plan?",
+        "archiveBody": "An archived plan can no longer be changed. This cannot be undone.",
+        "deleteTitle": "Delete this plan?",
+        "deleteBody": "This plan was never submitted. It is removed for good."
+      },
+      "review": {
+        "title": "Review",
+        "help": "Your decision is about revision {number}, shown above.",
+        "newer": "A newer submission arrived. Read it above before deciding.",
+        "readNewer": "I have read revision {number}",
+        "closed": "This plan is not waiting for your review any more. Your comment is still here to copy.",
+        "comment": "Comment",
+        "commentHint": "Needed when you ask for changes. At most {max} characters.",
+        "failed": "We couldn't save your decision. Your comment is still here.",
+        "reload": "Load the latest version",
+        "approve": "Approve",
+        "requestChanges": "Ask for changes",
+        "approveTitle": "Approve this plan?",
+        "changesTitle": "Ask for changes?",
+        "decisionBody": "Your decision about revision {number} is recorded and cannot be taken back.",
+        "saved": "Decision saved."
+      },
+      "history": {
+        "title": "Submissions and reviews",
+        "none": "This plan has not been submitted yet.",
+        "revision": "Revision {number}",
+        "submittedAt": "Submitted {time}",
+        "open": "Read revision {number}",
+        "decidedBy": "{name}, {time}",
+        "decidedAt": "Decided {time}",
+        "dialogTitle": "Revision {number}",
+        "dialogHelp": "Exactly as it was submitted.",
+        "failed": "We couldn't load this revision.",
+        "objectives": "Curriculum objectives",
+        "otherObjectives": "Objectives no longer on the plan: {count}",
+        "resources": "Library resources",
+        "otherResources": "Other resources that are not shown: {count}"
+      },
+      "objectives": {
+        "title": "Curriculum objectives",
+        "edit": "Choose objectives",
+        "none": "No objective chosen.",
+        "loadFailed": "We couldn't load the objectives.",
+        "dialogTitle": "Objectives of this plan",
+        "dialogHelp": "Choose what the lessons work towards.",
+        "saved": "Objectives saved.",
+        "failed": "We couldn't save the objectives."
+      },
+      "resources": {
+        "title": "Library resources",
+        "edit": "Link resources",
+        "none": "No resource linked.",
+        "saved": "Resources saved.",
+        "failed": "We couldn't save the resources.",
+        "dialogTitle": "Resources of this plan",
+        "dialogHelp": "Up to {max} resources from the library that you can read.",
+        "chosen": "Chosen: {count} of {max}",
+        "remove": "Remove {title}",
+        "search": "Search the library by title",
+        "searchHint": "Type at least two characters.",
+        "searching": "Searching…",
+        "searchFailed": "We couldn't search the library.",
+        "noResults": "Nothing found.",
+        "add": "Add",
+        "added": "Added"
+      },
+      "settings": {
+        "module": "Lesson planning",
+        "notifyOnReview": {
+          "title": "Tell teachers when a plan is reviewed",
+          "description": "The message names only the school: never the plan, the decision or the comment."
+        }
+      }
     }
   },
   "family": {
@@ -11964,7 +13273,11 @@
       "empty": "No approved work to show yet. When a teacher approves your child's work, it appears here.",
       "failed": "We couldn't load the portfolio.",
       "loadFailed": "We couldn't load your children.",
-      "noChildren": "No child's portfolio is available to you."
+      "noChildren": "No child's portfolio is available to you.",
+      "collectionsTitle": "Collections",
+      "collectionsSubtitle": "Sets of work your children put together and their teachers approved.",
+      "collectionsEmpty": "No approved collection to show yet.",
+      "collectionsFailed": "We couldn't load the collections."
     },
     "portfolioLink": "{name}'s portfolio",
     "fees": {
@@ -11986,7 +13299,74 @@
       "back": "Back to the fees",
       "invoiceFailed": "Could not load this invoice.",
       "invoiceTitle": "Invoice {number}",
-      "issued": "Issued {date}"
+      "issued": "Issued {date}",
+      "receipts": "Receipts",
+      "pay": {
+        "stillToPay": "Still to pay: {amount}",
+        "button": "Pay online",
+        "instalmentButton": "Pay instalment {number} only",
+        "hint": "You pay on the payment provider's page, which shows the exact amount before you pay.",
+        "confirmTitle": "Go to the payment page?",
+        "confirmInvoice": "You are paying invoice {number}, still to pay {amount}.",
+        "confirmInstalment": "You are paying what is open on instalment {installment} of invoice {number}.",
+        "leaveNotice": "You leave this site for the payment provider's page, which shows the exact amount.",
+        "continue": "Continue",
+        "opening": "Opening the payment page",
+        "failed": "We could not start the payment. Trying again is safe: you are not charged twice.",
+        "notAvailableHelp": "Paying online may not be switched on for this school. Ask the school how to pay.",
+        "unsafeLink": "The payment page could not be opened safely. Nothing was charged. Please ask the school.",
+        "cannotOpen": "This payment cannot be opened again right now.",
+        "started": "You started a payment for this invoice.",
+        "checkStarted": "Check its status"
+      },
+      "receiptList": {
+        "title": "Receipts",
+        "subtitle": "Proof of what was paid for your children.",
+        "back": "Back to the fees",
+        "backToReceipts": "Back to the receipts",
+        "loadFailed": "Could not load the receipts.",
+        "empty": "No receipts yet.",
+        "receiptFailed": "Could not load this receipt.",
+        "voidedHelp": "Contact the school if you have a question about it."
+      },
+      "paymentReturn": {
+        "pageTitle": "Your payment",
+        "checking": "Checking with the payment service",
+        "amountOfPayment": "Amount of this payment:",
+        "checkAgain": "Check again",
+        "toInvoice": "Back to the invoice",
+        "toReceipts": "Receipts",
+        "toFees": "Back to the fees",
+        "succeeded": {
+          "title": "Payment confirmed",
+          "body": "The payment service confirmed it. Your receipt appears under Receipts in a moment."
+        },
+        "pending": {
+          "title": "Not confirmed yet",
+          "body": "We are still waiting for the payment service. We keep checking, so you can leave this page. If you did not finish paying, you can continue from the invoice. If you did pay, do not pay again."
+        },
+        "review": {
+          "title": "This payment is being checked",
+          "body": "What the payment service reported does not match, so a person has to look at it. Do not pay again. Contact the school if you need help."
+        },
+        "cancelled": {
+          "title": "The payment was not completed",
+          "body": "It was cancelled or ran out of time. You can try again from the invoice. If money left your account, do not pay again and contact the school."
+        },
+        "reversed": {
+          "title": "This payment was reversed",
+          "body": "Contact the school for details."
+        },
+        "unknown": {
+          "title": "We cannot tell which payment this was",
+          "body": "Your invoices show what has been confirmed, and every confirmed payment has a receipt. If you paid and it does not appear, wait a few minutes before you contact the school, and do not pay again."
+        },
+        "loadFailed": "We could not check the payment right now.",
+        "failed": {
+          "title": "The payment did not go through",
+          "body": "If money left your account anyway, it is still recorded once the payment service confirms it. Contact the school if it does not appear."
+        }
+      }
     },
     "assignments": {
       "title": "Assignments",
@@ -12034,6 +13414,23 @@
         "subtitle": "The results your teachers have published.",
         "school": "School",
         "notStudent": "Results are shown to students of a school."
+      },
+      "overall": {
+        "badge": "Period result",
+        "average": "Average {score}",
+        "total": "Total {score}",
+        "subjects": "Subjects counted: {subjects}",
+        "classRank": "Class rank: {rank}",
+        "classRankOf": "Class rank: {rank} of {size}",
+        "gradeRank": "Grade level rank: {rank}",
+        "gradeRankOf": "Grade level rank: {rank} of {size}",
+        "conduct": "Conduct: {conduct}",
+        "published": "Published {when}",
+        "promotion": {
+          "PROMOTED": "Promoted",
+          "REPEAT": "Repeats the year",
+          "CONDITIONAL": "Promoted with conditions"
+        }
       }
     },
     "idcards": {
@@ -12080,6 +13477,108 @@
       "filter": "Child",
       "noSchool": "This child is not in a school yet.",
       "pick": "Choose a child above."
+    },
+    "quizzes": {
+      "title": "Quizzes",
+      "subtitle": "Quizzes your teachers have given to your classes.",
+      "school": "School",
+      "empty": "No quizzes right now.",
+      "off": "Quizzes are not available at this school.",
+      "loadFailed": "Quizzes could not be loaded.",
+      "refresh": "Refresh",
+      "state": {
+        "NOT_OPEN": "Not open yet",
+        "OPEN": "Open",
+        "CLOSED": "Closed"
+      },
+      "opens": "Opens {time}",
+      "closes": "Closes {time}",
+      "timeLimit": "Time limit: {minutes} min",
+      "noLimit": "No time limit",
+      "attemptsUsed": "Attempts used: {used} of {allowed}.",
+      "start": "Start",
+      "continue": "Continue",
+      "seeAnswers": "See answers",
+      "results": "See results",
+      "startFailed": "The quiz could not be started.",
+      "startConfirm": {
+        "title": "Start this quiz?",
+        "timed": "You have {minutes} minutes once you start. The time keeps running if you leave the page.",
+        "untimed": "Your answers are saved as you go.",
+        "confirm": "Start now"
+      },
+      "attempt": {
+        "back": "All quizzes",
+        "loadFailed": "Your attempt could not be loaded.",
+        "attemptNumber": "Attempt {number}",
+        "question": "Question {number} of {total}",
+        "points": "Points: {points}",
+        "answered": "Answered: {count} of {total}",
+        "jumpLabel": "Go to a question",
+        "jump": "Go to question {number}",
+        "jumpAnswered": "Go to question {number}, answered",
+        "timeLeft": "Time left: {time}",
+        "noLimit": "No time limit",
+        "ends": "Ends {time}",
+        "warning": {
+          "five": "Less than 5 minutes left.",
+          "one": "Less than 1 minute left.",
+          "up": "Time is up. Checking your saved answers."
+        },
+        "save": {
+          "saved": "All answers saved.",
+          "saving": "Saving your answers.",
+          "retrying": "Not saved yet. We will keep trying. Check your connection.",
+          "failed": "Some answers could not be saved.",
+          "closed": "This attempt has ended."
+        },
+        "submit": "Hand in",
+        "submitTitle": "Hand in your answers?",
+        "submitBody": "You cannot change them afterwards.",
+        "unanswered": "Questions without an answer: {count}.",
+        "submitFailed": "Your quiz could not be handed in. Try again.",
+        "unsavedTitle": "Some answers are not saved",
+        "unsavedBody": "You can wait and try again, or hand in only the answers that were saved.",
+        "submitSaved": "Hand in saved answers",
+        "handedIn": "Your quiz is handed in.",
+        "handedInAt": "Handed in {time}",
+        "timeRanOut": "Time ran out, so it was handed in with the answers that were saved.",
+        "marksLater": "You will see your marks when your teacher publishes them."
+      },
+      "answer": {
+        "yours": "Your answer",
+        "several": "You can choose more than one.",
+        "true": "True",
+        "false": "False",
+        "clear": "Clear answer",
+        "numberInvalid": "Enter a number, with at most 6 decimals.",
+        "notMatched": "Not matched",
+        "orderHelp": "Use the arrow buttons to put these in order.",
+        "up": "Move {item} up",
+        "down": "Move {item} down",
+        "moved": "{item} is now number {position}.",
+        "ordered": "Your order is chosen.",
+        "notOrdered": "No order chosen yet.",
+        "keepOrder": "Keep this order"
+      },
+      "review": {
+        "back": "All quizzes",
+        "unavailable": "The answers of this quiz are not available.",
+        "attempt": "Attempt {number}",
+        "score": "Score: {score} of {max}",
+        "question": "Question {number}",
+        "yourAnswer": "Your answer",
+        "rightAnswer": "Correct answer",
+        "noAnswer": "No answer",
+        "true": "True",
+        "false": "False",
+        "tolerance": "Allowed difference: {tolerance}",
+        "explanation": "Explanation",
+        "feedback": "Your teacher's feedback",
+        "points": "Points: {awarded} of {max}",
+        "checkRight": "Automatic check: right",
+        "checkWrong": "Automatic check: not right"
+      }
     }
   },
   "invite": {
@@ -12198,7 +13697,8 @@
       "profile": "Profile",
       "qualifications": "Qualifications",
       "verification": "Verification",
-      "listing": "Listing"
+      "listing": "Listing",
+      "teaching": "Teaching"
     },
     "returnedToReview": "You changed something that has to be checked again, so your profile went back to review.",
     "create": {
@@ -12390,6 +13890,95 @@
       "NOT_ACCEPTED": "This kind of document is not accepted.",
       "NOT_ELIGIBLE": "This account is not eligible.",
       "OTHER": "A reviewer could not approve this."
+    },
+    "teaching": {
+      "settings": {
+        "title": "Lessons and rate",
+        "hint": "How and whom you teach. Families can filter by these.",
+        "delivery": "How you teach",
+        "radius": "How far you travel (km)",
+        "radiusHint": "Optional, a whole number from 1 to 200.",
+        "ages": "Learners you teach",
+        "amount": "Rate from ({currency})",
+        "amountHint": "Optional and for information only. Leave it empty to show no rate.",
+        "unit": "Rate is per",
+        "unitNone": "Choose",
+        "noCurrency": "A rate can't be entered because the currency of your country isn't available right now.",
+        "accepting": "I am accepting new learners",
+        "save": "Save lessons and rate",
+        "problem": {
+          "deliveryRequired": "Choose at least one: in person or online.",
+          "radiusInvalid": "Enter a whole number from 1 to 200.",
+          "rateInvalid": "Enter an amount, for example 250.",
+          "rateUnitMissing": "Choose what the rate is for."
+        }
+      },
+      "places": {
+        "title": "Where you teach",
+        "hint": "Areas only, at most {max}. Never add a street address or anything that shows where you live.",
+        "empty": "No places yet.",
+        "remove": "Remove {name}",
+        "neighbourhood": "Neighbourhood (optional)",
+        "neighbourhoodLong": "At most {max} characters.",
+        "main": "Main place",
+        "choose": "Choose an area",
+        "add": "Add place",
+        "reviewNote": "Changing a neighbourhood name sends a listed profile back to review.",
+        "save": "Save places",
+        "problem": {
+          "tooMany": "The list is full.",
+          "duplicate": "It is already in the list."
+        }
+      },
+      "availability": {
+        "title": "Usual weekly times",
+        "hint": "When you usually teach. Families see these as information: nothing is booked.",
+        "zone": "Times are in the time zone {zone}.",
+        "empty": "No times yet.",
+        "day": "Day",
+        "from": "From",
+        "to": "Until",
+        "remove": "Remove time {number}",
+        "active": "Show to families",
+        "add": "Add a time",
+        "save": "Save times",
+        "problem": {
+          "timesRequired": "Enter both times.",
+          "endNotAfterStart": "The end must be after the start.",
+          "overlap": "This overlaps another time on the same day."
+        }
+      },
+      "curriculum": {
+        "title": "Curriculum and levels",
+        "hint": "Optionally link each subject to the national curriculum so families can filter by subject and level.",
+        "noSubjects": "Add your subjects under Profile first.",
+        "none": "No curriculum is published for your country yet.",
+        "loadFailed": "We couldn't load the curriculum.",
+        "subject": "Curriculum subject",
+        "noLink": "Not linked",
+        "from": "From level",
+        "to": "To level",
+        "noLevel": "Not set",
+        "retired": "Current choice (no longer offered)",
+        "retiredChange": "Part of this choice is no longer offered, so a level can't be taken away on its own. Choose \"Not linked\" to remove the link first.",
+        "save": "Save {name}"
+      }
+    },
+    "preview": {
+      "title": "As families see it",
+      "hint": "Your public profile as the directory would show it, and whether you are in the directory.",
+      "show": "Show the preview",
+      "hide": "Hide the preview",
+      "loadFailed": "We couldn't load the preview.",
+      "visible": "You are in the directory.",
+      "hidden": "Families can't find you yet.",
+      "reason": {
+        "DIRECTORY_OFF": "The directory is not open.",
+        "NOT_VERIFIED": "Your identity is not verified.",
+        "SUSPENDED": "Your profile is suspended.",
+        "LISTING_NOT_APPROVED": "Your listing has not been approved.",
+        "ACCOUNT_INACTIVE": "Your account is not active."
+      }
     }
   },
   "governance": {
@@ -12530,6 +14119,118 @@
       "placedOn": "placed {when}",
       "liftedOn": "lifted {when}",
       "lift": "Lift hold"
+    }
+  },
+  "tutorDirectory": {
+    "title": "Find a tutor",
+    "subtitle": "Tutors in your country whose identity and listing a reviewer has checked. Lessons are not booked or paid for here.",
+    "notVerified": "Only adults whose account has been verified can use the tutor directory. Your account isn't verified yet.",
+    "loadFailed": "We couldn't load this. Please try again.",
+    "searchFailed": "We couldn't search right now. Please try again.",
+    "results": "Search results",
+    "empty": "No tutors match this search. Try fewer filters.",
+    "back": "Back to search",
+    "verified": "Verified",
+    "photoAlt": "Photo of {name}",
+    "years": "Years of experience: {years}",
+    "mainPlace": "Main place",
+    "activeWeek": "Listing last changed in the week of {date}",
+    "entry": {
+      "title": "Find a tutor",
+      "hint": "Search tutors whose identity and listing a reviewer has checked.",
+      "open": "Open the tutor directory"
+    },
+    "filters": {
+      "label": "Search tutors",
+      "words": "Search words",
+      "wordsHint": "A subject, a tutor's name or words of a headline (at least 2 characters).",
+      "subject": "Subject",
+      "mode": "How lessons happen",
+      "any": "Any",
+      "areaHint": "Includes the places inside the area you choose.",
+      "more": "More filters",
+      "fewer": "Fewer filters",
+      "level": "Level",
+      "language": "Teaching language",
+      "age": "Learner",
+      "day": "Day of the week",
+      "minRate": "Lowest rate ({currency})",
+      "maxRate": "Highest rate ({currency})",
+      "rateUnit": "Rate is per",
+      "acceptingOnly": "Only tutors accepting new learners",
+      "search": "Search",
+      "reset": "Clear filters",
+      "problem": {
+        "queryShort": "Type at least 2 characters, or leave it empty.",
+        "queryLong": "The search words are too long.",
+        "rateInvalid": "Enter an amount, for example 250.",
+        "rateOrder": "The lowest rate is above the highest rate."
+      }
+    },
+    "area": {
+      "area": "Area",
+      "within": "Within {name}",
+      "all": "All of it",
+      "none": "No areas are set up for your country yet.",
+      "loadFailed": "We couldn't load the areas."
+    },
+    "ordering": {
+      "title": "How results are ordered",
+      "factor": {
+        "RELEVANCE": "How well the name, headline and subjects match your search words",
+        "RECENT_ACTIVITY": "The week the tutor last changed their listing",
+        "DAILY_ROTATION": "A daily rotation among tutors who are otherwise equal"
+      },
+      "noPaidPlacement": "Nobody can pay to be shown higher."
+    },
+    "mode": {
+      "IN_PERSON": "In person",
+      "ONLINE": "Online"
+    },
+    "age": {
+      "PRIMARY": "Primary school",
+      "LOWER_SECONDARY": "Lower secondary",
+      "UPPER_SECONDARY": "Upper secondary",
+      "ADULT": "Adults"
+    },
+    "rate": {
+      "unit": {
+        "HOUR": "Hour",
+        "SESSION": "Session",
+        "WEEK": "Week",
+        "MONTH": "Month"
+      },
+      "from": {
+        "HOUR": "From {amount} per hour",
+        "SESSION": "From {amount} per session",
+        "WEEK": "From {amount} per week",
+        "MONTH": "From {amount} per month"
+      },
+      "notGiven": "No rate given",
+      "note": "For information only. Nothing is booked or paid through this platform."
+    },
+    "accepting": {
+      "yes": "Accepting new learners",
+      "no": "Not accepting new learners"
+    },
+    "profile": {
+      "about": "About",
+      "subjects": "Subjects",
+      "noSubjects": "No subjects listed.",
+      "levelRange": "{from} to {to}",
+      "languages": "Languages",
+      "lessons": "Lessons",
+      "delivery": "How",
+      "radius": "up to {km} km",
+      "ages": "Learners",
+      "rate": "Rate",
+      "accepting": "New learners",
+      "places": "Places",
+      "noPlaces": "No places listed.",
+      "availability": "Usual weekly times",
+      "noAvailability": "No times listed.",
+      "zone": "Times are in the time zone {zone}.",
+      "availabilityNote": "These are usual times, not bookings."
     }
   }
 }

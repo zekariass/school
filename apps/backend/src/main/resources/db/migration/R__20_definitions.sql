@@ -26,6 +26,8 @@ insert into feature_definitions (key, description, default_enabled) values
   ('timetable',       'School timetable: bell schedules, rooms, weekly lessons, substitutions (P2)', false),
   -- t2 idcards (M35): student numbers and ID cards; ships off, entitled from SCHOOL_BASIC (R__30)
   ('idcards',         'Student numbers and ID cards: a number format, bulk numbering, card templates, cards with a QR credential (P2)', false),
+  -- t2 lesson planning (M39): ships off, entitled from SCHOOL_BASIC (R__30)
+  ('lesson_planning', 'Lesson planning: staff-only annual, term, weekly and daily plans with review (P2)', false),
   ('max_students',    'Capacity entitlement: maximum active students (limit_value)', true),
   ('storage_bytes',   'Capacity entitlement: media storage in bytes (limit_value)', true)
 on conflict (key) do update
@@ -247,6 +249,10 @@ from (values
   ('portfolio.full.enabled', 'portfolio',
    '{"type": "boolean"}', 'false',
    'The full portfolio: students curate collections that a teacher approves, teachers give formal feedback with rubrics and tag items with learning objectives, and featured work is shown in the class and school showcases (off until a school turns it on; students still need portfolio.student_create.enabled to curate)'),
+  -- t0 portfolio work of students who left (owner decision, December 2026)
+  ('portfolio.showcase.include_withdrawn', 'portfolio',
+   '{"type": "boolean"}', 'false',
+   'Keep the approved class and school work of students who are no longer enrolled (withdrawn, transferred, graduated or suspended) in the galleries and showcases. Off (the default) hides it from classmates, other students and staff who do not review it'),
   -- t2 timetable (M37a)
   ('timetable.notify_guardians', 'timetable',
    '{"type": "boolean"}', 'true',
@@ -424,6 +430,18 @@ on conflict (key) do update set description = excluded.description;
 insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
 values ('quizzes.bank.review_required', 'grading', '{"type": "boolean"}', 'false', array['PLATFORM', 'COUNTRY', 'ORGANIZATION', 'SCHOOL'],
         'A question of a school''s bank must be approved by somebody other than the person who wrote or last changed it')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
+-- t2 lesson planning (M39): own statement so that other lanes' additions merge cleanly.
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values ('lesson_plans.notify_on_review', 'lesson_plans', '{"type": "boolean"}', 'false',
+        array['PLATFORM', 'COUNTRY', 'ORGANIZATION', 'SCHOOL'],
+        'Tell a teacher that a lesson plan of theirs was reviewed (the school''s name only: never the plan, the subject, the decision or the comment)')
 on conflict (key) do update
   set module = excluded.module,
       value_schema = excluded.value_schema,

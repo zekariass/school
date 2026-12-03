@@ -11,9 +11,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { errorMessage } from "@/lib/console/errors";
 import { ABSENT_KEY, cellText, EXCUSED_KEY, formatScore, parseCell, type Draft } from "@/lib/grading/entry";
 import { rubricPreview, type RubricChoice } from "@/lib/grading/rubric-scoring";
-import type { GradebookAssessment, GradingResult, Rubric, RubricScoreEntry } from "@/lib/grading/types";
+import type { GradebookAssessment, GradingResult, RubricScoreEntry } from "@/lib/grading/types";
 import { MAX_FEEDBACK } from "@/lib/grading/view";
 import { cn } from "@/lib/utils";
+import { RubricPicker } from "./rubric-picker";
 import { useRubrics } from "./use-grading";
 
 type Status = "marked" | "absent" | "excused" | "none";
@@ -147,53 +148,5 @@ export function MarkDialog({
         </FormField>
       </div>
     </FormDialog>
-  );
-}
-
-/** One group of levels per criterion; the points shown are the level's own (the API computes the mark when it saves). */
-function RubricPicker({ rubric, choices, onChange }: { rubric: Rubric; choices: Record<string, RubricChoice>; onChange: (next: Record<string, RubricChoice>) => void }) {
-  const t = useTranslations("school.grading.mark");
-  const preview = rubricPreview(rubric, choices);
-  return (
-    <div className="flex flex-col gap-4" data-testid="rubric-picker">
-      {rubric.criteria.map((criterion) => (
-        <fieldset key={criterion.id} className="flex flex-col gap-2 rounded-2xl border p-3">
-          <legend className="px-1 text-sm font-semibold">{criterion.title}</legend>
-          {criterion.description ? <p className="text-sm text-muted-foreground">{criterion.description}</p> : null}
-          <div role="radiogroup" aria-label={criterion.title} className="flex flex-wrap gap-2">
-            {criterion.levels.map((level) => {
-              const selected = choices[criterion.id]?.levelId === level.id;
-              return (
-                <button
-                  key={level.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => onChange({ ...choices, [criterion.id]: { levelId: level.id, comment: choices[criterion.id]?.comment ?? "" } })}
-                  data-testid="rubric-level"
-                  className={cn("min-h-11 rounded-xl border px-3 text-start text-sm", selected ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
-                >
-                  <span className="font-semibold">{level.label}</span>
-                  <span className="ms-2 tabular-nums">{t("points", { points: level.points })}</span>
-                </button>
-              );
-            })}
-          </div>
-          <FormField label={t("criterionComment")}>
-            {(props) => (
-              <Input
-                {...props}
-                value={choices[criterion.id]?.comment ?? ""}
-                disabled={!choices[criterion.id]?.levelId}
-                onChange={(e) => onChange({ ...choices, [criterion.id]: { levelId: choices[criterion.id]?.levelId ?? "", comment: e.target.value } })}
-              />
-            )}
-          </FormField>
-        </fieldset>
-      ))}
-      <p className="text-sm font-semibold" aria-live="polite" data-testid="rubric-preview">
-        {t("preview", { score: formatScore(preview), max: rubric.maxPoints })}
-      </p>
-    </div>
   );
 }

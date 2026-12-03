@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReviewBody, hasAnyAction, itemActions, noteProblem, noteRequired } from "./actions";
+import { buildReviewBody, hasAnyAction, itemActions, noteProblem, noteRequired, showsFeedback } from "./actions";
 import type { PortfolioItem } from "./queries";
 
 const item = (status: PortfolioItem["status"], caps: Partial<PortfolioItem["capabilities"]>, patch: Partial<PortfolioItem> = {}): PortfolioItem =>
@@ -17,9 +17,30 @@ describe("itemActions", () => {
       unarchive: false,
       feature: false,
       unfeature: false,
+      featureSchool: false,
+      featureClass: false,
+      giveFeedback: false,
       comment: false,
       report: false,
     });
+  });
+
+  it("offers a school feature, or lowering one, only with `canFeatureForSchool`", () => {
+    const reviewer = itemActions(item("APPROVED", { canFeature: true }));
+    expect([reviewer.featureSchool, reviewer.featureClass]).toEqual([false, false]);
+    const overseer = itemActions(item("APPROVED", { canFeature: true, canFeatureForSchool: true }));
+    expect([overseer.feature, overseer.featureSchool, overseer.featureClass]).toEqual([true, true, false]);
+    const atClass = itemActions(item("APPROVED", { canFeature: true, canFeatureForSchool: true }, { featured: true, featuredScope: "CLASS" }));
+    expect([atClass.unfeature, atClass.featureSchool, atClass.featureClass]).toEqual([true, true, false]);
+    const atSchool = itemActions(item("APPROVED", { canFeature: true, canFeatureForSchool: true }, { featured: true, featuredScope: "SCHOOL" }));
+    expect([atSchool.unfeature, atSchool.featureSchool, atSchool.featureClass]).toEqual([true, false, true]);
+  });
+
+  it("shows the feedback section only to someone who may write some or has some to read", () => {
+    expect(showsFeedback(item("APPROVED", {}))).toBe(false);
+    expect(showsFeedback(item("APPROVED", {}, { feedbackCount: 0 }))).toBe(false);
+    expect(showsFeedback(item("APPROVED", {}, { feedbackCount: 2 }))).toBe(true);
+    expect(showsFeedback(item("SUBMITTED", { canGiveFeedback: true }))).toBe(true);
   });
 
   it("offers Report only when the item's own capabilities say the viewer may report it", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { EyeOffIcon, FileTextIcon, MessageCircleIcon, TypeIcon } from "lucide-react";
+import { EyeOffIcon, FileTextIcon, MessageCircleIcon, MessageSquareTextIcon, TypeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatDate } from "@/components/calendar-preference";
 import { MediaImage } from "@/components/media/media-image";
@@ -56,7 +56,7 @@ export function ItemCard({ item, href, showStudent = false }: { item: PortfolioI
           <span className="flex flex-wrap items-center gap-1.5">
             <StatusBadge status={item.status} />
             <VisibilityBadge visibility={item.effectiveVisibility} />
-            {item.featured ? <FeaturedBadge /> : null}
+            {item.featured ? <FeaturedBadge scope={item.featuredScope} /> : null}
           </span>
           <span className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
             <span>{tt(item.itemType)}</span>
@@ -65,6 +65,12 @@ export function ItemCard({ item, href, showStudent = false }: { item: PortfolioI
               <span className="inline-flex items-center gap-1">
                 <MessageCircleIcon className="size-3.5" aria-hidden />
                 {t("comments", { count: item.commentCount })}
+              </span>
+            ) : null}
+            {item.feedbackCount ? (
+              <span className="inline-flex items-center gap-1">
+                <MessageSquareTextIcon className="size-3.5" aria-hidden />
+                {t("feedback", { count: item.feedbackCount })}
               </span>
             ) : null}
           </span>

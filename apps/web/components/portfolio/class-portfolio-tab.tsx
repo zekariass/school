@@ -2,7 +2,7 @@
 
 import { CameraIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,9 @@ import { fetchClassGallery, fetchQueue, pfk } from "@/lib/portfolio/queries";
 import { ItemFormDialog } from "./item-form";
 import { ItemList } from "./item-list";
 import { usePortfolioCapabilities } from "./use-portfolio";
+
+// The collection queue and the showcase (M20) are loaded only where the school has the full portfolio.
+const ClassCollections = lazy(() => import("./class-collections").then((m) => ({ default: m.ClassCollections })));
 
 /**
  * The portfolio tab of a class page: the review queue for the teachers who review this class, the class gallery
@@ -57,6 +60,12 @@ export function ClassPortfolioTab({ classId }: { classId: string }) {
             testId="portfolio-queue"
           />
         </section>
+      ) : null}
+
+      {caps.data.fullEnabled ? (
+        <Suspense fallback={<LoadingRows rows={2} />}>
+          <ClassCollections classId={classId} reviewer={!!caps.data.reviewer} />
+        </Suspense>
       ) : null}
 
       <section aria-labelledby="portfolio-gallery-title" className="flex flex-col gap-3">

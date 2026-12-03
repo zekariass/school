@@ -292,7 +292,7 @@ public final class FeeModels {
 			@NotNull long balanceMinor, @NotNull InvoiceStatus status) {
 	}
 
-	@Schema(description = "What a child owes: the open invoices of one school. canPay reflects the guardian's own can_pay_fees flag")
+	@Schema(description = "What a child owes: the open invoices of one school. canPay: the guardian's can_pay_fees flag and the school can take an online payment now")
 	public record ChildBalanceView(@NotNull UUID studentId, @NotNull String studentName, @NotNull UUID schoolId,
 			@NotNull String schoolName, @NotNull String currencyCode, @NotNull long outstandingMinor,
 			@NotNull long overdueMinor, LocalDate nextDueDate, @NotNull int openInvoices, @NotNull boolean canPay) {

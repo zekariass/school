@@ -34,7 +34,7 @@ abstract class FeePaymentsTestSupport extends FeesTestSupport {
 	protected ControllableRateLimitStore rateLimits;
 
 	@Autowired
-	private CacheManager cacheManager;
+	protected CacheManager cacheManager;
 
 	@AfterEach
 	void resetPaymentDoubles() {

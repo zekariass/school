@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import createIntlProxy from "next-intl/middleware";
 import { routing } from "@/i18n/routing";
+import { isPaymentReturnPath } from "@/lib/payments/return-path";
 import { sanitizeNextPath } from "@/lib/safe-redirect";
 import { forwardedIdentityHeaders } from "@/lib/server/client-ip";
 import { CSP_HEADER, buildContentSecurityPolicy, createNonce, cspConfigFor } from "@/lib/server/csp";
@@ -22,7 +23,7 @@ const handleIntl = createIntlProxy(routing);
  * invited parent has no account yet (the invitation page and its Route Handlers sign them in).
  */
 const PROTECTED = new RegExp(
-  `^/(${routing.locales.join("|")})/(s|platform|schools|no-access|student-app|family|points|children)(/|$)`,
+  `^/(${routing.locales.join("|")})/(s|platform|schools|no-access|student-app|family|payments|points|children|tutor|tutor-directory)(/|$)`,
 );
 
 function signInRedirect(request: NextRequest, locale: string) {
@@ -60,6 +61,13 @@ export default async function proxy(request: NextRequest) {
 
 async function route(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // A payment provider sends the payer back with whatever it likes in the address: none of it is used or kept.
+  if (isPaymentReturnPath(pathname) && request.nextUrl.search) {
+    const url = request.nextUrl.clone();
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
   const match = PROTECTED.exec(pathname);
 
   // Not a protected page: locale negotiation and `/` -> `/{locale}` redirects only.

@@ -36,6 +36,10 @@ export function resolveDeepLink(
   // Portfolio links name only the item: the school comes from the notification itself, and the item page needs it.
   const portfolio = PORTFOLIO_ITEM.exec(base);
   if (portfolio) return context.schoolId && UUID.test(context.schoolId) ? `/portfolio/items/${context.schoolId}/${portfolio[1]}` : null;
+  // Collection links (`PORTFOLIO_COLLECTION_SUBMITTED`, `PORTFOLIO_COLLECTION_REVIEWED`) work the same way. Formal feedback
+  // (`PORTFOLIO_FEEDBACK`) uses the item's path above: the item page shows it.
+  const collection = PORTFOLIO_COLLECTION.exec(base);
+  if (collection) return context.schoolId && UUID.test(context.schoolId) ? `/portfolio/collections/${context.schoolId}/${collection[1]}` : null;
   // Assignment links (`NEW_ASSIGNMENT`, `ASSIGNMENT_RETURNED`, `ASSIGNMENT_DUE_SOON`) name only the assignment: the school comes
   // from the notification itself. The page works out who is looking (student, guardian, teacher).
   const assignment = ASSIGNMENT.exec(base);
@@ -47,6 +51,9 @@ export function resolveDeepLink(
   // user's run summary (`/s/{slug}/fees/runs/{id}`, which carries its slug). Both ids are checked as UUIDs.
   const invoice = FEE_INVOICE.exec(base);
   if (invoice) return `/family/fees/invoices/${invoice[1]}`;
+  // A guardian's receipt notice (`FEE_PAYMENT_RECEIVED`, `FEE_RECEIPT_ISSUED`): `/fees/receipts/{id}`, the id alone.
+  const receipt = FEE_RECEIPT.exec(base);
+  if (receipt) return `/family/fees/receipts/${receipt[1]}`;
   const feeRun = FEE_RUN.exec(base);
   if (feeRun) return `/s/${feeRun[1]}/fees/runs/${feeRun[2]}`;
   // Announcement links name only the announcement; the school comes from the notification (its `schoolId`, in `data` too).
@@ -72,6 +79,13 @@ export function resolveDeepLink(
     return slug && SLUG.test(slug) ? `/s/${slug}/timetable${dateQuery(safe)}` : null;
   }
   if (TIMETABLE_CLASS.test(base)) return `/family/timetable${dateQuery(safe)}`;
+  // `LESSON_PLAN_REVIEWED` names only the plan: the school's slug comes from the notification. The page shows what the person
+  // may see (a plan they may not read is "not found").
+  const lessonPlan = LESSON_PLAN.exec(base);
+  if (lessonPlan) {
+    const slug = context.schoolSlug;
+    return slug && SLUG.test(slug) ? `/s/${slug}/lesson-plans/${lessonPlan[1]}` : null;
+  }
   if (base === FEED_APPROVALS) {
     const slug = context.schoolSlug;
     return slug && SLUG.test(slug) ? `/s/${slug}/feed/approvals` : null;
@@ -87,7 +101,7 @@ export function deepLinkNeedsSchool(data: unknown): boolean {
   if (typeof data !== "object" || data === null) return false;
   const path = (data as { path?: unknown }).path;
   const base = typeof path === "string" ? (path.split(/[?#]/)[0] ?? "") : "";
-  return CLASS_INBOX.test(base) || base === FEED_APPROVALS || base === TIMETABLE;
+  return CLASS_INBOX.test(base) || base === FEED_APPROVALS || base === TIMETABLE || LESSON_PLAN.test(base);
 }
 
 interface MeSchools {
@@ -111,11 +125,14 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FEED_POST = /^\/feed\/posts\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEED_STORY = /^\/feed\/stories\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const PORTFOLIO_ITEM = /^\/portfolio\/items\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const PORTFOLIO_COLLECTION = /^\/portfolio\/collections\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const ASSIGNMENT = /^\/assignments\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const GRADES = "/grades";
 const FEE_INVOICE = /^\/fees\/invoices\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const FEE_RECEIPT = /^\/fees\/receipts\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEE_RUN = /^\/s\/([a-z0-9][a-z0-9-]*)\/fees\/runs\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEED_APPROVALS = "/feed/approvals";
+const LESSON_PLAN = /^\/lesson-plans\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const TIMETABLE = "/timetable";
 const TIMETABLE_CLASS = /^\/timetable\/classes\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CALENDAR = "/calendar";

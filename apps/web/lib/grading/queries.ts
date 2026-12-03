@@ -1,10 +1,17 @@
 import { getBrowserApi } from "@/lib/api-client";
-import { ensureOk, unwrap } from "@/lib/api-error";
+import { isProblemDetail } from "@school/api-client";
+import { ApiRequestError, ensureOk, retryAfterOf, unwrap } from "@/lib/api-error";
 import type {
+  AmendmentRequest,
   AssessmentCreate,
   AssessmentStatus,
   AssessmentUpdate,
   OverrideReason,
+  PeriodResultUpdate,
+  PlanChangeReason,
+  PlanRequest,
+  PlanUpdateRequest,
+  ReopenReason,
   ResultEntry,
   RubricRequest,
   SchemeRequest,
@@ -44,6 +51,14 @@ export const gk = {
   rubrics: (schoolId: string) => ["grading", schoolId, "rubrics"] as const,
   familyResults: (schoolId: string, studentId: string) => ["grading", schoolId, "family", studentId, "results"] as const,
   familyPeriods: (schoolId: string, studentId: string) => ["grading", schoolId, "family", studentId, "period-grades"] as const,
+  familyPeriodResults: (schoolId: string, studentId: string) => ["grading", schoolId, "family", studentId, "period-results"] as const,
+  plans: (schoolId: string, classId: string, subjectId: string, periodId: string) => ["grading", schoolId, "class", classId, "plans", subjectId, periodId] as const,
+  marklists: (schoolId: string, classId: string, subjectId: string, periodId: string) =>
+    ["grading", schoolId, "class", classId, "marklists", subjectId, periodId] as const,
+  marklist: (schoolId: string, classId: string, marklistId: string) => ["grading", schoolId, "class", classId, "marklist", marklistId] as const,
+  statistics: (schoolId: string, classId: string, marklistId: string) => ["grading", schoolId, "class", classId, "statistics", marklistId] as const,
+  amendments: (schoolId: string, classId: string, marklistId: string) => ["grading", schoolId, "class", classId, "amendments", marklistId] as const,
+  periodResults: (schoolId: string, classId: string, periodId: string) => ["grading", schoolId, "class", classId, "period-results", periodId] as const,
 };
 
 // --- reads -------------------------------------------------------------------------------------
@@ -246,3 +261,208 @@ export const updateRubric = async (schoolId: string, rubricId: string, body: Rub
 
 export const deleteRubric = async (schoolId: string, rubricId: string) =>
   ensureOk(await api().DELETE("/api/v1/schools/{schoolId}/grading/rubrics/{rubricId}", { params: { path: { schoolId, rubricId } } }));
+
+// --- assessment plans (M40) --------------------------------------------------------------------
+
+export const fetchPlans = async (schoolId: string, classId: string, subjectId: string, academicPeriodId: string) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/classes/{classId}/assessment-plans", {
+      params: { path: { schoolId, classId }, query: { subjectId, academicPeriodId } },
+    }),
+  );
+
+/** Creating carries an `Idempotency-Key` (the same while the same form is retried). */
+export const createPlan = async (schoolId: string, classId: string, body: PlanRequest, key: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/classes/{classId}/assessment-plans", {
+      params: { path: { schoolId, classId } },
+      headers: { "Idempotency-Key": key },
+      body,
+    }),
+  );
+
+export const updatePlan = async (schoolId: string, classId: string, planId: string, body: PlanUpdateRequest) =>
+  unwrap(
+    await api().PUT("/api/v1/schools/{schoolId}/classes/{classId}/assessment-plans/{planId}", {
+      params: { path: { schoolId, classId, planId } },
+      body,
+    }),
+  );
+
+export const activatePlan = async (schoolId: string, classId: string, planId: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/classes/{classId}/assessment-plans/{planId}/activate", {
+      params: { path: { schoolId, classId, planId } },
+    }),
+  );
+
+export const deletePlan = async (schoolId: string, classId: string, planId: string) =>
+  ensureOk(await api().DELETE("/api/v1/schools/{schoolId}/classes/{classId}/assessment-plans/{planId}", { params: { path: { schoolId, classId, planId } } }));
+
+/** Puts an assessment into a component of its subject's plan, or takes it out (no `componentId`). */
+export const putAssessmentComponent = async (schoolId: string, classId: string, assessmentId: string, componentId: string | undefined, reasonCode?: PlanChangeReason) =>
+  unwrap(
+    await api().PUT("/api/v1/schools/{schoolId}/classes/{classId}/assessments/{assessmentId}/component", {
+      params: { path: { schoolId, classId, assessmentId } },
+      body: { ...(componentId ? { componentId } : {}), ...(reasonCode ? { reasonCode } : {}) },
+    }),
+  );
+
+// --- marklists ---------------------------------------------------------------------------------
+
+export const fetchMarklists = async (schoolId: string, classId: string, subjectId: string, academicPeriodId: string) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/classes/{classId}/marklists", {
+      params: { path: { schoolId, classId }, query: { subjectId, academicPeriodId } },
+    }),
+  );
+
+export const fetchMarklist = async (schoolId: string, classId: string, marklistId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}", { params: { path: { schoolId, classId, marklistId } } }));
+
+export const openMarklist = async (schoolId: string, classId: string, subjectId: string, academicPeriodId: string, key: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/classes/{classId}/marklists", {
+      params: { path: { schoolId, classId } },
+      headers: { "Idempotency-Key": key },
+      body: { subjectId, academicPeriodId },
+    }),
+  );
+
+export type MarklistStep = "submit" | "approve" | "publish";
+
+export async function stepMarklist(schoolId: string, classId: string, marklistId: string, step: MarklistStep) {
+  const params = { path: { schoolId, classId, marklistId } };
+  switch (step) {
+    case "submit":
+      return unwrap(await api().POST("/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/submit", { params }));
+    case "approve":
+      return unwrap(await api().POST("/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/approve", { params }));
+    case "publish":
+      return unwrap(await api().POST("/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/publish", { params }));
+  }
+}
+
+export const reopenMarklist = async (schoolId: string, classId: string, marklistId: string, reasonCode: ReopenReason) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/reopen", {
+      params: { path: { schoolId, classId, marklistId } },
+      body: { reasonCode },
+    }),
+  );
+
+export const unpublishMarklist = async (schoolId: string, classId: string, marklistId: string, reasonCode: UnpublishReason) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/unpublish", {
+      params: { path: { schoolId, classId, marklistId } },
+      body: { reasonCode },
+    }),
+  );
+
+export const fetchStatistics = async (schoolId: string, classId: string, marklistId: string) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/statistics", {
+      params: { path: { schoolId, classId, marklistId } },
+    }),
+  );
+
+// --- amendments --------------------------------------------------------------------------------
+
+export const fetchAmendments = async (schoolId: string, classId: string, marklistId: string) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/amendments", {
+      params: { path: { schoolId, classId, marklistId } },
+    }),
+  );
+
+export const requestAmendment = async (schoolId: string, classId: string, marklistId: string, body: AmendmentRequest, key: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/amendments", {
+      params: { path: { schoolId, classId, marklistId } },
+      headers: { "Idempotency-Key": key },
+      body,
+    }),
+  );
+
+export async function decideAmendment(schoolId: string, classId: string, marklistId: string, amendmentId: string, decision: "approve" | "reject") {
+  const params = { path: { schoolId, classId, marklistId, amendmentId } };
+  return decision === "approve"
+    ? unwrap(await api().POST("/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/amendments/{amendmentId}/approve", { params }))
+    : unwrap(await api().POST("/api/v1/schools/{schoolId}/classes/{classId}/marklists/{marklistId}/amendments/{amendmentId}/reject", { params }));
+}
+
+// --- period results ----------------------------------------------------------------------------
+
+export const fetchPeriodResults = async (schoolId: string, classId: string, academicPeriodId: string) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/classes/{classId}/period-results", {
+      params: { path: { schoolId, classId }, query: { academicPeriodId } },
+    }),
+  );
+
+export const computePeriodResults = async (schoolId: string, classId: string, academicPeriodId: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/classes/{classId}/period-results/compute", {
+      params: { path: { schoolId, classId } },
+      body: { academicPeriodId },
+    }),
+  );
+
+export const publishPeriodResults = async (schoolId: string, classId: string, academicPeriodId: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/classes/{classId}/period-results/publish", {
+      params: { path: { schoolId, classId } },
+      body: { academicPeriodId },
+    }),
+  );
+
+export const unpublishPeriodResults = async (schoolId: string, classId: string, academicPeriodId: string, reasonCode: UnpublishReason) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/classes/{classId}/period-results/unpublish", {
+      params: { path: { schoolId, classId } },
+      body: { academicPeriodId, reasonCode },
+    }),
+  );
+
+export const updatePeriodResult = async (schoolId: string, classId: string, resultId: string, body: PeriodResultUpdate) =>
+  unwrap(
+    await api().PUT("/api/v1/schools/{schoolId}/classes/{classId}/period-results/{resultId}", {
+      params: { path: { schoolId, classId, resultId } },
+      body,
+    }),
+  );
+
+/** A family reads the published period results of one child (a student reads their own: no `studentId`). */
+export const fetchFamilyPeriodResults = async (schoolId: string, studentId: string | undefined) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/grading/period-results", { params: { path: { schoolId }, query: { studentId } } }));
+
+// --- CSV exports (audited and rate limited by the API) -----------------------------------------
+
+/**
+ * One CSV download through the BFF: the browser never holds a token, `no-store` because the file is per user and audited.
+ * A refusal throws `ApiRequestError` with the API's problem and, for 429, the `Retry-After` seconds.
+ */
+async function downloadCsv(path: string): Promise<Blob> {
+  const response = await fetch(`${window.location.origin}/api/bff/api/v1${path}`, {
+    cache: "no-store",
+    headers: { Accept: "text/csv, application/problem+json", "Accept-Language": document.documentElement.lang || "en" },
+  });
+  if (!response.ok) {
+    let problem: unknown;
+    try {
+      problem = await response.json();
+    } catch {
+      problem = undefined;
+    }
+    throw new ApiRequestError(response.status, isProblemDetail(problem) ? problem : undefined, retryAfterOf(response));
+  }
+  return response.blob();
+}
+
+const classPath = (schoolId: string, classId: string) => `/schools/${encodeURIComponent(schoolId)}/classes/${encodeURIComponent(classId)}`;
+
+export const downloadMarklistCsv = (schoolId: string, classId: string, marklistId: string) =>
+  downloadCsv(`${classPath(schoolId, classId)}/marklists/${encodeURIComponent(marklistId)}/report.csv`);
+
+export const downloadPeriodResultsCsv = (schoolId: string, classId: string, academicPeriodId: string) =>
+  downloadCsv(`${classPath(schoolId, classId)}/period-results/report.csv?academicPeriodId=${encodeURIComponent(academicPeriodId)}`);

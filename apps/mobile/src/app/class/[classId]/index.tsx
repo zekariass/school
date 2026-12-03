@@ -18,6 +18,7 @@ import { canEditRoster, teacherNames } from '@/lib/people/classes';
 import { useClassDetail, useClassTeachers, useMyClass, useRoster } from '@/lib/people/queries';
 import { useAttentionOperations } from '@/lib/sync/runtime';
 import { useAssignmentsAvailable } from '@/lib/assignments/queries';
+import { useCanGradeClass } from '@/lib/grading/queries';
 import { useTimetableCapabilities } from '@/lib/timetable/queries';
 import { isRollOp } from '@/lib/sync/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -34,6 +35,7 @@ export default function ClassDetail() {
   const roster = useRoster(schoolId, classId);
   const timetable = useTimetableCapabilities(schoolId);
   const assignmentsOn = useAssignmentsAvailable(schoolId && classId ? { schoolId, classId } : null);
+  const marksOn = useCanGradeClass(schoolId && classId ? { schoolId, classId } : null);
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   const attentionCount = useAttentionOperations().filter((op) => isRollOp(op) && op.classId === classId).length;
@@ -137,6 +139,19 @@ export default function ClassDetail() {
                           icon: { ios: 'checklist', android: 'assignment' } as const,
                           tone: 'info' as const,
                           onPress: () => router.push({ pathname: '/assignments/class/[classId]', params: { classId: cls.id, schoolId: cls.schoolId } }),
+                        },
+                      ]
+                    : []),
+                  // The class's marks: only after the API answered the assessment list for this person, so a school without
+                  // grading, an assistant and a class the person does not grade show no tile.
+                  ...(marksOn
+                    ? [
+                        {
+                          key: 'marks',
+                          label: t('mobile.grading.teacher.open'),
+                          icon: { ios: 'graduationcap', android: 'school' } as const,
+                          tone: 'success' as const,
+                          onPress: () => router.push({ pathname: '/grading/class/[classId]', params: { classId: cls.id, schoolId: cls.schoolId } }),
                         },
                       ]
                     : []),

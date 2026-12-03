@@ -45,12 +45,13 @@ export function VisibilityBadge({ visibility, className }: { visibility: Portfol
   );
 }
 
-export function FeaturedBadge() {
+/** `scope` SCHOOL says the item is featured for the whole school's showcase; a class feature reads as before. */
+export function FeaturedBadge({ scope }: { scope?: "CLASS" | "SCHOOL" }) {
   const t = useTranslations("school.portfolio.card");
   return (
     <Badge variant="secondary" data-testid="portfolio-featured">
       <StarIcon aria-hidden />
-      {t("featured")}
+      {t(scope === "SCHOOL" ? "featuredSchool" : "featured")}
     </Badge>
   );
 }

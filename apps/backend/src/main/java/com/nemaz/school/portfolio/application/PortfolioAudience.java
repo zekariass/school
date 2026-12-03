@@ -41,7 +41,8 @@ import org.springframework.transaction.annotation.Transactional;
  * <li>for APPROVED items only, by <em>effective</em> visibility (the lower of the item's and the school cap): GUARDIANS and up
  * the student's own guardians (ACTIVE link, not custody-restricted, {@code can_view_academics}, the student ACTIVE in the
  * school); CLASS and up the ACTIVE students and teachers of the item's class while the student is still ACTIVE in it; SCHOOL the
- * ACTIVE students and staff of the school.</li>
+ * ACTIVE students and staff of the school. Both CLASS and SCHOOL also need {@link #presentedAuthor}: the work of a student who is
+ * no longer ACTIVE in the school is not shown to classmates or the school unless the school includes it (rule book P4.9).</li>
  * </ul>
  */
 @Component
@@ -143,17 +144,36 @@ public class PortfolioAudience {
 				+ " and not pa_g.custody_restricted and pa_g.can_view_academics)";
 	}
 
+	/**
+	 * True for the rows {@code i} whose work may still be presented to the class or school audience (rule book P4.9): the student is
+	 * an ACTIVE student of the item's school (withdrawn, transferred, graduated, suspended and pending students are not), or the
+	 * school turned {@code portfolio.showcase.include_withdrawn} on. Part of {@link #viewable} for the CLASS and SCHOOL audiences, and
+	 * the condition of the galleries and showcases for everybody, reviewers included. The setting is read on every request; a
+	 * school that is not in {@code schoolIds} counts as not including (the restrictive choice).
+	 */
+	SqlFragment presentedAuthor(Collection<UUID> schoolIds, String i) {
+		String enrolled = "exists (select 1 from school_students pa_a where pa_a.school_id = " + i + ".school_id and pa_a.student_id = "
+				+ i + ".student_id and pa_a.status = 'ACTIVE')";
+		List<UUID> including = schoolIds.stream().distinct().filter(this.settings::includeWithdrawn).toList();
+		if (including.isEmpty()) {
+			return new SqlFragment(enrolled, Map.of());
+		}
+		return new SqlFragment("(" + i + ".school_id in (:pa_aw_schools) or " + enrolled + ")", Map.of("pa_aw_schools", including));
+	}
+
 	/** True for the rows {@code i} the user may see, for the schools in {@code schoolIds} (the school cap is read for each). */
 	SqlFragment viewable(CurrentUser user, String i, Collection<UUID> schoolIds) {
 		SqlFragment oversight = oversight(user, i);
 		SqlFragment teachers = classReviewers(user, i);
 		SqlFragment rank = effectiveRank(schoolIds, i);
 		SqlFragment roster = this.classes.rosterVisibleClasses(user, "pa_rc");
+		SqlFragment presented = presentedAuthor(schoolIds, i);
 		Map<String, Object> params = new HashMap<>();
 		params.putAll(oversight.params());
 		params.putAll(teachers.params());
 		params.putAll(rank.params());
 		params.putAll(roster.params());
+		params.putAll(presented.params());
 		params.put("pa_user", user.userId());
 		String self = "(" + i + ".student_id = :pa_user and exists (select 1 from school_students pa_s where pa_s.school_id = " + i
 				+ ".school_id and pa_s.student_id = :pa_user and pa_s.status = 'ACTIVE'))";
@@ -164,11 +184,13 @@ public class PortfolioAudience {
 		String inSchool = "(" + rank.sql() + " >= 3 and (exists (select 1 from school_students pa_ms where pa_ms.school_id = " + i
 				+ ".school_id and pa_ms.student_id = :pa_user and pa_ms.status = 'ACTIVE') or exists (select 1 from school_staff"
 				+ " pa_mt where pa_mt.school_id = " + i + ".school_id and pa_mt.user_id = :pa_user and pa_mt.status = 'ACTIVE')))";
+		// the audiences wider than the family: only for a student who is still enrolled, or whose school keeps the work (P4.9)
+		String beyondFamily = "(" + presented.sql() + " and (" + inClass + " or " + inSchool + "))";
 		// an item taken down by a moderation case (U-27) is read by its creator only: the moderators read it through the case
 		String sql = i + ".deleted_at is null and (" + i + ".moderation_hidden_at is null or " + i + ".created_by = :pa_user) and (("
 				+ i + ".status <> 'DRAFT' and " + oversight.sql() + ") or (" + schoolActive(i)
 				+ " and (" + self + " or (" + i + ".status <> 'DRAFT' and " + teachers.sql() + ") or (" + i
-				+ ".status = 'APPROVED' and (" + guardian + " or " + inClass + " or " + inSchool + ")))))";
+				+ ".status = 'APPROVED' and (" + guardian + " or " + beyondFamily + ")))))";
 		return new SqlFragment(sql, params);
 	}
 

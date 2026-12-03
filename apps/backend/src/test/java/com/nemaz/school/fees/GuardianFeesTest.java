@@ -51,7 +51,8 @@ class GuardianFeesTest extends FeesTestSupport {
 		assertThat(balances.get(0).get("outstandingMinor").asLong()).isEqualTo(90_000L);
 		assertThat(balances.get(0).get("overdueMinor").asLong()).isZero();
 		assertThat(balances.get(0).get("openInvoices").asInt()).isEqualTo(1);
-		assertThat(balances.get(0).get("canPay").asBoolean()).isTrue();
+		// the school has no online payments: nothing to offer, whatever the guardian's flag says (FeeOnlinePaymentTest: with them)
+		assertThat(balances.get(0).get("canPay").asBoolean()).isFalse();
 		JsonNode list = get("/api/v1/me/fees/invoices", w.mother());
 		assertThat(list.get("items")).hasSize(1);
 		assertThat(list.get("items").get(0).get("id").asString()).isEqualTo(w.invoiceAbel().toString());
@@ -105,9 +106,10 @@ class GuardianFeesTest extends FeesTestSupport {
 		assertThat(statusOf(HttpMethod.GET, "/api/v1/me/fees/invoices/" + w.invoiceAbel(), w.mother(), null)).isEqualTo(404);
 		this.jdbc.update("update student_guardians set custody_restricted = false where guardian_id = ?", w.mother().userId());
 		assertThat(get("/api/v1/me/fees/invoices", w.mother()).get("items")).hasSize(1);
-		// can_pay_fees is only a flag of the screen for now: it changes canPay, not what is seen
+		// can_pay_fees does not change what is seen
 		this.jdbc.update("update student_guardians set can_pay_fees = false where guardian_id = ?", w.mother().userId());
 		assertThat(get("/api/v1/me/fees/balances", w.mother()).get(0).get("canPay").asBoolean()).isFalse();
+		assertThat(get("/api/v1/me/fees/invoices", w.mother()).get("items")).hasSize(1);
 	}
 
 	@Test
