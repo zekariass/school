@@ -372,6 +372,7 @@ The owner asked whether the design covers timetables, fee management with online
 | D50 | Is rank printed on the transcript when a school hides ranks on screen? | **Yes (owner, 3 December 2026).** |
 | D51 | Is a police clearance mandatory for tutors? | **Configurable per country by a platform administrator (owner, 3 December 2026).** Optional as seeded |
 | D52 | Which lesson-plan format does M39 use? | **A generic sample, held as data, until an official format is available (owner, 3 December 2026).** It is not presented as official |
+| D53 | Web first or phone first? | **Phone first for families (owner, 7 December 2026).** Most families have a phone and no computer, so every feature a parent or a student needs must also work in the phone app and is tested there first; administrators and staff work that needs a large screen stay on the website. Order: fees, paying and receipts, then report cards and transcripts, then exams, then portfolio and library (`Implementation_Plan.md` B2b) |
 
 **Open items for the owner**
 1. The official **Ministry of Education lesson-plan and report-card formats** (D28, D27), and whether the Ethiopian grading bands and promotion rules are national or per school.
