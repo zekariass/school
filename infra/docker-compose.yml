@@ -73,7 +73,7 @@ services:
   # RAM. Loopback only: the backend runs on the host here, so it reaches clamd on 127.0.0.1:3350 (the deployed kit publishes no port).
   # The image is published for linux/amd64 only: on Apple Silicon it runs emulated (slow, fine for a test file).
   clamav:
-    image: clamav/clamav:1.4
+    image: clamav/clamav:1.5
     platform: linux/amd64
     profiles: ["scan"]
     environment:
