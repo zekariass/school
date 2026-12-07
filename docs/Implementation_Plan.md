@@ -374,6 +374,49 @@ CI (`scripts/ci/check-migrations-immutable.sh`) accepts a new migration only if 
 
 **Track and ports:** a new track **T7 Phone parity**: API 8360–8369, web 3360–3369, Metro 8140–8144, databases `school_t7_*`. Branches `m<n>-mobile/<name>`; one lane per slice; a lane never runs its Metro on 8081 (the coordinator's).
 
+## B2c. Assignments: group work and individual deadlines (M17c, owner request of 7 December 2026)
+
+**Request (owner, 7 December 2026).** Two additions to assignments (M17a, merged), to be built next:
+1. **Group assignments:** a team of students hands in one piece of work together.
+2. **Individual deadlines (extensions):** the teacher must be able to **set and edit the deadline of one student or of one group** on their own, before or after the assignment is published, without changing it for the rest of the class.
+
+Not part of this request (kept as an optional follow-up, owner to say): sending one assignment to several classes at once ("send to all my classes").
+
+**Why it needs design.** Both change who owns a hand-in and which deadline applies, and the deadline is used by the late rule, the calendar, the reminders and the notifications. Children's data is involved (who is in which group), so the most restrictive choice applies wherever the rule book is silent.
+
+### Requirements
+
+**Groups**
+- A teacher who may set the assignment (the class's lead and co-teachers, or the subject teacher for their own subject) creates **groups of the class's active students** for that assignment: a name (a label such as "Team 1", never a free text about a child), the members, at most one group per student per assignment.
+- A group assignment has **one shared hand-in per group**: any member may add or edit text and files until the deadline; the teacher returns it with one piece of feedback for the group. The hand-in records **who contributed which version** (member id and time) so a teacher can see who did what.
+- Marks: **one mark for the group by default**, with the option to **adjust a member's mark individually** (the grading link of M18 must receive one result per student, whatever the teacher chose).
+- A student sees their own group, its members' display names and the shared hand-in. A guardian sees their own child's group name and the shared hand-in status, **never the other members' names** (to confirm, see the questions below).
+- A student added to or removed from a group after publishing: allowed until the first hand-in exists; afterwards only the teacher, with the history kept.
+
+**Individual deadlines**
+- The teacher sets, edits and removes an **extension for one student or one group**: a new due date and, when the assignment allows late work, a new "late until" date. A reason code from a short list (illness, absence, support needs, technical problem, other), never free text about the child.
+- The **effective deadline** of a student (or of a group) is: their own extension if there is one, otherwise the assignment's. Everything that uses a deadline reads **one function** for it: the late rule when a hand-in is made, the "due" state shown to the student, the calendar source (a student sees their own date), the reminders and the guardian view.
+- Allowed **before and after** publishing and **after the original deadline has passed** (an extension may reopen a missed hand-in for that student or group only). Every change is recorded: who, when, old value, new value, reason code.
+- Notifications: the student (or the group's members) and their guardians are told once that their deadline changed, with the school's name only (no assignment text, no reason).
+- A classmate never learns that someone has an extension (not in any list, count or calendar).
+
+### Design notes for the slice
+
+- **Backend (`assignments` module).** New tables for the groups of an assignment, their members, and the deadline extensions (a student or a group, one live extension each, append-only history in the audit and a small `…_history` table), with composite foreign keys that keep school and class consistent. A submission gains an owner kind (student or group). Keep **one SQL predicate** for "who may see this assignment or hand-in" (`AssignmentAudience`) and extend it for group members; the media policies use the same predicate. The effective deadline is one SQL expression or one component used by every reader. Tests: allow and deny per persona (another student, a classmate outside the group, a guardian of a member, another teacher of the class, another school), the effective deadline in every place that uses it, an extension after the original deadline, a member added after a hand-in, no leak of names, reasons or marks in audit rows, events, notifications and logs (a `NoTextLeak` test with its own canaries), sync of offline hand-ins (the offline operation carries the group id, not a name), threat-model rows (next free T-3xx range), authorization-matrix cases, data governance hooks (export and erasure of a student's group membership and extension history).
+- **Web.** The teacher: create and edit groups (a picker over the class roster), the extension dialog per student or per group on the assignment page, the group hand-in review. The student: the group hand-in screen, the effective deadline.
+- **Phone.** Student and parent first (B2b): the group hand-in screen, the effective deadline everywhere a due date is shown. The teacher's extension dialog on the phone is part of the same slice (a teacher often handles an extension from the phone).
+- **Order.** Backend first (merged alone, carries a migration), then web and phone in parallel. Model: Sonnet, effort high. Because it changes how a child's work and deadlines are read, the coordinator reviews the predicate and the effective-deadline function line by line before the merge.
+
+### Owner decisions (7 December 2026: "use defaults"; "send to all my classes" not needed for now)
+
+1. **Who forms the groups?** **The teacher only.**
+2. **Group size.** At most **6** members, a setting per school.
+3. **Marks.** **One group mark, adjustable per member.**
+4. **Who may hand in?** **Any member**, with the contributor history.
+5. **Do members see each other's names?** **Yes inside the group; guardians see only their own child.**
+6. **Extension reasons.** The short list of codes above, shown to the teacher only.
+7. **"Send to all my classes".** **Not needed for now** (not part of M17c).
+
 ## B3. Owner decisions needed, and by when
 
 | Decision | Needed before | Where it is described |
