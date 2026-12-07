@@ -407,15 +407,15 @@ Not part of this request (kept as an optional follow-up, owner to say): sending 
 - **Phone.** Student and parent first (B2b): the group hand-in screen, the effective deadline everywhere a due date is shown. The teacher's extension dialog on the phone is part of the same slice (a teacher often handles an extension from the phone).
 - **Order.** Backend first (merged alone, carries a migration), then web and phone in parallel. Model: Sonnet, effort high. Because it changes how a child's work and deadlines are read, the coordinator reviews the predicate and the effective-deadline function line by line before the merge.
 
-### Questions for the owner (the defaults are the most restrictive choice)
+### Owner decisions (7 December 2026: "use defaults"; "send to all my classes" not needed for now)
 
-1. **Who forms the groups?** Default: **the teacher only.** Alternative: students may pick a team, within a limit the teacher sets.
-2. **Group size.** Default: at most **6** members, a setting per school.
-3. **Marks.** Default: **one group mark, adjustable per member** (as above). Alternative: always one mark for all.
-4. **Who may hand in?** Default: **any member**, with the contributor history. Alternative: a team leader chosen by the teacher.
-5. **Do members see each other's names?** Default: **yes inside the group; guardians see only their own child.**
-6. **Extension reasons.** Default: the short list of codes above, shown to the teacher only.
-7. **"Send to all my classes".** Not requested; say if you want it added to this milestone.
+1. **Who forms the groups?** **The teacher only.**
+2. **Group size.** At most **6** members, a setting per school.
+3. **Marks.** **One group mark, adjustable per member.**
+4. **Who may hand in?** **Any member**, with the contributor history.
+5. **Do members see each other's names?** **Yes inside the group; guardians see only their own child.**
+6. **Extension reasons.** The short list of codes above, shown to the teacher only.
+7. **"Send to all my classes".** **Not needed for now** (not part of M17c).
 
 ## B3. Owner decisions needed, and by when
 
