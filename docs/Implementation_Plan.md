@@ -344,6 +344,36 @@ CI (`scripts/ci/check-migrations-immutable.sh`) accepts a new migration only if 
 
 > You are the agent of track **T<n> <name>**, lane **<k>** (the milestone or slice you were given). Read `CLAUDE.md` fully, then `docs/Implementation_Plan.md` parts A and **B2a**, then your milestone's section in part D and the as-built notes it builds on. Work in your own worktree and ports (B2a), on one slice at a time, in the order of your lane. If you are a web or mobile slice, start only from the merged backend slice of your milestone (or its open branch, B2a level 3) and never edit the generated client by hand. Everything you build ships **off** (feature flag, entitlement, permissions). Number your migration in merge order and keep it descriptive. Do not edit part B of the plan or `CLAUDE.md`: write `docs/as-built/M<n><slice>.md` and the module README. Run `npm run lint typecheck test` (or the filtered commands) and the backend checks of A3 step 8 before the PR, and describe in the PR what you built, what you did not, the decisions you made and how you verified it. If a dependency has not merged, stop that step and say so instead of working around it.
 
+## B2b. Phone parity for families (owner decision D53, 7 December 2026)
+
+**Why.** Most families in the pilot market have a phone and no computer. Until now each milestone was built on the web first. **Every feature a parent or a student needs must therefore also work in the phone app**, and the phone is the first place such a feature is tested. The website stays the place for administrators and for staff work that needs a large screen (setup, the platform console, bulk work).
+
+**Rules for every phone slice (in addition to the mobile conventions of `CLAUDE.md`):**
+1. The backend already exists: a phone slice is screens only. A missing endpoint or flag is reported to the coordinator as an API gap, never built inside the slice.
+2. **Low data first:** thumbnails and small renditions in lists, the data-saver rules (`lib/data-saver`), no prefetch of large files, every list paged. A parent on a slow, expensive connection must be able to finish the task.
+3. **Fails safely:** a dropped connection never causes a double action. Money screens never claim success from the device: they ask the server (the web return page of M31b is the model).
+4. **Children's data stays in memory only** (a private query root wired into `lib/query/persistence.ts`, tested), nothing in routes but ids, English fallback and plural-free messages.
+5. Done means: unit tests and a pass in the iOS simulator on the preview school (`npm run seed:local`, then switch the features on for it), written down in the as-built note with what was **not** checked on a real device.
+
+**Ready queue, in this order** (each is one lane, Sonnet, effort high; at most four lanes at once, B2a):
+
+| # | Lane | Scope (screens only) | Needs | Review |
+|---|---|---|---|---|
+| 1 | **M31b mobile: fees, paying, receipts** (parent) | Children's balances, invoices and instalments, "Pay online" only when the API says `canPay`, hand-off to the provider's hosted page in the in-app browser and the return (the server confirms), receipts list and detail, receipt notification links | M31a, M31b, M22b, #179 | **Opus review before merge** (money). The web return page is `/payments/return`: the app needs its own way back (a deep link), to be settled in the slice |
+| 2 | **M41 mobile: report cards and transcripts** (parent, student) | List of issued documents per child, download and share the PDF, request a transcript, status of a request | M41 | Opus review of the access path (PDF reads are audited) |
+| 3 | **M42 mobile: taking an exam** (student) | Exam list, access code, one page at a time, autosave with the sequence number, the server's clock, device key kept in secure storage, signals (focus lost, offline), hand in, release of answers when the API allows | M42, #176 (quiz screens as the base) | **Opus review before merge** (answer secrecy: the paper is never persisted and lives only on its screen) |
+| 4 | **M20 mobile and M19 mobile: portfolio collections, feedback, showcases; library** | Student collection builder (small), feedback read, family view of approved collections, class and school showcases; library browse and open | M20, M20-web, M19 | Sonnet |
+| 5 | M18 follow-ups on the phone | Guardian quiz view, objective tags per question, a "quiz given" notification (needs a small backend change: report it) | M18b | Sonnet |
+| 6 | M25/M26 mobile: tutor directory (parent) | Search and read profiles; **no inquiry** (M27) | M26 | Sonnet; later |
+
+**Not on the phone, on purpose:** school setup, rosters and imports, the platform console, fee structures and invoicing runs, curriculum and lesson-plan authoring (staff work on a large screen). A teacher's phone covers what happens in the classroom: attendance, points, marks, feed, messages, the timetable.
+
+**Small items for the same session** (each its own PR, Sonnet unless marked): the endpoint and screen to record a school's address (region, woreda, zone) that the transcript prints (**without it a real transcript prints empty lines**); the web page the transcript QR code opens (`/{locale}/verify/{token}`) and its phone counterpart; calibrating the data-only transcript print against a blank form; the list of signed-in web pages without silent session renewal (`proxy.ts`); the route-size check that passes without comparing anything when run from a worktree (`apps/web/scripts/route-sizes.mjs`).
+
+**Opus work waiting for an Opus session** (money, D46 and D47): paying out to schools from the platform's merchant account (first confirm the provider's terms or split settlement), and applying or returning a family's credit. Both need the owner's settlement answers (B3).
+
+**Track and ports:** a new track **T7 Phone parity**: API 8360–8369, web 3360–3369, Metro 8140–8144, databases `school_t7_*`. Branches `m<n>-mobile/<name>`; one lane per slice; a lane never runs its Metro on 8081 (the coordinator's).
+
 ## B3. Owner decisions needed, and by when
 
 | Decision | Needed before | Where it is described |
@@ -361,6 +391,7 @@ CI (`scripts/ci/check-migrations-immutable.sh`) accepts a new migration only if 
 | Tutor listing price and trial; legal view on a public directory of tutors for children; tutor terms | Step 17 (M27) | Spec_Review open items 4–5 |
 | Whether to bring fees forward (steps 15–16 before Phase 2) | After step 10 | D16, D37 |
 | ✅ **Decided (owner, 2 December 2026, "as recommended"):** the lane revision of B2a: the lane budget is four, the ready queue order stands, **M21a starts early** (when the session is on Opus), and **M22a is approved** (see B2a, what is not parallel) | — | B2a |
+| ✅ **Decided (owner, 7 December 2026, D53):** phone parity for families comes first: every feature a parent or student needs must work in the phone app (B2b). Order: fees and receipts, report cards, exams, then portfolio and library | — | B2b |
 
 ---
 
