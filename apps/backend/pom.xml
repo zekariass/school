@@ -18,9 +18,9 @@
 		<spring-modulith.version>2.2.0</spring-modulith.version>
 		<springdoc.version>3.2.1</springdoc.version>
 		<shedlock.version>7.12.0</shedlock.version>
-		<libphonenumber.version>9.0.44</libphonenumber.version>
+		<libphonenumber.version>9.0.45</libphonenumber.version>
 		<bouncycastle.version>1.87</bouncycastle.version>
-		<awssdk.version>2.59.11</awssdk.version>
+		<awssdk.version>2.59.16</awssdk.version>
 		<twelvemonkeys.version>3.15.3</twelvemonkeys.version>
 		<pdfbox.version>3.0.8</pdfbox.version>
 		<!-- t1 report cards (M41): the verification QR (Apache-2.0, pure Java) -->
@@ -28,7 +28,7 @@
 		<commons-imaging.version>1.0.0-alpha6</commons-imaging.version>
 		<poi.version>6.0.0</poi.version>
 		<commons-csv.version>1.14.1</commons-csv.version>
-		<sentry.version>8.66.0</sentry.version>
+		<sentry.version>8.67.0</sentry.version>
 	</properties>
 	<dependencyManagement>
 		<dependencies>
