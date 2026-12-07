@@ -330,7 +330,7 @@ services:
   # root and drops to the clamav user itself, and writes its configuration at start, so the filesystem is not read-only; capabilities
   # are limited to what that needs.
   clamav:
-    image: clamav/clamav:1.4
+    image: clamav/clamav:1.5
     profiles: ["scan"]
     restart: unless-stopped
     security_opt:
