@@ -121,6 +121,8 @@ describe("resolveDeepLink", () => {
 
     it("opens a guardian's receipt, by a strict id only", () => {
       expect(resolveDeepLink({ path: `/fees/receipts/${id}` })).toBe(`/family/fees/receipts/${id}`);
+      expect(resolveDeepLink({ path: `/fees/credits/${id}` })).toBe(`/family/fees/credits/${id}`);
+      expect(resolveDeepLink({ path: "/fees/credits/not-an-id" })).not.toContain("/family/");
       expect(resolveDeepLink({ path: "/fees/receipts/not-an-id" })).not.toContain("/family/");
     });
 

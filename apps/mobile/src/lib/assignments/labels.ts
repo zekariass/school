@@ -2,7 +2,7 @@
  * Catalog keys by enum value. Written out (not built with a template string) so the type checker verifies the shape and a test
  * checks that every key exists in `mobile.assignments.*` in en and am.
  */
-import type { AssignmentStatus, AssignmentType } from './types';
+import type { AssignmentStatus, AssignmentType, Contribution, ExtensionReason } from './types';
 import type { RosterState } from './model';
 import type { HandInStage } from './outbox';
 
@@ -84,3 +84,23 @@ export function failureText(problem: { code?: string | undefined; detail?: strin
   if (detail) return { kind: 'detail', text: detail };
   return { kind: 'key', key: 'mobile.assignments.outbox.failed' };
 }
+
+export const REASON_LABEL = {
+  ILLNESS: 'mobile.assignments.extension.reason.illness',
+  ABSENCE: 'mobile.assignments.extension.reason.absence',
+  SUPPORT_NEEDS: 'mobile.assignments.extension.reason.supportNeeds',
+  TECHNICAL_PROBLEM: 'mobile.assignments.extension.reason.technical',
+  OTHER: 'mobile.assignments.extension.reason.other',
+} as const satisfies Record<ExtensionReason, string>;
+
+export const QUICK_LABEL = {
+  1: 'mobile.assignments.extension.plusDay',
+  3: 'mobile.assignments.extension.plusThreeDays',
+  7: 'mobile.assignments.extension.plusWeek',
+} as const;
+
+export const CONTRIBUTION_LABEL = {
+  CREATE: 'mobile.assignments.team.started',
+  EDIT: 'mobile.assignments.team.changed',
+  SUBMIT: 'mobile.assignments.team.handedIn',
+} as const satisfies Record<Contribution['action'], string>;

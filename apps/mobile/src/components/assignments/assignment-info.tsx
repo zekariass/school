@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import type { ShownDeadline } from '@/lib/assignments/deadline';
 import { STATUS_LABEL, TYPE_LABEL } from '@/lib/assignments/labels';
 import type { Assignment } from '@/lib/assignments/types';
 import { useFormatInstant } from '@/lib/calendar/use-format-instant';
@@ -15,7 +16,16 @@ import { FilesView } from './files-view';
  * What was set: the title, the kind of work, the deadline on the school's clock, the late-work rule as the API sent it, the
  * instructions (plain text, no links) and the teacher's files. Whether work is accepted now is the API's `acceptingSubmissions`.
  */
-export function AssignmentInfo({ assignment, showStatus = false }: { assignment: Assignment; showStatus?: boolean }) {
+export function AssignmentInfo({
+  assignment,
+  deadline,
+  showStatus = false,
+}: {
+  assignment: Assignment;
+  /** The date that applies to who is looking (`shownDeadline`); null says nothing about a date. */
+  deadline: ShownDeadline | null;
+  showStatus?: boolean;
+}) {
   const t = useTranslations();
   const { spacing } = useAppTheme();
   const formatInstant = useFormatInstant(usePlaceOfSchool(assignment.schoolId)?.timeZone);
@@ -25,16 +35,22 @@ export function AssignmentInfo({ assignment, showStatus = false }: { assignment:
       <Text variant="caption">
         {[assignment.className, t(TYPE_LABEL[assignment.assignmentType]), assignment.subjectName, showStatus ? t(STATUS_LABEL[assignment.status]) : null].filter(Boolean).join(' · ')}
       </Text>
-      <Text>{assignment.dueAt ? t('mobile.assignments.dueOn', { when: formatInstant(assignment.dueAt) }) : t('mobile.assignments.noDue')}</Text>
-      {assignment.dueAt ? (
+      {deadline ? <Text>{deadline.dueAt ? t('mobile.assignments.dueOn', { when: formatInstant(deadline.dueAt) }) : t('mobile.assignments.noDue')}</Text> : null}
+      {deadline?.extended ? (
+        <Text variant="label" tone="primary">
+          {t('mobile.assignments.moreTime')}
+        </Text>
+      ) : null}
+      {deadline?.dueAt ? (
         <Text variant="caption">
           {!assignment.allowLate
             ? t('mobile.assignments.late.off')
-            : assignment.lateUntil
-              ? t('mobile.assignments.late.until', { when: formatInstant(assignment.lateUntil) })
+            : deadline.lateUntil
+              ? t('mobile.assignments.late.until', { when: formatInstant(deadline.lateUntil) })
               : t('mobile.assignments.late.on')}
         </Text>
       ) : null}
+      {assignment.groupWork ? <Text variant="caption">{t('mobile.assignments.team.work')}</Text> : null}
       {assignment.maxAttempts && assignment.maxAttempts > 1 ? <Text variant="caption">{t('mobile.assignments.attemptsAllowed', { max: assignment.maxAttempts })}</Text> : null}
       {assignment.status === 'PUBLISHED' && assignment.acceptingSubmissions === false ? <Text variant="caption">{t('mobile.assignments.notAccepting')}</Text> : null}
       {assignment.status === 'CLOSED' ? <Text variant="caption">{t('mobile.assignments.closedNote')}</Text> : null}

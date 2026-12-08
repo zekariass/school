@@ -28,6 +28,7 @@ export type FeesTabId =
   | "invoices"
   | "payments"
   | "receipts"
+  | "credit"
   | "runs"
   | "schedules"
   | "structures"
@@ -42,6 +43,7 @@ export const FEES_TAB_PATH: Record<FeesTabId, string> = {
   invoices: "",
   payments: "payments",
   receipts: "receipts",
+  credit: "credit",
   runs: "runs",
   schedules: "schedules",
   structures: "structures",
@@ -56,7 +58,7 @@ export const FEES_TAB_PATH: Record<FeesTabId, string> = {
 export function feesTabs(permissions: Permissions): FeesTabId[] {
   if (!canReadFees(permissions) && !canAssignFeeRoles(permissions)) return [];
   const tabs: FeesTabId[] = [];
-  if (canReadFees(permissions)) tabs.push("invoices", "payments", "receipts", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans");
+  if (canReadFees(permissions)) tabs.push("invoices", "payments", "receipts", "credit", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans");
   if (canAssignFeeRoles(permissions)) tabs.push("roles");
   return tabs;
 }

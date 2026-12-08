@@ -39,6 +39,8 @@ const ASSIGNMENT = new RegExp(`^/assignments/(${UUID})$`);
 /** A fee invoice (INVOICE_ISSUED, INVOICE_DUE, INVOICE_OVERDUE): `/fees/invoices/{id}`; a receipt (FEE_PAYMENT_RECEIVED, FEE_RECEIPT_ISSUED): `/fees/receipts/{id}`. The id alone: no school, no amount. */
 const FEE_INVOICE = new RegExp(`^/fees/invoices/(${UUID})$`);
 const FEE_RECEIPT = new RegExp(`^/fees/receipts/(${UUID})$`);
+/** A child's credit was used or returned (FEE_CREDIT_APPLIED, FEE_CREDIT_RETURNED): `/fees/credits/{studentId}`. */
+const FEE_CREDIT = new RegExp(`^/fees/credits/(${UUID})$`);
 /** Published results (RESULTS_PUBLISHED, RESULT_AMENDED): the path names nobody; `data.schoolId` names the school. */
 const GRADES = '/grades';
 /** A report card or transcript was issued (SCHOOL_DOCUMENT_ISSUED): the path names nobody; `data.schoolId` names the school. */
@@ -95,6 +97,8 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
   if (invoice) return homeRoute ? `/fees/invoice/${invoice[1]}` : null;
   const receipt = FEE_RECEIPT.exec(trimmed);
   if (receipt) return homeRoute ? `/fees/receipt/${receipt[1]}` : null;
+  const credit = FEE_CREDIT.exec(trimmed);
+  if (credit) return homeRoute ? `/fees/credits?studentId=${credit[1]}` : null;
   if (trimmed === GRADES) {
     if (!homeRoute) return null;
     return `/grading/results${queryOf([['schoolId', idFrom(data, 'schoolId')]])}`;

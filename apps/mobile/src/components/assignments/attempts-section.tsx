@@ -9,6 +9,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Card, Text } from '../ui';
 
+import { AttemptsContributions } from './contributions';
 import { FilesView } from './files-view';
 import { StateBadge } from './state-badge';
 
@@ -42,6 +43,7 @@ export function AttemptsSection({ attempts, schoolId, title }: { attempts: reado
           {attempt.submittedByRole === 'GUARDIAN' ? <Text variant="caption">{t('mobile.assignments.attempts.byGuardian')}</Text> : null}
           {attempt.textContent ? <Text>{attempt.textContent}</Text> : null}
           <FilesView files={attempt.files} title={title} />
+          <AttemptsContributions attempt={attempt} schoolId={schoolId} />
           {attempt.feedback ? (
             <View accessible style={{ gap: 2 }}>
               <Text variant="label">{t('mobile.assignments.attempts.feedback')}</Text>

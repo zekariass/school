@@ -8,13 +8,15 @@ import {
   assignmentKey,
   attemptsKey,
   classListKey,
+  extensionsKey,
+  groupsKey,
   nextAssignmentsPage,
   probeKey,
   rosterKey,
   studentListKey,
 } from './keys';
 import { flattenAssignments, flattenEntries, isFeatureOff, mergeRoster } from './model';
-import { fetchAssignment, fetchAttempts, fetchClassList, fetchRoster, fetchStudentList } from './requests';
+import { fetchAssignment, fetchAttempts, fetchClassList, fetchExtensions, fetchGroups, fetchRoster, fetchStudentList } from './requests';
 import type { Assignment, AssignmentStatus, ClassPage, RosterPage, StudentEntryPage } from './types';
 
 /**
@@ -139,6 +141,28 @@ export function useRoster(schoolId: string | undefined, assignmentId: string | u
     ...MEMORY,
   });
   return { query, entries: mergeRoster(query.data?.pages) };
+}
+
+/** The groups of a group assignment, as far as the caller may read them. */
+export function useGroups(schoolId: string, assignmentId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: groupsKey(schoolId, assignmentId),
+    enabled,
+    queryFn: () => fetchGroups(schoolId, assignmentId),
+    staleTime: 15_000,
+    ...MEMORY,
+  });
+}
+
+/** The individual deadlines (a teacher who may change the assignment only). */
+export function useExtensions(schoolId: string, assignmentId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: extensionsKey(schoolId, assignmentId),
+    enabled,
+    queryFn: async () => (await fetchExtensions(schoolId, assignmentId)).items,
+    staleTime: 15_000,
+    ...MEMORY,
+  });
 }
 
 /** After a review, a mark or a hand-in: every list and page starts again from the server. */

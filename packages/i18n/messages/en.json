@@ -3088,6 +3088,58 @@
         "markBody": "The student will see this. You can take it back later.",
         "takeBackTitle": "Take back the mark for {name}?",
         "takeBackBody": "The student can hand in work again."
+      },
+      "moreTime": "You have more time",
+      "extension": {
+        "give": "Give more time",
+        "change": "Change the extra time",
+        "until": "Has until {when}",
+        "title": "More time: {name}",
+        "original": "The assignment is due {when}.",
+        "plusDay": "1 day more",
+        "plusThreeDays": "3 days more",
+        "plusWeek": "1 week more",
+        "quick": "Quick choice",
+        "date": "Date",
+        "time": "Time",
+        "dayBefore": "Day before",
+        "dayAfter": "Day after",
+        "earlier": "Earlier",
+        "later": "Later",
+        "zone": "School time ({zone})",
+        "reasonLabel": "Reason (only teachers see it)",
+        "reason": {
+          "illness": "Illness",
+          "absence": "Absence",
+          "supportNeeds": "Support needs",
+          "technical": "Technical problem",
+          "other": "Other"
+        },
+        "past": "Pick a time that has not passed.",
+        "notLater": "The new deadline must be later than the assignment's.",
+        "save": "Save",
+        "remove": "Remove extra time",
+        "removeTitle": "Remove the extra time?",
+        "removeBody": "The assignment's own deadline applies again. The family is told."
+      },
+      "team": {
+        "work": "Group work",
+        "title": "Group: {name}",
+        "none": "Not in a group yet",
+        "noneBody": "Your teacher has not put you in a group yet. You can hand in once you are in one.",
+        "shared": "The work is shared with your group.",
+        "guardian": "This is group work. You can see where it stands; what the group wrote is shown only to the group and its teacher.",
+        "someone": "A group member",
+        "started": "{name} started the work ({when})",
+        "changed": "{name} changed it ({when})",
+        "handedIn": "{name} handed it in ({when})",
+        "handInTitle": "Your group's work",
+        "confirmTitle": "Hand in for your whole group?",
+        "confirmBody": "This is handed in for everyone in your group.",
+        "changedNotice": "Someone in your group changed this work.",
+        "takeTheirs": "Use their version",
+        "keepMine": "Keep mine",
+        "reviewHint": "Everyone in the group reads your feedback."
       }
     },
     "grading": {
@@ -10011,7 +10063,8 @@
         "plans": "Payment plans",
         "roles": "Finance team",
         "payments": "Payments",
-        "receipts": "Receipts"
+        "receipts": "Receipts",
+        "credit": "Credit"
       },
       "invoiceStatus": {
         "DRAFT": "Draft",
@@ -10704,13 +10757,164 @@
         "title": "Credit",
         "none": "This student holds no credit.",
         "balance": "Credit held: {amount}",
-        "note": "Applying credit to an invoice or returning it is not available yet.",
         "loadFailed": "Could not load the credit.",
         "kinds": {
           "OVERPAYMENT": "Paid more than was due",
           "REVERSAL": "Reversed",
           "APPLIED": "Used to pay an invoice",
           "RETURNED": "Returned to the family"
+        },
+        "intro": "Money received above what was asked. It can pay a later invoice or be returned to the family; a second person has to agree.",
+        "pending": "Waiting for a second person: {amount}",
+        "available": "Free to use or return: {amount}",
+        "history": "Uses and returns",
+        "openUse": "See this use",
+        "openReturn": "See this return",
+        "openInvoice": "See the invoice"
+      },
+      "returnMethods": {
+        "MOBILE_MONEY": "Mobile money",
+        "BANK_TRANSFER": "Bank transfer",
+        "CHEQUE": "Cheque",
+        "CASH": "Cash"
+      },
+      "creditStatus": {
+        "PENDING": "Waiting",
+        "APPLIED": "Used",
+        "VERIFIED": "Verified",
+        "REJECTED": "Rejected",
+        "VOIDED": "Voided"
+      },
+      "useCredit": {
+        "action": "Pay from credit",
+        "title": "Pay an invoice from the credit",
+        "body": "Nothing moves yet. A second person approves it first.",
+        "free": "Free credit: {amount}",
+        "invoice": "Invoice",
+        "pickInvoice": "Choose an invoice",
+        "invoiceOption": "{number}: {amount} open, due {date}",
+        "noInvoices": "This student has no open invoice that the credit can pay.",
+        "amount": "Amount to use ({currency})",
+        "amountHint": "For example 1250.50.",
+        "submit": "Request",
+        "done": "Requested. A second person has to approve it.",
+        "failed": "We could not confirm the request. Sending the same details again is safe.",
+        "loadFailed": "Could not load this student's credit and invoices.",
+        "errors": {
+          "invoice": "Choose an invoice.",
+          "required": "This is required.",
+          "amount": "Enter an amount such as 1250.50."
+        }
+      },
+      "returnCredit": {
+        "action": "Return to the family",
+        "title": "Record money returned to the family",
+        "body": "Hand the money back outside this system and record it here. The credit is reduced only after a second person verifies it.",
+        "free": "Free credit: {amount}",
+        "method": "Method",
+        "amount": "Amount returned ({currency})",
+        "amountHint": "For example 1250.50.",
+        "returnedOn": "Returned on",
+        "reference": "Transfer, mobile-money or cheque number",
+        "referenceHint": "Only the transaction or cheque number: no name, phone or account number.",
+        "submit": "Record the return",
+        "done": "Recorded. A second person has to verify it.",
+        "failed": "We could not confirm that it was recorded. Sending the same details again is safe.",
+        "loadFailed": "Could not load this student's credit.",
+        "errors": {
+          "required": "This is required.",
+          "amount": "Enter an amount such as 1250.50.",
+          "date": "Enter a valid date.",
+          "future": "This date cannot be in the future.",
+          "tooLong": "Use at most 60 characters."
+        }
+      },
+      "creditList": {
+        "intro": "Credit used to pay invoices and returned to families. Each one counts only after a second person has agreed.",
+        "viewLabel": "What to list",
+        "applications": "Uses on invoices",
+        "returns": "Returns to families",
+        "filters": {
+          "status": "Status",
+          "all": "Any status",
+          "clearStudent": "Show all students"
+        },
+        "columns": {
+          "requested": "Requested",
+          "returned": "Returned on",
+          "student": "Student",
+          "invoice": "Invoice",
+          "method": "Method",
+          "amount": "Amount",
+          "requestedBy": "Requested by",
+          "recordedBy": "Recorded by",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "open": "Open",
+        "openUseNamed": "Open the use of credit of {name}",
+        "openReturnNamed": "Open the credit return of {name}",
+        "loadFailed": "Could not load this list.",
+        "empty": "Nothing here.",
+        "emptyPendingApplications": "No use of credit is waiting for approval.",
+        "emptyPendingReturns": "No return is waiting for verification."
+      },
+      "creditDetail": {
+        "back": "Back to credit",
+        "useTitle": "Use of credit",
+        "returnTitle": "Return of credit",
+        "loadFailed": "Could not load this record.",
+        "pendingUseNote": "Nothing has been paid yet. A second person approves or rejects it.",
+        "pendingReturnNote": "The credit has not been reduced yet. A second person verifies or rejects it.",
+        "singlePerson": "One person both made and decided this, as this school allows. It is marked for review.",
+        "invoice": "Invoice",
+        "method": "Method",
+        "returnedOn": "Returned on",
+        "reference": "Reference number",
+        "noReference": "None",
+        "requestedBy": "Requested by",
+        "recordedBy": "Recorded by",
+        "approvedAt": "Approved",
+        "verifiedAt": "Verified",
+        "rejectedAt": "Rejected",
+        "voidedAt": "Voided",
+        "approve": "Approve",
+        "approveTitle": "Approve this use of credit?",
+        "approveBody": "{amount} of the credit of {name} pays invoice {number}. Only a void can take it back.",
+        "approveDone": "Approved. The credit paid the invoice.",
+        "verify": "Verify",
+        "verifyTitle": "Verify this return?",
+        "verifyBody": "Check that {amount} really reached the family of {name}. The credit is then reduced.",
+        "verifyDone": "Verified. The credit was reduced.",
+        "reject": "Reject",
+        "rejectUseTitle": "Reject this use of credit?",
+        "rejectReturnTitle": "Reject this return?",
+        "rejectBody": "No money moves. The record stays, with the reason.",
+        "rejectDone": "Rejected.",
+        "void": "Void",
+        "voidUseTitle": "Void this use of credit?",
+        "voidReturnTitle": "Void this return?",
+        "voidUseBody": "The invoice is open again for this amount and the credit comes back. The history stays.",
+        "voidReturnBody": "The credit comes back to the student. The history stays.",
+        "voidDone": "Voided.",
+        "reason": "Reason",
+        "pickReason": "Choose a reason",
+        "saveFailed": "Could not complete this step.",
+        "rejectionReasons": {
+          "WRONG_AMOUNT": "Wrong amount",
+          "WRONG_STUDENT": "Wrong student",
+          "WRONG_INVOICE": "Wrong invoice",
+          "NOT_RETURNED": "The money was not returned",
+          "DUPLICATE": "Recorded twice",
+          "OTHER": "Another reason"
+        },
+        "voidReasons": {
+          "ERROR": "Recorded by mistake",
+          "DUPLICATE": "Recorded twice",
+          "WRONG_STUDENT": "Wrong student",
+          "WRONG_INVOICE": "Wrong invoice",
+          "TRANSFER_FAILED": "The transfer failed",
+          "OTHER": "Another reason"
         }
       }
     },
@@ -10817,7 +11021,9 @@
         "saved": "The assignment was saved.",
         "created": "The draft was saved.",
         "published": "The assignment was published.",
-        "failed": "The assignment could not be saved."
+        "failed": "The assignment could not be saved.",
+        "groupWork": "Group work",
+        "groupWorkHint": "Students hand in one shared piece of work per group. You form the groups. This cannot be changed once published."
       },
       "problems": {
         "titleRequired": "Give the assignment a title.",
@@ -10891,7 +11097,8 @@
         "accepts": "Accepts",
         "instructions": "Instructions",
         "files": "Files from the teacher",
-        "closedNote": "This assignment is closed."
+        "closedNote": "This assignment is closed.",
+        "groupWork": "Group work"
       },
       "roster": {
         "title": "Students",
@@ -10909,7 +11116,8 @@
         "markExcused": "Excuse",
         "markMissing": "Mark missing",
         "unmark": "Take back",
-        "markFailed": "The mark could not be saved."
+        "markFailed": "The mark could not be saved.",
+        "moreTime": "Give more time"
       },
       "review": {
         "title": "Review: {name}",
@@ -10939,7 +11147,13 @@
           "RETURN": "The work was returned.",
           "REQUEST_RESUBMISSION": "Another try was requested."
         },
-        "failed": "The review could not be saved."
+        "failed": "The review could not be saved.",
+        "helpGroup": "Read the group's work, then return it with one feedback or ask for another try.",
+        "feedbackHintGroup": "Plain text. Everyone in the group reads it.",
+        "choiceHelpGroup": {
+          "RETURN": "Everyone in the group sees your feedback. This attempt is final.",
+          "REQUEST_RESUBMISSION": "The group can hand in again while attempts are left. Say what to change."
+        }
       },
       "objectives": {
         "title": "Learning objectives",
@@ -10975,7 +11189,12 @@
         "saved": "Your draft was saved.",
         "handedIn": "Your work was handed in.",
         "failed": "Your work could not be saved. What you wrote is still here.",
-        "lateNote": "If the deadline has passed you will see a message when you hand in."
+        "lateNote": "If the deadline has passed you will see a message when you hand in.",
+        "groupTitle": "Your group's work",
+        "groupHelp": "Everyone in your group works on the same answer. Save a draft so the others can see it.",
+        "changedByGroup": "Someone in your group changed this work. Loading their version replaces what is on your screen; keeping yours replaces theirs when you save.",
+        "loadLatest": "Load the latest version",
+        "keepMine": "Keep mine"
       },
       "work": {
         "feedback": "From your teacher",
@@ -10998,7 +11217,132 @@
           "waiting": "Nothing is waiting for your teacher.",
           "done": "Nothing is finished yet."
         },
-        "listFailed": "The work could not be loaded."
+        "listFailed": "The work could not be loaded.",
+        "moreTime": "You have more time"
+      },
+      "settings": {
+        "module": "Assignments",
+        "groupMaxSize": {
+          "title": "Largest group",
+          "description": "The most students a teacher can put in one group for group work."
+        }
+      },
+      "contributions": {
+        "title": "Who did what",
+        "CREATE": "{name} started the work ({when})",
+        "EDIT": "{name} changed it ({when})",
+        "SUBMIT": "{name} handed it in ({when})",
+        "someone": "A group member"
+      },
+      "myGroup": {
+        "title": "Group: {name}",
+        "none": "Not in a group yet",
+        "noneNote": "Your teacher has not put you in a group yet. You can hand in once you are in one.",
+        "sharedNote": "The work is shared: anyone in the group can edit it and hand it in.",
+        "guardianNote": "This is group work. You can see where it stands; what the group wrote is shown only to the group and its teacher.",
+        "someone": "A group member"
+      },
+      "groups": {
+        "title": "Groups",
+        "help": "Up to {max} students in a group. A student is in one group.",
+        "new": "New group",
+        "newTitle": "New group",
+        "editTitle": "Edit group",
+        "newHelp": "Give the group a short label and choose its members from the class.",
+        "editHelp": "A student you remove loses the group's work at once.",
+        "name": "Group label",
+        "nameHint": "For example \"Team 1\". Do not write anything about a child.",
+        "members": "Members",
+        "chosen": "{count} of {max} chosen",
+        "inGroup": "In {group}",
+        "rosterFailed": "The class could not be loaded.",
+        "problems": {
+          "name": "Give the group a label of at most {max} characters.",
+          "tooMany": "A group can have at most {max} students."
+        },
+        "saved": "The group was saved.",
+        "deleted": "The group was deleted.",
+        "failed": "That did not work. Please try again.",
+        "loadFailed": "The groups could not be loaded.",
+        "empty": "No groups yet. Make the first one so students can hand in.",
+        "without": "Not in a group yet: {names}",
+        "noMembers": "No members yet.",
+        "student": "Student",
+        "review": "Review",
+        "moreTime": "Give more time",
+        "extendedUntil": "Has until {when}",
+        "edit": "Edit",
+        "delete": "Delete",
+        "deleteTitle": "Delete this group?",
+        "deleteBody": "A group that already has work cannot be deleted.",
+        "summary": {
+          "total": "Groups",
+          "handedIn": "Handed in",
+          "toReview": "To review",
+          "notStarted": "Not started"
+        },
+        "markRemoved": "The mark was removed."
+      },
+      "mark": {
+        "title": "Mark: {group}",
+        "help": "One mark for the whole group. Students and parents do not see marks here.",
+        "score": "Group mark",
+        "own": "Own marks",
+        "ownHint": "Leave empty to give the group mark.",
+        "student": "Student",
+        "invalid": "Enter a number from 0 to 99999.99 with at most two decimals.",
+        "saved": "The mark was saved.",
+        "failed": "The mark could not be saved.",
+        "give": "Give a mark",
+        "change": "Change mark",
+        "remove": "Remove mark",
+        "removeTitle": "Remove this mark?",
+        "removeBody": "The group's mark and the members' own marks are removed.",
+        "is": "Mark: {score}",
+        "ownIs": "{name}: {score}"
+      },
+      "extensions": {
+        "title": "More time",
+        "help": "A later deadline for one student or group. Only teachers see who has more time and why.",
+        "add": "Give more time",
+        "none": "Everyone has the same deadline.",
+        "loadFailed": "The extended deadlines could not be loaded.",
+        "dialogTitle": "Give more time",
+        "dialogHelp": "The new deadline must be later than the assignment's. The student or group and their parents are told.",
+        "student": "Student",
+        "group": "Group",
+        "choose": "Choose",
+        "original": "The assignment is due {when}.",
+        "due": "New deadline",
+        "zoneNote": "On the school's clock ({zone}).",
+        "lateUntil": "Accept late work until",
+        "lateUntilHint": "Leave empty to use the assignment's rule.",
+        "reason": "Reason",
+        "reasonHint": "Only teachers see it.",
+        "reasons": {
+          "ILLNESS": "Illness",
+          "ABSENCE": "Absence",
+          "SUPPORT_NEEDS": "Support needs",
+          "TECHNICAL_PROBLEM": "Technical problem",
+          "OTHER": "Other"
+        },
+        "problems": {
+          "targetRequired": "Choose who gets more time.",
+          "dueRequired": "Pick a new deadline.",
+          "lateUntilInvalid": "That time is not valid on the school's clock.",
+          "reasonRequired": "Choose a reason."
+        },
+        "saved": "The new deadline was saved.",
+        "failed": "The deadline could not be changed.",
+        "until": "Until {when}",
+        "lateTo": "late work until {when}",
+        "edit": "Change",
+        "remove": "Remove",
+        "removeTitle": "Remove the extra time?",
+        "removeBody": "The assignment's own deadline applies again. The student or group and their parents are told.",
+        "removed": "The extra time was removed.",
+        "unknownStudent": "A student",
+        "unknownGroup": "A group"
       }
     },
     "library": {
@@ -14010,6 +14354,25 @@
         "failed": {
           "title": "The payment did not go through",
           "body": "If money left your account anyway, it is still recorded once the payment service confirms it. Contact the school if it does not appear."
+        }
+      },
+      "credit": {
+        "title": "Credit",
+        "subtitle": "Money a school holds for your child, paid above what was asked.",
+        "link": "Credit held by the school",
+        "help": "To use it on an invoice or to have it returned, ask the school.",
+        "balance": "Credit held: {amount}",
+        "history": "What happened",
+        "loadFailed": "Could not load the credit.",
+        "empty": "No credit to show.",
+        "invoice": "Invoice {number}",
+        "returned": "{method}, returned on {date}",
+        "reverses": "Takes back: {kind}",
+        "kinds": {
+          "OVERPAYMENT": "Paid more than was due",
+          "APPLIED": "Used to pay an invoice",
+          "RETURNED": "Returned to the family",
+          "REVERSAL": "An earlier step was taken back"
         }
       }
     },

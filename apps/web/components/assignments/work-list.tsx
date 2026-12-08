@@ -7,6 +7,7 @@ import { useFormatInstant } from "@/components/calendar-preference";
 import { EmptyNotice, ErrorNotice, LoadingRows, LoadMore } from "@/components/console/states";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
+import { familyDeadline } from "@/lib/assignments/deadline";
 import type { StudentAssignmentEntry } from "@/lib/assignments/types";
 import { WORK_GROUPS, inGroup, isFeatureOff, type WorkGroup } from "@/lib/assignments/view";
 import { cn } from "@/lib/utils";
@@ -53,7 +54,7 @@ export function WorkList({ schoolId, studentId, hrefFor, testId }: { schoolId: s
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {shown.map((entry) => (
-            <WorkCard key={entry.assignment.id} entry={entry} href={hrefFor(entry.assignment)} />
+            <WorkCard key={entry.assignment.id} entry={entry} studentId={studentId} href={hrefFor(entry.assignment)} />
           ))}
         </ul>
       )}
@@ -62,10 +63,11 @@ export function WorkList({ schoolId, studentId, hrefFor, testId }: { schoolId: s
   );
 }
 
-function WorkCard({ entry, href }: { entry: StudentAssignmentEntry; href: string }) {
+function WorkCard({ entry, studentId, href }: { entry: StudentAssignmentEntry; studentId: string; href: string }) {
   const t = useTranslations("school.assignments");
   const format = useFormatInstant();
   const { assignment, latest } = entry;
+  const deadline = familyDeadline(assignment, studentId);
   return (
     <li>
       <Link
@@ -75,14 +77,18 @@ function WorkCard({ entry, href }: { entry: StudentAssignmentEntry; href: string
       >
         <span className="flex flex-wrap items-center gap-2">
           <AttemptBadge latest={latest} />
-          {latest?.status === "SUBMITTED" || latest?.status === "RETURNED" ? null : <DueBadge dueAt={assignment.dueAt} />}
+          {latest?.status === "SUBMITTED" || latest?.status === "RETURNED" ? null : <DueBadge dueAt={deadline?.dueAt} />}
         </span>
         <span className="text-lg font-bold">{assignment.title}</span>
         <span className="text-sm text-muted-foreground">{[t(`types.${assignment.assignmentType}`), assignment.subjectName, assignment.className].filter(Boolean).join(" · ")}</span>
-        <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-          <CalendarClockIcon className="size-4" aria-hidden />
-          {assignment.dueAt ? t("card.due", { when: format(assignment.dueAt) }) : t("card.noDue")}
-        </span>
+        {deadline ? (
+          <span className="inline-flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+            <CalendarClockIcon className="size-4" aria-hidden />
+            {deadline.dueAt ? t("card.due", { when: format(deadline.dueAt) }) : t("card.noDue")}
+            {deadline.extended ? <span className="font-medium text-primary">{t("work.moreTime")}</span> : null}
+          </span>
+        ) : null}
+        {assignment.groupWork ? <span className="text-sm text-muted-foreground">{t("detail.groupWork")}</span> : null}
       </Link>
     </li>
   );

@@ -5,6 +5,8 @@ import type {
   AssignmentCreate,
   AssignmentStatus,
   AssignmentUpdate,
+  ExtensionBody,
+  GroupMarkBody,
   MarkStatus,
   ReviewAction,
 } from "./types";
@@ -37,6 +39,8 @@ export const ak = {
   objectives: (schoolId: string, assignmentId: string) => ["assignments", schoolId, "one", assignmentId, "objectives"] as const,
   objectiveSearch: (schoolId: string, text: string) => ["assignments", schoolId, "objective-search", text] as const,
   subjects: (schoolId: string) => ["assignments", schoolId, "subjects"] as const,
+  groups: (schoolId: string, assignmentId: string) => ["assignments", schoolId, "one", assignmentId, "groups"] as const,
+  extensions: (schoolId: string, assignmentId: string) => ["assignments", schoolId, "one", assignmentId, "extensions"] as const,
 };
 
 // --- reads -------------------------------------------------------------------------------------
@@ -176,5 +180,70 @@ export const handInSubmission = async (schoolId: string, assignmentId: string, s
   unwrap(
     await api().POST("/api/v1/schools/{schoolId}/assignments/{assignmentId}/submissions/{submissionId}/submit", {
       params: { path: { schoolId, assignmentId, submissionId } },
+    }),
+  );
+
+// --- group work --------------------------------------------------------------------------------
+
+/** The groups as the caller may read them: every group (reviewers), their own (a student), their child's (a guardian). */
+export const fetchGroups = async (schoolId: string, assignmentId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/assignments/{assignmentId}/groups", { params: { path: { schoolId, assignmentId } } }));
+
+/** Forming a group carries an `Idempotency-Key` (the same while the same group is retried). */
+export const createGroup = async (schoolId: string, assignmentId: string, body: S["AssignmentGroupRequest"], key: string) =>
+  unwrap(
+    await api().POST("/api/v1/schools/{schoolId}/assignments/{assignmentId}/groups", {
+      params: { path: { schoolId, assignmentId } },
+      headers: { "Idempotency-Key": key },
+      body,
+    }),
+  );
+
+export const updateGroup = async (schoolId: string, assignmentId: string, groupId: string, body: S["AssignmentGroupUpdateRequest"]) =>
+  unwrap(
+    await api().PATCH("/api/v1/schools/{schoolId}/assignments/{assignmentId}/groups/{groupId}", {
+      params: { path: { schoolId, assignmentId, groupId } },
+      body,
+    }),
+  );
+
+export const deleteGroup = async (schoolId: string, assignmentId: string, groupId: string) =>
+  ensureOk(
+    await api().DELETE("/api/v1/schools/{schoolId}/assignments/{assignmentId}/groups/{groupId}", {
+      params: { path: { schoolId, assignmentId, groupId } },
+    }),
+  );
+
+export const putGroupMark = async (schoolId: string, assignmentId: string, groupId: string, body: GroupMarkBody) =>
+  unwrap(
+    await api().PUT("/api/v1/schools/{schoolId}/assignments/{assignmentId}/groups/{groupId}/mark", {
+      params: { path: { schoolId, assignmentId, groupId } },
+      body,
+    }),
+  );
+
+export const deleteGroupMark = async (schoolId: string, assignmentId: string, groupId: string) =>
+  ensureOk(
+    await api().DELETE("/api/v1/schools/{schoolId}/assignments/{assignmentId}/groups/{groupId}/mark", {
+      params: { path: { schoolId, assignmentId, groupId } },
+    }),
+  );
+
+// --- individual deadlines ----------------------------------------------------------------------
+
+export const fetchExtensions = async (schoolId: string, assignmentId: string, cursor?: string) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/assignments/{assignmentId}/extensions", {
+      params: { path: { schoolId, assignmentId }, query: { cursor, limit: ROSTER_PAGE } },
+    }),
+  );
+
+export const putExtension = async (schoolId: string, assignmentId: string, body: ExtensionBody) =>
+  unwrap(await api().PUT("/api/v1/schools/{schoolId}/assignments/{assignmentId}/extensions", { params: { path: { schoolId, assignmentId } }, body }));
+
+export const deleteExtension = async (schoolId: string, assignmentId: string, extensionId: string) =>
+  ensureOk(
+    await api().DELETE("/api/v1/schools/{schoolId}/assignments/{assignmentId}/extensions/{extensionId}", {
+      params: { path: { schoolId, assignmentId, extensionId } },
     }),
   );

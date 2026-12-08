@@ -7,6 +7,7 @@ import {
   FEES_PAGE_SIZE,
   balancesKey,
   confirmKey,
+  creditsKey,
   currencyUnitsKey,
   invoiceKey,
   invoicesKey,
@@ -20,7 +21,7 @@ import {
   receiptsKey,
 } from './keys';
 
-const KEYS = [balancesKey, invoicesKey(null), invoicesKey('s'), invoiceKey('i'), receiptsKey(null), receiptsKey('s'), receiptKey('r'), probeKey(null), probeKey('s'), paymentKey('p'), confirmKey('p')];
+const KEYS = [balancesKey, invoicesKey(null), invoicesKey('s'), invoiceKey('i'), receiptsKey(null), receiptsKey('s'), receiptKey('r'), probeKey(null), probeKey('s'), paymentKey('p'), confirmKey('p'), creditsKey(null), creditsKey('s')];
 
 describe('isPersistableFeesQuery', () => {
   it('keeps every fees query out of the persisted cache: what a family owes and paid is private', () => {
@@ -43,7 +44,7 @@ describe('the single persistence predicate of the app', () => {
 
 describe('refreshing the fees', () => {
   it('reaches every list and page but never the payment status or its confirmation (that would ask the provider again, in a loop)', () => {
-    for (const key of [balancesKey, invoicesKey(null), invoiceKey('i'), receiptsKey('s'), receiptKey('r'), probeKey(null)]) expect(isRefreshableFeesQuery(key)).toBe(true);
+    for (const key of [balancesKey, invoicesKey(null), invoiceKey('i'), receiptsKey('s'), receiptKey('r'), probeKey(null), creditsKey(null)]) expect(isRefreshableFeesQuery(key)).toBe(true);
     expect(isRefreshableFeesQuery(paymentKey('p'))).toBe(false);
     expect(isRefreshableFeesQuery(confirmKey('p'))).toBe(false);
     expect(isRefreshableFeesQuery(['classes', 'mine'])).toBe(false);
