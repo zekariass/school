@@ -13,6 +13,7 @@ import {
   IdCardIcon,
   ImagesIcon,
   LibraryBigIcon,
+  LibraryIcon,
   ScaleIcon,
   GraduationCapIcon,
   PaletteIcon,
@@ -69,6 +70,7 @@ const ICONS: Record<NavId, LucideIcon> = {
   curriculum: BookOpenCheckIcon,
   idcards: IdCardIcon,
   grading: GraduationCapIcon,
+  questionBanks: LibraryIcon,
   policies: FileTextIcon,
   dataGovernance: ScaleIcon,
 };

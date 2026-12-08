@@ -268,7 +268,8 @@
     "curriculum": "ሥርዓተ ትምህርት",
     "dataGovernance": "የመረጃ አስተዳደር",
     "quizzes": "አጭር ፈተናዎች",
-    "lessonPlans": "የትምህርት ዕቅዶች"
+    "lessonPlans": "የትምህርት ዕቅዶች",
+    "questionBanks": "የጥያቄ ባንኮች"
   },
   "locale": {
     "label": "ቋንቋ"
@@ -12166,6 +12167,10 @@
         "passPercent": {
           "title": "ማለፊያ ነጥብ (በመቶ)",
           "description": "ተማሪ አንድን የትምህርት ዓይነት የሚያልፍበት መቶኛ፤ ለስታቲስቲክስ ይውላል።"
+        },
+        "bankReviewRequired": {
+          "title": "የባንክ ጥያቄዎችን ሁለተኛ ሰው ያጽድቅ",
+          "description": "በጥያቄ ባንክ ውስጥ ያለ ጥያቄ ከጻፈው ወይም መጨረሻ ከለወጠው ሰው ውጭ በሌላ ሰው መጽደቅ አለበት።"
         }
       }
     },
@@ -12961,7 +12966,9 @@
         "nothing": "ምንም አልተቀየረም።",
         "pointsInvalid": "ከ0 እስከ {max} ያስገቡ፣ ቢበዛ ሁለት አስርዮሽ።",
         "pointsMissing": "ለዚህ መልስ ነጥብ ያስገቡ።"
-      }
+      },
+      "fromBank": "ከጥያቄ ባንክ አክል",
+      "fromBankSaveFirst": "መጀመሪያ ለውጦችዎን ያስቀምጡ ወይም ይተዉ።"
     },
     "lessonPlans": {
       "page": {
@@ -13199,6 +13206,293 @@
           "title": "ዕቅድ ሲገመገም ለመምህራን አሳውቅ",
           "description": "መልዕክቱ ትምህርት ቤቱን ብቻ ይጠቅሳል፤ ዕቅዱን፣ ውሳኔውን ወይም አስተያየቱን በጭራሽ አይጠቅስም።"
         }
+      }
+    },
+    "questionBanks": {
+      "title": "የጥያቄ ባንኮች",
+      "help": "በፈተናዎችና በመስመር ላይ ፈተናዎች የሚጠቀሙባቸውን ጥያቄዎች ያስቀምጡ። ተማሪዎችና ቤተሰቦች እነዚህን ባንኮች አያዩም።",
+      "new": "አዲስ ባንክ",
+      "newTitle": "አዲስ የጥያቄ ባንክ",
+      "editTitle": "የባንክ ቅንብሮች",
+      "empty": "እስካሁን የጥያቄ ባንክ የለም።",
+      "loadFailed": "የጥያቄ ባንኮችን መጫን አልተቻለም።",
+      "failed": "አልተሳካም። እንደገና ይሞክሩ።",
+      "saved": "ተቀምጧል",
+      "back": "ሁሉም ባንኮች",
+      "platform": "የመድረኩ ባንክ",
+      "platformHelp": "ይህ ባንክ በመድረኩ የቀረበ ሲሆን መለወጥ አይቻልም። ጥያቄዎቹን ለማስተካከል ቅጂ ያድርጉ።",
+      "mine": "የእርስዎ",
+      "archived": "በማህደር የተቀመጠ",
+      "counts": "ጥያቄዎች: {total}፣ የጸደቁ: {approved}",
+      "copy": "ወደ ትምህርት ቤቴ ቅዳ",
+      "copied": "ተቀድቷል። ጥያቄዎቹ እንዲፈትሿቸው ረቂቅ ናቸው።",
+      "name": "ስም",
+      "sharing": "ማን ሊጠቀምበት ይችላል",
+      "visibility": {
+        "PRIVATE": "እኔ ብቻ",
+        "SUBJECT_TEAM": "የትምህርቱ መምህራን",
+        "SCHOOL": "ሁሉም መምህራን"
+      },
+      "visibilityHint": {
+        "PRIVATE": "ሌላ ማንም ይህን ባንክ ማየት አይችልም።",
+        "SUBJECT_TEAM": "የተመረጠው ትምህርት መምህራን ጥያቄ ማከልና ማጽደቅ ይችላሉ።",
+        "SCHOOL": "የትምህርት ቤቱ መምህር ሁሉ ማንበብ ይችላል።"
+      },
+      "subject": "ትምህርት",
+      "noSubject": "ትምህርት የለም",
+      "grade": "የክፍል ደረጃ",
+      "noGrade": "የክፍል ደረጃ የለም",
+      "problems": {
+        "nameRequired": "ስም ያስገቡ።",
+        "nameTooLong": "ስሙ በጣም ረጅም ነው።",
+        "subjectRequired": "ይህን ባንክ የሚጋሩ መምህራን ያሉበትን ትምህርት ይምረጡ።"
+      },
+      "addQuestion": "ጥያቄ አክል",
+      "importCsv": "ከCSV አስገባ",
+      "settings": "ቅንብሮች",
+      "archive": "ወደ ማህደር",
+      "restore": "መልስ",
+      "archiveTitle": "ይህን ባንክ ወደ ማህደር ይላክ?",
+      "archiveBody": "በማህደር ውስጥ እያለ ጥያቄ መጨመርም ሆነ ከእሱ መጠቀም አይቻልም። ጥያቄዎቹን አስቀድመው የቀዱ ፈተናዎች ይይዟቸዋል።",
+      "restoreTitle": "ይህ ባንክ ይመለስ?",
+      "restoreBody": "ጥያቄዎቹ እንደገና መጠቀም ይቻላል።",
+      "filterStatus": "ሁኔታ",
+      "allStatuses": "ሁሉም",
+      "filterDifficulty": "የከባድነት ደረጃ",
+      "allDifficulties": "ሁሉም",
+      "difficulty": "የከባድነት ደረጃ",
+      "noDifficulty": "አልተወሰነም",
+      "difficultyValue": "ከባድነት {level} ከ5",
+      "language": "ቋንቋ",
+      "noLanguage": "አልተወሰነም",
+      "status": {
+        "DRAFT": "ረቂቅ",
+        "APPROVED": "የጸደቀ",
+        "RETIRED": "ከጥቅም የወጣ"
+      },
+      "noQuestions": "እዚህ ጥያቄ የለም።",
+      "selectQuestion": "ለማጽደቅ ጥያቄ {number} ይምረጡ",
+      "approveSelected": "የተመረጡትን አጽድቅ ({count})",
+      "approve": "አጽድቅ",
+      "approved": "ጸድቋል",
+      "questionTitle": "ጥያቄ",
+      "editHint": "ለውጥ ማስቀመጥ አዲስ ስሪት ይፈጥራል፤ እስኪጸድቅ ረቂቅ ነው። አስቀድመው የቀዱት ፈተናዎች አይለወጡም።",
+      "saveQuestion": "ጥያቄውን አስቀምጥ",
+      "questionSaved": "ጥያቄው ተቀምጧል",
+      "retire": "ከጥቅም አውጣ",
+      "retireConfirm": "አዎ፣ ከጥቅም ይውጣ",
+      "retireBody": "ከጥቅም የወጣ ጥያቄ ዳግም አይውልም። ይህን መመለስ አይቻልም።",
+      "import": {
+        "title": "ጥያቄዎችን አስገባ",
+        "help": "የገቡ ጥያቄዎች ረቂቅ ናቸው። ወይ ሁሉም መስመር ይገባል ወይ አንዱም አይገባም።",
+        "formatTitle": "ፋይሉ እንዴት እንደሚጻፍ",
+        "format": "የመጀመሪያው መስመር የዓምዶችን ስም ይይዛል፤ type እና prompt ያስፈልጋሉ። ብዙ ምርጫዎችን በ| ይለዩ። answer፦ የትክክለኛው ምርጫ ቁጥር (ብዙ ከሆነ በ|)፣ true ወይም false፣ ተቀባይነት ያላቸው ጽሑፎች፣ ቁጥር (ከፈለጉ ~ልዩነት)፣ ለማዛመድ የእያንዳንዱ ንጥል ዒላማ ቁጥር፣ ለቅደም ተከተል ቅደም ተከተሉ። ለድርሰት ባዶ ይተውት።",
+        "exampleQuestion": "የእርስዎ ጥያቄ",
+        "exampleFirst": "የመጀመሪያ ምርጫ",
+        "exampleSecond": "ሁለተኛ ምርጫ",
+        "file": "የCSV ፋይል",
+        "text": "ወይም ጽሑፉን ይለጥፉ",
+        "submit": "አስገባ",
+        "empty": "ፋይል ይምረጡ ወይም ጽሑፉን ይለጥፉ።",
+        "tooLong": "ፋይሉ በጣም ትልቅ ነው። ወደ ትናንሽ ፋይሎች ይክፈሉት።",
+        "failed": "ጥያቄዎቹን ማስገባት አልተቻለም።",
+        "done": "የገቡ ጥያቄዎች: {count}",
+        "nothingImported": "ምንም አልገባም። እነዚህን መስመሮች አስተካክለው እንደገና ይሞክሩ።",
+        "line": "መስመር {line}",
+        "codes": {
+          "header_invalid": "የመጀመሪያው መስመር type እና prompt ጨምሮ የዓምዶችን ስም መያዝ አለበት።",
+          "too_many_rows": "በአንድ ጊዜ ቢበዛ 500 ጥያቄዎች ማስገባት ይቻላል።",
+          "file_malformed": "ጽሑፉ ሊነበብ የሚችል CSV ፋይል አይደለም።",
+          "file_empty": "በፋይሉ ውስጥ ጥያቄ የለም።",
+          "type_invalid": "typeው ከሚታወቁት የጥያቄ ዓይነቶች አንዱ አይደለም።",
+          "prompt_invalid": "የጥያቄው ጽሑፍ የለም ወይም በጣም ረጅም ነው።",
+          "options_invalid": "ምርጫዎቹ ትክክል አይደሉም።",
+          "answer_invalid": "መልሱ የለም ወይም ከምርጫዎቹ ጋር አይዛመድም።",
+          "points_invalid": "ነጥቡ ትክክል አይደለም።",
+          "difficulty_invalid": "ከባድነት ከ1 እስከ 5 መሆን አለበት።",
+          "explanation_invalid": "ማብራሪያው በጣም ረጅም ነው።",
+          "language_invalid": "የቋንቋ ኮዱ አይገኝም።",
+          "question_invalid": "ጥያቄው ለዓይነቱ የተሟላ አይደለም።"
+        }
+      },
+      "compose": {
+        "title": "ከባንክ ጥያቄዎችን አክል",
+        "help": "የጸደቁ ጥያቄዎችን ብቻ መጠቀም ይቻላል። ፈተናው የራሱን ቅጂ ይይዛል።",
+        "submit": "ወደ ፈተናው አክል",
+        "bank": "የጥያቄ ባንክ",
+        "chooseBank": "ባንክ ይምረጡ",
+        "noBanks": "የጸደቁ ጥያቄዎች ያሉት ባንክ እስካሁን የለም።",
+        "how": "አመራረጥ",
+        "pick": "ጥያቄዎችን ምረጥ",
+        "draw": "በዕጣ ውሰድ",
+        "count": "ስንት ጥያቄዎች",
+        "anyType": "ማንኛውም ዓይነት",
+        "anyLanguage": "ማንኛውም ቋንቋ",
+        "chosen": "የተመረጡ: {count}",
+        "added": "የተጨመሩ: {added}። አስቀድመው በፈተናው ያሉ: {skipped}።",
+        "failed": "ጥያቄዎቹን ማከል አልተቻለም።",
+        "problems": {
+          "bankRequired": "ባንክ ይምረጡ።",
+          "nothingPicked": "ቢያንስ አንድ ጥያቄ ይምረጡ።",
+          "tooManyPicked": "ቢበዛ 100 ጥያቄዎች ይምረጡ።",
+          "countInvalid": "ከ1 እስከ 100 ያስገቡ።"
+        }
+      }
+    },
+    "exams": {
+      "title": "የመስመር ላይ ፈተና",
+      "offer": {
+        "title": "እንደ ደህንነቱ የተጠበቀ የመስመር ላይ ፈተና አካሂድ",
+        "body": "ተማሪዎች በተወሰነ ጊዜ መስኮትና ሰዓት ውስጥ አንድ ጊዜ ይወስዱታል፤ የመግቢያ ኮድ ማስገባትም ይቻላል። ሲያቅዱት ጥያቄዎቹ ይቆለፋሉ።",
+        "action": "ፈተናውን አቅድ",
+        "needsQuestions": "መጀመሪያ ጥያቄዎችን ያክሉና ያስቀምጡ።"
+      },
+      "state": {
+        "SCHEDULED": "ገና አልተከፈተም",
+        "OPEN": "ክፍት",
+        "CLOSED": "ተዘግቷል"
+      },
+      "facts": {
+        "opens": "የሚከፈትበት",
+        "closes": "የሚዘጋበት",
+        "duration": "ለእያንዳንዱ ተማሪ የተሰጠ ጊዜ",
+        "minutes": "{minutes} ደቂቃ",
+        "release": "መልሶች",
+        "devices": "መሣሪያዎች",
+        "oneDevice": "በአንድ ጊዜ አንድ",
+        "anyDevice": "ማንኛውም መሣሪያ",
+        "network": "የት መውሰድ ይቻላል",
+        "restricted": "ከተፈቀዱ ኔትወርኮች ብቻ",
+        "anywhere": "ከየትኛውም ቦታ"
+      },
+      "edit": "ዕቅዱን ቀይር",
+      "cancel": "ፈተናውን ሰርዝ",
+      "cancelTitle": "ይህ ፈተና ይሰረዝ?",
+      "cancelBody": "ዕቅዱና የመግቢያ ኮዱ ይወገዳሉ፤ ፈተናውም ወደ ረቂቅ ይመለሳል።",
+      "cancelled": "ፈተናው ተሰርዟል",
+      "failed": "አልተሳካም። እንደገና ይሞክሩ።",
+      "schedule": {
+        "title": "የመስመር ላይ ፈተና አቅድ",
+        "editTitle": "የፈተናውን ዕቅድ ቀይር",
+        "help": "ማንም ከመጀመሩ በፊት ካልሰረዙ በቀር ከዚህ በኋላ ጥያቄዎቹን መለወጥ አይቻልም።",
+        "zoneNote": "ሰዓቶቹ በትምህርት ቤቱ የሰዓት ዞን ({zone}) ናቸው።",
+        "submit": "አቅድ",
+        "save": "አስቀምጥ",
+        "saved": "ፈተናው ታቅዷል",
+        "failed": "ፈተናውን ማቀድ አልተቻለም።",
+        "opens": "የሚከፈትበት",
+        "closes": "የሚዘጋበት",
+        "duration": "ለእያንዳንዱ ተማሪ ደቂቃ",
+        "durationHint": "ተማሪው ከጀመረበት ይቆጠራል፤ ከመዝጊያ ሰዓት አያልፍም።",
+        "perPage": "በእያንዳንዱ ገጽ ያሉ ጥያቄዎች",
+        "release": "መልሶችን ለተማሪዎች ማሳየት",
+        "releaseOption": {
+          "NEVER": "በፍጹም",
+          "MANUAL": "እኔ ስለቃቸው",
+          "AFTER_CLOSE": "ፈተናው ከተዘጋ በኋላ"
+        },
+        "releaseHint": "ተማሪዎች መልሶቹን ማንበብ የሚችሉት ውጤት ከታተመ በኋላ ብቻ ነው።",
+        "singleDevice": "በአንድ ጊዜ አንድ መሣሪያ",
+        "singleDeviceHint": "ፈተናውን በሌላ መሣሪያ መክፈት ወደዚያ ያዛውረዋል፤ መዛወሩንም ያያሉ።",
+        "shuffleQuestions": "የጥያቄዎችን ቅደም ተከተል አደባልቅ",
+        "shuffleOptions": "የምርጫዎችን ቅደም ተከተል አደባልቅ",
+        "advanced": "ተጨማሪ አማራጮች",
+        "grace": "ጊዜ ካለቀ በኋላ የትዕግስት ሰከንዶች",
+        "graceHint": "ገና በመንገድ ላይ ላሉ መልሶች።",
+        "networks": "የተፈቀዱ ኔትወርኮች (አማራጭ)",
+        "networksHint": "በእያንዳንዱ መስመር አንድ አድራሻ ወይም ክልል። ማንኛውንም ኔትወርክ ለመፍቀድ ባዶ ይተውት። እነዚህን የትምህርት ቤቱን ኔትወርክ ከሚያስተዳድረው ይጠይቁ።",
+        "problems": {
+          "opensRequired": "ትክክለኛ የመክፈቻ ሰዓት ያስገቡ።",
+          "closesRequired": "ትክክለኛ የመዝጊያ ሰዓት ያስገቡ።",
+          "windowOrder": "ፈተናው ከተከፈተ በኋላ መዘጋት አለበት።",
+          "windowTooLong": "መስኮቱ ቢበዛ 31 ቀን ሊሆን ይችላል።",
+          "durationInvalid": "ከ1 እስከ 480 ደቂቃ ያስገቡ።",
+          "graceInvalid": "ከ0 እስከ 60 ሰከንድ ያስገቡ።",
+          "perPageInvalid": "ከ1 እስከ 50 ያስገቡ።",
+          "networksTooMany": "ቢበዛ 20 ኔትወርኮች።",
+          "networkTooLong": "ከመስመሮቹ አንዱ በጣም ረጅም ነው።"
+        }
+      },
+      "code": {
+        "set": "ይህን ፈተና ለመጀመር የመግቢያ ኮድ ያስፈልጋል።",
+        "notSet": "የመግቢያ ኮድ የለም፤ ፈተናው እንደተከፈተ ተማሪዎች መጀመር ይችላሉ።",
+        "create": "የመግቢያ ኮድ ፍጠር",
+        "replace": "አዲስ የመግቢያ ኮድ",
+        "remove": "ኮዱን አስወግድ",
+        "removed": "የመግቢያ ኮዱ ተወግዷል",
+        "replaceTitle": "የመግቢያ ኮዱ ይተካ?",
+        "replaceBody": "የቀድሞው ኮድ ወዲያውኑ ይቆማል።",
+        "removeTitle": "የመግቢያ ኮዱ ይወገድ?",
+        "removeBody": "ከዚያ በክፍሉ ያለ ማንኛውም ተማሪ ያለ ኮድ መጀመር ይችላል።",
+        "title": "የመግቢያ ኮድ",
+        "once": "በክፍሉ ውስጥ ጮክ ብለው ያንብቡት። የሚታየው ይህ አንድ ጊዜ ብቻ ነው፤ ከመዝጋትዎ በፊት ይጻፉት።",
+        "done": "ጽፌዋለሁ",
+        "failed": "የመግቢያ ኮዱን መለወጥ አልተቻለም።"
+      },
+      "extraTime": {
+        "title": "ተጨማሪ ጊዜ",
+        "add": "ተጨማሪ ጊዜ ስጥ",
+        "help": "ተማሪና የሚያስፈልገውን ተጨማሪ ጊዜ ይምረጡ። የፈተናው መስኮት ለዚህ በቂ ርዝመት ሊኖረው ይገባል።",
+        "none": "ተጨማሪ ጊዜ ያለው ተማሪ የለም።",
+        "student": "ተማሪ",
+        "choose": "ተማሪ ይምረጡ",
+        "studentRequired": "ተማሪ ይምረጡ።",
+        "percentLabel": "ተጨማሪ ጊዜ (ከፈተናው ጊዜ በ%)",
+        "percentInvalid": "ከ1 እስከ 100 ያስገቡ።",
+        "percent": "+{percent}% ጊዜ",
+        "reason": "ምክንያት",
+        "reasons": {
+          "LEARNING_SUPPORT": "የትምህርት ድጋፍ",
+          "LANGUAGE_SUPPORT": "የቋንቋ ድጋፍ",
+          "ACCESS_NEED": "የተደራሽነት ፍላጎት",
+          "OTHER": "ሌላ"
+        },
+        "remove": "አስወግድ",
+        "saved": "ተቀምጧል",
+        "failed": "ተጨማሪ ጊዜውን ማስቀመጥ አልተቻለም።",
+        "loadFailed": "ተጨማሪ ጊዜን መጫን አልተቻለም።",
+        "unnamed": "ተማሪ"
+      },
+      "live": {
+        "title": "ተማሪዎች",
+        "refresh": "አድስ",
+        "loadFailed": "መጫን አልተቻለም።",
+        "handedIn": "ያስረከቡ",
+        "state": {
+          "NOT_STARTED": "ያልጀመሩ",
+          "IN_PROGRESS": "በሥራ ላይ",
+          "SUBMITTED": "ለማረም",
+          "GRADED": "የታረመ"
+        },
+        "unnamed": "ተማሪ",
+        "answered": "ከ{total} {count} መልሰዋል",
+        "ends": "የሚያልቀው {time}",
+        "submitted": "ያስረከቡት {time}",
+        "auto": "ጊዜው አልቋል",
+        "signals": {
+          "focusLost": "የፈተናውን ገጽ የለቀቁ: {count}",
+          "offline": "ግንኙነት የተቋረጠ: {count}",
+          "deviceChanged": "መሣሪያ የቀየሩ: {count}",
+          "late": "ዘግይተው የላኩ: {count}"
+        },
+        "timeline": "የጊዜ መስመር",
+        "timelineHelp": "ፈተናው ያስተዋለው፣ ከቀድሞው ጀምሮ። ለውይይት መነሻ እንጂ የምንም ማስረጃ አይደለም፤ ውጤትንም አይለውጥም።",
+        "timelineEmpty": "ምንም አልተመዘገበም።",
+        "signalType": {
+          "FOCUS_LOST": "የፈተናውን ገጽ ለቋል",
+          "FOCUS_RETURNED": "ተመልሷል",
+          "OFFLINE": "ግንኙነት ተቋርጧል",
+          "RECONNECTED": "ዳግም ተገናኝቷል",
+          "DEVICE_CHANGED": "ወደ ሌላ መሣሪያ ተዛውሯል",
+          "LATE_SUBMIT_REFUSED": "ጊዜ ካለቀ በኋላ ተልኳል (አልተቀበለም)"
+        }
+      },
+      "queue": {
+        "title": "መታየት ያለባቸው መልሶች",
+        "waiting": "ለማረም: {count}",
+        "toCheck": "ለማረጋገጥ አጫጭር መልሶች: {count}",
+        "mark": "አርም",
+        "view": "እይ"
       }
     }
   },
