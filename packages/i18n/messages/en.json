@@ -2787,7 +2787,8 @@
         "message": "You are reporting this message.",
         "person": "You are reporting this person.",
         "portfolioItem": "You are reporting this portfolio item.",
-        "announcement": "You are reporting this announcement."
+        "announcement": "You are reporting this announcement.",
+        "libraryResource": "You are reporting this library resource."
       },
       "reasonLabel": "What is the problem?",
       "reason": {
@@ -2796,7 +2797,9 @@
         "safetyConcern": "I am worried about someone's safety",
         "privacy": "Private information is shown",
         "spam": "Spam or unwanted advertising",
-        "other": "Something else"
+        "other": "Something else",
+        "copyright": "It breaks copyright",
+        "inaccurate": "The information is wrong"
       },
       "detailsLabel": "Tell us more (optional)",
       "detailsHint": "Please do not write passwords, phone numbers or addresses.",
@@ -3378,6 +3381,53 @@
       "gone": {
         "title": "Nothing to show",
         "body": "You can no longer see these documents."
+      }
+    },
+    "library": {
+      "title": "Library",
+      "resourceTitle": "Resource",
+      "collectionTitle": "Collection",
+      "school": "School",
+      "sections": "Library sections",
+      "resources": "Resources",
+      "collections": "Collections",
+      "search": "Search by title",
+      "kind": "Kind of resource",
+      "allKinds": "All kinds",
+      "category": "Category",
+      "allCategories": "All categories",
+      "more": "Show more",
+      "count": "Resources: {count}",
+      "collectionEmpty": "There is nothing in this collection for you.",
+      "offTitle": "The library is not available",
+      "offBody": "Your school has not switched it on.",
+      "emptyTitle": "Nothing here yet",
+      "emptyBody": "Nothing has been shared with you yet.",
+      "noMatchTitle": "Nothing matches",
+      "noMatchBody": "Try other words or other filters.",
+      "noCollectionsTitle": "No collections yet",
+      "noCollectionsBody": "Collections of resources appear here.",
+      "offlineTitle": "No connection",
+      "offlineBody": "The library needs a connection. Nothing of it is kept on this phone.",
+      "notFoundTitle": "Not found",
+      "notFoundBody": "It may have been removed, or it is not shared with you.",
+      "failedTitle": "We could not load this",
+      "failedBody": "Please try again.",
+      "viewer": {
+        "play": "Play",
+        "pause": "Pause",
+        "audioNotAllowed": "This recording cannot be played here.",
+        "leaving": "This opens another website: {host}",
+        "openLink": "Open link",
+        "badLink": "This web address cannot be opened.",
+        "openFile": "Open file",
+        "loadPreview": "Load preview",
+        "preview": "First page of {title}",
+        "firstPage": "Only the first page is shown here."
+      },
+      "entry": {
+        "title": "Library",
+        "body": "Books, notes and links from your school"
       }
     }
   },

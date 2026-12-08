@@ -131,6 +131,8 @@ function RootNavigator() {
           <Stack.Screen name="feed" />
           {/* The portfolio (M12): a student's own work, one item, the composer, a teacher's quick capture and review queue, a guardian's child page. */}
           <Stack.Screen name="portfolio" />
+          {/* The digital library (M19): browse and open; the entry appears only where a school's library answered. */}
+          <Stack.Screen name="library" />
           {/* Assignments (M17a): a student's work, a guardian's page for a child, a teacher's class list and review, one assignment. */}
           <Stack.Screen name="assignments" />
           {/* Grading (M18): published results; entry points appear only for schools that switched it on. */}

@@ -12,6 +12,7 @@ import { ProblemBanner } from '@/components/problem-banner';
 import { PushPromptCard } from '@/components/push-prompt-card';
 import { TabHeader } from '@/components/tab-header';
 import { MyWorkEntry } from '@/components/assignments/entries';
+import { LibraryEntry } from '@/components/library/entry';
 import { MyResultsEntry } from '@/components/grading/entries';
 import { MyExamsEntry } from '@/components/exams/entries';
 import { MyQuizzesEntry } from '@/components/quizzes/entries';
@@ -64,6 +65,7 @@ function StudentHome() {
       <StudentScanEntry />
       <CalendarEntry />
       <PortfolioEntry />
+      <LibraryEntry />
       <MyWorkEntry />
       <MyQuizzesEntry />
       <MyExamsEntry />
