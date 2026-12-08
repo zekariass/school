@@ -1,11 +1,13 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftIcon, EyeIcon, PencilIcon, PlayIcon, SendIcon, SquareIcon, Trash2Icon } from "lucide-react";
+import { ArrowLeftIcon, EyeIcon, LibraryIcon, PencilIcon, PlayIcon, SendIcon, SquareIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { toast } from "sonner";
 import { useFormatInstant } from "@/components/calendar-preference";
+import { useBankList } from "@/components/exams/staff/use-banks";
+import { useSitting } from "@/components/exams/staff/use-sitting";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
 import { StatusBadge } from "@/components/grading/badges";
 import { useAssessmentResults } from "@/components/grading/use-grading";
@@ -13,6 +15,7 @@ import { ConfirmDialog } from "@/components/school/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/console/errors";
+import { exk } from "@/lib/exams/staff/keys";
 import { gk } from "@/lib/grading/queries";
 import { qzk } from "@/lib/quizzes/keys";
 import { quizActions } from "@/lib/quizzes/staff/actions";
@@ -24,6 +27,10 @@ import { QuestionsEditor } from "./questions-editor";
 import { QuestionsList } from "./questions-list";
 import { QuizSettingsDialog } from "./settings-dialog";
 import { useQuiz } from "./use-quizzes";
+
+/** The online-exam screens of a quiz are loaded when a school has them. */
+const SittingSection = lazy(() => import("@/components/exams/staff/sitting-section").then((m) => ({ default: m.SittingSection })));
+const ComposeDialog = lazy(() => import("@/components/exams/staff/compose-dialog").then((m) => ({ default: m.ComposeDialog })));
 
 interface Props {
   schoolId: string;
@@ -51,7 +58,7 @@ export function QuizDetailView(props: Props) {
   );
 }
 
-type Action = QuizStep | "delete" | "transfer" | "edit" | "leave" | null;
+type Action = QuizStep | "delete" | "transfer" | "edit" | "leave" | "compose" | null;
 type Confirmed = QuizStep | "delete" | "transfer";
 
 const CONFIRM_KEY: Record<Confirmed, "open" | "close" | "release" | "delete" | "transfer"> = {
@@ -83,9 +90,21 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
     [onDirtyChange],
   );
   const can = quizActions(quiz, column.data?.canWrite === true);
+  // The quiz's online exam: `null` when it has none, an error where the school or this person has no online exams.
+  const sitting = useSitting(schoolId, classId, quizId);
+  const exam = sitting.data ?? null;
+  // Closing an exam early and releasing its answers are for those who manage the sitting (the API says who).
+  const runsSitting = exam === null || exam.canManage;
+  const banks = useBankList(schoolId, can.edit && sitting.isSuccess);
+  // Questions copied from a bank replace what the editor holds: it is built again from the quiz.
+  const [composed, setComposed] = useState(0);
 
   const refresh = () =>
-    Promise.all([queryClient.invalidateQueries({ queryKey: qzk.classAll(schoolId, classId) }), queryClient.invalidateQueries({ queryKey: gk.classAll(schoolId, classId) })]);
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: qzk.classAll(schoolId, classId) }),
+      queryClient.invalidateQueries({ queryKey: gk.classAll(schoolId, classId) }),
+      queryClient.invalidateQueries({ queryKey: exk.sittingAll(schoolId, quizId) }),
+    ]);
   const fail = (caught: unknown) => setError(errorMessage(caught, t("failed")));
 
   const step = useMutation({
@@ -179,13 +198,13 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
             {t("actions.open")}
           </Button>
         ) : null}
-        {can.close ? (
+        {can.close && runsSitting ? (
           <Button type="button" variant="outline" onClick={() => open("close")} data-testid="quiz-close">
             <SquareIcon aria-hidden />
             {t("actions.close")}
           </Button>
         ) : null}
-        {can.releaseAnswers ? (
+        {can.releaseAnswers && runsSitting ? (
           <Button type="button" variant="outline" onClick={() => open("release-answers")} data-testid="quiz-release">
             <EyeIcon aria-hidden />
             {t("actions.release")}
@@ -213,6 +232,21 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
         </div>
       ) : null}
 
+      {sitting.isSuccess && (exam || can.give) ? (
+        <Suspense fallback={<LoadingRows rows={2} />}>
+          <SittingSection
+            schoolId={schoolId}
+            classId={classId}
+            quizId={quizId}
+            timeZone={quiz.timeZone}
+            sitting={exam}
+            canSchedule={can.give}
+            ready={!dirty && quiz.questions.length > 0}
+            canGrade={can.grade}
+          />
+        </Suspense>
+      ) : null}
+
       {quiz.status === "PUBLISHED" ? (
         <AttemptsList schoolId={schoolId} classId={classId} quizId={quizId} canGrade={can.grade} />
       ) : null}
@@ -221,8 +255,17 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
         <h4 id="quiz-questions-title" className="text-lg font-bold">
           {t("questions.title")}
         </h4>
+        {can.edit && banks.query.isSuccess ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" disabled={dirty} onClick={() => open("compose")} data-testid="quiz-compose">
+              <LibraryIcon aria-hidden />
+              {t("fromBank")}
+            </Button>
+            {dirty ? <span className="text-sm text-muted-foreground">{t("fromBankSaveFirst")}</span> : null}
+          </div>
+        ) : null}
         {can.edit ? (
-          <QuestionsEditor schoolId={schoolId} classId={classId} quiz={quiz} onDirtyChange={reportDirty} />
+          <QuestionsEditor key={composed} schoolId={schoolId} classId={classId} quiz={quiz} onDirtyChange={reportDirty} />
         ) : quiz.questions.length === 0 ? (
           <p className="text-muted-foreground">{t("questions.empty")}</p>
         ) : (
@@ -231,6 +274,20 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
       </section>
 
       {action === "edit" ? <QuizSettingsDialog schoolId={schoolId} classId={classId} quiz={quiz} timeZone={quiz.timeZone} subjects={subjects} periods={periods} onClose={() => setAction(null)} /> : null}
+      {action === "compose" ? (
+        <Suspense fallback={null}>
+          <ComposeDialog
+            schoolId={schoolId}
+            classId={classId}
+            quizId={quizId}
+            onClose={() => setAction(null)}
+            onAdded={() => {
+              setComposed((n) => n + 1);
+              setAction(null);
+            }}
+          />
+        </Suspense>
+      ) : null}
       {action === "leave" ? (
         <ConfirmDialog
           title={t("confirm.leave.title")}

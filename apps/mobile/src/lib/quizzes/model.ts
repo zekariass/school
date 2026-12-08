@@ -14,6 +14,11 @@ export function cardActions(card: Pick<QuizCard, 'inProgressAttemptId' | 'canSta
   };
 }
 
+/** A guardian only reads: never a start or continue button, whatever the card carries. */
+export function guardianCardActions(card: Pick<QuizCard, 'reviewAvailable' | 'resultsPublished'>) {
+  return { review: card.reviewAvailable === true, results: card.resultsPublished === true };
+}
+
 /** Something the student answered has not reached the school yet. */
 export function hasUnsaved(status: SaveStatus): boolean {
   return status === 'pending' || status === 'saving' || status === 'retrying' || status === 'failed';

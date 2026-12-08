@@ -24388,7 +24388,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Saves answers (autosave; a passed sequence changes nothing). After the deadline the attempt ends with what was saved and this is 409 exam.attempt_closed. 409 exam.device_changed; 403 exam.network_not_allowed",
+        "summary" : "Saves answers (autosave; a passed sequence changes nothing). After the deadline the attempt ends with what was saved and this is 409 exam.attempt_closed. 409 exam.device_changed / exam.attempt_changed; 403 exam.network_not_allowed",
         "tags" : [ "exams" ]
       }
     },
@@ -24493,7 +24493,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "What the exam screen noticed (focus, connection). Shown to the teacher; changes nothing. 409 exam.device_changed",
+        "summary" : "What the exam screen noticed (focus, connection). Shown to the teacher; changes nothing. 409 exam.device_changed / exam.attempt_changed",
         "tags" : [ "exams" ]
       }
     },
@@ -24549,7 +24549,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Starts the caller's attempt or resumes it (no Idempotency-Key). The server computes the deadline. 409 exam.not_open_yet / exam.closed / exam.attempt_closed; 403 exam.access_code_invalid / exam.network_not_allowed; 429 exam.access_code_rate_limited",
+        "summary" : "Starts the caller's attempt or resumes it (no Idempotency-Key). The server computes the deadline. 409 exam.not_open_yet / exam.closed / exam.attempt_closed / exam.attempt_changed; 403 exam.access_code_invalid / exam.network_not_allowed; 429 exam.access_code_rate_limited",
         "tags" : [ "exams" ]
       }
     },
@@ -24605,7 +24605,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Hands the attempt in (idempotent). After the deadline it is 409 exam.attempt_closed. 409 exam.device_changed",
+        "summary" : "Hands the attempt in (idempotent). After the deadline it is 409 exam.attempt_closed. 409 exam.device_changed / exam.attempt_changed",
         "tags" : [ "exams" ]
       }
     },
@@ -55996,6 +55996,11 @@
             "maxItems" : 100,
             "minItems" : 0
           },
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Optional: the attempt the screen is showing (ExamSession.attemptId). When it is sent and is not the caller's attempt at this sitting, the request is 409 exam.attempt_changed and nothing is written"
+          },
           "deviceKey" : {
             "type" : "string",
             "description" : "A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device",
@@ -56167,6 +56172,11 @@
         "type" : "object",
         "description" : "Signals the exam screen noticed (also those collected while offline). They are shown to the teacher as a timeline and change nothing",
         "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Optional: the attempt the screen is showing (ExamSession.attemptId). When it is sent and is not the caller's attempt at this sitting, the request is 409 exam.attempt_changed and nothing is written"
+          },
           "deviceKey" : {
             "type" : "string",
             "description" : "A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device",
@@ -56331,6 +56341,11 @@
             "maxLength" : 20,
             "minLength" : 0
           },
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Optional: the attempt the screen is showing (ExamSession.attemptId). When it is sent and is not the caller's attempt at this sitting, the request is 409 exam.attempt_changed and nothing is written"
+          },
           "deviceKey" : {
             "type" : "string",
             "description" : "A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device",
@@ -56386,6 +56401,11 @@
       "ExamSubmitRequest" : {
         "type" : "object",
         "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Optional: the attempt the screen is showing (ExamSession.attemptId). When it is sent and is not the caller's attempt at this sitting, the request is 409 exam.attempt_changed and nothing is written"
+          },
           "deviceKey" : {
             "type" : "string",
             "description" : "A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device",

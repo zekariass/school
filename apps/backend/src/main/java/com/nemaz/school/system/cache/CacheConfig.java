@@ -21,6 +21,8 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
  * <li>Writes are immediate: by default Spring Data Redis 4.2 may complete puts and evictions
  * after the call returns, so a read right after an eviction could still see the old value.
  * Configuration changes must be visible to the very next read.</li>
+ * <li>A load that was already running when an entry was evicted or cleared does not put its
+ * old value back ({@link InvalidationSafeCacheWriter}).</li>
  * </ul>
  */
 @Configuration(proxyBeanMethods = false)
@@ -34,8 +36,8 @@ class CacheConfig implements CachingConfigurer {
 
 	@Bean
 	RedisCacheManagerBuilderCustomizer scanBasedCacheClearing(RedisConnectionFactory connectionFactory) {
-		return (builder) -> builder.cacheWriter(RedisCacheWriter.create(connectionFactory,
-				(writer) -> writer.batchStrategy(BatchStrategies.scan(1000)).immediateWrites()));
+		return (builder) -> builder.cacheWriter(new InvalidationSafeCacheWriter(RedisCacheWriter
+			.create(connectionFactory, (writer) -> writer.batchStrategy(BatchStrategies.scan(1000)).immediateWrites())));
 	}
 
 }

@@ -261,6 +261,41 @@ class ExamSittingTest extends ExamTestSupport {
 	}
 
 	@Test
+	void aRequestThatNamesAnotherAttemptIsRefusedAndWritesNothing() throws Exception {
+		G g = e("exam-named-attempt");
+		UUID quiz = exam(g, 0, "singleDevice", false);
+		UUID first = UUID.fromString(startExam(g, quiz, g.studentA1(), DEVICE, null, 200).get("attemptId").asString());
+		UUID tf = questionOf(wholePaper(g, quiz, g.studentA1(), DEVICE), "TRUE_FALSE");
+		List<Map<String, Object>> answers = List.of(map("questionId", tf, "answer", map("value", true)));
+		Map<String, Object> start = map("deviceKey", DEVICE, "attemptId", first);
+		Map<String, Object> save = map("deviceKey", DEVICE, "sequence", 1, "answers", answers, "attemptId", first);
+		Map<String, Object> submit = map("deviceKey", DEVICE, "attemptId", first);
+		Map<String, Object> signal = map("deviceKey", DEVICE, "signals", List.of(map("type", "FOCUS_LOST")), "attemptId", first);
+
+		// a classmate who has no attempt yet: nothing is started for them either
+		assertThat(failure(HttpMethod.POST, examUrl(g, quiz, "start"), g.studentA2(), start, 409)).isEqualTo("exam.attempt_changed");
+		assertThat(failure(HttpMethod.PUT, examUrl(g, quiz, "answers"), g.studentA2(), save, 409)).isEqualTo("exam.attempt_changed");
+		assertThat(this.jdbc.queryForObject("select count(*) from quiz_attempts where quiz_id = ? and student_id = ?", Integer.class, quiz, g.a2())).isZero();
+
+		// with their own attempt: still nothing of it changes
+		startExam(g, quiz, g.studentA2(), OTHER_DEVICE, null, 200);
+		assertThat(failure(HttpMethod.POST, examUrl(g, quiz, "start"), g.studentA2(), start, 409)).isEqualTo("exam.attempt_changed");
+		assertThat(failure(HttpMethod.PUT, examUrl(g, quiz, "answers"), g.studentA2(), save, 409)).isEqualTo("exam.attempt_changed");
+		assertThat(failure(HttpMethod.POST, examUrl(g, quiz, "submit"), g.studentA2(), submit, 409)).isEqualTo("exam.attempt_changed");
+		assertThat(failure(HttpMethod.POST, examUrl(g, quiz, "signals"), g.studentA2(), signal, 409)).isEqualTo("exam.attempt_changed");
+		UUID second = attemptId(quiz, g.a2());
+		assertThat(this.jdbc.queryForObject("select status from quiz_attempts where id = ?", String.class, second)).isEqualTo("IN_PROGRESS");
+		assertThat(this.jdbc.queryForObject("select last_save_seq from quiz_attempts where id = ?", Integer.class, second)).isZero();
+		assertThat(this.jdbc.queryForObject("select count(*) from quiz_attempt_answers where attempt_id = ? and answer is not null", Integer.class, second)).isZero();
+		assertThat(signalTypes(quiz, g.a2())).isEmpty();
+
+		// the caller's own attempt, named, works
+		assertThat(call(HttpMethod.PUT, examUrl(g, quiz, "answers"), g.studentA1(), save, 200).get("saved").asInt()).isEqualTo(1);
+		call(HttpMethod.POST, examUrl(g, quiz, "signals"), g.studentA1(), signal, 204);
+		assertThat(call(HttpMethod.POST, examUrl(g, quiz, "submit"), g.studentA1(), submit, 200).get("status").asString()).isEqualTo("SUBMITTED");
+	}
+
+	@Test
 	void theAccessCodeIsNeededToStartAndToMoveAndGuessingIsLimited() throws Exception {
 		G g = e("exam-code");
 		UUID quiz = exam(g, 0);
