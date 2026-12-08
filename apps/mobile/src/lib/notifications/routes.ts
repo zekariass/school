@@ -36,6 +36,8 @@ const PORTFOLIO_ITEM = new RegExp(`^/portfolio/items/(${UUID})$`);
 const ASSIGNMENT = new RegExp(`^/assignments/(${UUID})$`);
 /** Published results (RESULTS_PUBLISHED, RESULT_AMENDED): the path names nobody; `data.schoolId` names the school. */
 const GRADES = '/grades';
+/** A report card or transcript was issued (SCHOOL_DOCUMENT_ISSUED): the path names nobody; `data.schoolId` names the school. */
+const DOCUMENTS = '/documents';
 /** An announcement (ANNOUNCEMENT_PUBLISHED, ACK_REQUESTED, _UPDATED, _REMINDER, _WITHDRAWN, _PUBLISH_BLOCKED): `/announcements/{id}`. */
 const ANNOUNCEMENT = new RegExp(`^/announcements/(${UUID})$`);
 /** An event (EVENT_INVITATION, EVENT_UPDATED, EVENT_CANCELLED, UPCOMING_EVENT): `/calendar/events/{id}`. */
@@ -84,6 +86,13 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
   if (trimmed === GRADES) {
     if (!homeRoute) return null;
     return `/grading/results${queryOf([['schoolId', idFrom(data, 'schoolId')]])}`;
+  }
+  if (trimmed === DOCUMENTS) {
+    if (!homeRoute) return null;
+    // Teachers and other roles have no family list: they stay where they are. A student's list is their own; a guardian's opens on
+    // the first child of the school (the notification names no child) and the screen offers the others.
+    if (homeRoute.startsWith('/(teacher)/')) return null;
+    return `/documents${queryOf([['schoolId', idFrom(data, 'schoolId')]])}`;
   }
   const announcement = ANNOUNCEMENT.exec(trimmed);
   if (announcement) {

@@ -3189,6 +3189,93 @@
         "unavailableBody": "It may have been cancelled or changed. Ask your teacher.",
         "back": "All exams"
       }
+    },
+    "reportcards": {
+      "title": "Report cards and transcripts",
+      "subtitle": "The documents your school has issued.",
+      "entry": {
+        "title": "Report cards and transcripts",
+        "body": "Download the documents your school has issued."
+      },
+      "child": {
+        "open": "{name}'s report cards",
+        "pick": "Child",
+        "none": "No child here has documents you may see.",
+        "noSchools": "This child is not in a school yet."
+      },
+      "school": {
+        "pick": "School"
+      },
+      "type": {
+        "REPORT_CARD": "Report card",
+        "TRANSCRIPT": "Transcript"
+      },
+      "purpose": {
+        "TRANSFER": "Transfer to another school",
+        "STUDENT_COPY": "Copy for the student",
+        "SCHOLARSHIP": "Scholarship",
+        "OTHER": "Other"
+      },
+      "documents": {
+        "heading": "Issued documents",
+        "issued": "Issued on {date}",
+        "open": "Open or share PDF",
+        "openFor": "Open or share the PDF: {title}",
+        "opening": "Preparing the PDF",
+        "dataNote": "Data saver is on. A PDF is downloaded only when you tap the button.",
+        "empty": {
+          "title": "Nothing issued yet",
+          "body": "When your school issues a report card or a transcript, you can open it here."
+        }
+      },
+      "share": {
+        "dialog": "Share the document",
+        "unavailable": "This phone cannot share files.",
+        "failedTitle": "The PDF could not be opened",
+        "failedBody": "Check your connection and try again."
+      },
+      "requests": {
+        "heading": "Transcript requests",
+        "empty": "You have not asked for a transcript.",
+        "button": "Request a transcript",
+        "waiting": "A request is already waiting for the school.",
+        "asked": "Asked on {date}",
+        "answered": "Answered on {date}",
+        "status": {
+          "OPEN": "Waiting for the school",
+          "FULFILLED": "Issued: it is in the list above",
+          "DECLINED": "Declined"
+        },
+        "decline": {
+          "NO_PUBLISHED_RESULTS": "There are no published results yet.",
+          "DUPLICATE": "A request or document for this already exists.",
+          "CONTACT_SCHOOL": "Please contact the school.",
+          "OTHER": "The school could not accept the request."
+        }
+      },
+      "request": {
+        "title": "Request a transcript",
+        "purpose": "What is it for?",
+        "help": "The school prepares the transcript and a second person signs it. You get a notification when it is ready.",
+        "send": "Send the request",
+        "sent": "Your request was sent to the school.",
+        "failedTitle": "The request was not sent",
+        "failedBody": "Try again in a moment."
+      },
+      "loadFailed": "The documents could not be loaded",
+      "tryAgain": "Try again in a moment.",
+      "offline": {
+        "title": "You need a connection",
+        "body": "Documents are not kept on the phone. Connect to the internet to see them."
+      },
+      "off": {
+        "title": "Not available yet",
+        "body": "Your school has not turned report cards on."
+      },
+      "gone": {
+        "title": "Nothing to show",
+        "body": "You can no longer see these documents."
+      }
     }
   },
   "schoolPicker": {
