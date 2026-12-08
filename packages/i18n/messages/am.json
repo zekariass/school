@@ -2726,6 +2726,54 @@
         "unfeatured": "ከአሁን በኋላ ተለይቶ አይቀርብም",
         "deleted": "ተሰርዟል",
         "other": "ተዘምኗል"
+      },
+      "featuredSchool": "ለመላው ትምህርት ቤት የቀረበ",
+      "collections": {
+        "title": "ስብስቦች",
+        "one": "ስብስብ",
+        "open": "የእኔ ስብስቦች",
+        "add": "አዲስ ስብስብ",
+        "more": "ተጨማሪ አሳይ",
+        "pieces": "የሥራ ብዛት፦ {count}",
+        "noPieces": "በዚህ ስብስብ ውስጥ የሚታይ ሥራ የለም።",
+        "emptyTitle": "እስካሁን ስብስብ የለም",
+        "emptyBody": "ስብስብ የሥራዎችዎን ክፍሎች በአንድ ላይ ያስቀምጣል።",
+        "notFoundTitle": "ስብስቡ አልተገኘም",
+        "notFoundBody": "ተወግዶ ሊሆን ይችላል፣ ወይም ለእርስዎ አልተጋራም።",
+        "reopen": "እንደገና ቀይር",
+        "reopenBody": "ወደ ረቂቅ ይመለሳል፤ እንደገና እስኪፀድቅ ድረስ ቤተሰብዎ ማየት አይችልም።",
+        "archiveBody": "ስብስቡ ወደ ማህደር ይገባል። በውስጡ ያሉ ሥራዎች ይቀራሉ።",
+        "deleteBody": "ስብስቡ ይሰረዛል። በውስጡ ያሉ ሥራዎች ይቀራሉ።",
+        "type": {
+          "subject": "የትምህርት ዓይነት",
+          "project": "ፕሮጀክት",
+          "learningGoal": "የመማር ግብ",
+          "custom": "የራሴ"
+        },
+        "form": {
+          "title": "ስብስብ",
+          "name": "ስም",
+          "kind": "የስብስብ ዓይነት",
+          "class": "ክፍል",
+          "audience": "ማን ማየት ይችላል",
+          "pieces": "የተመረጠ ሥራ፦ {count} ከ {max}",
+          "piecesHint": "ሥራዎችን በሚፈልጉት ቅደም ተከተል ይንኩ። ቤተሰብዎ የሚያየው የፀደቀ ሥራ ብቻ ነው።",
+          "save": "አስቀምጥ",
+          "discard": "ተው"
+        }
+      },
+      "feedback": {
+        "title": "የመምህር አስተያየት",
+        "level": "{level} ({points} ከ {max})",
+        "total": "ውጤት፦ {score} ከ {max}"
+      },
+      "showcase": {
+        "title": "የሥራ ማሳያ",
+        "open": "ተመርጠው የቀረቡ ሥራዎች",
+        "choose": "የትኛው ማሳያ",
+        "school": "መላው ትምህርት ቤት",
+        "emptyTitle": "እስካሁን የቀረበ ሥራ የለም",
+        "emptyBody": "መምህራን የመረጧቸው ሥራዎች እዚህ ይታያሉ።"
       }
     },
     "moderation": {
@@ -2739,7 +2787,8 @@
         "message": "ይህንን መልዕክት ሪፖርት እያደረጉ ነው።",
         "person": "ይህንን ሰው ሪፖርት እያደረጉ ነው።",
         "portfolioItem": "ይህንን የስብስብ ሥራ ሪፖርት እያደረጉ ነው።",
-        "announcement": "ይህንን ማስታወቂያ ሪፖርት እያደረጉ ነው።"
+        "announcement": "ይህንን ማስታወቂያ ሪፖርት እያደረጉ ነው።",
+        "libraryResource": "ይህን የቤተ መጻሕፍት ግብዓት ሪፖርት እያደረጉ ነው።"
       },
       "reasonLabel": "ችግሩ ምንድን ነው?",
       "reason": {
@@ -2748,7 +2797,9 @@
         "safetyConcern": "ስለ አንድ ሰው ደኅንነት እጨነቃለሁ",
         "privacy": "የግል መረጃ ታይቷል",
         "spam": "አይፈለጌ መልዕክት ወይም ማስታወቂያ",
-        "other": "ሌላ"
+        "other": "ሌላ",
+        "copyright": "የቅጂ መብትን ይጥሳል",
+        "inaccurate": "መረጃው የተሳሳተ ነው"
       },
       "detailsLabel": "ተጨማሪ ይንገሩን (አማራጭ)",
       "detailsHint": "እባክዎ የይለፍ ቃል፣ ስልክ ቁጥር ወይም አድራሻ አይጻፉ።",
@@ -3330,6 +3381,53 @@
       "gone": {
         "title": "የሚታይ ነገር የለም",
         "body": "እነዚህን ሰነዶች ከአሁን በኋላ ማየት አይችሉም።"
+      }
+    },
+    "library": {
+      "title": "ቤተ መጻሕፍት",
+      "resourceTitle": "ግብዓት",
+      "collectionTitle": "ስብስብ",
+      "school": "ትምህርት ቤት",
+      "sections": "የቤተ መጻሕፍት ክፍሎች",
+      "resources": "ግብዓቶች",
+      "collections": "ስብስቦች",
+      "search": "በርዕስ ይፈልጉ",
+      "kind": "የግብዓት ዓይነት",
+      "allKinds": "ሁሉም ዓይነቶች",
+      "category": "ምድብ",
+      "allCategories": "ሁሉም ምድቦች",
+      "more": "ተጨማሪ አሳይ",
+      "count": "የግብዓቶች ብዛት፦ {count}",
+      "collectionEmpty": "በዚህ ስብስብ ውስጥ ለእርስዎ ምንም የለም።",
+      "offTitle": "ቤተ መጻሕፍቱ አይገኝም",
+      "offBody": "ትምህርት ቤትዎ አላበራውም።",
+      "emptyTitle": "እስካሁን ምንም የለም",
+      "emptyBody": "እስካሁን ለእርስዎ የተጋራ ነገር የለም።",
+      "noMatchTitle": "የሚዛመድ የለም",
+      "noMatchBody": "ሌሎች ቃላትን ወይም ማጣሪያዎችን ይሞክሩ።",
+      "noCollectionsTitle": "እስካሁን ስብስብ የለም",
+      "noCollectionsBody": "የግብዓት ስብስቦች እዚህ ይታያሉ።",
+      "offlineTitle": "ግንኙነት የለም",
+      "offlineBody": "ቤተ መጻሕፍቱ ግንኙነት ይፈልጋል። ከእሱ ምንም በዚህ ስልክ ላይ አይቀመጥም።",
+      "notFoundTitle": "አልተገኘም",
+      "notFoundBody": "ተወግዶ ሊሆን ይችላል፣ ወይም ለእርስዎ አልተጋራም።",
+      "failedTitle": "መጫን አልቻልንም",
+      "failedBody": "እባክዎ እንደገና ይሞክሩ።",
+      "viewer": {
+        "play": "አጫውት",
+        "pause": "አቁም",
+        "audioNotAllowed": "ይህ ቅጂ እዚህ ሊጫወት አይችልም።",
+        "leaving": "ይህ ሌላ ድረ ገጽ ይከፍታል፦ {host}",
+        "openLink": "አገናኙን ክፈት",
+        "badLink": "ይህ የድር አድራሻ ሊከፈት አይችልም።",
+        "openFile": "ፋይሉን ክፈት",
+        "loadPreview": "ቅድመ እይታ ጫን",
+        "preview": "የ{title} የመጀመሪያ ገጽ",
+        "firstPage": "እዚህ የሚታየው የመጀመሪያው ገጽ ብቻ ነው።"
+      },
+      "entry": {
+        "title": "ቤተ መጻሕፍት",
+        "body": "ከትምህርት ቤትዎ መጻሕፍት፣ ማስታወሻዎች እና አገናኞች"
       }
     }
   },

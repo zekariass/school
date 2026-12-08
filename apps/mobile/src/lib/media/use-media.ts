@@ -5,7 +5,7 @@ import { request, unwrap } from '@/lib/api-error';
 
 import { mediaUrlKey, urlStaleTimeMs } from './url-cache';
 
-export type MediaVariantName = 'THUMB' | 'SMALL' | 'MEDIUM';
+export type MediaVariantName = 'THUMB' | 'SMALL' | 'MEDIUM' | 'PDF_PREVIEW';
 
 export const mediaPoliciesKey = ['media', 'policies'] as const;
 
