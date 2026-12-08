@@ -4,4 +4,5 @@
 - **Fee credit (staff only):** `approvedByName`/`verifiedByName`, `rejectedByName`, `voidedByName`; `invoiceNumber` on `FeeCreditEntry`; `InvoiceView.openAfterPendingMinor` (the check a new credit use must pass); `GET /schools/{id}/fees/credit-pending-count` (`school.fees.read`). Guardian views are unchanged.
 - **Not changed:** recording a manual payment still takes off only pending manual payments, not pending credit uses, as before; `openAfterPendingMinor` follows the stricter rule of credit uses.
 - **Web:** names on the two credit detail pages, the invoice number on movements, the still-requestable amount in the use dialog, a waiting count on the Credit tab.
-- **Follow-ups:** when the web report card screens (`m41-web/report-cards`) are on `main`, use `can` instead of `documentActions` and the capabilities read for the menu; web and phone can open the child named by `data.studentId`.
+- **Web report cards:** buttons come from each document's `can` (`documentActions` is gone) and the student and family menu entry from `GET /me/documents/capabilities`, replacing what `M41-web.md` says about both.
+- **Follow-ups:** web and phone can open the child named by `data.studentId`.

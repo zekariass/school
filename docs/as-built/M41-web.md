@@ -53,4 +53,4 @@ No mark, average or rank is read, computed or shown (they exist only inside the 
 
 ## Conventions for `CLAUDE.md` (proposed)
 
-*Report cards and transcripts on the web (M41-web, `components/reportcards`, `lib/reportcards`):* entry points only after the API says so (staff: `documents/capabilities.enabled`; families: `my-documents` answers); buttons only from `documentActions`; never read, compute or show a mark or rank; files only on a click (signed link followed at once, never kept; preview and print data saved under fixed names); `Idempotency-Key` only on the three creates (`createKeyTracker`); query root `reportcards`, memory only.
+*Report cards and transcripts on the web (M41-web, `components/reportcards`, `lib/reportcards`):* entry points only after the API says so (staff: `documents/capabilities.enabled`; families: `me/documents/capabilities`); buttons only from each document's `can`; never read, compute or show a mark or rank; files only on a click (signed link followed at once, never kept; preview and print data saved under fixed names); `Idempotency-Key` only on the three creates (`createKeyTracker`); query root `reportcards`, memory only.

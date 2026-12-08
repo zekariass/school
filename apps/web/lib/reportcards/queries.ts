@@ -50,6 +50,7 @@ export const rk = {
   registry: (schoolId: string, filters: RegistryFilters) => ["reportcards", schoolId, "registry", filters] as const,
   document: (schoolId: string, documentId: string) => ["reportcards", schoolId, "document", documentId] as const,
   requests: (schoolId: string, status: string) => ["reportcards", schoolId, "requests", status] as const,
+  familyCapabilities: ["reportcards", "me", "capabilities"] as const,
   mine: (schoolId: string, studentId: string) => ["reportcards", schoolId, "mine", studentId] as const,
   myRequests: (schoolId: string, studentId: string) => ["reportcards", schoolId, "my-requests", studentId] as const,
 };
@@ -162,6 +163,9 @@ export async function downloadIssuedPdf(mediaId: string): Promise<void> {
 /** `studentId` absent: the student asks about themself. */
 export const fetchMyDocuments = async (schoolId: string, studentId: string | undefined) =>
   unwrap(await api().GET("/api/v1/schools/{schoolId}/my-documents", { params: { path: { schoolId }, query: { studentId } } }));
+
+/** The students and schools whose documents the caller reads (own and children's), for the menu. */
+export const fetchFamilyCapabilities = async () => unwrap(await api().GET("/api/v1/me/documents/capabilities"));
 
 export const fetchMyRequests = async (schoolId: string, studentId: string | undefined) =>
   unwrap(await api().GET("/api/v1/schools/{schoolId}/my-transcript-requests", { params: { path: { schoolId }, query: { studentId } } }));

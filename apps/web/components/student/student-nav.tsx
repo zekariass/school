@@ -39,7 +39,7 @@ export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: st
   const hasCard = (useQuery({ queryKey: ik.mine, queryFn: fetchMyCards, gcTime: IDCARDS_GC_MS, retry: false, staleTime: 5 * 60_000 }).data?.length ?? 0) > 0;
   const gradesOn = useResultsAvailable(schools.map((s) => s.schoolId));
   const quizzesOn = useQuizzesAvailable(schools.map((s) => s.schoolId));
-  const documentsOn = useDocumentsAvailable(schools.map((s) => ({ schoolId: s.schoolId })));
+  const documentsOn = useDocumentsAvailable(schools);
   return (
     <nav aria-label={t("primary")}>
       <ul className="flex flex-nowrap gap-1">
