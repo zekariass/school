@@ -29,6 +29,12 @@ import org.springframework.transaction.annotation.Transactional;
  * invoice is 409 {@code fee.nothing_due}; a live attempt on the same invoice under the other payable type (the whole invoice
  * while an instalment is being paid, or the reverse) is 409 {@code fee.payment_in_progress}, so one invoice has one checkout at a
  * time.
+ * <p>
+ * A payment of the invoice (whole or any instalment) that the provider confirmed but that is not settled yet ({@link #SETTLING}:
+ * SUCCEEDED and VERIFIED, no receipt; {@link FeeOnlinePayments} settles it asynchronously) is also 409
+ * {@code fee.payment_in_progress}, for every payable of the invoice and every payer: until its receipt is written the ledger still
+ * shows that money as open, so nobody starts paying it again. Live attempts and unsettled successes are read in one statement (one
+ * snapshot), so a payment cannot pass from one state to the other between two reads.
  */
 @Component
 class InvoicePayables implements PayableSource {
@@ -40,6 +46,16 @@ class InvoicePayables implements PayableSource {
 	static final Set<String> TYPES = Set.of(INVOICE, INSTALLMENT);
 
 	private static final Set<String> VISIBLE = Set.of("ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE");
+
+	/**
+	 * SQL condition: the invoice {@code %s} (an SQL expression) has an in-app payment that succeeded (SUCCEEDED, VERIFIED) and has
+	 * no receipt yet, i.e. money received that the ledger does not show yet. A mismatched payment is never SUCCEEDED (it keeps the
+	 * invoice's one live attempt until a person resolves it); a FAILED, CANCELLED or REVERSED one is no money received.
+	 */
+	static final String SETTLING = """
+			exists (select 1 from payments sp
+			        where sp.invoice_id = %s and sp.status = 'SUCCEEDED' and sp.verification_status = 'VERIFIED'
+			          and not exists (select 1 from receipts sr where sr.payment_id = sp.id))""";
 
 	private final JdbcClient jdbc;
 
@@ -87,16 +103,19 @@ class InvoicePayables implements PayableSource {
 				|| !mayPay(payerId, target.studentId())) {
 			return Optional.empty();
 		}
-		boolean otherLive = this.jdbc.sql("""
+		// a live attempt under the other payable type, or a success of any payable of the invoice not settled yet (a live attempt of
+		// this same payable is the core's to answer: its payer resumes it, anybody else gets payment.in_progress)
+		boolean inProgress = this.jdbc.sql("""
 				select exists (select 1 from payments
 				               where invoice_id = :inv and status in ('INITIATED', 'PENDING')
-				                 and not (payable_type = :type and payable_id = :id))""")
+				                 and not (payable_type = :type and payable_id = :id))
+				       or %s""".formatted(SETTLING.formatted(":inv")))
 			.param("inv", target.invoiceId())
 			.param("type", payableType)
 			.param("id", payableId)
 			.query(Boolean.class)
 			.single();
-		if (otherLive) {
+		if (inProgress) {
 			throw ApiException.conflict("fee.payment_in_progress");
 		}
 		long due = INVOICE.equals(payableType) ? this.ledger.openOn(target.invoiceId())

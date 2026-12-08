@@ -2946,7 +2946,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "What each of the caller's children owes, per school: the open invoices only (children with nothing open are not listed). canPay: the caller's can_pay_fees flag and the school can take an online payment in this currency now",
+        "summary" : "What each of the caller's children owes, per school: the open invoices only (children with nothing open are not listed). canPay: the caller's can_pay_fees flag, the school can take an online payment in this currency now, and no confirmed in-app payment of these invoices is still being settled",
         "tags" : [ "fees" ]
       }
     },
@@ -49852,7 +49852,7 @@
       },
       "ChildBalanceView" : {
         "type" : "object",
-        "description" : "What a child owes: the open invoices of one school. canPay: the guardian's can_pay_fees flag and the school can take an online payment now",
+        "description" : "What a child owes: the open invoices of one school. canPay: the guardian's can_pay_fees flag, the school can take an online payment now, and no confirmed in-app payment of these invoices is still being settled",
         "properties" : {
           "canPay" : {
             "type" : "boolean"
@@ -58381,7 +58381,7 @@
       },
       "GuardianInvoiceView" : {
         "type" : "object",
-        "description" : "An invoice of the guardian's child (no run, no discount reason)",
+        "description" : "An invoice of the guardian's child (no run, no discount reason). canPay: the guardian's can_pay_fees flag, the school can take an online payment now, and no confirmed in-app payment of the invoice is still being settled",
         "properties" : {
           "balanceMinor" : {
             "type" : "integer",
