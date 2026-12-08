@@ -97,6 +97,8 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
   /** A hand in got no definitive answer: it may have arrived. */
   const handInTried = useRef(false);
   const asking = useRef(false);
+  /** The time is nearly or entirely over: nothing may wait for a retry any more. */
+  const urgent = useRef(false);
 
   const finish = useCallback(
     (end: ExamEnd) => {
@@ -139,6 +141,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
     () =>
       new SequencedAutosave({
         lastSequence: session.lastSequence,
+        timeLeftMs: () => (clockRef.current ? remainingMs(clockRef.current, performance.now()) : null),
         send: (request) => saveExamAnswers(schoolId, sittingId, deviceKey, request.sequence, request.answers),
         classify: (error) => classifySaveFailure(error, t('family.quizzes.attempt.save.failed')),
         onStatus: (status, message) => {
@@ -171,6 +174,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
   const left = remainingMs(clock, Math.max(now, clock.at));
   const timeUp = left === 0;
   const almostUp = left !== null && left <= LAST_FLUSH_MS;
+  urgent.current = almostUp;
   const warning = warningFor(left);
   const locked = timeUp || held !== null;
 
@@ -295,7 +299,8 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
     signals.note(connectionSignal(online));
     if (online) {
       void signals.flush();
-      if (autosave.unsaved()) void autosave.flush();
+      // Near or past the deadline a pending retry is not waited for: only the grace is left.
+      if (autosave.unsaved()) void autosave.flush({ now: urgent.current });
       resync();
     }
   }, [online, autosave, signals, resync]);
@@ -318,7 +323,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
       busy = true;
       const started = generation.current;
       try {
-        await autosave.flush();
+        await autosave.flush({ now: true });
         if (ended.current) return;
         const loaded = await fetchExamPage(schoolId, sittingId, deviceKey, page);
         setSavedClock(clockFrom({ serverTime: loaded.serverTime, ...(loaded.deadlineAt ? { deadlineAt: loaded.deadlineAt } : {}) }, performance.now()));

@@ -14,7 +14,9 @@ import type { ExamSaved } from './types';
  *   sequence once, so the retry of a request that had arrived is harmless, and newer answers wait for the next sequence;
  * - an answer `replayed` says only that the number was already used, not by whom (our own sending that had arrived, or another
  *   device). It is never counted as saved: the same answers go again under the next number (a few times at most);
- * - a pending backoff or `Retry-After` is kept: coming back to the app or to the network does not send earlier;
+ * - a pending backoff or `Retry-After` is kept: coming back to the app or to the network does not send earlier; but it never
+ *   runs past the end of the exam (the API takes answers only for a short grace after the deadline), so it is cut to the time
+ *   left plus a small margin;
  * - the attempt being over ends the saving; another device holding the attempt stops it until this device takes it back, and
  *   then only answers the school's side has not changed meanwhile are sent.
  */
@@ -39,6 +41,8 @@ export interface AutosaveDeps {
   onSaved: (saved: ExamSaved) => void;
   onClosed: (unavailable: boolean) => void;
   onDeviceChanged: () => void;
+  /** The time left before the deadline, in milliseconds (the server's clock); `null` without a deadline. */
+  timeLeftMs?: () => number | null;
   /** The last sequence the API applied (`ExamSession.lastSequence`): the first request uses the next number. */
   lastSequence: number;
 }
@@ -46,6 +50,8 @@ export interface AutosaveDeps {
 export const SAVE_DELAY_MS = 1200;
 export const RETRY_BASE_MS = 2000;
 export const RETRY_MAX_MS = 30_000;
+/** How long after the deadline a pending retry may wait at the most: well inside the API's grace (10 seconds unless set). */
+export const DEADLINE_MARGIN_MS = 2000;
 /** How often in a row the number may be found used before saving gives up until asked again. */
 export const MAX_CATCH_UPS = 3;
 
@@ -194,7 +200,14 @@ export class SequencedAutosave {
   }
 
   private arm(): void {
-    if (this.unsaved() && !this.running) this.schedule(this.waitMs ?? SAVE_DELAY_MS);
+    if (!this.unsaved() || this.running) return;
+    if (this.waitMs !== null) this.waitMs = this.beforeTheEnd(this.waitMs);
+    this.schedule(this.waitMs ?? SAVE_DELAY_MS);
+  }
+
+  private beforeTheEnd(ms: number): number {
+    const left = this.deps.timeLeftMs?.() ?? null;
+    return left === null ? ms : Math.min(ms, left + DEADLINE_MARGIN_MS);
   }
 
   private clear(): void {
@@ -292,7 +305,7 @@ export class SequencedAutosave {
       } else {
         this.failures += 1;
         this.deps.onStatus('retrying');
-        this.waitMs = failure.afterMs ?? Math.min(RETRY_BASE_MS * 2 ** (this.failures - 1), RETRY_MAX_MS);
+        this.waitMs = this.beforeTheEnd(failure.afterMs ?? Math.min(RETRY_BASE_MS * 2 ** (this.failures - 1), RETRY_MAX_MS));
         this.schedule(this.waitMs);
       }
       return false;

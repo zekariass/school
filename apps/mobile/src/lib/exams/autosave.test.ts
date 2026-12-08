@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MAX_CATCH_UPS, RETRY_BASE_MS, SAVE_DELAY_MS, SequencedAutosave, type SaveFailure, type SaveStatus, type SequencedRequest } from './autosave';
+import { DEADLINE_MARGIN_MS, MAX_CATCH_UPS, RETRY_BASE_MS, SAVE_DELAY_MS, SequencedAutosave, type SaveFailure, type SaveStatus, type SequencedRequest } from './autosave';
 import type { ExamSaved } from './types';
 
 const entry = (questionId: string, optionId?: string) => (optionId ? { questionId, answer: { optionId } } : { questionId });
@@ -339,5 +339,79 @@ describe('two devices', () => {
     expect(server.state.answers.get('q1')).toBe('tablet');
     expect(server.state.answers.get('q2')).toBe('phone');
     expect(server.state.answers.has('q3')).toBe(false);
+  });
+});
+
+describe('a retry pending when the time ends', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  const GRACE_MS = 10_000;
+
+  /** Offline until two seconds after the deadline; the API takes answers until the deadline plus its grace. */
+  function exam(deadlineInMs: number) {
+    const deadline = Date.now() + deadlineInMs;
+    const server = school();
+    const link = { up: false };
+    const sentAt: number[] = [];
+    const autosave = new SequencedAutosave({
+      lastSequence: 5,
+      send: async (request) => {
+        sentAt.push(Date.now() - deadline);
+        if (!link.up) throw lost;
+        if (Date.now() > deadline + GRACE_MS) throw { failure: { kind: 'closed' } as SaveFailure };
+        return server.apply(request);
+      },
+      // A long wait, as after several failures or a Retry-After.
+      classify: (error) => {
+        const { failure } = error as { failure: SaveFailure };
+        return failure.kind === 'retry' ? { kind: 'retry', afterMs: 30_000 } : failure;
+      },
+      onStatus: () => undefined,
+      onSaved: () => undefined,
+      onClosed: () => undefined,
+      onDeviceChanged: () => undefined,
+      timeLeftMs: () => Math.max(0, deadline - Date.now()),
+    });
+    return { autosave, server, link, sentAt };
+  }
+
+  it('is not waited out past the grace: a connection back just after the deadline still saves', async () => {
+    const { autosave, server, link } = exam(10_000);
+    autosave.set(entry('q1', 'last'));
+    await vi.advanceTimersByTimeAsync(12_000); // the deadline has passed by two seconds
+    link.up = true;
+    await autosave.flush(); // what coming back to the network did
+    await vi.advanceTimersByTimeAsync(GRACE_MS - 2_000);
+    expect(server.state.answers.get('q1')).toBe('last');
+  });
+
+  it('is waited at most until just after the deadline, and in full when the deadline is far', async () => {
+    const near = exam(10_000);
+    near.autosave.set(entry('q1', 'a'));
+    await vi.advanceTimersByTimeAsync(10_000 + DEADLINE_MARGIN_MS);
+    expect(near.sentAt.at(-1)).toBe(DEADLINE_MARGIN_MS);
+    near.autosave.discard();
+
+    const far = exam(600_000);
+    far.autosave.set(entry('q1', 'a'));
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS + 29_000);
+    expect(far.sentAt).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(far.sentAt).toHaveLength(2);
+    far.autosave.discard();
+  });
+
+  it('is cut again when it is armed anew nearer the end', async () => {
+    const { autosave, sentAt } = exam(60_000);
+    autosave.set(entry('q1', 'a'));
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS); // fails, 30 seconds pending
+    autosave.suspend();
+    await vi.advanceTimersByTimeAsync(55_000);
+    autosave.resume();
+    await vi.advanceTimersByTimeAsync(60_000 - SAVE_DELAY_MS - 55_000 + DEADLINE_MARGIN_MS);
+    expect(sentAt).toHaveLength(2);
+    expect(sentAt.at(-1)).toBe(DEADLINE_MARGIN_MS);
+    autosave.discard();
   });
 });
