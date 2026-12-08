@@ -121,6 +121,8 @@ function RootNavigator() {
           <Stack.Screen name="child/[studentId]" options={{ ...header, title: t('mobile.points.child.title') }} />
           {/* A child's attendance: absence reports to the school and the history. */}
           <Stack.Screen name="child/[studentId]/attendance" options={{ ...header, title: t('mobile.attendance.guardian.title'), headerLeft: () => <HeaderBack /> }} />
+          {/* The tutor directory (M26): parents only; the entry appears only where the API says it is on. */}
+          <Stack.Screen name="tutor-directory" />
         </Stack.Protected>
         <Stack.Protected guard={signedIn && activeRole === 'student'}>
           <Stack.Screen name="(student)" />

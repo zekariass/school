@@ -3202,7 +3202,13 @@
         "leave": "Leave anyway"
       },
       "tryAgain": "Please try again.",
-      "more": "Show more"
+      "more": "Show more",
+      "guardian": {
+        "open": "{name}'s quizzes",
+        "empty": "No quizzes with published marks yet.",
+        "answer": "Your child's answer",
+        "feedback": "The teacher's feedback"
+      }
     },
     "fees": {
       "child": {
@@ -3484,6 +3490,18 @@
         "title": "Library",
         "body": "Books, notes and links from your school"
       }
+    },
+    "tutorDirectory": {
+      "nothing": {
+        "title": "Not available",
+        "body": "There is nothing here."
+      },
+      "offline": {
+        "title": "You need a connection",
+        "body": "The tutor directory is read online and nothing of it is kept on the phone."
+      },
+      "tryAgain": "Please try again.",
+      "more": "Show more"
     }
   },
   "schoolPicker": {

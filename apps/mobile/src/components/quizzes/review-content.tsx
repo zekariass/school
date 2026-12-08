@@ -13,7 +13,7 @@ import { Card, Text } from '../ui';
  * What the API released of the student's counted attempt, shown as it is: the answers, the verdicts, the points and the score
  * are the API's; nothing is compared, added up or guessed here.
  */
-export function ReviewContent({ review, schoolId }: { review: Review; schoolId: string }) {
+export function ReviewContent({ review, schoolId, forChild = false }: { review: Review; schoolId: string; forChild?: boolean }) {
   const t = useTranslations();
   const { spacing } = useAppTheme();
   const format = useFormatInstant(usePlaceOfSchool(schoolId)?.timeZone);
@@ -25,20 +25,20 @@ export function ReviewContent({ review, schoolId }: { review: Review; schoolId: 
         <Text variant="heading">{t('family.quizzes.review.score', { score: String(review.score), max: String(review.maxScore) })}</Text>
       ) : null}
       {review.questions.map((question, index) => (
-        <ReviewItem key={question.id} question={question} number={index + 1} />
+        <ReviewItem key={question.id} question={question} number={index + 1} forChild={forChild} />
       ))}
     </View>
   );
 }
 
-function ReviewItem({ question, number }: { question: ReviewQuestion; number: number }) {
+function ReviewItem({ question, number, forChild }: { question: ReviewQuestion; number: number; forChild: boolean }) {
   const t = useTranslations();
   const released = question.correctAnswer;
   return (
     <Card>
       <Text variant="caption">{t('family.quizzes.review.question', { number })}</Text>
       <Text variant="label">{question.prompt}</Text>
-      <Part title={t('family.quizzes.review.yourAnswer')}>
+      <Part title={t(forChild ? 'mobile.quizzes.guardian.answer' : 'family.quizzes.review.yourAnswer')}>
         <AnswerValue value={describeAnswer(question.type, question.options, question.targets, question.yourAnswer)} />
       </Part>
       {released ? (
@@ -53,7 +53,7 @@ function ReviewItem({ question, number }: { question: ReviewQuestion; number: nu
         </Part>
       ) : null}
       {question.feedback ? (
-        <Part title={t('family.quizzes.review.feedback')}>
+        <Part title={t(forChild ? 'mobile.quizzes.guardian.feedback' : 'family.quizzes.review.feedback')}>
           <Text>{question.feedback}</Text>
         </Part>
       ) : null}
