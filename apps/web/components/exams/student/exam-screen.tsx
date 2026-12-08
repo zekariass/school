@@ -61,7 +61,7 @@ export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; sc
 
   const refreshLists = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: examKeys.cards(schoolId) });
-    void queryClient.invalidateQueries({ queryKey: examKeys.probe(schoolId) });
+    void queryClient.invalidateQueries({ queryKey: examKeys.capabilities(schoolId) });
     void queryClient.invalidateQueries({ queryKey: qzk.cards(schoolId) });
   }, [queryClient, schoolId]);
 

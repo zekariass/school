@@ -12,9 +12,12 @@ export const EXAM_PAGE_SIZE = 20;
 export const EXAM_GC_MS = 3 * 60_000;
 const CALL_TIMEOUT_MS = 20_000;
 
+export const fetchExamCapabilities = async (schoolId: string) =>
+  unwrap(await getBrowserApi().GET("/api/v1/schools/{schoolId}/exams/capabilities", { params: { path: { schoolId } } }));
+
 export const examKeys = {
   cards: (schoolId: string) => ["exams", schoolId, "cards"] as const,
-  probe: (schoolId: string) => ["exams", schoolId, "probe"] as const,
+  capabilities: (schoolId: string) => ["exams", schoolId, "capabilities"] as const,
 };
 
 const api = () => getBrowserApi();

@@ -95,17 +95,17 @@ describe("the student's side", () => {
     for (const path of STUDENT) expect(read(path), name(path)).not.toMatch(/correctAnswer|explanation|acceptedAnswers|isCorrect|\.correct\b|pointsAwarded|\bscore\b|maxScore|\/review"/);
   });
 
-  it("asks only the six exam calls, and never puts the paper or an answer into the query cache", () => {
+  it("asks only the six exam calls and the capability read, and never puts the paper or an answer into the query cache", () => {
     const queries = read(join(WEB, "lib", "exams", "student", "queries.ts"));
     const paths = [...queries.matchAll(/"(\/api\/v1[^"]*)"/g)].map((match) => match[1]);
-    expect(paths).toHaveLength(6);
-    for (const path of paths) expect(path).toMatch(/^\/api\/v1\/schools\/\{schoolId\}\/exams($|\/\{sittingId\}\/(start|paper|answers|submit|signals)$)/);
+    expect(paths).toHaveLength(7);
+    for (const path of paths) expect(path).toMatch(/^\/api\/v1\/schools\/\{schoolId\}\/exams($|\/capabilities$|\/\{sittingId\}\/(start|paper|answers|submit|signals)$)/);
     expect(queries).not.toContain("Idempotency-Key");
     for (const path of STUDENT) {
       const source = read(path);
       for (const callee of ["useQuery", "useInfiniteQuery", "useQueries"]) {
         for (const call of calls(source, callee)) {
-          expect(call, name(path)).toMatch(/fetchExamCards/);
+          expect(call, name(path)).toMatch(/fetchExamCards|fetchExamCapabilities/);
           expect(call, name(path)).toMatch(/gcTime/);
         }
       }

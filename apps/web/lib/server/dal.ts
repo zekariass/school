@@ -191,15 +191,15 @@ export const getGradingManageEnabled = cache(async (schoolId: string): Promise<b
 });
 
 /**
- * Whether the question banks of online exams are open to this person, for the workspace menu (the feature ships off: the API
- * answers 403). Any failure is "no menu item".
+ * Whether the question banks of online exams are open to this person, for the workspace menu (the feature ships off: the
+ * capabilities say so). Any failure is "no menu item".
  */
 export const getQuestionBanksEnabled = cache(async (schoolId: string): Promise<boolean> => {
   await connection();
   try {
     const api = await createServerApi();
-    const { data } = await api.GET("/api/v1/schools/{schoolId}/question-banks", { params: { path: { schoolId }, query: { limit: 1 } } });
-    return data !== undefined;
+    const { data } = await api.GET("/api/v1/schools/{schoolId}/exams/capabilities", { params: { path: { schoolId } } });
+    return data?.questionBanks === true;
   } catch (error) {
     unstable_rethrow(error);
     return false;

@@ -114,7 +114,9 @@ public final class BankModels {
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) String prompt, Integer difficulty, String language,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) BigDecimal points,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) QuestionStatus status,
-			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) int questionVersion) {
+			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) int questionVersion,
+			@Schema(description = "The caller may change or retire this question", requiredMode = Schema.RequiredMode.REQUIRED) boolean canEdit,
+			@Schema(description = "The caller may approve this version", requiredMode = Schema.RequiredMode.REQUIRED) boolean canApprove) {
 		@Override
 		public String toString() {
 			return "QuestionSummary[redacted]";

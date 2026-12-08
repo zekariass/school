@@ -90,6 +90,8 @@ class QuestionBankTest extends ExamTestSupport {
 		JsonNode listed = get(banks(g) + "/" + bank + "/questions", g.mathsTeacher()).get("items").get(0);
 		assertThat(listed.get("status").asString()).isEqualTo("DRAFT");
 		assertThat(listed.toString()).doesNotContain("CANARY").doesNotContain("key").doesNotContain("explanation");
+		assertThat(listed.get("canEdit").asBoolean()).isTrue();
+		assertThat(listed.get("canApprove").asBoolean()).isTrue();
 		// review off: the author approves their own
 		approve(g, g.mathsTeacher(), bank, q, 1, 200);
 		// a change is a new version and a draft again; an approval names the version that was read
@@ -104,6 +106,8 @@ class QuestionBankTest extends ExamTestSupport {
 		approve(g, g.mathsTeacher(), bank, q, 2, 403);
 		JsonNode detail = get(banks(g) + "/" + bank + "/questions/" + q, g.mathsTeacher());
 		assertThat(detail.get("canApprove").asBoolean()).isFalse();
+		assertThat(get(banks(g) + "/" + bank + "/questions", g.mathsTeacher()).get("items").get(0).get("canApprove").asBoolean()).as("the list agrees").isFalse();
+		assertThat(get(banks(g) + "/" + bank + "/questions", g.admin()).get("items").get(0).get("canApprove").asBoolean()).isTrue();
 		approve(g, g.admin(), bank, q, 2, 200);
 		// whoever changed it last may not approve it either
 		call(HttpMethod.PUT, banks(g) + "/" + bank + "/questions/" + q, g.admin(), map("expectedVersion", 2, "question", trueFalse("Two is small", true)), 200);
