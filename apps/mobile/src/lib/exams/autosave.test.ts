@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DEADLINE_MARGIN_MS, MAX_CATCH_UPS, RETRY_BASE_MS, SAVE_DELAY_MS, SequencedAutosave, type SaveFailure, type SaveStatus, type SequencedRequest } from './autosave';
+import { DEADLINE_MARGIN_MS, MAX_CATCH_UPS, MIN_RETRY_MS, REQUEST_LIMIT_MS, RETRY_BASE_MS, RETRY_MAX_MS, SAVE_DELAY_MS, SequencedAutosave, type SaveFailure, type SaveStatus, type SequencedRequest } from './autosave';
 import type { ExamSaved } from './types';
 
 const entry = (questionId: string, optionId?: string) => (optionId ? { questionId, answer: { optionId } } : { questionId });
@@ -30,7 +30,11 @@ describe('saving a running exam with a growing sequence', () => {
       onSaved: saved,
       onClosed: closed,
       onDeviceChanged: device,
+      read: async (ids) => new Map(ids.map((id) => [id, undefined])),
+      onChecked: () => undefined,
     });
+    // As on the screen: a question's page was read before anything could be typed.
+    autosave.noteRead(['q1', 'q2'], []);
     return { autosave, sent, statuses, closed, device, saved };
   }
 
@@ -246,8 +250,11 @@ function school(lastSequence = 5) {
   return { state, apply, read };
 }
 
-function phone(send: (request: SequencedRequest) => Promise<ExamSaved>) {
+type Read = (ids: string[]) => Promise<ReadonlyMap<string, { optionId: string } | undefined>>;
+
+function phone(send: (request: SequencedRequest) => Promise<ExamSaved>, read: Read = async () => new Map(), timeLeftMs?: () => number) {
   const statuses: SaveStatus[] = [];
+  const checked = vi.fn();
   const autosave = new SequencedAutosave({
     lastSequence: 5,
     send,
@@ -256,8 +263,11 @@ function phone(send: (request: SequencedRequest) => Promise<ExamSaved>) {
     onSaved: () => undefined,
     onClosed: () => undefined,
     onDeviceChanged: () => undefined,
+    read,
+    onChecked: checked,
+    ...(timeLeftMs ? { timeLeftMs } : {}),
   });
-  return { autosave, statuses };
+  return { autosave, statuses, checked };
 }
 
 const lost = { failure: { kind: 'retry' } as SaveFailure };
@@ -273,7 +283,8 @@ describe('two devices', () => {
     const { autosave, statuses } = phone(async (request) => {
       if (!reachable) throw lost;
       return server.apply(request);
-    });
+    }, async (ids) => server.read(...ids));
+    autosave.noteRead(['q1'], []);
     autosave.set(entry('q1', 'phone'));
     await autosave.flush(); // number 6 is lost on the way
     server.apply({ sequence: 6, answers: [entry('q2', 'web')] }); // the web uses number 6
@@ -342,6 +353,157 @@ describe('two devices', () => {
   });
 });
 
+describe("a number found used: the school's answers are looked at before anything goes again", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  /** The phone's first save arrives and its reply is lost. `read` can be made to fail or hang. */
+  function lostReply(timeLeftMs?: () => number) {
+    const server = school();
+    const sent: SequencedRequest[] = [];
+    const reads: string[][] = [];
+    const link: { read: 'up' | 'down' | 'hangs' } = { read: 'up' };
+    const device = phone(
+      async (request) => {
+        sent.push(structuredClone(request));
+        const reply = server.apply(request);
+        if (sent.length === 1) throw lost;
+        return reply;
+      },
+      async (ids) => {
+        reads.push(ids);
+        if (link.read === 'down') throw lost;
+        if (link.read === 'hangs') return new Promise<never>(() => undefined);
+        return server.read(...ids);
+      },
+      timeLeftMs,
+    );
+    device.autosave.noteRead(['q1', 'q2'], []);
+    device.autosave.set(entry('q1', 'old'));
+    /** Another device of the same student saves with the next number. */
+    const elsewhere = (questionId: string, optionId: string) => server.apply({ sequence: server.state.last + 1, answers: [entry(questionId, optionId)] });
+    return { ...device, server, sent, reads, link, elsewhere };
+  }
+
+  it('keeps a newer answer given elsewhere after a save whose reply was lost, and says so', async () => {
+    const { autosave, server, sent, statuses, checked, elsewhere } = lostReply();
+    await autosave.flush();
+    elsewhere('q1', 'new');
+    expect(await autosave.flush({ now: true })).toBe(true);
+    expect(server.state.answers.get('q1')).toBe('new');
+    expect(sent.map((request) => request.sequence)).toEqual([6, 6]);
+    expect(checked).toHaveBeenCalledExactlyOnceWith(new Map([['q1', { optionId: 'new' }]]), ['q1']);
+    expect(statuses.at(-1)).toBe('idle'); // not "saved": the phone's answer is not the one that stands
+    expect(autosave.unsaved()).toBe(false);
+  });
+
+  it('keeps the answer given elsewhere over a still newer one typed here, and sends the rest', async () => {
+    const { autosave, server, sent, checked, elsewhere } = lostReply();
+    await autosave.flush();
+    elsewhere('q1', 'new');
+    autosave.set(entry('q1', 'typed-since'));
+    autosave.set(entry('q2', 'phone'));
+    expect(await autosave.flush({ now: true })).toBe(true);
+    expect(server.state.answers.get('q1')).toBe('new');
+    expect(server.state.answers.get('q2')).toBe('phone');
+    expect(sent.at(-1)!.answers).toEqual([entry('q2', 'phone')]);
+    expect(checked.mock.calls[0]![1]).toEqual(['q1']);
+  });
+
+  it('recognises its own lost save as saved without sending it again', async () => {
+    const { autosave, server, sent, statuses, checked, elsewhere } = lostReply();
+    await autosave.flush();
+    elsewhere('q2', 'web');
+    expect(await autosave.flush({ now: true })).toBe(true);
+    expect(sent.map((request) => request.sequence)).toEqual([6, 6]);
+    expect(server.state.answers.get('q1')).toBe('old');
+    expect(checked.mock.calls[0]![1]).toEqual([]);
+    expect(statuses.at(-1)).toBe('saved');
+  });
+
+  it('saves a newer edit over its own lost save', async () => {
+    const { autosave, server, sent, statuses } = lostReply();
+    await autosave.flush();
+    autosave.set(entry('q1', 'changed'));
+    expect(await autosave.flush({ now: true })).toBe(true);
+    expect(sent.map((request) => request.sequence)).toEqual([6, 6, 7]);
+    expect(server.state.answers.get('q1')).toBe('changed');
+    expect(statuses.at(-1)).toBe('saved');
+  });
+
+  it('reads a question answered while the look was on its way before sending it', async () => {
+    const server = school();
+    server.state.last = 6;
+    const reads: string[][] = [];
+    const sent: SequencedRequest[] = [];
+    const { autosave } = phone(
+      async (request) => {
+        sent.push(structuredClone(request));
+        return server.apply(request);
+      },
+      async (ids) => {
+        reads.push(ids);
+        if (reads.length === 1) {
+          autosave.set(entry('q2', 'phone'));
+          server.state.answers.set('q2', 'web');
+        }
+        return server.read(...ids);
+      },
+    );
+    autosave.noteRead(['q1', 'q2'], []);
+    autosave.set(entry('q1', 'phone'));
+    expect(await autosave.flush()).toBe(true);
+    expect(reads).toEqual([['q1'], ['q2']]);
+    expect(sent.at(-1)!.answers).toEqual([entry('q1', 'phone')]);
+    expect(server.state.answers.get('q2')).toBe('web');
+  });
+
+  it('sends nothing and says nothing is saved while the look fails, then looks again', async () => {
+    const { autosave, server, sent, reads, link, statuses, checked, elsewhere } = lostReply();
+    await autosave.flush();
+    elsewhere('q1', 'new');
+    link.read = 'down';
+    expect(await autosave.flush({ now: true })).toBe(false);
+    expect(statuses.at(-1)).toBe('retrying');
+    autosave.set(entry('q2', 'phone')); // typing does not cut the pending retry short
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
+    expect(reads).toHaveLength(1);
+    expect(await autosave.flush({ now: true })).toBe(false);
+    expect(sent).toHaveLength(2);
+    expect(statuses).not.toContain('saved');
+    expect(checked).not.toHaveBeenCalled();
+    expect(autosave.unsavedQuestionIds().sort()).toEqual(['q1', 'q2']);
+    link.read = 'up';
+    await vi.advanceTimersByTimeAsync(RETRY_MAX_MS);
+    expect(server.state.answers.get('q1')).toBe('new');
+    expect(server.state.answers.get('q2')).toBe('phone');
+  });
+
+  it('gives up on a look that hangs before the deadline', async () => {
+    const deadline = Date.now() + 8_000;
+    const { autosave, sent, link, statuses } = lostReply(() => Math.max(0, deadline - Date.now()));
+    await autosave.flush();
+    link.read = 'hangs';
+    let result: boolean | undefined;
+    void autosave.flush({ now: true }).then((value) => (result = value));
+    await vi.advanceTimersByTimeAsync(8_000 - DEADLINE_MARGIN_MS);
+    expect(result).toBe(false);
+    expect(statuses).toContain('retrying');
+    expect(sent).toHaveLength(2);
+    autosave.discard();
+  });
+
+  it('gives up on a look that hangs when the deadline is far, too', async () => {
+    const { autosave, link, statuses } = lostReply();
+    await autosave.flush();
+    link.read = 'hangs';
+    void autosave.flush({ now: true });
+    await vi.advanceTimersByTimeAsync(REQUEST_LIMIT_MS);
+    expect(statuses.at(-1)).toBe('retrying');
+    autosave.discard();
+  });
+});
+
 describe('a retry pending when the time ends', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
@@ -371,6 +533,8 @@ describe('a retry pending when the time ends', () => {
       onSaved: () => undefined,
       onClosed: () => undefined,
       onDeviceChanged: () => undefined,
+      read: async (ids) => server.read(...ids),
+      onChecked: () => undefined,
       timeLeftMs: () => Math.max(0, deadline - Date.now()),
     });
     return { autosave, server, link, sentAt };
@@ -386,11 +550,14 @@ describe('a retry pending when the time ends', () => {
     expect(server.state.answers.get('q1')).toBe('last');
   });
 
-  it('is waited at most until just after the deadline, and in full when the deadline is far', async () => {
+  it('goes out a margin before the deadline, so that it counts even without any grace, and in full when the deadline is far', async () => {
     const near = exam(10_000);
     near.autosave.set(entry('q1', 'a'));
-    await vi.advanceTimersByTimeAsync(10_000 + DEADLINE_MARGIN_MS);
-    expect(near.sentAt.at(-1)).toBe(DEADLINE_MARGIN_MS);
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS); // fails, 30 seconds asked for
+    near.link.up = true;
+    await vi.advanceTimersByTimeAsync(10_000 - SAVE_DELAY_MS);
+    expect(near.sentAt.at(-1)).toBe(-DEADLINE_MARGIN_MS);
+    expect(near.server.state.answers.get('q1')).toBe('a');
     near.autosave.discard();
 
     const far = exam(600_000);
@@ -409,9 +576,37 @@ describe('a retry pending when the time ends', () => {
     autosave.suspend();
     await vi.advanceTimersByTimeAsync(55_000);
     autosave.resume();
-    await vi.advanceTimersByTimeAsync(60_000 - SAVE_DELAY_MS - 55_000 + DEADLINE_MARGIN_MS);
+    await vi.advanceTimersByTimeAsync(60_000 - SAVE_DELAY_MS - 55_000 - DEADLINE_MARGIN_MS);
     expect(sentAt).toHaveLength(2);
-    expect(sentAt.at(-1)).toBe(DEADLINE_MARGIN_MS);
+    expect(sentAt.at(-1)).toBe(-DEADLINE_MARGIN_MS);
     autosave.discard();
+  });
+
+  it('is not repeated in a tight loop around the deadline', async () => {
+    const { autosave, sentAt } = exam(10_000);
+    autosave.set(entry('q1', 'a'));
+    await vi.advanceTimersByTimeAsync(20_000);
+    const gaps = sentAt.slice(1).map((at, index) => at - sentAt[index]!);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(MIN_RETRY_MS);
+    expect(sentAt.length).toBeLessThan(12);
+    autosave.discard();
+  });
+
+  it('is not pushed past the deadline by a save that gets no answer', async () => {
+    const deadline = Date.now() + 10_000;
+    const sentAt: number[] = [];
+    const { autosave } = phone(
+      (request) => {
+        sentAt.push(Date.now() - deadline);
+        return sentAt.length === 1 ? new Promise<never>(() => undefined) : Promise.resolve(school().apply(request));
+      },
+      undefined,
+      () => Math.max(0, deadline - Date.now()),
+    );
+    autosave.set(entry('q1', 'a'));
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(sentAt).toHaveLength(2);
+    expect(sentAt[1]).toBeLessThanOrEqual(-MIN_RETRY_MS);
+    expect(autosave.unsaved()).toBe(false);
   });
 });

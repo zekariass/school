@@ -3935,6 +3935,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/gradebook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the assignment counts in the gradebook and in which assessment (the assignment's reviewing teachers; enabled=false while the school has grading off). 404 assignments.not_found; 403 assignments.not_allowed */
+        get: operations["getAssignmentGradebookLink"];
+        /** Makes the assignment count in the gradebook (a new ASSIGNMENT assessment, or an existing unpublished one) or changes its period, maximum or weight. Marks the assignment already holds (group marks, MISSING, EXCUSED) come in as drafts; families see them only when the gradebook publishes. 400 grading.max_score_required / subject_invalid / period_invalid / assignment_link_invalid; 403 grading.feature_disabled / subject_not_allowed; 409 grading.assignment_already_linked / assignment_not_linkable / assignment_marks_conflict / assignment_mark_above_maximum / assessment_published / assessment_has_results / marklist_locked / period_grades_published / period_results_published / class_archived, assignments.invalid_state */
+        put: operations["putAssignmentGradebookLink"];
+        post?: never;
+        /** The assignment no longer counts. Marks are never destroyed: an assessment made from the assignment that holds none is removed, any other stays in the gradebook with its marks. 404 grading.assignment_not_linked; 409 grading.class_archived */
+        delete: operations["deleteAssignmentGradebookLink"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/assignments/{assignmentId}/groups": {
         parameters: {
             query?: never;
@@ -16819,6 +16838,11 @@ export interface components {
             assessmentPlanComponentId?: string;
             /** @enum {string} */
             assessmentType: "QUIZ" | "EXAM" | "ASSIGNMENT" | "PROJECT" | "PARTICIPATION" | "CUSTOM";
+            /**
+             * Format: uuid
+             * @description The assignment whose marks come into this assessment
+             */
+            assignmentId?: string;
             /** Format: uuid */
             classId: string;
             counts: components["schemas"]["GradingAssessmentCounts"];
@@ -16889,6 +16913,28 @@ export interface components {
             /** Format: uuid */
             rubricId?: string;
             title?: string;
+            weight?: number;
+        };
+        /** @description How an assignment stands to the gradebook, for its reviewing teachers */
+        GradingAssignmentLink: {
+            /** @description The assessment the assignment's marks come into; absent when it does not count in the gradebook */
+            assessment?: components["schemas"]["GradingAssessment"];
+            /** @description The caller may link, change or unlink it now (decided by the server) */
+            canChange: boolean;
+            /** @description The school has grading switched on */
+            enabled: boolean;
+            /** @description The linked assessment's subject and period have an assessment plan: it counts only inside a component of the plan */
+            planActive: boolean;
+        };
+        /** @description Makes an assignment count in the gradebook, or changes how it counts. Either assessmentId (an existing, unpublished assessment of the class to take the assignment's marks; nothing else with it), or what a new assessment needs: maxScore (required), and optionally subjectId (must be the assignment's own when it has one), academicPeriodId (default: the assignment's) and weight (absent or 0: not counted in the period grade). On an assignment that already counts, the given academicPeriodId, maxScore and weight change its assessment; absent fields stay. */
+        GradingAssignmentLinkRequest: {
+            /** Format: uuid */
+            academicPeriodId?: string;
+            /** Format: uuid */
+            assessmentId?: string;
+            maxScore?: number;
+            /** Format: uuid */
+            subjectId?: string;
             weight?: number;
         };
         GradingBand: {
@@ -33889,6 +33935,104 @@ export interface operations {
                 schoolId: string;
                 assignmentId: string;
                 extensionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getAssignmentGradebookLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingAssignmentLink"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putAssignmentGradebookLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradingAssignmentLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingAssignmentLink"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteAssignmentGradebookLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
             };
             cookie?: never;
         };

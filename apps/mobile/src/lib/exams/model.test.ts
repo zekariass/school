@@ -12,7 +12,9 @@ import {
   endAfterRefusal,
   endOfSession,
   examActions,
+  followSchool,
   pagesHolding,
+  schoolAnswers,
   firstNumberOfPage,
   hasUnsaved,
   minutesLeft,
@@ -141,5 +143,39 @@ describe('what the screen may claim', () => {
     expect(pagesHolding(pages, ['c', 'a'])).toEqual([0, 2]);
     expect(pagesHolding(pages, ['b'])).toEqual([0]);
     expect(pagesHolding(pages, [])).toEqual([]);
+  });
+});
+
+describe("after a look at the school's answers", () => {
+  const page = {
+    questions: [{ id: 'q1' }, { id: 'q2' }],
+    answers: [{ questionId: 'q1', answer: { text: 'school' } }],
+  } as unknown as Parameters<typeof schoolAnswers>[0][number];
+
+  it('lists every question of the pages, also one without an answer', () => {
+    expect(schoolAnswers([page])).toEqual(
+      new Map([
+        ['q1', { text: 'school' }],
+        ['q2', undefined],
+      ]),
+    );
+  });
+
+  it("shows the school's answer where the draft differs and leaves one that says the same", () => {
+    const types = new Map([
+      ['q1', 'SHORT_TEXT'],
+      ['q2', 'SHORT_TEXT'],
+      ['q3', 'SHORT_TEXT'],
+    ] as const);
+    const drafts = { q1: { answer: { text: 'phone' } }, q2: { answer: {} }, q3: { answer: { text: 'same ' } } };
+    const school = new Map([
+      ['q1', { text: 'school' }],
+      ['q2', undefined],
+      ['q3', { text: 'same' }],
+    ]);
+    const next = followSchool(drafts, types, school);
+    expect(next.q1).toEqual({ answer: { text: 'school' } });
+    expect(next.q2).toBe(drafts.q2);
+    expect(next.q3).toBe(drafts.q3);
   });
 });

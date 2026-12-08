@@ -19,12 +19,14 @@ import { ak, ASSIGNMENTS_GC_MS, deleteAssignment, markStudent, moveAssignment, p
 import type { ExtensionTarget } from "@/lib/assignments/extension";
 import type { Assignment, MarkStatus, RosterEntry } from "@/lib/assignments/types";
 import { assignmentActions, isFeatureOff, isNothingHere, rosterActions, rosterState, summarizeRoster } from "@/lib/assignments/view";
+import { gk } from "@/lib/grading/queries";
 import { fetchClass, sk } from "@/lib/school/queries";
 import { AttemptBadge, StatusBadge } from "./badges";
 import { AssignmentFormDialog } from "./assignment-form";
 import { ExtensionDialog } from "./extension-dialog";
 import { ExtensionsSection } from "./extensions-section";
 import { FilesView } from "./files-view";
+import { GradebookSection } from "./gradebook";
 import { GroupsSection } from "./groups-section";
 import { ObjectiveList } from "./objectives";
 import { ReviewDialog } from "./review-dialog";
@@ -196,6 +198,7 @@ function Page({ assignment }: { assignment: Assignment }) {
       {extending ? (
         <ExtensionDialog schoolId={school.id} timeZone={school.timezone} assignment={assignment} initial={extending === "pick" ? undefined : extending} onClose={() => setExtending(null)} />
       ) : null}
+      {actions.review ? <GradebookSection assignment={assignment} cls={cls.data} /> : null}
 
       {editing ? (
         <AssignmentFormDialog schoolId={school.id} timeZone={school.timezone} mode={{ kind: "edit", assignment }} subjectIds={cls.data?.subjectIds ?? []} onClose={() => setEditing(false)} />
@@ -293,6 +296,8 @@ function RosterRow({
     onSuccess: async () => {
       setError(null);
       await queryClient.invalidateQueries({ queryKey: ak.roster(school.id, assignmentId) });
+      await queryClient.invalidateQueries({ queryKey: ak.scores(school.id, assignmentId) });
+      await queryClient.invalidateQueries({ queryKey: gk.all });
     },
     onError: (e) => setError(errorMessage(e, t("markFailed"))),
   });

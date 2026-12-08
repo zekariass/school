@@ -2439,6 +2439,8 @@ create table quiz_attempt_answers (
 - **Answers.** `school_id` and a composite foreign key to the question; `answer` is typed JSON (the student's own answer), `answered_at` the server's time of the last save, `is_correct` the machine's verdict (null for an essay), `points_awarded` null while a teacher is awaited, `graded_by`/`graded_at` when a teacher decided, `feedback` at most 2,000 characters. Rows exist for every question once the attempt has ended; none of the verdict columns is ever returned to a student before release.
 - Switches: none new (feature `grading`); configuration `school.quizzes.submit-grace-seconds`; see `docs/as-built/M18b.md`.
 
+**As built (the assignment link, backend and web).** `assessments` gets the foreign key `(assignment_id, school_id)` to `assignments` (`on delete set null (assignment_id)`) that M18a left open, and `created_from_assignment boolean not null default false` (an assessment made from the assignment may go with it while it holds no mark; one that already existed always stays). An existing assessment that takes an assignment's marks gets `assessment_type = 'ASSIGNMENT'` (the check of M18a). See `docs/as-built/M18-assignment-link.md`.
+
 ### 4.23 Digital library (P2)
 
 ```sql

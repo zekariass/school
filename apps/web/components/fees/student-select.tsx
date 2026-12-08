@@ -18,19 +18,22 @@ export function StudentSelect({
   value,
   onChange,
   error,
+  anyStatus = false,
 }: {
   label: string;
   value: { id: string; name: string } | null;
   onChange: (student: { id: string; name: string } | null) => void;
   error?: string | null;
+  /** Also finds students who left or graduated (documents are issued to them too). */
+  anyStatus?: boolean;
 }) {
   const t = useTranslations("school.fees.studentSelect");
   const { school } = useSchool();
   const [search, setSearch] = useState("");
   const q = useDebounced(search.trim());
   const results = useQuery({
-    queryKey: sk.studentList(school.id, { picker: true, q }),
-    queryFn: () => fetchStudents(school.id, { status: "ACTIVE", q }, undefined, 20),
+    queryKey: sk.studentList(school.id, { picker: true, anyStatus, q }),
+    queryFn: () => fetchStudents(school.id, { status: anyStatus ? undefined : "ACTIVE", q }, undefined, 20),
     staleTime: 30_000,
     enabled: value === null,
   });

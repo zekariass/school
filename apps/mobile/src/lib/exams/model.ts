@@ -1,10 +1,12 @@
 /**
  * What the exam screens show, from the API's flags and numbers alone. Nothing here says whether an answer is right.
  */
-import { isAnswered, type AnswerDraft } from '@/lib/quizzes/answers';
+import { draftFrom, entryFor, isAnswered, type AnswerDraft } from '@/lib/quizzes/answers';
+import type { QuestionType, QuizAnswer } from '@/lib/quizzes/types';
 
 import type { SaveStatus } from './autosave';
-import type { ExamCard } from './types';
+import { fingerprint } from './fingerprint';
+import type { ExamCard, ExamPage } from './types';
 
 export const EXAM_STATE_LABEL = {
   SCHEDULED: 'mobile.exams.state.SCHEDULED',
@@ -94,6 +96,32 @@ export function pagesHolding(pages: Readonly<Record<number, { questions: readonl
     .filter(([, page]) => page.questions.some((question) => wanted.has(question.id)))
     .map(([index]) => Number(index))
     .sort((a, b) => a - b);
+}
+
+/** What the school holds for every question of these pages; a question without an answer is there with none. */
+export function schoolAnswers(pages: readonly ExamPage[]): Map<string, QuizAnswer | undefined> {
+  return new Map(
+    pages.flatMap((page) => {
+      const saved = new Map(page.answers.map((entry) => [entry.questionId, entry.answer]));
+      return page.questions.map((question) => [question.id, saved.get(question.id)] as const);
+    }),
+  );
+}
+
+/** The drafts after a look at the school's answers: a draft that differs shows the school's, one that says the same is left alone. */
+export function followSchool(
+  drafts: Readonly<Record<string, AnswerDraft>>,
+  types: ReadonlyMap<string, QuestionType>,
+  school: ReadonlyMap<string, QuizAnswer | undefined>,
+): Record<string, AnswerDraft> {
+  const next = { ...drafts };
+  for (const [id, answer] of school) {
+    const draft = drafts[id];
+    const type = types.get(id);
+    if (!type || (draft && fingerprint(entryFor(id, draft).answer) === fingerprint(answer))) continue;
+    next[id] = draftFrom(type, answer);
+  }
+  return next;
 }
 
 // --- progress ----------------------------------------------------------------------------------------------------------------
