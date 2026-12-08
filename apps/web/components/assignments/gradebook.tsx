@@ -17,8 +17,6 @@ import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import {
   addressedStudents,
-  groupMarkBody,
-  groupMarkForm,
   linkBody,
   linkCandidates,
   linkForm,
@@ -31,13 +29,10 @@ import {
   ak,
   ASSIGNMENTS_GC_MS,
   deleteGradebookLink,
-  deleteGroupMark,
   fetchGradebookLink,
-  fetchGroups,
   putGradebookLink,
-  putGroupMark,
 } from "@/lib/assignments/queries";
-import type { Assignment, AssignmentGroup, GradebookLink } from "@/lib/assignments/types";
+import type { Assignment, GradebookLink } from "@/lib/assignments/types";
 import { rejectionKey } from "@/lib/grading/entry";
 import { fetchAssessmentResults, fetchAssessments, gk, writeResults } from "@/lib/grading/queries";
 import type { Assessment, AssessmentResults } from "@/lib/grading/types";
@@ -150,7 +145,13 @@ function Linked({ assignment, link, assessment }: { assignment: Assignment; link
       <Link href={`/s/${encodeURIComponent(school.slug)}/classes/${assignment.classId}?tab=grades`} className="inline-flex min-h-11 items-center self-start text-sm font-medium text-primary hover:underline">
         {t("openGradebook")}
       </Link>
-      {assignment.groupWork ? <GroupScores assignment={assignment} /> : <Scores assignment={assignment} assessment={assessment} />}
+      {assignment.groupWork ? (
+        <p className="text-sm" data-testid="gradebook-group-hint">
+          {t("groupHint")}
+        </p>
+      ) : (
+        <Scores assignment={assignment} assessment={assessment} />
+      )}
     </>
   );
 }
@@ -348,97 +349,5 @@ function ScoreList({ assignment, data }: { assignment: Assignment; data: Assessm
         </Button>
       ) : null}
     </form>
-  );
-}
-
-/** One mark per group, adjustable per member (group work): the API carries it to every member's score. */
-function GroupScores({ assignment }: { assignment: Assignment }) {
-  const t = useTranslations("school.assignments.gradebook");
-  const { school } = useSchool();
-  const groups = useQuery({ queryKey: ak.groups(school.id, assignment.id), queryFn: () => fetchGroups(school.id, assignment.id), ...base, refetchOnWindowFocus: false });
-  if (groups.isPending) return <LoadingRows rows={3} />;
-  if (groups.isError) return <ErrorNotice message={errorMessage(groups.error, t("failed"))} onRetry={() => void groups.refetch()} />;
-  const markable = assignment.status === "PUBLISHED" || assignment.status === "CLOSED";
-  return (
-    <div className="flex flex-col gap-3">
-      <h3 className="text-lg font-bold">{t("groupScores")}</h3>
-      {groups.data.length === 0 ? (
-        <EmptyNotice icon={BookOpenCheckIcon}>{t("noGroups")}</EmptyNotice>
-      ) : !markable ? (
-        <p className="text-sm text-muted-foreground">{t("groupsLater")}</p>
-      ) : (
-        groups.data.map((group) => <GroupScore key={group.id} assignmentId={assignment.id} group={group} />)
-      )}
-    </div>
-  );
-}
-
-function GroupScore({ assignmentId, group }: { assignmentId: string; group: AssignmentGroup }) {
-  const t = useTranslations("school.assignments.gradebook");
-  const { school } = useSchool();
-  const refresh = useRefresh();
-  const [state, setState] = useState(() => groupMarkForm(group));
-  const [error, setError] = useState<string | null>(null);
-  const save = useMutation({
-    gcTime: 0,
-    mutationFn: async (action: "save" | "remove") => {
-      if (action === "remove") return deleteGroupMark(school.id, assignmentId, group.id);
-      const body = groupMarkBody(state, group.members);
-      if (!body) throw new Error("invalid");
-      await putGroupMark(school.id, assignmentId, group.id, body);
-    },
-    onSuccess: async (_data, action) => {
-      if (action === "remove") setState({ score: "", adjustments: {} });
-      await refresh();
-      toast.success(t("scoresSaved"));
-    },
-    onError: (e) => setError(errorMessage(e, t("failed"))),
-  });
-  const run = (action: "save" | "remove") => {
-    setError(null);
-    if (action === "save" && !groupMarkBody(state, group.members)) {
-      setError(t("scoreInvalid"));
-      return;
-    }
-    save.mutate(action);
-  };
-
-  return (
-    <fieldset className="flex flex-col gap-3 rounded-xl border p-3" data-testid="gradebook-group">
-      <legend className="px-1 font-semibold">{group.name}</legend>
-      <FormField label={t("groupScore")}>
-        {(props) => <Input {...props} className="w-28" inputMode="decimal" value={state.score} onChange={(e) => setState((prev) => ({ ...prev, score: e.target.value }))} />}
-      </FormField>
-      <ul className="flex flex-col gap-2">
-        {group.members.map((m) => (
-          <li key={m.studentId} className="flex flex-wrap items-center gap-3">
-            <span className="min-w-0 flex-1">{m.displayName}</span>
-            <Input
-              className="w-28"
-              inputMode="decimal"
-              aria-label={t("ownScoreOf", { name: m.displayName ?? "" })}
-              placeholder={state.score}
-              value={state.adjustments[m.studentId] ?? ""}
-              onChange={(e) => setState((prev) => ({ ...prev, adjustments: { ...prev.adjustments, [m.studentId]: e.target.value } }))}
-            />
-          </li>
-        ))}
-      </ul>
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-destructive">
-          {error}
-        </p>
-      ) : null}
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" disabled={save.isPending || !state.score.trim()} onClick={() => run("save")}>
-          {t("saveScores")}
-        </Button>
-        {group.mark ? (
-          <Button type="button" variant="outline" disabled={save.isPending} onClick={() => run("remove")}>
-            {t("removeMark")}
-          </Button>
-        ) : null}
-      </div>
-    </fieldset>
   );
 }

@@ -11039,12 +11039,7 @@
         "scoresSaved": "Scores saved.",
         "conflict": "Someone else changed this score. It was not overwritten.",
         "noStudents": "There are no students to mark.",
-        "groupScores": "Group scores",
-        "groupScore": "Score of the group",
-        "ownScoreOf": "Own score of {name} (empty: the group score)",
-        "removeMark": "Remove the mark",
-        "noGroups": "This assignment has no groups yet.",
-        "groupsLater": "Groups are marked once the assignment is published."
+        "groupHint": "This is group work: mark each group in the Groups section. Each member gets the group score or their own."
       }
     },
     "library": {

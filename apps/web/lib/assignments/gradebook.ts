@@ -1,7 +1,7 @@
 import { buildEntry, cellText, isDirty, type Draft } from "@/lib/grading/entry";
 import { parseDecimal } from "@/lib/grading/form";
 import type { Assessment, GradebookStudent, GradingResult, ResultEntry } from "@/lib/grading/types";
-import type { Assignment, AssignmentGroup, GradebookLinkRequest, GroupMarkRequest } from "./types";
+import type { Assignment, GradebookLinkRequest } from "./types";
 
 /**
  * Pure logic of "this assignment counts in the gradebook": what the dialog sends, which existing assessments it offers and what
@@ -84,31 +84,3 @@ export function scoreEntries(drafts: Readonly<Record<string, string>>, results: 
 }
 
 export const scoreText = (result: GradingResult | undefined): string => cellText(result);
-
-export interface GroupMarkState {
-  score: string;
-  /** A member's own score; empty = the group's. */
-  adjustments: Record<string, string>;
-}
-
-export function groupMarkForm(group: Pick<AssignmentGroup, "mark">): GroupMarkState {
-  return {
-    score: group.mark ? String(group.mark.score) : "",
-    adjustments: Object.fromEntries((group.mark?.adjustments ?? []).map((a) => [a.studentId, String(a.score)])),
-  };
-}
-
-/** The body of a group's mark, or null when a number cannot be read. */
-export function groupMarkBody(state: GroupMarkState, members: readonly { studentId: string }[]): GroupMarkRequest | null {
-  const score = parseDecimal(state.score);
-  if (score === null) return null;
-  const adjustments: NonNullable<GroupMarkRequest["adjustments"]> = [];
-  for (const { studentId } of members) {
-    const text = (state.adjustments[studentId] ?? "").trim();
-    if (!text) continue;
-    const own = parseDecimal(text);
-    if (own === null) return null;
-    adjustments.push({ studentId, score: own });
-  }
-  return { score, adjustments };
-}

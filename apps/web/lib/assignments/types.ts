@@ -25,5 +25,3 @@ export type AssignmentUpdate = S["AssignmentUpdateRequest"];
 
 export type GradebookLink = S["GradingAssignmentLink"];
 export type GradebookLinkRequest = S["GradingAssignmentLinkRequest"];
-export type AssignmentGroup = S["AssignmentGroupView"];
-export type GroupMarkRequest = S["AssignmentGroupMarkRequest"];

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Assessment, GradingResult } from "@/lib/grading/types";
-import { addressedStudents, groupMarkBody, linkBody, linkCandidates, linkForm, linkProblems, scoreEntries } from "./gradebook";
+import { addressedStudents, linkBody, linkCandidates, linkForm, linkProblems, scoreEntries } from "./gradebook";
 
 const assessment = (over: Partial<Assessment> = {}): Assessment => ({
   id: "as-1",
@@ -73,10 +73,4 @@ describe("score entry", () => {
     expect(invalid).toEqual(["s4"]);
   });
 
-  it("builds a group mark with the members whose score differs", () => {
-    const members = [{ studentId: "s1" }, { studentId: "s2" }];
-    expect(groupMarkBody({ score: "7", adjustments: { s2: "9", s1: " " } }, members)).toEqual({ score: 7, adjustments: [{ studentId: "s2", score: 9 }] });
-    expect(groupMarkBody({ score: "seven", adjustments: {} }, members)).toBeNull();
-    expect(groupMarkBody({ score: "7", adjustments: { s1: "-1" } }, members)).toBeNull();
-  });
 });
