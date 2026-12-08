@@ -135,6 +135,8 @@ function RootNavigator() {
           <Stack.Screen name="assignments" />
           {/* Grading (M18): published results; entry points appear only for schools that switched it on. */}
           <Stack.Screen name="grading" />
+          {/* Fees (M31b): a guardian's balances, invoices, paying (the provider's page in the in-app browser, then the server confirms) and receipts. */}
+          <Stack.Screen name="fees" />
           {/* Quizzes (M18): a student's quizzes, one attempt and the released review. */}
           <Stack.Screen name="quizzes" />
           {/* The communications centre (M10): the announcements inbox, one announcement, the composer, my announcements, the report. */}

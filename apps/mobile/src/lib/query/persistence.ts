@@ -6,6 +6,7 @@ import { isPersistableStaffAttendanceQuery } from '@/lib/attendance/staff/keys';
 import { isPersistableCalendarQuery } from '@/lib/calendar/keys';
 import { isPersistableFamilyQuery } from '@/lib/family/keys';
 import { isPersistableFeedQuery } from '@/lib/feed/keys';
+import { isPersistableFeesQuery } from '@/lib/fees/keys';
 import { isPersistableGradingQuery } from '@/lib/grading/keys';
 import { shouldPersistQuery } from '@/lib/media/url-cache';
 import { isPersistableMessagingQuery } from '@/lib/messaging/keys';
@@ -19,7 +20,7 @@ import { isPersistableTimetableQuery } from '@/lib/timetable/keys';
 
 /**
  * Whether a query with this key may be written to the persisted cache (SQLite). Signed media links, notification texts and
- * counts, student records, the guardian screens, points, attendance (staff attendance too: employees' records), the feed, the announcements, the messaging, the QR check-in (sessions and their live lists), the calendar, the portfolio, the timetable, the assignments (work, feedback, hand-ins), grading (marks, grades, ranks), the quizzes (papers, answers, reviews) and reporting all stay in memory only:
+ * counts, student records, the guardian screens, points, attendance (staff attendance too: employees' records), the feed, the announcements, the messaging, the QR check-in (sessions and their live lists), the calendar, the portfolio, the timetable, the assignments (work, feedback, hand-ins), grading (marks, grades, ranks), the quizzes (papers, answers, reviews), the fees (what children's schools billed, what the family paid, receipts) and reporting all stay in memory only:
  * they describe children's school life. What a teacher needs offline is stored by `lib/offline` in its own owner-scoped table.
  */
 export function isPersistableQuery(queryKey: readonly unknown[]): boolean {
@@ -29,6 +30,7 @@ export function isPersistableQuery(queryKey: readonly unknown[]): boolean {
     isPersistablePeopleQuery(queryKey) &&
     isPersistableFamilyQuery(queryKey) &&
     isPersistableFeedQuery(queryKey) &&
+    isPersistableFeesQuery(queryKey) &&
     isPersistableAnnouncementQuery(queryKey) &&
     isPersistableMessagingQuery(queryKey) &&
     isPersistablePointsQuery(queryKey) &&
