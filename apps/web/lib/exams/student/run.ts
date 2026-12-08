@@ -5,8 +5,8 @@ import type { AnswerEntry } from "@/lib/quizzes/student/types";
 import type { QuizAnswer } from "@/lib/quizzes/types";
 
 import { SequencedAutosave, type SaveStatus, type SchoolAnswers } from "./autosave";
-import { classifySaveFailure, isAttemptClosed, isDeviceChanged, isExamGone, isSessionLost, isUnconfirmed } from "./errors";
-import { ENDING_POLL_MS, endAfterRefusal, endOfSession, LAST_FLUSH_MS, MAX_GRACE_MS, pagesHolding, requestTimeoutMs, serverNowMs, type ExamEndReason } from "./model";
+import { classifySaveFailure, isAttemptChanged, isAttemptClosed, isDeviceChanged, isExamGone, isSignedOut, isUnconfirmed } from "./errors";
+import { ENDING_POLL_MS, endAfterRefusal, endOfSession, LAST_FLUSH_MS, MAX_GRACE_MS, pagesHolding, requestTimeoutMs, serverNowMs, SIGNED_OUT_POLL_MS, type ExamEndReason } from "./model";
 import { SignalOutbox } from "./signals";
 import type { ExamPage, ExamSaved, ExamSession, ExamSignalEntry } from "./types";
 
@@ -26,7 +26,7 @@ export interface ExamRunDeps {
   now: () => number;
   /** The API's own sentence for a failure, else the fallback. */
   message: (error: unknown, fallback: string) => string;
-  texts: { saveFailed: string; pageFailed: string; submitFailed: string; submitUnconfirmed: string };
+  texts: { saveFailed: string; pageFailed: string; submitFailed: string; submitUnconfirmed: string; signedOut: string };
   onEnded: (reason: ExamEndReason) => void;
   /** The run is over, ended or left: it holds nothing any more. */
   onClosed?: () => void;
@@ -51,6 +51,8 @@ export interface ExamRunState {
   submitError: string | null;
   /** Handing in found answers that could not be saved: ask whether to hand in what was saved. */
   askUnsaved: boolean;
+  /** Nobody is signed in: the answers wait here until the same student signs in again. */
+  signedOut: boolean;
   /** Answers given elsewhere were kept instead of ones typed here. */
   keptOther: boolean;
   online: boolean;
@@ -102,6 +104,7 @@ export class ExamRun {
       submitting: false,
       submitError: null,
       askUnsaved: false,
+      signedOut: false,
       keptOther: false,
       online: true,
       ended: null,
@@ -114,19 +117,25 @@ export class ExamRun {
       readSchool: (ids) => this.readSchool(ids),
       classify: (error) => classifySaveFailure(error, deps.texts.saveFailed),
       onStatus: (status, message) => this.update({ save: { status, ...(message ? { message } : {}) } }),
-      onSaved: (saved) => this.setClock(saved),
+      onSaved: (saved) => {
+        this.markSignedIn(true);
+        this.setClock(saved);
+      },
       onReplaced: (ids, school) => this.showSchools(ids, school),
       onClosed: (unavailable) => this.attemptOver(unavailable),
       onDeviceChanged: () => this.markHeld(undefined),
-      onSignedOut: () => this.signedOut(),
+      onSignedOut: () => this.markSignedIn(false),
+      onAttemptChanged: () => this.otherSignIn(),
     });
     this.outbox = new SignalOutbox({
       send: (batch) =>
         deps.signals(batch).catch((error: unknown) => {
-          if (isSessionLost(error)) this.signedOut();
+          if (isSignedOut(error)) this.markSignedIn(false);
+          else if (isAttemptChanged(error)) this.otherSignIn();
           throw error;
         }),
-      classify: (error) => (isSessionLost(error) || isAttemptClosed(error) || isDeviceChanged(error) || isExamGone(error) ? "drop" : "retry"),
+      // Signed out, signals wait like the answers do.
+      classify: (error) => (isAttemptChanged(error) || isAttemptClosed(error) || isDeviceChanged(error) || isExamGone(error) ? "drop" : "retry"),
       now: () => new Date(serverNowMs(this.clock, deps.now())).toISOString(),
     });
   }
@@ -202,7 +211,9 @@ export class ExamRun {
         },
         (error: unknown) => {
           if (this.ended || started !== this.generation) return;
-          if (!this.handled(error) && this.state.page === index) this.update({ pageError: this.deps.message(error, this.deps.texts.pageFailed) });
+          if (!this.handled(error) && this.state.page === index) {
+            this.update({ pageError: isSignedOut(error) ? this.deps.texts.signedOut : this.deps.message(error, this.deps.texts.pageFailed) });
+          }
         },
       )
       .finally(() => this.loading.delete(key));
@@ -252,7 +263,8 @@ export class ExamRun {
       this.flushedAtEnd = true;
       void this.autosave.flush({ now: true });
     }
-    if (left === 0 && !this.state.held && !this.state.submitting && (this.lastProbe === null || this.deps.now() - this.lastProbe >= ENDING_POLL_MS)) {
+    const every = this.state.signedOut ? SIGNED_OUT_POLL_MS : ENDING_POLL_MS;
+    if (left === 0 && !this.state.held && !this.state.submitting && (this.lastProbe === null || this.deps.now() - this.lastProbe >= every)) {
       void this.probe();
     }
   }
@@ -297,6 +309,12 @@ export class ExamRun {
     this.outbox.focus(focused);
     if (focused) {
       this.autosave.resume();
+      // Back from signing in (in another tab): try at once.
+      if (this.state.signedOut) {
+        this.lastResync = null;
+        void this.autosave.flush({ now: true });
+        if (this.state.pageError) this.retryPage();
+      }
       this.resync();
     } else {
       void this.autosave.flush();
@@ -323,7 +341,9 @@ export class ExamRun {
     try {
       // A saver that found the attempt closed has nothing to send: the hand in below asks the API what happened.
       if (!savedOnly && !(await this.autosave.flush({ now: true })) && !this.autosave.isClosed()) {
-        if (!this.ended && !this.state.held) this.update({ askUnsaved: true });
+        if (this.ended || this.state.held) return;
+        if (this.state.signedOut) this.update({ submitError: this.deps.texts.signedOut });
+        else this.update({ askUnsaved: true });
         return;
       }
       this.autosave.hold();
@@ -331,8 +351,11 @@ export class ExamRun {
       await this.autosave.settle();
       this.endWith(await this.deps.submit());
     } catch (error) {
-      if (isSessionLost(error)) {
-        this.signedOut();
+      if (isSignedOut(error)) {
+        this.markSignedIn(false);
+        this.update({ submitError: this.deps.texts.signedOut });
+      } else if (isAttemptChanged(error)) {
+        this.otherSignIn();
       } else if (isAttemptClosed(error) || isExamGone(error)) {
         this.finish(endAfterRefusal(isExamGone(error), this.timeLeft() === 0));
       } else if (isDeviceChanged(error)) {
@@ -367,9 +390,10 @@ export class ExamRun {
       await this.autosave.settle();
       const restarted = await this.deps.start(accessCode);
       if (restarted.attemptId !== this.session.attemptId) {
-        this.signedOut();
+        this.otherSignIn();
         return;
       }
+      this.markSignedIn(true);
       this.setClock(restarted);
       const again: [number, ExamPage][] = [];
       for (const index of pagesHolding(this.state.pages, this.autosave.unsavedQuestionIds())) again.push([index, await this.readPage(index)]);
@@ -389,11 +413,12 @@ export class ExamRun {
       this.update({ held: null, keptOther: replaced.length > 0 });
       this.loadPage();
     } catch (error) {
-      if (isSessionLost(error)) {
-        this.signedOut();
+      if (isAttemptChanged(error)) {
+        this.otherSignIn();
         return;
       }
       if (this.ended) return;
+      if (isSignedOut(error)) this.markSignedIn(false);
       if (isAttemptClosed(error) || isExamGone(error)) {
         this.attemptOver(isExamGone(error));
         return;
@@ -420,24 +445,31 @@ export class ExamRun {
     try {
       page = await this.deps.page(index);
     } catch (error) {
-      if (isSessionLost(error)) this.signedOut();
+      if (isSignedOut(error)) this.markSignedIn(false);
+      else if (isAttemptChanged(error)) this.otherSignIn();
       throw error;
     }
     if (page.attemptId !== this.session.attemptId) {
-      this.signedOut();
+      this.otherSignIn();
       throw new ApiRequestError(409, { code: "exam.attempt_changed", status: 409 } as never);
     }
+    this.markSignedIn(true);
     return page;
   }
 
   /** The answer to a hand in, only ever believed for this run's attempt. */
   private endWith(result: ExamSession): void {
-    if (result.attemptId !== this.session.attemptId) this.signedOut();
+    if (result.attemptId !== this.session.attemptId) this.otherSignIn();
     else this.finish(endOfSession(result));
   }
 
-  /** The page is no longer signed in as the student of this attempt: the run ends here and sends nothing more. */
-  private signedOut(): void {
+  /** Whether the API still knows who this is. Signed out, everything is kept and tried again. */
+  private markSignedIn(signedIn: boolean): void {
+    if (!this.ended && this.state.signedOut === signedIn) this.update({ signedOut: !signedIn, ...(signedIn ? { submitError: null } : {}) });
+  }
+
+  /** Somebody else is signed in: the run ends here, sends nothing more and shows nothing of what they would read. */
+  private otherSignIn(): void {
     if (this.ended) return;
     this.outbox.discard();
     this.finish("signIn");
@@ -461,9 +493,9 @@ export class ExamRun {
 
   /** Closed, gone or another device: what to do. `false` for any other failure. */
   private handled(error: unknown): boolean {
-    if (isAttemptClosed(error) || isExamGone(error)) this.attemptOver(isExamGone(error));
+    if (isAttemptChanged(error)) this.otherSignIn();
+    else if (isAttemptClosed(error) || isExamGone(error)) this.attemptOver(isExamGone(error));
     else if (isDeviceChanged(error)) this.markHeld(this.deps.message(error, ""));
-    else if (isSessionLost(error)) this.signedOut();
     else return false;
     return true;
   }
@@ -488,7 +520,12 @@ export class ExamRun {
         .submit()
         .then(
           (result) => this.endWith(result),
-          (error: unknown) => (isSessionLost(error) ? this.signedOut() : this.finish(endAfterRefusal(false, this.timeLeft() === 0))),
+          (error: unknown) => {
+            // Signed out, the question is asked again later (the attempt's own end is not known).
+            if (isSignedOut(error)) this.markSignedIn(false);
+            else if (isAttemptChanged(error)) this.otherSignIn();
+            else this.finish(endAfterRefusal(false, this.timeLeft() === 0));
+          },
         )
         .finally(() => {
           this.asking = false;

@@ -18,18 +18,22 @@ import type { ExamSaved } from "./types";
  *   screen last knew it is left alone, and the rest goes again under the next number (a few times at most);
  * - a pending backoff or `Retry-After` is kept, but near the end of the exam it is cut so that a retry still arrives before the
  *   deadline (the grace after it may be nothing), with a shortest gap so that the last seconds are no burst of requests;
+ * - signed out (401), the answers are kept and sent again slowly, so that they go once the same student signs in again;
+ *   somebody else's sign-in (`exam.attempt_changed`) ends the saving;
  * - the attempt being over ends the saving; another device holding the attempt stops it until this one takes it back, and then
  *   only answers the school's side has not changed meanwhile are sent.
  */
-export type SaveStatus = "idle" | "pending" | "saving" | "saved" | "retrying" | "failed" | "closed" | "device";
+export type SaveStatus = "idle" | "pending" | "saving" | "saved" | "retrying" | "failed" | "closed" | "device" | "signedOut";
 
 export type SaveFailure =
   | { kind: "retry"; afterMs?: number }
   /** `unavailable`: the exam is no longer there for this student (404), which is not the same as time being over. */
   | { kind: "closed"; unavailable?: boolean }
   | { kind: "device" }
-  /** The page is no longer signed in as the student of this attempt: nothing more is sent. */
+  /** Nobody is signed in: keep the answers and try again, slowly. */
   | { kind: "signedOut" }
+  /** Somebody else is signed in: nothing more is sent. */
+  | { kind: "changed" }
   | { kind: "rejected"; message: string };
 
 export interface SequencedRequest {
@@ -53,6 +57,7 @@ export interface AutosaveDeps {
   onClosed: (unavailable: boolean) => void;
   onDeviceChanged: () => void;
   onSignedOut: () => void;
+  onAttemptChanged: () => void;
   /** The time left before the deadline, in milliseconds (the server's clock); `null` without a deadline. */
   timeLeftMs?: () => number | null;
   /** The last sequence the API applied (`ExamSession.lastSequence`): the first request uses the next number. */
@@ -62,6 +67,8 @@ export interface AutosaveDeps {
 export const SAVE_DELAY_MS = 1200;
 export const RETRY_BASE_MS = 2000;
 export const RETRY_MAX_MS = 30_000;
+/** The first retry while signed out; it grows to `RETRY_MAX_MS`. */
+export const SIGNED_OUT_RETRY_MS = 5000;
 /** A retry is due at least this long before the deadline. */
 export const DEADLINE_MARGIN_MS = 2000;
 /** The shortest gap between retries in the last seconds. */
@@ -95,6 +102,8 @@ export class SequencedAutosave {
   private catchUps = 0;
   /** A number was found used: the school's answers are read before anything is sent again. */
   private mustLook = false;
+  /** The last answer from the API was a 401. */
+  private signedOut = false;
   private next: number;
   /** What the school held for a question when this screen last read it or had a save confirmed (fingerprints). */
   private readonly base = new Map<string, string>();
@@ -267,7 +276,8 @@ export class SequencedAutosave {
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
     if (this.closed || this.blocked) return;
-    if (this.detached && this.failures > 0 && (this.deps.timeLeftMs?.() === 0 || this.failures > DETACHED_MAX_FAILURES)) return;
+    // Waiting for the student to sign in again is not given up before the time is over.
+    if (this.detached && this.failures > 0 && (this.deps.timeLeftMs?.() === 0 || (!this.signedOut && this.failures > DETACHED_MAX_FAILURES))) return;
     this.timer = setTimeout(() => {
       this.timer = null;
       void this.pump();
@@ -324,6 +334,7 @@ export class SequencedAutosave {
       // Discarded while the request was on its way: nothing more to keep.
       if (this.closed) return false;
       this.failures = 0;
+      this.signedOut = false;
       if (saved.replayed) {
         // The number was used, perhaps not by us: never "saved". Look first, then send above it (newer edits win).
         this.next = Math.max(this.next, saved.lastSequence, request.sequence) + 1;
@@ -363,10 +374,20 @@ export class SequencedAutosave {
   private refused(error: unknown, request: SequencedRequest | null): false {
     if (this.closed) return false;
     const failure = this.deps.classify(error);
-    if (failure.kind === "signedOut") {
+    this.signedOut = failure.kind === "signedOut";
+    if (failure.kind === "changed") {
       this.discard();
       this.deps.onStatus("closed");
+      this.deps.onAttemptChanged();
+    } else if (failure.kind === "signedOut") {
+      // Nothing was written: the same request goes again, with the same number.
+      this.failures += 1;
+      this.deps.onStatus("signedOut");
       this.deps.onSignedOut();
+      const slow = Math.min(SIGNED_OUT_RETRY_MS * 2 ** (this.failures - 1), RETRY_MAX_MS);
+      this.waitMs = this.deps.timeLeftMs?.() === 0 ? RETRY_MAX_MS : this.beforeTheEnd(slow);
+      this.clear();
+      this.schedule(this.waitMs);
     } else if (failure.kind === "closed") {
       this.discard();
       this.deps.onStatus("closed");

@@ -80,6 +80,7 @@ export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; sc
       pageFailed: t("run.pageFailed"),
       submitFailed: t("run.submitFailed"),
       submitUnconfirmed: t("run.submitUnconfirmed"),
+      signedOut: t("run.signedOut"),
     };
     setPhase({ kind: "running", exam: openExamRun({ userId, schoolId, sittingId, deviceKey, session, receivedAt, accessCodeRequired, texts }) });
   };

@@ -23,10 +23,17 @@ export const isAttemptClosed = (error: unknown): boolean => statusOf(error) === 
 export const isDeviceChanged = (error: unknown): boolean => statusOf(error) === 409 && codeOf(error) === "exam.device_changed";
 
 /**
- * This screen is no longer the signed-in student's: the session ended (a 401 that the web server could not renew), or the
- * request named an attempt that is not the one of whoever is signed in now (409 `exam.attempt_changed`).
+ * A 401 the web server could not renew: nobody is signed in at the moment. Nothing was done with the request, and the same
+ * student may sign in again.
  */
-export const isSessionLost = (error: unknown): boolean => statusOf(error) === 401 || (statusOf(error) === 409 && codeOf(error) === "exam.attempt_changed");
+export const isSignedOut = (error: unknown): boolean => statusOf(error) === 401;
+
+/**
+ * Whoever is signed in now is not the student of this attempt: the request named it and was refused (409
+ * `exam.attempt_changed`), or they have no attempt at all where a page of this one was asked for.
+ */
+export const isAttemptChanged = (error: unknown): boolean =>
+  (statusOf(error) === 409 && codeOf(error) === "exam.attempt_changed") || (statusOf(error) === 404 && codeOf(error) === "exam.attempt_not_found");
 
 /** 403 `exam.access_code_invalid`. */
 export const isAccessCodeInvalid = (error: unknown): boolean => statusOf(error) === 403 && codeOf(error) === "exam.access_code_invalid";
@@ -49,7 +56,8 @@ export function isUnconfirmed(error: unknown): boolean {
 export function classifySaveFailure(error: unknown, fallback: string): SaveFailure {
   const status = statusOf(error);
   if (status === undefined) return { kind: "retry" };
-  if (isSessionLost(error)) return { kind: "signedOut" };
+  if (isSignedOut(error)) return { kind: "signedOut" };
+  if (isAttemptChanged(error)) return { kind: "changed" };
   if (isExamGone(error)) return { kind: "closed", unavailable: true };
   if (isAttemptClosed(error)) return { kind: "closed" };
   if (isDeviceChanged(error)) return { kind: "device" };

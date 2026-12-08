@@ -14,6 +14,7 @@ import { examDeviceKeys } from "@/lib/exams/student/device-keys";
 import { isAccessCodeInvalid, isAttemptClosed, isUnconfirmed, retryAfterSeconds } from "@/lib/exams/student/errors";
 import { examActions } from "@/lib/exams/student/model";
 import { startExam } from "@/lib/exams/student/queries";
+import { fetchSignedInUserId, startForPageUser } from "@/lib/exams/student/start";
 import type { ExamCard, ExamSession } from "@/lib/exams/student/types";
 import { AfterExam } from "./after-exam";
 
@@ -63,11 +64,23 @@ export function ExamIntro({
     setBusy(true);
     setError(null);
     try {
-      const deviceKey = examDeviceKeys().forSitting(userId, card.sittingId);
-      const session = await startExam(schoolId, card.sittingId, deviceKey, code.trim() || undefined);
-      setCode("");
+      const result = await startForPageUser(userId, fetchSignedInUserId, async () => {
+        const deviceKey = examDeviceKeys().forSitting(userId, card.sittingId);
+        const session = await startExam(schoolId, card.sittingId, deviceKey, code.trim() || undefined);
+        return { session, receivedAt: performance.now(), deviceKey };
+      });
+      if (result.kind === "otherUser") {
+        // Somebody else signed in since this page was built: load it again for them.
+        window.location.reload();
+        return;
+      }
       setConfirming(false);
-      onStarted({ session, receivedAt: performance.now(), deviceKey });
+      if (result.kind === "unchecked") {
+        setError(errorMessage(result.error, t("intro.startFailed")));
+        return;
+      }
+      setCode("");
+      onStarted(result.value);
     } catch (failure) {
       setConfirming(false);
       const wait = retryAfterSeconds(failure);

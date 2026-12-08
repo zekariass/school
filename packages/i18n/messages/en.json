@@ -14660,7 +14660,10 @@
         "deviceHeldBody": "Continue there, or continue here.",
         "takeBack": "Continue here",
         "takeBackFailed": "Could not continue here. Please try again.",
-        "keptOther": "Some questions were answered somewhere else. Those answers were kept."
+        "keptOther": "Some questions were answered somewhere else. Those answers were kept.",
+        "signedOut": "You are signed out. Your answers wait on this page: sign in again in another tab, then come back here.",
+        "notSavedSignedOut": "Not saved: you are signed out.",
+        "signInNewTab": "Sign in in a new tab"
       },
       "ended": {
         "submittedTitle": "Your exam is handed in.",
@@ -14671,7 +14674,7 @@
         "unavailableBody": "It may have been cancelled or changed. Ask your teacher.",
         "marksLater": "You will see your marks when your teacher publishes them.",
         "signInTitle": "Sign in again",
-        "signInBody": "This page is no longer signed in to your exam, so nothing more is sent from it. Sign in again and open the exam.",
+        "signInBody": "Somebody else is signed in on this computer, so nothing more is sent from this page. Sign in again and open the exam.",
         "signInAgain": "Sign in"
       },
       "signOut": {

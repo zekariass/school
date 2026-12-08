@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangleIcon, ArrowLeftIcon, ArrowRightIcon, ClockIcon, CloudCheckIcon, CloudOffIcon, LogOutIcon, SendIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LoadingRows } from "@/components/console/states";
 import { QuestionInput } from "@/components/quizzes/student/question-input";
@@ -99,6 +99,7 @@ export function ExamPaperView({
 }) {
   const t = useTranslations("family.exams.run");
   const tq = useTranslations("family.quizzes.attempt");
+  const locale = useLocale();
   const [dialog, setDialog] = useState<"leave" | "submit" | null>(null);
   const [leaving, setLeaving] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -121,7 +122,7 @@ export function ExamPaperView({
   const locked = timeUp || state.held !== null || state.submitting;
   const lastPage = state.page >= session.pageCount - 1;
   const first = state.page * session.questionsPerPage + 1;
-  const trouble = state.save.status === "failed" || state.save.status === "retrying" || state.save.status === "device";
+  const trouble = state.save.status === "failed" || state.save.status === "retrying" || state.save.status === "device" || state.save.status === "signedOut";
   const saveText =
     state.save.status === "idle"
       ? ""
@@ -131,7 +132,9 @@ export function ExamPaperView({
           ? t("retrying")
           : state.save.status === "failed"
             ? (state.save.message ?? tq("save.failed"))
-            : state.save.status === "device"
+            : state.save.status === "signedOut"
+              ? t("notSavedSignedOut")
+              : state.save.status === "device"
               ? t("deviceHeld")
               : state.save.status === "closed"
                 ? tq("save.closed")
@@ -193,6 +196,18 @@ export function ExamPaperView({
       <p className="text-sm text-muted-foreground">{tq("answered", { count: answered, total })}</p>
       {state.page === 0 && session.instructions ? <p className="break-words whitespace-pre-wrap">{session.instructions}</p> : null}
 
+      {state.signedOut ? (
+        <div role="alert" className="flex flex-col items-start gap-2 rounded-2xl bg-destructive/10 p-3 font-medium" data-testid="exam-signed-out">
+          <p className="flex items-start gap-2">
+            <AlertTriangleIcon aria-hidden className="mt-0.5 size-5 shrink-0" />
+            {t("signedOut")}
+          </p>
+          {/* Another tab: this one keeps the answers. */}
+          <a href={`/${locale}/sign-in`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-semibold text-primary underline">
+            {t("signInNewTab")}
+          </a>
+        </div>
+      ) : null}
       {!state.online ? <Notice icon={CloudOffIcon} text={t("offline")} /> : null}
       {state.keptOther ? <Notice icon={AlertTriangleIcon} text={t("keptOther")} /> : null}
       {timeUp ? <Notice icon={ClockIcon} text={t("timeUp")} /> : null}
@@ -239,7 +254,7 @@ export function ExamPaperView({
             {state.save.status === "idle" ? null : trouble ? <AlertTriangleIcon aria-hidden className="size-4 shrink-0" /> : <CloudCheckIcon aria-hidden className="size-4 shrink-0" />}
             {saveText}
           </p>
-          {state.save.status === "failed" || state.save.status === "retrying" ? (
+          {state.save.status === "failed" || state.save.status === "retrying" || state.save.status === "signedOut" ? (
             <Button type="button" variant="outline" size="sm" onClick={() => run.saveNow()}>
               {t("saveAgain")}
             </Button>

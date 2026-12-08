@@ -7,7 +7,7 @@ import { FormField } from "@/components/console/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { errorMessage } from "@/lib/console/errors";
-import { isAccessCodeInvalid, isUnconfirmed, retryAfterSeconds } from "@/lib/exams/student/errors";
+import { isAccessCodeInvalid, isSignedOut, isUnconfirmed, retryAfterSeconds } from "@/lib/exams/student/errors";
 
 /**
  * Another tab or device holds the attempt. Nothing typed here is lost: it waits in memory. Continuing here asks the API to bind
@@ -47,7 +47,7 @@ export function TakeBackCard({
         setUntil(performance.now() + wait * 1000);
       }
       if (isAccessCodeInvalid(failure)) setCode("");
-      setError(isUnconfirmed(failure) ? t("run.takeBackFailed") : errorMessage(failure, t("run.takeBackFailed")));
+      setError(isSignedOut(failure) ? t("run.signedOut") : isUnconfirmed(failure) ? t("run.takeBackFailed") : errorMessage(failure, t("run.takeBackFailed")));
     } finally {
       setBusy(false);
     }

@@ -67,7 +67,7 @@ function setup(over: { minutes?: number } = {}) {
     signals: async (batch) => void calls.signals.push(...batch),
     now: () => clock,
     message: (error, fallback) => (error instanceof ApiRequestError ? (error.problem?.detail ?? fallback) : fallback),
-    texts: { saveFailed: "save failed", pageFailed: "page failed", submitFailed: "submit failed", submitUnconfirmed: "unconfirmed" },
+    texts: { saveFailed: "save failed", pageFailed: "page failed", submitFailed: "submit failed", submitUnconfirmed: "unconfirmed", signedOut: "signed out" },
     onEnded: (reason) => ends.push(reason),
   };
   const closed = { count: 0, left: 0 };
@@ -228,20 +228,49 @@ describe("a running exam", () => {
 });
 
 describe("a page that is no longer this student's", () => {
-  it("ends on a 401 from a save and sends nothing more, signals included", async () => {
+  it("keeps the answers on a 401, says so, and sends them once signed in again", async () => {
     const t = setup();
     t.run.attach();
     await t.advance(500);
-    t.failures.save = [problem(401, "unauthorized")];
+    t.failures.save = [problem(401, "unauthorized"), problem(401, "unauthorized")];
+    t.failures.submit = [problem(401, "unauthorized")];
     t.type("q0", "mine");
     await t.advance(2000);
+    expect(t.state().signedOut).toBe(true);
+    expect(t.state().save.status).toBe("signedOut");
+    await t.run.handIn(false);
+    expect([t.state().askUnsaved, t.state().submitError]).toEqual([false, "signed out"]);
+    expect(t.ends).toEqual([]);
+    expect(t.state().drafts.q0?.answer.text).toBe("mine");
+    // Back from signing in in another tab.
     t.run.focus(false);
+    t.run.focus(true);
+    await t.advance(1000);
+    expect(t.server.get("q0")).toBe("mine");
+    expect([t.state().signedOut, t.state().submitError, t.calls.starts.length]).toEqual([false, null, 0]);
+  });
+
+  it("ends and sends nothing more when the next sign-in is somebody else's", async () => {
+    const t = setup();
+    t.run.attach();
+    await t.advance(500);
+    t.failures.save = [problem(401, "unauthorized"), problem(409, "exam.attempt_changed")];
+    t.type("q0", "mine");
     await t.advance(60_000);
     expect(t.ends).toEqual(["signIn"]);
-    expect(t.calls.saves).toHaveLength(1);
-    expect(t.calls.signals).toEqual([]);
+    expect(t.calls.saves).toHaveLength(2);
     expect(t.calls.submits).toBe(0);
     expect(t.state().pages).toEqual({});
+  });
+
+  it("reads a classmate without an attempt as another sign-in, not as an exam that is gone", async () => {
+    const t = setup();
+    t.run.attach();
+    await t.advance(500);
+    t.failures.page = [problem(404, "exam.attempt_not_found")];
+    t.run.goTo(1);
+    await t.advance(1000);
+    expect(t.ends).toEqual(["signIn"]);
   });
 
   it("shows nothing of a page that belongs to another attempt", async () => {

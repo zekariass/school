@@ -45,8 +45,8 @@ export function openExamRun({
         now: () => performance.now(),
         message: errorMessage,
         texts,
-        // The attempt is over for this tab, or its sign-in is: no more use for the device key (an exam only unavailable to us
-        // keeps it).
+        // The attempt is over for this tab, or somebody else is signed in: no more use for the device key (an exam only
+        // unavailable to us keeps it).
         onEnded: (reason) => {
           if (reason !== "unavailable") examDeviceKeys().discard(userId, sittingId);
         },

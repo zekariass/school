@@ -29,7 +29,9 @@ Routes `/exams` and `/exams/{schoolId}/{sittingId}` (ids only, fixed title "Exam
 - **Clock:** the server's `serverTime` and `deadlineAt` on the monotonic clock; the estimate of the server's time only moves forward, and the deadline is the one told last; read again on return to the page and on reconnection. At zero what waits is sent and the page is read every 3 s until the API says the attempt is over. A hand in without a definitive answer is asked again before "time is over" is ever said.
 - **Signals:** focus (window blur, tab hidden) and connection changes, with the server's estimated time; shown to nobody in the student screens beyond the sentence in the introduction.
 - **Leaving:** the leave button asks first. While a run holds unsent answers, closing or reloading the tab asks (the browser's dialog), whether or not a screen shows the exam. A move inside the app (the browser's back button) keeps the run: what waits is sent at once and retried while the exam lasts, and returning to the exam continues it. Sign-out first sends what waits (at most 5 s); if something still cannot be sent, the app asks before the session is ended, and the runs are given up only then. A hidden run more than 60 s (the longest grace) past its deadline is dropped, so it no longer asks on close.
-- **Whose page it is:** a 401 that reaches the browser, `exam.attempt_changed`, or a page or answer of another `attemptId` ends the run: nothing more is sent, nothing of that answer is shown, the device key is dropped and the screen asks the student to sign in again (a full page load).
+- **Signed out (401):** the answers stay in memory, the screen says so and offers sign-in in a new tab, and the same requests are tried again slowly (from 5 s up to 30 s, cut near the deadline as above; at once when the student returns to the tab). Signals wait the same way.
+- **Somebody else signed in:** `exam.attempt_changed`, `exam.attempt_not_found` for a page, or a page or answer of another `attemptId` ends the run: nothing more is sent, nothing of that answer is shown, the device key is dropped and the screen asks to sign in again (a full page load).
+- **Starting:** before a start or continue from the introduction, `GET /me` is asked afresh; if it is not the user the page was built for (or nobody), nothing is started and the page is loaded again.
 - **After:** results and answers links only from the quiz engine's card flags.
 
 ## Secrecy and storage
@@ -56,7 +58,7 @@ Routes `/exams` and `/exams/{schoolId}/{sittingId}` (ids only, fixed title "Exam
 
 ## Verification
 
-`lint`, `typecheck` and `test` of `school-web` and `@school/i18n` (turbo, filtered); targeted backend tests of the exam classes, messages, the OpenAPI export and the authorization matrix. Unit tests: `lib/exams/student/{autosave,run,device-key,sign-out}.test.ts`, `lib/exams/staff/staff.test.ts`, server renders in both languages (`components/exams/exams.test.tsx`), the source canary. `npm run build`, the CSP shell check and the payload budget were **not** run.
+`lint`, `typecheck` and `test` of `school-web` and `@school/i18n` (turbo, filtered); targeted backend tests of the exam classes, messages, the OpenAPI export and the authorization matrix. Unit tests: `lib/exams/student/{autosave,run,device-key,sign-out,start}.test.ts`, `lib/exams/staff/staff.test.ts`, server renders in both languages (`components/exams/exams.test.tsx`), the source canary. `npm run build`, the CSP shell check and the payload budget were **not** run.
 
 **Not checked in a browser:** the whole flow against a seeded school; timers in a background tab and after sleep; a second tab and a duplicated tab (the device-key handover relies on `pagehide`); the back button during an exam; keyboard only and a screen reader; 390 px and 1440 px, both themes and languages; an exam with a network allowlist through the web server (needs the forwarded client address).
 

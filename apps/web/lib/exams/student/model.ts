@@ -20,6 +20,8 @@ export const MAX_GRACE_MS = 60_000;
 
 /** While time is up and the API has not yet ended the attempt, it is asked again this often. */
 export const ENDING_POLL_MS = 3000;
+/** The same while signed out, where the API cannot say. */
+export const SIGNED_OUT_POLL_MS = 15_000;
 /** What is still waiting is sent when this little time is left. */
 export const LAST_FLUSH_MS = 5000;
 
@@ -37,8 +39,8 @@ export const requestTimeoutMs = (leftMs: number | null): number =>
 
 /**
  * Why the paper is gone, as far as this page knows: handed in; the time ran out; closed (the API takes no more answers and the
- * page cannot say why); unavailable (404: cancelled, changed, no longer this student's); signIn (the page is no longer signed in
- * as the student of this attempt).
+ * page cannot say why); unavailable (404: cancelled, changed, no longer this student's); signIn (somebody else is signed in in
+ * this browser).
  */
 export type ExamEndReason = "submitted" | "timeUp" | "closed" | "unavailable" | "signIn";
 

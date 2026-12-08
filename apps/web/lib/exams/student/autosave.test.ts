@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiRequestError } from "@/lib/api-error";
 import type { QuizAnswer } from "@/lib/quizzes/types";
-import { DEADLINE_MARGIN_MS, DETACHED_MAX_FAILURES, MAX_CATCH_UPS, MIN_RETRY_GAP_MS, SAVE_DELAY_MS, SequencedAutosave, type SaveStatus, type SequencedRequest } from "./autosave";
+import { DEADLINE_MARGIN_MS, DETACHED_MAX_FAILURES, MAX_CATCH_UPS, MIN_RETRY_GAP_MS, SIGNED_OUT_RETRY_MS, SAVE_DELAY_MS, SequencedAutosave, type SaveStatus, type SequencedRequest } from "./autosave";
 import { classifySaveFailure } from "./errors";
 import type { ExamSaved } from "./types";
 
@@ -14,7 +14,7 @@ function setup(over: { left?: () => number | null; lastSequence?: number } = {})
   const statuses: SaveStatus[] = [];
   const replies: ((request: SequencedRequest) => Promise<ExamSaved>)[] = [];
   const school = new Map<string, QuizAnswer | undefined>();
-  const events = { replaced: [] as string[][], closed: [] as boolean[], device: 0, signedOut: 0, reads: [] as string[][] };
+  const events = { replaced: [] as string[][], closed: [] as boolean[], device: 0, signedOut: 0, changed: 0, reads: [] as string[][] };
   const autosave = new SequencedAutosave({
     lastSequence: over.lastSequence ?? 0,
     timeLeftMs: over.left ?? (() => null),
@@ -33,6 +33,7 @@ function setup(over: { left?: () => number | null; lastSequence?: number } = {})
     onClosed: (unavailable) => events.closed.push(unavailable),
     onDeviceChanged: () => (events.device += 1),
     onSignedOut: () => (events.signedOut += 1),
+    onAttemptChanged: () => (events.changed += 1),
   });
   const fail = (error: unknown) => replies.push(() => Promise.reject(error));
   const replay = (lastSequence: number) => replies.push(() => Promise.resolve(saved(lastSequence, { saved: 0, replayed: true })));
@@ -238,19 +239,42 @@ describe("another device, a closed attempt, a refusal", () => {
     expect(gone.events.closed).toEqual([true]);
   });
 
-  it("sends nothing more once the page is not this student's any more", async () => {
-    for (const error of [problem(401, "unauthorized"), problem(409, "exam.attempt_changed")]) {
-      const t = setup();
-      t.fail(error);
-      t.autosave.set(entry("a", "1"));
-      await advance(SAVE_DELAY_MS);
-      t.autosave.set(entry("a", "2"));
-      await advance(120_000);
-      await t.autosave.flush({ now: true });
-      expect(t.events.signedOut).toBe(1);
-      expect(t.sent).toHaveLength(1);
-      expect(t.autosave.unsaved()).toBe(false);
-    }
+  it("sends nothing more once somebody else is signed in", async () => {
+    const t = setup();
+    t.fail(problem(409, "exam.attempt_changed"));
+    t.autosave.set(entry("a", "1"));
+    await advance(SAVE_DELAY_MS);
+    t.autosave.set(entry("a", "2"));
+    await advance(120_000);
+    await t.autosave.flush({ now: true });
+    expect(t.events.changed).toBe(1);
+    expect(t.sent).toHaveLength(1);
+    expect(t.autosave.unsaved()).toBe(false);
+  });
+
+  it("keeps the answers while signed out, retries slowly and sends them after signing in again", async () => {
+    const t = setup();
+    for (let i = 0; i < 3; i++) t.fail(problem(401, "unauthorized"));
+    t.autosave.set(entry("a", "1"));
+    await advance(SAVE_DELAY_MS);
+    expect(t.statuses.at(-1)).toBe("signedOut");
+    t.autosave.set(entry("b", "2"));
+    await advance(SIGNED_OUT_RETRY_MS - 100);
+    expect(t.sent).toHaveLength(1);
+    await advance(SIGNED_OUT_RETRY_MS * 7);
+    await advance(SAVE_DELAY_MS);
+    expect(t.sent.map((r) => r.sequence)).toEqual([1, 1, 1, 1, 2]);
+    expect(t.autosave.unsaved()).toBe(false);
+    expect(t.events.changed).toBe(0);
+  });
+
+  it("does not stop waiting for a sign-in while the screen is hidden", async () => {
+    const t = setup();
+    for (let i = 0; i < DETACHED_MAX_FAILURES + 5; i++) t.fail(problem(401, "unauthorized"));
+    t.autosave.set(entry("a", "1"));
+    t.autosave.detach();
+    await advance(60 * 60_000);
+    expect(t.autosave.unsaved()).toBe(false);
   });
 
   it("keeps refused answers and waits for a change or a retry", async () => {
