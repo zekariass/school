@@ -13,6 +13,9 @@ export const assignmentKey = (schoolId: string, assignmentId: string) => [ASSIGN
 export const attemptsKey = (schoolId: string, assignmentId: string, studentId: string) => [ASSIGNMENTS_ROOT, 'attempts', schoolId, assignmentId, studentId] as const;
 export const rosterKey = (schoolId: string, assignmentId: string) => [ASSIGNMENTS_ROOT, 'roster', schoolId, assignmentId] as const;
 
+export const groupsKey = (schoolId: string, assignmentId: string) => [ASSIGNMENTS_ROOT, 'groups', schoolId, assignmentId] as const;
+export const extensionsKey = (schoolId: string, assignmentId: string) => [ASSIGNMENTS_ROOT, 'extensions', schoolId, assignmentId] as const;
+
 /**
  * Nothing of the assignments is written to TanStack's persisted cache (SQLite): the work, the feedback and the names describe
  * children's school life. It lives in memory only and is dropped at sign-out; opened without a connection, the screens say that
