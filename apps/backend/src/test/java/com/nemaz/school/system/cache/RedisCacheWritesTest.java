@@ -31,6 +31,8 @@ class RedisCacheWritesTest {
 		Cache cache = this.caches.getCache(SchoolConfigurationCache.CACHE_NAME);
 		for (int i = 0; i < 300; i++) {
 			UUID key = UUID.randomUUID();
+			// the miss before the put, as @Cacheable does: a put without one stores nothing
+			assertThat(cache.get(key)).isNull();
 			cache.put(key, new SchoolConfiguration(key, "SCHOOL_FREE", true, Map.of(), Map.of()));
 			assertThat(cache.get(key)).as("read after put #%d", i).isNotNull();
 			cache.evict(key);

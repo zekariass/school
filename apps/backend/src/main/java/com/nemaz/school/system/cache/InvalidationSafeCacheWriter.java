@@ -2,7 +2,7 @@ package com.nemaz.school.system.cache;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -25,8 +25,9 @@ import org.springframework.data.redis.connection.ReturnType;
  * script. So it holds across instances. When in doubt the value is not cached.
  *
  * <p>
- * Covers blocking lookups ({@code get} then {@code put} on one thread), which is all this application uses; asynchronous
- * {@code retrieve}/{@code store} pass through unguarded.
+ * Only blocking lookups are supported ({@code get} then {@code put} on one thread, as {@code @Cacheable} does), which is all this
+ * application uses. A {@code put} that does not follow a miss on its thread stores nothing, and the writes that could not be
+ * guarded ({@code putIfAbsent}, asynchronous {@code retrieve}/{@code store}) are refused with an exception.
  */
 class InvalidationSafeCacheWriter implements RedisCacheWriter {
 
@@ -56,13 +57,16 @@ class InvalidationSafeCacheWriter implements RedisCacheWriter {
 			return 1
 			""");
 
+	/** Misses remembered per thread. One that never reaches a put (the load failed or found nothing) is dropped in time. */
+	private static final int MAX_PENDING = 16;
+
 	private final RedisCacheWriter delegate;
 
 	/** The leases of this thread's misses that have not been followed by a put. */
 	private final ThreadLocal<Map<String, byte[]>> pending;
 
 	InvalidationSafeCacheWriter(RedisCacheWriter delegate) {
-		this(delegate, ThreadLocal.withInitial(HashMap::new));
+		this(delegate, ThreadLocal.withInitial(InvalidationSafeCacheWriter::boundedMap));
 	}
 
 	private InvalidationSafeCacheWriter(RedisCacheWriter delegate, ThreadLocal<Map<String, byte[]>> pending) {
@@ -80,6 +84,8 @@ class InvalidationSafeCacheWriter implements RedisCacheWriter {
 		String id = id(name, key);
 		// noted first: if anything below fails, the following put finds no matching lease and stores nothing
 		byte[] proposed = bytes(UUID.randomUUID().toString());
+		// removed first, so that the entry counts as the newest again
+		this.pending.get().remove(id);
 		this.pending.get().put(id, proposed);
 		byte[] value = (ttl != null) ? this.delegate.get(name, key, ttl) : this.delegate.get(name, key);
 		if (value != null) {
@@ -96,8 +102,7 @@ class InvalidationSafeCacheWriter implements RedisCacheWriter {
 	public void put(String name, byte[] key, byte[] value, Duration ttl) {
 		byte[] lease = this.pending.get().remove(id(name, key));
 		if (lease == null) {
-			// an explicit put, not the result of a load
-			this.delegate.put(name, key, value, ttl);
+			// not the result of a load that is still remembered: nothing says the value is current
 			return;
 		}
 		long millis = (ttl == null || ttl.isNegative()) ? 0 : ttl.toMillis();
@@ -107,35 +112,43 @@ class InvalidationSafeCacheWriter implements RedisCacheWriter {
 
 	@Override
 	public void evict(String name, byte[] key) {
-		// the lease first: a put between the two deletes is then refused
-		this.delegate.evict(name, leaseKey(key));
-		this.delegate.evict(name, key);
+		// the lease first: a put between the two deletes is then refused; the value goes even if that fails
+		try {
+			this.delegate.evict(name, leaseKey(key));
+		}
+		finally {
+			this.delegate.evict(name, key);
+		}
 	}
 
 	@Override
 	public void clear(String name, byte[] pattern) {
-		this.delegate.clear(name, leaseKey(pattern));
-		this.delegate.clear(name, pattern);
+		try {
+			this.delegate.clear(name, leaseKey(pattern));
+		}
+		finally {
+			this.delegate.clear(name, pattern);
+		}
 	}
 
 	@Override
 	public byte[] putIfAbsent(String name, byte[] key, byte[] value, Duration ttl) {
-		return this.delegate.putIfAbsent(name, key, value, ttl);
+		throw new UnsupportedOperationException("putIfAbsent is not guarded against invalidation");
 	}
 
 	@Override
 	public boolean supportsAsyncRetrieve() {
-		return this.delegate.supportsAsyncRetrieve();
+		return false;
 	}
 
 	@Override
 	public CompletableFuture<byte[]> retrieve(String name, byte[] key, Duration ttl) {
-		return this.delegate.retrieve(name, key, ttl);
+		throw new UnsupportedOperationException("Asynchronous cache reads are not guarded against invalidation");
 	}
 
 	@Override
 	public CompletableFuture<Void> store(String name, byte[] key, byte[] value, Duration ttl) {
-		return this.delegate.store(name, key, value, ttl);
+		throw new UnsupportedOperationException("Asynchronous cache writes are not guarded against invalidation");
 	}
 
 	@Override
@@ -156,6 +169,15 @@ class InvalidationSafeCacheWriter implements RedisCacheWriter {
 	@Override
 	public RedisCacheWriter withStatisticsCollector(CacheStatisticsCollector cacheStatisticsCollector) {
 		return new InvalidationSafeCacheWriter(this.delegate.withStatisticsCollector(cacheStatisticsCollector), this.pending);
+	}
+
+	private static Map<String, byte[]> boundedMap() {
+		return new LinkedHashMap<>() {
+			@Override
+			protected boolean removeEldestEntry(Map.Entry<String, byte[]> eldest) {
+				return size() > MAX_PENDING;
+			}
+		};
 	}
 
 	private static byte[] leaseKey(byte[] key) {

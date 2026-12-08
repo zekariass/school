@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 import javax.sql.DataSource;
 
@@ -116,6 +117,22 @@ class CacheLateLoadTest {
 		assertThat(grants.get(untouched)).as("nothing happened while loading").isNotNull();
 		grants.evict(untouched);
 		assertThat(grants.get(untouched)).isNull();
+	}
+
+	@Test
+	void onlyTheLatestMissesOfAThreadAreRememberedAndAForgottenOneStoresNothing() {
+		Cache grants = this.caches.getCache(GrantCache.CACHE_NAME);
+		GrantSet loaded = new GrantSet(List.of());
+		// loads that never reached their put (they failed, or found nothing)
+		List<UUID> keys = Stream.generate(UUID::randomUUID).limit(17).toList();
+		keys.forEach((key) -> assertThat(grants.get(key)).isNull());
+
+		grants.put(keys.getFirst(), loaded);
+		grants.put(keys.get(1), loaded);
+
+		assertThat(grants.get(keys.getFirst())).as("pushed out by sixteen later misses").isNull();
+		assertThat(grants.get(keys.get(1))).as("still remembered").isNotNull();
+		grants.evict(keys.get(1));
 	}
 
 	private void awaitBlocked(int backend) throws InterruptedException {
