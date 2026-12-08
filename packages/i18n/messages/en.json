@@ -10592,7 +10592,9 @@
         "loadFailed": "Could not load the credit.",
         "kinds": {
           "OVERPAYMENT": "Paid more than was due",
-          "REVERSAL": "Reversed"
+          "REVERSAL": "Reversed",
+          "APPLIED": "Used to pay an invoice",
+          "RETURNED": "Returned to the family"
         }
       }
     },

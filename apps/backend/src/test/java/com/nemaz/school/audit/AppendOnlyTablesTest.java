@@ -322,6 +322,103 @@ class AppendOnlyTablesTest {
 		}
 	}
 
+	/**
+	 * t3 fees (M31b follow-up, D47): a credit in use. fee_credit_applications and fee_credit_returns never change what was requested
+	 * or recorded, move only forward and keep their decisions; student_fee_credits refuses a balance below zero and a reversal that
+	 * does not undo exactly one movement of the same account. The retention hatch deletes (never updates).
+	 */
+	@Test
+	void feeCreditUseRefusesEditsGuardsTheBalanceAndTheRetentionHatchDeletes() {
+		UUID schoolId = this.personas.newSchool("Fee credit ledger school");
+		UUID student = this.personas.newStudent(schoolId, "Fee credit ledger kid");
+		UUID recorder = newUser();
+		UUID verifier = newUser();
+		String currency = this.jdbc.queryForObject("select c.default_currency_code from schools s join countries c on c.code = s.country_code "
+				+ "where s.id = ?", String.class, schoolId);
+		UUID invoice = Ids.newId();
+		this.jdbc.update("""
+				insert into invoices (id, school_id, invoice_number, student_id, currency_code, issue_date, due_date, subtotal_minor, total_minor, status)
+				values (?, ?, 'INV-CREDIT-1', ?, ?, current_date, current_date + 7, 1000, 1000, 'ISSUED')""", invoice, schoolId, student, currency);
+		UUID manual = Ids.newId();
+		this.jdbc.update("""
+				insert into manual_payments (id, school_id, student_id, method, amount_minor, currency_code, received_on, recorded_by, recorded_at,
+				                             allow_credit)
+				values (?, ?, ?, 'CASH', 500, ?, current_date, ?, now(), true)""", manual, schoolId, student, currency, recorder);
+		UUID application = Ids.newId();
+		UUID creditReturn = Ids.newId();
+		try {
+			this.jdbc.update("update manual_payments set status = 'VERIFIED', verified_by = ?, verified_at = now(), "
+					+ "verification_mode = 'SECOND_PERSON' where id = ?", verifier, manual);
+			UUID overpayment = Ids.newId();
+			this.jdbc.update("""
+					insert into student_fee_credits (id, school_id, student_id, currency_code, amount_minor, kind, manual_payment_id, created_at)
+					values (?, ?, ?, ?, 500, 'OVERPAYMENT', ?, now())""", overpayment, schoolId, student, currency, manual);
+
+			this.jdbc.update("""
+					insert into fee_credit_applications (id, school_id, student_id, invoice_id, amount_minor, currency_code, requested_by, requested_at)
+					values (?, ?, ?, ?, 300, ?, ?, now())""", application, schoolId, student, invoice, currency, recorder);
+			assertRefused("fee_credit_applications", "update fee_credit_applications set amount_minor = 1 where id = ?", application);
+			assertRefused("fee_credit_applications", "update fee_credit_applications set status = 'VOIDED', voided_by = ?, voided_at = now(), "
+					+ "void_reason_code = 'ERROR', void_mode = 'SECOND_PERSON' where id = ?", verifier, application);
+			assertThatThrownBy(() -> this.jdbc.update("update fee_credit_applications set status = 'APPLIED', approved_by = requested_by, "
+					+ "approved_at = now(), approval_mode = 'SECOND_PERSON' where id = ?", application))
+				.hasMessageContaining("ck_fee_credit_applications_approver");
+			this.jdbc.update("update fee_credit_applications set status = 'APPLIED', approved_by = ?, approved_at = now(), "
+					+ "approval_mode = 'SECOND_PERSON' where id = ?", verifier, application);
+			assertRefused("fee_credit_applications", "update fee_credit_applications set approved_by = ? where id = ?", recorder, application);
+			assertRefused("fee_credit_applications", "delete from fee_credit_applications where id = ?", application);
+
+			UUID applied = Ids.newId();
+			this.jdbc.update("""
+					insert into student_fee_credits (id, school_id, student_id, currency_code, amount_minor, kind, credit_application_id, created_at)
+					values (?, ?, ?, ?, -300, 'APPLIED', ?, now())""", applied, schoolId, student, currency, application);
+
+			// a return without a number is cash only
+			assertThatThrownBy(() -> this.jdbc.update("""
+					insert into fee_credit_returns (id, school_id, student_id, method, amount_minor, currency_code, returned_on, recorded_by, recorded_at)
+					values (?, ?, ?, 'BANK_TRANSFER', 300, ?, current_date, ?, now())""", Ids.newId(), schoolId, student, currency, recorder))
+				.hasMessageContaining("ck_fee_credit_returns_reference");
+			this.jdbc.update("""
+					insert into fee_credit_returns (id, school_id, student_id, method, amount_minor, currency_code, returned_on, recorded_by, recorded_at)
+					values (?, ?, ?, 'CASH', 300, ?, current_date, ?, now())""", creditReturn, schoolId, student, currency, recorder);
+			assertRefused("fee_credit_returns", "update fee_credit_returns set amount_minor = 1 where id = ?", creditReturn);
+			assertRefused("fee_credit_returns", "update fee_credit_returns set reference = 'X' where id = ?", creditReturn);
+			assertRefused("fee_credit_returns", "delete from fee_credit_returns where id = ?", creditReturn);
+			this.jdbc.update("update fee_credit_returns set status = 'VERIFIED', verified_by = ?, verified_at = now(), "
+					+ "verification_mode = 'SECOND_PERSON' where id = ?", verifier, creditReturn);
+
+			// 200 is left: a return of 300 would take the credit below zero
+			assertThatThrownBy(() -> this.jdbc.update("""
+					insert into student_fee_credits (id, school_id, student_id, currency_code, amount_minor, kind, credit_return_id, created_at)
+					values (?, ?, ?, ?, -300, 'RETURNED', ?, now())""", Ids.newId(), schoolId, student, currency, creditReturn))
+				.hasMessageContaining("never goes below zero");
+			// a reversal undoes exactly one movement: the opposite amount, the same source
+			assertThatThrownBy(() -> this.jdbc.update("""
+					insert into student_fee_credits (id, school_id, student_id, currency_code, amount_minor, kind, credit_application_id, reverses_id,
+					                                 created_at)
+					values (?, ?, ?, ?, 1000, 'REVERSAL', ?, ?, now())""", Ids.newId(), schoolId, student, currency, application, applied))
+				.hasMessageContaining("a reversal undoes exactly one movement");
+			assertThatThrownBy(() -> this.jdbc.update("""
+					insert into student_fee_credits (id, school_id, student_id, currency_code, amount_minor, kind, manual_payment_id, reverses_id,
+					                                 created_at)
+					values (?, ?, ?, ?, 300, 'REVERSAL', ?, ?, now())""", Ids.newId(), schoolId, student, currency, manual, applied))
+				.hasMessageContaining("a reversal undoes exactly one movement");
+			this.jdbc.update("""
+					insert into student_fee_credits (id, school_id, student_id, currency_code, amount_minor, kind, credit_application_id, reverses_id,
+					                                 created_at)
+					values (?, ?, ?, ?, 300, 'REVERSAL', ?, ?, now())""", Ids.newId(), schoolId, student, currency, application, applied);
+			assertThat(this.jdbc.queryForObject("select sum(amount_minor) from student_fee_credits where student_id = ?", Long.class, student))
+				.isEqualTo(500L);
+			assertRefused("student_fee_credits", "update student_fee_credits set amount_minor = 1 where id = ?", applied);
+		}
+		finally {
+			purge("delete from student_fee_credits where school_id = ?", schoolId);
+			assertThat(purge("delete from fee_credit_applications where id = ?", application)).isLessThanOrEqualTo(1);
+			assertThat(purge("delete from fee_credit_returns where id = ?", creditReturn)).isLessThanOrEqualTo(1);
+			assertThat(purge("delete from manual_payments where id = ?", manual)).isEqualTo(1);
+		}
+	}
+
 	/** t6 governance (M21a): portfolio_approvals refuses UPDATE and DELETE, and lets a retention transaction delete. */
 	@Test
 	void portfolioApprovalsRefuseUpdateAndDeleteButTheRetentionHatchDeletes() {
