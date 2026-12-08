@@ -2950,6 +2950,47 @@
         "tags" : [ "fees" ]
       }
     },
+    "/api/v1/me/fees/credits" : {
+      "get" : {
+        "operationId" : "listMyChildrenFeeCredits",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/GuardianFeeCreditView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The credit of the caller's children per school and currency, with its latest movements (uses on invoices, returns, reversals), optionally of one child. Only through an ACTIVE, unrestricted link with can_view_fees, only schools with the feature; everybody else gets an empty list. No staff, reference or reason",
+        "tags" : [ "fees" ]
+      }
+    },
     "/api/v1/me/fees/invoices" : {
       "get" : {
         "operationId" : "listMyChildrenInvoices",
@@ -24228,6 +24269,644 @@
           }
         },
         "summary" : "Replaces the optional structure items (transport, meals) the student takes (school.fees.manage); invoices already issued are not touched. 409 fee.assignment_ended, 400 fee.optional_item_invalid",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/credit-applications" : {
+      "get" : {
+        "operationId" : "listFeeCreditApplications",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "APPLIED", "REJECTED", "VOIDED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageFeeCreditApplicationView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Uses of students' credit on later invoices, newest first, by status or student (school.fees.read): the approval queue is status=PENDING",
+        "tags" : [ "fees" ]
+      },
+      "post" : {
+        "operationId" : "requestFeeCreditApplication",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeCreditApplicationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCreditApplicationView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Asks to pay an open invoice of the student from the student's credit (school.fees.record). It stays PENDING (nothing moves) until a second person approves it. 400 fee.amount_invalid; 404 fee.student_not_found, fee.invoice_not_found; 409 fee.invoice_not_payable, fee.credit_insufficient (more than the credit has free), fee.credit_more_than_open; 429 fee.rate_limited",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/credit-applications/{applicationId}" : {
+      "get" : {
+        "operationId" : "getFeeCreditApplication",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCreditApplicationView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One use of a student's credit (school.fees.read). 404 fee.credit_application_not_found",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/credit-applications/{applicationId}/approve" : {
+      "post" : {
+        "operationId" : "approveFeeCreditApplication",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCreditApplicationView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Approves a PENDING use of credit (school.fees.verify, never the requester unless the school is in single-person mode, which is flagged): the credit pays the invoice (allocations, the credit reduced, the invoice settled). 403 fee.second_person_required; 409 fee.credit_application_state, fee.credit_insufficient, fee.credit_more_than_open, fee.nothing_due, fee.invoice_not_payable; 429 fee.rate_limited",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/credit-applications/{applicationId}/reject" : {
+      "post" : {
+        "operationId" : "rejectFeeCreditApplication",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeCreditRejectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCreditApplicationView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Refuses a PENDING use of credit with a reason code (school.fees.verify, never the requester unless in single-person mode). No money moves. 403 fee.second_person_required; 409 fee.credit_application_state",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/credit-applications/{applicationId}/void" : {
+      "post" : {
+        "operationId" : "voidFeeCreditApplication",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeCreditVoidRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCreditApplicationView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Voids an APPLIED use of credit with a reason code (school.fees.void, never the requester unless in single-person mode): negative allocations, the credit restored, the invoice settled again; nothing is deleted. 403 fee.second_person_required; 409 fee.credit_application_state",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/credit-returns" : {
+      "get" : {
+        "operationId" : "listFeeCreditReturns",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "VERIFIED", "REJECTED", "VOIDED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageFeeCreditReturnView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Credit returned to families outside the system, newest first, by status or student (school.fees.read): the verification queue is status=PENDING",
+        "tags" : [ "fees" ]
+      },
+      "post" : {
+        "operationId" : "recordFeeCreditReturn",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeCreditReturnRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCreditReturnView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Records money of a student's credit returned to the family outside the system (school.fees.record). It stays PENDING (the credit is not reduced) until a second person verifies it. 400 fee.amount_invalid, fee.returned_on_invalid, fee.reference_invalid, fee.reference_required; 404 fee.student_not_found; 409 fee.credit_insufficient; 429 fee.rate_limited",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/credit-returns/{returnId}" : {
+      "get" : {
+        "operationId" : "getFeeCreditReturn",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "returnId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCreditReturnView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One credit return (school.fees.read). 404 fee.credit_return_not_found",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/credit-returns/{returnId}/reject" : {
+      "post" : {
+        "operationId" : "rejectFeeCreditReturn",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "returnId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeCreditRejectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCreditReturnView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Refuses a PENDING credit return with a reason code (school.fees.verify, never the recorder unless in single-person mode). The credit is not touched. 403 fee.second_person_required; 409 fee.credit_return_state",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/credit-returns/{returnId}/verify" : {
+      "post" : {
+        "operationId" : "verifyFeeCreditReturn",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "returnId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCreditReturnView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Verifies a PENDING credit return (school.fees.verify, never the recorder unless in single-person mode, which is flagged): the credit is reduced. 403 fee.second_person_required; 409 fee.credit_return_state, fee.credit_insufficient; 429 fee.rate_limited",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/credit-returns/{returnId}/void" : {
+      "post" : {
+        "operationId" : "voidFeeCreditReturn",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "returnId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeCreditVoidRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCreditReturnView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Voids a VERIFIED credit return with a reason code (school.fees.void, never the recorder unless in single-person mode): the credit is restored by a reversal; nothing is deleted. 403 fee.second_person_required; 409 fee.credit_return_state",
         "tags" : [ "fees" ]
       }
     },
@@ -52268,6 +52947,38 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageFeeCreditApplicationView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeCreditApplicationView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageFeeCreditReturnView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeCreditReturnView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageFeeItemView" : {
         "type" : "object",
         "properties" : {
@@ -54634,23 +55345,144 @@
         },
         "required" : [ "academicYearId", "effectiveOn", "feeStructureId", "id", "optionalItemIds", "status", "studentId", "studentName" ]
       },
+      "FeeCreditApplicationRequest" : {
+        "type" : "object",
+        "description" : "Asks to pay an open invoice of the student from the student's credit; a second person approves it before money moves",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "invoiceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "amountMinor", "invoiceId", "studentId" ]
+      },
+      "FeeCreditApplicationView" : {
+        "type" : "object",
+        "description" : "A credit application as the school's finance staff see it. singlePerson flags a decision the requester made alone in single-person mode",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "approvalMode" : {
+            "type" : "string",
+            "enum" : [ "SECOND_PERSON", "SINGLE_PERSON" ]
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "approvedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "invoiceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "invoiceNumber" : {
+            "type" : "string"
+          },
+          "rejectedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "rejectedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rejectionCode" : {
+            "type" : "string",
+            "enum" : [ "WRONG_AMOUNT", "WRONG_STUDENT", "WRONG_INVOICE", "NOT_RETURNED", "DUPLICATE", "OTHER" ]
+          },
+          "rejectionMode" : {
+            "type" : "string",
+            "enum" : [ "SECOND_PERSON", "SINGLE_PERSON" ]
+          },
+          "requestedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requestedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "requestedByName" : {
+            "type" : "string"
+          },
+          "singlePerson" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "APPLIED", "REJECTED", "VOIDED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "voidMode" : {
+            "type" : "string",
+            "enum" : [ "SECOND_PERSON", "SINGLE_PERSON" ]
+          },
+          "voidReasonCode" : {
+            "type" : "string",
+            "enum" : [ "ERROR", "DUPLICATE", "WRONG_STUDENT", "WRONG_INVOICE", "TRANSFER_FAILED", "OTHER" ]
+          },
+          "voidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "voidedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "amountMinor", "currencyCode", "id", "invoiceId", "invoiceNumber", "requestedAt", "requestedBy", "requestedByName", "singlePerson", "status", "studentId", "studentName" ]
+      },
       "FeeCreditBalance" : {
         "type" : "object",
-        "description" : "The credit a student holds at the school in one currency",
+        "description" : "The credit a student holds at the school in one currency. pendingMinor is held by applications and returns that wait for a second person; availableMinor is what a new one may still use",
         "properties" : {
+          "availableMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
           "balanceMinor" : {
             "type" : "integer",
             "format" : "int64"
           },
           "currencyCode" : {
             "type" : "string"
+          },
+          "pendingMinor" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         },
         "required" : [ "balanceMinor", "currencyCode" ]
       },
       "FeeCreditEntry" : {
         "type" : "object",
-        "description" : "One movement of a student's credit: an overpayment kept, or its reversal",
+        "description" : "One movement of a student's credit: an overpayment kept, a use on a later invoice, a return to the family, or the reversal of one of them. Exactly one of paymentId, manualPaymentId, creditApplicationId and creditReturnId is set",
         "properties" : {
           "amountMinor" : {
             "type" : "integer",
@@ -54660,6 +55492,14 @@
             "type" : "string",
             "format" : "date-time"
           },
+          "creditApplicationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "creditReturnId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "currencyCode" : {
             "type" : "string"
           },
@@ -54667,9 +55507,13 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "invoiceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "kind" : {
             "type" : "string",
-            "enum" : [ "OVERPAYMENT", "REVERSAL" ]
+            "enum" : [ "OVERPAYMENT", "REVERSAL", "APPLIED", "RETURNED" ]
           },
           "manualPaymentId" : {
             "type" : "string",
@@ -54678,9 +55522,151 @@
           "paymentId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "reversesId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         },
         "required" : [ "amountMinor", "createdAt", "currencyCode", "id", "kind" ]
+      },
+      "FeeCreditRejectRequest" : {
+        "type" : "object",
+        "description" : "Refuses a pending credit application or return with a reason code",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "WRONG_AMOUNT", "WRONG_STUDENT", "WRONG_INVOICE", "NOT_RETURNED", "DUPLICATE", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
+      },
+      "FeeCreditReturnRequest" : {
+        "type" : "object",
+        "description" : "Records money of a student's credit returned to the family outside the system; a second person verifies it before the credit is reduced",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "method" : {
+            "type" : "string",
+            "enum" : [ "MOBILE_MONEY", "BANK_TRANSFER", "CHEQUE", "CASH" ]
+          },
+          "reference" : {
+            "type" : "string",
+            "description" : "The transfer, mobile-money or cheque number (at most 60 characters; required unless CASH)",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "returnedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "amountMinor", "method", "returnedOn", "studentId" ]
+      },
+      "FeeCreditReturnView" : {
+        "type" : "object",
+        "description" : "A credit return as the school's finance staff see it. singlePerson flags a decision the recorder made alone in single-person mode",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "method" : {
+            "type" : "string",
+            "enum" : [ "MOBILE_MONEY", "BANK_TRANSFER", "CHEQUE", "CASH" ]
+          },
+          "recordedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "recordedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recordedByName" : {
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "rejectedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "rejectedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rejectionCode" : {
+            "type" : "string",
+            "enum" : [ "WRONG_AMOUNT", "WRONG_STUDENT", "WRONG_INVOICE", "NOT_RETURNED", "DUPLICATE", "OTHER" ]
+          },
+          "rejectionMode" : {
+            "type" : "string",
+            "enum" : [ "SECOND_PERSON", "SINGLE_PERSON" ]
+          },
+          "returnedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "singlePerson" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "VERIFIED", "REJECTED", "VOIDED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "verificationMode" : {
+            "type" : "string",
+            "enum" : [ "SECOND_PERSON", "SINGLE_PERSON" ]
+          },
+          "verifiedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "verifiedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "voidMode" : {
+            "type" : "string",
+            "enum" : [ "SECOND_PERSON", "SINGLE_PERSON" ]
+          },
+          "voidReasonCode" : {
+            "type" : "string",
+            "enum" : [ "ERROR", "DUPLICATE", "WRONG_STUDENT", "WRONG_INVOICE", "TRANSFER_FAILED", "OTHER" ]
+          },
+          "voidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "voidedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "amountMinor", "currencyCode", "id", "method", "recordedAt", "recordedBy", "recordedByName", "returnedOn", "singlePerson", "status", "studentId", "studentName" ]
       },
       "FeeCreditView" : {
         "type" : "object",
@@ -54704,6 +55690,17 @@
           }
         },
         "required" : [ "balances", "entries", "studentId" ]
+      },
+      "FeeCreditVoidRequest" : {
+        "type" : "object",
+        "description" : "Voids an applied credit or a verified return with a reason code",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "ERROR", "DUPLICATE", "WRONG_STUDENT", "WRONG_INVOICE", "TRANSFER_FAILED", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
       },
       "FeeItemRequest" : {
         "type" : "object",
@@ -57335,6 +58332,82 @@
           }
         },
         "required" : [ "createdAt", "groupKind", "id", "memberCount", "postingPolicy", "proposedByMe", "status", "type" ]
+      },
+      "GuardianFeeCreditEntry" : {
+        "type" : "object",
+        "description" : "One movement of the child's credit (no staff, no reference, no reason): invoiceId and invoiceNumber for a use, returnMethod and returnedOn for a return, reversesId for a reversal",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "invoiceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "invoiceNumber" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "OVERPAYMENT", "REVERSAL", "APPLIED", "RETURNED" ]
+          },
+          "returnMethod" : {
+            "type" : "string",
+            "enum" : [ "MOBILE_MONEY", "BANK_TRANSFER", "CHEQUE", "CASH" ]
+          },
+          "returnedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "reversesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "amountMinor", "createdAt", "id", "kind" ]
+      },
+      "GuardianFeeCreditView" : {
+        "type" : "object",
+        "description" : "The credit a child of the caller holds at one school in one currency, with its latest movements (at most 100)",
+        "properties" : {
+          "balanceMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "entries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GuardianFeeCreditEntry"
+            }
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "schoolName" : {
+            "type" : "string"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "balanceMinor", "currencyCode", "entries", "schoolId", "schoolName", "studentId", "studentName" ]
       },
       "GuardianInvoiceSummary" : {
         "type" : "object",

@@ -82,9 +82,13 @@ public final class FeePaymentModels {
 
 	}
 
+	/**
+	 * A movement of a student's credit: an OVERPAYMENT kept (adds), a credit APPLIED to a later invoice or RETURNED to the family
+	 * outside the system (both take away, D47), or the REVERSAL of one of them (a void; the opposite amount).
+	 */
 	public enum CreditKind {
 
-		OVERPAYMENT, REVERSAL
+		OVERPAYMENT, REVERSAL, APPLIED, RETURNED
 
 	}
 
@@ -169,13 +173,14 @@ public final class FeePaymentModels {
 
 	// --- credits --------------------------------------------------------------------------------------
 
-	@Schema(name = "FeeCreditBalance", description = "The credit a student holds at the school in one currency")
-	public record CreditBalance(@NotNull String currencyCode, @NotNull long balanceMinor) {
+	@Schema(name = "FeeCreditBalance", description = "The credit a student holds at the school in one currency. pendingMinor is held by applications and returns that wait for a second person; availableMinor is what a new one may still use")
+	public record CreditBalance(@NotNull String currencyCode, @NotNull long balanceMinor, Long pendingMinor, Long availableMinor) {
 	}
 
-	@Schema(name = "FeeCreditEntry", description = "One movement of a student's credit: an overpayment kept, or its reversal")
+	@Schema(name = "FeeCreditEntry", description = "One movement of a student's credit: an overpayment kept, a use on a later invoice, a return to the family, or the reversal of one of them. Exactly one of paymentId, manualPaymentId, creditApplicationId and creditReturnId is set")
 	public record CreditEntry(@NotNull UUID id, @NotNull CreditKind kind, @NotNull long amountMinor, @NotNull String currencyCode,
-			UUID paymentId, UUID manualPaymentId, @NotNull Instant createdAt) {
+			UUID paymentId, UUID manualPaymentId, @NotNull Instant createdAt, UUID creditApplicationId, UUID creditReturnId,
+			UUID reversesId, UUID invoiceId) {
 	}
 
 	@Schema(name = "FeeCreditView", description = "A student's credit at the school: balances per currency and the latest movements (at most 100)")
