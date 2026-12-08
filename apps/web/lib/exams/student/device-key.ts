@@ -2,11 +2,11 @@
  * The device key of an exam: a random value this browser tab makes for a sitting and sends with every request of it. The API
  * stores only a digest and binds the attempt to it. It travels in request bodies only.
  *
- * It is held in memory. So that **reloading** the page does not look like a move to another device, it is written to
- * `sessionStorage` (this tab only, gone with the tab) at the moment the page goes away and **taken out again** as soon as the
- * next page reads it. A second tab, a duplicated one included, therefore never finds the key of a running tab: it is another
- * device to the API. The key is deleted when the attempt ends. Nothing else of an exam is ever stored. Pure: the storage and
- * the randomness are injected.
+ * It is held in memory. So that **reloading** during an exam does not look like a move to another device, the key of a running
+ * exam is written to `sessionStorage` (this tab only, gone with the tab) at the moment the page goes away and **taken out
+ * again** as soon as the exam's page opens. A second tab, a duplicated one included, therefore does not find the key of a
+ * running tab: it is another device to the API. The key is deleted when the attempt ends, and sign-out removes every key.
+ * Nothing else of an exam is ever stored. Pure: the storage and the randomness are injected.
  */
 
 /** The API's shape: 16 to 100 letters, digits, `-` or `_`. */
@@ -22,13 +22,15 @@ export function deviceKeyFromBytes(bytes: Uint8Array): string {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const PREFIX = "school.exam.";
+
 /** Per account and sitting, so that two people using one tab after each other never share a key. */
 export function deviceKeyName(userId: string, sittingId: string): string {
   if (!UUID.test(userId) || !UUID.test(sittingId)) throw new Error("not an id");
-  return `school.exam.${userId.toLowerCase()}.${sittingId.toLowerCase()}`;
+  return `${PREFIX}${userId.toLowerCase()}.${sittingId.toLowerCase()}`;
 }
 
-export type TabStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+export type TabStore = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">;
 
 export function createDeviceKeys(store: () => TabStore | null, randomBytes: (count: number) => Uint8Array) {
   const held = new Map<string, string>();
@@ -41,24 +43,35 @@ export function createDeviceKeys(store: () => TabStore | null, randomBytes: (cou
       return undefined;
     }
   };
+  /** Moves the key a reload left behind from the tab's storage into memory. */
+  const claim = (name: string): void => {
+    const left = quietly((storage) => {
+      const value = storage.getItem(name);
+      storage.removeItem(name);
+      return value;
+    });
+    if (!held.has(name) && left && DEVICE_KEY_PATTERN.test(left)) held.set(name, left);
+  };
   return {
+    /** The exam's page opened: whatever is stored for it leaves the storage now. */
+    claim(userId: string, sittingId: string): void {
+      claim(deviceKeyName(userId, sittingId));
+    },
     /** The key of this account's sitting in this tab: the one held, the one left by a reload, else a new one. */
     forSitting(userId: string, sittingId: string): string {
       const name = deviceKeyName(userId, sittingId);
-      const known = held.get(name);
-      if (known) return known;
-      const left = quietly((storage) => {
-        const value = storage.getItem(name);
-        storage.removeItem(name);
-        return value;
-      });
-      const key = left && DEVICE_KEY_PATTERN.test(left) ? left : deviceKeyFromBytes(randomBytes(DEVICE_KEY_BYTES));
+      claim(name);
+      const key = held.get(name) ?? deviceKeyFromBytes(randomBytes(DEVICE_KEY_BYTES));
       held.set(name, key);
       return key;
     },
-    /** The page is going away: leave the keys for a reload of this tab. */
-    leave(): void {
-      for (const [name, key] of held) quietly((storage) => storage.setItem(name, key));
+    /** The page is going away: leave the keys of the exams that are running, for a reload of this tab. */
+    leave(running: readonly { userId: string; sittingId: string }[]): void {
+      for (const { userId, sittingId } of running) {
+        const name = deviceKeyName(userId, sittingId);
+        const key = held.get(name);
+        if (key) quietly((storage) => storage.setItem(name, key));
+      }
     },
     /** The same page came back (back/forward cache): take them out again. */
     back(): void {
@@ -69,6 +82,14 @@ export function createDeviceKeys(store: () => TabStore | null, randomBytes: (cou
       const name = deviceKeyName(userId, sittingId);
       held.delete(name);
       quietly((storage) => storage.removeItem(name));
+    },
+    /** Sign-out: no key stays behind, in memory or in the tab's storage. */
+    forgetAll(): void {
+      held.clear();
+      quietly((storage) => {
+        const names = Array.from({ length: storage.length }, (_, index) => storage.key(index));
+        for (const name of names) if (name?.startsWith(PREFIX)) storage.removeItem(name);
+      });
     },
   };
 }

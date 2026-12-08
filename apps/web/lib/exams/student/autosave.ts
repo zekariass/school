@@ -16,8 +16,8 @@ import type { ExamSaved } from "./types";
  * - an answer `replayed` says only that the number was already used, not by whom (our own sending that had arrived, or another
  *   tab or device). It is never counted as saved: the school's answers are read first, what the school has changed since this
  *   screen last knew it is left alone, and the rest goes again under the next number (a few times at most);
- * - a pending backoff or `Retry-After` is kept, but it never runs past the end of the exam (the API takes answers only for a
- *   short grace after the deadline), so it is cut to the time left plus a small margin;
+ * - a pending backoff or `Retry-After` is kept, but near the end of the exam it is cut so that a retry still arrives before the
+ *   deadline (the grace after it may be nothing), with a shortest gap so that the last seconds are no burst of requests;
  * - the attempt being over ends the saving; another device holding the attempt stops it until this one takes it back, and then
  *   only answers the school's side has not changed meanwhile are sent.
  */
@@ -59,8 +59,12 @@ export interface AutosaveDeps {
 export const SAVE_DELAY_MS = 1200;
 export const RETRY_BASE_MS = 2000;
 export const RETRY_MAX_MS = 30_000;
-/** How long after the deadline a pending retry may wait at the most: well inside the API's grace (10 seconds unless set). */
+/** A retry is due at least this long before the deadline. */
 export const DEADLINE_MARGIN_MS = 2000;
+/** The shortest gap between retries in the last seconds. */
+export const MIN_RETRY_GAP_MS = 500;
+/** The gap between retries once the time is over (the exam may allow a grace). */
+export const AFTER_DEADLINE_GAP_MS = 2000;
 /** How often in a row the number may be found used before saving gives up until asked again. */
 export const MAX_CATCH_UPS = 3;
 /** Typing without a pause is still saved this often. */
@@ -244,7 +248,9 @@ export class SequencedAutosave {
 
   private beforeTheEnd(ms: number): number {
     const left = this.deps.timeLeftMs?.() ?? null;
-    return left === null ? ms : Math.min(ms, left + DEADLINE_MARGIN_MS);
+    if (left === null) return ms;
+    if (left <= 0) return Math.min(ms, AFTER_DEADLINE_GAP_MS);
+    return Math.min(ms, Math.max(MIN_RETRY_GAP_MS, left - DEADLINE_MARGIN_MS));
   }
 
   private clear(): void {

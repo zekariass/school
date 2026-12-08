@@ -21,14 +21,16 @@ export const ENDING_POLL_MS = 3000;
 export const LAST_FLUSH_MS = 5000;
 
 const REQUEST_TIMEOUT_MS = 20_000;
-const MIN_TIMEOUT_MS = 4000;
+const MIN_TIMEOUT_MS = 2000;
+/** A save is given up this long before the deadline, so that its retry is still in time. */
+const TIMEOUT_MARGIN_MS = 2000;
 
 /**
- * How long a save may stay unanswered before it counts as lost and is sent again: never much beyond the time left, so that a
- * hanging request cannot hold back the retry until after the deadline.
+ * How long a save may stay unanswered before it counts as lost and is sent again: short of the time left, so that a hanging
+ * request cannot hold back the retry until after the deadline.
  */
 export const requestTimeoutMs = (leftMs: number | null): number =>
-  leftMs === null ? REQUEST_TIMEOUT_MS : Math.min(REQUEST_TIMEOUT_MS, Math.max(MIN_TIMEOUT_MS, leftMs));
+  leftMs === null ? REQUEST_TIMEOUT_MS : Math.min(REQUEST_TIMEOUT_MS, Math.max(MIN_TIMEOUT_MS, leftMs - TIMEOUT_MARGIN_MS));
 
 /**
  * Why the paper is gone, as far as this page knows: handed in; the time ran out; closed (the API takes no more answers and the

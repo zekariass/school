@@ -8,55 +8,34 @@ import { QuestionInput } from "@/components/quizzes/student/question-input";
 import { ConfirmDialog } from "@/components/school/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
-import { errorMessage } from "@/lib/console/errors";
+import type { LiveExam } from "@/lib/exams/student/live";
 import { answeredTotal, type ExamEndReason } from "@/lib/exams/student/model";
 import { STUDENT_EXAMS } from "@/lib/exams/student/paths";
-import { fetchExamPage, reportExamSignals, saveExamAnswers, startExam, submitExam } from "@/lib/exams/student/queries";
-import { ExamRun, type ExamRunState } from "@/lib/exams/student/run";
+import type { ExamRun, ExamRunState } from "@/lib/exams/student/run";
 import type { ExamSession } from "@/lib/exams/student/types";
 import { formatRemaining, warningFor } from "@/lib/quizzes/student/clock";
 import { cn } from "@/lib/utils";
 import { TakeBackCard } from "./take-back";
 
 interface Props {
-  schoolId: string;
-  sittingId: string;
-  deviceKey: string;
-  session: ExamSession;
-  /** The monotonic clock when `session` arrived. */
-  receivedAt: number;
-  accessCodeRequired: boolean;
+  /** The tab's live run of this exam (`lib/exams/student/live.ts`); it outlives this screen. */
+  exam: LiveExam;
   onEnded: (reason: ExamEndReason) => void;
   onLeft: () => void;
 }
 
 /**
  * The paper of a running exam. All of its behaviour is `ExamRun`; this connects it to the browser (visibility, focus,
- * connection, the clock's tick, closing the tab) and draws it.
+ * connection, the clock's tick) and draws it. Asking before the tab is closed belongs to the run's registry, not to a screen.
  */
-export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt, accessCodeRequired, onEnded, onLeft }: Props) {
-  const t = useTranslations("family.exams.run");
-  const tq = useTranslations("family.quizzes.attempt");
+export function ExamRunner({ exam, onEnded, onLeft }: Props) {
   const router = useRouter();
-  const [run] = useState(
-    () =>
-      new ExamRun(
-        {
-          page: (index) => fetchExamPage(schoolId, sittingId, deviceKey, index),
-          save: (sequence, answers, timeoutMs) => saveExamAnswers(schoolId, sittingId, deviceKey, sequence, answers, timeoutMs),
-          submit: () => submitExam(schoolId, sittingId, deviceKey),
-          start: (accessCode) => startExam(schoolId, sittingId, deviceKey, accessCode),
-          signals: (batch) => reportExamSignals(schoolId, sittingId, deviceKey, batch),
-          now: () => performance.now(),
-          message: errorMessage,
-          texts: { saveFailed: tq("save.failed"), pageFailed: t("pageFailed"), submitFailed: t("submitFailed"), submitUnconfirmed: t("submitUnconfirmed") },
-          onEnded,
-        },
-        session,
-        receivedAt,
-      ),
-  );
+  const { run, accessCodeRequired } = exam;
   const state = useSyncExternalStore(run.subscribe, run.getSnapshot, run.getSnapshot);
+
+  useEffect(() => {
+    if (state.ended) onEnded(state.ended);
+  }, [state.ended, onEnded]);
 
   useEffect(() => {
     run.attach();
@@ -65,16 +44,13 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
     const focused = () => run.focus(true);
     const online = () => run.connection(true);
     const offline = () => run.connection(false);
-    const closing = (event: BeforeUnloadEvent) => {
-      if (run.unsaved()) event.preventDefault();
-    };
     document.addEventListener("visibilitychange", visibility);
     window.addEventListener("blur", blurred);
     window.addEventListener("focus", focused);
     window.addEventListener("online", online);
     window.addEventListener("offline", offline);
-    window.addEventListener("beforeunload", closing);
-    if (!navigator.onLine) offline();
+    // A run taken up again may have missed a change of the connection.
+    run.connection(navigator.onLine);
     const timer = setInterval(() => run.tick(), 500);
     return () => {
       clearInterval(timer);
@@ -83,7 +59,6 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
       window.removeEventListener("focus", focused);
       window.removeEventListener("online", online);
       window.removeEventListener("offline", offline);
-      window.removeEventListener("beforeunload", closing);
       run.detach();
     };
   }, [run]);
@@ -92,7 +67,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
     <ExamPaperView
       run={run}
       state={state}
-      session={session}
+      session={run.session}
       accessCodeRequired={accessCodeRequired}
       onLeave={async () => {
         await run.leave();

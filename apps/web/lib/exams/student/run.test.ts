@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiRequestError } from "@/lib/api-error";
+import { createLiveExams } from "./live";
 import type { ExamEndReason } from "./model";
 import { requestTimeoutMs } from "./model";
 import { ExamRun, type ExamRunDeps } from "./run";
@@ -69,6 +70,8 @@ function setup(over: { minutes?: number } = {}) {
     texts: { saveFailed: "save failed", pageFailed: "page failed", submitFailed: "submit failed", submitUnconfirmed: "unconfirmed" },
     onEnded: (reason) => ends.push(reason),
   };
+  const closed = { count: 0 };
+  deps.onClosed = () => (closed.count += 1);
   const run = new ExamRun(deps, session(), 0);
   const advance = async (ms: number) => {
     for (let passed = 0; passed < ms; passed += 500) {
@@ -78,7 +81,7 @@ function setup(over: { minutes?: number } = {}) {
     }
   };
   const type = (id: string, text: string) => run.change(id, { answer: { text } });
-  return { run, calls, ends, failures, server, advance, type, state: () => run.getSnapshot() };
+  return { run, deps, page, closed, calls, ends, failures, server, advance, type, state: () => run.getSnapshot() };
 }
 
 beforeEach(() => vi.useFakeTimers());
@@ -180,6 +183,34 @@ describe("a running exam", () => {
     expect(t.calls.signals.slice(2).map((s) => s.type)).toEqual(["OFFLINE", "RECONNECTED"]);
   });
 
+  it("never moves the server's time backwards for an answer that was long on its way", async () => {
+    const t = setup();
+    t.run.attach();
+    await t.advance(500);
+    const old = t.page(1);
+    let release!: () => void;
+    t.deps.page = () => new Promise((resolve) => (release = () => resolve(old)));
+    t.run.goTo(1);
+    await t.advance(20_000);
+    const before = t.state().left!;
+    release();
+    await t.advance(500);
+    expect(t.state().left!).toBeLessThanOrEqual(before);
+    expect(t.state().pages[1]).toBeDefined();
+  });
+
+  it("tells a screen shown later how it ended, and lets go of itself", async () => {
+    const t = setup();
+    t.run.attach();
+    await t.advance(500);
+    t.run.detach();
+    t.failures.save = [problem(409, "exam.attempt_closed")];
+    t.type("q0", "x");
+    await t.advance(2000);
+    expect(t.state().ended).toBe("closed");
+    expect(t.closed.count).toBe(1);
+  });
+
   it("keeps unsaved answers when the screen is hidden and comes back", async () => {
     const t = setup();
     t.run.attach();
@@ -192,5 +223,56 @@ describe("a running exam", () => {
     await t.advance(1000);
     expect(t.server.get("q0")).toBe("kept");
     expect(t.state().drafts.q0?.answer.text).toBe("kept");
+  });
+});
+
+describe("the live runs of a tab", () => {
+  function registry() {
+    const listeners = new Set<(event: BeforeUnloadEvent) => void>();
+    const exams = createLiveExams(() => ({
+      addEventListener: (_type: string, listener: never) => void listeners.add(listener),
+      removeEventListener: (_type: string, listener: never) => void listeners.delete(listener),
+    }));
+    /** Whether closing the tab now would ask first. */
+    const asks = () => {
+      let asked = false;
+      for (const listener of listeners) listener({ preventDefault: () => (asked = true) } as unknown as BeforeUnloadEvent);
+      return asked;
+    };
+    return { exams, listeners, asks };
+  }
+  const live = (run: ExamRun) => ({ userId: "u", sittingId: "s", accessCodeRequired: false, run });
+
+  it("hands the same run to whoever opens the exam again", () => {
+    const { exams, listeners } = registry();
+    const first = exams.open("u", "s", () => live(setup().run));
+    const again = exams.open("u", "s", () => {
+      throw new Error("a second saver");
+    });
+    expect(again).toBe(first);
+    expect(exams.get("u", "s")).toBe(first);
+    expect(exams.get("other", "s")).toBeUndefined();
+    expect(exams.sittings()).toEqual([{ userId: "u", sittingId: "s" }]);
+    expect(listeners.size).toBe(1);
+    exams.remove("u", "s");
+    expect(listeners.size).toBe(0);
+  });
+
+  it("asks before the tab closes while answers wait, with no screen showing the exam", async () => {
+    const t = setup();
+    const { exams, asks } = registry();
+    exams.open("u", "s", () => live(t.run));
+    t.run.attach();
+    await t.advance(500);
+    expect(asks()).toBe(false);
+    t.failures.save = [new TypeError("offline"), new TypeError("offline")];
+    t.type("q0", "waiting");
+    t.run.detach();
+    await t.advance(500);
+    expect(asks()).toBe(true);
+    await exams.send(5000);
+    await exams.send(5000);
+    expect(t.server.get("q0")).toBe("waiting");
+    expect(asks()).toBe(false);
   });
 });

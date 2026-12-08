@@ -27,6 +27,8 @@ export interface ExamRunDeps {
   message: (error: unknown, fallback: string) => string;
   texts: { saveFailed: string; pageFailed: string; submitFailed: string; submitUnconfirmed: string };
   onEnded: (reason: ExamEndReason) => void;
+  /** The run is over, ended or left: it holds nothing any more. */
+  onClosed?: () => void;
 }
 
 export interface ExamRunState {
@@ -49,6 +51,8 @@ export interface ExamRunState {
   /** Answers given elsewhere were kept instead of ones typed here. */
   keptOther: boolean;
   online: boolean;
+  /** How the attempt ended, once it has. A screen shown again later still learns it. */
+  ended: ExamEndReason | null;
 }
 
 /** The server's time is not asked for more often than this after returns to the page. */
@@ -74,7 +78,7 @@ export class ExamRun {
 
   constructor(
     private readonly deps: ExamRunDeps,
-    private readonly session: ExamSession,
+    readonly session: ExamSession,
     receivedAt: number,
   ) {
     this.clock = clockFrom(session, receivedAt);
@@ -93,6 +97,7 @@ export class ExamRun {
       askUnsaved: false,
       keptOther: false,
       online: true,
+      ended: null,
     };
     this.autosave = new SequencedAutosave({
       lastSequence: session.lastSequence,
@@ -201,8 +206,8 @@ export class ExamRun {
     return this.ended || this.state.held !== null || this.state.submitting || this.timeLeft() === 0;
   }
 
-  saveNow(): void {
-    void this.autosave.flush({ now: true });
+  saveNow(): Promise<boolean> {
+    return this.autosave.flush({ now: true });
   }
 
   /** Called twice a second by the view: the countdown and what the end of the time asks for. */
@@ -424,6 +429,7 @@ export class ExamRun {
     if (this.ended) return;
     this.autosave.discard();
     void this.outbox.stop();
+    this.update({ ended: reason });
     this.close();
     this.deps.onEnded(reason);
   }
@@ -432,6 +438,7 @@ export class ExamRun {
   private close(): void {
     this.ended = true;
     this.update({ pages: {}, drafts: {}, initial: {}, held: null, askUnsaved: false });
+    this.deps.onClosed?.();
   }
 
   private timeLeft(): number | null {
@@ -443,10 +450,15 @@ export class ExamRun {
     return left === null ? null : Math.ceil(left / 1000) * 1000;
   }
 
-  /** The server's clock came with an answer: it wins over the earlier one. */
+  /**
+   * The server's clock came with an answer. The estimate of the server's time only moves forward (an answer that was long on
+   * its way carries an old time); the deadline is always the one just told.
+   */
   private setClock(value: { serverTime: string; deadlineAt?: string }): void {
-    const next = clockFrom(value, this.deps.now());
-    this.clock = { ...next, deadline: next.deadline ?? this.clock.deadline };
+    const now = this.deps.now();
+    const next = clockFrom(value, now);
+    const forward = next.server >= serverNowMs(this.clock, now);
+    this.clock = { server: forward ? next.server : this.clock.server, at: forward ? next.at : this.clock.at, deadline: next.deadline ?? this.clock.deadline };
     const shown = this.rounded();
     if (this.state && shown !== this.state.left) this.update({ left: shown });
   }

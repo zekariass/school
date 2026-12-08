@@ -89,10 +89,10 @@ describe.each(LOCALES)("the exam screens in %s", (locale) => {
       page: 1,
       pages: { 1: { attemptId: "at1", page: 1, pageCount: 2, answers: [], serverTime: "2026-03-01T08:00:00Z", questions: [{ id: "x", type: "SHORT_TEXT", prompt: "Name a planet", options: [], targets: [], points: 1 } as never] } },
       drafts: {}, initial: {}, baseline: 0, save: { status: "retrying" }, left: 59_000, held: {}, pageError: null, submitting: false, submitError: null,
-      askUnsaved: false, keptOther: true, online: false,
+      askUnsaved: false, keptOther: true, online: false, ended: null,
     };
     const noop = async () => undefined;
-    const run = { goTo: noop, retryPage: noop, change: noop, saveNow: noop, handIn: noop, dismissUnsaved: noop, takeBack: noop };
+    const run = { goTo: noop, retryPage: noop, change: noop, saveNow: async () => true, handIn: noop, dismissUnsaved: noop, takeBack: noop };
     const html = render(<ExamPaperView run={run} state={state} session={session} accessCodeRequired onLeave={noop} />, locale);
     for (const id of ["exam-timer", "exam-held", "exam-hand-in", "exam-save-status"]) expect(count(html, id), id).toBe(1);
     expect(html).toContain("0:59");

@@ -9,6 +9,8 @@ import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { qzk } from "@/lib/quizzes/keys";
 import { examDeviceKeys } from "@/lib/exams/student/device-keys";
+import { liveExams, type LiveExam } from "@/lib/exams/student/live";
+import { openExamRun } from "@/lib/exams/student/open";
 import { isExamGone, isExamsOff } from "@/lib/exams/student/errors";
 import type { ExamEndReason } from "@/lib/exams/student/model";
 import { STUDENT_EXAMS } from "@/lib/exams/student/paths";
@@ -20,7 +22,7 @@ import { useExamCards } from "./use-exams";
 const loadRunner = () => import("./exam-runner");
 const ExamRunner = lazy(() => loadRunner().then((m) => ({ default: m.ExamRunner })));
 
-type Phase = { kind: "intro" } | ({ kind: "running"; accessCodeRequired: boolean } & Started) | { kind: "ended"; reason: ExamEndReason };
+type Phase = { kind: "intro" } | { kind: "running"; exam: LiveExam } | { kind: "ended"; reason: ExamEndReason };
 
 const backClass = "inline-flex min-h-11 items-center self-start text-sm font-semibold text-primary hover:underline";
 
@@ -30,8 +32,13 @@ const backClass = "inline-flex min-h-11 items-center self-start text-sm font-sem
  */
 export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; schoolId: string; sittingId: string }) {
   const t = useTranslations("family.exams");
+  const tq = useTranslations("family.quizzes.attempt");
   const queryClient = useQueryClient();
-  const [phase, setPhase] = useState<Phase>({ kind: "intro" });
+  // A run that is still live in this tab is taken up again, with what it holds: never a second one beside it.
+  const [phase, setPhase] = useState<Phase>(() => {
+    const exam = liveExams.get(userId, sittingId);
+    return exam ? { kind: "running", exam } : { kind: "intro" };
+  });
   const { query, cards } = useExamCards(schoolId);
   const card = cards.find((candidate) => candidate.sittingId === sittingId);
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
@@ -45,6 +52,11 @@ export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; sc
     void loadRunner();
   }, []);
 
+  // A device key left by a reload leaves the tab's storage as soon as this page is open.
+  useEffect(() => {
+    examDeviceKeys().claim(userId, sittingId);
+  }, [userId, sittingId]);
+
   const refreshLists = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: examKeys.cards(schoolId) });
     void queryClient.invalidateQueries({ queryKey: examKeys.probe(schoolId) });
@@ -53,13 +65,21 @@ export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; sc
 
   const ended = useCallback(
     (reason: ExamEndReason) => {
-      // The attempt is over: this tab has no more use for the device key (an exam only unavailable to us keeps it).
-      if (reason !== "unavailable") examDeviceKeys().discard(userId, sittingId);
       setPhase({ kind: "ended", reason });
       refreshLists();
     },
-    [userId, sittingId, refreshLists],
+    [refreshLists],
   );
+
+  const started = ({ session, receivedAt, deviceKey }: Started, accessCodeRequired: boolean) => {
+    const texts = {
+      saveFailed: tq("save.failed"),
+      pageFailed: t("run.pageFailed"),
+      submitFailed: t("run.submitFailed"),
+      submitUnconfirmed: t("run.submitUnconfirmed"),
+    };
+    setPhase({ kind: "running", exam: openExamRun({ userId, schoolId, sittingId, deviceKey, session, receivedAt, accessCodeRequired, texts }) });
+  };
 
   const left = useCallback(() => {
     setPhase({ kind: "intro" });
@@ -69,16 +89,7 @@ export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; sc
   if (phase.kind === "running") {
     return (
       <Suspense fallback={<LoadingRows rows={4} />}>
-        <ExamRunner
-          schoolId={schoolId}
-          sittingId={sittingId}
-          deviceKey={phase.deviceKey}
-          session={phase.session}
-          receivedAt={phase.receivedAt}
-          accessCodeRequired={phase.accessCodeRequired}
-          onEnded={ended}
-          onLeft={left}
-        />
+        <ExamRunner exam={phase.exam} onEnded={ended} onLeft={left} />
       </Suspense>
     );
   }
@@ -111,7 +122,7 @@ export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; sc
           userId={userId}
           schoolId={schoolId}
           card={card}
-          onStarted={(started) => setPhase({ kind: "running", accessCodeRequired: card.accessCodeRequired, ...started })}
+          onStarted={(result) => started(result, card.accessCodeRequired)}
           onRefresh={refreshLists}
         />
       ) : query.isError && (isExamGone(query.error) || isExamsOff(query.error)) ? (

@@ -10,6 +10,10 @@ function tab(values = new Map<string, string>()) {
     getItem: (name) => values.get(name) ?? null,
     setItem: (name, value) => void values.set(name, value),
     removeItem: (name) => void values.delete(name),
+    key: (index) => [...values.keys()][index] ?? null,
+    get length() {
+      return values.size;
+    },
   };
   let made = 0;
   const keys = createDeviceKeys(
@@ -28,23 +32,44 @@ describe("the device key of a tab", () => {
     expect(values.size).toBe(0);
   });
 
-  it("survives a reload but is not found by a second tab", () => {
+  const running = [{ userId: USER, sittingId: SITTING }];
+
+  it("survives a reload during an exam, and leaves the storage as soon as the exam page opens", () => {
     const first = tab();
     const key = first.keys.forSitting(USER, SITTING);
     // A duplicated tab copies the storage of a running page: the key is not in it.
-    expect(tab(new Map(first.values)).values.size).toBe(0);
-    first.keys.leave();
+    expect(first.values.size).toBe(0);
+    first.keys.leave(running);
     const reloaded = tab(first.values);
-    expect(reloaded.keys.forSitting(USER, SITTING)).toBe(key);
+    reloaded.keys.claim(USER, SITTING);
     expect(reloaded.values.size).toBe(0);
+    expect(reloaded.keys.forSitting(USER, SITTING)).toBe(key);
+  });
+
+  it("is written on the way out only for an exam that is running", () => {
+    const { keys, values } = tab();
+    keys.forSitting(USER, SITTING);
+    keys.leave([]);
+    expect(values.size).toBe(0);
+  });
+
+  it("is gone after sign-out, from memory and from the tab", () => {
+    const { keys, values } = tab(new Map([["school.exam.left.over", "x"], ["school.calendar", "kept"]]));
+    const key = keys.forSitting(USER, SITTING);
+    keys.leave(running);
+    keys.forgetAll();
+    expect([...values.keys()]).toEqual(["school.calendar"]);
+    keys.leave(running);
+    expect(values.size).toBe(1);
+    expect(keys.forSitting(USER, SITTING)).not.toBe(key);
   });
 
   it("is deleted when the attempt ends and works without storage", () => {
     const { keys, values } = tab();
     keys.forSitting(USER, SITTING);
-    keys.leave();
+    keys.leave(running);
     keys.discard(USER, SITTING);
-    keys.leave();
+    keys.leave(running);
     expect(values.size).toBe(0);
     const blocked = createDeviceKeys(
       () => {
@@ -72,7 +97,7 @@ describe("what the screens decide", () => {
   it("never lets a save hang long past the time left", () => {
     expect(requestTimeoutMs(null)).toBe(20_000);
     expect(requestTimeoutMs(600_000)).toBe(20_000);
-    expect(requestTimeoutMs(7000)).toBe(7000);
-    expect(requestTimeoutMs(0)).toBe(4000);
+    expect(requestTimeoutMs(7000)).toBe(5000);
+    expect(requestTimeoutMs(0)).toBe(2000);
   });
 });

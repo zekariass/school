@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiRequestError } from "@/lib/api-error";
 import type { QuizAnswer } from "@/lib/quizzes/types";
-import { DEADLINE_MARGIN_MS, DETACHED_MAX_FAILURES, MAX_CATCH_UPS, SAVE_DELAY_MS, SequencedAutosave, type SaveStatus, type SequencedRequest } from "./autosave";
+import { DEADLINE_MARGIN_MS, DETACHED_MAX_FAILURES, MAX_CATCH_UPS, MIN_RETRY_GAP_MS, SAVE_DELAY_MS, SequencedAutosave, type SaveStatus, type SequencedRequest } from "./autosave";
 import { classifySaveFailure } from "./errors";
 import type { ExamSaved } from "./types";
 
@@ -162,8 +162,30 @@ describe("the end of the time", () => {
     t.fail(problem(429, "rate_limit.exceeded", 120));
     t.autosave.set(entry("a", "1"));
     await advance(SAVE_DELAY_MS);
-    await advance(3000 + DEADLINE_MARGIN_MS);
+    await advance(3000 - DEADLINE_MARGIN_MS);
     expect(t.sent).toHaveLength(2);
+  });
+
+  it("retries before the deadline even without a grace, and not in a burst", async () => {
+    let left = 9000;
+    const times: number[] = [];
+    const t = setup({ left: () => left });
+    for (let i = 0; i < 30; i++) {
+      t.replies.push(() => {
+        times.push(left);
+        return Promise.reject(new TypeError("offline"));
+      });
+    }
+    t.autosave.set(entry("a", "1"));
+    while (left > 0) {
+      left -= 100;
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    const inTime = times.filter((value) => value > 0);
+    expect(inTime.at(-1)).toBeLessThanOrEqual(DEADLINE_MARGIN_MS);
+    expect(inTime.at(-1)).toBeGreaterThan(0);
+    expect(inTime.length).toBeLessThanOrEqual(10);
+    for (let i = 1; i < inTime.length; i++) expect(inTime[i - 1]! - inTime[i]!).toBeGreaterThanOrEqual(MIN_RETRY_GAP_MS);
   });
 
   it("keeps a pending wait unless asked to send now", async () => {
