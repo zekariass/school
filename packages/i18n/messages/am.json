@@ -10009,7 +10009,8 @@
         "plans": "የክፍያ እቅዶች",
         "roles": "የፋይናንስ ቡድን",
         "payments": "የተቀበሉ ክፍያዎች",
-        "receipts": "ደረሰኞች"
+        "receipts": "ደረሰኞች",
+        "credit": "ተቀማጭ"
       },
       "invoiceStatus": {
         "DRAFT": "ረቂቅ",
@@ -10702,13 +10703,164 @@
         "title": "ተቀማጭ ሂሳብ",
         "none": "ይህ ተማሪ ተቀማጭ የለውም።",
         "balance": "የተያዘ ተቀማጭ፦ {amount}",
-        "note": "ተቀማጭን ለመጠየቂያ መተግበር ወይም መመለስ ገና አይቻልም።",
         "loadFailed": "ተቀማጩን መጫን አልተቻለም።",
         "kinds": {
           "OVERPAYMENT": "ከሚገባው በላይ የተከፈለ",
           "REVERSAL": "የተቀለበሰ",
           "APPLIED": "ለመጠየቂያ ክፍያ የዋለ",
           "RETURNED": "ለቤተሰቡ የተመለሰ"
+        },
+        "intro": "ከተጠየቀው በላይ የተቀበለ ገንዘብ። ቀጣይ መጠየቂያን ሊከፍል ወይም ለቤተሰቡ ሊመለስ ይችላል፤ ሁለተኛ ሰው መስማማት አለበት።",
+        "pending": "ሁለተኛ ሰውን የሚጠባበቅ፦ {amount}",
+        "available": "ለመጠቀም ወይም ለመመለስ ክፍት፦ {amount}",
+        "history": "አጠቃቀሞች እና ተመላሾች",
+        "openUse": "ይህንን አጠቃቀም ተመልከት",
+        "openReturn": "ይህንን ተመላሽ ተመልከት",
+        "openInvoice": "መጠየቂያውን ተመልከት"
+      },
+      "returnMethods": {
+        "MOBILE_MONEY": "የሞባይል ገንዘብ",
+        "BANK_TRANSFER": "የባንክ ዝውውር",
+        "CHEQUE": "ቼክ",
+        "CASH": "ጥሬ ገንዘብ"
+      },
+      "creditStatus": {
+        "PENDING": "በመጠባበቅ ላይ",
+        "APPLIED": "ጥቅም ላይ የዋለ",
+        "VERIFIED": "የተረጋገጠ",
+        "REJECTED": "ውድቅ የተደረገ",
+        "VOIDED": "ዋጋ ቢስ የተደረገ"
+      },
+      "useCredit": {
+        "action": "ከተቀማጭ ክፈል",
+        "title": "መጠየቂያን ከተቀማጭ ክፈል",
+        "body": "እስካሁን ምንም አይንቀሳቀስም። መጀመሪያ ሁለተኛ ሰው ያጸድቀዋል።",
+        "free": "ለመጠቀም ክፍት የሆነ ተቀማጭ፦ {amount}",
+        "invoice": "መጠየቂያ",
+        "pickInvoice": "መጠየቂያ ይምረጡ",
+        "invoiceOption": "{number}፦ {amount} ክፍት፣ የመክፈያ ቀን {date}",
+        "noInvoices": "ይህ ተማሪ በተቀማጩ ሊከፈል የሚችል ክፍት መጠየቂያ የለውም።",
+        "amount": "የሚውለው መጠን ({currency})",
+        "amountHint": "ለምሳሌ 1250.50።",
+        "submit": "ጠይቅ",
+        "done": "ተጠይቋል። ሁለተኛ ሰው ማጽደቅ አለበት።",
+        "failed": "ጥያቄውን ማረጋገጥ አልቻልንም። ተመሳሳዩን ዝርዝር እንደገና መላክ ደህንነቱ የተጠበቀ ነው።",
+        "loadFailed": "የዚህን ተማሪ ተቀማጭ እና መጠየቂያዎች መጫን አልተቻለም።",
+        "errors": {
+          "invoice": "መጠየቂያ ይምረጡ።",
+          "required": "ይህ መሞላት አለበት።",
+          "amount": "እንደ 1250.50 ያለ መጠን ያስገቡ።"
+        }
+      },
+      "returnCredit": {
+        "action": "ለቤተሰቡ መልስ",
+        "title": "ለቤተሰቡ የተመለሰ ገንዘብ መዝግብ",
+        "body": "ገንዘቡን ከዚህ ሥርዓት ውጭ መልሰው እዚህ ይመዝግቡት። ተቀማጩ የሚቀነሰው ሁለተኛ ሰው ካረጋገጠው በኋላ ብቻ ነው።",
+        "free": "ለመጠቀም ክፍት የሆነ ተቀማጭ፦ {amount}",
+        "method": "ዘዴ",
+        "amount": "የተመለሰው መጠን ({currency})",
+        "amountHint": "ለምሳሌ 1250.50።",
+        "returnedOn": "የተመለሰበት ቀን",
+        "reference": "የዝውውር፣ የሞባይል ገንዘብ ወይም የቼክ ቁጥር",
+        "referenceHint": "የግብይት ወይም የቼክ ቁጥር ብቻ፦ ስም፣ ስልክ ወይም የሂሳብ ቁጥር አያስገቡ።",
+        "submit": "ተመላሹን መዝግብ",
+        "done": "ተመዝግቧል። ሁለተኛ ሰው ማረጋገጥ አለበት።",
+        "failed": "መመዝገቡን ማረጋገጥ አልቻልንም። ተመሳሳዩን ዝርዝር እንደገና መላክ ደህንነቱ የተጠበቀ ነው።",
+        "loadFailed": "የዚህን ተማሪ ተቀማጭ መጫን አልተቻለም።",
+        "errors": {
+          "required": "ይህ መሞላት አለበት።",
+          "amount": "እንደ 1250.50 ያለ መጠን ያስገቡ።",
+          "date": "ትክክለኛ ቀን ያስገቡ።",
+          "future": "ይህ ቀን ወደፊት ሊሆን አይችልም።",
+          "tooLong": "ቢበዛ 60 ፊደላት ይጠቀሙ።"
+        }
+      },
+      "creditList": {
+        "intro": "መጠየቂያዎችን ለመክፈል የዋለ እና ለቤተሰቦች የተመለሰ ተቀማጭ። እያንዳንዱ የሚቆጠረው ሁለተኛ ሰው ከተስማማ በኋላ ብቻ ነው።",
+        "viewLabel": "የሚዘረዘረው",
+        "applications": "ለመጠየቂያ የዋሉ",
+        "returns": "ለቤተሰብ የተመለሱ",
+        "filters": {
+          "status": "ሁኔታ",
+          "all": "ማንኛውም ሁኔታ",
+          "clearStudent": "ሁሉንም ተማሪዎች አሳይ"
+        },
+        "columns": {
+          "requested": "የተጠየቀበት",
+          "returned": "የተመለሰበት ቀን",
+          "student": "ተማሪ",
+          "invoice": "መጠየቂያ",
+          "method": "ዘዴ",
+          "amount": "መጠን",
+          "requestedBy": "የጠየቀው",
+          "recordedBy": "የመዘገበው",
+          "status": "ሁኔታ",
+          "actions": "ድርጊቶች"
+        },
+        "open": "ክፈት",
+        "openUseNamed": "የ{name}ን የተቀማጭ አጠቃቀም ክፈት",
+        "openReturnNamed": "የ{name}ን የተቀማጭ ተመላሽ ክፈት",
+        "loadFailed": "ይህንን ዝርዝር መጫን አልተቻለም።",
+        "empty": "እዚህ ምንም የለም።",
+        "emptyPendingApplications": "ማጽደቅን የሚጠባበቅ የተቀማጭ አጠቃቀም የለም።",
+        "emptyPendingReturns": "ማረጋገጥን የሚጠባበቅ ተመላሽ የለም።"
+      },
+      "creditDetail": {
+        "back": "ወደ ተቀማጭ ተመለስ",
+        "useTitle": "የተቀማጭ አጠቃቀም",
+        "returnTitle": "የተቀማጭ ተመላሽ",
+        "loadFailed": "ይህንን መዝገብ መጫን አልተቻለም።",
+        "pendingUseNote": "እስካሁን ምንም አልተከፈለም። ሁለተኛ ሰው ያጸድቀዋል ወይም ውድቅ ያደርገዋል።",
+        "pendingReturnNote": "ተቀማጩ እስካሁን አልተቀነሰም። ሁለተኛ ሰው ያረጋግጠዋል ወይም ውድቅ ያደርገዋል።",
+        "singlePerson": "ትምህርት ቤቱ ስለሚፈቅድ ይህንን ያቀረበውም የወሰነውም አንድ ሰው ነው። ለግምገማ ምልክት ተደርጎበታል።",
+        "invoice": "መጠየቂያ",
+        "method": "ዘዴ",
+        "returnedOn": "የተመለሰበት ቀን",
+        "reference": "ማጣቀሻ ቁጥር",
+        "noReference": "የለም",
+        "requestedBy": "የጠየቀው",
+        "recordedBy": "የመዘገበው",
+        "approvedAt": "የጸደቀው",
+        "verifiedAt": "የተረጋገጠው",
+        "rejectedAt": "ውድቅ የተደረገው",
+        "voidedAt": "ዋጋ ቢስ የተደረገው",
+        "approve": "አጽድቅ",
+        "approveTitle": "ይህ የተቀማጭ አጠቃቀም ይጽደቅ?",
+        "approveBody": "ከ{name} ተቀማጭ {amount} መጠየቂያ {number}ን ይከፍላል። መመለስ የሚቻለው ዋጋ ቢስ በማድረግ ብቻ ነው።",
+        "approveDone": "ጸድቋል። ተቀማጩ መጠየቂያውን ከፍሏል።",
+        "verify": "አረጋግጥ",
+        "verifyTitle": "ይህ ተመላሽ ይረጋገጥ?",
+        "verifyBody": "{amount} ለ{name} ቤተሰብ በእርግጥ መድረሱን ያረጋግጡ። ከዚያ ተቀማጩ ይቀነሳል።",
+        "verifyDone": "ተረጋግጧል። ተቀማጩ ተቀንሷል።",
+        "reject": "ውድቅ አድርግ",
+        "rejectUseTitle": "ይህ የተቀማጭ አጠቃቀም ውድቅ ይደረግ?",
+        "rejectReturnTitle": "ይህ ተመላሽ ውድቅ ይደረግ?",
+        "rejectBody": "ምንም ገንዘብ አይንቀሳቀስም። መዝገቡ ከምክንያቱ ጋር ይቆያል።",
+        "rejectDone": "ውድቅ ተደርጓል።",
+        "void": "ዋጋ ቢስ አድርግ",
+        "voidUseTitle": "ይህ የተቀማጭ አጠቃቀም ዋጋ ቢስ ይደረግ?",
+        "voidReturnTitle": "ይህ ተመላሽ ዋጋ ቢስ ይደረግ?",
+        "voidUseBody": "መጠየቂያው ለዚህ መጠን እንደገና ክፍት ይሆናል፤ ተቀማጩም ይመለሳል። ታሪኩ ይቆያል።",
+        "voidReturnBody": "ተቀማጩ ለተማሪው ይመለሳል። ታሪኩ ይቆያል።",
+        "voidDone": "ዋጋ ቢስ ተደርጓል።",
+        "reason": "ምክንያት",
+        "pickReason": "ምክንያት ይምረጡ",
+        "saveFailed": "ይህንን ደረጃ ማጠናቀቅ አልተቻለም።",
+        "rejectionReasons": {
+          "WRONG_AMOUNT": "የተሳሳተ መጠን",
+          "WRONG_STUDENT": "የተሳሳተ ተማሪ",
+          "WRONG_INVOICE": "የተሳሳተ መጠየቂያ",
+          "NOT_RETURNED": "ገንዘቡ አልተመለሰም",
+          "DUPLICATE": "ሁለት ጊዜ ተመዝግቧል",
+          "OTHER": "ሌላ ምክንያት"
+        },
+        "voidReasons": {
+          "ERROR": "በስህተት ተመዝግቧል",
+          "DUPLICATE": "ሁለት ጊዜ ተመዝግቧል",
+          "WRONG_STUDENT": "የተሳሳተ ተማሪ",
+          "WRONG_INVOICE": "የተሳሳተ መጠየቂያ",
+          "TRANSFER_FAILED": "ዝውውሩ አልተሳካም",
+          "OTHER": "ሌላ ምክንያት"
         }
       }
     },
@@ -13715,6 +13867,25 @@
         "failed": {
           "title": "ክፍያው አልተሳካም",
           "body": "ሆኖም ገንዘብ ከሂሳብዎ ከወጣ የክፍያ አገልግሎቱ ሲያረጋግጥ ይመዘገባል። ካልታየ ትምህርት ቤቱን ያነጋግሩ።"
+        }
+      },
+      "credit": {
+        "title": "ተቀማጭ ሂሳብ",
+        "subtitle": "ከተጠየቀው በላይ ተከፍሎ ትምህርት ቤቱ ለልጅዎ የያዘው ገንዘብ።",
+        "link": "ትምህርት ቤቱ የያዘው ተቀማጭ",
+        "help": "ለመጠየቂያ እንዲውል ወይም እንዲመለስልዎ ትምህርት ቤቱን ይጠይቁ።",
+        "balance": "የተያዘ ተቀማጭ፦ {amount}",
+        "history": "የተከናወነው",
+        "loadFailed": "ተቀማጩን መጫን አልተቻለም።",
+        "empty": "የሚታይ ተቀማጭ የለም።",
+        "invoice": "መጠየቂያ {number}",
+        "returned": "{method}፣ በ{date} የተመለሰ",
+        "reverses": "የሚቀለብሰው፦ {kind}",
+        "kinds": {
+          "OVERPAYMENT": "ከሚገባው በላይ የተከፈለ",
+          "APPLIED": "ለመጠየቂያ ክፍያ የዋለ",
+          "RETURNED": "ለቤተሰቡ የተመለሰ",
+          "REVERSAL": "ቀደም ያለ ደረጃ ተቀልብሷል"
         }
       }
     },
