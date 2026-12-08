@@ -91,6 +91,21 @@ describe('routeForPath', () => {
     });
   });
 
+  describe('issued report cards and transcripts', () => {
+    const schoolId = '0192f8a0-1111-7000-8000-000000000001';
+    it('opens the documents list of a student or a guardian, with the school when the push names it', () => {
+      expect(routeForPath('/documents', '/(student)/home')).toBe('/documents');
+      expect(routeForPath('/documents', '/(guardian)/home', { schoolId })).toBe(`/documents?schoolId=${schoolId}`);
+      expect(routeForPath('/documents', '/(guardian)/home', { body: { schoolId } })).toBe(`/documents?schoolId=${schoolId}`);
+    });
+    it('follows nothing else: no role, a teacher, another path, a bad school id', () => {
+      expect(routeForPath('/documents', null)).toBeNull();
+      expect(routeForPath('/documents', '/(teacher)/home', { schoolId })).toBeNull();
+      expect(routeForPath('/documents/abc', '/(student)/home')).toBeNull();
+      expect(routeForPath('/documents', '/(guardian)/home', { schoolId: '../x', studentId: schoolId })).toBe('/documents');
+    });
+  });
+
   describe('the assignments', () => {
     const assignmentId = '7e1d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed';
     const schoolId = '3a9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed';

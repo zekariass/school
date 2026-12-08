@@ -13,6 +13,7 @@ import { PushPromptCard } from '@/components/push-prompt-card';
 import { TabHeader } from '@/components/tab-header';
 import { MyWorkEntry } from '@/components/assignments/entries';
 import { MyResultsEntry } from '@/components/grading/entries';
+import { MyExamsEntry } from '@/components/exams/entries';
 import { MyQuizzesEntry } from '@/components/quizzes/entries';
 import { MyLessonsEntry } from '@/components/timetable/entries';
 import { EmptyState, Screen, Text } from '@/components/ui';
@@ -65,6 +66,7 @@ function StudentHome() {
       <PortfolioEntry />
       <MyWorkEntry />
       <MyQuizzesEntry />
+      <MyExamsEntry />
       <MyResultsEntry />
       <MyLessonsEntry />
 
