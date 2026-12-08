@@ -7298,6 +7298,193 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/fees/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the caller's fee reports cover: the whole school or their campuses (school.fees.report) */
+        get: operations["getFeeReportAccess"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/reports/arrears": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Arrears and ageing as of the school's today: what is open on each invoice (total less its allocations; money still waiting for a second person does not count), aged by the invoice's due date, totals per currency, oldest due date first */
+        get: operations["getFeeArrearsReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/reports/arrears.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Arrears and ageing as a CSV download. UTF-8 with a byte order mark, CRLF, headers in the caller's language, spreadsheet formulas neutralized. Audited (fees.report.export), rate limited with the other fee report exports (10 per 10 minutes, 429 fee.rate_limited), at most 50000 rows (422 fee.report_too_large) */
+        get: operations["exportFeeArrearsReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/reports/cash-book": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The cash book per recorder and day over from..to: verified cash received, cash since voided (not counted) and cash given back out of credit, with the entries. Cashier sessions are not built. 400 fee.report_range_invalid */
+        get: operations["getFeeCashBook"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/reports/cash-book.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The cash book's entries as a CSV download. UTF-8 with a byte order mark, CRLF, headers in the caller's language, spreadsheet formulas neutralized. Audited (fees.report.export), rate limited with the other fee report exports (10 per 10 minutes, 429 fee.rate_limited), at most 50000 rows (422 fee.report_too_large) */
+        get: operations["exportFeeCashBook"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/reports/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Money received by day, method and fee types over from..to (school-local, inclusive, default the last 30 days, at most 400), from valid receipts; voided receipts and credit given back are shown apart. 400 fee.report_range_invalid */
+        get: operations["getFeeCollectionReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/reports/collections.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The collection summary as a CSV download. UTF-8 with a byte order mark, CRLF, headers in the caller's language, spreadsheet formulas neutralized. Audited (fees.report.export), rate limited with the other fee report exports (10 per 10 minutes, 429 fee.rate_limited), at most 50000 rows (422 fee.report_too_large) */
+        get: operations["exportFeeCollectionReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/reports/receipt-register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every receipt number of a year in order, voided ones included (default: the newest year with receipts). A campus sees only its own students' numbers */
+        get: operations["getFeeReceiptRegister"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/reports/receipt-register.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The receipts register of a year as a CSV download. UTF-8 with a byte order mark, CRLF, headers in the caller's language, spreadsheet formulas neutralized. Audited (fees.report.export), rate limited with the other fee report exports (10 per 10 minutes, 429 fee.rate_limited), at most 50000 rows (422 fee.report_too_large) */
+        get: operations["exportFeeReceiptRegister"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/reports/students/{studentId}/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One student's invoices, money received, uses and returns of credit, with totals per currency. Pending items are not part of it. 404 fee.student_not_found (also a student outside the caller's campus) */
+        get: operations["getFeeStudentStatementReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/reports/students/{studentId}/statement.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The student's statement as a CSV download. UTF-8 with a byte order mark, CRLF, headers in the caller's language, spreadsheet formulas neutralized. Audited (fees.report.export), rate limited with the other fee report exports (10 per 10 minutes, 429 fee.rate_limited), at most 50000 rows (422 fee.report_too_large) */
+        get: operations["exportFeeStudentStatement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/fees/roles": {
         parameters: {
             query?: never;
@@ -16247,6 +16434,63 @@ export interface components {
              */
             limit?: number;
         };
+        FeeArrearsReport: {
+            /** Format: date */
+            asOf: string;
+            /** @description Open invoices, oldest due date first */
+            items: components["schemas"]["FeeArrearsRow"][];
+            nextCursor?: string;
+            /** @enum {string} */
+            scope: "SCHOOL" | "CAMPUS";
+            totals: components["schemas"]["FeeArrearsTotals"][];
+        };
+        /** @description An invoice with money still open */
+        FeeArrearsRow: {
+            /** @enum {string} */
+            bucket: "NOT_DUE" | "DAYS_1_30" | "DAYS_31_60" | "DAYS_61_90" | "DAYS_OVER_90";
+            currencyCode: string;
+            /** Format: int32 */
+            daysOverdue: number;
+            /** Format: date */
+            dueDate: string;
+            /** Format: uuid */
+            invoiceId: string;
+            invoiceNumber: string;
+            /** Format: date */
+            issueDate: string;
+            /** Format: int64 */
+            openMinor: number;
+            /**
+             * Format: int64
+             * @description The sum of the invoice's allocations
+             */
+            paidMinor: number;
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            /** Format: int64 */
+            totalMinor: number;
+        };
+        /** @description Everything still open in one currency, by age */
+        FeeArrearsTotals: {
+            currencyCode: string;
+            /** Format: int64 */
+            days1To30Minor: number;
+            /** Format: int64 */
+            days31To60Minor: number;
+            /** Format: int64 */
+            days61To90Minor: number;
+            /** Format: int64 */
+            daysOver90Minor: number;
+            /** Format: int64 */
+            invoices: number;
+            /** Format: int64 */
+            notDueMinor: number;
+            /** Format: int64 */
+            outstandingMinor: number;
+            /** Format: int64 */
+            students: number;
+        };
         /** @description Assigns an ACTIVE fee structure to an ACTIVE student of the school for the structure's academic year. optionalItemIds are the optional structure items the student takes (transport, meals) */
         FeeAssignmentRequest: {
             /** Format: date */
@@ -16278,6 +16522,143 @@ export interface components {
             /** Format: uuid */
             studentId: string;
             studentName: string;
+        };
+        FeeCashBook: {
+            days: components["schemas"]["FeeCashBookDay"][];
+            /** Format: date */
+            from: string;
+            /** @description The entries, oldest day first */
+            items: components["schemas"]["FeeCashBookEntry"][];
+            nextCursor?: string;
+            /** @enum {string} */
+            scope: "SCHOOL" | "CAMPUS";
+            /** Format: date */
+            to: string;
+            totals: components["schemas"]["FeeCashBookTotals"][];
+        };
+        /** @description One recorder's cash on one day, in one currency */
+        FeeCashBookDay: {
+            currencyCode: string;
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            receivedCount: number;
+            /**
+             * Format: int64
+             * @description Verified cash received
+             */
+            receivedMinor: number;
+            /** Format: uuid */
+            recorderId: string;
+            recorderName: string;
+            /** Format: int32 */
+            returnedCount: number;
+            /**
+             * Format: int64
+             * @description Verified cash given back to families
+             */
+            returnedMinor: number;
+            /**
+             * Format: int32
+             * @description Entries decided by their own recorder (single-person mode)
+             */
+            singlePersonCount: number;
+            /** Format: int32 */
+            voidedCount: number;
+            /** Format: int64 */
+            voidedMinor: number;
+        };
+        FeeCashBookEntry: {
+            /** Format: int64 */
+            amountMinor: number;
+            currencyCode: string;
+            /** Format: date */
+            date: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "RECEIVED" | "RETURNED";
+            /** @description Of cash received */
+            receiptNumber?: string;
+            /** Format: uuid */
+            recorderId: string;
+            recorderName: string;
+            singlePerson: boolean;
+            /** @enum {string} */
+            status: "VERIFIED" | "VOIDED";
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+        };
+        FeeCashBookTotals: {
+            currencyCode: string;
+            /** Format: int64 */
+            receivedMinor: number;
+            /** Format: int64 */
+            returnedMinor: number;
+            /** Format: int64 */
+            voidedMinor: number;
+        };
+        FeeCollectionReport: {
+            /** Format: date */
+            from: string;
+            returns: components["schemas"]["FeeCollectionReturnRow"][];
+            rows: components["schemas"]["FeeCollectionRow"][];
+            /** @enum {string} */
+            scope: "SCHOOL" | "CAMPUS";
+            /** Format: date */
+            to: string;
+            totals: components["schemas"]["FeeCollectionTotals"][];
+        };
+        /** @description Credit given back to families on one day, by method */
+        FeeCollectionReturnRow: {
+            currencyCode: string;
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            method: "MOBILE_MONEY" | "BANK_TRANSFER" | "CHEQUE" | "CASH";
+            /** Format: int64 */
+            returnedMinor: number;
+            /**
+             * Format: int64
+             * @description Recorded as returned and voided since
+             */
+            voidedMinor: number;
+        };
+        /** @description Money received on one day, by method and by what it paid */
+        FeeCollectionRow: {
+            /**
+             * Format: int64
+             * @description Receipts still valid
+             */
+            collectedMinor: number;
+            currencyCode: string;
+            /** Format: date */
+            date: string;
+            /** @description The fee types billed by the invoice that was paid: one, or several together (the money is never split between them). Empty for money kept as credit */
+            feeCategories: ("TUITION" | "TRANSPORT" | "MEALS" | "REGISTRATION" | "UNIFORM" | "OTHER")[];
+            keptAsCredit: boolean;
+            /** @enum {string} */
+            method: "ONLINE" | "CASH" | "CHEQUE" | "BANK_DEPOSIT_SLIP";
+            /**
+             * Format: int64
+             * @description Receipted and voided since: not part of what was collected
+             */
+            voidedMinor: number;
+        };
+        FeeCollectionTotals: {
+            /** Format: int64 */
+            collectedMinor: number;
+            currencyCode: string;
+            /**
+             * Format: int64
+             * @description The part of what was collected that was kept as credit
+             */
+            keptAsCreditMinor: number;
+            /** Format: int64 */
+            returnedMinor: number;
+            /** Format: int64 */
+            voidedMinor: number;
         };
         /** @description Asks to pay an open invoice of the student from the student's credit; a second person approves it before money moves */
         FeeCreditApplicationRequest: {
@@ -16568,6 +16949,30 @@ export interface components {
             /** @enum {string} */
             type: "INVOICE" | "CREDIT";
         };
+        /** @description Every receipt number of a year, voided ones included */
+        FeeReceiptRegister: {
+            firstNumber?: string;
+            /** @description In number order */
+            items: components["schemas"]["FeeRegisterRow"][];
+            lastNumber?: string;
+            /**
+             * Format: int64
+             * @description Numbers the counter used that have no receipt (0 in a sound register); absent for a campus, whose list is not the whole sequence
+             */
+            missingNumbers?: number;
+            nextCursor?: string;
+            /** Format: int64 */
+            receipts: number;
+            /** @enum {string} */
+            scope: "SCHOOL" | "CAMPUS";
+            totals: components["schemas"]["FeeRegisterTotals"][];
+            /** Format: int64 */
+            voidedReceipts: number;
+            /** Format: int32 */
+            year: number;
+            /** @description Years that have receipts, newest first */
+            years: number[];
+        };
         /** @description A receipt as the school's finance staff see it (immutable; a void changes only its status) */
         FeeReceiptView: {
             /** Format: int64 */
@@ -16604,6 +17009,54 @@ export interface components {
             /** Format: uuid */
             voidedBy?: string;
         };
+        FeeRegisterRow: {
+            /** Format: int64 */
+            amountMinor: number;
+            currencyCode: string;
+            /** Format: date-time */
+            issuedAt: string;
+            /** @enum {string} */
+            method: "ONLINE" | "CASH" | "CHEQUE" | "BANK_DEPOSIT_SLIP";
+            number: string;
+            /** Format: uuid */
+            receiptId: string;
+            /** Format: int64 */
+            sequence: number;
+            /** @enum {string} */
+            status: "ISSUED" | "VOIDED";
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            /** @enum {string} */
+            voidReasonCode?: "ERROR" | "DUPLICATE" | "WRONG_STUDENT" | "BOUNCED" | "RETURNED" | "OTHER";
+            /** Format: date-time */
+            voidedAt?: string;
+        };
+        FeeRegisterTotals: {
+            currencyCode: string;
+            /** Format: int64 */
+            issuedMinor: number;
+            /** Format: int64 */
+            voidedMinor: number;
+        };
+        /** @description What the caller's fee reports cover */
+        FeeReportAccessView: {
+            /** @description The campuses the reports are limited to; empty for the whole school */
+            campuses: components["schemas"]["FeeReportCampus"][];
+            /** @enum {string} */
+            scope: "SCHOOL" | "CAMPUS";
+            timeZone: string;
+            /**
+             * Format: date
+             * @description The school's own today
+             */
+            today: string;
+        };
+        FeeReportCampus: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         /** @description Gives an ACTIVE staff member of the school the BURSAR or the FINANCE_MANAGER role */
         FeeRoleRequest: {
             /** @enum {string} */
@@ -16619,6 +17072,67 @@ export interface components {
             role: "BURSAR" | "FINANCE_MANAGER";
             /** Format: uuid */
             userId: string;
+        };
+        FeeStatementReportInvoice: {
+            currencyCode: string;
+            /** Format: date */
+            dueDate: string;
+            /** Format: uuid */
+            invoiceId: string;
+            /** Format: date */
+            issueDate: string;
+            number: string;
+            /** Format: int64 */
+            openMinor: number;
+            /** Format: int64 */
+            paidMinor: number;
+            /** @enum {string} */
+            status: "DRAFT" | "ISSUED" | "PARTIALLY_PAID" | "PAID" | "OVERDUE" | "VOID" | "CANCELLED";
+            /** Format: int64 */
+            totalMinor: number;
+        };
+        FeeStatementReportMovement: {
+            /** Format: int64 */
+            amountMinor: number;
+            currencyCode: string;
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            kind: "PAYMENT" | "CREDIT_USED" | "CREDIT_RETURNED";
+            /** @enum {string} */
+            method?: "ONLINE" | "CASH" | "CHEQUE" | "BANK_DEPOSIT_SLIP";
+            /** @description The receipt number of a payment, the invoice number of a use of credit */
+            number?: string;
+            /** @enum {string} */
+            returnMethod?: "MOBILE_MONEY" | "BANK_TRANSFER" | "CHEQUE" | "CASH";
+            voided: boolean;
+        };
+        FeeStatementReportTotals: {
+            /**
+             * Format: int64
+             * @description The credit held now
+             */
+            creditMinor: number;
+            currencyCode: string;
+            /**
+             * Format: int64
+             * @description Invoices that stand (not cancelled or void)
+             */
+            invoicedMinor: number;
+            /** Format: int64 */
+            outstandingMinor: number;
+            /** Format: int64 */
+            overdueMinor: number;
+            /**
+             * Format: int64
+             * @description Allocated to those invoices (payments and uses of credit)
+             */
+            paidMinor: number;
+            /**
+             * Format: int64
+             * @description Money received on valid receipts
+             */
+            receivedMinor: number;
         };
         /** @description A fee structure of one academic year, optionally for one grade and one campus. Starts as DRAFT; items can be edited only while DRAFT */
         FeeStructureRequest: {
@@ -16650,6 +17164,19 @@ export interface components {
             name: string;
             /** @enum {string} */
             status: "DRAFT" | "ACTIVE" | "ARCHIVED";
+        };
+        FeeStudentStatementReport: {
+            /** Format: date */
+            asOf: string;
+            invoices: components["schemas"]["FeeStatementReportInvoice"][];
+            /** @description Oldest first */
+            movements: components["schemas"]["FeeStatementReportMovement"][];
+            /** @enum {string} */
+            scope: "SCHOOL" | "CAMPUS";
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            totals: components["schemas"]["FeeStatementReportTotals"][];
         };
         /** @description Who wrote it. displayName (and userId, avatar) are present only when the viewer may know the person: staff names are visible to everybody who sees the post; a guardian or student is named only to the author themself, to the class's teachers and moderators, to the student's own guardians and, for students, to classmates. Everybody else gets the role label only */
         FeedAuthor: {
@@ -42298,6 +42825,374 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeeReceiptView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeReportAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeReportAccessView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeArrearsReport: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeArrearsReport"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    exportFeeArrearsReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeCashBook: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                recorderId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeCashBook"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    exportFeeCashBook: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                recorderId?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeCollectionReport: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeCollectionReport"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    exportFeeCollectionReport: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeReceiptRegister: {
+        parameters: {
+            query?: {
+                year?: number;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeReceiptRegister"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    exportFeeReceiptRegister: {
+        parameters: {
+            query?: {
+                year?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeStudentStatementReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStudentStatementReport"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    exportFeeStudentStatement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
                 };
             };
             /** @description Error (RFC 9457 problem details) */

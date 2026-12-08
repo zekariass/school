@@ -654,6 +654,15 @@ A student's credit in use (M31b follow-up, owner decision D47; added 8 December 
 | T-338 | D | Floods of requests, recordings or decisions | Per-person limits that fail closed (`fee-credit-record-user`, `fee-credit-decide-user`, `RateLimitCallersTest`), behind the finance permissions and the feature flag | Low |
 | T-339 | R | A return is recorded for money that never reached the family (the school's word against the family's) | The system records what the school says it did outside it; a second person verifies it, the family sees the return (method and date) in its credit history and is notified, and a wrong record is voided with a reason code, never edited; the money itself moves outside the platform | Med |
 
+School fee reports (M31d; added 8 December 2026): arrears and ageing, collection summary, cash book, receipts register and student statements, on screen and as CSV. Bulk reads of children's names with amounts owed; ships off with the `fees` feature. Rules: `BE/fees/README.md` (part 3).
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual |
+|---|---|---|---|---|
+| T-360 | I, E | A teacher, a bursar without the report permission, a family, a student or another school reads who owes money | Every report and export needs `school.fees.report` (`FeeReportAccess`: 404 outside the school, 403 for members without it, 403 without the feature); `BT/fees/FeeReportsTest.java`, the fee report cases of `AuthorizationMatrixTest` | Low |
+| T-361 | I, E | A campus administrator, who now holds `school.fees.report` at campus scope, reads another campus's students | A campus grant never covers the school; every query is limited in SQL to students whose current enrolment is at the caller's campus (a statement of any other student is 404, a student without a campus is school-wide only); the grant opens no other fee endpoint; `FeeReportsTest#aCampusAdministratorSeesOnlyTheStudentsOfTheirCampus`. A student who moves campus takes their whole fee history with them | Low |
+| T-362 | I, R | A mass export of children's names and amounts leaves unnoticed | Every CSV is audited (`fees.report.export`: report, scope, range, row count; never a name or an amount), limited to 10 per 10 minutes per person and failing closed (`fee-report-export`), at most 50,000 rows, `no-store`, downloaded by the caller and never e-mailed. Reading the same data page by page on screen is not audited | Med |
+| T-363 | T, E | A name or a reference written by somebody runs as a spreadsheet formula when finance opens the file | Every text cell goes through `CsvCells.safe`; `FeeReportsTest#exportsNeutralizeFormulasAreAuditedAndRateLimited` | Low |
+
 ---
 
 ## 7. Top risks, ranked

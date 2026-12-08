@@ -21,6 +21,7 @@ import {
   VOID_REASONS,
 } from "@/lib/fees/queries";
 import { CREDIT_REJECTIONS, CREDIT_VOIDS } from "@/lib/fees/credit";
+import { AGE_BUCKETS, CASH_KINDS, CASH_STATUSES, MOVEMENT_KINDS, REPORT_KINDS } from "@/lib/fees/reports";
 
 /**
  * The fee screens fail quietly when a catalog key is missing (production shows nothing for a key no catalog has), so this
@@ -146,7 +147,12 @@ describe("the fee screens' catalog keys", () => {
       path: "family.fees.paymentReturn",
       codes: ["succeeded", "pending", "review", "failed", "cancelled", "reversed", "unknown"].map((outcome) => `${outcome}.${part}`),
     })),
-    { path: "school.fees.tabs", codes: ["payments", "receipts", "credit", "invoices", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans", "roles"] },
+    { path: "school.fees.tabs", codes: ["payments", "receipts", "credit", "reports", "invoices", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans", "roles"] },
+    { path: "school.fees.reports.kinds", codes: REPORT_KINDS },
+    { path: "school.fees.reports.age", codes: AGE_BUCKETS },
+    { path: "school.fees.reports.cashBook.entryKinds", codes: CASH_KINDS },
+    { path: "school.fees.reports.cashBook.entryStatus", codes: CASH_STATUSES },
+    { path: "school.fees.reports.statement.kinds", codes: MOVEMENT_KINDS },
     {
       path: "school.fees.validation",
       codes: ["required", "amount", "percent", "number", "range", "date", "order", "sharesTotal", "tooMany", "duplicate", "pickOne"],

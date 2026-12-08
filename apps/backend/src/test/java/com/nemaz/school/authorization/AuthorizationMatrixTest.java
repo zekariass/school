@@ -429,6 +429,42 @@ class AuthorizationMatrixTest {
 		cases.addAll(feePaymentCases());
 		// t3 fees (M31b follow-up, D47): a credit in use
 		cases.addAll(feeCreditCases());
+		// t3 fees (M31d): the fee reports
+		cases.addAll(feeReportCases());
+		return cases;
+	}
+
+	/** A fresh student of school A with an open invoice, enrolled at campus A or at no campus. */
+	private UUID feeReportStudent(Fixture f, boolean onCampusA) {
+		UUID invoice = feeInvoiceFor(f, null, 1000);
+		UUID student = this.jdbc.queryForObject("select student_id from invoices where id = ?", UUID.class, invoice);
+		this.jdbc.update("update school_students set campus_id = ? where school_id = ? and student_id = ?", onCampusA ? f.campusA() : null,
+				f.schoolA(), student);
+		return student;
+	}
+
+	List<Case> feeReportCases() {
+		List<Case> cases = new ArrayList<>();
+		// school.fees.report: the administrators of school A for the whole school and the campus administrator for the students of
+		// campus A only (a student of no campus is not found for them); teachers and students see the school but no report (403);
+		// everybody else finds no school (404)
+		Name[] reporters = concat(SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS);
+		java.util.function.Function<Fixture, String> base = (f) -> {
+			ensureFees(f);
+			return SCHOOLS + f.schoolA() + "/fees/reports";
+		};
+		for (String report : new String[] { "", "/arrears", "/arrears.csv", "/collections", "/collections.csv", "/cash-book", "/cash-book.csv",
+				"/receipt-register", "/receipt-register.csv" }) {
+			cases.add(school("GET fee report" + (report.isEmpty() ? " access" : " " + report.substring(1)), HttpMethod.GET,
+					(f) -> base.apply(f) + report, null, 200, reporters, SCHOOL_A_MEMBERS));
+		}
+		for (String file : new String[] { "statement", "statement.csv" }) {
+			cases.add(school("GET the fee " + file + " of a student of campus A", HttpMethod.GET,
+					(f) -> base.apply(f) + "/students/" + feeReportStudent(f, true) + "/" + file, null, 200, reporters, SCHOOL_A_MEMBERS));
+		}
+		cases.add(school("GET the fee statement of a student of no campus", HttpMethod.GET,
+				(f) -> base.apply(f) + "/students/" + feeReportStudent(f, false) + "/statement", null, 200, SCHOOL_A_MANAGERS,
+				SCHOOL_A_MEMBERS));
 		return cases;
 	}
 

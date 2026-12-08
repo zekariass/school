@@ -10063,7 +10063,8 @@
         "roles": "Finance team",
         "payments": "Payments",
         "receipts": "Receipts",
-        "credit": "Credit"
+        "credit": "Credit",
+        "reports": "Reports"
       },
       "invoiceStatus": {
         "DRAFT": "Draft",
@@ -10176,7 +10177,8 @@
           "status": "Status"
         },
         "recordPayment": "Record a payment",
-        "receipts": "Receipts"
+        "receipts": "Receipts",
+        "report": "Statement report"
       },
       "items": {
         "intro": "What the school charges for. Changing a price never changes an invoice that was already issued.",
@@ -10914,6 +10916,155 @@
           "WRONG_INVOICE": "Wrong invoice",
           "TRANSFER_FAILED": "The transfer failed",
           "OTHER": "Another reason"
+        }
+      },
+      "reports": {
+        "kindsLabel": "Choose a report",
+        "kinds": {
+          "arrears": "Arrears and ageing",
+          "collections": "Collections",
+          "cashBook": "Cash book",
+          "register": "Receipts register"
+        },
+        "scopeCampus": "These reports cover only the students of: {campuses}.",
+        "loadFailed": "Could not load the reports.",
+        "export": "Download CSV",
+        "exported": "The file was downloaded.",
+        "exportFailed": "The file could not be downloaded.",
+        "exportNote": "The file holds children's names and amounts. Keep it safe. Each download is recorded.",
+        "from": "From",
+        "to": "To",
+        "rangeHint": "Leave both empty for the last 30 days. At most 400 days.",
+        "badRange": "Choose a period of at most 400 days that ends on or after the day it starts.",
+        "age": {
+          "NOT_DUE": "Not yet due",
+          "DAYS_1_30": "1 to 30 days past due",
+          "DAYS_31_60": "31 to 60 days past due",
+          "DAYS_61_90": "61 to 90 days past due",
+          "DAYS_OVER_90": "More than 90 days past due"
+        },
+        "arrears": {
+          "intro": "Money still open on invoices, aged from each invoice's due date. Money that is waiting for a second person is not counted.",
+          "asOf": "As of {date}",
+          "outstanding": "Still open",
+          "caption": "Open invoices, oldest due date first",
+          "loadFailed": "Could not load the arrears.",
+          "empty": "Nothing is open.",
+          "columns": {
+            "student": "Student",
+            "invoice": "Invoice",
+            "due": "Due",
+            "total": "Total",
+            "paid": "Paid",
+            "open": "Open",
+            "age": "Age"
+          }
+        },
+        "collections": {
+          "intro": "Money received, from the receipts. A voided receipt is shown apart and is not counted. An invoice with several fee types is shown with all of them: its money is not split.",
+          "period": "{from} to {to}",
+          "collected": "Collected",
+          "keptAsCredit": "Of which kept as credit",
+          "voided": "Voided",
+          "returned": "Credit returned",
+          "credit": "Kept as credit",
+          "notItemised": "Not itemised",
+          "caption": "Money received by day, method and fee types",
+          "returnsTitle": "Credit returned to families",
+          "loadFailed": "Could not load the collections.",
+          "empty": "No money was received in this period.",
+          "columns": {
+            "date": "Day",
+            "method": "Method",
+            "types": "Paid for",
+            "collected": "Collected",
+            "voided": "Voided",
+            "returned": "Returned"
+          }
+        },
+        "cashBook": {
+          "intro": "Verified cash by the person who recorded it and the day it was received. Cash waiting for a second person is not here. Cashier sessions are not available yet.",
+          "period": "{from} to {to}",
+          "received": "Cash received",
+          "voided": "Voided",
+          "returned": "Cash returned to families",
+          "daysTitle": "By day and recorder",
+          "entriesTitle": "Entries",
+          "singlePerson": "Single-person decision",
+          "loadFailed": "Could not load the cash book.",
+          "empty": "No cash in this period.",
+          "entryKinds": {
+            "RECEIVED": "Received",
+            "RETURNED": "Returned to family"
+          },
+          "entryStatus": {
+            "VERIFIED": "Verified",
+            "VOIDED": "Voided"
+          },
+          "columns": {
+            "date": "Day",
+            "recorder": "Recorded by",
+            "type": "Type",
+            "student": "Student",
+            "receipt": "Receipt",
+            "amount": "Amount",
+            "status": "Status",
+            "received": "Received",
+            "voided": "Voided",
+            "returned": "Returned"
+          }
+        },
+        "register": {
+          "intro": "Every receipt number of the year in order, voided ones included.",
+          "campusPartial": "A campus sees only the receipts of its own students, so some numbers are not listed here.",
+          "year": "Year",
+          "summary": "Receipts: {count} (voided: {voided}). First {first}, last {last}.",
+          "totals": "Valid: {issued}. Voided: {voided}.",
+          "complete": "No number is missing.",
+          "missing": "Numbers without a receipt: {count}. Tell the platform's support.",
+          "caption": "Receipts in number order",
+          "loadFailed": "Could not load the register.",
+          "empty": "No receipts in this year.",
+          "columns": {
+            "number": "Receipt",
+            "issued": "Issued",
+            "student": "Student",
+            "method": "Method",
+            "amount": "Amount",
+            "status": "Status"
+          }
+        },
+        "statement": {
+          "back": "Back to the reports",
+          "title": "Statement of {name}",
+          "asOf": "As of {date}",
+          "loadFailed": "Could not load the statement.",
+          "invoiced": "Billed",
+          "paid": "Paid on invoices",
+          "outstanding": "Open balance",
+          "overdue": "Past due",
+          "received": "Money received",
+          "credit": "Credit held",
+          "invoicesTitle": "Invoices",
+          "movementsTitle": "Money and credit",
+          "noInvoices": "This student has no invoices.",
+          "noMovements": "No money has been received.",
+          "voided": "Voided",
+          "kinds": {
+            "PAYMENT": "Payment",
+            "CREDIT_USED": "Credit used",
+            "CREDIT_RETURNED": "Credit returned"
+          },
+          "columns": {
+            "number": "Number",
+            "date": "Date",
+            "type": "Type",
+            "method": "Method",
+            "amount": "Amount",
+            "paid": "Paid",
+            "open": "Open",
+            "status": "Status"
+          }
         }
       }
     },

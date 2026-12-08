@@ -26853,6 +26853,581 @@
         "tags" : [ "fees" ]
       }
     },
+    "/api/v1/schools/{schoolId}/fees/reports" : {
+      "get" : {
+        "operationId" : "getFeeReportAccess",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeReportAccessView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What the caller's fee reports cover: the whole school or their campuses (school.fees.report)",
+        "tags" : [ "fee-reports" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/reports/arrears" : {
+      "get" : {
+        "operationId" : "getFeeArrearsReport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeArrearsReport"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Arrears and ageing as of the school's today: what is open on each invoice (total less its allocations; money still waiting for a second person does not count), aged by the invoice's due date, totals per currency, oldest due date first",
+        "tags" : [ "fee-reports" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/reports/arrears.csv" : {
+      "get" : {
+        "operationId" : "exportFeeArrearsReport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Arrears and ageing as a CSV download. UTF-8 with a byte order mark, CRLF, headers in the caller's language, spreadsheet formulas neutralized. Audited (fees.report.export), rate limited with the other fee report exports (10 per 10 minutes, 429 fee.rate_limited), at most 50000 rows (422 fee.report_too_large)",
+        "tags" : [ "fee-reports" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/reports/cash-book" : {
+      "get" : {
+        "operationId" : "getFeeCashBook",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "recorderId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCashBook"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The cash book per recorder and day over from..to: verified cash received, cash since voided (not counted) and cash given back out of credit, with the entries. Cashier sessions are not built. 400 fee.report_range_invalid",
+        "tags" : [ "fee-reports" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/reports/cash-book.csv" : {
+      "get" : {
+        "operationId" : "exportFeeCashBook",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "recorderId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The cash book's entries as a CSV download. UTF-8 with a byte order mark, CRLF, headers in the caller's language, spreadsheet formulas neutralized. Audited (fees.report.export), rate limited with the other fee report exports (10 per 10 minutes, 429 fee.rate_limited), at most 50000 rows (422 fee.report_too_large)",
+        "tags" : [ "fee-reports" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/reports/collections" : {
+      "get" : {
+        "operationId" : "getFeeCollectionReport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCollectionReport"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Money received by day, method and fee types over from..to (school-local, inclusive, default the last 30 days, at most 400), from valid receipts; voided receipts and credit given back are shown apart. 400 fee.report_range_invalid",
+        "tags" : [ "fee-reports" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/reports/collections.csv" : {
+      "get" : {
+        "operationId" : "exportFeeCollectionReport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The collection summary as a CSV download. UTF-8 with a byte order mark, CRLF, headers in the caller's language, spreadsheet formulas neutralized. Audited (fees.report.export), rate limited with the other fee report exports (10 per 10 minutes, 429 fee.rate_limited), at most 50000 rows (422 fee.report_too_large)",
+        "tags" : [ "fee-reports" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/reports/receipt-register" : {
+      "get" : {
+        "operationId" : "getFeeReceiptRegister",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "year",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeReceiptRegister"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Every receipt number of a year in order, voided ones included (default: the newest year with receipts). A campus sees only its own students' numbers",
+        "tags" : [ "fee-reports" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/reports/receipt-register.csv" : {
+      "get" : {
+        "operationId" : "exportFeeReceiptRegister",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "year",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The receipts register of a year as a CSV download. UTF-8 with a byte order mark, CRLF, headers in the caller's language, spreadsheet formulas neutralized. Audited (fees.report.export), rate limited with the other fee report exports (10 per 10 minutes, 429 fee.rate_limited), at most 50000 rows (422 fee.report_too_large)",
+        "tags" : [ "fee-reports" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/reports/students/{studentId}/statement" : {
+      "get" : {
+        "operationId" : "getFeeStudentStatementReport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeStudentStatementReport"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One student's invoices, money received, uses and returns of credit, with totals per currency. Pending items are not part of it. 404 fee.student_not_found (also a student outside the caller's campus)",
+        "tags" : [ "fee-reports" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/reports/students/{studentId}/statement.csv" : {
+      "get" : {
+        "operationId" : "exportFeeStudentStatement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The student's statement as a CSV download. UTF-8 with a byte order mark, CRLF, headers in the caller's language, spreadsheet formulas neutralized. Audited (fees.report.export), rate limited with the other fee report exports (10 per 10 minutes, 429 fee.rate_limited), at most 50000 rows (422 fee.report_too_large)",
+        "tags" : [ "fee-reports" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/fees/roles" : {
       "get" : {
         "operationId" : "listFeeRoles",
@@ -56455,6 +57030,131 @@
         },
         "required" : [ "enabled", "entitled", "flagEnabled", "flagSource", "key" ]
       },
+      "FeeArrearsReport" : {
+        "type" : "object",
+        "properties" : {
+          "asOf" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "Open invoices, oldest due date first",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeArrearsRow"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          },
+          "scope" : {
+            "type" : "string",
+            "enum" : [ "SCHOOL", "CAMPUS" ]
+          },
+          "totals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeArrearsTotals"
+            }
+          }
+        },
+        "required" : [ "asOf", "items", "scope", "totals" ]
+      },
+      "FeeArrearsRow" : {
+        "type" : "object",
+        "description" : "An invoice with money still open",
+        "properties" : {
+          "bucket" : {
+            "type" : "string",
+            "enum" : [ "NOT_DUE", "DAYS_1_30", "DAYS_31_60", "DAYS_61_90", "DAYS_OVER_90" ]
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "daysOverdue" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "invoiceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "invoiceNumber" : {
+            "type" : "string"
+          },
+          "issueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "openMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "paidMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The sum of the invoice's allocations"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "totalMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "bucket", "currencyCode", "daysOverdue", "dueDate", "invoiceId", "invoiceNumber", "issueDate", "openMinor", "paidMinor", "studentId", "studentName", "totalMinor" ]
+      },
+      "FeeArrearsTotals" : {
+        "type" : "object",
+        "description" : "Everything still open in one currency, by age",
+        "properties" : {
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "days1To30Minor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "days31To60Minor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "days61To90Minor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "daysOver90Minor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "invoices" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "notDueMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "outstandingMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "students" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "currencyCode", "days1To30Minor", "days31To60Minor", "days61To90Minor", "daysOver90Minor", "invoices", "notDueMinor", "outstandingMinor", "students" ]
+      },
       "FeeAssignmentRequest" : {
         "type" : "object",
         "description" : "Assigns an ACTIVE fee structure to an ACTIVE student of the school for the structure's academic year. optionalItemIds are the optional structure items the student takes (transport, meals)",
@@ -56534,6 +57234,297 @@
           }
         },
         "required" : [ "academicYearId", "effectiveOn", "feeStructureId", "id", "optionalItemIds", "status", "studentId", "studentName" ]
+      },
+      "FeeCashBook" : {
+        "type" : "object",
+        "properties" : {
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeCashBookDay"
+            }
+          },
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "The entries, oldest day first",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeCashBookEntry"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          },
+          "scope" : {
+            "type" : "string",
+            "enum" : [ "SCHOOL", "CAMPUS" ]
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "totals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeCashBookTotals"
+            }
+          }
+        },
+        "required" : [ "days", "from", "items", "scope", "to", "totals" ]
+      },
+      "FeeCashBookDay" : {
+        "type" : "object",
+        "description" : "One recorder's cash on one day, in one currency",
+        "properties" : {
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "receivedCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "receivedMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Verified cash received"
+          },
+          "recorderId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recorderName" : {
+            "type" : "string"
+          },
+          "returnedCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "returnedMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Verified cash given back to families"
+          },
+          "singlePersonCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Entries decided by their own recorder (single-person mode)"
+          },
+          "voidedCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "voidedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "currencyCode", "date", "receivedCount", "receivedMinor", "recorderId", "recorderName", "returnedCount", "returnedMinor", "singlePersonCount", "voidedCount", "voidedMinor" ]
+      },
+      "FeeCashBookEntry" : {
+        "type" : "object",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "RECEIVED", "RETURNED" ]
+          },
+          "receiptNumber" : {
+            "type" : "string",
+            "description" : "Of cash received"
+          },
+          "recorderId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recorderName" : {
+            "type" : "string"
+          },
+          "singlePerson" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "VERIFIED", "VOIDED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "amountMinor", "currencyCode", "date", "id", "kind", "recorderId", "recorderName", "singlePerson", "status", "studentId", "studentName" ]
+      },
+      "FeeCashBookTotals" : {
+        "type" : "object",
+        "properties" : {
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "receivedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "returnedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "voidedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "currencyCode", "receivedMinor", "returnedMinor", "voidedMinor" ]
+      },
+      "FeeCollectionReport" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "returns" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeCollectionReturnRow"
+            }
+          },
+          "rows" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeCollectionRow"
+            }
+          },
+          "scope" : {
+            "type" : "string",
+            "enum" : [ "SCHOOL", "CAMPUS" ]
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "totals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeCollectionTotals"
+            }
+          }
+        },
+        "required" : [ "from", "returns", "rows", "scope", "to", "totals" ]
+      },
+      "FeeCollectionReturnRow" : {
+        "type" : "object",
+        "description" : "Credit given back to families on one day, by method",
+        "properties" : {
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "method" : {
+            "type" : "string",
+            "enum" : [ "MOBILE_MONEY", "BANK_TRANSFER", "CHEQUE", "CASH" ]
+          },
+          "returnedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "voidedMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Recorded as returned and voided since"
+          }
+        },
+        "required" : [ "currencyCode", "date", "method", "returnedMinor", "voidedMinor" ]
+      },
+      "FeeCollectionRow" : {
+        "type" : "object",
+        "description" : "Money received on one day, by method and by what it paid",
+        "properties" : {
+          "collectedMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Receipts still valid"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "feeCategories" : {
+            "type" : "array",
+            "description" : "The fee types billed by the invoice that was paid: one, or several together (the money is never split between them). Empty for money kept as credit",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "TUITION", "TRANSPORT", "MEALS", "REGISTRATION", "UNIFORM", "OTHER" ]
+            }
+          },
+          "keptAsCredit" : {
+            "type" : "boolean"
+          },
+          "method" : {
+            "type" : "string",
+            "enum" : [ "ONLINE", "CASH", "CHEQUE", "BANK_DEPOSIT_SLIP" ]
+          },
+          "voidedMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Receipted and voided since: not part of what was collected"
+          }
+        },
+        "required" : [ "collectedMinor", "currencyCode", "date", "feeCategories", "keptAsCredit", "method", "voidedMinor" ]
+      },
+      "FeeCollectionTotals" : {
+        "type" : "object",
+        "properties" : {
+          "collectedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "keptAsCreditMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The part of what was collected that was kept as credit"
+          },
+          "returnedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "voidedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "collectedMinor", "currencyCode", "keptAsCreditMinor", "returnedMinor", "voidedMinor" ]
       },
       "FeeCreditApplicationRequest" : {
         "type" : "object",
@@ -57167,6 +58158,64 @@
         },
         "required" : [ "amountMinor", "type" ]
       },
+      "FeeReceiptRegister" : {
+        "type" : "object",
+        "description" : "Every receipt number of a year, voided ones included",
+        "properties" : {
+          "firstNumber" : {
+            "type" : "string"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "In number order",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeRegisterRow"
+            }
+          },
+          "lastNumber" : {
+            "type" : "string"
+          },
+          "missingNumbers" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Numbers the counter used that have no receipt (0 in a sound register); absent for a campus, whose list is not the whole sequence"
+          },
+          "nextCursor" : {
+            "type" : "string"
+          },
+          "receipts" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "scope" : {
+            "type" : "string",
+            "enum" : [ "SCHOOL", "CAMPUS" ]
+          },
+          "totals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeRegisterTotals"
+            }
+          },
+          "voidedReceipts" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "years" : {
+            "type" : "array",
+            "description" : "Years that have receipts, newest first",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        },
+        "required" : [ "items", "receipts", "scope", "totals", "voidedReceipts", "year", "years" ]
+      },
       "FeeReceiptView" : {
         "type" : "object",
         "description" : "A receipt as the school's finance staff see it (immutable; a void changes only its status)",
@@ -57248,6 +58297,113 @@
         },
         "required" : [ "allocatedMinor", "amountMinor", "contentSha256", "creditMinor", "currencyCode", "id", "issuedAt", "lines", "method", "number", "status", "studentId", "studentName" ]
       },
+      "FeeRegisterRow" : {
+        "type" : "object",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "issuedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "method" : {
+            "type" : "string",
+            "enum" : [ "ONLINE", "CASH", "CHEQUE", "BANK_DEPOSIT_SLIP" ]
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "receiptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sequence" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ISSUED", "VOIDED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "voidReasonCode" : {
+            "type" : "string",
+            "enum" : [ "ERROR", "DUPLICATE", "WRONG_STUDENT", "BOUNCED", "RETURNED", "OTHER" ]
+          },
+          "voidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "amountMinor", "currencyCode", "issuedAt", "method", "number", "receiptId", "sequence", "status", "studentId", "studentName" ]
+      },
+      "FeeRegisterTotals" : {
+        "type" : "object",
+        "properties" : {
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "issuedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "voidedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "currencyCode", "issuedMinor", "voidedMinor" ]
+      },
+      "FeeReportAccessView" : {
+        "type" : "object",
+        "description" : "What the caller's fee reports cover",
+        "properties" : {
+          "campuses" : {
+            "type" : "array",
+            "description" : "The campuses the reports are limited to; empty for the whole school",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeReportCampus"
+            }
+          },
+          "scope" : {
+            "type" : "string",
+            "enum" : [ "SCHOOL", "CAMPUS" ]
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "today" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "The school's own today"
+          }
+        },
+        "required" : [ "campuses", "scope", "timeZone", "today" ]
+      },
+      "FeeReportCampus" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
       "FeeRoleRequest" : {
         "type" : "object",
         "description" : "Gives an ACTIVE staff member of the school the BURSAR or the FINANCE_MANAGER role",
@@ -57283,6 +58439,119 @@
           }
         },
         "required" : [ "displayName", "grantedAt", "role", "userId" ]
+      },
+      "FeeStatementReportInvoice" : {
+        "type" : "object",
+        "properties" : {
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "invoiceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "issueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "openMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "paidMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE", "VOID", "CANCELLED" ]
+          },
+          "totalMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "currencyCode", "dueDate", "invoiceId", "issueDate", "number", "openMinor", "paidMinor", "status", "totalMinor" ]
+      },
+      "FeeStatementReportMovement" : {
+        "type" : "object",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "PAYMENT", "CREDIT_USED", "CREDIT_RETURNED" ]
+          },
+          "method" : {
+            "type" : "string",
+            "enum" : [ "ONLINE", "CASH", "CHEQUE", "BANK_DEPOSIT_SLIP" ]
+          },
+          "number" : {
+            "type" : "string",
+            "description" : "The receipt number of a payment, the invoice number of a use of credit"
+          },
+          "returnMethod" : {
+            "type" : "string",
+            "enum" : [ "MOBILE_MONEY", "BANK_TRANSFER", "CHEQUE", "CASH" ]
+          },
+          "voided" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "amountMinor", "currencyCode", "date", "kind", "voided" ]
+      },
+      "FeeStatementReportTotals" : {
+        "type" : "object",
+        "properties" : {
+          "creditMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The credit held now"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "invoicedMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Invoices that stand (not cancelled or void)"
+          },
+          "outstandingMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "overdueMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "paidMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Allocated to those invoices (payments and uses of credit)"
+          },
+          "receivedMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Money received on valid receipts"
+          }
+        },
+        "required" : [ "creditMinor", "currencyCode", "invoicedMinor", "outstandingMinor", "overdueMinor", "paidMinor", "receivedMinor" ]
       },
       "FeeStructureRequest" : {
         "type" : "object",
@@ -57372,6 +58641,46 @@
           }
         },
         "required" : [ "academicYearId", "currencyCode", "id", "items", "name", "status" ]
+      },
+      "FeeStudentStatementReport" : {
+        "type" : "object",
+        "properties" : {
+          "asOf" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "invoices" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeStatementReportInvoice"
+            }
+          },
+          "movements" : {
+            "type" : "array",
+            "description" : "Oldest first",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeStatementReportMovement"
+            }
+          },
+          "scope" : {
+            "type" : "string",
+            "enum" : [ "SCHOOL", "CAMPUS" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "totals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeStatementReportTotals"
+            }
+          }
+        },
+        "required" : [ "asOf", "invoices", "movements", "scope", "studentId", "studentName", "totals" ]
       },
       "FeedAuthor" : {
         "type" : "object",
