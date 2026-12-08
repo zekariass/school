@@ -66,6 +66,13 @@ record|verify|void|report` and roles `SCHOOL_BURSAR`, `SCHOOL_FINANCE_MANAGER` (
   custody-restricted link with `can_view_fees` **and** `can_pay_fees`, read live; everybody else, and a draft, void or cancelled
   invoice, is "not found". A paid invoice or instalment is 409 `fee.nothing_due`; a live attempt on the same invoice under the other
   payable type is 409 `fee.payment_in_progress`. The payment core fills `payments.invoice_id` by trigger.
+- **Confirmed but not settled yet** (`InvoicePayables.SETTLING`: a SUCCEEDED, VERIFIED payment of the invoice, whole or an
+  instalment, without its receipt): every payable of that invoice is 409 `fee.payment_in_progress` for every payer, and the
+  guardian's invoice and balance views answer `canPay` false, until `FeeOnlinePayments` has written the receipt (the ledger shows
+  the money only then). Live attempts and unsettled successes are read in one statement. A mismatched payment keeps the invoice's
+  one live attempt instead (it is never SUCCEEDED); FAILED, CANCELLED and REVERSED payments do not count. A settlement that fails
+  is logged at ERROR and rolled back, and the outbox delivers the event again every minute (the platform health overview counts
+  incomplete events), so a stuck invoice is visible; keep any new settling path inside this rule.
 - **Settling** (`FeeOnlinePayments`, an idempotent listener of `PaymentSucceeded`): re-reads the payment (only a SUCCEEDED, VERIFIED
   row of a school invoice counts), locks the invoice and does nothing when the payment already has its receipt (unique
   `receipts.payment_id` backs it). A late success for an invoice another payment settled (or that was cancelled meanwhile) becomes
