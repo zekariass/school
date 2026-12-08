@@ -13,6 +13,7 @@ import { ProblemBanner } from '@/components/problem-banner';
 import { useChildHasAssignments } from '@/components/assignments/entries';
 import { useChildHasFees } from '@/components/fees/entries';
 import { useChildHasResults } from '@/components/grading/entries';
+import { useChildQuizTile } from '@/components/quizzes/entries';
 import { useChildHasDocuments } from '@/components/reportcards/entries';
 import { useChildHasTimetable } from '@/components/timetable/entries';
 import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
@@ -40,6 +41,7 @@ export default function ChildPoints() {
   const hasResults = useChildHasResults(child);
   const hasFees = useChildHasFees(child);
   const hasDocuments = useChildHasDocuments(child);
+  const quizTile = useChildQuizTile(child);
 
   async function refresh() {
     setRefreshing(true);
@@ -148,6 +150,7 @@ export default function ChildPoints() {
                 },
               ]
             : []),
+          ...(quizTile ? [quizTile] : []),
           // The child's report cards and transcripts: only when the link allows academics and a school of the child answered the list.
           ...(hasDocuments
             ? [

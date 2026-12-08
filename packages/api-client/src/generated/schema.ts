@@ -870,6 +870,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/documents/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The students and schools whose documents the caller reads (themself, or children through an ACTIVE, unrestricted link allowing academics), only schools with report cards on; everybody else gets an empty list. For the menu */
+        get: operations["getMyDocumentCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/events": {
         parameters: {
             query?: never;
@@ -6962,6 +6979,23 @@ export interface paths {
         put?: never;
         /** Voids an APPLIED use of credit with a reason code (school.fees.void, never the requester unless in single-person mode): negative allocations, the credit restored, the invoice settled again; nothing is deleted. 403 fee.second_person_required; 409 fee.credit_application_state */
         post: operations["voidFeeCreditApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/credit-pending-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many uses of credit and credit returns wait for a second person (school.fees.read) */
+        get: operations["getFeeCreditPendingCount"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -16297,6 +16331,18 @@ export interface components {
             /** Format: int32 */
             rowNumber?: number;
         };
+        FamilyDocumentCapabilities: {
+            students: components["schemas"]["FamilyDocumentStudent"][];
+        };
+        /** @description A student whose documents the caller reads, at a school with report cards on */
+        FamilyDocumentStudent: {
+            /** @description False while a transcript request is open */
+            canRequestTranscript?: boolean;
+            /** Format: uuid */
+            schoolId: string;
+            /** Format: uuid */
+            studentId: string;
+        };
         FeatureDefinitionResponse: {
             defaultEnabled: boolean;
             description?: string;
@@ -16378,6 +16424,7 @@ export interface components {
             approvedAt?: string;
             /** Format: uuid */
             approvedBy?: string;
+            approvedByName?: string;
             currencyCode: string;
             /** Format: uuid */
             id: string;
@@ -16388,6 +16435,7 @@ export interface components {
             rejectedAt?: string;
             /** Format: uuid */
             rejectedBy?: string;
+            rejectedByName?: string;
             /** @enum {string} */
             rejectionCode?: "WRONG_AMOUNT" | "WRONG_STUDENT" | "WRONG_INVOICE" | "NOT_RETURNED" | "DUPLICATE" | "OTHER";
             /** @enum {string} */
@@ -16411,6 +16459,7 @@ export interface components {
             voidedAt?: string;
             /** Format: uuid */
             voidedBy?: string;
+            voidedByName?: string;
         };
         /** @description The credit a student holds at the school in one currency. pendingMinor is held by applications and returns that wait for a second person; availableMinor is what a new one may still use */
         FeeCreditBalance: {
@@ -16437,6 +16486,7 @@ export interface components {
             id: string;
             /** Format: uuid */
             invoiceId?: string;
+            invoiceNumber?: string;
             /** @enum {string} */
             kind: "OVERPAYMENT" | "REVERSAL" | "APPLIED" | "RETURNED";
             /** Format: uuid */
@@ -16445,6 +16495,13 @@ export interface components {
             paymentId?: string;
             /** Format: uuid */
             reversesId?: string;
+        };
+        /** @description How many credit uses and returns wait for a second person */
+        FeeCreditPendingCount: {
+            /** Format: int32 */
+            applications: number;
+            /** Format: int32 */
+            returns: number;
         };
         /** @description Refuses a pending credit application or return with a reason code */
         FeeCreditRejectRequest: {
@@ -16483,6 +16540,7 @@ export interface components {
             rejectedAt?: string;
             /** Format: uuid */
             rejectedBy?: string;
+            rejectedByName?: string;
             /** @enum {string} */
             rejectionCode?: "WRONG_AMOUNT" | "WRONG_STUDENT" | "WRONG_INVOICE" | "NOT_RETURNED" | "DUPLICATE" | "OTHER";
             /** @enum {string} */
@@ -16501,6 +16559,7 @@ export interface components {
             verifiedAt?: string;
             /** Format: uuid */
             verifiedBy?: string;
+            verifiedByName?: string;
             /** @enum {string} */
             voidMode?: "SECOND_PERSON" | "SINGLE_PERSON";
             /** @enum {string} */
@@ -16509,6 +16568,7 @@ export interface components {
             voidedAt?: string;
             /** Format: uuid */
             voidedBy?: string;
+            voidedByName?: string;
         };
         /** @description A student's credit at the school: balances per currency and the latest movements (at most 100) */
         FeeCreditView: {
@@ -18143,6 +18203,11 @@ export interface components {
             issueDate: string;
             lines: components["schemas"]["InvoiceLineView"][];
             number: string;
+            /**
+             * Format: int64
+             * @description What is open less the manual payments and credit uses that wait for a second person: the most a new use of credit may ask
+             */
+            openAfterPendingMinor: number;
             /** Format: int64 */
             paidMinor: number;
             /** Format: uuid */
@@ -21655,6 +21720,7 @@ export interface components {
         SchoolDocument: {
             /** Format: uuid */
             academicPeriodId?: string;
+            can: components["schemas"]["SchoolDocumentCan"];
             /** Format: uuid */
             classId?: string;
             className?: string;
@@ -21689,6 +21755,18 @@ export interface components {
             /** Format: uuid */
             studentId: string;
             studentName?: string;
+        };
+        /** @description What the caller may do with this document now. The action still decides: signing also refuses when the results changed */
+        SchoolDocumentCan: {
+            cancel?: boolean;
+            /** @description Open the issued PDF (mediaId) */
+            open?: boolean;
+            preview?: boolean;
+            printData?: boolean;
+            /** @description Issue the report card again, or replace the transcript */
+            replace?: boolean;
+            revoke?: boolean;
+            sign?: boolean;
         };
         SchoolDocumentRevokeRequest: {
             /** @enum {string} */
@@ -26453,6 +26531,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DataExport"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMyDocumentCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyDocumentCapabilities"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -41474,6 +41581,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeeCreditApplicationView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeCreditPendingCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeCreditPendingCount"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

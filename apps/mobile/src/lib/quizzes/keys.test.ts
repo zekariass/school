@@ -4,7 +4,7 @@ import { isPersistableQuery } from '@/lib/query/persistence';
 
 import { QUIZ_CARDS_MAX_PAGES, QUIZ_SCREEN_GC_MS, cardsKey, isPersistableQuizQuery, nextCardsPage, paperKey, reviewKey } from './keys';
 
-const KEYS = [cardsKey('s'), paperKey('s', 'q', 'a'), reviewKey('s', 'q')];
+const KEYS = [cardsKey('s'), cardsKey('s', 'child'), paperKey('s', 'q', 'a'), reviewKey('s', 'q'), reviewKey('s', 'q', 'child')];
 
 describe('quiz queries', () => {
   it('are never written to the persisted cache: papers, answers and reviews stay in memory', () => {
@@ -13,6 +13,12 @@ describe('quiz queries', () => {
       expect(isPersistableQuery(key)).toBe(false);
     }
     expect(isPersistableQuizQuery(['classes', 'mine'])).toBe(true);
+  });
+
+  it("keeps each child's cards and review apart", () => {
+    expect(cardsKey('s', 'a')).not.toEqual(cardsKey('s', 'b'));
+    expect(cardsKey('s', 'a')).not.toEqual(cardsKey('s'));
+    expect(reviewKey('s', 'q', 'a')).not.toEqual(reviewKey('s', 'q', 'b'));
   });
 
   it('drops the paper and the review as soon as their screen closes', () => {

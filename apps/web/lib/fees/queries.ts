@@ -111,6 +111,7 @@ export const fk = {
   creditApplications: (schoolId: string, filters: object = {}) => ["fees", schoolId, "credit-applications", filters] as const,
   creditApplication: (schoolId: string, applicationId: string) => ["fees", schoolId, "credit-application", applicationId] as const,
   creditReturns: (schoolId: string, filters: object = {}) => ["fees", schoolId, "credit-returns", filters] as const,
+  creditPending: (schoolId: string) => ["fees", schoolId, "credit-pending"] as const,
   creditReturn: (schoolId: string, returnId: string) => ["fees", schoolId, "credit-return", returnId] as const,
   /** The guardian's side, across schools. */
   family: ["fees", "family"] as const,
@@ -262,6 +263,9 @@ export const fetchReceipt = async (schoolId: string, receiptId: string) =>
 
 export const fetchCredit = async (schoolId: string, studentId: string) =>
   unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/students/{studentId}/credit", { params: { path: { schoolId, studentId } } }));
+
+export const fetchCreditPending = async (schoolId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/credit-pending-count", { params: path(schoolId) }));
 
 export const fetchCreditApplications = async (
   schoolId: string,

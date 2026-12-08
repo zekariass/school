@@ -47,6 +47,7 @@ const transcript: SchoolDocument = {
   language: "en",
   preparedAt: "2026-12-01T08:00:00Z",
   preparedByMe: true,
+  can: { open: false, preview: true, sign: false, cancel: true, replace: false, revoke: false, printData: false },
 };
 
 describe("the staff page", () => {
@@ -69,6 +70,12 @@ describe("the staff page", () => {
     expect(html).not.toContain('data-testid="document-sign"');
     expect(html).toContain('data-testid="document-preview"');
     expect(html).not.toContain('data-testid="document-download"');
+  });
+
+  it("offers the buttons the document's can names, and no other", () => {
+    const can = { open: true, preview: false, sign: false, cancel: false, replace: true, revoke: false, printData: false };
+    const html = render(<DocumentRow doc={{ ...transcript, status: "ISSUED", mediaId: "m1", can }} caps={caps} onAction={() => undefined} />);
+    expect([...html.matchAll(/data-testid="document-(?!d1)([a-z-]+)"/g)].map((m) => m[1])).toEqual(["download", "replace"]);
   });
 
   it("names the students of a class run from the roster", () => {

@@ -5,9 +5,10 @@
 
 export const QUIZZES_ROOT = 'quizzes';
 
-export const cardsKey = (schoolId: string) => [QUIZZES_ROOT, 'cards', schoolId] as const;
+/** `studentId` is a guardian's child; without it the cards are the signed-in student's own. */
+export const cardsKey = (schoolId: string, studentId?: string) => [QUIZZES_ROOT, 'cards', schoolId, studentId ?? 'own'] as const;
 export const paperKey = (schoolId: string, quizId: string, attemptId: string) => [QUIZZES_ROOT, 'paper', schoolId, quizId, attemptId] as const;
-export const reviewKey = (schoolId: string, quizId: string) => [QUIZZES_ROOT, 'review', schoolId, quizId] as const;
+export const reviewKey = (schoolId: string, quizId: string, studentId?: string) => [QUIZZES_ROOT, 'review', schoolId, quizId, studentId ?? 'own'] as const;
 
 /** Nothing of the quizzes is written to TanStack's persisted cache (SQLite). */
 export function isPersistableQuizQuery(queryKey: readonly unknown[]): boolean {

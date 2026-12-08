@@ -21,6 +21,7 @@ import com.nemaz.school.fees.application.CreditLedger.Use;
 import com.nemaz.school.fees.application.FeeCreditModels.CreditApplicationRequest;
 import com.nemaz.school.fees.application.FeeCreditModels.CreditApplicationStatus;
 import com.nemaz.school.fees.application.FeeCreditModels.CreditApplicationView;
+import com.nemaz.school.fees.application.FeeCreditModels.CreditPendingCount;
 import com.nemaz.school.fees.application.FeeCreditModels.CreditRejectRequest;
 import com.nemaz.school.fees.application.FeeCreditModels.CreditRejectionReason;
 import com.nemaz.school.fees.application.FeeCreditModels.CreditVoidReason;
@@ -56,9 +57,12 @@ public class CreditApplicationService {
 	static final long MAX_AMOUNT_MINOR = 1_000_000_000_000L;
 
 	private static final String SELECT = """
-			select a.*, u.display_name as student_name, r.display_name as requester_name, i.invoice_number
+			select a.*, u.display_name as student_name, r.display_name as requester_name, i.invoice_number,
+			       ap.display_name as approver_name, rj.display_name as rejecter_name, vd.display_name as voider_name
 			from fee_credit_applications a join users u on u.id = a.student_id join users r on r.id = a.requested_by
-			join invoices i on i.id = a.invoice_id""";
+			join invoices i on i.id = a.invoice_id
+			left join users ap on ap.id = a.approved_by left join users rj on rj.id = a.rejected_by
+			left join users vd on vd.id = a.voided_by""";
 
 	private final FeeAccess access;
 
@@ -112,8 +116,7 @@ public class CreditApplicationService {
 		if (r.amountMinor() > free) {
 			throw ApiException.conflict("fee.credit_insufficient");
 		}
-		long open = this.credits.openOn(r.invoiceId()) - pendingOnInvoice(r.invoiceId());
-		if (r.amountMinor() > open) {
+		if (r.amountMinor() > this.credits.openAfterPending(r.invoiceId())) {
 			throw ApiException.conflict("fee.credit_more_than_open");
 		}
 		UUID id = Ids.newId();
@@ -136,16 +139,6 @@ public class CreditApplicationService {
 			.metadata("studentId", r.studentId().toString())
 			.metadata("invoiceId", r.invoiceId().toString()));
 		return view(schoolId, id);
-	}
-
-	/** What pending manual payments and pending credit applications already hold of this invoice. */
-	private long pendingOnInvoice(UUID invoiceId) {
-		return this.jdbc.sql("""
-				select (select coalesce(sum(amount_minor), 0) from manual_payments where invoice_id = :inv and status = 'PENDING')
-				     + (select coalesce(sum(amount_minor), 0) from fee_credit_applications where invoice_id = :inv and status = 'PENDING')""")
-			.param("inv", invoiceId)
-			.query(Long.class)
-			.single();
 	}
 
 	// --- approve, reject, void ------------------------------------------------------------------------
@@ -260,6 +253,18 @@ public class CreditApplicationService {
 
 	// --- reads ----------------------------------------------------------------------------------------
 
+	/** How many uses and returns wait for a second person: the sizes of the two PENDING queues. */
+	@Transactional(readOnly = true)
+	public CreditPendingCount pendingCount(CurrentUser user, UUID schoolId) {
+		this.access.requireRead(user, schoolId);
+		return this.jdbc.sql("""
+				select (select count(*) from fee_credit_applications where school_id = :s and status = 'PENDING') as uses,
+				       (select count(*) from fee_credit_returns where school_id = :s and status = 'PENDING') as returns""")
+			.param("s", schoolId)
+			.query((rs, i) -> new CreditPendingCount(rs.getInt("uses"), rs.getInt("returns")))
+			.single();
+	}
+
 	@Transactional(readOnly = true)
 	public CursorPage<CreditApplicationView> list(CurrentUser user, UUID schoolId, CreditApplicationStatus status, UUID studentId,
 			String cursor, Integer limit) {
@@ -317,7 +322,8 @@ public class CreditApplicationService {
 				requestedAt, Rows.uuid(rs, "approved_by"), Rows.instant(rs, "approved_at"), approval, Rows.uuid(rs, "rejected_by"),
 				Rows.instant(rs, "rejected_at"), (rejectionCode != null) ? CreditRejectionReason.valueOf(rejectionCode) : null, rejection,
 				Rows.uuid(rs, "voided_by"), Rows.instant(rs, "voided_at"), (voidCode != null) ? CreditVoidReason.valueOf(voidCode) : null,
-				voidMode, single);
+				voidMode, single,
+				rs.getString("approver_name"), rs.getString("rejecter_name"), rs.getString("voider_name"));
 	}
 
 	static DecisionMode mode(String value) {

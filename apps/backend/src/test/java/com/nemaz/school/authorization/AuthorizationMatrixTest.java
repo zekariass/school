@@ -5321,6 +5321,16 @@ class AuthorizationMatrixTest {
 				(f) -> base.apply(f) + "/credit-applications/" + feeCreditApplication(f, "APPLIED") + "/void", (f) -> Map.of("reasonCode", "ERROR"),
 				200, money, noMoney));
 
+		cases.add(school("GET how many fee credit uses and returns wait", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return base.apply(f) + "/credit-pending-count";
+		}, null, 200, readers, visible));
+
+		cases.add(school("GET how many fee credit uses and returns wait", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return base.apply(f) + "/credit-pending-count";
+		}, null, 200, readers, visible));
+
 		cases.add(school("GET fee credit returns", HttpMethod.GET, (f) -> {
 			ensureFees(f);
 			return base.apply(f) + "/credit-returns";
@@ -6198,6 +6208,10 @@ class AuthorizationMatrixTest {
 			ensureReportCards(f);
 			return SCHOOLS + f.schoolA() + "/my-transcript-requests?studentId=" + userOf(STUDENT_A1);
 		}, null, allow(200, STUDENT_A1, GUARDIAN_A1), 404));
+		cases.add(new Case("GET where I have documents (own links only)", HttpMethod.GET, (f) -> "/api/v1/me/documents/capabilities", null,
+				allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET where I have documents (own links only)", HttpMethod.GET, (f) -> "/api/v1/me/documents/capabilities", null,
+				allow(200, EVERY_ACTIVE_PERSONA)));
 		cases.add(new Case("POST ask for a transcript (family)", HttpMethod.POST, (f) -> {
 			ensureReportCards(f);
 			return SCHOOLS + f.schoolA() + "/transcript-requests";

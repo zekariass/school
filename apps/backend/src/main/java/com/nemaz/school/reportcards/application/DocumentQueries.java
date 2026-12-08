@@ -16,6 +16,7 @@ import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.pagination.Cursors;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
+import com.nemaz.school.reportcards.application.DocumentModels.DocumentCan;
 import com.nemaz.school.reportcards.application.DocumentModels.DocumentStatus;
 import com.nemaz.school.reportcards.application.DocumentModels.DocumentType;
 import com.nemaz.school.reportcards.application.DocumentModels.DocumentView;
@@ -45,9 +46,20 @@ public class DocumentQueries {
 
 	private final DocumentAccess access;
 
-	DocumentQueries(JdbcClient jdbc, DocumentAccess access) {
+	private final DocumentKeys keys;
+
+	DocumentQueries(JdbcClient jdbc, DocumentAccess access, DocumentKeys keys) {
 		this.jdbc = jdbc;
 		this.access = access;
+		this.keys = keys;
+	}
+
+	/** The caller's permissions, read once per answer. */
+	private record Caller(UUID userId, boolean issue, boolean sign, boolean ready) {
+	}
+
+	private Caller caller(CurrentUser user, UUID schoolId) {
+		return new Caller(user.userId(), this.access.canIssue(user, schoolId), this.access.canSign(user, schoolId), this.keys.ready());
 	}
 
 	public CursorPage<DocumentView> list(CurrentUser user, UUID schoolId, DocumentType type, DocumentStatus status, UUID studentId,
@@ -75,7 +87,8 @@ public class DocumentQueries {
 		}
 		sql.append(" order by d.prepared_at desc, d.id desc limit :limit");
 		params.put("limit", size + 1);
-		List<DocumentView> rows = this.jdbc.sql(sql.toString()).params(params).query((rs, i) -> view(rs, user)).list();
+		Caller caller = caller(user, schoolId);
+		List<DocumentView> rows = this.jdbc.sql(sql.toString()).params(params).query((rs, i) -> view(rs, caller)).list();
 		return CursorPage.fromOverfetch(rows, size, (last) -> Cursors.encode(last.preparedAt().toString(), last.id().toString()));
 	}
 
@@ -86,10 +99,11 @@ public class DocumentQueries {
 
 	/** The row after an action whose permission was just checked. */
 	public DocumentView one(CurrentUser user, UUID schoolId, UUID documentId) {
+		Caller caller = caller(user, schoolId);
 		return this.jdbc.sql(SELECT + " and d.id = :id")
 			.param("school", schoolId)
 			.param("id", documentId)
-			.query((rs, i) -> view(rs, user))
+			.query((rs, i) -> view(rs, caller))
 			.optional()
 			.orElseThrow(() -> ApiException.notFound("reportcards.document_not_found"));
 	}
@@ -124,15 +138,28 @@ public class DocumentQueries {
 		return (purpose == null) ? null : TranscriptPurpose.valueOf(purpose);
 	}
 
-	private static DocumentView view(ResultSet rs, CurrentUser user) throws SQLException {
+	private static DocumentView view(ResultSet rs, Caller caller) throws SQLException {
 		DocumentStatus status = DocumentStatus.valueOf(rs.getString("status"));
 		Date issuedOn = rs.getDate("issued_on");
 		LocalDate on = (issuedOn == null) ? null : issuedOn.toLocalDate();
-		return new DocumentView(Rows.uuid(rs, "id"), DocumentType.valueOf(rs.getString("document_type")), status, rs.getString("serial_no"),
-				purpose(rs), Rows.uuid(rs, "student_id"), rs.getString("display_name"), Rows.uuid(rs, "class_id"), rs.getString("class_name"),
-				Rows.uuid(rs, "academic_period_id"), rs.getString("period_name"), rs.getString("language_code"), Rows.instant(rs, "prepared_at"),
-				user.userId().equals(Rows.uuid(rs, "prepared_by")), Rows.instant(rs, "issued_at"), on,
-				(status == DocumentStatus.ISSUED) ? Rows.uuid(rs, "media_id") : null, Rows.uuid(rs, "replaces_id"), Rows.instant(rs, "ended_at"));
+		DocumentType type = DocumentType.valueOf(rs.getString("document_type"));
+		UUID student = Rows.uuid(rs, "student_id");
+		UUID preparedBy = Rows.uuid(rs, "prepared_by");
+		UUID classId = Rows.uuid(rs, "class_id");
+		UUID periodId = Rows.uuid(rs, "academic_period_id");
+		UUID media = (status == DocumentStatus.ISSUED) ? Rows.uuid(rs, "media_id") : null;
+		boolean either = caller.issue() || caller.sign();
+		DocumentCan can = new DocumentCan(media != null, either && DocumentRules.previewable(status),
+				caller.sign() && caller.ready() && DocumentRules.signable(status)
+						&& DocumentRules.secondPerson(caller.userId(), preparedBy, student),
+				either && DocumentRules.cancellable(status),
+				caller.issue() && caller.ready() && DocumentRules.replaceable(type, status)
+						&& (type == DocumentType.TRANSCRIPT || (classId != null && periodId != null)),
+				caller.issue() && DocumentRules.revocable(status), caller.issue() && DocumentRules.printable(status));
+		return new DocumentView(Rows.uuid(rs, "id"), type, status, rs.getString("serial_no"), purpose(rs), student,
+				rs.getString("display_name"), classId, rs.getString("class_name"), periodId, rs.getString("period_name"),
+				rs.getString("language_code"), Rows.instant(rs, "prepared_at"), caller.userId().equals(preparedBy),
+				Rows.instant(rs, "issued_at"), on, media, Rows.uuid(rs, "replaces_id"), Rows.instant(rs, "ended_at"), can);
 	}
 
 }
