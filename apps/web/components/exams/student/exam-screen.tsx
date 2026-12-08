@@ -1,0 +1,128 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import { CheckCircle2Icon, LockIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
+import { Link } from "@/i18n/navigation";
+import { errorMessage } from "@/lib/console/errors";
+import { qzk } from "@/lib/quizzes/keys";
+import { examDeviceKeys } from "@/lib/exams/student/device-keys";
+import { isExamGone, isExamsOff } from "@/lib/exams/student/errors";
+import type { ExamEndReason } from "@/lib/exams/student/model";
+import { STUDENT_EXAMS } from "@/lib/exams/student/paths";
+import { examKeys } from "@/lib/exams/student/queries";
+import { ExamIntro, type Started } from "./exam-intro";
+import { useExamCards } from "./use-exams";
+
+/** The paper is loaded when an exam is started. It is asked for from the introduction, so a start never waits for it. */
+const loadRunner = () => import("./exam-runner");
+const ExamRunner = lazy(() => loadRunner().then((m) => ({ default: m.ExamRunner })));
+
+type Phase = { kind: "intro" } | ({ kind: "running"; accessCodeRequired: boolean } & Started) | { kind: "ended"; reason: ExamEndReason };
+
+const backClass = "inline-flex min-h-11 items-center self-start text-sm font-semibold text-primary hover:underline";
+
+/**
+ * One exam of the student: the introduction, the paper while it runs, and a closing note. The address carries ids only. The
+ * paper, the answers and the access code are state of these components; nothing of them is a query, stored or logged.
+ */
+export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; schoolId: string; sittingId: string }) {
+  const t = useTranslations("family.exams");
+  const queryClient = useQueryClient();
+  const [phase, setPhase] = useState<Phase>({ kind: "intro" });
+  const { query, cards } = useExamCards(schoolId);
+  const card = cards.find((candidate) => candidate.sittingId === sittingId);
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
+
+  // The list is paged: look further until this exam is found.
+  useEffect(() => {
+    if (!card && hasNextPage && !isFetchingNextPage) void fetchNextPage();
+  }, [card, hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  useEffect(() => {
+    void loadRunner();
+  }, []);
+
+  const refreshLists = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: examKeys.cards(schoolId) });
+    void queryClient.invalidateQueries({ queryKey: examKeys.probe(schoolId) });
+    void queryClient.invalidateQueries({ queryKey: qzk.cards(schoolId) });
+  }, [queryClient, schoolId]);
+
+  const ended = useCallback(
+    (reason: ExamEndReason) => {
+      // The attempt is over: this tab has no more use for the device key (an exam only unavailable to us keeps it).
+      if (reason !== "unavailable") examDeviceKeys().discard(userId, sittingId);
+      setPhase({ kind: "ended", reason });
+      refreshLists();
+    },
+    [userId, sittingId, refreshLists],
+  );
+
+  const left = useCallback(() => {
+    setPhase({ kind: "intro" });
+    refreshLists();
+  }, [refreshLists]);
+
+  if (phase.kind === "running") {
+    return (
+      <Suspense fallback={<LoadingRows rows={4} />}>
+        <ExamRunner
+          schoolId={schoolId}
+          sittingId={sittingId}
+          deviceKey={phase.deviceKey}
+          session={phase.session}
+          receivedAt={phase.receivedAt}
+          accessCodeRequired={phase.accessCodeRequired}
+          onEnded={ended}
+          onLeft={left}
+        />
+      </Suspense>
+    );
+  }
+
+  if (phase.kind === "ended") {
+    return (
+      <div role="status" className="flex flex-col items-center gap-3 rounded-3xl border bg-card px-6 py-10 text-center" data-testid="exam-ended">
+        <CheckCircle2Icon aria-hidden className="size-10 text-primary" />
+        <h1 className="text-2xl font-bold">{t(`ended.${phase.reason}Title`)}</h1>
+        {card ? <p className="font-semibold break-words">{card.title}</p> : null}
+        {phase.reason === "submitted" ? null : <p>{t(phase.reason === "unavailable" ? "ended.unavailableBody" : "ended.savedBody")}</p>}
+        {phase.reason === "unavailable" ? null : <p className="text-sm text-muted-foreground">{t("ended.marksLater")}</p>}
+        <Link href={STUDENT_EXAMS} className={backClass}>
+          {t("back")}
+        </Link>
+      </div>
+    );
+  }
+
+  const gone = (
+    <EmptyNotice icon={LockIcon}>{t("gone")}</EmptyNotice>
+  );
+  return (
+    <div className="flex flex-col gap-4">
+      <Link href={STUDENT_EXAMS} className={backClass}>
+        {t("back")}
+      </Link>
+      {card ? (
+        <ExamIntro
+          userId={userId}
+          schoolId={schoolId}
+          card={card}
+          onStarted={(started) => setPhase({ kind: "running", accessCodeRequired: card.accessCodeRequired, ...started })}
+          onRefresh={refreshLists}
+        />
+      ) : query.isError && (isExamGone(query.error) || isExamsOff(query.error)) ? (
+        gone
+      ) : query.isError ? (
+        <ErrorNotice message={errorMessage(query.error, t("loadFailed"))} onRetry={() => void query.refetch()} />
+      ) : query.isPending || hasNextPage ? (
+        <LoadingRows rows={4} />
+      ) : (
+        gone
+      )}
+    </div>
+  );
+}

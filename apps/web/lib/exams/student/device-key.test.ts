@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { createDeviceKeys, DEVICE_KEY_PATTERN, type TabStore } from "./device-key";
+import { endAfterRefusal, examActions, requestTimeoutMs } from "./model";
+
+const USER = "018f0000-0000-7000-8000-000000000001";
+const SITTING = "018f0000-0000-7000-8000-000000000002";
+
+function tab(values = new Map<string, string>()) {
+  const store: TabStore = {
+    getItem: (name) => values.get(name) ?? null,
+    setItem: (name, value) => void values.set(name, value),
+    removeItem: (name) => void values.delete(name),
+  };
+  let made = 0;
+  const keys = createDeviceKeys(
+    () => store,
+    (count) => new Uint8Array(count).fill(++made),
+  );
+  return { keys, values };
+}
+
+describe("the device key of a tab", () => {
+  it("is random, of the API's shape, and the same for the sitting while the page lives", () => {
+    const { keys, values } = tab();
+    const key = keys.forSitting(USER, SITTING);
+    expect(key).toMatch(DEVICE_KEY_PATTERN);
+    expect(keys.forSitting(USER, SITTING)).toBe(key);
+    expect(values.size).toBe(0);
+  });
+
+  it("survives a reload but is not found by a second tab", () => {
+    const first = tab();
+    const key = first.keys.forSitting(USER, SITTING);
+    // A duplicated tab copies the storage of a running page: the key is not in it.
+    expect(tab(new Map(first.values)).values.size).toBe(0);
+    first.keys.leave();
+    const reloaded = tab(first.values);
+    expect(reloaded.keys.forSitting(USER, SITTING)).toBe(key);
+    expect(reloaded.values.size).toBe(0);
+  });
+
+  it("is deleted when the attempt ends and works without storage", () => {
+    const { keys, values } = tab();
+    keys.forSitting(USER, SITTING);
+    keys.leave();
+    keys.discard(USER, SITTING);
+    keys.leave();
+    expect(values.size).toBe(0);
+    const blocked = createDeviceKeys(
+      () => {
+        throw new Error("blocked");
+      },
+      (count) => new Uint8Array(count),
+    );
+    expect(blocked.forSitting(USER, SITTING)).toMatch(DEVICE_KEY_PATTERN);
+    expect(() => blocked.forSitting("../x", SITTING)).toThrow();
+  });
+});
+
+describe("what the screens decide", () => {
+  it("offers a start from the card's own flags", () => {
+    expect(examActions({ canStart: true, attempt: "IN_PROGRESS", state: "OPEN" })).toEqual({ open: true, resume: true, over: false });
+    expect(examActions({ canStart: false, attempt: "NOT_STARTED", state: "SCHEDULED" }).open).toBe(false);
+  });
+
+  it("says the time ran out only when the server's clock does", () => {
+    expect(endAfterRefusal(false, true)).toBe("timeUp");
+    expect(endAfterRefusal(false, false)).toBe("closed");
+    expect(endAfterRefusal(true, true)).toBe("unavailable");
+  });
+
+  it("never lets a save hang long past the time left", () => {
+    expect(requestTimeoutMs(null)).toBe(20_000);
+    expect(requestTimeoutMs(600_000)).toBe(20_000);
+    expect(requestTimeoutMs(7000)).toBe(7000);
+    expect(requestTimeoutMs(0)).toBe(4000);
+  });
+});

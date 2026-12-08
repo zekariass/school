@@ -269,7 +269,8 @@
     "dataGovernance": "Data governance",
     "quizzes": "Quizzes",
     "lessonPlans": "Lesson plans",
-    "questionBanks": "Question banks"
+    "questionBanks": "Question banks",
+    "exams": "Exams"
   },
   "locale": {
     "label": "Language"
@@ -14222,6 +14223,90 @@
         "points": "Points: {awarded} of {max}",
         "checkRight": "Automatic check: right",
         "checkWrong": "Automatic check: not right"
+      }
+    },
+    "exams": {
+      "title": "Exams",
+      "subtitle": "Online exams your school has scheduled for your classes.",
+      "school": "School",
+      "empty": "There are no exams for you right now.",
+      "off": "Online exams are not available for this school.",
+      "loadFailed": "Your exams could not be loaded.",
+      "gone": "This exam is not available to you.",
+      "refresh": "Refresh",
+      "back": "All exams",
+      "state": {
+        "SCHEDULED": "Not open yet",
+        "OPEN": "Open",
+        "CLOSED": "Closed"
+      },
+      "attempt": {
+        "NOT_STARTED": "Not started",
+        "IN_PROGRESS": "In progress",
+        "SUBMITTED": "Handed in"
+      },
+      "opens": "Opens {time}",
+      "closes": "Closes {time}",
+      "duration": "Time allowed: {minutes} minutes",
+      "codeNeeded": "You need an exam code from your teacher.",
+      "start": "Start",
+      "continue": "Continue",
+      "details": "Details",
+      "intro": {
+        "knowTitle": "Before you start",
+        "keepOpen": "Keep this page open and your computer connected and charged. Answers wait on this page until they are sent, and closing it before then loses them.",
+        "oneDevice": "Use one tab on one device. Opening the exam somewhere else moves it there.",
+        "privacy": "Your teacher can see when this page is left and when the connection is lost. This is only a record. It changes nothing for you.",
+        "notOpen": "This exam opens {time}.",
+        "checkAgain": "Check again",
+        "over": "This exam is over.",
+        "codeLabel": "Exam code",
+        "codeHint": "Your teacher gives you this code.",
+        "codeHintContinue": "Needed only if you continue on a different device or tab than before.",
+        "start": "Start the exam",
+        "confirmTitle": "Start the exam?",
+        "confirmBody": "Your {minutes} minutes begin now and cannot be paused.",
+        "confirm": "Start",
+        "startFailed": "The exam could not be started. Please try again.",
+        "startUnconfirmed": "We could not confirm that the exam started, and your time may be running. Check your connection and try again."
+      },
+      "run": {
+        "page": "Page {number} of {total}",
+        "pages": "Pages of the exam",
+        "goToPage": "Go to page {number}",
+        "saved": "Answers saved",
+        "retrying": "Not saved yet. Your answers are sent when the connection is back. Keep this page open.",
+        "saveAgain": "Try saving again",
+        "timeUp": "Time is up. Checking your saved answers.",
+        "offline": "No connection. Your answers wait on this page and are sent when you are back online. Keep it open.",
+        "pageOffline": "No connection. This page of the exam could not be loaded.",
+        "pageFailed": "This page of the exam could not be loaded.",
+        "retry": "Try again",
+        "previous": "Previous page",
+        "next": "Next page",
+        "leave": "Leave the exam",
+        "leaveTitle": "Leave the exam?",
+        "leaveBody": "The clock keeps running while you are away. The answers already saved are kept.",
+        "leaveUnsaved": "Some answers have not been sent yet and are lost if you leave. The clock keeps running.",
+        "leaveConfirm": "Leave",
+        "submitTitle": "Hand in your exam?",
+        "submitFailed": "Your exam could not be handed in. Try again.",
+        "submitUnconfirmed": "We could not confirm that your exam was handed in. Check your connection and try again.",
+        "deviceHeld": "Another device or tab holds this exam.",
+        "deviceHeldTitle": "This exam is open somewhere else",
+        "deviceHeldBody": "Continue there, or continue here.",
+        "takeBack": "Continue here",
+        "takeBackFailed": "Could not continue here. Please try again.",
+        "keptOther": "Some questions were answered somewhere else. Those answers were kept."
+      },
+      "ended": {
+        "submittedTitle": "Your exam is handed in.",
+        "timeUpTitle": "Your time is over.",
+        "closedTitle": "This exam has ended.",
+        "unavailableTitle": "This exam is no longer available.",
+        "savedBody": "The answers that were saved are with your teacher.",
+        "unavailableBody": "It may have been cancelled or changed. Ask your teacher.",
+        "marksLater": "You will see your marks when your teacher publishes them."
       }
     }
   },
