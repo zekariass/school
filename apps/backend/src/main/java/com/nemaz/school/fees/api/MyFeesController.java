@@ -34,7 +34,7 @@ public class MyFeesController {
 	}
 
 	@GetMapping("/api/v1/me/fees/balances")
-	@Operation(operationId = "listMyChildrenFeeBalances", summary = "What each of the caller's children owes, per school: the open invoices only (children with nothing open are not listed). canPay: the caller's can_pay_fees flag and the school can take an online payment in this currency now")
+	@Operation(operationId = "listMyChildrenFeeBalances", summary = "What each of the caller's children owes, per school: the open invoices only (children with nothing open are not listed). canPay: the caller's can_pay_fees flag, the school can take an online payment in this currency now, and no confirmed in-app payment of these invoices is still being settled")
 	public List<ChildBalanceView> balances() {
 		return this.fees.balances(CurrentUser.require());
 	}

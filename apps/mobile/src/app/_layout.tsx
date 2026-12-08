@@ -135,6 +135,8 @@ function RootNavigator() {
           <Stack.Screen name="assignments" />
           {/* Grading (M18): published results; entry points appear only for schools that switched it on. */}
           <Stack.Screen name="grading" />
+          {/* Fees (M31b): a guardian's balances, invoices, paying (the provider's page in the in-app browser, then the server confirms) and receipts. */}
+          <Stack.Screen name="fees" />
           {/* Quizzes (M18): a student's quizzes, one attempt and the released review. */}
           <Stack.Screen name="quizzes" />
           {/* Report cards and transcripts (M41): a student's or a child's issued documents and transcript requests. */}
