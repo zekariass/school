@@ -268,7 +268,8 @@
     "curriculum": "Curriculum",
     "dataGovernance": "Data governance",
     "quizzes": "Quizzes",
-    "lessonPlans": "Lesson plans"
+    "lessonPlans": "Lesson plans",
+    "reportCards": "Report cards"
   },
   "locale": {
     "label": "Language"
@@ -13544,6 +13545,180 @@
           "description": "The message names only the school: never the plan, the decision or the comment."
         }
       }
+    },
+    "reportcards": {
+      "title": "Report cards and transcripts",
+      "subtitle": "Issue, sign and keep track of the school's printed documents.",
+      "loadFailed": "This could not be loaded.",
+      "notEnabled": "Report cards are not switched on for this school.",
+      "notReady": "Documents cannot be issued on this server yet. Ask the platform's administrator to set up document verification.",
+      "views": {
+        "label": "Sections",
+        "registry": "Documents",
+        "issue": "Issue report cards",
+        "requests": "Transcript requests"
+      },
+      "type": {
+        "REPORT_CARD": "Report card",
+        "TRANSCRIPT": "Transcript"
+      },
+      "status": {
+        "PENDING_SIGNATURE": "Waiting for signature",
+        "ISSUED": "Issued",
+        "SUPERSEDED": "Replaced",
+        "REVOKED": "Revoked",
+        "CANCELLED": "Cancelled"
+      },
+      "purpose": {
+        "TRANSFER": "Transfer to another school",
+        "STUDENT_COPY": "Copy for the student",
+        "SCHOLARSHIP": "Scholarship",
+        "OTHER": "Other"
+      },
+      "filters": {
+        "type": "Document",
+        "allTypes": "All documents",
+        "status": "Status",
+        "allStatuses": "Any status",
+        "class": "Class",
+        "allClasses": "All classes",
+        "period": "Period",
+        "allPeriods": "All periods",
+        "student": "Student"
+      },
+      "registry": {
+        "empty": "No documents match. Issue a class's report cards or prepare a transcript.",
+        "unknownStudent": "A student",
+        "issuedOn": "Issued on {date}",
+        "preparedAt": "Prepared on {date}",
+        "replaces": "Replaces an earlier document",
+        "anotherPerson": "You prepared this one: another person must sign it."
+      },
+      "actions": {
+        "sign": "Sign and issue",
+        "download": "Download PDF",
+        "downloadFor": "Download the PDF of {name}",
+        "preview": "Preview",
+        "printData": "Print on forms",
+        "reissue": "Issue again",
+        "replace": "Replace",
+        "cancel": "Cancel document",
+        "revoke": "Revoke",
+        "failed": "That did not work. Try again.",
+        "fileFailed": "The file could not be downloaded."
+      },
+      "print": {
+        "template": "Layout",
+        "language": "Print language",
+        "default": "School's default"
+      },
+      "issue": {
+        "help": "Cards are made from the published results and issued at once. Families are notified.",
+        "helpSecond": "Cards are made from the published results and wait for a second person's signature.",
+        "noClasses": "There are no classes yet.",
+        "replace": "Replace cards already issued",
+        "replaceHelp": "For a correction: each new card replaces the old one.",
+        "some": "Only some students",
+        "students": "Students",
+        "submit": "Make report cards",
+        "working": "Making the cards. A whole class can take a while.",
+        "confirmTitle": "Make the report cards?",
+        "confirm": "The cards are issued and families are notified. An issued card can be replaced or revoked, not edited.",
+        "confirmSecond": "The cards are prepared and wait for a second person to sign them.",
+        "result": "Result",
+        "count": "{outcome}: {count}",
+        "outcomes": {
+          "ISSUED": "Issued",
+          "AWAITING_SIGNATURE": "Waiting for signature",
+          "ALREADY_ISSUED": "Already issued",
+          "ALREADY_PENDING": "Already waiting for signature",
+          "NO_PUBLISHED_RESULT": "No published result",
+          "UNPRINTABLE_TEXT": "A text on the card cannot be printed"
+        }
+      },
+      "sign": {
+        "title": "Sign and issue this document?",
+        "body": "Check the preview first. Once issued, families are notified and the document can only be replaced or revoked.",
+        "done": "The document was issued."
+      },
+      "cancel": {
+        "title": "Cancel this document?",
+        "body": "It was not issued yet. It will never be signed.",
+        "done": "The document was cancelled."
+      },
+      "revoke": {
+        "title": "Revoke this document?",
+        "body": "Its PDF is no longer served and anybody who checks its code sees that it was revoked. This cannot be undone.",
+        "reason": "Reason",
+        "reasonRequired": "Choose a reason.",
+        "reasons": {
+          "CORRECTION": "It needs a correction",
+          "ISSUED_IN_ERROR": "Issued by mistake",
+          "FRAUD": "Fraud",
+          "OTHER": "Other"
+        },
+        "done": "The document was revoked."
+      },
+      "reissue": {
+        "title": "Issue this report card again?",
+        "body": "A new card is made from the published results and replaces this one. The family is notified.",
+        "bodySecond": "A new card is made from the published results and waits for a second person's signature."
+      },
+      "printData": {
+        "title": "Print on pre-printed forms",
+        "body": "The file holds the values only, without the verification code. Shift the page if your printer needs it.",
+        "offsetX": "Shift right (mm)",
+        "offsetY": "Shift down (mm)",
+        "invalid": "Enter a number from -30 to 30.",
+        "download": "Download"
+      },
+      "transcript": {
+        "new": "Prepare transcript",
+        "title": "Prepare a transcript",
+        "replaceTitle": "Replace this transcript",
+        "body": "It is made from the published results and waits for a second person's signature.",
+        "replaceBody": "The new transcript replaces the issued one once a second person signs it.",
+        "student": "Student",
+        "studentRequired": "Choose a student.",
+        "purpose": "Purpose",
+        "purposeRequired": "Choose what it is for.",
+        "years": "Academic years",
+        "yearsHelp": "Leave all empty to include every year with published results.",
+        "prepare": "Prepare",
+        "done": "The transcript was prepared and waits for a signature."
+      },
+      "requests": {
+        "empty": "No requests here.",
+        "status": {
+          "OPEN": "Open",
+          "FULFILLED": "Issued",
+          "DECLINED": "Declined"
+        },
+        "asked": "Asked on {date}",
+        "answered": "Answered on {date}",
+        "waitingSignature": "A transcript for this request waits for its signature.",
+        "decline": {
+          "button": "Decline",
+          "title": "Decline this request?",
+          "body": "The family sees the reason you choose.",
+          "reason": "Reason",
+          "reasonRequired": "Choose a reason.",
+          "reasons": {
+            "NO_PUBLISHED_RESULTS": "No published results",
+            "DUPLICATE": "Already requested or issued",
+            "CONTACT_SCHOOL": "Contact the school",
+            "OTHER": "Other"
+          },
+          "done": "The request was declined."
+        }
+      },
+      "settings": {
+        "module": "Report cards and transcripts",
+        "secondSignature": {
+          "title": "Second signature on report cards",
+          "description": "A report card is issued only after a second person approves it. A transcript always needs a second person."
+        }
+      }
     }
   },
   "family": {
@@ -14291,6 +14466,61 @@
         "points": "Points: {awarded} of {max}",
         "checkRight": "Automatic check: right",
         "checkWrong": "Automatic check: not right"
+      }
+    },
+    "reportcards": {
+      "title": "Report cards and transcripts",
+      "subtitle": "The documents your school has issued.",
+      "notStudent": "There are no documents for this account.",
+      "noChildren": "No child here has documents you may see.",
+      "noSchools": "This child is not in a school yet.",
+      "pickChild": "Child",
+      "loadFailed": "The documents could not be loaded.",
+      "off": "This school has not turned report cards on.",
+      "gone": "There is nothing to show.",
+      "empty": "Nothing issued yet. When the school issues a report card or a transcript, you can download it here.",
+      "issuedOn": "Issued on {date}",
+      "download": "Download PDF",
+      "downloadFor": "Download the PDF: {title}",
+      "downloadFailed": "The PDF could not be downloaded.",
+      "type": {
+        "REPORT_CARD": "Report card",
+        "TRANSCRIPT": "Transcript"
+      },
+      "purpose": {
+        "TRANSFER": "Transfer to another school",
+        "STUDENT_COPY": "Copy for the student",
+        "SCHOLARSHIP": "Scholarship",
+        "OTHER": "Other"
+      },
+      "requests": {
+        "heading": "Transcript requests",
+        "empty": "No transcript has been requested.",
+        "button": "Request a transcript",
+        "waiting": "A request is already waiting for the school.",
+        "loadFailed": "The requests could not be loaded.",
+        "asked": "Asked on {date}",
+        "answered": "Answered on {date}",
+        "status": {
+          "OPEN": "Waiting for the school",
+          "FULFILLED": "Issued: it is in the list above",
+          "DECLINED": "Declined"
+        },
+        "decline": {
+          "NO_PUBLISHED_RESULTS": "There are no published results yet.",
+          "DUPLICATE": "A request or document for this already exists.",
+          "CONTACT_SCHOOL": "Please contact the school.",
+          "OTHER": "The school could not accept the request."
+        }
+      },
+      "request": {
+        "title": "Request a transcript",
+        "help": "The school prepares the transcript and a second person signs it. You get a notification when it is ready.",
+        "purpose": "What is it for?",
+        "purposeRequired": "Choose what it is for.",
+        "send": "Send the request",
+        "sent": "Your request was sent to the school.",
+        "failed": "The request was not sent. Try again."
       }
     }
   },

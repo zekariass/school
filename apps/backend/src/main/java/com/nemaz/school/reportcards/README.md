@@ -69,7 +69,8 @@ is no area. The three contact lines are the `reportcards.contact_*` settings.
 
 ## Not here
 
-The web and phone screens (issue, registry, family download), report generation in the background
+The screens (web: `apps/web/components/reportcards`, `docs/as-built/M41-web.md`; phone, families only:
+`docs/as-built/M41-mobile.md`), report generation in the background
 (`report_jobs`, U-34: a class is issued within the request), school-written templates, a digital signature or seal image, the
 student's photo on the transcript (an empty frame is printed), calibration of the data-only print against a real pre-printed form,
 and `fees.hold_records_on_arrears` (records are never withheld).
