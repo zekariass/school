@@ -11492,6 +11492,90 @@
         "tags" : [ "toolkit" ]
       }
     },
+    "/api/v1/schools/{schoolId}/address" : {
+      "get" : {
+        "operationId" : "getSchoolAddress",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolAddressView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's address by the levels of its country, and the telephone, P.O. box and fax printed on its documents (school.settings.manage). The areas to choose from are GET /reference/countries/{code}/administrative-areas",
+        "tags" : [ "schools" ]
+      },
+      "put" : {
+        "operationId" : "updateSchoolAddress",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateSchoolAddressRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolAddressView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Replaces the school's address and contact lines (school.settings.manage). A level with areas takes one of them (400 school.address.area_required), a level without takes text. Documents already prepared keep what they printed",
+        "tags" : [ "schools" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/analytics/summary" : {
       "get" : {
         "operationId" : "getSchoolAnalyticsSummary",
@@ -66788,6 +66872,78 @@
         },
         "required" : [ "createdBy", "cycle", "dayOfMonth", "dueAfterDays", "feeStructureId", "id", "startsOn", "status" ]
       },
+      "SchoolAddressLevelInput" : {
+        "type" : "object",
+        "description" : "One filled level: either a chosen area or typed text.",
+        "properties" : {
+          "areaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "level" ]
+      },
+      "SchoolAddressLevelView" : {
+        "type" : "object",
+        "description" : "One level of the country's addresses, from the largest. `areaId` is a chosen area; `name` is typed text.",
+        "properties" : {
+          "areaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "required" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "label", "level", "required" ]
+      },
+      "SchoolAddressView" : {
+        "type" : "object",
+        "description" : "A school's address and the contact lines printed on its documents.",
+        "properties" : {
+          "countryCode" : {
+            "type" : "string"
+          },
+          "fax" : {
+            "type" : "string"
+          },
+          "levels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SchoolAddressLevelView"
+            }
+          },
+          "phone" : {
+            "type" : "string",
+            "description" : "The telephone line printed on documents; absent means the school's own number"
+          },
+          "poBox" : {
+            "type" : "string"
+          },
+          "schoolPhone" : {
+            "type" : "string",
+            "description" : "The school's own number, printed when `phone` is absent"
+          }
+        },
+        "required" : [ "countryCode", "levels" ]
+      },
       "SchoolConfigurationResponse" : {
         "type" : "object",
         "properties" : {
@@ -72788,6 +72944,27 @@
           }
         },
         "required" : [ "columnMapping", "name" ]
+      },
+      "UpdateSchoolAddressRequest" : {
+        "type" : "object",
+        "description" : "Replaces the address and the contact lines; what is left out is cleared.",
+        "properties" : {
+          "fax" : {
+            "type" : "string"
+          },
+          "levels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SchoolAddressLevelInput"
+            }
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "poBox" : {
+            "type" : "string"
+          }
+        }
       },
       "UpdateSchoolStatusRequest" : {
         "type" : "object",

@@ -29,10 +29,12 @@ import { Link } from "@/i18n/navigation";
 import { filterGroups, groupSettings, moduleAnchor, ownCount, type SchoolSetting, type SettingGroup } from "@/lib/school/settings";
 import { cn } from "@/lib/utils";
 import { definitionsKey, fetchConfiguration, fetchDefinitions, sk } from "@/lib/school/queries";
+import { ADDRESS_SETTING_KEYS } from "@/lib/school/address";
 import { LimitsNotice } from "@/components/attendance/qr/limits-notice";
 import { METHODS_SETTING_KEY, MethodsEditor } from "@/components/attendance/qr/methods-editor";
 import { PageHeader } from "./page-header";
 import { RequirePermission } from "./require-permission";
+import { SchoolAddressSection } from "./school-address";
 import { useSchool } from "./school-context";
 import { pageContainerClass } from "@/components/school/page-header";
 
@@ -133,7 +135,9 @@ export function SchoolSettingsView() {
       />
     );
   } else {
-    const all = groupSettings(definitions.data.settings, configuration.data.settings);
+    // the printed contact lines are edited with the address, above
+    const listed = definitions.data.settings.filter((d) => !ADDRESS_SETTING_KEYS.includes(d.key));
+    const all = groupSettings(listed, configuration.data.settings);
     const groups = filterGroups(all, { query, ownOnly }, textsOf);
     body = (
       <div className="flex flex-col gap-4">
@@ -199,6 +203,7 @@ export function SchoolSettingsView() {
             </>
           }
         />
+        <SchoolAddressSection />
         {body}
       </div>
     </RequirePermission>

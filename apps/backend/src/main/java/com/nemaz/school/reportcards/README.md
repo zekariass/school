@@ -40,8 +40,11 @@ checkable through the public verification when a school stops using the feature;
 6. **Verification** (`POST /api/v1/documents/verify`, public): the token is 128 random bits, printed in the QR code and stored only
    as a keyed hash. The answer holds status, kind, school name and issue date, nothing about the student (a test fixes the shape).
    Unknown and malformed answer the same. Rate limits fail closed. The token travels in a request body, never in an API URL, and is
-   never logged, audited or put in an event. The web page at `/{locale}/verify/{token}` is not built yet; when it is, it keeps the
-   token out of storage, query keys and logs and sets `no-referrer` and `noindex`.
+   never logged, audited or put in an event.
+   The QR code points at the web page `/{locale}/verify/{token}` (`{verify-base-url}` is the web application's origin and
+   `{locale}` the document's language, so every printable language needs a web catalog). The page asks this endpoint from the
+   web server (`apps/web/lib/server/verify-document.ts`): the browser receives only the answer, the token goes into no title,
+   storage, query key or log, and the page sends `no-referrer` and `noindex` (metadata and `lib/security-headers.ts`).
 7. **Rank.** A transcript prints the student's own rank per period and for the year **even when the school hides ranks on screens**
    (owner decision D50). A report card prints rank (`n / size`) only while `grading.rank.visibility` is OWN. No registry or family
    answer carries a rank, a mark or a comment.
@@ -57,9 +60,16 @@ checkable through the public verification when a school stops using the feature;
 11. **Governance:** `ReportCardsDataSubject` exports the person's own documents and requests and erases them (not under a legal
     hold); `ReportCardsRetention` is the only class that opens the retention hatch for this table.
 
+## School address and contact lines
+
+The header, woreda, zone, telephone, P.O. box and fax lines come from `GET/PUT /api/v1/schools/{id}/address` (module `tenancy`,
+`school.settings.manage`): the levels and their names are the country's `address_format`, the areas `administrative_areas`; a level
+without area data for the chosen parent holds typed text (`addresses.administrative_level_n`), which a document prints when there
+is no area. The three contact lines are the `reportcards.contact_*` settings.
+
 ## Not here
 
-The web and phone screens (issue, registry, family download, the verification page), report generation in the background
+The web and phone screens (issue, registry, family download), report generation in the background
 (`report_jobs`, U-34: a class is issued within the request), school-written templates, a digital signature or seal image, the
 student's photo on the transcript (an empty frame is printed), calibration of the data-only print against a real pre-printed form,
 and `fees.hold_records_on_arrears` (records are never withheld).

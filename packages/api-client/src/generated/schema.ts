@@ -3469,6 +3469,24 @@ export interface paths {
         patch: operations["updateActivityTemplate"];
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's address by the levels of its country, and the telephone, P.O. box and fax printed on its documents (school.settings.manage). The areas to choose from are GET /reference/countries/{code}/administrative-areas */
+        get: operations["getSchoolAddress"];
+        /** Replaces the school's address and contact lines (school.settings.manage). A level with areas takes one of them (400 school.address.area_required), a level without takes text. Documents already prepared keep what they printed */
+        put: operations["updateSchoolAddress"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/analytics/summary": {
         parameters: {
             query?: never;
@@ -20754,6 +20772,35 @@ export interface components {
             /** @enum {string} */
             status: "DRAFT" | "ACTIVE" | "PAUSED" | "ENDED";
         };
+        /** @description One filled level: either a chosen area or typed text. */
+        SchoolAddressLevelInput: {
+            /** Format: uuid */
+            areaId?: string;
+            /** Format: int32 */
+            level: number;
+            name?: string;
+        };
+        /** @description One level of the country's addresses, from the largest. `areaId` is a chosen area; `name` is typed text. */
+        SchoolAddressLevelView: {
+            /** Format: uuid */
+            areaId?: string;
+            label: string;
+            /** Format: int32 */
+            level: number;
+            name?: string;
+            required: boolean;
+        };
+        /** @description A school's address and the contact lines printed on its documents. */
+        SchoolAddressView: {
+            countryCode: string;
+            fax?: string;
+            levels: components["schemas"]["SchoolAddressLevelView"][];
+            /** @description The telephone line printed on documents; absent means the school's own number */
+            phone?: string;
+            poBox?: string;
+            /** @description The school's own number, printed when `phone` is absent */
+            schoolPhone?: string;
+        };
         SchoolConfigurationResponse: {
             features: components["schemas"]["FeatureStateResponse"][];
             planCode: string;
@@ -23269,6 +23316,13 @@ export interface components {
                 [key: string]: string;
             };
             name: string;
+        };
+        /** @description Replaces the address and the contact lines; what is left out is cleared. */
+        UpdateSchoolAddressRequest: {
+            fax?: string;
+            levels?: components["schemas"]["SchoolAddressLevelInput"][];
+            phone?: string;
+            poBox?: string;
         };
         UpdateSchoolStatusRequest: {
             /** @enum {string} */
@@ -31926,6 +31980,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemplateView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSchoolAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolAddressView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateSchoolAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSchoolAddressRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolAddressView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

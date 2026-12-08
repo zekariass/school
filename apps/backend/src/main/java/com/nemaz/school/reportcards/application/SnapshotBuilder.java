@@ -434,15 +434,21 @@ class SnapshotBuilder {
 			.single();
 	}
 
-	/** The name of the school's administrative area of a level (1 region to 3), in the document's language, else English. */
+	/**
+	 * The name of the school's administrative area of a level (1 region to 3): the chosen area in the document's language, else
+	 * English, else the text the school typed for a level the platform has no areas for.
+	 */
 	private String area(UUID addressId, int level, String language) {
 		if (addressId == null || level < 1 || level > 3) {
 			return null;
 		}
 		return this.jdbc.sql("""
-				select coalesce(a.name_i18n ->> :language, a.name_i18n ->> 'en') from addresses d
-				join administrative_areas a on a.id = case :level when 1 then d.admin_area_1_id when 2 then d.admin_area_2_id
-				                                           else d.admin_area_3_id end
+				select coalesce(a.name_i18n ->> :language, a.name_i18n ->> 'en',
+				                case :level when 1 then d.administrative_level_1 when 2 then d.administrative_level_2
+				                            else d.administrative_level_3 end)
+				from addresses d
+				left join administrative_areas a on a.id = case :level when 1 then d.admin_area_1_id when 2 then d.admin_area_2_id
+				                                                else d.admin_area_3_id end
 				where d.id = :address""")
 			.param("language", language)
 			.param("level", level)
