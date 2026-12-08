@@ -71,8 +71,11 @@ public class AssignmentService {
 
 	private final CurriculumTagging tagging;
 
+	private final GradebookFlow gradebook;
+
 	AssignmentService(JdbcClient jdbc, AssignmentAccess access, AssignmentQueries queries, AssignmentFiles files, AuditLog audit,
-			ApplicationEventPublisher events, RateLimiter limiter, Clock clock, CurriculumTagging tagging) {
+			ApplicationEventPublisher events, RateLimiter limiter, Clock clock, CurriculumTagging tagging, GradebookFlow gradebook) {
+		this.gradebook = gradebook;
 		this.tagging = tagging;
 		this.jdbc = jdbc;
 		this.access = access;
@@ -190,6 +193,10 @@ public class AssignmentService {
 				throw ApiException.forbidden("assignments.not_allowed");
 			}
 			requireSubject(a.classId(), r.subjectId());
+			// the assessment in the gradebook has its subject: the assignment is taken out of the gradebook before the subject moves
+			if (!r.subjectId().equals(a.subjectId()) && this.gradebook.counts(a.id())) {
+				throw ApiException.conflict("assignments.gradebook_linked");
+			}
 			subject = r.subjectId();
 		}
 		Instant publishAt = (r.publishAt() != null) ? r.publishAt() : a.publishAt();
@@ -255,6 +262,9 @@ public class AssignmentService {
 			if (!targets.isEmpty()) {
 				dropUnaddressedGroupMembers(a, user);
 			}
+		}
+		if (!title.equals(a.title())) {
+			this.gradebook.renamed(a.id(), title);
 		}
 		boolean filesChanged = false;
 		if (mediaIds != null) {
@@ -349,6 +359,7 @@ public class AssignmentService {
 		}
 		this.files.discardAll(Owner.ASSIGNMENT, a.id());
 		this.tagging.removeAllTags(CurriculumTargetType.ASSIGNMENT, a.id());
+		this.gradebook.deleting(a.id());
 		this.jdbc.sql("delete from assignments where id = :id").param("id", a.id()).update();
 		audit("assignment.delete", a, a.status().name());
 	}

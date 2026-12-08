@@ -23,6 +23,8 @@ export type StudentAssignmentEntry = S["StudentAssignmentEntry"];
 export type AssignmentCreate = S["AssignmentRequest"];
 export type AssignmentUpdate = S["AssignmentUpdateRequest"];
 
+export type GradebookLink = S["GradingAssignmentLink"];
+export type GradebookLinkRequest = S["GradingAssignmentLinkRequest"];
 export type AssignmentDeadline = S["AssignmentDeadlineView"];
 export type AssignmentGroup = S["AssignmentGroupView"];
 export type GroupMember = S["AssignmentGroupMemberView"];

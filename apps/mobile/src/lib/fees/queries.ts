@@ -9,6 +9,7 @@ import {
   FEES_GC_MS,
   FEES_ROOT,
   balancesKey,
+  creditsKey,
   currencyUnitsKey,
   invoiceKey,
   invoicesKey,
@@ -24,7 +25,7 @@ import { flattenInvoices, flattenReceipts, isFeatureOff } from './model';
 import { currencyUnits } from './money';
 import { getPendingPayment, subscribePendingPayment } from './pending';
 import { awaitingReceipt, subscribeReceiptWatch, type InvoiceAtStart } from './receipt-watch';
-import { fetchBalances, fetchCountries, fetchInvoice, fetchInvoices, fetchPayment, fetchReceipt, fetchReceipts } from './requests';
+import { fetchBalances, fetchCountries, fetchCredits, fetchInvoice, fetchInvoices, fetchPayment, fetchReceipt, fetchReceipts } from './requests';
 import type { InvoicePage, ReceiptPage } from './types';
 
 /**
@@ -42,6 +43,17 @@ export function useBalances(enabled = true) {
     enabled,
     queryFn: fetchBalances,
     staleTime: 60_000,
+    retry: (count, error) => !isFeatureOff(error) && count < 2,
+    ...MEMORY,
+  });
+}
+
+/** The credit held for the caller's children (all, or one). An empty list while there is none, or the feature is off. */
+export function useCredits(studentId: string | null) {
+  return useQuery({
+    queryKey: creditsKey(studentId),
+    queryFn: () => fetchCredits(studentId),
+    staleTime: 30_000,
     retry: (count, error) => !isFeatureOff(error) && count < 2,
     ...MEMORY,
   });

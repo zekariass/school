@@ -76,6 +76,9 @@ describe('routeForPath', () => {
     it('opens an invoice (due, overdue, issued) and a receipt by id alone', () => {
       expect(routeForPath(`/fees/invoices/${id}`, HOME)).toBe(`/fees/invoice/${id}`);
       expect(routeForPath(`/fees/receipts/${id}`, HOME)).toBe(`/fees/receipt/${id}`);
+      expect(routeForPath(`/fees/credits/${id}`, HOME)).toBe(`/fees/credits?studentId=${id}`);
+      expect(routeForPath(`/fees/credits/${id}`, null)).toBeNull();
+      expect(routeForPath('/fees/credits/not-an-id', HOME)).toBeNull();
       expect(routeForPath(`/fees/receipts/${id.toUpperCase()}`, HOME)).toBe(`/fees/receipt/${id.toUpperCase()}`);
     });
     it('puts nothing in the route but the id, whatever the notification carries', () => {

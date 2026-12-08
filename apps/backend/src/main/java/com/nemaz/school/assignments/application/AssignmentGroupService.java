@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import com.nemaz.school.assignments.AssignmentGradeChange;
 import com.nemaz.school.academic.SchoolPeople;
 import com.nemaz.school.assignments.application.AssignmentGroupModels.AssignmentExtensionSummary;
 import com.nemaz.school.assignments.application.AssignmentGroupModels.AssignmentGroupHistoryEntry;
@@ -88,8 +89,11 @@ public class AssignmentGroupService {
 
 	private final Clock clock;
 
+	private final GradebookFlow gradebook;
+
 	AssignmentGroupService(JdbcClient jdbc, AssignmentAccess access, AssignmentQueries assignments, AssignmentAudience audience,
-			AssignmentGroupSettings settings, SchoolPeople people, AuditLog audit, RateLimiter limiter, Clock clock) {
+			AssignmentGroupSettings settings, SchoolPeople people, AuditLog audit, RateLimiter limiter, Clock clock, GradebookFlow gradebook) {
+		this.gradebook = gradebook;
 		this.jdbc = jdbc;
 		this.access = access;
 		this.assignments = assignments;
@@ -172,6 +176,7 @@ public class AssignmentGroupService {
 		int added = 0;
 		int removed = 0;
 		if (r.memberIds() != null) {
+			Map<UUID, BigDecimal> marksBefore = this.gradebook.groupMarks(a.id());
 			Set<UUID> current = new LinkedHashSet<>(memberIds(group.id()));
 			Set<UUID> wanted = members(a, group.id(), r.memberIds(), current);
 			boolean afterHandIn = handedIn(group.id());
@@ -191,6 +196,7 @@ public class AssignmentGroupService {
 					added++;
 				}
 			}
+			this.gradebook.groupsChanged(user.userId(), a.id(), marksBefore);
 		}
 		this.audit.record(AuditEntry.of("assignment.group.update", AuditOutcome.SUCCESS)
 			.target("assignment_group", group.id())
@@ -223,7 +229,9 @@ public class AssignmentGroupService {
 			.update();
 		int members = memberIds(group.id()).size();
 		history(a, group.id(), null, GroupAction.GROUP_DELETED, false, user);
+		Map<UUID, BigDecimal> marksBefore = this.gradebook.groupMarks(a.id());
 		this.jdbc.sql("delete from assignment_groups where id = :id").param("id", group.id()).update();
+		this.gradebook.groupsChanged(user.userId(), a.id(), marksBefore);
 		this.audit.record(AuditEntry.of("assignment.group.delete", AuditOutcome.SUCCESS)
 			.target("assignment_group", group.id())
 			.school(schoolId)
@@ -271,6 +279,11 @@ public class AssignmentGroupService {
 				.param("score", adjustment.getValue())
 				.update();
 		}
+		// every member, not only what changed: saving a group's mark again brings the gradebook back to it
+		this.gradebook.changed(user.userId(), a.id(), members.stream()
+			.sorted()
+			.map((student) -> AssignmentGradeChange.score(student, adjustments.getOrDefault(student, score)))
+			.toList());
 		this.audit.record(AuditEntry.of("assignment.group.mark", AuditOutcome.SUCCESS)
 			.target("assignment_group", group.id())
 			.school(schoolId)
@@ -286,10 +299,12 @@ public class AssignmentGroupService {
 		requireMarkable(a);
 		AdvisoryLocks.acquire(this.jdbc, "assignment-groups:" + a.id());
 		GroupRow group = requireGroup(a.id(), groupId);
+		Map<UUID, BigDecimal> marksBefore = this.gradebook.groupMarks(a.id());
 		int gone = this.jdbc.sql("delete from assignment_group_marks where group_id = :g").param("g", group.id()).update();
 		if (gone == 0) {
 			throw ApiException.notFound("assignments.mark_not_found");
 		}
+		this.gradebook.groupsChanged(user.userId(), a.id(), marksBefore);
 		this.audit.record(AuditEntry.of("assignment.group.unmark", AuditOutcome.SUCCESS)
 			.target("assignment_group", group.id())
 			.school(schoolId)

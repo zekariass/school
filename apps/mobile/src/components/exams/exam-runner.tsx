@@ -19,9 +19,11 @@ import {
   endAfterRefusal,
   endOfSession,
   firstNumberOfPage,
+  followSchool,
   hasUnsaved,
   minutesLeft,
   pagesHolding,
+  schoolAnswers,
   segmentsFor,
   serverNowMs,
   type ExamEndReason,
@@ -31,7 +33,7 @@ import { SignalOutbox, connectionSignal, focusSignal } from '@/lib/exams/signals
 import type { ExamPage, ExamSession } from '@/lib/exams/types';
 import { useIsOnline } from '@/lib/moderation/queries';
 import { draftFrom, entryFor, isAnswered, type AnswerDraft } from '@/lib/quizzes/answers';
-import { clockFrom, formatRemaining, newerClock, remainingMs, warningFor, type ServerClock } from '@/lib/quizzes/clock';
+import { advanceClock, clockFrom, formatRemaining, remainingMs, warningFor, type ServerClock } from '@/lib/quizzes/clock';
 import { isOfflineError } from '@/lib/quizzes/errors';
 import { QuestionInput } from '@/components/quizzes/question-input';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -76,7 +78,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
   // The last trouble of saving, kept until a save succeeds: a screen reader hears it once, not at every retry or save.
   const [trouble, setTrouble] = useState<{ status: SaveStatus; message?: string | undefined } | null>(null);
   const [replacedNotice, setReplacedNotice] = useState(false);
-  const [savedClock, setSavedClock] = useState<ServerClock | null>(null);
+  const [clock, setClock] = useState<ServerClock>(() => clockFrom(session, receivedAt));
   const [now, setNow] = useState(() => performance.now());
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -97,8 +99,16 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
   /** A hand in got no definitive answer: it may have arrived. */
   const handInTried = useRef(false);
   const asking = useRef(false);
+  /** How often an answer typed here has given way to the school's copy after a save. */
+  const timesReplaced = useRef(0);
   /** The time is nearly or entirely over: nothing may wait for a retry any more. */
   const urgent = useRef(false);
+
+  /** Every answer of the API brings its time and the deadline; the countdown never gains time from a slow one. */
+  const syncClock = useCallback((value: { serverTime: string; deadlineAt?: string | undefined }) => {
+    const next = clockFrom({ serverTime: value.serverTime, ...(value.deadlineAt ? { deadlineAt: value.deadlineAt } : {}) }, performance.now());
+    setClock((previous) => advanceClock(previous, next));
+  }, []);
 
   const finish = useCallback(
     (end: ExamEnd) => {
@@ -149,11 +159,21 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
           if (status === 'retrying' || status === 'failed' || status === 'device') setTrouble({ status, message });
           else if (status === 'saved' || status === 'idle') setTrouble(null);
         },
-        onSaved: (saved) => setSavedClock(clockFrom({ serverTime: saved.serverTime, ...(saved.deadlineAt ? { deadlineAt: saved.deadlineAt } : {}) }, performance.now())),
+        onSaved: (saved) => syncClock(saved),
         onClosed: (unavailable) => attemptOver(unavailable),
         onDeviceChanged: () => {
           generation.current += 1;
           setHeld((previous) => previous ?? {});
+        },
+        read: async (questionIds) =>
+          schoolAnswers(await Promise.all(pagesHolding(pagesRef.current, questionIds).map((index) => fetchExamPage(schoolId, sittingId, deviceKey, index)))),
+        onChecked: (school, replaced) => {
+          const types = new Map(Object.values(pagesRef.current).flatMap((loaded) => loaded.questions.map((question) => [question.id, question.type] as const)));
+          setDrafts((previous) => followSchool(previous, types, school));
+          if (replaced.length > 0) {
+            timesReplaced.current += 1;
+            setReplacedNotice(true);
+          }
         },
       }),
   );
@@ -168,8 +188,6 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
       }),
   );
 
-  const fromSession = clockFrom(session, receivedAt);
-  const clock = savedClock ? newerClock(fromSession, savedClock) : fromSession;
   clockRef.current = clock;
   const left = remainingMs(clock, Math.max(now, clock.at));
   const timeUp = left === 0;
@@ -231,7 +249,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
       (loaded) => {
         if (ended.current || started !== generation.current) return;
         showPage(page, loaded);
-        setSavedClock(clockFrom({ serverTime: loaded.serverTime, ...(loaded.deadlineAt ? { deadlineAt: loaded.deadlineAt } : {}) }, performance.now()));
+        syncClock(loaded);
       },
       (failure: unknown) => {
         if (started !== generation.current) return;
@@ -240,7 +258,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
         else setPageError({ page, error: failure });
       },
     );
-  }, [page, held, retry, schoolId, sittingId, deviceKey, showPage, attemptOver, holdAttempt]);
+  }, [page, held, retry, schoolId, sittingId, deviceKey, showPage, syncClock, attemptOver, holdAttempt]);
 
   // --- the clock, the saving, the signals --------------------------------------------------------------------------------
 
@@ -250,14 +268,14 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
     if (ended.current) return;
     const started = generation.current;
     fetchExamPage(schoolId, sittingId, deviceKey, pageRef.current).then(
-      (loaded) => setSavedClock(clockFrom({ serverTime: loaded.serverTime, ...(loaded.deadlineAt ? { deadlineAt: loaded.deadlineAt } : {}) }, performance.now())),
+      (loaded) => syncClock(loaded),
       (failure: unknown) => {
         if (started !== generation.current) return;
         if (isAttemptClosed(failure) || isExamGone(failure)) attemptOver(isExamGone(failure));
         else if (isDeviceChanged(failure)) holdAttempt(problemOf(failure)?.detail);
       },
     );
-  }, [schoolId, sittingId, deviceKey, attemptOver, holdAttempt]);
+  }, [schoolId, sittingId, deviceKey, syncClock, attemptOver, holdAttempt]);
 
   useEffect(() => {
     void activateKeepAwakeAsync('exam');
@@ -326,7 +344,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
         await autosave.flush({ now: true });
         if (ended.current) return;
         const loaded = await fetchExamPage(schoolId, sittingId, deviceKey, page);
-        setSavedClock(clockFrom({ serverTime: loaded.serverTime, ...(loaded.deadlineAt ? { deadlineAt: loaded.deadlineAt } : {}) }, performance.now()));
+        syncClock(loaded);
       } catch (failure) {
         if (started !== generation.current) return;
         if (isAttemptClosed(failure) || isExamGone(failure)) attemptOver(isExamGone(failure));
@@ -338,7 +356,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
     void probe();
     const timer = setInterval(() => void probe(), ENDING_POLL_MS);
     return () => clearInterval(timer);
-  }, [timeUp, held, autosave, schoolId, sittingId, deviceKey, page, attemptOver, holdAttempt]);
+  }, [timeUp, held, autosave, schoolId, sittingId, deviceKey, page, syncClock, attemptOver, holdAttempt]);
 
   // --- leaving -----------------------------------------------------------------------------------------------------------
 
@@ -374,6 +392,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
     // From here the hand in alone says how the attempt ended: a save refused as "closed" meanwhile is not a verdict.
     submittingRef.current = true;
     let handing = false;
+    const replacedBefore = timesReplaced.current;
     try {
       // A saver that found the attempt closed has nothing to send: the hand in below asks the API what happened.
       if (!savedOnly && !(await autosave.flush({ now: true })) && !autosave.isClosed()) {
@@ -382,6 +401,11 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
           { text: t('common.cancel'), style: 'cancel' },
           { text: t('family.quizzes.attempt.submitSaved'), style: 'destructive', onPress: () => void handIn(true) },
         ]);
+        return;
+      }
+      // An answer has just given way to the school's copy: the student looks first, and hands in again.
+      if (timesReplaced.current !== replacedBefore) {
+        Alert.alert(t('mobile.exams.run.keptOther'));
         return;
       }
       autosave.hold();
@@ -482,19 +506,14 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
               autosave.hold();
               await autosave.settle();
               const restarted = await startExam(schoolId, sittingId, deviceKey, code);
-              setSavedClock(clockFrom(restarted, performance.now()));
+              syncClock(restarted);
               // The other device may have answered meanwhile: look at the school's answers before sending any of ours. A read
               // that fails leaves everything held here, and the student tries again.
               const again: [number, ExamPage][] = [];
               for (const index of pagesHolding(pagesRef.current, autosave.unsavedQuestionIds())) {
                 again.push([index, await fetchExamPage(schoolId, sittingId, deviceKey, index)]);
               }
-              const school = new Map(
-                again.flatMap(([, loaded]) => {
-                  const saved = new Map(loaded.answers.map((entry) => [entry.questionId, entry.answer]));
-                  return loaded.questions.map((question) => [question.id, saved.get(question.id)] as const);
-                }),
-              );
+              const school = schoolAnswers(again.map(([, loaded]) => loaded));
               generation.current += 1;
               const replaced = autosave.reopen(restarted.lastSequence, school);
               const kept = new Set(autosave.unsavedQuestionIds());

@@ -10,6 +10,8 @@ export const invoicesKey = (studentId: string | null) => [FEES_ROOT, 'invoices',
 export const invoiceKey = (invoiceId: string) => [FEES_ROOT, 'invoice', invoiceId] as const;
 export const receiptsKey = (studentId: string | null) => [FEES_ROOT, 'receipts', studentId ?? 'all'] as const;
 export const receiptKey = (receiptId: string) => [FEES_ROOT, 'receipt', receiptId] as const;
+/** The credit held for a child (or every child) and its movements. */
+export const creditsKey = (studentId: string | null) => [FEES_ROOT, 'credits', studentId ?? 'all'] as const;
 /** One cheap read: does this child (or any child) have an invoice at all? Entry points show only after it answered yes. */
 export const probeKey = (studentId: string | null) => [FEES_ROOT, 'probe', studentId ?? 'any'] as const;
 /** The payment as the server stores it (no provider call). */

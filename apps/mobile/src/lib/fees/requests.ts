@@ -3,7 +3,7 @@ import { request, unwrap } from '@/lib/api-error';
 
 import { withoutLink, type Payable } from './checkout';
 import { FEES_PAGE_SIZE } from './keys';
-import type { ChildBalance, Invoice, InvoicePage, Payment, PaymentStatusView, Receipt, ReceiptPage } from './types';
+import type { ChildBalance, Credit, Invoice, InvoicePage, Payment, PaymentStatusView, Receipt, ReceiptPage } from './types';
 
 /**
  * One call per endpoint of the family fees and the payment core, typed from the generated client. Only the start of a payment
@@ -28,6 +28,10 @@ export const fetchReceipts = (studentId: string | null, cursor?: string, limit?:
 
 export const fetchReceipt = (receiptId: string): Promise<Receipt> =>
   request(async () => unwrap(await api.GET('/api/v1/me/fees/receipts/{receiptId}', { params: { path: { receiptId } } })));
+
+/** The credit held for the caller's children, per school and currency, with its latest movements (at most 100 each). */
+export const fetchCredits = (studentId: string | null): Promise<Credit[]> =>
+  request(async () => unwrap(await api.GET('/api/v1/me/fees/credits', { params: { query: studentId ? { studentId } : {} } })));
 
 // --- paying ----------------------------------------------------------------------------------------------------------------
 

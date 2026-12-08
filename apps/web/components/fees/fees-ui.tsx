@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { errorMessage, hasProblemCode } from "@/lib/console/errors";
 import { canReadFees } from "@/lib/fees/access";
 import { formatMoney } from "@/lib/fees/money";
-import { FEES_GC_MS, fetchFeesAvailable, fk, type InvoiceStatus, type ManualPaymentStatus, type ReceiptStatus } from "@/lib/fees/queries";
+import { FEES_GC_MS, fetchFeesAvailable, fk, type CreditStatus, type InvoiceStatus, type ManualPaymentStatus, type ReceiptStatus } from "@/lib/fees/queries";
 import { invoiceTone, type Tone } from "@/lib/fees/view";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
@@ -135,4 +135,10 @@ export function PaymentStatusBadge({ status }: { status: ManualPaymentStatus }) 
 export function ReceiptStatusBadge({ status }: { status: ReceiptStatus }) {
   const tReceipt = useTranslations("school.fees.receiptStatus");
   return <ToneBadge tone={status === "ISSUED" ? "good" : "warn"}>{tReceipt(status)}</ToneBadge>;
+}
+
+/** A use or a return of credit in words; waiting is tinted as "do something". */
+export function CreditStatusBadge({ status }: { status: CreditStatus }) {
+  const tCredit = useTranslations("school.fees.creditStatus");
+  return <ToneBadge tone={status === "APPLIED" || status === "VERIFIED" ? "good" : status === "PENDING" ? "warn" : "neutral"}>{tCredit(status)}</ToneBadge>;
 }
