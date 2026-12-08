@@ -14,7 +14,7 @@ export default function PaymentScreen() {
   const { paymentId, invoiceId } = useLocalSearchParams<{ paymentId: string; invoiceId?: string }>();
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[4] }}>
-      {isUuid(paymentId) ? <PaymentStatus paymentId={paymentId} invoiceId={isUuid(invoiceId) ? invoiceId : null} /> : <Unknown />}
+      {isUuid(paymentId) ? <PaymentStatus key={paymentId} paymentId={paymentId} invoiceId={isUuid(invoiceId) ? invoiceId : null} /> : <Unknown />}
     </Screen>
   );
 }

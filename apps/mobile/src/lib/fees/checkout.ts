@@ -80,7 +80,10 @@ export function shouldConfirmOnForeground(outcome: Outcome | null, lastAskedAt: 
   return lastAskedAt === null || now - lastAskedAt >= CONFIRM_MIN_GAP_MS;
 }
 
-/** Whether the stored payment is still worth reading again (a settled one never changes by itself). */
-export function keepPolling(payment: Pick<Payment, 'status' | 'needsReview'> | undefined, reads: number): boolean {
-  return !!payment && outcomeOf(payment) === 'pending' && reads < MAX_POLLS;
+/**
+ * Whether the stored payment is still worth reading again (a settled one never changes by itself). Failed reads count against the
+ * bound like successful ones, so a server or connection that keeps failing is not asked for ever.
+ */
+export function keepPolling(payment: Pick<Payment, 'status' | 'needsReview'> | undefined, reads: number, failures = 0): boolean {
+  return !!payment && outcomeOf(payment) === 'pending' && reads + failures < MAX_POLLS;
 }

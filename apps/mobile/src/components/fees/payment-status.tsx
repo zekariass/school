@@ -1,17 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { ActivityIndicator, AppState, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useAnnounce } from '@/lib/a11y/use-announce';
 import { ApiRequestError } from '@/lib/api-error';
+import { lastAskedAt, noteAsked } from '@/lib/fees/asked';
 import { isSettled, outcomeOf, shouldConfirmOnForeground, type Outcome } from '@/lib/fees/checkout';
 import { confirmKey } from '@/lib/fees/keys';
 import { isPaymentGone, needsConnection } from '@/lib/fees/model';
 import { forgetPendingPayment } from '@/lib/fees/pending';
 import { useRefreshFees, useStoredPayment } from '@/lib/fees/queries';
+import { markPaid } from '@/lib/fees/receipt-watch';
 import { confirmPayment } from '@/lib/fees/requests';
 import type { PaymentStatusView } from '@/lib/fees/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -41,13 +43,13 @@ export function PaymentStatus({ paymentId, invoiceId }: { paymentId: string; inv
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
   const refreshFees = useRefreshFees();
-  const lastAsked = useRef<number | null>(null);
 
-  // The server asks the provider once on arrival; `ask` repeats it on request and when the app returns to the foreground.
+  // The server asks the provider once on arrival, again on request and when the app returns to the foreground. When each payment
+  // was last asked about is kept for the whole app (`asked.ts`), and a running ask is joined, never started a second time.
   const asked = useQuery({
     queryKey: confirmKey(paymentId),
     queryFn: () => {
-      lastAsked.current = Date.now();
+      noteAsked(paymentId, Date.now());
       return confirmPayment(paymentId);
     },
     retry: false,
@@ -67,25 +69,26 @@ export function PaymentStatus({ paymentId, invoiceId }: { paymentId: string; inv
 
   // Coming back from the provider's page (a custom tab gives no "closed" signal on Android).
   const outcomeNow = useRef<Outcome | null>(null);
-  const fetching = useRef(false);
-  const isFetching = asked.isFetching;
   useEffect(() => {
     outcomeNow.current = outcome;
-    fetching.current = isFetching;
-  }, [outcome, isFetching]);
+  }, [outcome]);
   const refetchAsked = asked.refetch;
+  const askAgain = useCallback(() => void refetchAsked({ cancelRefetch: false }), [refetchAsked]);
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (next) => {
-      if (next === 'active' && !fetching.current && shouldConfirmOnForeground(outcomeNow.current, lastAsked.current, Date.now())) void refetchAsked();
+      if (next === 'active' && shouldConfirmOnForeground(outcomeNow.current, lastAskedAt(paymentId), Date.now())) askAgain();
     });
     return () => subscription.remove();
-  }, [refetchAsked]);
+  }, [askAgain, paymentId]);
 
   useEffect(() => {
     // A settled payment is forgotten. One that is still open, or that a person has to check, stays reachable from its invoice.
     if (gone || (outcome !== null && isSettled(outcome))) forgetPendingPayment(paymentId);
-    // The invoices and receipts changed: read them again when the person goes to them.
-    if (outcome === 'succeeded') void refreshFees();
+    // The invoices and receipts change: read them again, and offer no "Pay" for this invoice until the ledger caught up.
+    if (outcome === 'succeeded') {
+      markPaid(paymentId);
+      void refreshFees();
+    }
   }, [gone, outcome, paymentId, refreshFees]);
 
   const announcement = outcome ? t(`family.fees.paymentReturn.${outcome}.title`) : gone ? t('family.fees.paymentReturn.unknown.title') : null;
@@ -118,7 +121,7 @@ export function PaymentStatus({ paymentId, invoiceId }: { paymentId: string; inv
             fallbackBody={t('family.fees.paymentReturn.loadFailed')}
           />
         )}
-        <Button label={t('family.fees.paymentReturn.checkAgain')} loading={asked.isFetching} onPress={() => void asked.refetch()} />
+        <Button label={t('family.fees.paymentReturn.checkAgain')} loading={asked.isFetching} onPress={askAgain} />
         <Links onInvoice={toInvoice} onReceipts={toReceipts} />
       </View>
     );
@@ -130,7 +133,7 @@ export function PaymentStatus({ paymentId, invoiceId }: { paymentId: string; inv
       outcome={outcome}
       error={asked.isError ? asked.error : null}
       checking={asked.isFetching}
-      onCheck={() => void asked.refetch()}
+      onCheck={askAgain}
       onInvoice={toInvoice}
       onReceipts={toReceipts}
     />

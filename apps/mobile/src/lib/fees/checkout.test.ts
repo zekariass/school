@@ -115,6 +115,11 @@ describe('keepPolling', () => {
     expect(keepPolling({ status: 'PENDING' }, MAX_POLLS - 1)).toBe(true);
     expect(keepPolling({ status: 'PENDING' }, MAX_POLLS)).toBe(false);
   });
+  it('counts failed reads against the same bound, so a failing server is not asked for ever', () => {
+    expect(keepPolling({ status: 'PENDING' }, 1, MAX_POLLS - 2)).toBe(true);
+    expect(keepPolling({ status: 'PENDING' }, 1, MAX_POLLS - 1)).toBe(false);
+    expect(keepPolling({ status: 'PENDING' }, 0, MAX_POLLS)).toBe(false);
+  });
   it('stops at any settled status and before anything was read', () => {
     expect(keepPolling({ status: 'SUCCEEDED' }, 0)).toBe(false);
     expect(keepPolling({ status: 'FAILED' }, 0)).toBe(false);

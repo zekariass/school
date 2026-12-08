@@ -23,13 +23,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           autoVerify: true,
           // Any language segment: the web serves the page under each language the apps ship (`@school/i18n`), and
           // `+native-intent` only accepts a path that really is an invitation link.
-          data: [
-            { scheme: 'https', host, pathPattern: '/.*/invite/.*' },
-            // Where a payment provider sends the payer back (`SCHOOL_PAYMENTS_RETURN_URL`, with or without a language segment):
-            // `+native-intent` turns it into the payment status screen and drops everything the provider appended.
-            { scheme: 'https', host, pathPattern: '/payments/return.*' },
-            { scheme: 'https', host, pathPattern: '/.*/payments/return.*' },
-          ],
+          data: [{ scheme: 'https', host, pathPattern: '/.*/invite/.*' }],
           category: ['BROWSABLE', 'DEFAULT'],
         },
       ],

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { formatMoney } from '@/lib/fees/money';
+import { useCurrencyUnits } from '@/lib/fees/queries';
 import type { InvoiceStatus } from '@/lib/fees/types';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -12,7 +13,8 @@ import { Button, EmptyState, Text } from '../ui';
 /** An amount of the API (minor units and the currency's code) in the language of the app. */
 export function useMoney() {
   const { locale } = usePreferences();
-  return useCallback((minor: number, currency: string) => formatMoney(minor, currency, locale), [locale]);
+  const units = useCurrencyUnits();
+  return useCallback((minor: number, currency: string) => formatMoney(minor, currency, locale, units), [locale, units]);
 }
 
 /** The status of an invoice as a small pill: the word carries the meaning, the colour only helps. */

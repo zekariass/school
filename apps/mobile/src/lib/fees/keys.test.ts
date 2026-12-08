@@ -7,6 +7,7 @@ import {
   FEES_PAGE_SIZE,
   balancesKey,
   confirmKey,
+  currencyUnitsKey,
   invoiceKey,
   invoicesKey,
   isPersistableFeesQuery,
@@ -15,6 +16,7 @@ import {
   paymentKey,
   probeKey,
   receiptKey,
+  receiptWatchKey,
   receiptsKey,
 } from './keys';
 
@@ -48,6 +50,13 @@ describe('refreshing the fees', () => {
   });
   it('keeps the confirmation out of the persisted cache too', () => {
     expect(isPersistableQuery(confirmKey('p'))).toBe(false);
+  });
+  it('keeps the receipts watched after a payment private and refreshable', () => {
+    expect(isPersistableQuery(receiptWatchKey('s'))).toBe(false);
+    expect(isRefreshableFeesQuery(receiptWatchKey('s'))).toBe(true);
+  });
+  it('treats the currency decimals as public reference data, outside the private root', () => {
+    expect(currencyUnitsKey[0]).not.toBe('fees');
   });
 });
 

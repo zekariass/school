@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { currencyDigits, formatMoney, minorToDecimalText } from './money';
+import { currencyDigits, currencyUnits, formatMoney, minorToDecimalText } from './money';
 
 describe('minorToDecimalText', () => {
   it('writes the API number with the currency decimals, cut from the digits', () => {
@@ -20,6 +20,27 @@ describe('minorToDecimalText', () => {
   });
   it('falls back to two decimals for a code the runtime does not know', () => {
     expect(currencyDigits('ZZZ9')).toBe(2);
+  });
+});
+
+describe('the platform’s minor units', () => {
+  const countries = [
+    { currency: { code: 'USD', minorUnits: 2 } },
+    { currency: { code: 'JPY', minorUnits: 2 } },
+    { currency: { code: 'ZZZ', minorUnits: 3 } },
+    { currency: { code: 'BAD', minorUnits: -1 } },
+  ];
+  it('are taken from the enabled countries, ignoring a figure that cannot be one', () => {
+    expect(currencyUnits(countries)).toEqual({ USD: 2, JPY: 2, ZZZ: 3 });
+    expect(currencyUnits(undefined)).toEqual({});
+  });
+  it('win over the runtime when the code matches, and the runtime answers for a code the platform does not list', () => {
+    const units = currencyUnits(countries);
+    expect(currencyDigits('JPY', units)).toBe(2);
+    expect(minorToDecimalText(1500, 'JPY', units)).toBe('15.00');
+    expect(minorToDecimalText(1500, 'ZZZ', units)).toBe('1.500');
+    expect(currencyDigits('KWD', units)).toBe(3);
+    expect(formatMoney(1500, 'JPY', 'en', units)).toContain('15.00');
   });
 });
 

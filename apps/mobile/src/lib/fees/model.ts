@@ -1,5 +1,6 @@
 import { ApiRequestError } from '@/lib/api-error';
 
+import { IN_PROGRESS_CODE } from './pay-key';
 import type { ChildBalance, Installment, Invoice, InvoiceStatus, InvoiceSummary, Receipt } from './types';
 
 /**
@@ -113,6 +114,8 @@ export const isVoided = (receipt: Pick<Receipt, 'status'>): boolean => receipt.s
 // --- starting a payment -------------------------------------------------------------------------------------------------------
 
 export type StartFailure =
+  /** The server is still carrying out the same request (409 `idempotency.in_progress`): press again in a moment. */
+  | { kind: 'starting' }
   /** The call never got an answer: whether the payment started is not known (a retry with the same key is safe). */
   | { kind: 'unknown' }
   /** Paying is not switched on for this school, or this payable cannot be paid (404 `payment.payable_not_found`). */
@@ -127,6 +130,7 @@ export type StartFailure =
 export function startFailure(error: unknown): StartFailure {
   if (!(error instanceof ApiRequestError)) return { kind: 'generic' };
   if (needsConnection(error)) return { kind: 'unknown' };
+  if (error.problem?.code === IN_PROGRESS_CODE) return { kind: 'starting' };
   if (isPayNotAvailable(error)) return { kind: 'notAvailable', detail: error.problem?.detail };
   if (error.status === 429 && error.retryAfterSeconds) return { kind: 'wait', seconds: error.retryAfterSeconds };
   const detail = error.problem?.detail;

@@ -28,7 +28,16 @@ describe('the Idempotency-Key of starting a payment', () => {
     }
   });
 
-  it('is dropped after any answer: a success, a refusal, a conflict, a rate limit', () => {
+  it('is kept while the server says the same request is still running (409 idempotency.in_progress)', () => {
+    const next = counter();
+    takePayKey(invoice, next);
+    settlePayKey(invoice, { ok: false, status: 409, code: 'idempotency.in_progress' });
+    expect(takePayKey(invoice, next)).toBe('key-1');
+    settlePayKey(invoice, { ok: false, status: 409, code: 'payment.in_progress' });
+    expect(takePayKey(invoice, next)).toBe('key-2');
+  });
+
+  it('is dropped after any other answer: a success, a refusal, a conflict, a rate limit', () => {
     const next = counter();
     let expected = 0;
     for (const result of [{ ok: true } as const, ...[400, 404, 409, 422, 429].map((status) => ({ ok: false as const, status }))]) {

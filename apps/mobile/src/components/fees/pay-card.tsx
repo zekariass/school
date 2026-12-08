@@ -1,14 +1,17 @@
+import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useAnnounce } from '@/lib/a11y/use-announce';
 import type { Payable } from '@/lib/fees/checkout';
+import { invoiceKey } from '@/lib/fees/keys';
 import { canOfferPay, invoiceTakesPayment, payableInstallments, startFailure } from '@/lib/fees/model';
 import { pendingFor } from '@/lib/fees/pending';
-import { usePendingPayment, useRefreshFees } from '@/lib/fees/queries';
+import { useAwaitingReceipt, usePendingPayment, useRefreshFees, useWatchedReceipts } from '@/lib/fees/queries';
+import { clearAwaiting, invoiceMoved, receiptAppeared } from '@/lib/fees/receipt-watch';
 import type { Invoice } from '@/lib/fees/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
@@ -17,25 +20,63 @@ import { Button, Card, Sheet, Text } from '../ui';
 import { useMoney } from './fee-ui';
 import { usePayFlow, type PayState } from './use-pay-flow';
 
-type Choice = Payable & { description: string };
-
 /**
  * Paying an invoice in the app. "Pay securely" is offered only when the API says this guardian can pay (`canPay`) and the invoice
  * still asks for money; the amount is the invoice's, decided by the server, never sent from here. The payer confirms, the server
  * opens a checkout at the payment provider and the app opens the `https` address the API returned in the in-app browser. Nothing
- * on this card ever says a payment succeeded: that is the status screen's job, from what the server confirmed.
+ * on this card ever says a payment succeeded from the device: that is the status screen's job, from what the server confirmed.
+ * After such a success the card offers no "Pay" until the invoice moved or its receipt appeared (`receipt-watch`).
  */
 export function PayCard({ invoice }: { invoice: Invoice }) {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
   const money = useMoney();
-  const [choice, setChoice] = useState<Choice | null>(null);
+  const client = useQueryClient();
+  const refreshFees = useRefreshFees();
+  const [choice, setChoice] = useState<Payable | null>(null);
   const pending = pendingFor(invoice.id, usePendingPayment());
+  const marker = useAwaitingReceipt(invoice.id);
+  const moved = !!marker && invoiceMoved(marker, invoice);
+  const receipts = useWatchedReceipts(invoice.studentId, !!marker && !moved);
+  const receipted = !!marker && receiptAppeared(marker, receipts.data);
 
+  useEffect(() => {
+    if (moved) clearAwaiting(invoice.id);
+    else if (receipted) {
+      // The receipt is there: read the invoice as it is now before anything is offered again.
+      void client
+        .refetchQueries({ queryKey: invoiceKey(invoice.id), exact: true }, { throwOnError: true })
+        .then(() => clearAwaiting(invoice.id))
+        .catch(() => undefined);
+    }
+  }, [moved, receipted, invoice.id, client]);
+
+  if (marker && !moved) {
+    return (
+      <Card accessibilityRole="alert">
+        <Text variant="heading">{t('mobile.fees.pay.paidWaiting')}</Text>
+        <Button variant="ghost" label={t('family.fees.paymentReturn.checkAgain')} onPress={() => void refreshFees()} />
+      </Card>
+    );
+  }
   if (!invoiceTakesPayment(invoice.status) || invoice.balanceMinor <= 0) return null;
   if (!canOfferPay(invoice) && !pending) return null;
   const instalments = payableInstallments(invoice);
   const balance = money(invoice.balanceMinor, invoice.currencyCode);
+
+  // The confirmation opens on a fresh read of the invoice: what it says, and what is offered, is what the server says now.
+  const ask = (next: Payable) => {
+    setChoice(next);
+    void client.refetchQueries({ queryKey: invoiceKey(invoice.id), exact: true });
+  };
+  const chosenInstalment = choice?.payableType === 'SCHOOL_INVOICE_INSTALLMENT' ? instalments.find((instalment) => instalment.id === choice.payableId) : undefined;
+  const description = !choice || !canOfferPay(invoice)
+    ? null
+    : choice.payableType === 'SCHOOL_INVOICE'
+      ? t('family.fees.pay.confirmInvoice', { number: invoice.number, amount: balance })
+      : chosenInstalment
+        ? t('family.fees.pay.confirmInstalment', { number: invoice.number, installment: chosenInstalment.number })
+        : null;
 
   return (
     <Card>
@@ -52,28 +93,13 @@ export function PayCard({ invoice }: { invoice: Invoice }) {
       {canOfferPay(invoice) ? (
         <>
           <Text variant="heading">{t('family.fees.pay.stillToPay', { amount: balance })}</Text>
-          <Button
-            label={t('mobile.fees.pay.button', { amount: balance })}
-            onPress={() =>
-              setChoice({
-                payableType: 'SCHOOL_INVOICE',
-                payableId: invoice.id,
-                description: t('family.fees.pay.confirmInvoice', { number: invoice.number, amount: balance }),
-              })
-            }
-          />
+          <Button label={t('mobile.fees.pay.button', { amount: balance })} onPress={() => ask({ payableType: 'SCHOOL_INVOICE', payableId: invoice.id })} />
           {instalments.map((instalment) => (
             <Button
               key={instalment.id}
               variant="ghost"
               label={t('family.fees.pay.instalmentButton', { number: instalment.number })}
-              onPress={() =>
-                setChoice({
-                  payableType: 'SCHOOL_INVOICE_INSTALLMENT',
-                  payableId: instalment.id,
-                  description: t('family.fees.pay.confirmInstalment', { number: invoice.number, installment: instalment.number }),
-                })
-              }
+              onPress={() => ask({ payableType: 'SCHOOL_INVOICE_INSTALLMENT', payableId: instalment.id })}
             />
           ))}
           <View style={{ flexDirection: 'row', gap: spacing[2], alignItems: 'flex-start' }}>
@@ -86,18 +112,19 @@ export function PayCard({ invoice }: { invoice: Invoice }) {
           </View>
         </>
       ) : null}
-      {choice ? <PaySheet key={choice.payableId} choice={choice} invoiceId={invoice.id} onClose={() => setChoice(null)} /> : null}
+      {choice && description ? <PaySheet key={choice.payableId} choice={choice} description={description} invoice={invoice} onClose={() => setChoice(null)} /> : null}
     </Card>
   );
 }
 
 /**
- * The confirmation before leaving the app. Its `Idempotency-Key` stays while the same request is retried (see `usePayFlow`) and
- * the server keeps one live attempt per invoice whatever the phone sends.
+ * The confirmation before leaving the app. Its `Idempotency-Key` stays while the same request is retried (`pay-key`) and the
+ * server keeps one live attempt per invoice whatever the phone sends.
  */
-function PaySheet({ choice, invoiceId, onClose }: { choice: Choice; invoiceId: string; onClose: () => void }) {
+function PaySheet({ choice, description, invoice, onClose }: { choice: Payable; description: string; invoice: Invoice; onClose: () => void }) {
   const t = useTranslations();
   const { spacing } = useAppTheme();
+  const invoiceId = invoice.id;
   const onStarted = useCallback(
     (paymentId: string) => {
       onClose();
@@ -105,8 +132,9 @@ function PaySheet({ choice, invoiceId, onClose }: { choice: Choice; invoiceId: s
     },
     [invoiceId, onClose],
   );
-  const flow = usePayFlow(invoiceId, onStarted);
+  const flow = usePayFlow(onStarted);
   const refreshFees = useRefreshFees();
+  const reading = useIsFetching({ queryKey: invoiceKey(invoiceId), exact: true }) > 0;
   const working = flow.state.kind === 'working';
   const message = useFailureText(flow.state);
   useAnnounce(message);
@@ -121,7 +149,7 @@ function PaySheet({ choice, invoiceId, onClose }: { choice: Choice; invoiceId: s
 
   return (
     <Sheet visible title={t('family.fees.pay.confirmTitle')} onClose={close}>
-      <Text>{choice.description}</Text>
+      <Text>{description}</Text>
       <Text tone="muted">{t('mobile.fees.pay.leaveNotice')}</Text>
       {message ? (
         <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ gap: spacing[2] }}>
@@ -130,8 +158,8 @@ function PaySheet({ choice, invoiceId, onClose }: { choice: Choice; invoiceId: s
       ) : null}
       <Button
         label={working ? t('family.fees.pay.opening') : t('family.fees.pay.continue')}
-        loading={working}
-        onPress={() => void flow.run({ payableType: choice.payableType, payableId: choice.payableId })}
+        loading={working || reading}
+        onPress={() => void flow.run(choice, { invoiceId, status: invoice.status, balanceMinor: invoice.balanceMinor })}
       />
       <Button variant="ghost" label={t('common.cancel')} disabled={working} onPress={close} />
     </Sheet>
@@ -141,10 +169,12 @@ function PaySheet({ choice, invoiceId, onClose }: { choice: Choice; invoiceId: s
 /** The sentence to show for a failed start (a hook, so that the translator is typed by the call, never passed around). */
 function useFailureText(state: PayState): string | null {
   const t = useTranslations();
-  if (state.kind === 'unsafe') return t('family.fees.pay.unsafeLink');
+  if (state.kind === 'unsafe') return t('mobile.fees.pay.unsafeLink');
   if (state.kind !== 'failed') return null;
   const failure = startFailure(state.error);
   switch (failure.kind) {
+    case 'starting':
+      return t('mobile.fees.pay.stillStarting');
     case 'unknown':
       return t('mobile.fees.pay.startUnknown');
     case 'notAvailable':

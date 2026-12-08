@@ -4,11 +4,12 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { getDataSaver } from '@/lib/data-saver/state';
 import { scaledInterval } from '@/lib/data-saver/rules';
 
-import { keepPolling, POLL_MS } from './checkout';
+import { keepPolling, MAX_POLLS, POLL_MS } from './checkout';
 import {
   FEES_GC_MS,
   FEES_ROOT,
   balancesKey,
+  currencyUnitsKey,
   invoiceKey,
   invoicesKey,
   isRefreshableFeesQuery,
@@ -16,11 +17,14 @@ import {
   paymentKey,
   probeKey,
   receiptKey,
+  receiptWatchKey,
   receiptsKey,
 } from './keys';
 import { flattenInvoices, flattenReceipts, isFeatureOff } from './model';
+import { currencyUnits } from './money';
 import { getPendingPayment, subscribePendingPayment } from './pending';
-import { fetchBalances, fetchInvoice, fetchInvoices, fetchPayment, fetchReceipt, fetchReceipts } from './requests';
+import { awaitingReceipt, subscribeReceiptWatch, type InvoiceAtStart } from './receipt-watch';
+import { fetchBalances, fetchCountries, fetchInvoice, fetchInvoices, fetchPayment, fetchReceipt, fetchReceipts } from './requests';
 import type { InvoicePage, ReceiptPage } from './types';
 
 /**
@@ -116,7 +120,8 @@ export function useStoredPayment(paymentId: string | undefined, enabled: boolean
     enabled: enabled && !!paymentId,
     queryFn: () => fetchPayment(paymentId!),
     retry: false,
-    refetchInterval: (query) => (keepPolling(query.state.data, query.state.dataUpdateCount) ? scaledInterval(POLL_MS, getDataSaver()) : false),
+    refetchInterval: (query) =>
+      keepPolling(query.state.data, query.state.dataUpdateCount, query.state.errorUpdateCount) ? scaledInterval(POLL_MS, getDataSaver()) : false,
     gcTime: 0,
     networkMode: 'online',
   });
@@ -125,6 +130,42 @@ export function useStoredPayment(paymentId: string | undefined, enabled: boolean
 /** The payment the app started and has not seen settled (two ids, memory only). */
 export function usePendingPayment() {
   return useSyncExternalStore(subscribePendingPayment, getPendingPayment, () => null);
+}
+
+/** The marker "paid, receipt on its way" of an invoice, if it has one. */
+export function useAwaitingReceipt(invoiceId: string): InvoiceAtStart | null {
+  return useSyncExternalStore(
+    subscribeReceiptWatch,
+    () => awaitingReceipt(invoiceId),
+    () => null,
+  );
+}
+
+/** The child's newest receipts, read every few seconds (a bounded number of times) while an invoice waits for one. */
+export function useWatchedReceipts(studentId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: receiptWatchKey(studentId),
+    enabled,
+    queryFn: async () => (await fetchReceipts(studentId, undefined, 5)).items,
+    retry: false,
+    refetchOnMount: 'always',
+    refetchInterval: (query) => (query.state.dataUpdateCount + query.state.errorUpdateCount < MAX_POLLS ? scaledInterval(POLL_MS, getDataSaver()) : false),
+    ...MEMORY,
+  });
+}
+
+/**
+ * The decimals of each currency as the platform lists them. Public reference data that changes with a release at most; until it is
+ * there (or for a code it does not list) the runtime's own knowledge of the code is used.
+ */
+export function useCurrencyUnits(): Record<string, number> | undefined {
+  const query = useQuery({
+    queryKey: currencyUnitsKey,
+    queryFn: async () => currencyUnits(await fetchCountries()),
+    staleTime: 24 * 60 * 60_000,
+    retry: 1,
+  });
+  return query.data;
 }
 
 /**

@@ -17,6 +17,11 @@ export const paymentKey = (paymentId: string) => [FEES_ROOT, 'payment', paymentI
 /** The server asking the provider about a payment (a call with an effect and a rate limit, not an ordinary read). */
 export const confirmKey = (paymentId: string) => [FEES_ROOT, 'confirm', paymentId] as const;
 
+/** The newest receipts of a child, read while an invoice waits for its receipt. */
+export const receiptWatchKey = (studentId: string) => [FEES_ROOT, 'receipt-watch', studentId] as const;
+/** The decimals of the currencies: public reference data, not part of the private root. */
+export const currencyUnitsKey = ['reference', 'currency-units'] as const;
+
 /**
  * Whether a query of the root may be refreshed with the lists and pages. The two payment queries may not: a "refresh the fees"
  * that reached them would ask the provider again (and, run from the status screen that caused it, again and again).

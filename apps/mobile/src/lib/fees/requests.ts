@@ -31,19 +31,28 @@ export const fetchReceipt = (receiptId: string): Promise<Receipt> =>
 
 // --- paying ----------------------------------------------------------------------------------------------------------------
 
+/** The header the server sets when it answers with the stored response of an earlier request that carried the same key. */
+export const REPLAYED_HEADER = 'Idempotent-Replayed';
+
 /**
  * Starts (or resumes) paying one payable. The amount comes from the invoice, never from here. The answer carries the checkout
- * link while the payment is open: the caller opens it once and drops it.
+ * link while the payment is open: the caller opens it once and drops it. `replayed`: the answer is a copy of an earlier one.
  */
-export const startPayment = (payable: Payable, idempotencyKey: string): Promise<Payment> =>
-  request(async () =>
-    unwrap(
-      await api.POST('/api/v1/payments', {
-        headers: { 'Idempotency-Key': idempotencyKey },
-        body: { payableType: payable.payableType, payableId: payable.payableId },
-      }),
-    ),
-  );
+export const startPayment = (payable: Payable, idempotencyKey: string): Promise<{ payment: Payment; replayed: boolean }> =>
+  request(async () => {
+    const result = await api.POST('/api/v1/payments', {
+      headers: { 'Idempotency-Key': idempotencyKey },
+      body: { payableType: payable.payableType, payableId: payable.payableId },
+    });
+    return { payment: unwrap(result), replayed: result.response.headers.get(REPLAYED_HEADER) === 'true' };
+  });
+
+/** The payment with its link while it is open: only for the pay flow, after a replayed answer. Never cached. */
+export const readPaymentForCheckout = (paymentId: string): Promise<Payment> =>
+  request(async () => unwrap(await api.GET('/api/v1/payments/{paymentId}', { params: { path: { paymentId } } })));
+
+/** The enabled countries, for the number of decimals of each currency (public facts, nothing about the caller). */
+export const fetchCountries = () => request(async () => unwrap(await api.GET('/api/v1/reference/countries')));
 
 /** The server asks the provider now and records the outcome (rate limited per payer). The answer's link is dropped. */
 export const confirmPayment = (paymentId: string): Promise<PaymentStatusView> =>

@@ -131,6 +131,9 @@ describe('startFailure: only the API words or the app generic ones', () => {
   it('says "we do not know" when nothing answered', () => {
     expect(startFailure(offline())).toEqual({ kind: 'unknown' });
   });
+  it('says the payment is still starting while the server runs the same request', () => {
+    expect(startFailure(problem(409, 'idempotency.in_progress', 'In progress'))).toEqual({ kind: 'starting' });
+  });
   it('says paying is not available with the API sentence', () => {
     expect(startFailure(problem(404, 'payment.payable_not_found', 'Not payable'))).toEqual({ kind: 'notAvailable', detail: 'Not payable' });
   });

@@ -84,11 +84,17 @@ describe('fees privacy and money rules', () => {
   it('opens a payment page only through the one guarded flow, only with the link of afterStart (https from the API), never from a route or a notification', () => {
     const openers = files.filter((file) => /openBrowserAsync|openAuthSessionAsync|Linking\.|WebBrowser/.test(code(file)));
     expect(openers.map(rel)).toEqual(['/components/fees/use-pay-flow.ts']);
-    const flow = code(join(SRC, 'components', 'fees', 'use-pay-flow.ts'));
+    const hook = code(join(SRC, 'components', 'fees', 'use-pay-flow.ts'));
+    expect(hook).toMatch(/open: \(url\) => WebBrowser\.openBrowserAsync\(url\)/);
+    expect(hook).not.toMatch(/checkoutUrl/);
+    // The link goes from the answer to the browser inside one call: only what afterStart accepted is opened.
+    const flow = code(join(SRC, 'lib', 'fees', 'pay-flow.ts'));
     expect(flow).toMatch(/afterStart\(payment\)/);
-    expect(flow).toMatch(/openBrowserAsync\(next\.url\)/);
-    // The link is a local variable of one call: never in state, a query, a ref, storage or a route.
+    expect(flow).toMatch(/deps\.open\(next\.url\)/);
     expect(flow).not.toMatch(/checkoutUrl/);
+    // The one read that keeps the link is used by the pay flow alone and never by a query.
+    const readers = files.filter((file) => /readPaymentForCheckout/.test(code(file)) && !/lib\/fees\/requests\.ts$/.test(file));
+    expect(readers.map(rel)).toEqual(['/components/fees/use-pay-flow.ts']);
     for (const file of files) expect(code(file), rel(file)).not.toMatch(/setQueryData\([^)]*(checkout|payment)/i);
   });
 
@@ -106,6 +112,15 @@ describe('fees privacy and money rules', () => {
     for (const file of files.filter((candidate) => candidate.endsWith('.tsx'))) expect(code(file), rel(file)).not.toMatch(/useGlobalSearchParams|Linking\.(getInitialURL|useURL|parse)|tx_ref|trxref|reference=/);
     const returned = code(join(SRC, 'app', 'fees', 'returned.tsx'));
     expect(returned).not.toMatch(/useLocalSearchParams/);
+  });
+
+  it('never claims that nothing was charged: the server never says so', () => {
+    const used = files.filter((file) => /family\.fees\.pay\.unsafeLink/.test(code(file)));
+    expect(used.map(rel)).toEqual([]);
+  });
+
+  it('leaves the provider return address to the web: the app claims no verified link for it', () => {
+    expect(text(join(SRC, '..', 'app.config.ts'))).not.toMatch(/payments\/return/);
   });
 
   it('computes no amount: no money field is ever part of an arithmetic expression', () => {
@@ -130,8 +145,7 @@ describe('fees privacy and money rules', () => {
     const session = text(join(SRC, 'lib', 'session', 'session-provider.tsx'));
     expect(session.match(/clearFeesMemory\(queryClient\)/g)).toHaveLength(2);
     const runtime = text(join(SRC, 'lib', 'fees', 'runtime.ts'));
-    expect(runtime).toMatch(/forgetPendingPayment\(\)/);
-    expect(runtime).toMatch(/clearPayKeys\(\)/);
+    for (const call of ['endFeesEpoch', 'clearPendingPayments', 'clearPayKeys', 'clearReceiptWatch', 'clearAsked']) expect(runtime).toMatch(new RegExp(`${call}\\(\\)`));
     expect(runtime).toMatch(/removeQueries\(\{ queryKey: \[FEES_ROOT\] \}\)/);
   });
 
