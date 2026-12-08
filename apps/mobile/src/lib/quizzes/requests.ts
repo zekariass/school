@@ -5,13 +5,13 @@ import { QUIZ_CARDS_PAGE_SIZE } from './keys';
 import type { PaperAttempt, QuizCardPage, Review, SaveRequest, SavedAnswers } from './types';
 
 /**
- * The student's own calls, and only those: nothing of the teacher's side (which carries answer keys) is ever asked from the
+ * The family calls (the student's own; a guardian reads the list and the review by naming the child), and only those: nothing of the teacher's side (which carries answer keys) is ever asked from the
  * phone. `fetchReview` is the one released read; the API refuses it until the answers are released.
  */
 
-export const fetchQuizCards = (schoolId: string, cursor?: string): Promise<QuizCardPage> =>
+export const fetchQuizCards = (schoolId: string, cursor?: string, studentId?: string): Promise<QuizCardPage> =>
   request(async () =>
-    unwrap(await api.GET('/api/v1/schools/{schoolId}/quizzes', { params: { path: { schoolId }, query: { limit: QUIZ_CARDS_PAGE_SIZE, ...(cursor ? { cursor } : {}) } } })),
+    unwrap(await api.GET('/api/v1/schools/{schoolId}/quizzes', { params: { path: { schoolId }, query: { limit: QUIZ_CARDS_PAGE_SIZE, ...(cursor ? { cursor } : {}), ...(studentId ? { studentId } : {}) } } })),
   );
 
 /** `clientOpId` makes a retry of the same start return the same attempt (no `Idempotency-Key`). */
@@ -29,6 +29,8 @@ export const saveAnswers = (schoolId: string, quizId: string, attemptId: string,
 export const submitAttempt = (schoolId: string, quizId: string, attemptId: string): Promise<PaperAttempt> =>
   request(async () => unwrap(await api.POST('/api/v1/schools/{schoolId}/quizzes/{quizId}/attempts/{attemptId}/submit', { params: { path: { schoolId, quizId, attemptId } } })));
 
-/** Every successful read is recorded by the API: asked only when the student opens the page. */
-export const fetchReview = (schoolId: string, quizId: string): Promise<Review> =>
-  request(async () => unwrap(await api.GET('/api/v1/schools/{schoolId}/quizzes/{quizId}/review', { params: { path: { schoolId, quizId } } })));
+/** Every successful read is recorded by the API: asked only when the page is opened. A guardian names the child. */
+export const fetchReview = (schoolId: string, quizId: string, studentId?: string): Promise<Review> =>
+  request(async () =>
+    unwrap(await api.GET('/api/v1/schools/{schoolId}/quizzes/{quizId}/review', { params: { path: { schoolId, quizId }, query: studentId ? { studentId } : {} } })),
+  );
