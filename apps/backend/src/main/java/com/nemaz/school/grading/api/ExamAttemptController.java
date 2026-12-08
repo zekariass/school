@@ -55,7 +55,7 @@ public class ExamAttemptController {
 
 	@PostMapping("/{sittingId}/start")
 	@Operation(operationId = "startExam",
-			summary = "Starts the caller's attempt or resumes it (no Idempotency-Key). The server computes the deadline. 409 exam.not_open_yet / exam.closed / exam.attempt_closed; 403 exam.access_code_invalid / exam.network_not_allowed; 429 exam.access_code_rate_limited")
+			summary = "Starts the caller's attempt or resumes it (no Idempotency-Key). The server computes the deadline. 409 exam.not_open_yet / exam.closed / exam.attempt_closed / exam.attempt_changed; 403 exam.access_code_invalid / exam.network_not_allowed; 429 exam.access_code_rate_limited")
 	public ExamSession start(@PathVariable UUID schoolId, @PathVariable UUID sittingId, @Valid @RequestBody ExamStartRequest r) {
 		return this.attempts.start(CurrentUser.require(), schoolId, sittingId, r);
 	}
@@ -69,20 +69,20 @@ public class ExamAttemptController {
 
 	@PutMapping("/{sittingId}/answers")
 	@Operation(operationId = "saveExamAnswers",
-			summary = "Saves answers (autosave; a passed sequence changes nothing). After the deadline the attempt ends with what was saved and this is 409 exam.attempt_closed. 409 exam.device_changed; 403 exam.network_not_allowed")
+			summary = "Saves answers (autosave; a passed sequence changes nothing). After the deadline the attempt ends with what was saved and this is 409 exam.attempt_closed. 409 exam.device_changed / exam.attempt_changed; 403 exam.network_not_allowed")
 	public ExamSaved save(@PathVariable UUID schoolId, @PathVariable UUID sittingId, @Valid @RequestBody ExamSaveRequest r) {
 		return this.attempts.save(CurrentUser.require(), schoolId, sittingId, r);
 	}
 
 	@PostMapping("/{sittingId}/submit")
-	@Operation(operationId = "submitExam", summary = "Hands the attempt in (idempotent). After the deadline it is 409 exam.attempt_closed. 409 exam.device_changed")
+	@Operation(operationId = "submitExam", summary = "Hands the attempt in (idempotent). After the deadline it is 409 exam.attempt_closed. 409 exam.device_changed / exam.attempt_changed")
 	public ExamSession submit(@PathVariable UUID schoolId, @PathVariable UUID sittingId, @Valid @RequestBody ExamSubmitRequest r) {
 		return this.attempts.submit(CurrentUser.require(), schoolId, sittingId, r);
 	}
 
 	@PostMapping("/{sittingId}/signals")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	@Operation(operationId = "reportExamSignals", summary = "What the exam screen noticed (focus, connection). Shown to the teacher; changes nothing. 409 exam.device_changed")
+	@Operation(operationId = "reportExamSignals", summary = "What the exam screen noticed (focus, connection). Shown to the teacher; changes nothing. 409 exam.device_changed / exam.attempt_changed")
 	public void signals(@PathVariable UUID schoolId, @PathVariable UUID sittingId, @Valid @RequestBody ExamSignalsRequest r) {
 		this.attempts.signals(CurrentUser.require(), schoolId, sittingId, r);
 	}

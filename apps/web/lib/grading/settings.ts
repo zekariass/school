@@ -7,6 +7,7 @@ const GRADING_SETTING_IDS = {
   "grading.rank.requires_all_subjects": "rankRequiresAllSubjects",
   "grading.rank.grade_enabled": "gradeRankEnabled",
   "grading.pass_percent": "passPercent",
+  "quizzes.bank.review_required": "bankReviewRequired",
 } as const;
 
 export type GradingSettingId = (typeof GRADING_SETTING_IDS)[keyof typeof GRADING_SETTING_IDS];

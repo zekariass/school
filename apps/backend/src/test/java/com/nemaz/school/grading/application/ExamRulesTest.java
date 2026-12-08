@@ -95,9 +95,9 @@ class ExamRulesTest {
 		assertThat(new BankModels.QuestionUpdateRequest(1, request).toString()).doesNotContain("CANARY");
 		assertThat(new BankModels.ImportRequest("CANARY").toString()).doesNotContain("CANARY");
 		assertThat(new ExamModels.AccessCode("CANARY").toString()).doesNotContain("CANARY");
-		assertThat(new ExamPaperModels.ExamStartRequest("CANARY-device-key-0000", "CANARY").toString()).doesNotContain("CANARY");
+		assertThat(new ExamPaperModels.ExamStartRequest("CANARY-device-key-0000", "CANARY", null).toString()).doesNotContain("CANARY");
 		List<Object> others = new ArrayList<>();
-		others.add(new ExamPaperModels.ExamSubmitRequest("CANARY-device-key-0000"));
+		others.add(new ExamPaperModels.ExamSubmitRequest("CANARY-device-key-0000", null));
 		others.add(new ExamPaperModels.ExamPageRequest("CANARY-device-key-0000", 0));
 		assertThat(others.toString()).doesNotContain("CANARY");
 	}
