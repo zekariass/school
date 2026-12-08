@@ -278,7 +278,7 @@ public final class FeeModels {
 
 	// --- what guardians see ---------------------------------------------------------------------------
 
-	@Schema(description = "An invoice of the guardian's child (no run, no discount reason)")
+	@Schema(description = "An invoice of the guardian's child (no run, no discount reason). canPay: the guardian's can_pay_fees flag, the school can take an online payment now, and no confirmed in-app payment of the invoice is still being settled")
 	public record GuardianInvoiceView(@NotNull UUID id, @NotNull String number, @NotNull UUID schoolId, @NotNull String schoolName,
 			@NotNull UUID studentId, @NotNull String studentName, @NotNull String currencyCode, @NotNull LocalDate issueDate,
 			@NotNull LocalDate dueDate, @NotNull long subtotalMinor, @NotNull long discountMinor, @NotNull long totalMinor,
@@ -292,7 +292,7 @@ public final class FeeModels {
 			@NotNull long balanceMinor, @NotNull InvoiceStatus status) {
 	}
 
-	@Schema(description = "What a child owes: the open invoices of one school. canPay: the guardian's can_pay_fees flag and the school can take an online payment now")
+	@Schema(description = "What a child owes: the open invoices of one school. canPay: the guardian's can_pay_fees flag, the school can take an online payment now, and no confirmed in-app payment of these invoices is still being settled")
 	public record ChildBalanceView(@NotNull UUID studentId, @NotNull String studentName, @NotNull UUID schoolId,
 			@NotNull String schoolName, @NotNull String currencyCode, @NotNull long outstandingMinor,
 			@NotNull long overdueMinor, LocalDate nextDueDate, @NotNull int openInvoices, @NotNull boolean canPay) {

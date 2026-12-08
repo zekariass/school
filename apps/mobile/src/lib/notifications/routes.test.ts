@@ -71,6 +71,41 @@ describe('routeForPath', () => {
     });
   });
 
+  describe('the fees', () => {
+    const id = '7e1d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed';
+    it('opens an invoice (due, overdue, issued) and a receipt by id alone', () => {
+      expect(routeForPath(`/fees/invoices/${id}`, HOME)).toBe(`/fees/invoice/${id}`);
+      expect(routeForPath(`/fees/receipts/${id}`, HOME)).toBe(`/fees/receipt/${id}`);
+      expect(routeForPath(`/fees/receipts/${id.toUpperCase()}`, HOME)).toBe(`/fees/receipt/${id.toUpperCase()}`);
+    });
+    it('puts nothing in the route but the id, whatever the notification carries', () => {
+      expect(routeForPath(`/fees/invoices/${id}`, HOME, { schoolId: id, amount: 5000, studentName: 'x' })).toBe(`/fees/invoice/${id}`);
+    });
+    it('never follows a bad id, a longer path, a query or a missing role; the staff run page stays on the web', () => {
+      expect(routeForPath('/fees/invoices/not-an-id', HOME)).toBeNull();
+      expect(routeForPath(`/fees/invoices/${id}/pay`, HOME)).toBeNull();
+      expect(routeForPath(`/fees/receipts/${id}/../x`, HOME)).toBeNull();
+      expect(routeForPath(`/fees/receipts/${id}`, null)).toBeNull();
+      expect(routeForPath(`/fees/invoices/${id}?next=https://evil.example`, HOME)).toBe(`/fees/invoice/${id}`);
+      expect(routeForPath(`/s/my-school/fees/runs/${id}`, HOME)).toBeNull();
+    });
+  });
+
+  describe('issued report cards and transcripts', () => {
+    const schoolId = '0192f8a0-1111-7000-8000-000000000001';
+    it('opens the documents list of a student or a guardian, with the school when the push names it', () => {
+      expect(routeForPath('/documents', '/(student)/home')).toBe('/documents');
+      expect(routeForPath('/documents', '/(guardian)/home', { schoolId })).toBe(`/documents?schoolId=${schoolId}`);
+      expect(routeForPath('/documents', '/(guardian)/home', { body: { schoolId } })).toBe(`/documents?schoolId=${schoolId}`);
+    });
+    it('follows nothing else: no role, a teacher, another path, a bad school id', () => {
+      expect(routeForPath('/documents', null)).toBeNull();
+      expect(routeForPath('/documents', '/(teacher)/home', { schoolId })).toBeNull();
+      expect(routeForPath('/documents/abc', '/(student)/home')).toBeNull();
+      expect(routeForPath('/documents', '/(guardian)/home', { schoolId: '../x', studentId: schoolId })).toBe('/documents');
+    });
+  });
+
   describe('the assignments', () => {
     const assignmentId = '7e1d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed';
     const schoolId = '3a9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed';

@@ -911,7 +911,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** What each of the caller's children owes, per school: the open invoices only (children with nothing open are not listed). canPay: the caller's can_pay_fees flag and the school can take an online payment in this currency now */
+        /** What each of the caller's children owes, per school: the open invoices only (children with nothing open are not listed). canPay: the caller's can_pay_fees flag, the school can take an online payment in this currency now, and no confirmed in-app payment of these invoices is still being settled */
         get: operations["listMyChildrenFeeBalances"];
         put?: never;
         post?: never;
@@ -13942,7 +13942,7 @@ export interface components {
             /** Format: uuid */
             studentId: string;
         };
-        /** @description What a child owes: the open invoices of one school. canPay: the guardian's can_pay_fees flag and the school can take an online payment now */
+        /** @description What a child owes: the open invoices of one school. canPay: the guardian's can_pay_fees flag, the school can take an online payment now, and no confirmed in-app payment of these invoices is still being settled */
         ChildBalanceView: {
             canPay: boolean;
             currencyCode: string;
@@ -17183,7 +17183,7 @@ export interface components {
             /** Format: int64 */
             totalMinor: number;
         };
-        /** @description An invoice of the guardian's child (no run, no discount reason) */
+        /** @description An invoice of the guardian's child (no run, no discount reason). canPay: the guardian's can_pay_fees flag, the school can take an online payment now, and no confirmed in-app payment of the invoice is still being settled */
         GuardianInvoiceView: {
             /** Format: int64 */
             balanceMinor: number;

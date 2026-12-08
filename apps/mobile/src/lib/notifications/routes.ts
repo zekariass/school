@@ -34,8 +34,13 @@ const FEED_STORY = new RegExp(`^/feed/stories/(${UUID})$`);
 const PORTFOLIO_ITEM = new RegExp(`^/portfolio/items/(${UUID})$`);
 /** An assignment (NEW_ASSIGNMENT, ASSIGNMENT_RETURNED, ASSIGNMENT_DUE_SOON): `/assignments/{id}`. */
 const ASSIGNMENT = new RegExp(`^/assignments/(${UUID})$`);
+/** A fee invoice (INVOICE_ISSUED, INVOICE_DUE, INVOICE_OVERDUE): `/fees/invoices/{id}`; a receipt (FEE_PAYMENT_RECEIVED, FEE_RECEIPT_ISSUED): `/fees/receipts/{id}`. The id alone: no school, no amount. */
+const FEE_INVOICE = new RegExp(`^/fees/invoices/(${UUID})$`);
+const FEE_RECEIPT = new RegExp(`^/fees/receipts/(${UUID})$`);
 /** Published results (RESULTS_PUBLISHED, RESULT_AMENDED): the path names nobody; `data.schoolId` names the school. */
 const GRADES = '/grades';
+/** A report card or transcript was issued (SCHOOL_DOCUMENT_ISSUED): the path names nobody; `data.schoolId` names the school. */
+const DOCUMENTS = '/documents';
 /** An announcement (ANNOUNCEMENT_PUBLISHED, ACK_REQUESTED, _UPDATED, _REMINDER, _WITHDRAWN, _PUBLISH_BLOCKED): `/announcements/{id}`. */
 const ANNOUNCEMENT = new RegExp(`^/announcements/(${UUID})$`);
 /** An event (EVENT_INVITATION, EVENT_UPDATED, EVENT_CANCELLED, UPCOMING_EVENT): `/calendar/events/{id}`. */
@@ -81,9 +86,21 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
     // the API (404 for anybody who may not see it), so no id is trusted here and nothing about the work is put in the route.
     return `/assignments/item/${assignment[1]}${queryOf([['schoolId', idFrom(data, 'schoolId')]])}`;
   }
+  // The family's fees. The API answers 404 to anybody who may not read the invoice or receipt, so no id is trusted here.
+  const invoice = FEE_INVOICE.exec(trimmed);
+  if (invoice) return homeRoute ? `/fees/invoice/${invoice[1]}` : null;
+  const receipt = FEE_RECEIPT.exec(trimmed);
+  if (receipt) return homeRoute ? `/fees/receipt/${receipt[1]}` : null;
   if (trimmed === GRADES) {
     if (!homeRoute) return null;
     return `/grading/results${queryOf([['schoolId', idFrom(data, 'schoolId')]])}`;
+  }
+  if (trimmed === DOCUMENTS) {
+    if (!homeRoute) return null;
+    // Teachers and other roles have no family list: they stay where they are. A student's list is their own; a guardian's opens on
+    // the first child of the school (the notification names no child) and the screen offers the others.
+    if (homeRoute.startsWith('/(teacher)/')) return null;
+    return `/documents${queryOf([['schoolId', idFrom(data, 'schoolId')]])}`;
   }
   const announcement = ANNOUNCEMENT.exec(trimmed);
   if (announcement) {
