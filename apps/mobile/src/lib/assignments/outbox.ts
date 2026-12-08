@@ -58,6 +58,10 @@ export interface HandInEntry {
   readonly keptMediaIds: readonly string[];
   /** Set when a draft started elsewhere is finished: its words and files are replaced, then it is handed in. */
   readonly draftSubmissionId: string | undefined;
+  /** Group work: the group's id (never its name). */
+  readonly groupId: string | undefined;
+  /** Group work: the version of the shared draft the words were written against; the API refuses a newer one. */
+  readonly draftVersion: number | undefined;
   /** The draft was edited on the server already (a retry goes straight to handing in). */
   readonly patched: boolean;
   /** When the person pressed "Hand in" (ms). */
@@ -81,6 +85,8 @@ export interface HandInInput {
   photos?: readonly PhotoDraft[];
   keptMediaIds?: readonly string[];
   draftSubmissionId?: string | undefined;
+  groupId?: string | undefined;
+  draftVersion?: number | undefined;
 }
 
 /** The line a hand-in belongs to: one assignment, one student (a student's own line has no student id). */
@@ -205,6 +211,8 @@ export class HandInOutbox {
       uploaded: {},
       keptMediaIds: [...(input.keptMediaIds ?? [])],
       draftSubmissionId: input.draftSubmissionId,
+      groupId: input.groupId,
+      draftVersion: input.draftVersion,
       patched: false,
       createdAt: this.now(),
       status: 'queued',

@@ -11,16 +11,21 @@ import { ConfirmDialog } from "@/components/school/confirm-dialog";
 import { PageHeader, pageContainerClass } from "@/components/school/page-header";
 import { useSchool } from "@/components/school/school-context";
 import { StatTile } from "@/components/school/stat-tile";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link, useRouter } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { ak, ASSIGNMENTS_GC_MS, deleteAssignment, markStudent, moveAssignment, publishAssignment, unmarkStudent, type StatusMove } from "@/lib/assignments/queries";
+import type { ExtensionTarget } from "@/lib/assignments/extension";
 import type { Assignment, MarkStatus, RosterEntry } from "@/lib/assignments/types";
 import { assignmentActions, isFeatureOff, isNothingHere, rosterActions, rosterState, summarizeRoster } from "@/lib/assignments/view";
 import { fetchClass, sk } from "@/lib/school/queries";
 import { AttemptBadge, StatusBadge } from "./badges";
 import { AssignmentFormDialog } from "./assignment-form";
+import { ExtensionDialog } from "./extension-dialog";
+import { ExtensionsSection } from "./extensions-section";
 import { FilesView } from "./files-view";
+import { GroupsSection } from "./groups-section";
 import { ObjectiveList } from "./objectives";
 import { ReviewDialog } from "./review-dialog";
 import { useAssignment, useRoster } from "./use-assignments";
@@ -59,6 +64,10 @@ function Page({ assignment }: { assignment: Assignment }) {
   const router = useRouter();
   const actions = assignmentActions(assignment);
   const [editing, setEditing] = useState(false);
+  // Open for one student or group, or ("pick") with the teacher choosing one.
+  const [extending, setExtending] = useState<ExtensionTarget | "pick" | null>(null);
+  // Individual deadlines need the assignment's own and are not changed once it is archived (`canEdit` is false then).
+  const canExtend = actions.edit && !!assignment.dueAt;
   const [confirm, setConfirm] = useState<"delete" | "archive" | "close" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const cls = useQuery({ queryKey: sk.classOne(school.id, assignment.classId), queryFn: () => fetchClass(school.id, assignment.classId), staleTime: 60_000, gcTime: ASSIGNMENTS_GC_MS });
@@ -150,6 +159,7 @@ function Page({ assignment }: { assignment: Assignment }) {
       <section aria-label={t("detail.about")} className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={assignment.status} />
+          {assignment.groupWork ? <Badge variant="secondary">{t("detail.groupWork")}</Badge> : null}
         </div>
         <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <Fact label={t("detail.due")} value={assignment.dueAt ? format(assignment.dueAt) : t("card.noDue")} />
@@ -172,7 +182,20 @@ function Page({ assignment }: { assignment: Assignment }) {
 
       <ObjectiveList schoolId={school.id} assignmentId={assignment.id} canEdit={actions.edit} />
 
-      {actions.review ? <RosterSection assignment={assignment} /> : null}
+      {/* `groupMaxSize` is sent only to the teachers who review a group assignment. */}
+      {assignment.groupWork ? (
+        assignment.groupMaxSize !== undefined ? (
+          <GroupsSection schoolId={school.id} timeZone={school.timezone} assignment={assignment} onExtend={setExtending} />
+        ) : null
+      ) : actions.review ? (
+        <RosterSection assignment={assignment} onExtend={canExtend ? (studentId) => setExtending({ studentId }) : undefined} />
+      ) : null}
+      {canExtend ? (
+        <ExtensionsSection schoolId={school.id} timeZone={school.timezone} assignment={assignment} onExtend={(target) => setExtending(target ?? "pick")} />
+      ) : null}
+      {extending ? (
+        <ExtensionDialog schoolId={school.id} timeZone={school.timezone} assignment={assignment} initial={extending === "pick" ? undefined : extending} onClose={() => setExtending(null)} />
+      ) : null}
 
       {editing ? (
         <AssignmentFormDialog schoolId={school.id} timeZone={school.timezone} mode={{ kind: "edit", assignment }} subjectIds={cls.data?.subjectIds ?? []} onClose={() => setEditing(false)} />
@@ -200,7 +223,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 /** The addressed students with their latest handed-in attempt. Review, MISSING and EXCUSED marks follow the attempt's own flags. */
-function RosterSection({ assignment }: { assignment: Assignment }) {
+function RosterSection({ assignment, onExtend }: { assignment: Assignment; onExtend?: (studentId: string) => void }) {
   const t = useTranslations("school.assignments.roster");
   const { school } = useSchool();
   const format = useFormatInstant(school.timezone);
@@ -230,18 +253,32 @@ function RosterSection({ assignment }: { assignment: Assignment }) {
           </div>
           <ul className="flex flex-col gap-2">
             {entries.map((entry) => (
-              <RosterRow key={entry.studentId} entry={entry} assignmentId={assignment.id} format={format} onReview={() => setReviewing(entry.studentId)} />
+              <RosterRow key={entry.studentId} entry={entry} assignmentId={assignment.id} format={format} onReview={() => setReviewing(entry.studentId)} onExtend={onExtend ? () => onExtend(entry.studentId) : undefined} />
             ))}
           </ul>
           <LoadMore hasMore={!!query.hasNextPage} loading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} />
         </>
       )}
-      {open ? <ReviewDialog schoolId={school.id} assignmentId={assignment.id} entry={open} onClose={() => setReviewing(null)} /> : null}
+      {open?.latest ? (
+        <ReviewDialog schoolId={school.id} assignmentId={assignment.id} name={open.displayName} attempt={open.latest} timeZone={school.timezone} onClose={() => setReviewing(null)} />
+      ) : null}
     </section>
   );
 }
 
-function RosterRow({ entry, assignmentId, format, onReview }: { entry: RosterEntry; assignmentId: string; format: (instant: string) => string; onReview: () => void }) {
+function RosterRow({
+  entry,
+  assignmentId,
+  format,
+  onReview,
+  onExtend,
+}: {
+  entry: RosterEntry;
+  assignmentId: string;
+  format: (instant: string) => string;
+  onReview: () => void;
+  onExtend?: () => void;
+}) {
   const t = useTranslations("school.assignments.roster");
   const { school } = useSchool();
   const queryClient = useQueryClient();
@@ -270,6 +307,11 @@ function RosterRow({ entry, assignmentId, format, onReview }: { entry: RosterEnt
         {actions.review ? (
           <Button type="button" size="sm" onClick={onReview} data-testid="assignment-review-open">
             {t("review")}
+          </Button>
+        ) : null}
+        {onExtend ? (
+          <Button type="button" size="sm" variant="outline" onClick={onExtend} data-testid="assignment-extend">
+            {t("moreTime")}
           </Button>
         ) : null}
         {actions.mark ? (

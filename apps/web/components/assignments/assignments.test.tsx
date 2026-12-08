@@ -52,6 +52,7 @@ function assignment(over: Omit<Partial<Assignment>, "capabilities"> & { capabili
     createdAt: "2026-12-01T08:00:00Z",
     files: [],
     acceptingSubmissions: true,
+    myDeadlines: [{ studentId: STUDENT, dueAt: "2099-12-10T13:00:00Z", extended: false, accepting: true }],
     capabilities: { canEdit: false, canPublish: false, canClose: false, canArchive: false, canDelete: false, canReview: false, canSubmit: false, ...capabilities },
     ...rest,
   };
@@ -254,6 +255,81 @@ describe("badges", () => {
       const html = render(<StatusBadge status={status} />);
       expect(html).toContain(`data-status="${status}"`);
       expect(html).toContain(messages.en.school.assignments.status[status]);
+    }
+  });
+});
+
+describe("group work and individual deadlines", () => {
+  const group = {
+    id: "g1",
+    assignmentId: "a1",
+    name: "Team 1",
+    members: [{ studentId: STUDENT, displayName: "Amina" }, { studentId: "s-b", displayName: "Bekele" }],
+    memberCount: 2,
+    handInStatus: "SUBMITTED",
+    createdAt: "2026-12-01T08:00:00Z",
+  };
+  const work = (a: Assignment, attempts: Submission[], groups: unknown[], forChild = false) =>
+    render(<WorkAssignment schoolId={SCHOOL.id} assignmentId={a.id} studentId={STUDENT} forChild={forChild} backHref="/assignments" backLabel="Back" />, (client) => {
+      client.setQueryData(ak.one(SCHOOL.id, a.id), a);
+      client.setQueryData(ak.attempts(SCHOOL.id, a.id, STUDENT), attempts);
+      client.setQueryData(ak.groups(SCHOOL.id, a.id), groups);
+    });
+
+  it("shows a family the child's own deadline, never the assignment's", () => {
+    const a = assignment({ myDeadlines: [{ studentId: STUDENT, dueAt: "2099-12-20T13:00:00Z", extended: true, accepting: true }] });
+    const html = work(a, [], []);
+    expect(html).toContain("at 2099-12-20T13:00:00Z");
+    expect(html).not.toContain("at 2099-12-10T13:00:00Z");
+    expect(html).toContain("You have more time");
+  });
+
+  it("shows a student their group, its members and who did what", () => {
+    const handed = attempt({
+      studentId: undefined,
+      groupId: "g1",
+      contributions: [{ studentId: "s-b", displayName: "Bekele", action: "SUBMIT", version: 2, at: "2026-12-01T10:00:00Z", onBehalf: false }],
+    });
+    const html = work(assignment({ groupWork: true }), [handed], [group]);
+    expect(html).toContain("Group: Team 1");
+    expect(html).toContain("Amina, Bekele");
+    expect(html).toContain("Bekele handed it in");
+  });
+
+  it("shows a guardian only the state of a group's work", () => {
+    const state = attempt({ studentId: undefined, groupId: "g1", textContent: undefined, files: [] });
+    const html = work(assignment({ groupWork: true }), [state], [{ ...group, members: [group.members[0]], memberCount: 1 }], true);
+    expect(html).toContain('data-testid="work-attempt"');
+    expect(html).toContain("shown only to the group");
+    expect(html).not.toContain('data-testid="assignment-handin"');
+    expect(html).not.toContain("assignment-contributions");
+  });
+
+  it("gives a reviewing teacher the groups instead of a per-student roster, with one review per group", () => {
+    const a = assignment({ groupWork: true, groupMaxSize: 6, capabilities: { canEdit: true, canReview: true } });
+    const latest = attempt({ studentId: undefined, groupId: "g1", capabilities: { canReview: true, canMark: false } });
+    const html = render(<TeacherAssignment assignmentId="a1" />, (client) => {
+      client.setQueryData(ak.one(SCHOOL.id, a.id), a);
+      client.setQueryData(ak.objectives(SCHOOL.id, a.id), []);
+      client.setQueryData(ak.groups(SCHOOL.id, a.id), [group]);
+      client.setQueryData(ak.roster(SCHOOL.id, a.id), pages([{ studentId: STUDENT, displayName: "Amina", state: "SUBMITTED", attempts: 1, groupId: "g1", latest }]));
+      client.setQueryData(ak.extensions(SCHOOL.id, a.id), pages([]));
+    });
+    expect(html).toContain('data-testid="group-card"');
+    expect(html).toContain('data-testid="group-review"');
+    expect(html).toContain('data-testid="group-mark-open"');
+    expect(html).toContain('data-testid="assignment-extensions"');
+    expect(html).not.toContain('data-testid="assignment-roster-row"');
+  });
+
+  it("offers no extension where the assignment has no deadline or may not be changed", () => {
+    for (const a of [assignment({ dueAt: undefined, capabilities: { canEdit: true } }), assignment({ capabilities: { canReview: true } })]) {
+      const html = render(<TeacherAssignment assignmentId="a1" />, (client) => {
+        client.setQueryData(ak.one(SCHOOL.id, a.id), a);
+        client.setQueryData(ak.objectives(SCHOOL.id, a.id), []);
+        client.setQueryData(ak.roster(SCHOOL.id, a.id), pages([]));
+      });
+      expect(html).not.toContain('data-testid="assignment-extensions"');
     }
   });
 });
