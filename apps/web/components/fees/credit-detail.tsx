@@ -79,9 +79,11 @@ export function CreditApplicationDetail({ applicationId }: { applicationId: stri
       <Fact label={t("requestedBy")}>
         {data.requestedByName} · {formatInstant(data.requestedAt)}
       </Fact>
-      {data.approvedAt ? <Fact label={t("approvedAt")}>{formatInstant(data.approvedAt)}</Fact> : null}
+      {data.approvedAt ? <Fact label={t("approvedAt")}>{whoWhen(data.approvedByName, formatInstant(data.approvedAt))}</Fact> : null}
       <Outcome
         rejectedAt={data.rejectedAt}
+        rejectedByName={data.rejectedByName}
+        voidedByName={data.voidedByName}
         rejectionCode={data.rejectionCode}
         voidedAt={data.voidedAt}
         voidReasonCode={data.voidReasonCode}
@@ -128,9 +130,11 @@ export function CreditReturnDetail({ returnId }: { returnId: string }) {
       <Fact label={t("recordedBy")}>
         {data.recordedByName} · {formatInstant(data.recordedAt)}
       </Fact>
-      {data.verifiedAt ? <Fact label={t("verifiedAt")}>{formatInstant(data.verifiedAt)}</Fact> : null}
+      {data.verifiedAt ? <Fact label={t("verifiedAt")}>{whoWhen(data.verifiedByName, formatInstant(data.verifiedAt))}</Fact> : null}
       <Outcome
         rejectedAt={data.rejectedAt}
+        rejectedByName={data.rejectedByName}
+        voidedByName={data.voidedByName}
         rejectionCode={data.rejectionCode}
         voidedAt={data.voidedAt}
         voidReasonCode={data.voidReasonCode}
@@ -140,13 +144,20 @@ export function CreditReturnDetail({ returnId }: { returnId: string }) {
   );
 }
 
+/** Who acted (staff views only) and when. */
+const whoWhen = (name: string | undefined, when: string) => (name ? `${name} · ${when}` : when);
+
 function Outcome({
+  rejectedByName,
+  voidedByName,
   rejectedAt,
   rejectionCode,
   voidedAt,
   voidReasonCode,
   formatInstant,
 }: {
+  rejectedByName: string | undefined;
+  voidedByName: string | undefined;
   rejectedAt: string | undefined;
   rejectionCode: CreditRejectionReason | undefined;
   voidedAt: string | undefined;
@@ -158,13 +169,13 @@ function Outcome({
     <>
       {rejectedAt ? (
         <Fact label={t("rejectedAt")}>
-          {formatInstant(rejectedAt)}
+          {whoWhen(rejectedByName, formatInstant(rejectedAt))}
           {rejectionCode ? ` · ${t(`rejectionReasons.${rejectionCode}`)}` : ""}
         </Fact>
       ) : null}
       {voidedAt ? (
         <Fact label={t("voidedAt")}>
-          {formatInstant(voidedAt)}
+          {whoWhen(voidedByName, formatInstant(voidedAt))}
           {voidReasonCode ? ` · ${t(`voidReasons.${voidReasonCode}`)}` : ""}
         </Fact>
       ) : null}

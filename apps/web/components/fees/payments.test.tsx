@@ -306,6 +306,7 @@ describe("a use and a return of credit", () => {
     expect(showReturn([])).toContain("TX-9");
     expect(showReturn([], { status: "VOIDED", voidedAt: "2026-12-02T08:00:00Z", voidReasonCode: "TRANSFER_FAILED" })).toContain("The transfer failed");
     expect(showUse([])).toContain("INV-2026-0001");
+    expect(showUse([], { status: "APPLIED", approvedByName: "Dawit Manager", approvedAt: "2026-12-02T08:00:00Z" })).toContain("Dawit Manager · ");
   });
 
   it("opens the list on what waits", () => {

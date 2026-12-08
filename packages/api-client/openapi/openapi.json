@@ -2811,6 +2811,35 @@
         "tags" : [ "data-governance" ]
       }
     },
+    "/api/v1/me/documents/capabilities" : {
+      "get" : {
+        "operationId" : "getMyDocumentCapabilities",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FamilyDocumentCapabilities"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The students and schools whose documents the caller reads (themself, or children through an ACTIVE, unrestricted link allowing academics), only schools with report cards on; everybody else gets an empty list. For the menu",
+        "tags" : [ "report-cards" ]
+      }
+    },
     "/api/v1/me/events" : {
       "post" : {
         "operationId" : "createPersonalEvent",
@@ -24359,7 +24388,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Saves answers (autosave; a passed sequence changes nothing). After the deadline the attempt ends with what was saved and this is 409 exam.attempt_closed. 409 exam.device_changed; 403 exam.network_not_allowed",
+        "summary" : "Saves answers (autosave; a passed sequence changes nothing). After the deadline the attempt ends with what was saved and this is 409 exam.attempt_closed. 409 exam.device_changed / exam.attempt_changed; 403 exam.network_not_allowed",
         "tags" : [ "exams" ]
       }
     },
@@ -24464,7 +24493,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "What the exam screen noticed (focus, connection). Shown to the teacher; changes nothing. 409 exam.device_changed",
+        "summary" : "What the exam screen noticed (focus, connection). Shown to the teacher; changes nothing. 409 exam.device_changed / exam.attempt_changed",
         "tags" : [ "exams" ]
       }
     },
@@ -24520,7 +24549,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Starts the caller's attempt or resumes it (no Idempotency-Key). The server computes the deadline. 409 exam.not_open_yet / exam.closed / exam.attempt_closed; 403 exam.access_code_invalid / exam.network_not_allowed; 429 exam.access_code_rate_limited",
+        "summary" : "Starts the caller's attempt or resumes it (no Idempotency-Key). The server computes the deadline. 409 exam.not_open_yet / exam.closed / exam.attempt_closed / exam.attempt_changed; 403 exam.access_code_invalid / exam.network_not_allowed; 429 exam.access_code_rate_limited",
         "tags" : [ "exams" ]
       }
     },
@@ -24576,7 +24605,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Hands the attempt in (idempotent). After the deadline it is 409 exam.attempt_closed. 409 exam.device_changed",
+        "summary" : "Hands the attempt in (idempotent). After the deadline it is 409 exam.attempt_closed. 409 exam.device_changed / exam.attempt_changed",
         "tags" : [ "exams" ]
       }
     },
@@ -25330,6 +25359,44 @@
           }
         },
         "summary" : "Voids an APPLIED use of credit with a reason code (school.fees.void, never the requester unless in single-person mode): negative allocations, the credit restored, the invoice settled again; nothing is deleted. 403 fee.second_person_required; 409 fee.credit_application_state",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/credit-pending-count" : {
+      "get" : {
+        "operationId" : "getFeeCreditPendingCount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCreditPendingCount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "How many uses of credit and credit returns wait for a second person (school.fees.read)",
         "tags" : [ "fees" ]
       }
     },
@@ -56504,6 +56571,11 @@
             "maxItems" : 100,
             "minItems" : 0
           },
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Optional: the attempt the screen is showing (ExamSession.attemptId). When it is sent and is not the caller's attempt at this sitting, the request is 409 exam.attempt_changed and nothing is written"
+          },
           "deviceKey" : {
             "type" : "string",
             "description" : "A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device",
@@ -56675,6 +56747,11 @@
         "type" : "object",
         "description" : "Signals the exam screen noticed (also those collected while offline). They are shown to the teacher as a timeline and change nothing",
         "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Optional: the attempt the screen is showing (ExamSession.attemptId). When it is sent and is not the caller's attempt at this sitting, the request is 409 exam.attempt_changed and nothing is written"
+          },
           "deviceKey" : {
             "type" : "string",
             "description" : "A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device",
@@ -56839,6 +56916,11 @@
             "maxLength" : 20,
             "minLength" : 0
           },
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Optional: the attempt the screen is showing (ExamSession.attemptId). When it is sent and is not the caller's attempt at this sitting, the request is 409 exam.attempt_changed and nothing is written"
+          },
           "deviceKey" : {
             "type" : "string",
             "description" : "A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device",
@@ -56894,6 +56976,11 @@
       "ExamSubmitRequest" : {
         "type" : "object",
         "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Optional: the attempt the screen is showing (ExamSession.attemptId). When it is sent and is not the caller's attempt at this sitting, the request is 409 exam.attempt_changed and nothing is written"
+          },
           "deviceKey" : {
             "type" : "string",
             "description" : "A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device",
@@ -56957,6 +57044,37 @@
           }
         },
         "required" : [ "code", "message", "phase" ]
+      },
+      "FamilyDocumentCapabilities" : {
+        "type" : "object",
+        "properties" : {
+          "students" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FamilyDocumentStudent"
+            }
+          }
+        },
+        "required" : [ "students" ]
+      },
+      "FamilyDocumentStudent" : {
+        "type" : "object",
+        "description" : "A student whose documents the caller reads, at a school with report cards on",
+        "properties" : {
+          "canRequestTranscript" : {
+            "type" : "boolean",
+            "description" : "False while a transcript request is open"
+          },
+          "schoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "schoolId", "studentId" ]
       },
       "FeatureDefinitionResponse" : {
         "type" : "object",
@@ -57565,6 +57683,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "approvedByName" : {
+            "type" : "string"
+          },
           "currencyCode" : {
             "type" : "string"
           },
@@ -57586,6 +57707,9 @@
           "rejectedBy" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "rejectedByName" : {
+            "type" : "string"
           },
           "rejectionCode" : {
             "type" : "string",
@@ -57635,6 +57759,9 @@
           "voidedBy" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "voidedByName" : {
+            "type" : "string"
           }
         },
         "required" : [ "amountMinor", "currencyCode", "id", "invoiceId", "invoiceNumber", "requestedAt", "requestedBy", "requestedByName", "singlePerson", "status", "studentId", "studentName" ]
@@ -57692,6 +57819,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "invoiceNumber" : {
+            "type" : "string"
+          },
           "kind" : {
             "type" : "string",
             "enum" : [ "OVERPAYMENT", "REVERSAL", "APPLIED", "RETURNED" ]
@@ -57710,6 +57840,21 @@
           }
         },
         "required" : [ "amountMinor", "createdAt", "currencyCode", "id", "kind" ]
+      },
+      "FeeCreditPendingCount" : {
+        "type" : "object",
+        "description" : "How many credit uses and returns wait for a second person",
+        "properties" : {
+          "applications" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "returns" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "applications", "returns" ]
       },
       "FeeCreditRejectRequest" : {
         "type" : "object",
@@ -57792,6 +57937,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "rejectedByName" : {
+            "type" : "string"
+          },
           "rejectionCode" : {
             "type" : "string",
             "enum" : [ "WRONG_AMOUNT", "WRONG_STUDENT", "WRONG_INVOICE", "NOT_RETURNED", "DUPLICATE", "OTHER" ]
@@ -57830,6 +57978,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "verifiedByName" : {
+            "type" : "string"
+          },
           "voidMode" : {
             "type" : "string",
             "enum" : [ "SECOND_PERSON", "SINGLE_PERSON" ]
@@ -57845,6 +57996,9 @@
           "voidedBy" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "voidedByName" : {
+            "type" : "string"
           }
         },
         "required" : [ "amountMinor", "currencyCode", "id", "method", "recordedAt", "recordedBy", "recordedByName", "returnedOn", "singlePerson", "status", "studentId", "studentName" ]
@@ -62124,6 +62278,11 @@
           "number" : {
             "type" : "string"
           },
+          "openAfterPendingMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "What is open less the manual payments and credit uses that wait for a second person: the most a new use of credit may ask"
+          },
           "paidMinor" : {
             "type" : "integer",
             "format" : "int64"
@@ -62152,7 +62311,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "balanceMinor", "currencyCode", "discountMinor", "dueDate", "id", "installments", "issueDate", "lines", "number", "paidMinor", "status", "studentId", "studentName", "subtotalMinor", "totalMinor" ]
+        "required" : [ "balanceMinor", "currencyCode", "discountMinor", "dueDate", "id", "installments", "issueDate", "lines", "number", "openAfterPendingMinor", "paidMinor", "status", "studentId", "studentName", "subtotalMinor", "totalMinor" ]
       },
       "IssueCodesRequest" : {
         "type" : "object",
@@ -70691,6 +70850,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "can" : {
+            "$ref" : "#/components/schemas/SchoolDocumentCan"
+          },
           "classId" : {
             "type" : "string",
             "format" : "uuid"
@@ -70760,7 +70922,36 @@
             "type" : "string"
           }
         },
-        "required" : [ "documentType", "id", "language", "preparedAt", "status", "studentId" ]
+        "required" : [ "can", "documentType", "id", "language", "preparedAt", "status", "studentId" ]
+      },
+      "SchoolDocumentCan" : {
+        "type" : "object",
+        "description" : "What the caller may do with this document now. The action still decides: signing also refuses when the results changed",
+        "properties" : {
+          "cancel" : {
+            "type" : "boolean"
+          },
+          "open" : {
+            "type" : "boolean",
+            "description" : "Open the issued PDF (mediaId)"
+          },
+          "preview" : {
+            "type" : "boolean"
+          },
+          "printData" : {
+            "type" : "boolean"
+          },
+          "replace" : {
+            "type" : "boolean",
+            "description" : "Issue the report card again, or replace the transcript"
+          },
+          "revoke" : {
+            "type" : "boolean"
+          },
+          "sign" : {
+            "type" : "boolean"
+          }
+        }
       },
       "SchoolDocumentRevokeRequest" : {
         "type" : "object",

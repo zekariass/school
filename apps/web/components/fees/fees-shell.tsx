@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { ReceiptTextIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
@@ -9,6 +10,7 @@ import { useSchool } from "@/components/school/school-context";
 import { Link, usePathname } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { activeFeesTab, canReadFees, canSeeFeeReports, FEES_TAB_PATH, feesTabs } from "@/lib/fees/access";
+import { FEES_GC_MS, fetchCreditPending, fk } from "@/lib/fees/queries";
 import { SP } from "@/lib/school/access";
 import { cn } from "@/lib/utils";
 import { useFeesAvailable } from "./fees-ui";
@@ -34,6 +36,13 @@ export function FeesShell({ children }: { children: React.ReactNode }) {
   // Somebody with the reports only has no invoice list: the section's front page is the reports for them.
   const frontIsReports = reportsOnly && requested === "invoices";
   const current = frontIsReports ? "reports" : requested;
+  const pending = useQuery({
+    queryKey: fk.creditPending(school.id),
+    queryFn: () => fetchCreditPending(school.id),
+    enabled: reads && available.data === true,
+    gcTime: FEES_GC_MS,
+  });
+  const waiting = pending.data ? pending.data.applications + pending.data.returns : 0;
 
   return (
     <RequirePermission anyOf={[SP.feesRead, SP.feesReport, SP.staff]}>
@@ -63,6 +72,12 @@ export function FeesShell({ children }: { children: React.ReactNode }) {
                         )}
                       >
                         {t(`tabs.${id}`)}
+                        {id === "credit" && waiting > 0 ? (
+                          <span className="ms-2 rounded-full bg-muted px-2 text-xs tabular-nums text-foreground">
+                            <span aria-hidden>{waiting}</span>
+                            <span className="sr-only">{t("creditWaiting", { count: waiting })}</span>
+                          </span>
+                        ) : null}
                       </Link>
                     </li>
                   );

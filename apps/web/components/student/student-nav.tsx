@@ -1,9 +1,10 @@
 "use client";
 
-import { CalendarDaysIcon, ClipboardCheckIcon, FileBadgeIcon, GraduationCapIcon, HomeIcon, IdCardIcon, MessageCircleIcon, NotebookPenIcon, PaletteIcon, type LucideIcon } from "lucide-react";
+import { CalendarDaysIcon, ClipboardCheckIcon, FileClockIcon, GraduationCapIcon, FileBadgeIcon, HomeIcon, IdCardIcon, MessageCircleIcon, NotebookPenIcon, PaletteIcon, type LucideIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useAssignmentsAvailable } from "@/components/assignments/use-assignments";
+import { useExamsAvailable } from "@/components/exams/student/use-exams";
 import { useResultsAvailable } from "@/components/grading/use-grading";
 import { useUnreadCount } from "@/components/messaging/use-messaging";
 import { useQuizzesAvailable } from "@/components/quizzes/student/use-quizzes-available";
@@ -13,11 +14,12 @@ import { fetchMyCards, ik, IDCARDS_GC_MS } from "@/lib/idcards/queries";
 import { unreadBadge } from "@/lib/messaging/inbox";
 import { cn } from "@/lib/utils";
 
-const TABS: readonly { href: string; key: "home" | "portfolio" | "assignments" | "quizzes" | "grades" | "documents" | "messages" | "calendar" | "idcard"; icon: LucideIcon }[] = [
+const TABS: readonly { href: string; key: "home" | "portfolio" | "assignments" | "quizzes" | "exams" | "grades" | "documents" | "messages" | "calendar" | "idcard"; icon: LucideIcon }[] = [
   { href: "/student-app", key: "home", icon: HomeIcon },
   { href: "/portfolio", key: "portfolio", icon: PaletteIcon },
   { href: "/assignments", key: "assignments", icon: NotebookPenIcon },
   { href: "/quizzes", key: "quizzes", icon: ClipboardCheckIcon },
+  { href: "/exams", key: "exams", icon: FileClockIcon },
   { href: "/grades", key: "grades", icon: GraduationCapIcon },
   { href: "/documents", key: "documents", icon: FileBadgeIcon },
   { href: "/messages", key: "messages", icon: MessageCircleIcon },
@@ -27,7 +29,8 @@ const TABS: readonly { href: string; key: "home" | "portfolio" | "assignments" |
 
 /**
  * The student's places as pills: home (points and attendance), portfolio, work (only where a school of theirs has assignments on),
- * quizzes and results (only where a school of theirs has grading on), report cards (only where the API lists them), messages (with the unread number) and calendar.
+ * quizzes and results (only where a school of theirs has grading on), exams (only where one is listed for them), report cards (only where
+ * the API lists them), messages (with the unread number) and calendar.
  */
 export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: string; studentId: string }[] }) {
   const t = useTranslations("nav");
@@ -39,11 +42,12 @@ export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: st
   const hasCard = (useQuery({ queryKey: ik.mine, queryFn: fetchMyCards, gcTime: IDCARDS_GC_MS, retry: false, staleTime: 5 * 60_000 }).data?.length ?? 0) > 0;
   const gradesOn = useResultsAvailable(schools.map((s) => s.schoolId));
   const quizzesOn = useQuizzesAvailable(schools.map((s) => s.schoolId));
-  const documentsOn = useDocumentsAvailable(schools.map((s) => ({ schoolId: s.schoolId })));
+  const examsOn = useExamsAvailable(schools.map((s) => s.schoolId));
+  const documentsOn = useDocumentsAvailable(schools);
   return (
     <nav aria-label={t("primary")}>
       <ul className="flex flex-nowrap gap-1">
-        {TABS.filter((tab) => (tab.key !== "assignments" || assignmentsOn) && (tab.key !== "grades" || gradesOn) && (tab.key !== "documents" || documentsOn) && (tab.key !== "quizzes" || quizzesOn) && (tab.key !== "idcard" || hasCard)).map((tab) => {
+        {TABS.filter((tab) => (tab.key !== "assignments" || assignmentsOn) && (tab.key !== "grades" || gradesOn) && (tab.key !== "documents" || documentsOn) && (tab.key !== "quizzes" || quizzesOn) && (tab.key !== "exams" || examsOn) && (tab.key !== "idcard" || hasCard)).map((tab) => {
           const active = tab.key === "home" ? pathname === "/student-app" || pathname === "/points" : pathname.startsWith(tab.href);
           return (
             <li key={tab.href} className="shrink-0">

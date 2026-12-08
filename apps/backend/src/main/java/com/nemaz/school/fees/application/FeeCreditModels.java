@@ -119,7 +119,7 @@ public final class FeeCreditModels {
 			@NotNull String invoiceNumber, @NotNull long amountMinor, @NotNull String currencyCode, @NotNull CreditApplicationStatus status,
 			@NotNull UUID requestedBy, @NotNull String requestedByName, @NotNull Instant requestedAt, UUID approvedBy, Instant approvedAt,
 			DecisionMode approvalMode, UUID rejectedBy, Instant rejectedAt, CreditRejectionReason rejectionCode, DecisionMode rejectionMode,
-			UUID voidedBy, Instant voidedAt, CreditVoidReason voidReasonCode, DecisionMode voidMode, @NotNull boolean singlePerson) {
+			UUID voidedBy, Instant voidedAt, CreditVoidReason voidReasonCode, DecisionMode voidMode, @NotNull boolean singlePerson, String approvedByName, String rejectedByName, String voidedByName) {
 
 		@Override
 		public String toString() {
@@ -134,13 +134,17 @@ public final class FeeCreditModels {
 			@NotNull CreditReturnStatus status, @NotNull UUID recordedBy, @NotNull String recordedByName, @NotNull Instant recordedAt,
 			UUID verifiedBy, Instant verifiedAt, DecisionMode verificationMode, UUID rejectedBy, Instant rejectedAt,
 			CreditRejectionReason rejectionCode, DecisionMode rejectionMode, UUID voidedBy, Instant voidedAt, CreditVoidReason voidReasonCode,
-			DecisionMode voidMode, @NotNull boolean singlePerson) {
+			DecisionMode voidMode, @NotNull boolean singlePerson, String verifiedByName, String rejectedByName, String voidedByName) {
 
 		@Override
 		public String toString() {
 			return "CreditReturnView[" + this.id + " " + this.status + "]";
 		}
 
+	}
+
+	@Schema(name = "FeeCreditPendingCount", description = "How many credit uses and returns wait for a second person")
+	public record CreditPendingCount(@NotNull int applications, @NotNull int returns) {
 	}
 
 	// --- guardian views -------------------------------------------------------------------------------

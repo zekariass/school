@@ -143,15 +143,16 @@ public class ReceiptService {
 			.list();
 		List<CreditEntry> entries = this.jdbc.sql("""
 				select c.id, c.kind, c.amount_minor, c.currency_code, c.payment_id, c.manual_payment_id, c.created_at, c.credit_application_id,
-				       c.credit_return_id, c.reverses_id, a.invoice_id
+				       c.credit_return_id, c.reverses_id, a.invoice_id, i.invoice_number
 				from student_fee_credits c left join fee_credit_applications a on a.id = c.credit_application_id
+				left join invoices i on i.id = a.invoice_id
 				where c.school_id = :s and c.student_id = :st order by c.id desc limit 100""")
 			.param("s", schoolId)
 			.param("st", studentId)
 			.query((rs, i) -> new CreditEntry(Rows.uuid(rs, "id"), CreditKind.valueOf(rs.getString("kind")), rs.getLong("amount_minor"),
 					rs.getString("currency_code").trim(), Rows.uuid(rs, "payment_id"), Rows.uuid(rs, "manual_payment_id"),
 					Rows.instant(rs, "created_at"), Rows.uuid(rs, "credit_application_id"), Rows.uuid(rs, "credit_return_id"),
-					Rows.uuid(rs, "reverses_id"), Rows.uuid(rs, "invoice_id")))
+					Rows.uuid(rs, "reverses_id"), Rows.uuid(rs, "invoice_id"), rs.getString("invoice_number")))
 			.list();
 		return new CreditView(studentId, balances, entries);
 	}

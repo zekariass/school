@@ -255,7 +255,8 @@ public final class FeeModels {
 			@NotNull String currencyCode, @NotNull LocalDate issueDate, @NotNull LocalDate dueDate, @NotNull long subtotalMinor,
 			@NotNull long discountMinor, @NotNull long totalMinor, @NotNull long paidMinor, @NotNull long balanceMinor,
 			@NotNull InvoiceStatus status, UUID runId, @NotNull List<InvoiceLineView> lines,
-			@NotNull List<InstallmentView> installments) {
+			@NotNull List<InstallmentView> installments,
+			@Schema(description = "What is open less the manual payments and credit uses that wait for a second person: the most a new use of credit may ask") @NotNull long openAfterPendingMinor) {
 	}
 
 	public record InvoiceSummary(@NotNull UUID id, @NotNull String number, @NotNull UUID studentId, @NotNull String studentName,

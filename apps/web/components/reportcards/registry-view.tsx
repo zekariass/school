@@ -28,7 +28,6 @@ import {
   type RegistryFilters,
   type SchoolDocument,
 } from "@/lib/reportcards/queries";
-import { documentActions } from "@/lib/reportcards/view";
 import { fetchClasses, fetchPeriods, sk } from "@/lib/school/queries";
 import type { DocumentDialog } from "./document-dialogs";
 import { StatusBadge } from "./parts";
@@ -134,7 +133,11 @@ export function DocumentRow({ doc, caps, onAction }: { doc: SchoolDocument; caps
   const { school } = useSchool();
   const formatDate = useFormatDate();
   const formatInstant = useFormatInstant();
-  const can = documentActions(doc, caps);
+  // The buttons are the API's `can`; only the note to a preparer who also signs is worked out here.
+  const can = doc.can;
+  const waitsForAnother = caps.canSign && doc.status === "PENDING_SIGNATURE" && doc.preparedByMe;
+  const reissue = can.replace && doc.documentType === "REPORT_CARD";
+  const replace = can.replace && doc.documentType === "TRANSCRIPT";
   // Files are fetched on the click only; nothing is kept.
   const preview = useMutation({
     gcTime: 0,
@@ -163,7 +166,7 @@ export function DocumentRow({ doc, caps, onAction }: { doc: SchoolDocument; caps
           </div>
           <StatusBadge status={doc.status} />
         </div>
-        {can.waitsForAnother ? <p className="text-sm text-muted-foreground">{t("registry.anotherPerson")}</p> : null}
+        {waitsForAnother ? <p className="text-sm text-muted-foreground">{t("registry.anotherPerson")}</p> : null}
         <div className="flex flex-wrap gap-2">
           {can.sign ? (
             <Button type="button" size="sm" onClick={() => onAction({ kind: "sign", doc })} data-testid="document-sign">
@@ -189,13 +192,13 @@ export function DocumentRow({ doc, caps, onAction }: { doc: SchoolDocument; caps
               {t("actions.printData")}
             </Button>
           ) : null}
-          {can.reissue ? (
+          {reissue ? (
             <Button type="button" size="sm" variant="outline" onClick={() => onAction({ kind: "reissue", doc })} data-testid="document-reissue">
               <RefreshCwIcon aria-hidden />
               {t("actions.reissue")}
             </Button>
           ) : null}
-          {can.replace ? (
+          {replace ? (
             <Button type="button" size="sm" variant="outline" onClick={() => onAction({ kind: "replace", doc })} data-testid="document-replace">
               <RefreshCwIcon aria-hidden />
               {t("actions.replace")}
