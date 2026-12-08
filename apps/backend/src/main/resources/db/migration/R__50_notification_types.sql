@@ -126,6 +126,23 @@ on conflict (code) do update
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
 
+-- t3 fees (M31b follow-up, D47): a second person approved a use of a child's credit on a fee invoice, or verified that credit was
+-- returned to the family outside the system. GENERIC texts: the school's name only, never an amount, a balance, an invoice number,
+-- a reference or a child's name; only to guardians with an ACTIVE, unrestricted link, can_view_fees and can_receive_notifications,
+-- never to a student account or staff; nobody is told of a request, a rejection or a void.
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('FEE_CREDIT_APPLIED',  'SCHOOL', '{IN_APP,PUSH}', false, true, 'The school used the credit on the guardian''s child''s fee account to pay a fee invoice (the school''s name only: never the amount, a balance or the child''s name)', true, false),
+  ('FEE_CREDIT_RETURNED', 'SCHOOL', '{IN_APP,PUSH}', false, true, 'The school recorded that credit on the guardian''s child''s fee account was returned to the family (the school''s name only: never the amount, a reference or the child''s name)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
 -- t2 lesson planning (M39): to the plan's author, only while lesson_plans.notify_on_review is on; the school's name only
 insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
                                 defer_in_quiet_hours, urgent_overrides_preferences) values

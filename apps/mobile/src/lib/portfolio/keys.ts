@@ -11,6 +11,12 @@ export const itemKey = (schoolId: string, itemId: string) => [PORTFOLIO_ROOT, 'i
 export const commentsKey = (schoolId: string, itemId: string) => [PORTFOLIO_ROOT, 'comments', schoolId, itemId] as const;
 export const historyKey = (schoolId: string, itemId: string) => [PORTFOLIO_ROOT, 'history', schoolId, itemId] as const;
 
+export const collectionsKey = (schoolId: string, studentId: string) => [PORTFOLIO_ROOT, 'collections', schoolId, studentId] as const;
+export const collectionKey = (schoolId: string, collectionId: string) => [PORTFOLIO_ROOT, 'collection', schoolId, collectionId] as const;
+export const feedbackKey = (schoolId: string, itemId: string) => [PORTFOLIO_ROOT, 'feedback', schoolId, itemId] as const;
+/** A showcase: the school's (no class) or one class's. */
+export const showcaseKey = (schoolId: string, classId: string | null) => [PORTFOLIO_ROOT, 'showcase', schoolId, classId ?? 'school'] as const;
+
 /**
  * Nothing of the portfolio is written to TanStack's persisted cache (SQLite): titles, reflections, review notes, comments,
  * photos' ids and tagged children describe children's own work. It lives in memory only and is dropped at sign-out; opened

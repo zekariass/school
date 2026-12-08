@@ -2726,6 +2726,54 @@
         "unfeatured": "No longer featured",
         "deleted": "Deleted",
         "other": "Updated"
+      },
+      "featuredSchool": "Featured for the whole school",
+      "collections": {
+        "title": "Collections",
+        "one": "Collection",
+        "open": "My collections",
+        "add": "New collection",
+        "more": "Show more",
+        "pieces": "Pieces of work: {count}",
+        "noPieces": "There is no work in this collection to show.",
+        "emptyTitle": "No collections yet",
+        "emptyBody": "A collection puts pieces of your work together.",
+        "notFoundTitle": "Collection not found",
+        "notFoundBody": "It may have been removed, or it is not shared with you.",
+        "reopen": "Change again",
+        "reopenBody": "It goes back to a draft, and your family cannot see it until it is approved again.",
+        "archiveBody": "The collection is put away. The work in it stays.",
+        "deleteBody": "The collection is deleted. The work in it stays.",
+        "type": {
+          "subject": "Subject",
+          "project": "Project",
+          "learningGoal": "Learning goal",
+          "custom": "My own"
+        },
+        "form": {
+          "title": "Collection",
+          "name": "Name",
+          "kind": "Kind of collection",
+          "class": "Class",
+          "audience": "Who can see it",
+          "pieces": "Work chosen: {count} of {max}",
+          "piecesHint": "Tap work in the order you want it. Your family sees only approved work.",
+          "save": "Save",
+          "discard": "Discard"
+        }
+      },
+      "feedback": {
+        "title": "Teacher feedback",
+        "level": "{level} ({points} of {max})",
+        "total": "Score: {score} of {max}"
+      },
+      "showcase": {
+        "title": "Showcase",
+        "open": "Featured work",
+        "choose": "Which showcase",
+        "school": "Whole school",
+        "emptyTitle": "Nothing featured yet",
+        "emptyBody": "Work that teachers feature appears here."
       }
     },
     "moderation": {
@@ -2739,7 +2787,8 @@
         "message": "You are reporting this message.",
         "person": "You are reporting this person.",
         "portfolioItem": "You are reporting this portfolio item.",
-        "announcement": "You are reporting this announcement."
+        "announcement": "You are reporting this announcement.",
+        "libraryResource": "You are reporting this library resource."
       },
       "reasonLabel": "What is the problem?",
       "reason": {
@@ -2748,7 +2797,9 @@
         "safetyConcern": "I am worried about someone's safety",
         "privacy": "Private information is shown",
         "spam": "Spam or unwanted advertising",
-        "other": "Something else"
+        "other": "Something else",
+        "copyright": "It breaks copyright",
+        "inaccurate": "The information is wrong"
       },
       "detailsLabel": "Tell us more (optional)",
       "detailsHint": "Please do not write passwords, phone numbers or addresses.",
@@ -3097,6 +3148,287 @@
       },
       "tryAgain": "Please try again.",
       "more": "Show more"
+    },
+    "fees": {
+      "child": {
+        "open": "Fees for {name}"
+      },
+      "home": {
+        "title": "Fees to pay",
+        "view": "See the fees",
+        "payNow": "Pay now"
+      },
+      "balance": {
+        "due": "Balance due",
+        "openInvoices": "Open invoices: {count}",
+        "overdue": "Past due: {amount}"
+      },
+      "invoiceTitle": "Invoice",
+      "receiptTitle": "Receipt",
+      "invoice": {
+        "lines": "What it is for",
+        "lineQuantity": "{quantity} × {unit}",
+        "lineDiscount": "Discount: {amount}",
+        "installment": "Instalment {number}",
+        "installmentPaid": "Paid {paid} of {amount}"
+      },
+      "installmentState": {
+        "paid": "Paid",
+        "partly": "Partly paid",
+        "open": "Not paid yet"
+      },
+      "pay": {
+        "button": "Pay {amount} securely",
+        "secureNote": "You pay on your payment provider's secure page. We confirm the payment with the provider before it shows as paid.",
+        "leaveNotice": "You leave this app for the payment provider's page, which shows the exact amount. When you close it, we check with the provider and show you what it says.",
+        "startUnknown": "We could not reach the server, so we do not know whether the payment started. Trying again is safe: you are not charged twice.",
+        "wait": "Please wait {seconds} seconds, then try again.",
+        "stillStarting": "Your payment is still starting. Wait a moment, then press Continue again. You are not charged twice.",
+        "unsafeLink": "The payment page could not be opened safely, so we did not open it. Please ask the school before you try again.",
+        "paidWaiting": "Paid. Your receipt is on its way. Please do not pay again."
+      },
+      "status": {
+        "offlineNote": "We could not reach the server. If you paid, we will confirm and show it when it is paid."
+      },
+      "offline": {
+        "title": "Fees need a connection",
+        "body": "Fees show what the school has recorded, so they are not kept on this phone. Connect to the internet and try again."
+      },
+      "off": {
+        "title": "No fees here",
+        "body": "The school has not switched on fees in the app. Ask the school how to pay."
+      },
+      "more": "Show more",
+      "nothingHere": {
+        "title": "Nothing here",
+        "body": "We could not find this page."
+      }
+    },
+    "exams": {
+      "title": "Exams",
+      "subtitle": "Online exams your school has scheduled for your classes.",
+      "empty": "There are no exams for you right now.",
+      "off": "Online exams are not available for this school.",
+      "loadFailed": "Your exams could not be loaded.",
+      "entry": {
+        "title": "Exams",
+        "body": "Your scheduled online exams. Open one here when your teacher says it is time."
+      },
+      "offline": {
+        "title": "You need a connection",
+        "body": "An exam is taken online and nothing of it is kept on the phone."
+      },
+      "gone": {
+        "title": "Not available",
+        "body": "This exam is not available to you."
+      },
+      "state": {
+        "SCHEDULED": "Not open yet",
+        "OPEN": "Open",
+        "CLOSED": "Closed"
+      },
+      "attempt": {
+        "NOT_STARTED": "Not started",
+        "IN_PROGRESS": "In progress",
+        "SUBMITTED": "Handed in"
+      },
+      "card": {
+        "opens": "Opens {time}",
+        "closes": "Closes {time}",
+        "duration": "Time allowed: {minutes} minutes",
+        "codeNeeded": "You need an exam code from your teacher.",
+        "oneDevice": "This exam can be open on one phone at a time.",
+        "start": "Start",
+        "continue": "Continue",
+        "details": "Details"
+      },
+      "intro": {
+        "knowTitle": "Before you start",
+        "keepOpen": "Keep this phone connected and charged. Your answers wait on the screen until they are sent, and closing the app before then loses them.",
+        "privacy": "Your teacher can see when this screen is left and when the connection is lost. This is only a record. It changes nothing for you.",
+        "notOpen": "This exam opens {time}.",
+        "over": "This exam is over.",
+        "codeLabel": "Exam code",
+        "codeHint": "Your teacher gives you this code.",
+        "codeHintContinue": "Needed only if you continue on a different phone than before.",
+        "start": "Start the exam",
+        "confirmTitle": "Start the exam?",
+        "confirmBody": "Your {minutes} minutes begin now and cannot be paused.",
+        "confirm": "Start",
+        "keyFailed": "This phone could not prepare the exam. Please try again.",
+        "startFailed": "The exam could not be started. Please try again.",
+        "refresh": "Check again",
+        "startUnconfirmed": "We could not confirm that the exam started, and your time may be running. Check your connection and try again."
+      },
+      "run": {
+        "page": "Page {number} of {total}",
+        "timeLeftMinutes": "Time left: {minutes} min",
+        "saved": "Answers saved",
+        "retrying": "Not saved yet. Your answers are sent when the connection is back. Keep this screen open.",
+        "timeUp": "Time is up. Checking your saved answers.",
+        "leave": "Leave the exam",
+        "leaveTitle": "Leave the exam?",
+        "leaveBody": "The clock keeps running while you are away. The answers already saved are kept.",
+        "leaveUnsaved": "Some answers have not been sent yet and are lost if you leave. The clock keeps running.",
+        "offline": "No connection. Your answers wait on this screen and are sent when you are back online. Keep the app open.",
+        "submitFailed": "Your exam could not be handed in. Try again.",
+        "submitTitle": "Hand in your exam?",
+        "pageOffline": "No connection. This page could not be loaded.",
+        "pageFailed": "This page could not be loaded.",
+        "saveAgain": "Try saving again",
+        "previous": "Previous page",
+        "next": "Next page",
+        "deviceHeld": "Another phone holds this exam.",
+        "deviceHeldTitle": "Another device is using this exam",
+        "deviceHeldBody": "This exam was opened on another device. Continue there, or continue on this phone.",
+        "takeBack": "Continue on this phone",
+        "takeBackFailed": "Could not continue on this phone. Please try again.",
+        "submitUnconfirmed": "We could not confirm that your exam was handed in. Check your connection and try again.",
+        "keptOther": "Some questions were answered on the other device. Those answers were kept."
+      },
+      "ended": {
+        "submittedTitle": "Your exam is handed in.",
+        "timeUpTitle": "Your time is over.",
+        "closedTitle": "This exam has ended.",
+        "savedBody": "The answers that were saved are with your teacher.",
+        "unavailableTitle": "This exam is no longer available.",
+        "unavailableBody": "It may have been cancelled or changed. Ask your teacher.",
+        "back": "All exams"
+      }
+    },
+    "reportcards": {
+      "title": "Report cards and transcripts",
+      "subtitle": "The documents your school has issued.",
+      "entry": {
+        "title": "Report cards and transcripts",
+        "body": "Download the documents your school has issued."
+      },
+      "child": {
+        "open": "{name}'s report cards",
+        "pick": "Child",
+        "none": "No child here has documents you may see.",
+        "noSchools": "This child is not in a school yet."
+      },
+      "school": {
+        "pick": "School"
+      },
+      "type": {
+        "REPORT_CARD": "Report card",
+        "TRANSCRIPT": "Transcript"
+      },
+      "purpose": {
+        "TRANSFER": "Transfer to another school",
+        "STUDENT_COPY": "Copy for the student",
+        "SCHOLARSHIP": "Scholarship",
+        "OTHER": "Other"
+      },
+      "documents": {
+        "heading": "Issued documents",
+        "issued": "Issued on {date}",
+        "open": "Open or share PDF",
+        "openFor": "Open or share the PDF: {title}",
+        "opening": "Preparing the PDF",
+        "dataNote": "Data saver is on. A PDF is downloaded only when you tap the button.",
+        "empty": {
+          "title": "Nothing issued yet",
+          "body": "When your school issues a report card or a transcript, you can open it here."
+        }
+      },
+      "share": {
+        "dialog": "Share the document",
+        "unavailable": "This phone cannot share files.",
+        "failedTitle": "The PDF could not be opened",
+        "failedBody": "Check your connection and try again."
+      },
+      "requests": {
+        "heading": "Transcript requests",
+        "empty": "You have not asked for a transcript.",
+        "button": "Request a transcript",
+        "waiting": "A request is already waiting for the school.",
+        "asked": "Asked on {date}",
+        "answered": "Answered on {date}",
+        "status": {
+          "OPEN": "Waiting for the school",
+          "FULFILLED": "Issued: it is in the list above",
+          "DECLINED": "Declined"
+        },
+        "decline": {
+          "NO_PUBLISHED_RESULTS": "There are no published results yet.",
+          "DUPLICATE": "A request or document for this already exists.",
+          "CONTACT_SCHOOL": "Please contact the school.",
+          "OTHER": "The school could not accept the request."
+        }
+      },
+      "request": {
+        "title": "Request a transcript",
+        "purpose": "What is it for?",
+        "help": "The school prepares the transcript and a second person signs it. You get a notification when it is ready.",
+        "send": "Send the request",
+        "sent": "Your request was sent to the school.",
+        "failedTitle": "The request was not sent",
+        "failedBody": "Try again in a moment."
+      },
+      "loadFailed": "The documents could not be loaded",
+      "tryAgain": "Try again in a moment.",
+      "offline": {
+        "title": "You need a connection",
+        "body": "Documents are not kept on the phone. Connect to the internet to see them."
+      },
+      "off": {
+        "title": "Not available yet",
+        "body": "Your school has not turned report cards on."
+      },
+      "gone": {
+        "title": "Nothing to show",
+        "body": "You can no longer see these documents."
+      }
+    },
+    "library": {
+      "title": "Library",
+      "resourceTitle": "Resource",
+      "collectionTitle": "Collection",
+      "school": "School",
+      "sections": "Library sections",
+      "resources": "Resources",
+      "collections": "Collections",
+      "search": "Search by title",
+      "kind": "Kind of resource",
+      "allKinds": "All kinds",
+      "category": "Category",
+      "allCategories": "All categories",
+      "more": "Show more",
+      "count": "Resources: {count}",
+      "collectionEmpty": "There is nothing in this collection for you.",
+      "offTitle": "The library is not available",
+      "offBody": "Your school has not switched it on.",
+      "emptyTitle": "Nothing here yet",
+      "emptyBody": "Nothing has been shared with you yet.",
+      "noMatchTitle": "Nothing matches",
+      "noMatchBody": "Try other words or other filters.",
+      "noCollectionsTitle": "No collections yet",
+      "noCollectionsBody": "Collections of resources appear here.",
+      "offlineTitle": "No connection",
+      "offlineBody": "The library needs a connection. Nothing of it is kept on this phone.",
+      "notFoundTitle": "Not found",
+      "notFoundBody": "It may have been removed, or it is not shared with you.",
+      "failedTitle": "We could not load this",
+      "failedBody": "Please try again.",
+      "viewer": {
+        "play": "Play",
+        "pause": "Pause",
+        "audioNotAllowed": "This recording cannot be played here.",
+        "leaving": "This opens another website: {host}",
+        "openLink": "Open link",
+        "badLink": "This web address cannot be opened.",
+        "openFile": "Open file",
+        "loadPreview": "Load preview",
+        "preview": "First page of {title}",
+        "firstPage": "Only the first page is shown here."
+      },
+      "entry": {
+        "title": "Library",
+        "body": "Books, notes and links from your school"
+      }
     }
   },
   "schoolPicker": {
@@ -5585,7 +5917,23 @@
       "groupCount": "{count, plural, one {# setting} other {# settings}}, {own} set for your school",
       "ownCount": "{count} set for your school",
       "numbersLink": "Your numbers",
-      "studentNumbersLink": "Student numbers"
+      "studentNumbersLink": "Student numbers",
+      "address": {
+        "title": "School address and contact",
+        "description": "Printed on your report cards and transcripts. Documents already prepared keep what they showed.",
+        "loadFailed": "We couldn't load the school's address.",
+        "save": "Save address",
+        "saving": "Saving…",
+        "saved": "Address saved.",
+        "saveFailed": "We couldn't save the address.",
+        "optional": "{label} (optional)",
+        "none": "Not set",
+        "typed": "{name} (typed earlier)",
+        "phone": "Telephone on documents",
+        "phoneHint": "Leave empty to print the school's number, {phone}.",
+        "poBox": "P.O. box",
+        "fax": "Fax"
+      }
     },
     "numbers": {
       "title": "Your numbers",
@@ -10358,7 +10706,9 @@
         "loadFailed": "Could not load the credit.",
         "kinds": {
           "OVERPAYMENT": "Paid more than was due",
-          "REVERSAL": "Reversed"
+          "REVERSAL": "Reversed",
+          "APPLIED": "Used to pay an invoice",
+          "RETURNED": "Returned to the family"
         }
       }
     },
@@ -14232,5 +14582,41 @@
       "zone": "Times are in the time zone {zone}.",
       "availabilityNote": "These are usual times, not bookings."
     }
+  },
+  "verifyDocument": {
+    "title": "Check a document",
+    "intro": "This is what our records say about the report card or transcript whose code you scanned.",
+    "status": {
+      "VALID": {
+        "title": "Valid",
+        "detail": "The school issued this document and it is still in force."
+      },
+      "SUPERSEDED": {
+        "title": "Replaced",
+        "detail": "The school issued this document and later replaced it with a newer one. Ask for the newer one."
+      },
+      "REVOKED": {
+        "title": "Withdrawn",
+        "detail": "The school issued this document and later withdrew it. Do not rely on it."
+      },
+      "UNKNOWN": {
+        "title": "Not recognised",
+        "detail": "We have no document with this code. Scan the code on the printed document again, or ask the school."
+      }
+    },
+    "documentType": "Document",
+    "types": {
+      "REPORT_CARD": "Report card",
+      "TRANSCRIPT": "Transcript"
+    },
+    "school": "School",
+    "issuedOn": "Date of issue",
+    "compare": "Compare these with the printed document. This page shows nothing about the student.",
+    "limitedTitle": "Too many checks",
+    "limited": "Please wait a little and try again.",
+    "retryIn": "Try again in about {seconds} seconds.",
+    "unavailableTitle": "We couldn't check the document",
+    "unavailable": "The check is not available right now. Please try again later.",
+    "again": "Try again"
   }
 }

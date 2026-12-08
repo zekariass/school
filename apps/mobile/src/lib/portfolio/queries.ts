@@ -8,6 +8,10 @@ import {
   PORTFOLIO_ROOT,
   capabilitiesKey,
   childrenKey,
+  collectionKey,
+  collectionsKey,
+  feedbackKey,
+  showcaseKey,
   commentsKey,
   historyKey,
   itemKey,
@@ -15,8 +19,8 @@ import {
   nextPortfolioPage,
   queueKey,
 } from './keys';
-import { fetchCapabilities, fetchChildren, fetchComments, fetchHistory, fetchItem, fetchMine, fetchQueue } from './requests';
-import type { PortfolioComment, PortfolioCommentPage, PortfolioItem, PortfolioPage, PortfolioStatus } from './types';
+import { fetchCapabilities, fetchChildren, fetchCollection, fetchCollections, fetchFeedback, fetchShowcase, fetchComments, fetchHistory, fetchItem, fetchMine, fetchQueue } from './requests';
+import type { CollectionPage, FeedbackPage, PortfolioCollection, PortfolioFeedback, PortfolioComment, PortfolioCommentPage, PortfolioItem, PortfolioPage, PortfolioStatus } from './types';
 
 /**
  * Everything here is memory-only: the keys sit under `portfolio`, which `isPersistablePortfolioQuery` keeps out of the persisted
@@ -106,6 +110,51 @@ export function useComments(schoolId: string | undefined, itemId: string | undef
     ...MEMORY,
   });
   return { query, comments: flattenPages(query.data as Pages<PortfolioComment> | undefined) };
+}
+
+/** A school's or a class's showcase, exactly as the API answers (never filtered here). */
+export const useShowcase = (schoolId: string | undefined, classId: string | null) =>
+  useItemPages(showcaseKey(schoolId ?? '', classId), (cursor) => fetchShowcase(schoolId!, classId, cursor), !!schoolId);
+
+/** A student's collections: all of them for the student, the approved ones for a guardian (the API decides). */
+export function useCollections(schoolId: string | undefined, studentId: string | undefined, enabled = true) {
+  const query = useInfiniteQuery({
+    queryKey: collectionsKey(schoolId ?? '', studentId ?? ''),
+    enabled: enabled && !!schoolId && !!studentId,
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last: CollectionPage, all) => nextPortfolioPage(last, all.length),
+    queryFn: ({ pageParam }) => fetchCollections(schoolId!, studentId!, pageParam),
+    staleTime: 30_000,
+    ...MEMORY,
+  });
+  return { query, collections: flattenPages(query.data as Pages<PortfolioCollection> | undefined) };
+}
+
+/** One collection by id; without a school (a notification) the caller's schools are asked in turn. `null` when none has it. */
+export function useCollection(schoolId: string | undefined, collectionId: string | undefined) {
+  const { ids, ready } = useCandidateSchoolIds(schoolId);
+  return useQuery({
+    queryKey: collectionKey(schoolId ?? '', collectionId ?? ''),
+    enabled: !!collectionId && (!!schoolId || ready),
+    queryFn: async () => {
+      if (schoolId) return fetchCollection(schoolId, collectionId!);
+      return (await firstFound(ids, (id) => fetchCollection(id, collectionId!)))?.value ?? null;
+    },
+    retry: false,
+    ...MEMORY,
+  });
+}
+
+export function useFeedback(schoolId: string, itemId: string) {
+  const query = useInfiniteQuery({
+    queryKey: feedbackKey(schoolId, itemId),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last: FeedbackPage, all) => nextPortfolioPage(last, all.length),
+    queryFn: ({ pageParam }) => fetchFeedback(schoolId, itemId, pageParam),
+    staleTime: 15_000,
+    ...MEMORY,
+  });
+  return { query, feedback: flattenPages(query.data as Pages<PortfolioFeedback> | undefined) };
 }
 
 // --- keeping the caches in step ---------------------------------------------------------------------------

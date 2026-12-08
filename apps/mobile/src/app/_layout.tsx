@@ -131,12 +131,20 @@ function RootNavigator() {
           <Stack.Screen name="feed" />
           {/* The portfolio (M12): a student's own work, one item, the composer, a teacher's quick capture and review queue, a guardian's child page. */}
           <Stack.Screen name="portfolio" />
+          {/* The digital library (M19): browse and open; the entry appears only where a school's library answered. */}
+          <Stack.Screen name="library" />
           {/* Assignments (M17a): a student's work, a guardian's page for a child, a teacher's class list and review, one assignment. */}
           <Stack.Screen name="assignments" />
           {/* Grading (M18): published results; entry points appear only for schools that switched it on. */}
           <Stack.Screen name="grading" />
+          {/* Fees (M31b): a guardian's balances, invoices, paying (the provider's page in the in-app browser, then the server confirms) and receipts. */}
+          <Stack.Screen name="fees" />
           {/* Quizzes (M18): a student's quizzes, one attempt and the released review. */}
           <Stack.Screen name="quizzes" />
+          {/* Report cards and transcripts (M41): a student's or a child's issued documents and transcript requests. */}
+          <Stack.Screen name="documents" />
+          {/* Online exams (M42): a student's exam list and one exam (the paper, one page at a time). */}
+          <Stack.Screen name="exams" />
           {/* The communications centre (M10): the announcements inbox, one announcement, the composer, my announcements, the report. */}
           <Stack.Screen name="announcements" />
           {/* Messaging (M9): one conversation, its people, starting a conversation or a group, scheduled messages, blocked people. */}

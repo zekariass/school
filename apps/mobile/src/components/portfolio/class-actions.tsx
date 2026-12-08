@@ -17,7 +17,8 @@ export function ClassPortfolioButtons({ schoolId, classId }: { schoolId: string;
   const caps = usePortfolioCapabilities(schoolId);
   const canCapture = caps.data?.captureClassIds.includes(classId) === true;
   const reviewer = caps.data?.reviewer === true;
-  if (!canCapture && !reviewer) return null;
+  const showcase = caps.data?.fullEnabled === true;
+  if (!canCapture && !reviewer && !showcase) return null;
   return (
     <View style={{ gap: spacing[3] }}>
       {canCapture ? (
@@ -26,6 +27,7 @@ export function ClassPortfolioButtons({ schoolId, classId }: { schoolId: string;
       {reviewer ? (
         <Button variant="ghost" label={t('mobile.portfolio.queue.open')} onPress={() => router.push({ pathname: '/portfolio/queue/[classId]', params: { classId, schoolId } })} />
       ) : null}
+      {showcase ? <Button variant="ghost" label={t('mobile.portfolio.showcase.open')} onPress={() => router.push({ pathname: '/portfolio/showcase', params: { schoolId, classId } })} /> : null}
     </View>
   );
 }

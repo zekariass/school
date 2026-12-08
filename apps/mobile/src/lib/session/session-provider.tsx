@@ -12,6 +12,7 @@ import { unregisterStoredPushDevice } from '@/lib/notifications/device';
 import { endReasonFor } from '@/lib/auth/session-events';
 import { clearAttendanceQrMemory } from '@/lib/attendance-qr/memory';
 import { clearAssignmentsMemory } from '@/lib/assignments/runtime';
+import { clearFeesMemory } from '@/lib/fees/runtime';
 import { clearMessagingMemory } from '@/lib/messaging/runtime';
 import { clearModerationMemory } from '@/lib/moderation/memory';
 import { clearQueryCache } from '@/lib/query/query-client';
@@ -176,6 +177,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         dispatch({ type: 'signedOut', reason });
         clearMessagingMemory();
         clearAssignmentsMemory(queryClient);
+        clearFeesMemory(queryClient);
         clearAttendanceQrMemory();
         clearModerationMemory(queryClient);
         void clearQueryCache();
@@ -240,6 +242,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // Unsent messages and everything of the messaging are memory only: they go first and synchronously.
     clearMessagingMemory();
     clearAssignmentsMemory(queryClient);
+    clearFeesMemory(queryClient);
     clearAttendanceQrMemory();
     clearModerationMemory(queryClient);
     await Promise.allSettled([clearTokens(), clearQueryCache(), wipeOfflineData()]);

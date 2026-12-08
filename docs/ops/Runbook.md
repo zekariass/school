@@ -267,7 +267,7 @@ What a browser gets, and where it comes from (the web app and Caddy set the same
 |---|---|---|
 | `Content-Security-Policy` | per request, with a fresh nonce: `proxy.ts` and `apps/web/lib/server/csp.ts` (pages only) | `default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'` (Caddy `api_headers`) |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`, no `preload` (`next.config.ts` in production, and Caddy) | same (Caddy; Spring Security sends it too over https) |
-| `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-site` | `apps/web/lib/security-headers.ts`, and Caddy | Caddy (Spring Security adds `nosniff`, `DENY` and `Cache-Control: no-store`) |
+| `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-site` | `apps/web/lib/security-headers.ts`, and Caddy. `/{locale}/verify/{token}` sends `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex, nofollow`: Caddy's `Referrer-Policy` is only a default (`?`), so that value passes | Caddy (Spring Security adds `nosniff`, `DENY` and `Cache-Control: no-store`) |
 | `Permissions-Policy` | camera, microphone, geolocation, payment, USB, serial, HID and topics denied; the camera is allowed (`self`) on `/{locale}/student-code` only | Caddy's default (everything denied) |
 | `Server`, `X-Powered-By` | removed (`poweredByHeader: false`; Caddy `-Server`, `header_down -Server`) | removed by Caddy |
 

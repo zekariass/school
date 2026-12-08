@@ -96,6 +96,21 @@ public class FeeAccess {
 		return mode;
 	}
 
+	/**
+	 * The two-person rule of <b>money</b> (manual payments, credit applications and returns): a person other than the one who
+	 * recorded or requested it, or that same person only in the school's single-person mode (flagged as SINGLE_PERSON in the row
+	 * and the audit). {@code fees.second_approval = false} does not relax money. 403 {@code fee.second_person_required} otherwise.
+	 */
+	FeePaymentModels.DecisionMode moneyDecision(UUID schoolId, UUID maker, UUID actor) {
+		if (!maker.equals(actor)) {
+			return FeePaymentModels.DecisionMode.SECOND_PERSON;
+		}
+		if (this.settings.approvalMode(schoolId) == ApprovalMode.SINGLE_PERSON) {
+			return FeePaymentModels.DecisionMode.SINGLE_PERSON;
+		}
+		throw ApiException.forbidden("fee.second_person_required");
+	}
+
 	/** True when the student is an ACTIVE student of the school. */
 	boolean activeStudent(UUID schoolId, UUID studentId) {
 		return this.jdbc.sql("select exists (select 1 from school_students where school_id = :s and student_id = :st and status = 'ACTIVE')")

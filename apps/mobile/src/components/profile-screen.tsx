@@ -8,6 +8,8 @@ import { useSession } from '@/lib/session/session-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Avatar } from './avatar';
+import { LibraryEntry } from './library/entry';
+import { MyDocumentsEntry } from './reportcards/entries';
 import { TabHeader } from './tab-header';
 import { Button, Card, EmptyState, Screen, Text } from './ui';
 
@@ -67,6 +69,9 @@ export function ProfileScreen({ role }: { role: Role }) {
           ))}
         </Card>
       ) : null}
+
+      {role === 'student' ? <MyDocumentsEntry /> : null}
+      <LibraryEntry />
 
       <View style={{ gap: spacing[3] }}>
         <Button variant="secondary" label={t('nav.settings')} onPress={() => router.push('/settings')} />

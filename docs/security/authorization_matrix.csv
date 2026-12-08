@@ -327,6 +327,7 @@ feed,DELETE,/api/v1/schools/{schoolId}/stories/{storyId},main,DELETE story (auth
 feed,GET,/api/v1/schools/{schoolId}/stories/{storyId},main,GET story,200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,,,401
 feed,POST,/api/v1/schools/{schoolId}/stories/{storyId}/view,main,POST story view,204,204,404,204,204,404,404,404,401,204,204,404,204,404,404,404,204,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/me/fees/balances,main,GET my children's fee balances,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
+fees,GET,/api/v1/me/fees/credits,main,GET my children's fee credit,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
 fees,GET,/api/v1/me/fees/invoices,main,GET my children's invoices,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
 fees,GET,/api/v1/me/fees/invoices/{invoiceId},main,GET one invoice of my child (404 for everybody without a link: the invoice's family is another),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/me/fees/receipts,main,GET my children's receipts,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
@@ -337,6 +338,18 @@ fees,POST,/api/v1/schools/{schoolId}/fees/assignments/bulk,main,POST bulk fee as
 fees,GET,/api/v1/schools/{schoolId}/fees/assignments/{assignmentId},main,GET a fee assignment,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/assignments/{assignmentId}/end,main,POST end a fee assignment,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,PUT,/api/v1/schools/{schoolId}/fees/assignments/{assignmentId}/optional-items,main,PUT optional items of a fee assignment,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/credit-applications,main,GET fee credit applications,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/credit-applications,main,POST request a use of a student's fee credit,201,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/credit-applications/{applicationId},main,GET a fee credit application,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/credit-applications/{applicationId}/approve,main,POST approve a fee credit application (a second person),200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/credit-applications/{applicationId}/reject,main,POST reject a fee credit application (a second person),200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/credit-applications/{applicationId}/void,main,POST void a fee credit application (a second person),200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/credit-returns,main,GET fee credit returns,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/credit-returns,main,POST record a return of a student's fee credit,201,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/credit-returns/{returnId},main,GET a fee credit return,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/credit-returns/{returnId}/reject,main,POST reject a fee credit return (a second person),200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/credit-returns/{returnId}/verify,main,POST verify a fee credit return (a second person),200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/credit-returns/{returnId}/void,main,POST void a fee credit return (a second person),200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/discounts,main,GET fee discounts,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/discounts,main,POST fee discount,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/discounts/{discountId}/end,main,POST end a fee discount,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
@@ -892,6 +905,8 @@ tenancy,PUT,/api/v1/platform/settings,main,PUT ET setting,200,200,403,403,403,40
 tenancy,PUT,/api/v1/platform/settings,main,PUT school A setting,200,200,403,200,200,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
 tenancy,GET,/api/v1/schools/by-slug/{slug},main,GET school A by slug,200,200,404,200,200,404,200,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
 tenancy,GET,/api/v1/schools/by-slug/{slug},main,GET unknown school by slug,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+tenancy,GET,/api/v1/schools/{schoolId}/address,main,GET school address,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+tenancy,PUT,/api/v1/schools/{schoolId}/address,main,PUT school address,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 timetable,GET,/api/v1/schools/{schoolId}/classes/{classId}/timetable,main,GET class timetable (class 8A),200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,,,401
 timetable,GET,/api/v1/schools/{schoolId}/timetable/academic-plans,main,GET academic plans,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 timetable,POST,/api/v1/schools/{schoolId}/timetable/academic-plans,main,POST academic plan,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401

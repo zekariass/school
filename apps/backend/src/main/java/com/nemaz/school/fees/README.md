@@ -1,10 +1,10 @@
-# `fees` module (M31a: structures, schedules, automatic invoicing; M31b: payments, cash, receipts)
+# `fees` module (M31a: structures, schedules, automatic invoicing; M31b: payments, cash, receipts, credit in use)
 
 School fees. Part 1 (M31a) bills; part 2 (M31b) takes the money: in-app payments through the payment core (`payments` module, M22a),
 cash, cheques and deposit slips recorded by the school, allocations, credits and receipts. Verified external transfers (claims) are
 M31c and reports M31d. Spec: `docs/Database_Design.md` §4.28, §4.26 and §4.36 (with their "As built" blocks),
 `docs/Education_Platform.md` §134.7, decisions D15, D16, D30, D37, D42, D45. As-built notes: `docs/as-built/M31a.md`,
-`docs/as-built/M31b.md`.
+`docs/as-built/M31b.md`, `docs/as-built/M31b-credit.md` (credit in use, D47).
 
 ## Rules every change must keep
 
@@ -53,7 +53,7 @@ record|verify|void|report` and roles `SCHOOL_BURSAR`, `SCHOOL_FINANCE_MANAGER` (
   the school's country (none is). Cash and receipts need `fees`. Without them: 404 to payers, 403 `fee.feature_disabled` to staff,
   empty lists and 404 to guardians, no notices.
 - **Money is history, never edited** (database triggers): `payment_allocations` and `student_fee_credits` are append-only (a
-  reversal is a negative row naming the row it reverses, once); `receipts` change only by the one-time void (and later the one-time
+  reversal is a row of the opposite sign naming the row it reverses, once; credit uses and returns: see "Credit in use" below); `receipts` change only by the one-time void (and later the one-time
   PDF and QR attachment); `manual_payments` never change what was recorded and move only PENDING → VERIFIED | REJECTED and
   VERIFIED → VOIDED; `receipt_sequences` only count up by one. DELETE only through the retention hatch, which no job uses yet.
   `AppendOnlyTablesTest` covers them.
@@ -66,6 +66,13 @@ record|verify|void|report` and roles `SCHOOL_BURSAR`, `SCHOOL_FINANCE_MANAGER` (
   custody-restricted link with `can_view_fees` **and** `can_pay_fees`, read live; everybody else, and a draft, void or cancelled
   invoice, is "not found". A paid invoice or instalment is 409 `fee.nothing_due`; a live attempt on the same invoice under the other
   payable type is 409 `fee.payment_in_progress`. The payment core fills `payments.invoice_id` by trigger.
+- **Confirmed but not settled yet** (`InvoicePayables.SETTLING`: a SUCCEEDED, VERIFIED payment of the invoice, whole or an
+  instalment, without its receipt): every payable of that invoice is 409 `fee.payment_in_progress` for every payer, and the
+  guardian's invoice and balance views answer `canPay` false, until `FeeOnlinePayments` has written the receipt (the ledger shows
+  the money only then). Live attempts and unsettled successes are read in one statement. A mismatched payment keeps the invoice's
+  one live attempt instead (it is never SUCCEEDED); FAILED, CANCELLED and REVERSED payments do not count. A settlement that fails
+  is logged at ERROR and rolled back, and the outbox delivers the event again every minute (the platform health overview counts
+  incomplete events), so a stuck invoice is visible; keep any new settling path inside this rule.
 - **Settling** (`FeeOnlinePayments`, an idempotent listener of `PaymentSucceeded`): re-reads the payment (only a SUCCEEDED, VERIFIED
   row of a school invoice counts), locks the invoice and does nothing when the payment already has its receipt (unique
   `receipts.payment_id` backs it). A late success for an invoice another payment settled (or that was cancelled meanwhile) becomes
@@ -111,3 +118,81 @@ Error codes: `fee.nothing_due`, `fee.payment_in_progress`, `fee.amount_exceeds_b
 of `AuthorizationMatrixTest` (`feePaymentCases`), `AppendOnlyTablesTest#feePaymentHistoryRefusesEditsAndDeletesButTheRetentionHatchDeletes`.
 Support: `FeePaymentsTestSupport` (payments on, the simulated provider for the school's country, a bursar who is staff, two finance
 managers, invoices written straight into the table).
+
+## Credit in use (M31b follow-up, owner decision D47)
+
+A student's credit (an overpayment kept, a late second success) **can pay a later invoice** and **can be returned to the family**;
+the return is made outside the system (mobile money, a bank transfer, a cheque, cash) and recorded. Both need a second person.
+
+### Rules every change must keep
+
+- **Ships off** with the `fees` feature (403 `fee.feature_disabled` to staff, an empty list to guardians, no notices).
+- **Two people, as for manual payments.** A use is requested and a return recorded with `school.fees.record` (PENDING: nothing
+  moves); approve, verify and reject need `school.fees.verify`, void needs `school.fees.void`, and each is refused to the person who
+  requested or recorded it (403 `fee.second_person_required`) unless the school's `fees.single_person_mode` is on; then the row
+  (`approval_mode`, `verification_mode`, `rejection_mode`, `void_mode` = `SINGLE_PERSON`) and the audit (`flagged`) say so
+  (`FeeAccess.moneyDecision`, shared with `ManualPaymentService`). Named CHECKs refuse an unflagged self-decision in the database.
+- **Never more than there is.** A request asks for at most what the credit has **free** (its balance less what PENDING uses and
+  returns hold) and at most what is open on the invoice (less what PENDING manual payments and uses of that invoice hold): 409
+  `fee.credit_insufficient`, `fee.credit_more_than_open`. Approving or verifying checks again **under the locks**: the invoice
+  (`FeeLedger.lockInvoices`), then the credit account (`FeeLedger.lockCredit`, the SQL function `fee_credit_lock`, a transaction
+  advisory lock per school, student and currency), then the balance and what is open are read. Lock order on every money path:
+  invoices (id order), the credit account, the receipt counter. The database guard of `student_fee_credits` takes the same lock
+  for any negative row and refuses a balance below zero.
+- **One write path.** Everything goes through `CreditLedger`, next to `FeeLedger` and built on it: a use writes allocations
+  (`payment_allocations.credit_application_id`, inside the invoice the oldest instalment first) and one negative APPLIED credit row,
+  then settles the invoice **from its totals**; a return writes one negative RETURNED row; a void writes a negative allocation for
+  each allocation and one REVERSAL of the credit row (the guard checks it is the exact opposite of one movement of the same account
+  and source). Nothing is ever updated or deleted.
+- **A payment's void waits for its credit.** Voiding a manual payment whose credit was used or returned since is refused (409
+  `fee.credit_in_use`, `FeeLedger.requireCreditUnspent`) until that use or return is voided first.
+- **The invoice** must be the same student's, at the same school, open and in the school's currency (404 `fee.invoice_not_found`,
+  409 `fee.invoice_not_payable`; at approval also `fee.nothing_due` when it was paid meanwhile). The currency of a return is the
+  school's (never sent).
+- **No receipt for a use of credit**: a receipt records money the school received, which happened (and was receipted, as a CREDIT
+  line) when the credit arose; the application with its allocations is the record of the use. A return is recorded with its method,
+  its reference (required unless cash; at most 60 characters, no control or format characters) and the day (the school's today or
+  up to a year back, 400 `fee.returned_on_invalid`). **No name, account or phone number** of whoever received the money is stored.
+- **Who reads.** Staff with `school.fees.read`: the lists and single records (`credit-applications`, `credit-returns`, with staff
+  names) and the student's credit (`students/{id}/credit`: balance, `pendingMinor`, `availableMinor`, the latest 100 movements
+  with their source ids). Guardians: `GET /api/v1/me/fees/credits` for children of an ACTIVE, unrestricted link with
+  `can_view_fees`, read live, only schools with the feature: balances and movements (kind, amount, time; the invoice of a use; the
+  method and day of a return); never staff, a reference, a reason or a pending request.
+- **Notices** `FEE_CREDIT_APPLIED` (a use approved) and `FEE_CREDIT_RETURNED` (a return verified) to guardians with `can_view_fees`
+  and `can_receive_notifications`, the school's name only, once per person and record; nobody is told of a request, a rejection or
+  a void.
+- **Data minimisation and audit**: audit rows (`fees.credit_application.request|approve|reject|void`,
+  `fees.credit_return.record|verify|reject|void`) carry ids, codes and flags, never an amount, a name or a reference; request and
+  view records redact `toString` (`FeeCreditNoTextLeakTest`).
+- **Rate limits** (fail closed): `fee-credit-record-user` (requests and recordings) and `fee-credit-decide-user` (decisions), 200 an
+  hour per person each.
+- **Data governance**: uses and returns are financial records of the school, kept with it like the rest of the fee history (the
+  `fees` module is on the M21b pending list: export and erasure rules with counsel); the retention hatch is wired into both new
+  tables' triggers, and no job uses it yet.
+
+### Endpoints
+
+| Endpoint | Who |
+|---|---|
+| `GET .../fees/credit-applications`, `GET .../credit-applications/{id}` | `school.fees.read` |
+| `POST .../fees/credit-applications` (`@Idempotent`) | `school.fees.record` |
+| `POST .../credit-applications/{id}/approve`, `/reject` | `school.fees.verify`, a second person |
+| `POST .../credit-applications/{id}/void` | `school.fees.void`, a second person |
+| `GET .../fees/credit-returns`, `GET .../credit-returns/{id}` | `school.fees.read` |
+| `POST .../fees/credit-returns` (`@Idempotent`) | `school.fees.record` |
+| `POST .../credit-returns/{id}/verify`, `/reject` | `school.fees.verify`, a second person |
+| `POST .../credit-returns/{id}/void` | `school.fees.void`, a second person |
+| `GET /api/v1/me/fees/credits` | guardians (see above) |
+
+Error codes: `fee.credit_insufficient`, `fee.credit_more_than_open`, `fee.credit_in_use`, `fee.credit_application_not_found`,
+`fee.credit_application_state`, `fee.credit_return_not_found`, `fee.credit_return_state`, `fee.returned_on_invalid`,
+`fee.reference_required` (and `fee.amount_invalid`, `fee.reference_invalid`, `fee.invoice_not_found`, `fee.invoice_not_payable`,
+`fee.nothing_due`, `fee.student_not_found`, `fee.second_person_required`, `fee.rate_limited`).
+
+### Tests
+
+`FeeCreditUseTest` (two persons for every decision, single-person mode flagged in the row, the audit and the database, more than
+the credit or the invoice refused, held amounts, voids and the payment void that waits for its credit, returns, concurrent uses and
+returns, a double approval, a use racing two payments of the same invoice, the guardian view and who may not read it, idempotent
+requests), `FeeCreditNoTextLeakTest`, `AppendOnlyTablesTest#feeCreditUseRefusesEditsGuardsTheBalanceAndTheRetentionHatchDeletes`,
+the `feeCreditCases` of `AuthorizationMatrixTest`.

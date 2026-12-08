@@ -45,7 +45,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * {@code payment.payable_not_found} for "no" and "does not exist" alike); a school payable also needs the feature
  * {@code payments} on for the school (off by default, also 404). The provider is one the payable's country enables and that
  * supports the currency (422 {@code payment.no_provider}). One live attempt per payable: the same payer resumes it, anybody
- * else gets 409 {@code payment.in_progress}; an attempt past its checkout time is asked about first and ended when unpaid.
+ * else gets 409 {@code payment.in_progress}; an attempt past its checkout time is asked about first and ended when unpaid; an
+ * attempt that succeeds while the owner is being asked makes the new one 409 {@code payment.already_paid} (the owner's amount is
+ * out of date), decided after the insert in its transaction.
  * Rate limited per payer, failing closed (each attempt opens a checkout at the provider).</li>
  * <li><b>Read</b> and <b>confirm</b>: the payer only (anybody else: 404 {@code payment.not_found}). Confirm is what the client
  * calls when the payer comes back from the provider: the server asks the provider itself ({@link PaymentVerifier}); the
@@ -121,6 +123,10 @@ public class PaymentService {
 				RATE_CODE, RateLimiter.FailureMode.CLOSED);
 		PayableSource source = this.sources.forType(type)
 			.orElseThrow(() -> ApiException.notFound("payment.payable_not_found"));
+		// the payable's live attempt before its owner is asked: should it succeed before a new attempt is stored, the owner's answer
+		// (what is due) is out of date, and a new checkout would collect the same money again (checked again after the insert)
+		UUID liveBefore = (request.payableId() != null)
+				? this.store.findLive(type, request.payableId()).map(PaymentRow::id).orElse(null) : null;
 		Payable payable = source.resolveForPayer(payerId, type, request.payableId())
 			.orElseThrow(() -> ApiException.notFound("payment.payable_not_found"));
 		if (!payable.type().equals(type) || !payable.id().equals(request.payableId())) {
@@ -163,6 +169,11 @@ public class PaymentService {
 			Boolean inserted = this.tx.execute((status) -> {
 				if (!this.store.insert(row, key, now.plus(Duration.ofMinutes(2)))) {
 					return false;
+				}
+				// read after the insert, which waits for a transaction still changing that attempt: refused (and rolled back) when it
+				// succeeded after the owner answered
+				if (liveBefore != null && this.store.find(liveBefore).map((p) -> p.status().settled()).orElse(false)) {
+					throw ApiException.conflict("payment.already_paid");
 				}
 				this.audit.record(PaymentVerifier.entry("payment.initiated", AuditOutcome.SUCCESS, row, Trigger.INITIATE));
 				return true;

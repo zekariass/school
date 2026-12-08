@@ -21,7 +21,6 @@ import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
 import com.nemaz.school.fees.application.FeeLedger.Applied;
 import com.nemaz.school.fees.application.FeeLedger.Money;
-import com.nemaz.school.fees.application.FeeModels.ApprovalMode;
 import com.nemaz.school.fees.application.FeePaymentModels.DecisionMode;
 import com.nemaz.school.fees.application.FeePaymentModels.ManualPaymentMethod;
 import com.nemaz.school.fees.application.FeePaymentModels.ManualPaymentRequest;
@@ -299,13 +298,7 @@ public class ManualPaymentService {
 	 * (flagged). 403 {@code fee.second_person_required} otherwise.
 	 */
 	private DecisionMode secondPerson(UUID schoolId, UUID recordedBy, UUID actor) {
-		if (!recordedBy.equals(actor)) {
-			return DecisionMode.SECOND_PERSON;
-		}
-		if (this.access.approvalMode(schoolId) == ApprovalMode.SINGLE_PERSON) {
-			return DecisionMode.SINGLE_PERSON;
-		}
-		throw ApiException.forbidden("fee.second_person_required");
+		return this.access.moneyDecision(schoolId, recordedBy, actor);
 	}
 
 	private record Locked(UUID id, UUID studentId, UUID invoiceId, ManualPaymentMethod method, long amount, String currency,
