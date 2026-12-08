@@ -54,6 +54,7 @@ export function StudentWorkList({ schoolId, studentId, forGuardian }: { schoolId
                 assignment={entry.assignment}
                 latest={entry.latest}
                 forStudentId={forGuardian ? studentId : undefined}
+                studentId={studentId}
                 onPress={() => openAssignment(entry.assignment, forGuardian ? studentId : undefined)}
               />
             ))}

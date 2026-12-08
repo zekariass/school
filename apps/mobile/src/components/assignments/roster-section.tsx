@@ -4,16 +4,21 @@ import { ActivityIndicator, Alert, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { problemOf } from '@/lib/api-error';
+import { extensionOf } from '@/lib/assignments/deadline';
+import { rosterRows, type RosterRow } from '@/lib/assignments/groups';
 import { hasWork, needsConnection, rosterActions, rosterState, summarizeRoster } from '@/lib/assignments/model';
-import { refreshAssignments, useRoster } from '@/lib/assignments/queries';
+import { refreshAssignments, useExtensions, useRoster } from '@/lib/assignments/queries';
 import { markStudent, unmarkStudent } from '@/lib/assignments/requests';
 import type { Assignment, MarkStatus, RosterEntry } from '@/lib/assignments/types';
+import { useFormatInstant } from '@/lib/calendar/use-format-instant';
+import { usePlaceOfSchool } from '@/lib/country/place';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { ProblemBanner } from '../problem-banner';
 import { Button, Card, Text } from '../ui';
 
 import { AttemptsSection } from './attempts-section';
+import { ExtensionSheet } from './extension-sheet';
 import { ReviewSheet } from './review-sheet';
 import { StateBadge } from './state-badge';
 
@@ -27,11 +32,19 @@ export function RosterSection({ assignment }: { assignment: Assignment }) {
   const { spacing } = useAppTheme();
   const queryClient = useQueryClient();
   const { query, entries } = useRoster(assignment.schoolId, assignment.id, assignment.capabilities.canReview === true);
-  const [reviewing, setReviewing] = useState<RosterEntry | null>(null);
+  const [reviewing, setReviewing] = useState<RosterRow | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<unknown>(null);
-  const summary = summarizeRoster(entries);
+  const groupWork = !!assignment.groupWork;
+  const rows = rosterRows(entries, groupWork);
+  const summary = summarizeRoster(rows.map((row) => row.entry));
+  const zone = usePlaceOfSchool(assignment.schoolId)?.timeZone;
+  const formatInstant = useFormatInstant(zone);
+  // An extension needs the assignment's own date and the right to change it (`canEdit` is false once archived).
+  const canExtend = !!assignment.capabilities.canEdit && !!assignment.dueAt && !!zone;
+  const extensions = useExtensions(assignment.schoolId, assignment.id, canExtend);
+  const [extending, setExtending] = useState<RosterRow | null>(null);
 
   async function run(studentId: string, call: () => Promise<unknown>) {
     if (busy) return;
@@ -75,24 +88,32 @@ export function RosterSection({ assignment }: { assignment: Assignment }) {
             {t('mobile.assignments.roster.summary', { handedIn: summary.handedIn, total: summary.total, toReview: summary.toReview })}
           </Text>
           {entries.length === 0 ? <Text variant="caption">{t('mobile.assignments.roster.empty')}</Text> : null}
-          {entries.map((entry) => {
-            const actions = rosterActions(entry);
-            const name = entry.displayName?.trim() || t('mobile.assignments.roster.unnamed');
+          {rows.map((row) => {
+            const { entry, target } = row;
+            const actions = rosterActions(entry, groupWork);
+            const name = row.name || t('mobile.assignments.roster.unnamed');
             const attempts = entry.latest ? [entry.latest] : [];
+            const extension = target ? extensionOf(extensions.data, target) : undefined;
             return (
-              <Card key={entry.studentId}>
+              <Card key={row.key}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[2] }}>
                   <Text variant="label" style={{ flex: 1 }}>
                     {name}
                   </Text>
                   <StateBadge state={rosterState(entry)} />
                 </View>
+                {row.members.length > 0 ? <Text variant="caption">{row.members.join(', ')}</Text> : null}
+                {groupWork && !entry.groupId ? <Text variant="caption">{t('mobile.assignments.team.none')}</Text> : null}
+                {extension ? <Text variant="caption">{t('mobile.assignments.extension.until', { when: formatInstant(extension.dueAt) })}</Text> : null}
                 {entry.attempts && entry.attempts > 1 ? <Text variant="caption">{t('mobile.assignments.roster.attemptsMade', { n: entry.attempts })}</Text> : null}
                 <View style={{ gap: spacing[2] }}>
                   {hasWork(entry) ? (
                     <Button variant="ghost" label={open === entry.studentId ? t('mobile.assignments.roster.hideWork') : t('mobile.assignments.roster.showWork')} onPress={() => setOpen(open === entry.studentId ? null : entry.studentId)} />
                   ) : null}
-                  {actions.review ? <Button label={t('mobile.assignments.roster.review')} onPress={() => setReviewing(entry)} /> : null}
+                  {actions.review ? <Button label={t('mobile.assignments.roster.review')} onPress={() => setReviewing(row)} /> : null}
+                  {canExtend && target && extensions.isSuccess ? (
+                    <Button variant="ghost" label={extension ? t('mobile.assignments.extension.change') : t('mobile.assignments.extension.give')} onPress={() => setExtending(row)} />
+                  ) : null}
                   {actions.mark ? (
                     <View style={{ flexDirection: 'row', gap: spacing[2] }}>
                       <View style={{ flex: 1 }}>
@@ -123,7 +144,17 @@ export function RosterSection({ assignment }: { assignment: Assignment }) {
           ) : null}
         </>
       )}
-      <ReviewSheet attempt={reviewing?.latest ?? null} studentName={reviewing?.displayName?.trim() || t('mobile.assignments.roster.unnamed')} schoolId={assignment.schoolId} onClose={() => setReviewing(null)} />
+      <ReviewSheet attempt={reviewing?.entry.latest ?? null} studentName={reviewing?.name || t('mobile.assignments.roster.unnamed')} schoolId={assignment.schoolId} onClose={() => setReviewing(null)} />
+      {extending?.target && zone ? (
+        <ExtensionSheet
+          assignment={assignment}
+          zone={zone}
+          name={extending.name || t('mobile.assignments.roster.unnamed')}
+          target={extending.target}
+          existing={extensionOf(extensions.data, extending.target)}
+          onClose={() => setExtending(null)}
+        />
+      ) : null}
     </View>
   );
 }

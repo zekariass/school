@@ -5,6 +5,7 @@ import { useReducer, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { changedByGroup, pinDraft, type DraftPin } from '@/lib/assignments/groups';
 import { MAX_FILES, emptyHandIn, fileCount, handInFromDraft, handInProblems, handInReducer, isDirty, type HandInProblem, type HandInState } from '@/lib/assignments/handin';
 import { LIMITS, acceptsPhotos, acceptsText, editableDraft, handInMode, phoneCanHandIn } from '@/lib/assignments/model';
 import type { HandInEntry } from '@/lib/assignments/outbox';
@@ -38,12 +39,18 @@ export function HandInSection({
   attempts,
   forStudentId,
   canStartAttempt,
+  groupId,
+  onRefresh,
 }: {
   assignment: Assignment;
   attempts: readonly Submission[];
   /** Set when a guardian hands in for a child. */
   forStudentId?: string | undefined;
   canStartAttempt?: boolean | undefined;
+  /** The student's group in group work. */
+  groupId?: string | undefined;
+  /** Asks the server for the group's latest version again. */
+  onRefresh?: (() => void) | undefined;
 }) {
   const t = useTranslations();
   const entry = useHandInEntry(assignment.id, forStudentId);
@@ -61,7 +68,18 @@ export function HandInSection({
     return null;
   }
   // The same form instance is kept until the work is sent; a failed hand-in that is changed comes back into it with its words and pictures.
-  return <HandInForm key={draft?.id ?? 'new'} assignment={assignment} forStudentId={forStudentId} draft={mode === 'continue' ? draft : undefined} entry={entry} />;
+  // In group work a teammate's draft must not remount the form and throw away what is being typed.
+  return (
+    <HandInForm
+      key={assignment.groupWork ? 'group' : (draft?.id ?? 'new')}
+      assignment={assignment}
+      forStudentId={forStudentId}
+      draft={mode === 'continue' ? draft : undefined}
+      entry={entry}
+      groupId={groupId}
+      onRefresh={onRefresh}
+    />
+  );
 }
 
 function HandInForm({
@@ -69,16 +87,24 @@ function HandInForm({
   forStudentId,
   draft,
   entry,
+  groupId,
+  onRefresh,
 }: {
   assignment: Assignment;
   forStudentId: string | undefined;
   draft: Submission | undefined;
   entry: HandInEntry | undefined;
+  groupId: string | undefined;
+  onRefresh: (() => void) | undefined;
 }) {
   const t = useTranslations();
   const { colors, radii, spacing } = useAppTheme();
   const [state, dispatch] = useReducer(handInReducer, undefined, () => (draft ? handInFromDraft(draft) : emptyHandIn()));
   const [opened, setOpened] = useState(state);
+  const group = !!assignment.groupWork;
+  // The version of the shared draft these words were started from (never a newer one that arrived meanwhile).
+  const [base, setBase] = useState<DraftPin | null>(() => pinDraft(draft));
+  const changed = group && changedByGroup(base, draft);
   const [pickerMessage, setPickerMessage] = useState<string | null>(null);
   const photos = useHandInPhotos({ dispatch });
   const types = assignment.submissionTypes;
@@ -102,7 +128,17 @@ function HandInForm({
   });
 
   function handIn() {
-    if (problems.length > 0 || entry) return;
+    if (problems.length > 0 || entry || changed) return;
+    if (!group) return send();
+    Alert.alert(t('mobile.assignments.team.confirmTitle'), t('mobile.assignments.team.confirmBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('mobile.assignments.handIn.submit'), onPress: send },
+    ]);
+  }
+
+  function send() {
+    // In group work only a draft that is still there is finished, with the version these words were started from.
+    const open = group ? (draft ? base : null) : pinDraft(draft);
     handInOutbox.enqueue({
       clientOpId: randomUUID(),
       schoolId: assignment.schoolId,
@@ -111,7 +147,8 @@ function HandInForm({
       text: state.text,
       photos: state.photos,
       keptMediaIds: state.kept.map((file) => file.mediaId),
-      draftSubmissionId: draft?.id,
+      draftSubmissionId: open?.id,
+      ...(group ? { groupId, draftVersion: open?.version } : {}),
     });
     photos.handOff(state.photos);
     const cleared = emptyHandIn();
@@ -131,6 +168,20 @@ function HandInForm({
     };
     dispatch({ type: 'reset', state: next });
     setOpened(next);
+    // The words go back with the version they were written against, so a teammate's newer one is noticed.
+    if (group) setBase(taken.patched ? pinDraft(draft) : taken.draftSubmissionId ? { id: taken.draftSubmissionId, version: taken.draftVersion ?? 0 } : null);
+    onRefresh?.();
+  }
+
+  /** Takes the group's latest version: their words replace the screen's, or the screen's will replace theirs. */
+  function takeLatest(keepMine: boolean) {
+    if (!keepMine) {
+      const next = draft ? handInFromDraft(draft) : emptyHandIn();
+      for (const photo of state.photos) photos.remove(photo.key);
+      dispatch({ type: 'reset', state: next });
+      setOpened(next);
+    }
+    setBase(pinDraft(draft));
   }
 
   if (entry) return <OutboxCard entry={entry} onEdit={change} />;
@@ -141,8 +192,17 @@ function HandInForm({
 
   return (
     <View style={{ gap: spacing[3] }}>
-      <Text variant="heading">{draft ? t('mobile.assignments.handIn.finishTitle') : t('mobile.assignments.handIn.title')}</Text>
+      <Text variant="heading">
+        {group ? t('mobile.assignments.team.handInTitle') : draft ? t('mobile.assignments.handIn.finishTitle') : t('mobile.assignments.handIn.title')}
+      </Text>
       <Text variant="caption">{t('mobile.assignments.handIn.offlineHint')}</Text>
+      {changed ? (
+        <Card accessibilityLiveRegion="polite">
+          <Text>{t('mobile.assignments.team.changedNotice')}</Text>
+          <Button variant="ghost" label={t('mobile.assignments.team.takeTheirs')} onPress={() => takeLatest(false)} />
+          <Button variant="ghost" label={t('mobile.assignments.team.keepMine')} onPress={() => takeLatest(true)} />
+        </Card>
+      ) : null}
 
       {textOk ? (
         <TextField
@@ -211,7 +271,7 @@ function HandInForm({
         <Text variant="caption">{t(PROBLEM_TEXT.empty)}</Text>
       ) : null}
 
-      <Button label={t('mobile.assignments.handIn.submit')} disabled={problems.length > 0} onPress={handIn} />
+      <Button label={t('mobile.assignments.handIn.submit')} disabled={problems.length > 0 || changed} onPress={handIn} />
     </View>
   );
 }

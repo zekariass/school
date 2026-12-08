@@ -1,17 +1,20 @@
 "use client";
 
-import { ArrowLeftIcon, CalendarClockIcon, ClipboardListIcon, MessageSquareTextIcon } from "lucide-react";
+import { ArrowLeftIcon, CalendarClockIcon, ClipboardListIcon, MessageSquareTextIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatInstant } from "@/components/calendar-preference";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
-import type { Assignment, Submission } from "@/lib/assignments/types";
+import { familyDeadline } from "@/lib/assignments/deadline";
+import { groupOf } from "@/lib/assignments/groups";
+import type { Assignment, AssignmentGroup, Submission } from "@/lib/assignments/types";
 import { editableDraft, isFeatureOff, isNothingHere, latestFeedback, mayStartAttempt } from "@/lib/assignments/view";
 import { AttemptBadge, DueBadge } from "./badges";
+import { Contributions } from "./contributions";
 import { FilesView } from "./files-view";
 import { HandInEditor } from "./handin-form";
-import { useAssignment, useAttempts } from "./use-assignments";
+import { useAssignment, useAttempts, useGroups } from "./use-assignments";
 
 /**
  * One assignment for a student, or for a guardian looking at a child's work: the instructions, the person's attempts with the
@@ -36,6 +39,9 @@ export function WorkAssignment({
   const t = useTranslations("school.assignments");
   const assignment = useAssignment(schoolId, assignmentId);
   const attempts = useAttempts(schoolId, assignmentId, studentId);
+  const groupWork = !!assignment.data?.groupWork;
+  const groups = useGroups(schoolId, assignmentId, groupWork);
+  const group = groupOf(groups.data, studentId);
 
   return (
     <div className="flex flex-col gap-6" data-testid="work-assignment">
@@ -55,13 +61,15 @@ export function WorkAssignment({
         )
       ) : (
         <>
-          <Details assignment={assignment.data} latest={attempts.data?.[attempts.data.length - 1]} />
-          {attempts.isPending ? (
+          <Details assignment={assignment.data} latest={attempts.data?.[attempts.data.length - 1]} studentId={studentId} />
+          {groupWork && groups.isSuccess ? <MyGroup group={group} forChild={forChild} /> : null}
+          {groupWork && groups.isError ? <ErrorNotice message={errorMessage(groups.error, t("groups.loadFailed"))} onRetry={() => void groups.refetch()} /> : null}
+          {attempts.isPending || (groupWork && groups.isPending) ? (
             <LoadingRows rows={2} />
           ) : attempts.isError ? (
             <ErrorNotice message={errorMessage(attempts.error, t("attemptsFailed"))} onRetry={() => void attempts.refetch()} />
           ) : (
-            <Work schoolId={schoolId} assignment={assignment.data} attempts={attempts.data} studentId={studentId} forChild={forChild} />
+            <Work schoolId={schoolId} assignment={assignment.data} attempts={attempts.data} studentId={studentId} forChild={forChild} groupId={group?.id} />
           )}
         </>
       )}
@@ -69,27 +77,49 @@ export function WorkAssignment({
   );
 }
 
-function Details({ assignment, latest }: { assignment: Assignment; latest: Submission | undefined }) {
+/** The group the person (or the child) is in, as the API shows it: a student sees the names, a guardian only their child. */
+function MyGroup({ group, forChild }: { group: AssignmentGroup | undefined; forChild: boolean }) {
+  const t = useTranslations("school.assignments.myGroup");
+  return (
+    <section aria-labelledby="work-group-title" className="flex flex-col gap-1 rounded-2xl border bg-card p-5" data-testid="work-my-group">
+      <h2 id="work-group-title" className="flex items-center gap-2 text-lg font-bold">
+        <UsersIcon className="size-5 text-primary" aria-hidden />
+        {group ? t("title", { name: group.name }) : t("none")}
+      </h2>
+      {group && !forChild ? <p className="text-sm">{group.members.map((m) => m.displayName ?? t("someone")).join(", ")}</p> : null}
+      <p className="text-sm text-muted-foreground">{forChild ? t("guardianNote") : group ? t("sharedNote") : t("noneNote")}</p>
+    </section>
+  );
+}
+
+function Details({ assignment, latest, studentId }: { assignment: Assignment; latest: Submission | undefined; studentId: string }) {
   const t = useTranslations("school.assignments");
   const format = useFormatInstant();
+  // The child's own deadline (with an extension applied), never the assignment's.
+  const deadline = familyDeadline(assignment, studentId);
   return (
     <header className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
       <div className="flex flex-wrap items-center gap-2">
         <AttemptBadge latest={latest} />
-        <DueBadge dueAt={assignment.dueAt} />
+        <DueBadge dueAt={deadline?.dueAt} />
         {!assignment.acceptingSubmissions && assignment.status === "CLOSED" ? <span className="text-sm font-medium text-muted-foreground">{t("detail.closedNote")}</span> : null}
       </div>
       <h1 className="text-2xl font-bold" data-testid="work-title">
         {assignment.title}
       </h1>
       <p className="text-sm text-muted-foreground">{[t(`types.${assignment.assignmentType}`), assignment.subjectName, assignment.className].filter(Boolean).join(" · ")}</p>
-      <p className="inline-flex items-center gap-1.5 text-sm">
-        <CalendarClockIcon className="size-4" aria-hidden />
-        {assignment.dueAt ? t("card.due", { when: format(assignment.dueAt) }) : t("card.noDue")}
-      </p>
-      <p className="text-sm text-muted-foreground">
-        {assignment.allowLate ? (assignment.lateUntil ? t("detail.lateUntil", { when: format(assignment.lateUntil) }) : t("detail.lateAllowed")) : t("detail.lateNot")}
-      </p>
+      {deadline ? (
+        <>
+          <p className="inline-flex items-center gap-1.5 text-sm" data-testid="work-due">
+            <CalendarClockIcon className="size-4" aria-hidden />
+            {deadline.dueAt ? t("card.due", { when: format(deadline.dueAt) }) : t("card.noDue")}
+          </p>
+          {deadline.extended ? <p className="text-sm font-medium text-primary">{t("work.moreTime")}</p> : null}
+          <p className="text-sm text-muted-foreground">
+            {assignment.allowLate ? (deadline.lateUntil ? t("detail.lateUntil", { when: format(deadline.lateUntil) }) : t("detail.lateAllowed")) : t("detail.lateNot")}
+          </p>
+        </>
+      ) : null}
       {assignment.instructions ? (
         <p className="whitespace-pre-wrap" data-testid="work-instructions">
           {assignment.instructions}
@@ -100,7 +130,21 @@ function Details({ assignment, latest }: { assignment: Assignment; latest: Submi
   );
 }
 
-function Work({ schoolId, assignment, attempts, studentId, forChild }: { schoolId: string; assignment: Assignment; attempts: Submission[]; studentId: string; forChild: boolean }) {
+function Work({
+  schoolId,
+  assignment,
+  attempts,
+  studentId,
+  forChild,
+  groupId,
+}: {
+  schoolId: string;
+  assignment: Assignment;
+  attempts: Submission[];
+  studentId: string;
+  forChild: boolean;
+  groupId: string | undefined;
+}) {
   const t = useTranslations("school.assignments");
   const draft = editableDraft(attempts);
   const handed = attempts.filter((a) => a.status !== "DRAFT");
@@ -120,7 +164,10 @@ function Work({ schoolId, assignment, attempts, studentId, forChild }: { schoolI
         </section>
       ) : null}
 
-      {draft || canStart ? <HandInEditor key={draft?.id ?? "new"} schoolId={schoolId} assignment={assignment} studentId={studentId} forChild={forChild} draft={draft} /> : null}
+      {draft || canStart ? (
+        // In group work a teammate's draft must not remount the form and throw away what is being typed.
+        <HandInEditor key={assignment.groupWork ? "group" : (draft?.id ?? "new")} schoolId={schoolId} assignment={assignment} studentId={studentId} forChild={forChild} draft={draft} groupId={groupId} />
+      ) : null}
       {!draft && !canStart && handed.length === 0 ? <EmptyNotice icon={ClipboardListIcon}>{t(assignment.acceptingSubmissions ? "work.nothingYet" : "work.cannotHandIn")}</EmptyNotice> : null}
 
       {handed.length > 0 ? (
@@ -152,6 +199,7 @@ function AttemptCard({ attempt }: { attempt: Submission }) {
       </div>
       {attempt.textContent ? <p className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xl bg-muted/40 p-3 text-sm">{attempt.textContent}</p> : null}
       <FilesView files={attempt.files} label={t("work.files")} />
+      <Contributions items={attempt.contributions} format={format} />
     </li>
   );
 }
