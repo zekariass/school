@@ -77,6 +77,8 @@ insert into notification_types (code, category, default_channels, can_be_urgent,
   ('NEW_ASSIGNMENT',          'LEARNING',  '{IN_APP,PUSH}', false, true,  'New work was set for a class (to the addressed students and their guardians; the school''s name only)', true, false),
   ('ASSIGNMENT_RETURNED',     'LEARNING',  '{IN_APP,PUSH}', false, true,  'A teacher returned handed-in work or asked for a resubmission (to the student and their guardians; it never carries the feedback)', true, false),
   ('ASSIGNMENT_DUE_SOON',     'LEARNING',  '{IN_APP,PUSH}', false, true,  'Work is due within a day and nothing was handed in yet (to the student and their guardians; once per assignment)', true, false),
+  -- t1 assignments groups and extensions (M17c): to the student or the members of the group and their guardians, once per change; the school's name only: never the reason, the dates, the assignment or a name
+  ('ASSIGNMENT_DEADLINE_CHANGED', 'LEARNING', '{IN_APP,PUSH}', false, true, 'The due date of some work changed for the student or their group (to them and their guardians; it never carries the date, the reason or a classmate)', true, false),
   -- t2 idcards (M35): a student was marked transferred or reinstated (to the guardians; the school's name only: never a destination, a date or a reason)
   ('STUDENT_ENROLMENT_CHANGED','SCHOOL',    '{IN_APP,PUSH}', false, false, 'A child''s enrolment at a school changed (marked as transferred, or reinstated; to the guardians; the school''s name only)', false, false),
   -- t2 academic plan (M37b): only when the plan asked for it, once, to the school's guardians and staff; the school's name only

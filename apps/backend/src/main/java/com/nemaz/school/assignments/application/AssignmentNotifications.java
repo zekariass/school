@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import com.nemaz.school.assignments.AssignmentDeadlineChanged;
 import com.nemaz.school.assignments.AssignmentDueSoon;
+import com.nemaz.school.assignments.AssignmentExtensionDueSoon;
 import com.nemaz.school.assignments.AssignmentPublished;
 import com.nemaz.school.assignments.AssignmentReturned;
 import com.nemaz.school.media.MediaDeleted;
@@ -28,7 +30,9 @@ import org.springframework.stereotype.Component;
  * <li>{@code ASSIGNMENT_RETURNED} to the student and their guardians, once per returned attempt (a return and a request for a
  * resubmission read the same);</li>
  * <li>{@code ASSIGNMENT_DUE_SOON} to the addressed students who have not handed anything in (or been excused or marked missing) and
- * their guardians, once per assignment.</li>
+ * their guardians, once per assignment (an extended deadline is reminded of to its own student or group, once per extension);</li>
+ * <li>{@code ASSIGNMENT_DEADLINE_CHANGED} to the one student or group whose deadline changed and their guardians, once per change
+ * (M17c): no date, no reason, nobody else.</li>
  * </ul>
  */
 @Component
@@ -39,6 +43,8 @@ class AssignmentNotifications {
 	static final String RETURNED = "ASSIGNMENT_RETURNED";
 
 	static final String DUE_SOON = "ASSIGNMENT_DUE_SOON";
+
+	static final String DEADLINE_CHANGED = "ASSIGNMENT_DEADLINE_CHANGED";
 
 	private final NotificationService notifications;
 
@@ -69,16 +75,70 @@ class AssignmentNotifications {
 
 	@ApplicationModuleListener
 	void on(AssignmentReturned event) {
-		UUID student = this.jdbc.sql("""
-				select s.student_id from assignment_submissions s where s.id = :id and s.status in ('RETURNED', 'RESUBMIT_REQUESTED')""")
+		// the student, or the members of the group whose shared work it is
+		List<UUID> students = this.jdbc.sql("""
+				select s.student_id from assignment_submissions s where s.id = :id and s.student_id is not null
+				  and s.status in ('RETURNED', 'RESUBMIT_REQUESTED')
+				union
+				select gm.student_id from assignment_submissions s join assignment_group_members gm on gm.group_id = s.group_id
+				join class_students cs on cs.student_id = gm.student_id and cs.status = 'ACTIVE'
+				join assignments a on a.id = s.assignment_id and a.class_id = cs.class_id
+				where s.id = :id and s.status in ('RETURNED', 'RESUBMIT_REQUESTED')""")
 			.param("id", event.submissionId())
 			.query(UUID.class)
-			.optional()
-			.orElse(null);
-		if (student == null || !live(event.assignmentId(), "('PUBLISHED', 'CLOSED')")) {
+			.list();
+		if (students.isEmpty() || !live(event.assignmentId(), "('PUBLISHED', 'CLOSED')")) {
 			return;
 		}
-		sendToStudentsAndGuardians(List.of(student), RETURNED, "assignment_submission", event.submissionId(), event.assignmentId(),
+		sendToStudentsAndGuardians(students, RETURNED, "assignment_submission", event.submissionId(), event.assignmentId(), event.schoolId());
+	}
+
+	/**
+	 * A deadline changed for one student or one group: the student (the members of the group) and their guardians are told, once per
+	 * change, with the school's name only. Nobody else: a classmate never learns of it. Before the assignment is published there is
+	 * nothing to tell (the announcement of the assignment carries what is then true).
+	 */
+	@ApplicationModuleListener
+	void on(AssignmentDeadlineChanged event) {
+		if (!live(event.assignmentId(), "('PUBLISHED', 'CLOSED')")) {
+			return;
+		}
+		List<UUID> students = this.jdbc.sql("""
+				select h.student_id from assignment_extension_history h join assignments a on a.id = h.assignment_id
+				join class_students cs on cs.student_id = h.student_id and cs.class_id = a.class_id and cs.status = 'ACTIVE'
+				where h.id = :id
+				union
+				select gm.student_id from assignment_extension_history h join assignment_group_members gm on gm.group_id = h.group_id
+				join assignments a on a.id = h.assignment_id
+				join class_students cs on cs.student_id = gm.student_id and cs.class_id = a.class_id and cs.status = 'ACTIVE'
+				where h.id = :id and h.group_id is not null""")
+			.param("id", event.changeId())
+			.query(UUID.class)
+			.list();
+		sendToStudentsAndGuardians(students, DEADLINE_CHANGED, "assignment_deadline_change", event.changeId(), event.assignmentId(),
+				event.schoolId());
+	}
+
+	/** An extended deadline is within a day: the student or the group's members who still owe work, and their guardians, are reminded once. */
+	@ApplicationModuleListener
+	void on(AssignmentExtensionDueSoon event) {
+		if (!live(event.assignmentId(), "('PUBLISHED')")) {
+			return;
+		}
+		List<UUID> students = this.jdbc.sql("""
+				select o.student_id from assignment_extensions x join assignments a on a.id = x.assignment_id
+				cross join lateral (
+				  select x.student_id as student_id where x.student_id is not null
+				  union
+				  select gm.student_id from assignment_group_members gm where gm.group_id = x.group_id) o
+				join class_students cs on cs.student_id = o.student_id and cs.class_id = a.class_id and cs.status = 'ACTIVE'
+				where x.id = :id and not exists (select 1 from assignment_submissions s where s.assignment_id = a.id
+				  and (s.student_id = o.student_id or s.group_id = assignment_group_of(a.id, o.student_id))
+				  and s.status in ('SUBMITTED', 'RETURNED', 'EXCUSED', 'MISSING'))""")
+			.param("id", event.extensionId())
+			.query(UUID.class)
+			.list();
+		sendToStudentsAndGuardians(students, DUE_SOON, "assignment_extension_due_soon", event.extensionId(), event.assignmentId(),
 				event.schoolId());
 	}
 
@@ -105,8 +165,12 @@ class AssignmentNotifications {
 				join school_students ss on ss.student_id = cs.student_id and ss.school_id = a.school_id and ss.status = 'ACTIVE'
 				where a.id = :id
 				  and (a.assigned_to_all or exists (select 1 from assignment_targets t where t.assignment_id = a.id and t.student_id = cs.student_id))
-				  and (not :owing or not exists (select 1 from assignment_submissions s where s.assignment_id = a.id and s.student_id = cs.student_id
-				       and s.status in ('SUBMITTED', 'RETURNED', 'EXCUSED', 'MISSING')))""")
+				  and (not :owing or (
+				       (not a.group_work or assignment_group_of(a.id, cs.student_id) is not null)
+				       and assignment_effective_due(a.id, cs.student_id) <= a.due_at
+				       and not exists (select 1 from assignment_submissions s where s.assignment_id = a.id
+				         and (s.student_id = cs.student_id or s.group_id = assignment_group_of(a.id, cs.student_id))
+				         and s.status in ('SUBMITTED', 'RETURNED', 'EXCUSED', 'MISSING'))))""")
 			.param("id", assignmentId)
 			.param("owing", owing)
 			.query(UUID.class)

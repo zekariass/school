@@ -1,5 +1,7 @@
 package com.nemaz.school.assignments.application;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import com.nemaz.school.academic.ClassAccess;
@@ -155,6 +157,39 @@ public class AssignmentAccess {
 			.param("student", studentId)
 			.query(Boolean.class)
 			.single();
+	}
+
+	/** The member of a group the caller acts for, and how they stand to them. */
+	record Acting(UUID studentId, Relation relation) {
+	}
+
+	/** The group the student belongs to at the assignment (a group assignment), if any. */
+	Optional<UUID> groupOf(UUID assignmentId, UUID studentId) {
+		return this.jdbc.sql("select group_id from assignment_group_members where assignment_id = :a and student_id = :s")
+			.param("a", assignmentId)
+			.param("s", studentId)
+			.query(UUID.class)
+			.optional();
+	}
+
+	/**
+	 * The member of the group the caller may act for: themself when they are a member, else a member whose guardian they are (an
+	 * ACTIVE, unrestricted link that allows academics). Empty for everybody else (other members' guardians never act for a group).
+	 */
+	Optional<Acting> actingFor(CurrentUser user, UUID schoolId, UUID groupId) {
+		List<UUID> members = this.jdbc.sql("select student_id from assignment_group_members where group_id = :g order by student_id")
+			.param("g", groupId)
+			.query(UUID.class)
+			.list();
+		if (members.contains(user.userId()) && relationTo(user, schoolId, user.userId()) == Relation.SELF) {
+			return Optional.of(new Acting(user.userId(), Relation.SELF));
+		}
+		for (UUID member : members) {
+			if (relationTo(user, schoolId, member) == Relation.GUARDIAN) {
+				return Optional.of(new Acting(member, Relation.GUARDIAN));
+			}
+		}
+		return Optional.empty();
 	}
 
 	boolean isSchoolStudent(UUID schoolId, UUID studentId) {

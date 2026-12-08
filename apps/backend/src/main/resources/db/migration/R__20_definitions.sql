@@ -469,3 +469,15 @@ on conflict (key) do update
       default_value = excluded.default_value,
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
+
+-- t1 assignments groups (M17c): own statement so that other lanes' additions merge cleanly. The group size is a school decision.
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values ('assignments.group.max_size', 'assignments', '{"type": "integer", "minimum": 2, "maximum": 30}', '6',
+        array['PLATFORM', 'COUNTRY', 'ORGANIZATION', 'SCHOOL'],
+        'The most students in one group of a group assignment')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;

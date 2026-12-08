@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 
 import com.nemaz.school.academic.ClassAccess.ClassRef;
 import com.nemaz.school.assignments.AssignmentDueSoon;
+import com.nemaz.school.assignments.AssignmentExtensionDueSoon;
 import com.nemaz.school.assignments.AssignmentPublished;
 import com.nemaz.school.assignments.application.AssignmentFiles.Owner;
 import com.nemaz.school.assignments.application.AssignmentModels.AssignmentMode;
@@ -29,6 +30,7 @@ import com.nemaz.school.audit.AuditLog;
 import com.nemaz.school.audit.AuditOutcome;
 import com.nemaz.school.common.error.ApiException;
 import com.nemaz.school.common.id.Ids;
+import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.text.PlainText;
 import com.nemaz.school.curriculum.CurriculumTagging;
@@ -117,9 +119,10 @@ public class AssignmentService {
 		UUID id = Ids.newId();
 		this.jdbc.sql("""
 				insert into assignments (id, school_id, class_id, subject_id, academic_period_id, created_by, assignment_type, title, instructions,
-				  submission_types, publish_at, due_at, allow_late, late_until, max_attempts, assigned_to_all, status, published_at)
+				  submission_types, publish_at, due_at, allow_late, late_until, max_attempts, assigned_to_all, group_work, status, published_at)
 				values (:id, :school, :class, :subject, :period, :user, :type, :title, :instructions, string_to_array(:types, ','),
-				  :publishAt, :dueAt, :allowLate, :lateUntil, :attempts, :all, :status, :publishedAt)""")
+				  :publishAt, :dueAt, :allowLate, :lateUntil, :attempts, :all, :groupWork, :status, :publishedAt)""")
+			.param("groupWork", Boolean.TRUE.equals(r.groupWork()))
 			.param("id", id)
 			.param("school", schoolId)
 			.param("class", r.classId())
@@ -166,9 +169,17 @@ public class AssignmentService {
 		}
 		boolean open = a.status() == AssignmentStatus.DRAFT || a.status() == AssignmentStatus.SCHEDULED;
 		boolean structural = r.assignmentType() != null || r.subjectId() != null || r.submissionTypes() != null || r.publishAt() != null
-				|| r.targetStudentIds() != null || r.assignToAll() != null;
+				|| r.targetStudentIds() != null || r.assignToAll() != null
+				|| (r.groupWork() != null && r.groupWork() != a.groupWork());
 		if (structural && !open) {
 			throw ApiException.conflict("assignments.published_locked");
+		}
+		boolean groupWork = (r.groupWork() == null) ? a.groupWork() : r.groupWork();
+		if (a.groupWork() && !groupWork && this.jdbc.sql("select exists (select 1 from assignment_groups where assignment_id = :id)")
+			.param("id", a.id())
+			.query(Boolean.class)
+			.single()) {
+			throw ApiException.conflict("assignments.groups_exist");
 		}
 		String title = (r.title() == null) ? a.title() : title(r.title());
 		String instructions = (r.instructions() == null) ? a.instructions() : text(r.instructions());
@@ -220,10 +231,11 @@ public class AssignmentService {
 		this.jdbc.sql("""
 				update assignments set assignment_type = :type, subject_id = :subject, title = :title, instructions = :instructions,
 				  submission_types = string_to_array(:types, ','), publish_at = :publishAt, due_at = :dueAt, allow_late = :allowLate,
-				  late_until = :lateUntil, max_attempts = :attempts, assigned_to_all = :all, updated_at = now(), version = version + 1,
+				  late_until = :lateUntil, max_attempts = :attempts, assigned_to_all = :all, group_work = :groupWork, updated_at = now(), version = version + 1,
 				  due_soon_notified_at = case when :dueChanged then null else due_soon_notified_at end
 				where id = :id""")
 			.param("id", a.id())
+			.param("groupWork", groupWork)
 			.param("dueChanged", !java.util.Objects.equals(dueAt, a.dueAt())) // a new deadline is reminded of again
 			.param("type", (r.assignmentType() != null) ? r.assignmentType().name() : a.type().name())
 			.param("subject", subject)
@@ -240,6 +252,9 @@ public class AssignmentService {
 		if (targets != null) {
 			this.jdbc.sql("delete from assignment_targets where assignment_id = :id").param("id", a.id()).update();
 			insertTargets(a.id(), a.schoolId(), targets);
+			if (!targets.isEmpty()) {
+				dropUnaddressedGroupMembers(a, user);
+			}
 		}
 		boolean filesChanged = false;
 		if (mediaIds != null) {
@@ -252,6 +267,18 @@ public class AssignmentService {
 			.metadata("filesChanged", filesChanged)
 			.metadata("targetsChanged", targets != null));
 		return this.queries.view(user, this.queries.raw(a.id()).orElseThrow());
+	}
+
+	/** Students an assignment no longer addresses (changed while a draft or scheduled) leave their groups, and the history says so. */
+	private void dropUnaddressedGroupMembers(AssignmentRow a, CurrentUser user) {
+		String gone = " from assignment_group_members m where m.assignment_id = :id and not exists (select 1 from assignment_targets t"
+				+ " where t.assignment_id = m.assignment_id and t.student_id = m.student_id)";
+		this.jdbc.sql("insert into assignment_group_history (assignment_id, school_id, group_id, student_id, action, actor_id)"
+				+ " select m.assignment_id, m.school_id, m.group_id, m.student_id, 'MEMBER_REMOVED', :actor" + gone)
+			.param("id", a.id())
+			.param("actor", user.userId())
+			.update();
+		this.jdbc.sql("delete" + gone).param("id", a.id()).update();
 	}
 
 	// --- status moves --------------------------------------------------------------------------
@@ -375,7 +402,36 @@ public class AssignmentService {
 				.update();
 			this.events.publishEvent(new AssignmentDueSoon(a.id(), a.schoolId()));
 		}
-		return soon.size();
+		return soon.size() + extensionsDueSoon(now);
+	}
+
+	/**
+	 * The same reminder for the extended deadlines (M17c): an extension that really extends (the effective due date, through the one
+	 * definition) falls within a day, was set at least a day before it, and has not been reminded of. The students who were not
+	 * extended are reminded by the assignment's own pass above, and are not told about anybody else's date.
+	 */
+	private int extensionsDueSoon(Instant now) {
+		record Due(UUID id, UUID assignmentId, UUID schoolId) {
+		}
+		List<Due> due = this.jdbc.sql("""
+				select x.id, x.assignment_id, x.school_id from assignment_extensions x join assignments a on a.id = x.assignment_id
+				join schools sc on sc.id = a.school_id and sc.status = 'ACTIVE'
+				where a.status = 'PUBLISHED' and x.due_soon_notified_at is null and x.due_at > a.due_at
+				  and assignment_due_with(a.id, x.id) > :now and assignment_due_with(a.id, x.id) <= :soon
+				  and x.updated_at <= assignment_due_with(a.id, x.id) - interval '24 hours'
+				order by x.due_at limit 200 for update of x skip locked""")
+			.param("now", Timestamp.from(now))
+			.param("soon", Timestamp.from(now.plus(DUE_SOON)))
+			.query((rs, i) -> new Due(Rows.uuid(rs, "id"), Rows.uuid(rs, "assignment_id"), Rows.uuid(rs, "school_id")))
+			.list();
+		for (Due d : due) {
+			this.jdbc.sql("update assignment_extensions set due_soon_notified_at = :now where id = :id")
+				.param("now", Timestamp.from(now))
+				.param("id", d.id())
+				.update();
+			this.events.publishEvent(new AssignmentExtensionDueSoon(d.id(), d.assignmentId(), d.schoolId()));
+		}
+		return due.size();
 	}
 
 	private void move(AssignmentRow a, AssignmentStatus to, Instant publishAt, Instant publishedAt) {

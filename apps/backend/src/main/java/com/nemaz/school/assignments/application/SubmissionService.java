@@ -9,7 +9,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.nemaz.school.assignments.AssignmentReturned;
+import com.nemaz.school.assignments.application.AssignmentAccess.Acting;
 import com.nemaz.school.assignments.application.AssignmentAccess.Relation;
+import com.nemaz.school.assignments.application.EffectiveDeadlines.Deadline;
 import com.nemaz.school.assignments.application.AssignmentFiles.Owner;
 import com.nemaz.school.assignments.application.AssignmentModels.AssignmentStatus;
 import com.nemaz.school.assignments.application.AssignmentModels.MarkStatus;
@@ -74,8 +76,12 @@ public class SubmissionService {
 
 	private final Clock clock;
 
+	private final EffectiveDeadlines deadlines;
+
 	SubmissionService(JdbcClient jdbc, AssignmentAccess access, AssignmentQueries assignments, SubmissionQueries queries,
-			AssignmentFiles files, AuditLog audit, ApplicationEventPublisher events, RateLimiter limiter, Clock clock) {
+			AssignmentFiles files, AuditLog audit, ApplicationEventPublisher events, RateLimiter limiter, Clock clock,
+			EffectiveDeadlines deadlines) {
+		this.deadlines = deadlines;
 		this.jdbc = jdbc;
 		this.access = access;
 		this.assignments = assignments;
@@ -98,19 +104,34 @@ public class SubmissionService {
 		if (relation == Relation.NONE || !this.access.addressedTo(a.id(), student)) {
 			throw ApiException.forbidden("assignments.not_allowed");
 		}
+		// a group's shared work is written by its members themselves: a guardian does not read it, so does not write it either
+		if (a.groupWork() && relation != Relation.SELF) {
+			throw ApiException.forbidden("assignments.not_allowed");
+		}
 		if (!this.access.schoolActive(schoolId)) {
 			throw ApiException.forbidden("assignments.school_inactive");
 		}
-		lockPair(a.id(), student);
-		Optional<SubmissionRow> replay = this.queries.byOp(a.id(), student, r.clientOpId());
+		// a group assignment: the work belongs to the student's group (a student outside every group cannot hand in), and a person who
+		// was taken out of the group is no longer answered, not even for a replay
+		UUID group = null;
+		if (a.groupWork()) {
+			group = this.access.groupOf(a.id(), student).orElseThrow(() -> ApiException.conflict("assignments.no_group"));
+		}
+		if (r.groupId() != null && !r.groupId().equals(group)) {
+			throw ApiException.conflict("assignments.group_mismatch");
+		}
+		lockOwner(a.id(), student, group);
+		Optional<SubmissionRow> replay = (group != null) ? this.queries.byOpOfGroup(a.id(), group, r.clientOpId())
+				: this.queries.byOp(a.id(), student, r.clientOpId());
 		if (replay.isPresent()) {
 			return this.queries.view(user, a, replay.get());
 		}
 		this.limiter.consume("assignment-submit", user.userId().toString(), PER_DAY, Duration.ofDays(1), "assignments.rate_limited",
 				RateLimiter.FailureMode.OPEN);
 		Instant now = this.clock.instant();
-		requireOpen(a, now);
-		SubmissionRow latest = this.queries.latest(a.id(), student).orElse(null);
+		Deadline deadline = deadlineOf(a, student, group);
+		requireOpen(a, deadline, now);
+		SubmissionRow latest = ((group != null) ? this.queries.latestOfGroup(a.id(), group) : this.queries.latest(a.id(), student)).orElse(null);
 		int attempt = nextAttempt(a, latest);
 		String text = text(r.textContent());
 		List<UUID> mediaIds = (r.mediaIds() == null) ? List.of() : r.mediaIds();
@@ -119,16 +140,17 @@ public class SubmissionService {
 		if (submit) {
 			requireContent(text, mediaIds.size());
 		}
-		boolean late = submit && a.dueAt() != null && now.isAfter(a.dueAt());
+		boolean late = submit && deadline.dueAt() != null && now.isAfter(deadline.dueAt());
 		UUID id = Ids.newId();
 		this.jdbc.sql("""
-				insert into assignment_submissions (id, assignment_id, school_id, student_id, attempt_number, status, is_late, text_content,
+				insert into assignment_submissions (id, assignment_id, school_id, student_id, group_id, attempt_number, status, is_late, text_content,
 				  created_by, submitted_by, submitted_at, client_op_id)
-				values (:id, :a, :school, :student, :attempt, :status, :late, :text, :user, :submittedBy, :submittedAt, :op)""")
+				values (:id, :a, :school, :student, :group, :attempt, :status, :late, :text, :user, :submittedBy, :submittedAt, :op)""")
 			.param("id", id)
 			.param("a", a.id())
 			.param("school", schoolId)
-			.param("student", student)
+			.param("student", (group == null) ? student : null)
+			.param("group", group)
 			.param("attempt", attempt)
 			.param("status", submit ? "SUBMITTED" : "DRAFT")
 			.param("late", late)
@@ -139,10 +161,14 @@ public class SubmissionService {
 			.param("op", r.clientOpId())
 			.update();
 		this.files.attach(Owner.SUBMISSION, user, schoolId, id, mediaIds, AssignmentFiles.kindsOf(a.submissionTypes()));
+		if (group != null) {
+			contribute(id, schoolId, student, relation == Relation.GUARDIAN, submit ? "SUBMIT" : "CREATE", 0);
+		}
 		this.audit.record(AuditEntry.of(submit ? "assignment.submission.submit" : "assignment.submission.create", AuditOutcome.SUCCESS)
 			.target("assignment_submission", id)
 			.school(schoolId)
 			.metadata("assignmentId", a.id())
+			.metadata("group", group != null)
 			.metadata("attempt", attempt)
 			.metadata("late", late)
 			.metadata("byRole", relation.name())
@@ -176,13 +202,20 @@ public class SubmissionService {
 		this.access.requireSchool(user, schoolId);
 		AssignmentRow a = this.assignments.require(user, schoolId, assignmentId);
 		SubmissionRow seen = this.queries.find(user, a, submissionId).orElseThrow(() -> ApiException.notFound("assignments.submission_not_found"));
-		requireWriter(user, seen);
-		lockPair(a.id(), seen.studentId());
+		Acting actor = requireWriter(user, seen);
+		lockOwner(a.id(), seen.studentId(), seen.groupId());
 		SubmissionRow s = this.queries.raw(submissionId).orElseThrow();
 		if (s.status() != SubmissionStatus.DRAFT) {
 			throw ApiException.conflict("assignments.not_draft");
 		}
-		requireOpen(a, this.clock.instant());
+		// a group's work is shared: an edit must say which version it was made against, so that nobody overwrites a teammate unseen
+		if (s.groupId() != null && r.expectedVersion() == null) {
+			throw ApiException.badRequest("assignments.expected_version_required");
+		}
+		if (r.expectedVersion() != null && r.expectedVersion() != s.version()) {
+			throw ApiException.conflict("assignments.submission_changed");
+		}
+		requireOpen(a, deadlineOf(a, s.studentId(), s.groupId()), this.clock.instant());
 		String text = (r.textContent() == null) ? s.textContent() : text(r.textContent());
 		List<UUID> mediaIds = (r.mediaIds() == null) ? null : r.mediaIds();
 		checkContent(a, text, (mediaIds != null) ? mediaIds : this.files.idsOf(Owner.SUBMISSION, s.id()));
@@ -194,6 +227,9 @@ public class SubmissionService {
 		if (mediaIds != null) {
 			AssignmentFiles.validate(mediaIds);
 			filesChanged = this.files.replace(Owner.SUBMISSION, user, schoolId, s.id(), mediaIds, AssignmentFiles.kindsOf(a.submissionTypes()));
+		}
+		if (s.groupId() != null) {
+			contribute(s.id(), schoolId, actor.studentId(), actor.relation() == Relation.GUARDIAN, "EDIT", s.version() + 1);
 		}
 		this.audit.record(AuditEntry.of("assignment.submission.update", AuditOutcome.SUCCESS)
 			.target("assignment_submission", s.id())
@@ -209,8 +245,9 @@ public class SubmissionService {
 		this.access.requireSchool(user, schoolId);
 		AssignmentRow a = this.assignments.require(user, schoolId, assignmentId);
 		SubmissionRow seen = this.queries.find(user, a, submissionId).orElseThrow(() -> ApiException.notFound("assignments.submission_not_found"));
-		Relation relation = requireWriter(user, seen);
-		lockPair(a.id(), seen.studentId());
+		Acting actor = requireWriter(user, seen);
+		Relation relation = actor.relation();
+		lockOwner(a.id(), seen.studentId(), seen.groupId());
 		SubmissionRow s = this.queries.raw(submissionId).orElseThrow();
 		if (s.status() == SubmissionStatus.SUBMITTED) {
 			return this.queries.view(user, a, s);
@@ -219,10 +256,11 @@ public class SubmissionService {
 			throw ApiException.conflict("assignments.not_draft");
 		}
 		Instant now = this.clock.instant();
-		requireOpen(a, now);
+		Deadline deadline = deadlineOf(a, s.studentId(), s.groupId());
+		requireOpen(a, deadline, now);
 		int fileCount = this.files.idsOf(Owner.SUBMISSION, s.id()).size();
 		requireContent(s.textContent(), fileCount);
-		boolean late = a.dueAt() != null && now.isAfter(a.dueAt());
+		boolean late = deadline.dueAt() != null && now.isAfter(deadline.dueAt());
 		this.jdbc.sql("""
 				update assignment_submissions set status = 'SUBMITTED', is_late = :late, submitted_by = :user, submitted_at = :now,
 				  updated_at = now(), version = version + 1 where id = :id""")
@@ -231,6 +269,9 @@ public class SubmissionService {
 			.param("user", user.userId())
 			.param("now", Timestamp.from(now))
 			.update();
+		if (s.groupId() != null) {
+			contribute(s.id(), schoolId, actor.studentId(), relation == Relation.GUARDIAN, "SUBMIT", s.version() + 1);
+		}
 		this.audit.record(AuditEntry.of("assignment.submission.submit", AuditOutcome.SUCCESS)
 			.target("assignment_submission", s.id())
 			.school(schoolId)
@@ -249,7 +290,7 @@ public class SubmissionService {
 		this.access.requireSchool(user, schoolId);
 		AssignmentRow a = this.assignments.requireReviewer(user, schoolId, assignmentId);
 		SubmissionRow seen = this.queries.find(user, a, submissionId).orElseThrow(() -> ApiException.notFound("assignments.submission_not_found"));
-		lockPair(a.id(), seen.studentId());
+		lockOwner(a.id(), seen.studentId(), seen.groupId());
 		SubmissionRow s = this.queries.raw(submissionId).orElseThrow();
 		if (s.status() != SubmissionStatus.SUBMITTED) {
 			throw ApiException.conflict("assignments.not_submitted");
@@ -284,6 +325,10 @@ public class SubmissionService {
 	public SubmissionView mark(CurrentUser user, UUID schoolId, UUID assignmentId, UUID studentId, MarkStatus status) {
 		this.access.requireSchool(user, schoolId);
 		AssignmentRow a = this.assignments.requireReviewer(user, schoolId, assignmentId);
+		if (a.groupWork()) {
+			// a group's work is one: it is returned or sent back for everybody, a member is never marked missing alone
+			throw ApiException.conflict("assignments.group_assignment");
+		}
 		if (!this.access.addressedTo(a.id(), studentId) || !this.access.isSchoolStudent(schoolId, studentId)) {
 			throw ApiException.notFound("assignments.student_not_found");
 		}
@@ -386,26 +431,62 @@ public class SubmissionService {
 		AdvisoryLocks.acquire(this.jdbc, "assignment-submission:" + assignmentId + ":" + studentId);
 	}
 
-	/** The student themself or their guardian may write the attempt (a teacher who can read it may not). */
-	private Relation requireWriter(CurrentUser user, SubmissionRow s) {
-		Relation relation = this.access.relationTo(user, s.schoolId(), s.studentId());
-		if (relation == Relation.NONE) {
-			throw ApiException.forbidden("assignments.not_allowed");
+	/** The writers of one owner's attempts are serialized: the student, or the group in a group assignment. */
+	private void lockOwner(UUID assignmentId, UUID studentId, UUID groupId) {
+		if (groupId != null) {
+			AdvisoryLocks.acquire(this.jdbc, "assignment-submission:" + assignmentId + ":g:" + groupId);
 		}
-		return relation;
+		else {
+			lockPair(assignmentId, studentId);
+		}
 	}
 
-	/** Work is accepted while the assignment is PUBLISHED and before the deadline, or after it when late work is allowed (and not past the late deadline). */
-	private static void requireOpen(AssignmentRow a, Instant now) {
+	/** The deadline that applies to the hand-in of the student, or of the group when there is one. */
+	private Deadline deadlineOf(AssignmentRow a, UUID studentId, UUID groupId) {
+		return (groupId != null) ? this.deadlines.ofGroup(a.id(), groupId) : this.deadlines.of(a.id(), studentId);
+	}
+
+	/**
+	 * Who may write the attempt: the student themself or their guardian, and for a group's hand-in a member only (a guardian, who
+	 * does not read the shared work, a teacher who can read it and a classmate may not).
+	 */
+	private Acting requireWriter(CurrentUser user, SubmissionRow s) {
+		Acting acting = (s.groupId() != null) ? this.access.actingFor(user, s.schoolId(), s.groupId()).orElse(null)
+				: new Acting(s.studentId(), this.access.relationTo(user, s.schoolId(), s.studentId()));
+		if (acting == null || acting.relation() == Relation.NONE || (s.groupId() != null && acting.relation() != Relation.SELF)) {
+			throw ApiException.forbidden("assignments.not_allowed");
+		}
+		return acting;
+	}
+
+	/**
+	 * Work is accepted while the assignment is PUBLISHED and before the deadline that applies to the student or group, or after it
+	 * when late work is allowed (and not past the last day for it).
+	 */
+	private static void requireOpen(AssignmentRow a, Deadline deadline, Instant now) {
 		if (a.status() == AssignmentStatus.CLOSED) {
 			throw ApiException.conflict("assignments.closed");
 		}
 		if (a.status() != AssignmentStatus.PUBLISHED) {
 			throw ApiException.conflict("assignments.invalid_state");
 		}
-		if (!AssignmentQueries.accepting(a, now)) {
+		if (!EffectiveDeadlines.accepting(a, deadline, now)) {
 			throw ApiException.conflict("assignments.past_due");
 		}
+	}
+
+	/** One line of the contributor history of a group's hand-in. */
+	private void contribute(UUID submissionId, UUID schoolId, UUID studentId, boolean onBehalf, String action, int version) {
+		this.jdbc.sql("""
+				insert into submission_contributions (submission_id, school_id, student_id, on_behalf, action, version)
+				values (:s, :school, :student, :onBehalf, :action, :version)""")
+			.param("s", submissionId)
+			.param("school", schoolId)
+			.param("student", studentId)
+			.param("onBehalf", onBehalf)
+			.param("action", action)
+			.param("version", version)
+			.update();
 	}
 
 	private static String text(String raw) {

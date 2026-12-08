@@ -78,7 +78,39 @@ strangers), contributes nothing to the calendar, offers no uploads of the two pu
 14. **Rate limits** (`RateLimiter`, OPEN: a retry must not fail because Redis is down): `assignment-create` (100 a day) and
     `assignment-submit` (200 a day) per user.
 
-## Not built here (see `docs/as-built/M17a.md`)
+## Group work and individual deadlines (M17c; `docs/as-built/M17c.md`)
+
+Switches: the same feature flag and no new permission; setting `assignments.group.max_size` (default 6, school scope); notification
+type `ASSIGNMENT_DEADLINE_CHANGED`; rate-limit buckets `assignment-group`, `assignment-extension` (OPEN).
+
+15. **Groups** (`assignments.group_work`, fixed once published): formed by the assignment's reviewing teachers only (never by
+    students), members are ACTIVE students of the class that the assignment addresses, one group per student per assignment (also a
+    database constraint), at most the school's size, a label of at most 40 characters. Every change is a row of
+    `assignment_group_history` (ids and actions only), after a hand-in too; a group with a hand-in is never deleted.
+16. **One shared hand-in per group:** the submission is owned by `group_id` (never a `student_id`). The members themselves write
+    it; an edit names the version it was made against; who did what is in `submission_contributions` (shown to reviewers and the
+    group's students, never to guardians). A request may carry `groupId` (an offline hand-in carries the id, never a name); the
+    server's own membership decides, also before a replay.
+    **A member's guardian sees the state only** (restrictive default, the owner may widen it): status, dates, late flag, group label
+    and their child's deadline; no text, files, feedback, contributors or marks, and no writing. Two predicates of
+    `AssignmentAudience`, one inside the other: `submissionReadable` (the row and its state: lists, single reads) and
+    `submissionContentReadable` (the work: the media policy, and what the views leave in). **A new field or file of a hand-in is
+    shown only to who passes the content rule; never add a rule elsewhere.**
+17. **Reading groups:** reviewers everything; a student their own group with names; a guardian their own child only; everybody else
+    nothing.
+18. **One mark per group, adjustable per member**, for reviewers only; `AssignmentMarks.studentMarks` gives the gradebook link one
+    result per ACTIVE member. A group has no MISSING or EXCUSED state (marking a single student of a group assignment is refused).
+19. **The effective deadline has one definition:** the SQL functions `assignment_effective_due` and
+    `assignment_effective_late_until` (over `assignment_due_with` and `assignment_late_until_with`), reached from Java through
+    `EffectiveDeadlines`. The late rule, the views (`myDeadlines`), the student's list, the calendar source and both reminder
+    passes use it. **A new reader of a deadline asks these, never `assignments.due_at` of a child.** An extension only widens.
+20. **Extensions:** one live per student (individual work) or per group (group work); set, changed and removed by reviewers, in any
+    status but ARCHIVED; the new due date is in the future and later than the assignment's; reason codes only, read by teachers;
+    each change is a history row and tells the student or group and their guardians once (school's name only), after publishing.
+21. **Never** a group label, a member's name, a mark or a reason in logs, events, audit metadata or notifications
+    (`GroupNoTextLeakTest`).
+
+## Not built here (see `docs/as-built/M17a.md` and `M17c.md`)
 
 Tags inside the assignment views and lists, library resources as attachments (M19), the link to assessments (M18), offline drafts on
 the phone, screens.
