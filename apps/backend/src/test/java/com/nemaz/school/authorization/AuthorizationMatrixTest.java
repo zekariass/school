@@ -6136,6 +6136,10 @@ class AuthorizationMatrixTest {
 		// issue, sign and read the registry: the school's administrators and those above; members 403, everybody else 404
 		Name[] managers = SCHOOL_A_MANAGERS;
 		Name[] notManagers = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		// the school's address and the contact lines printed on documents (school.settings.manage)
+		cases.add(school("GET school address", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + "/address", null, 200, managers, notManagers));
+		cases.add(school("PUT school address", HttpMethod.PUT, (f) -> SCHOOLS + f.schoolA() + "/address", (f) -> Map.of(), 200, managers,
+				notManagers));
 		cases.add(school("GET report card capabilities", HttpMethod.GET, (f) -> {
 			ensureReportCards(f);
 			return documentsUrl(f, "/capabilities");

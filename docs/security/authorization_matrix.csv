@@ -894,6 +894,8 @@ tenancy,PUT,/api/v1/platform/settings,main,PUT ET setting,200,200,403,403,403,40
 tenancy,PUT,/api/v1/platform/settings,main,PUT school A setting,200,200,403,200,200,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
 tenancy,GET,/api/v1/schools/by-slug/{slug},main,GET school A by slug,200,200,404,200,200,404,200,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
 tenancy,GET,/api/v1/schools/by-slug/{slug},main,GET unknown school by slug,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
+tenancy,GET,/api/v1/schools/{schoolId}/address,main,GET school address,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+tenancy,PUT,/api/v1/schools/{schoolId}/address,main,PUT school address,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 timetable,GET,/api/v1/schools/{schoolId}/classes/{classId}/timetable,main,GET class timetable (class 8A),200,200,404,200,200,404,404,404,401,200,200,404,200,404,404,404,200,404,404,404,404,404,,,,,,,,401
 timetable,GET,/api/v1/schools/{schoolId}/timetable/academic-plans,main,GET academic plans,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 timetable,POST,/api/v1/schools/{schoolId}/timetable/academic-plans,main,POST academic plan,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401

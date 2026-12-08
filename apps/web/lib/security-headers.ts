@@ -34,11 +34,20 @@ export function securityHeaders(production: boolean): { key: string; value: stri
 
 /**
  * Later rules override earlier ones for the same header: every route denies the camera except the class-code sign-in
- * (`/{locale}/student-code`), which scans the QR code a teacher printed (this page only, this origin only).
+ * (`/{locale}/student-code`), which scans the QR code a teacher printed (this page only, this origin only). The check of a
+ * printed document (`/{locale}/verify/{token}`) carries the document's token in its address: it sends no referrer anywhere
+ * and asks search engines to keep it out.
  */
 export function securityHeaderRules(production: boolean): HeaderRule[] {
   return [
     { source: "/:path*", headers: securityHeaders(production) },
     { source: "/:locale/student-code", headers: [{ key: "Permissions-Policy", value: permissionsPolicy("self") }] },
+    {
+      source: "/:locale/verify/:token",
+      headers: [
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+      ],
+    },
   ];
 }

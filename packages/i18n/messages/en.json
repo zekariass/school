@@ -5917,7 +5917,23 @@
       "groupCount": "{count, plural, one {# setting} other {# settings}}, {own} set for your school",
       "ownCount": "{count} set for your school",
       "numbersLink": "Your numbers",
-      "studentNumbersLink": "Student numbers"
+      "studentNumbersLink": "Student numbers",
+      "address": {
+        "title": "School address and contact",
+        "description": "Printed on your report cards and transcripts. Documents already prepared keep what they showed.",
+        "loadFailed": "We couldn't load the school's address.",
+        "save": "Save address",
+        "saving": "Saving…",
+        "saved": "Address saved.",
+        "saveFailed": "We couldn't save the address.",
+        "optional": "{label} (optional)",
+        "none": "Not set",
+        "typed": "{name} (typed earlier)",
+        "phone": "Telephone on documents",
+        "phoneHint": "Leave empty to print the school's number, {phone}.",
+        "poBox": "P.O. box",
+        "fax": "Fax"
+      }
     },
     "numbers": {
       "title": "Your numbers",
@@ -14566,5 +14582,41 @@
       "zone": "Times are in the time zone {zone}.",
       "availabilityNote": "These are usual times, not bookings."
     }
+  },
+  "verifyDocument": {
+    "title": "Check a document",
+    "intro": "This is what our records say about the report card or transcript whose code you scanned.",
+    "status": {
+      "VALID": {
+        "title": "Valid",
+        "detail": "The school issued this document and it is still in force."
+      },
+      "SUPERSEDED": {
+        "title": "Replaced",
+        "detail": "The school issued this document and later replaced it with a newer one. Ask for the newer one."
+      },
+      "REVOKED": {
+        "title": "Withdrawn",
+        "detail": "The school issued this document and later withdrew it. Do not rely on it."
+      },
+      "UNKNOWN": {
+        "title": "Not recognised",
+        "detail": "We have no document with this code. Scan the code on the printed document again, or ask the school."
+      }
+    },
+    "documentType": "Document",
+    "types": {
+      "REPORT_CARD": "Report card",
+      "TRANSCRIPT": "Transcript"
+    },
+    "school": "School",
+    "issuedOn": "Date of issue",
+    "compare": "Compare these with the printed document. This page shows nothing about the student.",
+    "limitedTitle": "Too many checks",
+    "limited": "Please wait a little and try again.",
+    "retryIn": "Try again in about {seconds} seconds.",
+    "unavailableTitle": "We couldn't check the document",
+    "unavailable": "The check is not available right now. Please try again later.",
+    "again": "Try again"
   }
 }
