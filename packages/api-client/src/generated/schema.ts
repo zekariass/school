@@ -6651,7 +6651,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Saves answers (autosave; a passed sequence changes nothing). After the deadline the attempt ends with what was saved and this is 409 exam.attempt_closed. 409 exam.device_changed; 403 exam.network_not_allowed */
+        /** Saves answers (autosave; a passed sequence changes nothing). After the deadline the attempt ends with what was saved and this is 409 exam.attempt_closed. 409 exam.device_changed / exam.attempt_changed; 403 exam.network_not_allowed */
         put: operations["saveExamAnswers"];
         post?: never;
         delete?: never;
@@ -6686,7 +6686,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** What the exam screen noticed (focus, connection). Shown to the teacher; changes nothing. 409 exam.device_changed */
+        /** What the exam screen noticed (focus, connection). Shown to the teacher; changes nothing. 409 exam.device_changed / exam.attempt_changed */
         post: operations["reportExamSignals"];
         delete?: never;
         options?: never;
@@ -6703,7 +6703,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Starts the caller's attempt or resumes it (no Idempotency-Key). The server computes the deadline. 409 exam.not_open_yet / exam.closed / exam.attempt_closed; 403 exam.access_code_invalid / exam.network_not_allowed; 429 exam.access_code_rate_limited */
+        /** Starts the caller's attempt or resumes it (no Idempotency-Key). The server computes the deadline. 409 exam.not_open_yet / exam.closed / exam.attempt_closed / exam.attempt_changed; 403 exam.access_code_invalid / exam.network_not_allowed; 429 exam.access_code_rate_limited */
         post: operations["startExam"];
         delete?: never;
         options?: never;
@@ -6720,7 +6720,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Hands the attempt in (idempotent). After the deadline it is 409 exam.attempt_closed. 409 exam.device_changed */
+        /** Hands the attempt in (idempotent). After the deadline it is 409 exam.attempt_closed. 409 exam.device_changed / exam.attempt_changed */
         post: operations["submitExam"];
         delete?: never;
         options?: never;
@@ -16009,6 +16009,11 @@ export interface components {
         /** @description Saves answers of the attempt in progress; each entry replaces that question's answer. sequence grows with every save of the attempt: a save whose sequence was already passed (a retry, or an older request arriving late) changes nothing. */
         ExamSaveRequest: {
             answers: components["schemas"]["QuizAnswerEntry"][];
+            /**
+             * Format: uuid
+             * @description Optional: the attempt the screen is showing (ExamSession.attemptId). When it is sent and is not the caller's attempt at this sitting, the request is 409 exam.attempt_changed and nothing is written
+             */
+            attemptId?: string;
             /** @description A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device */
             deviceKey: string;
             /** Format: int32 */
@@ -16095,6 +16100,11 @@ export interface components {
         };
         /** @description Signals the exam screen noticed (also those collected while offline). They are shown to the teacher as a timeline and change nothing */
         ExamSignalsRequest: {
+            /**
+             * Format: uuid
+             * @description Optional: the attempt the screen is showing (ExamSession.attemptId). When it is sent and is not the caller's attempt at this sitting, the request is 409 exam.attempt_changed and nothing is written
+             */
+            attemptId?: string;
             /** @description A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device */
             deviceKey: string;
             signals: components["schemas"]["ExamSignalEntry"][];
@@ -16165,6 +16175,11 @@ export interface components {
         /** @description Starts the caller's attempt, or resumes it. accessCode is needed to start and to move to another device when the exam has one */
         ExamStartRequest: {
             accessCode?: string;
+            /**
+             * Format: uuid
+             * @description Optional: the attempt the screen is showing (ExamSession.attemptId). When it is sent and is not the caller's attempt at this sitting, the request is 409 exam.attempt_changed and nothing is written
+             */
+            attemptId?: string;
             /** @description A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device */
             deviceKey: string;
         };
@@ -16191,6 +16206,11 @@ export interface components {
             submittedAt?: string;
         };
         ExamSubmitRequest: {
+            /**
+             * Format: uuid
+             * @description Optional: the attempt the screen is showing (ExamSession.attemptId). When it is sent and is not the caller's attempt at this sitting, the request is 409 exam.attempt_changed and nothing is written
+             */
+            attemptId?: string;
             /** @description A random value of 16 to 100 letters, digits, - or _ that the device generates once and keeps for the exam; it binds the attempt to this device */
             deviceKey: string;
         };

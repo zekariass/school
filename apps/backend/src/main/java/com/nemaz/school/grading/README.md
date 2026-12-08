@@ -165,6 +165,8 @@ Rule sources: `docs/Database_Design.md` §4.33 ("As built (M42)"), `docs/Spec_Re
     late is 409 `exam.attempt_closed` and recorded; the paper comes one page at a time in the attempt's own order; saves carry a growing
     sequence; the access code (digest only, returned once, guesses limited failing closed) is needed to start and to move; with
     `singleDevice` the last device holds the attempt; the optional network allowlist is checked on every paper read and write.
+    Start, save, hand in and signals take an optional `attemptId` (the attempt the screen shows): when it is not the caller's
+    attempt at this sitting the request is 409 `exam.attempt_changed`, checked before anything is written.
 26. **Signals** are evidence for a conversation: six kinds with times, shown to the class's graders, read by no scoring code. Extra time
     and its reason code are read and written by the sitting's managers only and never reach audit metadata, events or notifications.
 27. Grading, closing, releasing answers, transfer to the gradebook and publication are the quiz engine's and the gradebook's (rules 11 to

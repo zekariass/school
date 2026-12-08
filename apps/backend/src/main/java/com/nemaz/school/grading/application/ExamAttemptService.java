@@ -182,6 +182,7 @@ public class ExamAttemptService {
 		AdvisoryLocks.acquire(this.jdbc, "quiz-attempt:" + s.quizId() + ":" + user.userId());
 		Instant now = this.clock.instant();
 		AttemptRow attempt = find(user, s, true);
+		requireNamed(attempt, request.attemptId());
 		if (attempt != null) {
 			attempt = endIfOver(attempt, seat, now);
 			if (attempt.status() != AttemptStatus.IN_PROGRESS) {
@@ -249,7 +250,7 @@ public class ExamAttemptService {
 		Seat seat = seat(user, schoolId, sittingId);
 		Sitting s = seat.sitting();
 		requireNetwork(s);
-		AttemptRow attempt = own(user, s);
+		AttemptRow attempt = own(user, s, null);
 		requireDevice(s, attempt, request.deviceKey());
 		Instant now = this.clock.instant();
 		if (endIfOver(attempt, seat, now).status() != AttemptStatus.IN_PROGRESS) {
@@ -275,7 +276,7 @@ public class ExamAttemptService {
 		Seat seat = seat(user, schoolId, sittingId);
 		Sitting s = seat.sitting();
 		requireNetwork(s);
-		AttemptRow attempt = own(user, s);
+		AttemptRow attempt = own(user, s, request.attemptId());
 		requireDevice(s, attempt, request.deviceKey());
 		Instant now = this.clock.instant();
 		requireOpen(attempt, seat, now);
@@ -294,7 +295,7 @@ public class ExamAttemptService {
 	@Transactional(noRollbackFor = ApiException.class)
 	public ExamSession submit(CurrentUser user, UUID schoolId, UUID sittingId, ExamSubmitRequest request) {
 		Seat seat = seat(user, schoolId, sittingId);
-		AttemptRow attempt = own(user, seat.sitting());
+		AttemptRow attempt = own(user, seat.sitting(), request.attemptId());
 		if (attempt.status() != AttemptStatus.IN_PROGRESS) {
 			return session(seat, attempt);
 		}
@@ -309,7 +310,7 @@ public class ExamAttemptService {
 	@Transactional
 	public void signals(CurrentUser user, UUID schoolId, UUID sittingId, ExamSignalsRequest request) {
 		Seat seat = seat(user, schoolId, sittingId);
-		AttemptRow attempt = own(user, seat.sitting());
+		AttemptRow attempt = own(user, seat.sitting(), request.attemptId());
 		requireDevice(seat.sitting(), attempt, request.deviceKey());
 		if (attempt.status() != AttemptStatus.IN_PROGRESS) {
 			return;
@@ -418,9 +419,20 @@ public class ExamAttemptService {
 			.orElse(null);
 	}
 
-	/** The caller's own attempt at this sitting, locked. */
-	private AttemptRow own(CurrentUser user, Sitting s) {
+	/**
+	 * A request that names the attempt its screen shows is only for that attempt of the caller: a screen left over from another
+	 * sign-in on the same browser reads and writes nothing. Checked before anything is changed.
+	 */
+	private static void requireNamed(AttemptRow attempt, UUID named) {
+		if (named != null && (attempt == null || !attempt.id().equals(named))) {
+			throw ApiException.conflict("exam.attempt_changed");
+		}
+	}
+
+	/** The caller's own attempt at this sitting, locked; {@code named} is the attempt the request says it is about, or null. */
+	private AttemptRow own(CurrentUser user, Sitting s, UUID named) {
 		AttemptRow attempt = find(user, s, true);
+		requireNamed(attempt, named);
 		if (attempt == null) {
 			throw ApiException.notFound("exam.attempt_not_found");
 		}

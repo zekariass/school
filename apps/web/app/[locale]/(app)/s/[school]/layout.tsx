@@ -10,8 +10,8 @@ import { PointsProvider } from "@/components/points/points-provider";
 import { IssuedCodesProvider } from "@/components/school/issued-codes-context";
 import { SchoolProvider } from "@/components/school/school-context";
 import { roleNamesForSchool } from "@/lib/roles";
-import { canManageGrading, canOpenLessonPlans, canOpenLibrary, canOpenReportCards, canOpenTimetable, isStudentOnly, navItems, schoolAccess, SP } from "@/lib/school/access";
-import { getCurriculumEnabled, getGradingManageEnabled, getLessonPlansMenu, getLibraryEnabled, getReportCardsEnabled, getTimetableEnabled, getWorkspaceSchool, requireSession } from "@/lib/server/dal";
+import { canManageGrading, canOpenLessonPlans, canOpenLibrary, canOpenQuestionBanks, canOpenTimetable, isStudentOnly, navItems, schoolAccess, SP, canOpenReportCards } from "@/lib/school/access";
+import { getCurriculumEnabled, getGradingManageEnabled, getLessonPlansMenu, getLibraryEnabled, getQuestionBanksEnabled, getTimetableEnabled, getWorkspaceSchool, requireSession, getReportCardsEnabled } from "@/lib/server/dal";
 
 export default function SchoolLayout({ children, params }: LayoutProps<"/[locale]/s/[school]">) {
   // `school` is runtime data (not in generateStaticParams), so it's read inside
@@ -52,6 +52,8 @@ async function Workspace({
   // The curriculum ships off as well; only the people who manage it are asked.
   const curriculumEnabled = access.permissions.has(SP.curriculumManage) ? await getCurriculumEnabled(school.id) : false;
 
+  // Online exams ship off: asked of the people who could use the question banks.
+  const questionBanksEnabled = canOpenQuestionBanks(access) ? await getQuestionBanksEnabled(school.id) : false;
   // Report cards ship off too: asked of the people who could open them.
   const reportCardsEnabled = canOpenReportCards(access) ? await getReportCardsEnabled(school.id) : false;
 
@@ -76,7 +78,7 @@ async function Workspace({
                 <SchoolShell
                   slug={school.slug}
                   schoolName={school.name}
-                  items={navItems(access, { timetableEnabled, lessonPlansEnabled, libraryEnabled, gradingEnabled, curriculumEnabled, reportCardsEnabled })}
+                  items={navItems(access, { timetableEnabled, lessonPlansEnabled, libraryEnabled, gradingEnabled, curriculumEnabled, questionBanksEnabled, reportCardsEnabled })}
                   user={{ name: me.displayName, detail: roles.join(", ") || undefined }}
                 >
                   {children}
