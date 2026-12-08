@@ -43,6 +43,9 @@ export const SP = {
   gradingManage: "school.grading.manage",
   gradingApprove: "school.grading.approve",
   examsManage: "school.exams.manage",
+  gradingRead: "school.grading.read",
+  reportCardsIssue: "school.reportcards.issue",
+  reportCardsSign: "school.reportcards.sign",
   lessonPlansRead: "school.lesson_plans.read",
   lessonPlansReview: "school.lesson_plans.review",
   lessonPlansManage: "school.lesson_plans.manage",
@@ -121,6 +124,7 @@ export type NavId =
   | "idcards"
   | "grading"
   | "questionBanks"
+  | "reportCards"
   | "policies"
   | "dataGovernance";
 
@@ -137,6 +141,8 @@ export interface NavOptions {
   lessonPlansEnabled?: boolean;
   /** Whether the school has question banks on for this person (`GET .../question-banks` answers 200; the feature ships off). */
   questionBanksEnabled?: boolean;
+  /** Whether report cards are on for the school (`GET .../documents/capabilities` says `enabled`; the feature ships off). */
+  reportCardsEnabled?: boolean;
 }
 
 /** The workspace menu for this access, in display order. */
@@ -190,6 +196,8 @@ export function navItems(access: SchoolAccess, options: NavOptions = {}): NavId[
   if (options.gradingEnabled && canManageGrading(access)) items.push("grading");
   // Question banks of online exams: teachers and exam managers, and only where the API lets them in (never students or guardians).
   if (options.questionBanksEnabled && canOpenQuestionBanks(access)) items.push("questionBanks");
+  // Report cards and transcripts: the registry's readers, issuers and signers, and only where the school has them on.
+  if (options.reportCardsEnabled && canOpenReportCards(access)) items.push("reportCards");
   if (can(SP.policies)) items.push("policies");
   if (can(SP.settings)) items.push("settings");
   // Retention periods, legal holds and the erasure requests that need the school's approval: holders of `school.data_governance.manage`.
@@ -256,6 +264,11 @@ export function canManageGrading(access: Pick<SchoolAccess, "permissions">): boo
 /** The question banks of the school: its teachers and exam managers (the API refuses everybody else). */
 export function canOpenQuestionBanks(access: SchoolAccess): boolean {
   return access.isTeacher || access.permissions.has(SP.examsManage);
+}
+
+/** Report cards and transcripts of a school: who the API lets read the registry (teachers have none of these). */
+export function canOpenReportCards(access: Pick<SchoolAccess, "permissions">): boolean {
+  return [SP.gradingRead, SP.gradingManage, SP.reportCardsIssue, SP.reportCardsSign].some((p) => access.permissions.has(p));
 }
 
 /** School-wide, campus and grade events: the calendar manager permission (teachers' class events and meetings come from the API's capabilities). */
@@ -327,6 +340,7 @@ export const NAV_PATH: Record<NavId, string> = {
   idcards: "id-cards",
   grading: "grading",
   questionBanks: "question-banks",
+  reportCards: "report-cards",
   policies: "policies",
   dataGovernance: "data-governance",
 };

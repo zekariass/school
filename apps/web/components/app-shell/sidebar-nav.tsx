@@ -7,6 +7,7 @@ import {
   CalendarDaysIcon,
   CalendarRangeIcon,
   ClipboardCheckIcon,
+  FileBadgeIcon,
   FileUpIcon,
   FileTextIcon,
   HeartHandshakeIcon,
@@ -71,6 +72,7 @@ const ICONS: Record<NavId, LucideIcon> = {
   idcards: IdCardIcon,
   grading: GraduationCapIcon,
   questionBanks: LibraryIcon,
+  reportCards: FileBadgeIcon,
   policies: FileTextIcon,
   dataGovernance: ScaleIcon,
 };

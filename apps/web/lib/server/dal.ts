@@ -207,6 +207,22 @@ export const getQuestionBanksEnabled = cache(async (schoolId: string): Promise<b
 });
 
 /**
+ * Whether the school has report cards switched on, for the workspace menu (the feature ships off: the capabilities say
+ * `enabled: false`). Any failure is "no menu item".
+ */
+export const getReportCardsEnabled = cache(async (schoolId: string): Promise<boolean> => {
+  await connection();
+  try {
+    const api = await createServerApi();
+    const { data } = await api.GET("/api/v1/schools/{schoolId}/documents/capabilities", { params: { path: { schoolId } } });
+    return data?.enabled === true;
+  } catch (error) {
+    unstable_rethrow(error);
+    return false;
+  }
+});
+
+/**
  * Whether the school has the curriculum switched on, for the workspace menu (the feature ships off: `enabled` is false and
  * other calls answer 403 `curriculum.feature_disabled`). Any failure is "no menu item".
  */

@@ -619,6 +619,14 @@ Curriculum editor, adoption and mastery (M16b; added 2 December 2026). Platform 
 | T-214 | I | Mastery notes or levels leak through audit rows, exports, events or logs | Audit rows carry ids only (never the level or the note); the export holds level, time and objective of the person's own records and never the note; there are no events and no notifications; `MasteryApiTest#auditRowsNameTheStudentAndTheObjectiveNeverTheLevelOrTheNote`, `CurriculumGovernanceTest` | Low |
 | T-215 | I | A school adopts or maps to another country's or an unpublished version | A school may adopt only an ACTIVE version of an education system available to it (its own, else international or of its country; read from the data, no country literal): a draft, a retired version and a foreign system look like an unknown id (404); a mapping needs a currently followed adoption; `CurriculumAdoptionApiTest` | Low |
 
+Assignments that count in the gradebook (added 8 December 2026): a teacher links an assignment to an assessment and its marks flow into the gradebook as drafts. Ships off behind the `assignments` and `grading` features.
+
+| ID | Cat. | Threat | Existing mitigation and pointer | Residual |
+|---|---|---|---|---|
+| T-340 | E, T | Somebody who may not grade the subject writes marks through the assignment (a group mark, a MISSING mark or the link itself) | Linking needs the assignment's reviewing teacher (`AssignmentAudience`) who also passes the gradebook's own write rule (`GradingAccess`); the link keeps the assessment on the assignment's subject, so the people who mark the assignment are the people who may write that subject; `AssignmentGradebookLinkTest`, `AuthorizationMatrixTest` | Low |
+| T-341 | T, R | Published or finalised marks are changed from the assignment side, around the marklist or the amendment ledger | The flow writes only through the gradebook's one write after its own locks (published assessment, marklist, archived class); a refusal rolls the assignment's change back (`AssignmentGradeFlow`) | Low |
+| T-342 | I | A family sees a mark before the teacher released it | The flow writes drafts only; families read only published results (`FamilyViews`); the assignment screens of students and guardians carry no mark | Low |
+
 School fee payments, cash and receipts (M31b; added 2 December 2026). Money of families and the payment history of children; ships off behind the `fees` and `payments` features. Built on the payment core (T-150 to T-157). Rules: `BE/fees/README.md` (part 2).
 
 | ID | Cat. | Threat | Existing mitigation and pointer | Residual |

@@ -803,6 +803,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(examCases()); // t1 exams (M42)
 		cases.addAll(reportCardCases()); // t1 report cards (M41)
 		cases.addAll(assignmentGroupCases()); // t1 assignment groups and extensions (M17c)
+		cases.addAll(assignmentGradebookCases()); // t1 assignment gradebook link
 		return cases;
 	}
 
@@ -6273,6 +6274,33 @@ class AuthorizationMatrixTest {
 		}, null, 204, teachers, seeOnly));
 		cases.add(school("GET the history of the extensions", HttpMethod.GET,
 				(f) -> api + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED") + "/extensions/history", null, 200, teachers, seeOnly));
+		return cases;
+	}
+
+	// ---- t1 assignment gradebook link -------------------------------------------------------------------------
+
+	List<Case> assignmentGradebookCases() {
+		List<Case> cases = new ArrayList<>();
+		String api = SCHOOLS;
+		Name[] teachers = { TEACHER_LEAD_A, TEACHER_SUBJECT_A };
+		Name[] seeOnly = concat(SCHOOL_A_MANAGERS, new Name[] { STUDENT_A1, GUARDIAN_A1 });
+		Function<Fixture, String> link = (f) -> {
+			ensureGrading(f);
+			return api + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED") + "/gradebook";
+		};
+		cases.add(school("GET how an assignment counts in the gradebook (its reviewing teachers)", HttpMethod.GET, link, null, 200, teachers, seeOnly));
+		cases.add(school("PUT make an assignment count in the gradebook (its reviewing teachers)", HttpMethod.PUT, link, (f) -> Map.of("maxScore", 10), 200,
+				teachers, seeOnly));
+		cases.add(school("DELETE stop an assignment counting in the gradebook", HttpMethod.DELETE, (f) -> {
+			ensureGrading(f);
+			UUID a = asg(f, "PUBLISHED");
+			this.jdbc.update("""
+					insert into assessments (id, school_id, class_id, subject_id, assessment_type, title, assignment_id, created_from_assignment,
+					  max_score, created_by)
+					values (?, ?, ?, ?, 'ASSIGNMENT', 'Matrix link', ?, true, 10, ?)""", Ids.newId(), f.schoolA(), f.class8A(), f.subjectA(), a,
+					userOf(TEACHER_LEAD_A));
+			return api + f.schoolA() + "/assignments/" + a + "/gradebook";
+		}, null, 204, teachers, seeOnly));
 		return cases;
 	}
 

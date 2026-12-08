@@ -82,10 +82,22 @@ A school without the flag answers 403 `grading.feature_disabled` (after the perm
 14. Quiz text of children (answers, essay text, teacher feedback) and the keys never go to logs, events, audit metadata or notifications
     (`QuizNoTextLeakTest`); a question is tagged through `CurriculumTagging` (`QuizQuestionTargetPolicy`).
 
+## Assignments that count in the gradebook (`docs/as-built/M18-assignment-link.md`)
+
+A. **The choice** (`AssignmentLinkService`, `GET|PUT|DELETE /schools/{id}/assignments/{a}/gradebook`): a reviewing teacher of the
+   assignment who may write the subject's marks makes an ASSIGNMENT assessment (or takes an existing, unpublished one of the same
+   subject without a rubric). An assignment counts in at most one assessment. A subject and period that are finished (marklist
+   submitted or published, period grades or period results published) take no new one.
+B. **The flow** (`AssignmentGradeFlow`, the `assignments.AssignmentGradebook` SPI): group marks (per member), MISSING (absent) and
+   EXCUSED become results through `ResultService.apply`, in the assignment change's own transaction, as drafts. Published or
+   finalised marks are never changed from there: **409, and the assignment's change is rolled back**. A value the gradebook already
+   holds is no change. Families read only what the gradebook published (rule 2): nothing here shows a mark to anybody new.
+C. **Marks are never destroyed** by unlinking or deleting the assignment; only an empty assessment made from it goes with it.
+
 ## Not here (yet)
 
-Web and phone screens of banks and exams (M42 is backend only, below), the removal of evidence of results that were taken back (M16b), the link from a
-graded assignment (M17), and every web and phone screen (M41 report cards are backend only, below). (Assessment plans, marklists, period results,
+Web and phone screens of banks and exams (M42 is backend only, below), the removal of evidence of results that were taken back (M16b),
+and every web and phone screen (M41 report cards are backend only, below). (Assessment plans, marklists, period results,
 ranking and amendments are M40, below, rules 15 to 20.)
 
 ## M40: assessment plans, marklists, period results, ranking and amendments

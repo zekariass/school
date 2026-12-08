@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.nemaz.school.assignments.AssignmentGradeChange;
 import com.nemaz.school.assignments.AssignmentReturned;
 import com.nemaz.school.assignments.application.AssignmentAccess.Acting;
 import com.nemaz.school.assignments.application.AssignmentAccess.Relation;
@@ -78,9 +79,12 @@ public class SubmissionService {
 
 	private final EffectiveDeadlines deadlines;
 
+	private final GradebookFlow gradebook;
+
 	SubmissionService(JdbcClient jdbc, AssignmentAccess access, AssignmentQueries assignments, SubmissionQueries queries,
 			AssignmentFiles files, AuditLog audit, ApplicationEventPublisher events, RateLimiter limiter, Clock clock,
-			EffectiveDeadlines deadlines) {
+			EffectiveDeadlines deadlines, GradebookFlow gradebook) {
+		this.gradebook = gradebook;
 		this.deadlines = deadlines;
 		this.jdbc = jdbc;
 		this.access = access;
@@ -370,6 +374,8 @@ public class SubmissionService {
 		else {
 			throw ApiException.conflict("assignments.mark_not_allowed");
 		}
+		this.gradebook.changed(user.userId(), a.id(), List.of(AssignmentGradeChange.of(studentId,
+				(status == MarkStatus.MISSING) ? AssignmentGradeChange.Kind.MISSING : AssignmentGradeChange.Kind.EXCUSED)));
 		this.audit.record(AuditEntry.of("assignment.submission.mark", AuditOutcome.SUCCESS)
 			.target("assignment_submission", id)
 			.school(schoolId)
@@ -389,6 +395,8 @@ public class SubmissionService {
 			.filter((s) -> s.status() == SubmissionStatus.MISSING || s.status() == SubmissionStatus.EXCUSED)
 			.orElseThrow(() -> ApiException.notFound("assignments.submission_not_found"));
 		this.jdbc.sql("delete from assignment_submissions where id = :id").param("id", latest.id()).update();
+		this.gradebook.changed(user.userId(), a.id(),
+				List.of(AssignmentGradeChange.of(studentId, AssignmentGradeChange.Kind.EXEMPTION_REMOVED)));
 		this.audit.record(AuditEntry.of("assignment.submission.unmark", AuditOutcome.SUCCESS)
 			.target("assignment_submission", latest.id())
 			.school(schoolId)

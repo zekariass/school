@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderOpenIcon, GraduationCapIcon, ChartNoAxesColumnIcon, ClipboardCheckIcon, HashIcon, ImagesIcon, MegaphoneIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, TrophyIcon, CalendarDaysIcon, NotebookPenIcon, ClipboardListIcon } from "lucide-react";
+import { FolderOpenIcon, GraduationCapIcon, ChartNoAxesColumnIcon, ClipboardCheckIcon, HashIcon, ImagesIcon, MegaphoneIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, TrophyIcon, CalendarDaysIcon, NotebookPenIcon, ClipboardListIcon, FileBadgeIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -23,6 +23,7 @@ import { FEED_MODULE, feedSettingId } from "@/lib/feed/settings";
 import { ANNOUNCEMENTS_MODULE, announcementSettingId } from "@/lib/announcements/settings";
 import { CALENDAR_MODULE, calendarSettingId } from "@/lib/calendar/settings";
 import { GRADING_MODULE, gradingSettingId } from "@/lib/grading/settings";
+import { REPORTCARDS_MODULE, reportCardsSettingId } from "@/lib/reportcards/settings";
 import { PORTFOLIO_MODULE, portfolioSettingId } from "@/lib/portfolio/settings";
 import { LESSON_PLANS_MODULE, lessonPlanSettingId } from "@/lib/lesson-plans/settings";
 import { ASSIGNMENTS_MODULE, assignmentSettingId } from "@/lib/assignments/settings";
@@ -54,6 +55,8 @@ function ModuleIcon({ module, className }: { module: string; className?: string 
       return <CalendarDaysIcon aria-hidden className={className} />;
     case GRADING_MODULE:
       return <GraduationCapIcon aria-hidden className={className} />;
+    case REPORTCARDS_MODULE:
+      return <FileBadgeIcon aria-hidden className={className} />;
     case PORTFOLIO_MODULE:
       return <FolderOpenIcon aria-hidden className={className} />;
     case LESSON_PLANS_MODULE:
@@ -75,8 +78,11 @@ function useSettingTexts() {
   const tg = useTranslations("school.grading.settings");
   const tpf = useTranslations("school.portfolio.settings");
   const tlp = useTranslations("school.lessonPlans.settings");
+  const trc = useTranslations("school.reportcards.settings");
   const tas = useTranslations("school.assignments.settings");
   return (setting: Pick<SchoolSetting, "key" | "description">) => {
+    const reportCardId = reportCardsSettingId(setting.key);
+    if (reportCardId) return { title: trc(`${reportCardId}.title`), description: trc(`${reportCardId}.description`) };
     const assignmentId = assignmentSettingId(setting.key);
     if (assignmentId) return { title: tas(`${assignmentId}.title`), description: tas(`${assignmentId}.description`) };
     const lessonPlanId = lessonPlanSettingId(setting.key);
@@ -106,9 +112,10 @@ function useModuleLabel() {
   const tg = useTranslations("school.grading.settings");
   const tpf = useTranslations("school.portfolio.settings");
   const tlp = useTranslations("school.lessonPlans.settings");
+  const trc = useTranslations("school.reportcards.settings");
   const tas = useTranslations("school.assignments.settings");
   return (module: string) =>
-    module === ASSIGNMENTS_MODULE ? tas("module") : module === LESSON_PLANS_MODULE ? tlp("module") : module === PORTFOLIO_MODULE ? tpf("module") : module === GRADING_MODULE ? tg("module") : module === ENGAGEMENT_MODULE ? tp("module") : module === ATTENDANCE_MODULE ? ta("module") : module === FEED_MODULE ? tf("module") : module === ANNOUNCEMENTS_MODULE ? tn("module") : module === CALENDAR_MODULE ? tcal("module") : module;
+    module === REPORTCARDS_MODULE ? trc("module") : module === ASSIGNMENTS_MODULE ? tas("module") : module === LESSON_PLANS_MODULE ? tlp("module") : module === PORTFOLIO_MODULE ? tpf("module") : module === GRADING_MODULE ? tg("module") : module === ENGAGEMENT_MODULE ? tp("module") : module === ATTENDANCE_MODULE ? ta("module") : module === FEED_MODULE ? tf("module") : module === ANNOUNCEMENTS_MODULE ? tn("module") : module === CALENDAR_MODULE ? tcal("module") : module;
 }
 
 /**
@@ -248,7 +255,7 @@ function SectionNav({ groups }: { groups: readonly SettingGroup[] }) {
   );
 }
 
-const LOCALIZED_MODULES = new Set([ENGAGEMENT_MODULE, ATTENDANCE_MODULE, FEED_MODULE, ANNOUNCEMENTS_MODULE, CALENDAR_MODULE, LESSON_PLANS_MODULE, ASSIGNMENTS_MODULE]);
+const LOCALIZED_MODULES = new Set([ENGAGEMENT_MODULE, ATTENDANCE_MODULE, FEED_MODULE, ANNOUNCEMENTS_MODULE, CALENDAR_MODULE, LESSON_PLANS_MODULE, ASSIGNMENTS_MODULE, REPORTCARDS_MODULE]);
 const isLocalizedModule = (module: string) => LOCALIZED_MODULES.has(module);
 
 function ModuleCard({ group }: { group: SettingGroup }) {
