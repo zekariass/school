@@ -48,7 +48,11 @@ async function send(entry: HandInEntry, hooks: SendHooks): Promise<SendOutcome> 
     const text = entry.text.trim();
     if (entry.draftSubmissionId) {
       if (!entry.patched) {
-        await updateSubmission(entry.schoolId, entry.assignmentId, entry.draftSubmissionId, { textContent: text, mediaIds });
+        await updateSubmission(entry.schoolId, entry.assignmentId, entry.draftSubmissionId, {
+          textContent: text,
+          mediaIds,
+          ...(entry.draftVersion !== undefined ? { expectedVersion: entry.draftVersion } : {}),
+        });
         hooks.patched();
       }
       return { kind: 'sent', result: await submitSubmission(entry.schoolId, entry.assignmentId, entry.draftSubmissionId) };
@@ -57,6 +61,7 @@ async function send(entry: HandInEntry, hooks: SendHooks): Promise<SendOutcome> 
       clientOpId: entry.clientOpId,
       mode: 'SUBMIT',
       ...(entry.studentId ? { studentId: entry.studentId } : {}),
+      ...(entry.groupId ? { groupId: entry.groupId } : {}),
       ...(text ? { textContent: text } : {}),
       mediaIds,
     });

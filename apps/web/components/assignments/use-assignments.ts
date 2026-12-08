@@ -9,11 +9,13 @@ import {
   fetchAssignment,
   fetchAttempts,
   fetchClassAssignments,
+  fetchExtensions,
+  fetchGroups,
   fetchObjectives,
   fetchRoster,
   fetchStudentAssignments,
 } from "@/lib/assignments/queries";
-import type { Assignment, AssignmentStatus, StudentAssignmentEntry } from "@/lib/assignments/types";
+import type { Assignment, AssignmentStatus, Extension, StudentAssignmentEntry } from "@/lib/assignments/types";
 import { mergeRoster } from "@/lib/assignments/view";
 
 const base = { gcTime: ASSIGNMENTS_GC_MS, retry: false, staleTime: 20_000 } as const;
@@ -81,6 +83,25 @@ export function useRoster(schoolId: string, assignmentId: string, enabled: boole
   });
   const entries = useMemo(() => mergeRoster(query.data?.pages), [query.data]);
   return { query, entries };
+}
+
+/** The groups of a group assignment as the API lets the caller read them. */
+export function useGroups(schoolId: string, assignmentId: string, enabled: boolean) {
+  return useQuery({ queryKey: ak.groups(schoolId, assignmentId), queryFn: () => fetchGroups(schoolId, assignmentId), enabled, ...base });
+}
+
+/** The individual deadlines (reviewing teachers only), keyset paged. */
+export function useExtensions(schoolId: string, assignmentId: string, enabled: boolean) {
+  const query = useInfiniteQuery({
+    queryKey: ak.extensions(schoolId, assignmentId),
+    queryFn: ({ pageParam }) => fetchExtensions(schoolId, assignmentId, pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => nextCursorOf(last),
+    enabled,
+    ...base,
+  });
+  const items = useMemo(() => mergePages<Extension>(query.data?.pages), [query.data]);
+  return { query, items };
 }
 
 export function useAssignmentObjectives(schoolId: string, assignmentId: string, enabled = true) {

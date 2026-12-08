@@ -25,3 +25,11 @@ export type AssignmentUpdate = S["AssignmentUpdateRequest"];
 
 export type GradebookLink = S["GradingAssignmentLink"];
 export type GradebookLinkRequest = S["GradingAssignmentLinkRequest"];
+export type AssignmentDeadline = S["AssignmentDeadlineView"];
+export type AssignmentGroup = S["AssignmentGroupView"];
+export type GroupMember = S["AssignmentGroupMemberView"];
+export type GroupMarkBody = S["AssignmentGroupMarkRequest"];
+export type Extension = S["AssignmentExtensionView"];
+export type ExtensionBody = S["AssignmentExtensionRequest"];
+export type ExtensionReason = ExtensionBody["reasonCode"];
+export type Contribution = S["SubmissionContributorView"];

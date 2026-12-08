@@ -6,7 +6,10 @@ import { describe, expect, it } from "vitest";
 import {
   BILLING_CYCLES,
   CANCEL_REASONS,
+  CREDIT_APPLICATION_STATUSES,
   CREDIT_KINDS,
+  CREDIT_RETURN_METHODS,
+  CREDIT_RETURN_STATUSES,
   DISCOUNT_REASONS,
   FEE_CATEGORIES,
   FEE_ROLES,
@@ -17,6 +20,7 @@ import {
   REJECTION_REASONS,
   VOID_REASONS,
 } from "@/lib/fees/queries";
+import { CREDIT_REJECTIONS, CREDIT_VOIDS } from "@/lib/fees/credit";
 
 /**
  * The fee screens fail quietly when a catalog key is missing (production shows nothing for a key no catalog has), so this
@@ -130,12 +134,19 @@ describe("the fee screens' catalog keys", () => {
     { path: "school.fees.payment.rejectionReasons", codes: REJECTION_REASONS },
     { path: "school.fees.payment.voidReasons", codes: VOID_REASONS },
     { path: "school.fees.credit.kinds", codes: CREDIT_KINDS },
+    { path: "family.fees.credit.kinds", codes: CREDIT_KINDS },
+    { path: "school.fees.returnMethods", codes: CREDIT_RETURN_METHODS },
+    { path: "school.fees.creditStatus", codes: [...CREDIT_APPLICATION_STATUSES, ...CREDIT_RETURN_STATUSES] },
+    { path: "school.fees.creditDetail.rejectionReasons", codes: [...CREDIT_REJECTIONS.application, ...CREDIT_REJECTIONS.return] },
+    { path: "school.fees.creditDetail.voidReasons", codes: [...CREDIT_VOIDS.application, ...CREDIT_VOIDS.return] },
+    { path: "school.fees.useCredit.errors", codes: ["invoice", "required", "amount"] },
+    { path: "school.fees.returnCredit.errors", codes: ["required", "amount", "date", "future", "tooLong"] },
     { path: "school.fees.desk.errors", codes: ["required", "amount", "date", "future", "tooLong"] },
     ...["title", "body"].map((part) => ({
       path: "family.fees.paymentReturn",
       codes: ["succeeded", "pending", "review", "failed", "cancelled", "reversed", "unknown"].map((outcome) => `${outcome}.${part}`),
     })),
-    { path: "school.fees.tabs", codes: ["payments", "receipts", "invoices", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans", "roles"] },
+    { path: "school.fees.tabs", codes: ["payments", "receipts", "credit", "invoices", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans", "roles"] },
     {
       path: "school.fees.validation",
       codes: ["required", "amount", "percent", "number", "range", "date", "order", "sharesTotal", "tooMany", "duplicate", "pickOne"],

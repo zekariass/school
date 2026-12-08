@@ -5,37 +5,56 @@ import { MessageSquareTextIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useFormatInstant } from "@/components/calendar-preference";
 import { FormField } from "@/components/console/form-field";
 import { FormDialog } from "@/components/school/form-dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { errorMessage } from "@/lib/console/errors";
 import { ak, reviewSubmission } from "@/lib/assignments/queries";
-import type { ReviewAction, RosterEntry } from "@/lib/assignments/types";
+import type { ReviewAction, Submission } from "@/lib/assignments/types";
 import { MAX_FEEDBACK } from "@/lib/assignments/view";
 import { cn } from "@/lib/utils";
 import { AttemptBadge } from "./badges";
+import { Contributions } from "./contributions";
 import { FilesView } from "./files-view";
 
 const ACTIONS: readonly ReviewAction[] = ["RETURN", "REQUEST_RESUBMISSION"];
 
 /**
  * A reviewing teacher reads one handed-in attempt (text and files, exactly as the API sent them), then returns it with
- * feedback or asks for another attempt. The API refuses a resubmission request when no attempts are left (the sentence is
- * shown and the feedback is kept); the feedback is plain text and stays in this dialog's memory only.
+ * feedback or asks for another attempt. A group's shared hand-in is one attempt with one feedback for the whole group, and
+ * shows who contributed. The API refuses a resubmission request when no attempts are left (the sentence is shown and the
+ * feedback is kept); the feedback is plain text and stays in this dialog's memory only.
  */
-export function ReviewDialog({ schoolId, assignmentId, entry, onClose }: { schoolId: string; assignmentId: string; entry: RosterEntry; onClose: () => void }) {
+export function ReviewDialog({
+  schoolId,
+  assignmentId,
+  name,
+  attempt,
+  timeZone,
+  onClose,
+}: {
+  schoolId: string;
+  assignmentId: string;
+  /** The student's name, or the group's label. */
+  name?: string;
+  attempt: Submission;
+  timeZone: string;
+  onClose: () => void;
+}) {
   const t = useTranslations("school.assignments.review");
+  const format = useFormatInstant(timeZone);
   const queryClient = useQueryClient();
-  const attempt = entry.latest;
   const [action, setAction] = useState<ReviewAction>("RETURN");
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
   const tooLong = feedback.trim().length > MAX_FEEDBACK;
+  const group = !!attempt.groupId;
 
   const save = useMutation({
     gcTime: 0,
-    mutationFn: () => reviewSubmission(schoolId, assignmentId, attempt!.id, action, feedback.trim() || undefined),
+    mutationFn: () => reviewSubmission(schoolId, assignmentId, attempt.id, action, feedback.trim() || undefined),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ak.all });
       toast.success(t(`done.${action}`));
@@ -43,8 +62,6 @@ export function ReviewDialog({ schoolId, assignmentId, entry, onClose }: { schoo
     },
     onError: (caught) => setError(errorMessage(caught, t("failed"))),
   });
-
-  if (!attempt) return null;
 
   function send() {
     setError(null);
@@ -55,8 +72,8 @@ export function ReviewDialog({ schoolId, assignmentId, entry, onClose }: { schoo
 
   return (
     <FormDialog
-      title={t("title", { name: entry.displayName ?? t("student") })}
-      description={t("help")}
+      title={t("title", { name: name ?? t("student") })}
+      description={group ? t("helpGroup") : t("help")}
       icon={MessageSquareTextIcon}
       submitLabel={t(`submit.${action}`)}
       pending={save.isPending}
@@ -80,6 +97,7 @@ export function ReviewDialog({ schoolId, assignmentId, entry, onClose }: { schoo
         ) : null}
         <FilesView files={attempt.files} label={t("files")} />
         {!attempt.textContent && attempt.files.length === 0 ? <p className="text-sm text-muted-foreground">{t("nothing")}</p> : null}
+        <Contributions items={attempt.contributions} format={format} />
 
         <div role="radiogroup" aria-label={t("decision")} className="flex flex-wrap gap-2">
           {ACTIONS.map((value) => (
@@ -96,8 +114,8 @@ export function ReviewDialog({ schoolId, assignmentId, entry, onClose }: { schoo
             </button>
           ))}
         </div>
-        <p className="text-sm text-muted-foreground">{t(`choiceHelp.${action}`)}</p>
-        <FormField label={t("feedback")} hint={t("feedbackHint")} error={tried && tooLong ? t("tooLong", { max: MAX_FEEDBACK }) : null}>
+        <p className="text-sm text-muted-foreground">{t(group ? `choiceHelpGroup.${action}` : `choiceHelp.${action}`)}</p>
+        <FormField label={t("feedback")} hint={group ? t("feedbackHintGroup") : t("feedbackHint")} error={tried && tooLong ? t("tooLong", { max: MAX_FEEDBACK }) : null}>
           {(props) => <Textarea {...props} rows={5} value={feedback} onChange={(e) => setFeedback(e.target.value)} data-testid="assignment-feedback" />}
         </FormField>
       </div>

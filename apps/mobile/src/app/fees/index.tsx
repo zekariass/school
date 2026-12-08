@@ -12,7 +12,7 @@ import { InvoiceList } from '@/components/fees/lists';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, EmptyState, Screen, Text } from '@/components/ui';
 import { childrenWithFeeAccess, isUuid, listState } from '@/lib/fees/model';
-import { refreshFees, useBalances } from '@/lib/fees/queries';
+import { refreshFees, useBalances, useCredits } from '@/lib/fees/queries';
 import { useMyChildren } from '@/lib/family/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
@@ -28,6 +28,8 @@ export default function Fees() {
   const queryClient = useQueryClient();
   const children = useMyChildren();
   const balances = useBalances();
+  // The way to the credit appears only once the API answered that a child has one.
+  const credits = useCredits(null);
   const [picked, setPicked] = useState<string | null | undefined>(undefined);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -61,6 +63,13 @@ export default function Fees() {
       contentStyle={{ gap: spacing[4] }}>
       <ScreenBand title={t('family.fees.title')} subtitle={t('family.fees.subtitle')} icon={{ ios: 'creditcard', android: 'payments' }} />
       <Button variant="ghost" label={t('family.fees.receipts')} onPress={() => router.push('/fees/receipts')} />
+      {credits.data && credits.data.length > 0 ? (
+        <Button
+          variant="ghost"
+          label={t('family.fees.credit.link')}
+          onPress={() => (selected ? router.push({ pathname: '/fees/credits', params: { studentId: selected } }) : router.push('/fees/credits'))}
+        />
+      ) : null}
 
       {children.isError ? (
         <ProblemBanner error={children.error} fallbackTitle={t('status.errorTitle')} fallbackBody={t('family.fees.loadFailed')} onRetry={() => void children.refetch()} />

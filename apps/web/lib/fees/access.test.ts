@@ -28,7 +28,7 @@ describe("the money permissions", () => {
 
 describe("the fees tabs", () => {
   it("shows the finance tabs to readers and the roles tab to the staff permission", () => {
-    expect(feesTabs(as("school.fees.read"))).toEqual(["invoices", "payments", "receipts", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans"]);
+    expect(feesTabs(as("school.fees.read"))).toEqual(["invoices", "payments", "receipts", "credit", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans"]);
     expect(feesTabs(as("school.fees.read", "school.staff.manage"))).toContain("roles");
     expect(feesTabs(as("school.staff.manage"))).toEqual(["roles"]);
     expect(feesTabs(as())).toEqual([]);
