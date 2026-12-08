@@ -10044,6 +10044,7 @@
       }
     },
     "fees": {
+      "creditWaiting": "{count} waiting",
       "title": "Fees",
       "subtitle": "What the school charges, who pays what, and the invoices that follow.",
       "notEnabled": "Fees are not switched on for this school. Ask the platform team to switch them on when you are ready.",
@@ -10752,6 +10753,7 @@
         "fingerprint": "Receipt fingerprint: {value}"
       },
       "credit": {
+        "openInvoiceNumbered": "Invoice {number}",
         "title": "Credit",
         "none": "This student holds no credit.",
         "balance": "Credit held: {amount}",
@@ -10784,6 +10786,7 @@
         "VOIDED": "Voided"
       },
       "useCredit": {
+        "openAfterPending": "Can still be requested for this invoice: {amount}",
         "action": "Pay from credit",
         "title": "Pay an invoice from the credit",
         "body": "Nothing moves yet. A second person approves it first.",

@@ -42,11 +42,14 @@ public class FeeInvoiceService {
 
 	private final InvoiceRows rows;
 
+	private final CreditLedger credits;
+
 	private final JdbcClient jdbc;
 
 	private final AuditLog audit;
 
-	FeeInvoiceService(FeeAccess access, InvoiceRows rows, JdbcClient jdbc, AuditLog audit) {
+	FeeInvoiceService(FeeAccess access, InvoiceRows rows, CreditLedger credits, JdbcClient jdbc, AuditLog audit) {
+		this.credits = credits;
 		this.access = access;
 		this.rows = rows;
 		this.jdbc = jdbc;
@@ -173,7 +176,8 @@ public class FeeInvoiceService {
 		InvoiceSummary s = r.summary();
 		return new InvoiceView(s.id(), s.number(), s.studentId(), s.studentName(), s.currencyCode(), s.issueDate(), s.dueDate(),
 				r.subtotal(), r.discount(), s.totalMinor(), s.paidMinor(), s.balanceMinor(), s.status(), r.runId(),
-				this.rows.lines(invoiceId), this.rows.installments(invoiceId));
+				this.rows.lines(invoiceId), this.rows.installments(invoiceId),
+				this.credits.openAfterPending(invoiceId));
 	}
 
 	private record Row(InvoiceSummary summary, long subtotal, long discount, UUID runId) {
