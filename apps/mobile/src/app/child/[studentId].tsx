@@ -11,6 +11,7 @@ import { ActionTiles } from '@/components/action-tiles';
 import { ScreenBand } from '@/components/band';
 import { ProblemBanner } from '@/components/problem-banner';
 import { useChildHasAssignments } from '@/components/assignments/entries';
+import { useChildHasFees } from '@/components/fees/entries';
 import { useChildHasResults } from '@/components/grading/entries';
 import { useChildHasDocuments } from '@/components/reportcards/entries';
 import { useChildHasTimetable } from '@/components/timetable/entries';
@@ -37,6 +38,7 @@ export default function ChildPoints() {
   const hasTimetable = useChildHasTimetable(child);
   const hasAssignments = useChildHasAssignments(child);
   const hasResults = useChildHasResults(child);
+  const hasFees = useChildHasFees(child);
   const hasDocuments = useChildHasDocuments(child);
 
   async function refresh() {
@@ -119,6 +121,18 @@ export default function ChildPoints() {
                   icon: { ios: 'checklist', android: 'assignment' } as const,
                   tone: 'warning' as const,
                   onPress: () => router.push({ pathname: '/assignments/child/[studentId]', params: { studentId: child.studentId } }),
+                },
+              ]
+            : []),
+          // The child's fees: only when the link allows viewing fees and the API answered that the child has an invoice.
+          ...(hasFees
+            ? [
+                {
+                  key: 'fees',
+                  label: t('mobile.fees.child.open', { name: firstName }),
+                  icon: { ios: 'creditcard', android: 'payments' } as const,
+                  tone: 'warning' as const,
+                  onPress: () => router.push({ pathname: '/fees', params: { studentId: child.studentId } }),
                 },
               ]
             : []),

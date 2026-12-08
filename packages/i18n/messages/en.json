@@ -3098,6 +3098,61 @@
       "tryAgain": "Please try again.",
       "more": "Show more"
     },
+    "fees": {
+      "child": {
+        "open": "Fees for {name}"
+      },
+      "home": {
+        "title": "Fees to pay",
+        "view": "See the fees",
+        "payNow": "Pay now"
+      },
+      "balance": {
+        "due": "Balance due",
+        "openInvoices": "Open invoices: {count}",
+        "overdue": "Past due: {amount}"
+      },
+      "invoiceTitle": "Invoice",
+      "receiptTitle": "Receipt",
+      "invoice": {
+        "lines": "What it is for",
+        "lineQuantity": "{quantity} × {unit}",
+        "lineDiscount": "Discount: {amount}",
+        "installment": "Instalment {number}",
+        "installmentPaid": "Paid {paid} of {amount}"
+      },
+      "installmentState": {
+        "paid": "Paid",
+        "partly": "Partly paid",
+        "open": "Not paid yet"
+      },
+      "pay": {
+        "button": "Pay {amount} securely",
+        "secureNote": "You pay on your payment provider's secure page. We confirm the payment with the provider before it shows as paid.",
+        "leaveNotice": "You leave this app for the payment provider's page, which shows the exact amount. When you close it, we check with the provider and show you what it says.",
+        "startUnknown": "We could not reach the server, so we do not know whether the payment started. Trying again is safe: you are not charged twice.",
+        "wait": "Please wait {seconds} seconds, then try again.",
+        "stillStarting": "Your payment is still starting. Wait a moment, then press Continue again. You are not charged twice.",
+        "unsafeLink": "The payment page could not be opened safely, so we did not open it. Please ask the school before you try again.",
+        "paidWaiting": "Paid. Your receipt is on its way. Please do not pay again."
+      },
+      "status": {
+        "offlineNote": "We could not reach the server. If you paid, we will confirm and show it when it is paid."
+      },
+      "offline": {
+        "title": "Fees need a connection",
+        "body": "Fees show what the school has recorded, so they are not kept on this phone. Connect to the internet and try again."
+      },
+      "off": {
+        "title": "No fees here",
+        "body": "The school has not switched on fees in the app. Ask the school how to pay."
+      },
+      "more": "Show more",
+      "nothingHere": {
+        "title": "Nothing here",
+        "body": "We could not find this page."
+      }
+    },
     "exams": {
       "title": "Exams",
       "subtitle": "Online exams your school has scheduled for your classes.",
