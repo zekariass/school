@@ -10062,7 +10062,8 @@
         "plans": "Payment plans",
         "roles": "Finance team",
         "payments": "Payments",
-        "receipts": "Receipts"
+        "receipts": "Receipts",
+        "credit": "Credit"
       },
       "invoiceStatus": {
         "DRAFT": "Draft",
@@ -10755,13 +10756,164 @@
         "title": "Credit",
         "none": "This student holds no credit.",
         "balance": "Credit held: {amount}",
-        "note": "Applying credit to an invoice or returning it is not available yet.",
         "loadFailed": "Could not load the credit.",
         "kinds": {
           "OVERPAYMENT": "Paid more than was due",
           "REVERSAL": "Reversed",
           "APPLIED": "Used to pay an invoice",
           "RETURNED": "Returned to the family"
+        },
+        "intro": "Money received above what was asked. It can pay a later invoice or be returned to the family; a second person has to agree.",
+        "pending": "Waiting for a second person: {amount}",
+        "available": "Free to use or return: {amount}",
+        "history": "Uses and returns",
+        "openUse": "See this use",
+        "openReturn": "See this return",
+        "openInvoice": "See the invoice"
+      },
+      "returnMethods": {
+        "MOBILE_MONEY": "Mobile money",
+        "BANK_TRANSFER": "Bank transfer",
+        "CHEQUE": "Cheque",
+        "CASH": "Cash"
+      },
+      "creditStatus": {
+        "PENDING": "Waiting",
+        "APPLIED": "Used",
+        "VERIFIED": "Verified",
+        "REJECTED": "Rejected",
+        "VOIDED": "Voided"
+      },
+      "useCredit": {
+        "action": "Pay from credit",
+        "title": "Pay an invoice from the credit",
+        "body": "Nothing moves yet. A second person approves it first.",
+        "free": "Free credit: {amount}",
+        "invoice": "Invoice",
+        "pickInvoice": "Choose an invoice",
+        "invoiceOption": "{number}: {amount} open, due {date}",
+        "noInvoices": "This student has no open invoice that the credit can pay.",
+        "amount": "Amount to use ({currency})",
+        "amountHint": "For example 1250.50.",
+        "submit": "Request",
+        "done": "Requested. A second person has to approve it.",
+        "failed": "We could not confirm the request. Sending the same details again is safe.",
+        "loadFailed": "Could not load this student's credit and invoices.",
+        "errors": {
+          "invoice": "Choose an invoice.",
+          "required": "This is required.",
+          "amount": "Enter an amount such as 1250.50."
+        }
+      },
+      "returnCredit": {
+        "action": "Return to the family",
+        "title": "Record money returned to the family",
+        "body": "Hand the money back outside this system and record it here. The credit is reduced only after a second person verifies it.",
+        "free": "Free credit: {amount}",
+        "method": "Method",
+        "amount": "Amount returned ({currency})",
+        "amountHint": "For example 1250.50.",
+        "returnedOn": "Returned on",
+        "reference": "Transfer, mobile-money or cheque number",
+        "referenceHint": "Only the transaction or cheque number: no name, phone or account number.",
+        "submit": "Record the return",
+        "done": "Recorded. A second person has to verify it.",
+        "failed": "We could not confirm that it was recorded. Sending the same details again is safe.",
+        "loadFailed": "Could not load this student's credit.",
+        "errors": {
+          "required": "This is required.",
+          "amount": "Enter an amount such as 1250.50.",
+          "date": "Enter a valid date.",
+          "future": "This date cannot be in the future.",
+          "tooLong": "Use at most 60 characters."
+        }
+      },
+      "creditList": {
+        "intro": "Credit used to pay invoices and returned to families. Each one counts only after a second person has agreed.",
+        "viewLabel": "What to list",
+        "applications": "Uses on invoices",
+        "returns": "Returns to families",
+        "filters": {
+          "status": "Status",
+          "all": "Any status",
+          "clearStudent": "Show all students"
+        },
+        "columns": {
+          "requested": "Requested",
+          "returned": "Returned on",
+          "student": "Student",
+          "invoice": "Invoice",
+          "method": "Method",
+          "amount": "Amount",
+          "requestedBy": "Requested by",
+          "recordedBy": "Recorded by",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "open": "Open",
+        "openUseNamed": "Open the use of credit of {name}",
+        "openReturnNamed": "Open the credit return of {name}",
+        "loadFailed": "Could not load this list.",
+        "empty": "Nothing here.",
+        "emptyPendingApplications": "No use of credit is waiting for approval.",
+        "emptyPendingReturns": "No return is waiting for verification."
+      },
+      "creditDetail": {
+        "back": "Back to credit",
+        "useTitle": "Use of credit",
+        "returnTitle": "Return of credit",
+        "loadFailed": "Could not load this record.",
+        "pendingUseNote": "Nothing has been paid yet. A second person approves or rejects it.",
+        "pendingReturnNote": "The credit has not been reduced yet. A second person verifies or rejects it.",
+        "singlePerson": "One person both made and decided this, as this school allows. It is marked for review.",
+        "invoice": "Invoice",
+        "method": "Method",
+        "returnedOn": "Returned on",
+        "reference": "Reference number",
+        "noReference": "None",
+        "requestedBy": "Requested by",
+        "recordedBy": "Recorded by",
+        "approvedAt": "Approved",
+        "verifiedAt": "Verified",
+        "rejectedAt": "Rejected",
+        "voidedAt": "Voided",
+        "approve": "Approve",
+        "approveTitle": "Approve this use of credit?",
+        "approveBody": "{amount} of the credit of {name} pays invoice {number}. Only a void can take it back.",
+        "approveDone": "Approved. The credit paid the invoice.",
+        "verify": "Verify",
+        "verifyTitle": "Verify this return?",
+        "verifyBody": "Check that {amount} really reached the family of {name}. The credit is then reduced.",
+        "verifyDone": "Verified. The credit was reduced.",
+        "reject": "Reject",
+        "rejectUseTitle": "Reject this use of credit?",
+        "rejectReturnTitle": "Reject this return?",
+        "rejectBody": "No money moves. The record stays, with the reason.",
+        "rejectDone": "Rejected.",
+        "void": "Void",
+        "voidUseTitle": "Void this use of credit?",
+        "voidReturnTitle": "Void this return?",
+        "voidUseBody": "The invoice is open again for this amount and the credit comes back. The history stays.",
+        "voidReturnBody": "The credit comes back to the student. The history stays.",
+        "voidDone": "Voided.",
+        "reason": "Reason",
+        "pickReason": "Choose a reason",
+        "saveFailed": "Could not complete this step.",
+        "rejectionReasons": {
+          "WRONG_AMOUNT": "Wrong amount",
+          "WRONG_STUDENT": "Wrong student",
+          "WRONG_INVOICE": "Wrong invoice",
+          "NOT_RETURNED": "The money was not returned",
+          "DUPLICATE": "Recorded twice",
+          "OTHER": "Another reason"
+        },
+        "voidReasons": {
+          "ERROR": "Recorded by mistake",
+          "DUPLICATE": "Recorded twice",
+          "WRONG_STUDENT": "Wrong student",
+          "WRONG_INVOICE": "Wrong invoice",
+          "TRANSFER_FAILED": "The transfer failed",
+          "OTHER": "Another reason"
         }
       }
     },
@@ -14082,6 +14234,25 @@
         "failed": {
           "title": "The payment did not go through",
           "body": "If money left your account anyway, it is still recorded once the payment service confirms it. Contact the school if it does not appear."
+        }
+      },
+      "credit": {
+        "title": "Credit",
+        "subtitle": "Money a school holds for your child, paid above what was asked.",
+        "link": "Credit held by the school",
+        "help": "To use it on an invoice or to have it returned, ask the school.",
+        "balance": "Credit held: {amount}",
+        "history": "What happened",
+        "loadFailed": "Could not load the credit.",
+        "empty": "No credit to show.",
+        "invoice": "Invoice {number}",
+        "returned": "{method}, returned on {date}",
+        "reverses": "Takes back: {kind}",
+        "kinds": {
+          "OVERPAYMENT": "Paid more than was due",
+          "APPLIED": "Used to pay an invoice",
+          "RETURNED": "Returned to the family",
+          "REVERSAL": "An earlier step was taken back"
         }
       }
     },

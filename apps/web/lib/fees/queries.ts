@@ -49,6 +49,18 @@ export type ReceiptStatus = Receipt["status"];
 export type ReceiptMethod = Receipt["method"];
 export type Credit = S["FeeCreditView"];
 export type CreditKind = S["FeeCreditEntry"]["kind"];
+export type CreditBalance = S["FeeCreditBalance"];
+export type CreditApplication = S["FeeCreditApplicationView"];
+export type CreditApplicationRequest = S["FeeCreditApplicationRequest"];
+export type CreditApplicationStatus = CreditApplication["status"];
+export type CreditReturn = S["FeeCreditReturnView"];
+export type CreditReturnRequest = S["FeeCreditReturnRequest"];
+export type CreditReturnStatus = CreditReturn["status"];
+export type CreditReturnMethod = CreditReturn["method"];
+export type CreditStatus = CreditApplicationStatus | CreditReturnStatus;
+export type CreditRejectionReason = S["FeeCreditRejectRequest"]["reasonCode"];
+export type CreditVoidReason = S["FeeCreditVoidRequest"]["reasonCode"];
+export type GuardianCredit = S["GuardianFeeCreditView"];
 
 export const BILLING_CYCLES: readonly BillingCycle[] = ["ONCE", "MONTHLY", "TERMLY", "YEARLY"];
 export const FEE_CATEGORIES: readonly FeeCategory[] = ["TUITION", "TRANSPORT", "MEALS", "REGISTRATION", "UNIFORM", "OTHER"];
@@ -62,7 +74,10 @@ export const REJECTION_REASONS: readonly RejectionReason[] = ["NOT_RECEIVED", "W
 export const VOID_REASONS: readonly VoidReason[] = ["ERROR", "DUPLICATE", "WRONG_STUDENT", "BOUNCED", "RETURNED", "OTHER"];
 export const RECEIPT_METHODS: readonly ReceiptMethod[] = ["ONLINE", "CASH", "CHEQUE", "BANK_DEPOSIT_SLIP"];
 export const RECEIPT_STATUSES: readonly ReceiptStatus[] = ["ISSUED", "VOIDED"];
-export const CREDIT_KINDS: readonly CreditKind[] = ["OVERPAYMENT", "REVERSAL"];
+export const CREDIT_KINDS: readonly CreditKind[] = ["OVERPAYMENT", "APPLIED", "RETURNED", "REVERSAL"];
+export const CREDIT_APPLICATION_STATUSES: readonly CreditApplicationStatus[] = ["PENDING", "APPLIED", "REJECTED", "VOIDED"];
+export const CREDIT_RETURN_STATUSES: readonly CreditReturnStatus[] = ["PENDING", "VERIFIED", "REJECTED", "VOIDED"];
+export const CREDIT_RETURN_METHODS: readonly CreditReturnMethod[] = ["MOBILE_MONEY", "BANK_TRANSFER", "CHEQUE", "CASH"];
 
 /** Page size of the fee lists ("Load more"). */
 export const FEES_PAGE = 25;
@@ -93,6 +108,10 @@ export const fk = {
   receipts: (schoolId: string, filters: object = {}) => ["fees", schoolId, "receipts", filters] as const,
   receipt: (schoolId: string, receiptId: string) => ["fees", schoolId, "receipt", receiptId] as const,
   credit: (schoolId: string, studentId: string) => ["fees", schoolId, "credit", studentId] as const,
+  creditApplications: (schoolId: string, filters: object = {}) => ["fees", schoolId, "credit-applications", filters] as const,
+  creditApplication: (schoolId: string, applicationId: string) => ["fees", schoolId, "credit-application", applicationId] as const,
+  creditReturns: (schoolId: string, filters: object = {}) => ["fees", schoolId, "credit-returns", filters] as const,
+  creditReturn: (schoolId: string, returnId: string) => ["fees", schoolId, "credit-return", returnId] as const,
   /** The guardian's side, across schools. */
   family: ["fees", "family"] as const,
   familyBalances: ["fees", "family", "balances"] as const,
@@ -101,6 +120,7 @@ export const fk = {
   familyAny: ["fees", "family", "any"] as const,
   familyReceipts: (studentId?: string) => ["fees", "family", "receipts", studentId ?? "all"] as const,
   familyReceipt: (receiptId: string) => ["fees", "family", "receipt", receiptId] as const,
+  familyCredits: (studentId?: string) => ["fees", "family", "credits", studentId ?? "all"] as const,
 };
 
 const path = (schoolId: string) => ({ path: { schoolId } });
@@ -243,6 +263,34 @@ export const fetchReceipt = async (schoolId: string, receiptId: string) =>
 export const fetchCredit = async (schoolId: string, studentId: string) =>
   unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/students/{studentId}/credit", { params: { path: { schoolId, studentId } } }));
 
+export const fetchCreditApplications = async (
+  schoolId: string,
+  filters: { status?: CreditApplicationStatus; studentId?: string },
+  cursor?: string,
+  limit = FEES_PAGE,
+) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/fees/credit-applications", { params: { ...path(schoolId), query: { ...filters, cursor, limit } } }),
+  );
+
+export const fetchCreditApplication = async (schoolId: string, applicationId: string) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/fees/credit-applications/{applicationId}", { params: { path: { schoolId, applicationId } } }),
+  );
+
+export const fetchCreditReturns = async (
+  schoolId: string,
+  filters: { status?: CreditReturnStatus; studentId?: string },
+  cursor?: string,
+  limit = FEES_PAGE,
+) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/fees/credit-returns", { params: { ...path(schoolId), query: { ...filters, cursor, limit } } }),
+  );
+
+export const fetchCreditReturn = async (schoolId: string, returnId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/credit-returns/{returnId}", { params: { path: { schoolId, returnId } } }));
+
 // --- the guardian's side ---------------------------------------------------------------------------------------------
 
 export const fetchFamilyReceipts = async (studentId: string | undefined, cursor?: string, limit = FEES_PAGE) =>
@@ -258,3 +306,6 @@ export const fetchFamilyInvoices = async (studentId: string | undefined, cursor?
 
 export const fetchFamilyInvoice = async (invoiceId: string) =>
   unwrap(await api().GET("/api/v1/me/fees/invoices/{invoiceId}", { params: { path: { invoiceId } } }));
+
+export const fetchFamilyCredits = async (studentId: string | undefined) =>
+  unwrap(await api().GET("/api/v1/me/fees/credits", { params: { query: { studentId } } }));

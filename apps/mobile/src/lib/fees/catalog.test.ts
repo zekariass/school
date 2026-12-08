@@ -51,6 +51,8 @@ const DYNAMIC = [
   ...(['paid', 'partly', 'open'] as const).map((s) => `mobile.fees.installmentState.${s}`),
   ...(['succeeded', 'pending', 'review', 'failed', 'cancelled', 'reversed'] as const).flatMap((o) => [`family.fees.paymentReturn.${o}.title`, `family.fees.paymentReturn.${o}.body`]),
   'school.fees.receiptStatus.VOIDED',
+  ...(['OVERPAYMENT', 'APPLIED', 'RETURNED', 'REVERSAL'] as const).map((s) => `family.fees.credit.kinds.${s}`),
+  ...(['MOBILE_MONEY', 'BANK_TRANSFER', 'CHEQUE', 'CASH'] as const).map((s) => `school.fees.returnMethods.${s}`),
 ];
 const written = [...used];
 
