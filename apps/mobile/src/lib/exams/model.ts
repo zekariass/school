@@ -63,6 +63,39 @@ export const EXAM_WARNING_LABEL = {
 /** Whole minutes left, rounded up (for a screen reader: it hears the minute, not every second). */
 export const minutesLeft = (ms: number): number => Math.max(0, Math.ceil(ms / 60_000));
 
+// --- how an exam ended -------------------------------------------------------------------------------------------------------
+
+/**
+ * Why the paper is gone, as far as the phone knows: handed in; the time ran out; closed (the API takes no more answers and the
+ * phone cannot say why); unavailable (404: cancelled, changed, no longer this student's).
+ */
+export type ExamEndReason = 'submitted' | 'timeUp' | 'closed' | 'unavailable';
+
+export const END_TEXT = {
+  submitted: { title: 'mobile.exams.ended.submittedTitle', body: null },
+  timeUp: { title: 'mobile.exams.ended.timeUpTitle', body: 'mobile.exams.ended.savedBody' },
+  closed: { title: 'mobile.exams.ended.closedTitle', body: 'mobile.exams.ended.savedBody' },
+  unavailable: { title: 'mobile.exams.ended.unavailableTitle', body: 'mobile.exams.ended.unavailableBody' },
+} as const satisfies Record<ExamEndReason, { title: string; body: string | null }>;
+
+/** The end after a refusal: "time is over" is said only when the server's clock says so. */
+export function endAfterRefusal(unavailable: boolean, timeIsUp: boolean): ExamEndReason {
+  if (unavailable) return 'unavailable';
+  return timeIsUp ? 'timeUp' : 'closed';
+}
+
+/** The end the API's own session tells: ended by itself (the time ran out), else handed in. */
+export const endOfSession = (session: { autoSubmitted?: boolean | undefined }): ExamEndReason => (session.autoSubmitted === true ? 'timeUp' : 'submitted');
+
+/** The pages that hold any of these questions, among those that were read. */
+export function pagesHolding(pages: Readonly<Record<number, { questions: readonly { id: string }[] }>>, questionIds: readonly string[]): number[] {
+  const wanted = new Set(questionIds);
+  return Object.entries(pages)
+    .filter(([, page]) => page.questions.some((question) => wanted.has(question.id)))
+    .map(([index]) => Number(index))
+    .sort((a, b) => a - b);
+}
+
 // --- progress ----------------------------------------------------------------------------------------------------------------
 
 /**

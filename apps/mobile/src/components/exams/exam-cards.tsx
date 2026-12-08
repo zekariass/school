@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useMe } from '@/lib/auth/use-me';
 import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { deviceKeys } from '@/lib/exams/device-keys';
 import { isExamsOff } from '@/lib/exams/errors';
@@ -33,14 +34,16 @@ export function ExamCardList({ schoolId }: { schoolId: string }) {
   const { colors, spacing } = useAppTheme();
   const { query, cards } = useExamCards(schoolId);
   const swept = useRef(new Set<string>());
+  const userId = useMe().data?.id;
 
   useEffect(() => {
+    if (!userId) return;
     for (const card of cards) {
       if (!attemptEnded(card) || swept.current.has(card.sittingId)) continue;
       swept.current.add(card.sittingId);
-      void deviceKeys.discard(card.sittingId).catch(() => undefined);
+      void deviceKeys.discard(userId, card.sittingId).catch(() => undefined);
     }
-  }, [cards]);
+  }, [cards, userId]);
 
   if (query.isError && isExamsOff(query.error)) return <EmptyState icon={ICON} title={t('mobile.exams.title')} body={t('mobile.exams.off')} />;
   if (cards.length === 0) {

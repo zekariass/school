@@ -19,10 +19,13 @@ export function deviceKeyFromBytes(bytes: Uint8Array): string {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** The secure-storage name: only letters, digits, `.`, `-` and `_` are allowed there, and a sitting id is a UUID. */
-export function deviceKeyName(sittingId: string): string {
-  if (!UUID.test(sittingId)) throw new Error('not a sitting id');
-  return `school.exam.${sittingId.toLowerCase()}`;
+/**
+ * The secure-storage name, per account and sitting, so that two people on one phone never share a key. Only letters, digits,
+ * `.`, `-` and `_` are allowed there, and both ids are UUIDs.
+ */
+export function deviceKeyName(userId: string, sittingId: string): string {
+  if (!UUID.test(userId) || !UUID.test(sittingId)) throw new Error('not an id');
+  return `school.exam.${userId.toLowerCase()}.${sittingId.toLowerCase()}`;
 }
 
 export interface KeyStore {
@@ -32,17 +35,17 @@ export interface KeyStore {
 }
 
 export interface DeviceKeys {
-  /** The key of this sitting on this device: the stored one, else a new random one that is stored first. */
-  forSitting(sittingId: string): Promise<string>;
+  /** The key of this account's sitting on this device: the stored one, else a new random one that is stored first. */
+  forSitting(userId: string, sittingId: string): Promise<string>;
   /** Deletes the key (the attempt ended). Safe when there is none. */
-  discard(sittingId: string): Promise<void>;
+  discard(userId: string, sittingId: string): Promise<void>;
 }
 
 export function createDeviceKeys(store: KeyStore, randomBytes: (count: number) => Uint8Array): DeviceKeys {
   const pending = new Map<string, Promise<string>>();
   return {
-    forSitting(sittingId) {
-      const name = deviceKeyName(sittingId);
+    forSitting(userId, sittingId) {
+      const name = deviceKeyName(userId, sittingId);
       const running = pending.get(name);
       if (running) return running;
       const created = (async () => {
@@ -55,8 +58,8 @@ export function createDeviceKeys(store: KeyStore, randomBytes: (count: number) =
       pending.set(name, created);
       return created;
     },
-    async discard(sittingId) {
-      const name = deviceKeyName(sittingId);
+    async discard(userId, sittingId) {
+      const name = deviceKeyName(userId, sittingId);
       await pending.get(name)?.catch(() => undefined);
       await store.delete(name);
     },

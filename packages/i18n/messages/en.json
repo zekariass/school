@@ -3150,9 +3150,9 @@
         "confirmBody": "Your {minutes} minutes begin now and cannot be paused.",
         "confirm": "Start",
         "keyFailed": "This phone could not prepare the exam. Please try again.",
-        "offline": "No connection. The exam was not started.",
         "startFailed": "The exam could not be started. Please try again.",
-        "refresh": "Check again"
+        "refresh": "Check again",
+        "startUnconfirmed": "We could not confirm that the exam started, and your time may be running. Check your connection and try again."
       },
       "run": {
         "page": "Page {number} of {total}",
@@ -3165,7 +3165,6 @@
         "leaveBody": "The clock keeps running while you are away. The answers already saved are kept.",
         "leaveUnsaved": "Some answers have not been sent yet and are lost if you leave. The clock keeps running.",
         "offline": "No connection. Your answers wait on this screen and are sent when you are back online. Keep the app open.",
-        "offlineSubmit": "No connection. Your exam was not handed in.",
         "submitFailed": "Your exam could not be handed in. Try again.",
         "submitTitle": "Hand in your exam?",
         "pageOffline": "No connection. This page could not be loaded.",
@@ -3177,12 +3176,17 @@
         "deviceHeldTitle": "Another device is using this exam",
         "deviceHeldBody": "This exam was opened on another device. Continue there, or continue on this phone.",
         "takeBack": "Continue on this phone",
-        "takeBackFailed": "Could not continue on this phone. Please try again."
+        "takeBackFailed": "Could not continue on this phone. Please try again.",
+        "submitUnconfirmed": "We could not confirm that your exam was handed in. Check your connection and try again.",
+        "keptOther": "Some questions were answered on the other device. Those answers were kept."
       },
       "ended": {
         "submittedTitle": "Your exam is handed in.",
-        "closedTitle": "Your time is over.",
-        "closedBody": "The answers that were saved are with your teacher.",
+        "timeUpTitle": "Your time is over.",
+        "closedTitle": "This exam has ended.",
+        "savedBody": "The answers that were saved are with your teacher.",
+        "unavailableTitle": "This exam is no longer available.",
+        "unavailableBody": "It may have been cancelled or changed. Ask your teacher.",
         "back": "All exams"
       }
     }

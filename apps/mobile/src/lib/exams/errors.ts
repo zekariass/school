@@ -23,13 +23,23 @@ export const isDeviceChanged = (error: unknown): boolean => error instanceof Api
 /** 429 with a `Retry-After`: too many wrong access codes. */
 export const retryAfterSeconds = (error: unknown): number | undefined => (error instanceof ApiRequestError && error.status === 429 ? Math.max(1, error.retryAfterSeconds ?? 60) : undefined);
 
+/**
+ * No definitive answer: the connection dropped or timed out, or something between answered for the school. The request may have
+ * been carried out, so a screen must say that it could not be confirmed, never that nothing happened.
+ */
+export function isUnconfirmed(error: unknown): boolean {
+  if (!(error instanceof ApiRequestError) || error.status === undefined) return true;
+  return error.status === 408 || (error.status >= 500 && !error.problem?.detail);
+}
+
 /** 403 `exam.access_code_invalid`. */
 export const isAccessCodeInvalid = (error: unknown): boolean => error instanceof ApiRequestError && error.status === 403 && codeOf(error) === 'exam.access_code_invalid';
 
 /** What a failed save means: try again later, the attempt is over, another device holds it, or the API refused this content. */
 export function classifySaveFailure(error: unknown, fallback: string): SaveFailure {
   if (!(error instanceof ApiRequestError) || error.status === undefined) return { kind: 'retry' };
-  if (isAttemptClosed(error) || error.status === 404) return { kind: 'closed' };
+  if (isExamGone(error)) return { kind: 'closed', unavailable: true };
+  if (isAttemptClosed(error)) return { kind: 'closed' };
   if (isDeviceChanged(error)) return { kind: 'device' };
   if (error.status === 429) {
     return { kind: 'retry', ...(error.retryAfterSeconds !== undefined ? { afterMs: Math.max(1, error.retryAfterSeconds) * 1000 } : {}) };

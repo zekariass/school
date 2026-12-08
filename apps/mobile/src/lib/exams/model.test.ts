@@ -4,18 +4,22 @@ import { ApiRequestError } from '@/lib/api-error';
 import { clockFrom, remainingMs } from '@/lib/quizzes/clock';
 
 import {
+  END_TEXT,
   MAX_SEGMENTS,
   SAVE_STATUS_LABEL,
   answeredTotal,
   attemptEnded,
+  endAfterRefusal,
+  endOfSession,
   examActions,
+  pagesHolding,
   firstNumberOfPage,
   hasUnsaved,
   minutesLeft,
   segmentsFor,
   serverNowMs,
 } from './model';
-import { classifySaveFailure, isAccessCodeInvalid, isAttemptClosed, isDeviceChanged, isExamsOff, retryAfterSeconds } from './errors';
+import { classifySaveFailure, isAccessCodeInvalid, isAttemptClosed, isDeviceChanged, isExamsOff, isUnconfirmed, retryAfterSeconds } from './errors';
 
 const problem = (status: number, code: string, retryAfterSeconds?: number) =>
   new ApiRequestError(status, { status, code, title: 't', detail: "The API's sentence." } as never, { retryAfterSeconds });
@@ -106,8 +110,36 @@ describe('what the API refusals mean', () => {
     expect(classifySaveFailure(problem(503, 'rate_limit.unavailable'), 'x')).toEqual({ kind: 'retry' });
     expect(classifySaveFailure(problem(429, 'rate', 7), 'x')).toEqual({ kind: 'retry', afterMs: 7000 });
     expect(classifySaveFailure(problem(409, 'exam.attempt_closed'), 'x')).toEqual({ kind: 'closed' });
-    expect(classifySaveFailure(problem(404, 'exam.attempt_not_found'), 'x')).toEqual({ kind: 'closed' });
+    expect(classifySaveFailure(problem(404, 'exam.attempt_not_found'), 'x')).toEqual({ kind: 'closed', unavailable: true });
     expect(classifySaveFailure(problem(409, 'exam.device_changed'), 'x')).toEqual({ kind: 'device' });
     expect(classifySaveFailure(problem(403, 'exam.network_not_allowed'), 'x')).toEqual({ kind: 'rejected', message: "The API's sentence." });
+  });
+});
+
+describe('what the screen may claim', () => {
+  it('cannot confirm a request without a definitive answer', () => {
+    expect(isUnconfirmed(new TypeError('timeout'))).toBe(true);
+    expect(isUnconfirmed(new ApiRequestError(undefined))).toBe(true);
+    expect(isUnconfirmed(new ApiRequestError(504))).toBe(true);
+    expect(isUnconfirmed(new ApiRequestError(408))).toBe(true);
+    expect(isUnconfirmed(problem(409, 'exam.closed'))).toBe(false);
+    expect(isUnconfirmed(problem(503, 'rate_limit.unavailable'))).toBe(false);
+  });
+
+  it('says the time is over only when the server clock says so, and "unavailable" for a 404', () => {
+    expect(endAfterRefusal(false, true)).toBe('timeUp');
+    expect(endAfterRefusal(false, false)).toBe('closed');
+    expect(endAfterRefusal(true, true)).toBe('unavailable');
+    expect(endOfSession({ autoSubmitted: true })).toBe('timeUp');
+    expect(endOfSession({})).toBe('submitted');
+    expect(END_TEXT.submitted.body).toBeNull();
+    expect(END_TEXT.closed.title).not.toBe(END_TEXT.timeUp.title);
+  });
+
+  it('finds the pages that hold questions', () => {
+    const pages = { 0: { questions: [{ id: 'a' }, { id: 'b' }] }, 2: { questions: [{ id: 'c' }] } };
+    expect(pagesHolding(pages, ['c', 'a'])).toEqual([0, 2]);
+    expect(pagesHolding(pages, ['b'])).toEqual([0]);
+    expect(pagesHolding(pages, [])).toEqual([]);
   });
 });

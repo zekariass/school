@@ -6,11 +6,10 @@ import { useAnnounce } from '@/lib/a11y/use-announce';
 import { problemOf } from '@/lib/api-error';
 import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import { deviceKeys } from '@/lib/exams/device-keys';
-import { isAccessCodeInvalid, isAttemptClosed, retryAfterSeconds } from '@/lib/exams/errors';
+import { isAccessCodeInvalid, isAttemptClosed, isUnconfirmed, retryAfterSeconds } from '@/lib/exams/errors';
 import { EXAM_ATTEMPT_LABEL, EXAM_STATE_LABEL, examActions } from '@/lib/exams/model';
 import { startExam } from '@/lib/exams/requests';
 import type { ExamCard, ExamSession } from '@/lib/exams/types';
-import { isOfflineError } from '@/lib/quizzes/errors';
 
 import { Button, Card, Text, TextField } from '../ui';
 
@@ -30,12 +29,15 @@ export interface Started {
  */
 export function ExamIntro({
   schoolId,
+  userId,
   card,
   onStarted,
   onClosed,
   onRefresh,
 }: {
   schoolId: string;
+  /** The signed-in account: the device key is kept per account and sitting. */
+  userId: string | undefined;
   card: ExamCard;
   onStarted: (started: Started) => void;
   onClosed: () => void;
@@ -60,11 +62,12 @@ export function ExamIntro({
   const needsCode = card.accessCodeRequired && !actions.resume;
 
   async function start() {
+    if (!userId) return;
     setBusy(true);
     setError(null);
     let deviceKey: string;
     try {
-      deviceKey = await deviceKeys.forSitting(card.sittingId);
+      deviceKey = await deviceKeys.forSitting(userId, card.sittingId);
     } catch {
       setError(t('mobile.exams.intro.keyFailed'));
       setBusy(false);
@@ -76,12 +79,14 @@ export function ExamIntro({
     } catch (failure) {
       const wait = retryAfterSeconds(failure);
       if (isAttemptClosed(failure)) {
-        void deviceKeys.discard(card.sittingId).catch(() => undefined);
+        void deviceKeys.discard(userId, card.sittingId).catch(() => undefined);
         onClosed();
       }
+      // Without a definitive answer the exam may have started: say so, and look at the list again.
+      if (isUnconfirmed(failure)) onRefresh();
       if (wait !== undefined) setUntil(performance.now() + wait * 1000);
       if (isAccessCodeInvalid(failure)) setCode('');
-      setError(isOfflineError(failure) ? t('mobile.exams.intro.offline') : (problemOf(failure)?.detail ?? t('mobile.exams.intro.startFailed')));
+      setError(isUnconfirmed(failure) ? t('mobile.exams.intro.startUnconfirmed') : (problemOf(failure)?.detail ?? t('mobile.exams.intro.startFailed')));
     } finally {
       setBusy(false);
     }
@@ -156,7 +161,7 @@ export function ExamIntro({
           <Button
             label={actions.resume ? t('mobile.exams.card.continue') : t('mobile.exams.intro.start')}
             loading={busy}
-            disabled={cooling || (needsCode && code.trim() === '')}
+            disabled={!userId || cooling || (needsCode && code.trim() === '')}
             onPress={confirmStart}
           />
         </>

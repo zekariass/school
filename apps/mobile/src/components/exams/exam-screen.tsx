@@ -7,9 +7,12 @@ import { useTranslations } from 'use-intl';
 import { ProblemBanner } from '@/components/problem-banner';
 import { NeedsConnection } from './needs-connection';
 import { Button, EmptyState, Screen, Text } from '@/components/ui';
+import { useAnnounce } from '@/lib/a11y/use-announce';
+import { useMe } from '@/lib/auth/use-me';
 import { deviceKeys } from '@/lib/exams/device-keys';
 import { isExamGone, isExamsOff } from '@/lib/exams/errors';
 import { examCardsKey, examProbeKey } from '@/lib/exams/keys';
+import { END_TEXT } from '@/lib/exams/model';
 import { useExamCards } from '@/lib/exams/queries';
 import { cardsKey as quizCardsKey } from '@/lib/quizzes/keys';
 import { isOfflineError } from '@/lib/quizzes/errors';
@@ -31,6 +34,7 @@ export function ExamScreen({ schoolId, sittingId }: { schoolId: string; sittingI
   const queryClient = useQueryClient();
   const [phase, setPhase] = useState<Phase>({ kind: 'intro' });
   const { query, cards } = useExamCards(schoolId);
+  const userId = useMe().data?.id;
   const card = cards.find((candidate) => candidate.sittingId === sittingId);
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
 
@@ -47,13 +51,17 @@ export function ExamScreen({ schoolId, sittingId }: { schoolId: string; sittingI
 
   const ended = useCallback(
     (end: ExamEnd) => {
-      // However it ended, this phone has no more use for the device key; the paper leaves memory with the phase.
-      void deviceKeys.discard(sittingId).catch(() => undefined);
+      // The attempt is over: this phone has no more use for the device key (an exam that is only unavailable to us keeps it).
+      // The paper leaves memory with the phase.
+      if (userId && end.reason !== 'unavailable') void deviceKeys.discard(userId, sittingId).catch(() => undefined);
       setPhase({ kind: 'ended', end });
       refreshLists();
     },
-    [sittingId, refreshLists],
+    [userId, sittingId, refreshLists],
   );
+
+  const endText = phase.kind === 'ended' ? t(END_TEXT[phase.end.reason].title) : null;
+  useAnnounce(endText);
 
   const running = phase.kind === 'running';
   const header = <Stack.Screen options={{ headerShown: !running, gestureEnabled: !running }} />;
@@ -77,18 +85,20 @@ export function ExamScreen({ schoolId, sittingId }: { schoolId: string; sittingI
   }
 
   if (phase.kind === 'ended') {
+    const text = END_TEXT[phase.end.reason];
     return (
       <Screen edges={['bottom']}>
         {header}
         <EmptyState
           icon={{ ios: 'checkmark.circle.fill', android: 'check_circle' }}
-          title={phase.end.reason === 'submitted' ? t('mobile.exams.ended.submittedTitle') : t('mobile.exams.ended.closedTitle')}
+          title={t(text.title)}
           body={card?.title ?? ''}>
-          {phase.end.reason === 'closed' ? <Text style={{ textAlign: 'center' }}>{t('mobile.exams.ended.closedBody')}</Text> : null}
-          {phase.end.autoSubmitted ? <Text style={{ textAlign: 'center' }}>{t('family.quizzes.attempt.timeRanOut')}</Text> : null}
-          <Text tone="muted" style={{ textAlign: 'center' }}>
-            {t('family.quizzes.attempt.marksLater')}
-          </Text>
+          {text.body ? <Text style={{ textAlign: 'center' }}>{t(text.body)}</Text> : null}
+          {phase.end.reason === 'unavailable' ? null : (
+            <Text tone="muted" style={{ textAlign: 'center' }}>
+              {t('family.quizzes.attempt.marksLater')}
+            </Text>
+          )}
           <Button label={t('mobile.exams.ended.back')} onPress={() => router.back()} />
         </EmptyState>
       </Screen>
@@ -99,7 +109,7 @@ export function ExamScreen({ schoolId, sittingId }: { schoolId: string; sittingI
     <Screen scroll edges={['bottom']}>
       {header}
       {card ? (
-        <ExamIntro schoolId={schoolId} card={card} onStarted={(started) => setPhase({ kind: 'running', ...started })} onClosed={refreshLists} onRefresh={refreshLists} />
+        <ExamIntro schoolId={schoolId} userId={userId} card={card} onStarted={(started) => setPhase({ kind: 'running', ...started })} onClosed={refreshLists} onRefresh={refreshLists} />
       ) : query.isError && (isExamGone(query.error) || isExamsOff(query.error)) ? (
         <EmptyState icon={{ ios: 'lock', android: 'lock' }} title={t('mobile.exams.gone.title')} body={t('mobile.exams.gone.body')}>
           <Button label={t('common.back')} onPress={() => router.back()} />

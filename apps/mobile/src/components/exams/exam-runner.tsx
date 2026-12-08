@@ -8,7 +8,7 @@ import { useTranslations } from 'use-intl';
 
 import { useAnnounce } from '@/lib/a11y/use-announce';
 import { problemOf } from '@/lib/api-error';
-import { classifySaveFailure, isAccessCodeInvalid, isAttemptClosed, isDeviceChanged, isExamGone, retryAfterSeconds } from '@/lib/exams/errors';
+import { classifySaveFailure, isAccessCodeInvalid, isAttemptClosed, isDeviceChanged, isExamGone, isUnconfirmed, retryAfterSeconds } from '@/lib/exams/errors';
 import { SequencedAutosave, type SaveStatus } from '@/lib/exams/autosave';
 import {
   EXAM_WARNING_LABEL,
@@ -16,11 +16,15 @@ import {
   LAST_FLUSH_MS,
   SAVE_STATUS_LABEL,
   answeredTotal,
+  endAfterRefusal,
+  endOfSession,
   firstNumberOfPage,
   hasUnsaved,
   minutesLeft,
+  pagesHolding,
   segmentsFor,
   serverNowMs,
+  type ExamEndReason,
 } from '@/lib/exams/model';
 import { fetchExamPage, reportExamSignals, saveExamAnswers, startExam, submitExam } from '@/lib/exams/requests';
 import { SignalOutbox, connectionSignal, focusSignal } from '@/lib/exams/signals';
@@ -35,9 +39,7 @@ import { useAppTheme } from '@/lib/theme/theme-provider';
 import { Button, Card, Text, TextField } from '../ui';
 
 export interface ExamEnd {
-  reason: 'submitted' | 'closed';
-  submittedAt?: string | undefined;
-  autoSubmitted?: boolean | undefined;
+  reason: ExamEndReason;
 }
 
 interface Props {
@@ -71,6 +73,9 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
   const [initial, setInitial] = useState<Record<string, boolean>>({});
   const [pageError, setPageError] = useState<{ page: number; error: unknown } | null>(null);
   const [save, setSave] = useState<{ status: SaveStatus; message?: string | undefined }>({ status: 'idle' });
+  // The last trouble of saving, kept until a save succeeds: a screen reader hears it once, not at every retry or save.
+  const [trouble, setTrouble] = useState<{ status: SaveStatus; message?: string | undefined } | null>(null);
+  const [replacedNotice, setReplacedNotice] = useState(false);
   const [savedClock, setSavedClock] = useState<ServerClock | null>(null);
   const [now, setNow] = useState(() => performance.now());
   const [submitting, setSubmitting] = useState(false);
@@ -86,6 +91,12 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
   pagesRef.current = pages;
   const pageRef = useRef(page);
   pageRef.current = page;
+  // Raised by a hold and by a take-back: a page read that started before is ignored when it arrives.
+  const generation = useRef(0);
+  const submittingRef = useRef(false);
+  /** A hand in got no definitive answer: it may have arrived. */
+  const handInTried = useRef(false);
+  const asking = useRef(false);
 
   const finish = useCallback(
     (end: ExamEnd) => {
@@ -97,16 +108,50 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
     [onEnded],
   );
 
+  const timeIsUp = useCallback(() => (clockRef.current ? remainingMs(clockRef.current, performance.now()) === 0 : false), []);
+
+  /**
+   * The API takes no more answers (or the exam is gone), seen by a save, a page read or a signal of time. While the student is
+   * handing in, the hand in tells what happened. After a hand in that could not be confirmed, ask the API again (handing in a
+   * finished attempt changes nothing), so that a student who did hand in never reads that the time ran out.
+   */
+  const attemptOver = useCallback(
+    (unavailable: boolean) => {
+      if (ended.current || submittingRef.current || asking.current) return;
+      if (!unavailable && handInTried.current) {
+        asking.current = true;
+        submitExam(schoolId, sittingId, deviceKey)
+          .then(
+            (result) => finish({ reason: endOfSession(result) }),
+            () => finish({ reason: endAfterRefusal(false, timeIsUp()) }),
+          )
+          .finally(() => {
+            asking.current = false;
+          });
+        return;
+      }
+      finish({ reason: endAfterRefusal(unavailable, timeIsUp()) });
+    },
+    [schoolId, sittingId, deviceKey, finish, timeIsUp],
+  );
+
   const [autosave] = useState(
     () =>
       new SequencedAutosave({
         lastSequence: session.lastSequence,
         send: (request) => saveExamAnswers(schoolId, sittingId, deviceKey, request.sequence, request.answers),
         classify: (error) => classifySaveFailure(error, t('family.quizzes.attempt.save.failed')),
-        onStatus: (status, message) => setSave({ status, message }),
+        onStatus: (status, message) => {
+          setSave({ status, message });
+          if (status === 'retrying' || status === 'failed' || status === 'device') setTrouble({ status, message });
+          else if (status === 'saved' || status === 'idle') setTrouble(null);
+        },
         onSaved: (saved) => setSavedClock(clockFrom({ serverTime: saved.serverTime, ...(saved.deadlineAt ? { deadlineAt: saved.deadlineAt } : {}) }, performance.now())),
-        onClosed: () => finish({ reason: 'closed' }),
-        onDeviceChanged: () => setHeld((previous) => previous ?? {}),
+        onClosed: (unavailable) => attemptOver(unavailable),
+        onDeviceChanged: () => {
+          generation.current += 1;
+          setHeld((previous) => previous ?? {});
+        },
       }),
   );
 
@@ -137,34 +182,61 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
   const saveLabel = SAVE_STATUS_LABEL[save.status];
   const saveText = save.status === 'failed' && save.message ? save.message : saveLabel ? t(saveLabel) : null;
   const saveTrouble = save.status === 'failed' || save.status === 'retrying' || save.status === 'device';
+  const troubleLabel = trouble ? SAVE_STATUS_LABEL[trouble.status] : null;
+  const troubleText = trouble?.status === 'failed' && trouble.message ? trouble.message : troubleLabel ? t(troubleLabel) : null;
+  const pageErrorText = failed ? (isOfflineError(failed.error) ? t('mobile.exams.run.pageOffline') : (problemOf(failed.error)?.detail ?? t('mobile.exams.run.pageFailed'))) : null;
 
   useAnnounce(warning ? t(EXAM_WARNING_LABEL[warning]) : null);
-  useAnnounce(saveTrouble ? saveText : null);
+  useAnnounce(troubleText);
   useAnnounce(t('mobile.exams.run.page', { number: page + 1, total: session.pageCount }));
+  useAnnounce(online ? null : t('mobile.exams.run.offline'));
+  useAnnounce(pageErrorText);
+  useAnnounce(submitError);
+  useAnnounce(replacedNotice ? t('mobile.exams.run.keptOther') : null);
+
+  /** Another device holds the attempt: nothing is sent from here until it is taken back. */
+  const holdAttempt = useCallback(
+    (detail: string | undefined) => {
+      generation.current += 1;
+      autosave.hold();
+      setHeld((previous) => previous ?? { detail });
+    },
+    [autosave],
+  );
+
+  /** What a page showed goes into the drafts (what was typed here and not read yet is newer) and into the saver's memory. */
+  const showPage = useCallback(
+    (index: number, loaded: ExamPage) => {
+      const saved = new Map(loaded.answers.map((entry) => [entry.questionId, entry.answer]));
+      const fresh = Object.fromEntries(loaded.questions.map((question) => [question.id, draftFrom(question.type, saved.get(question.id))]));
+      autosave.noteRead(Object.keys(fresh), loaded.answers);
+      setDrafts((previous) => ({ ...fresh, ...previous }));
+      setInitial((previous) => ({ ...Object.fromEntries(Object.entries(fresh).map(([id, draft]) => [id, isAnswered(draft)])), ...previous }));
+      setPages((previous) => ({ ...previous, [index]: loaded }));
+    },
+    [autosave],
+  );
 
   // --- the pages ---------------------------------------------------------------------------------------------------------
 
   // A page that was not read yet is asked for; one already here is not asked again.
   useEffect(() => {
     if (held !== null || pagesRef.current[page] || ended.current) return;
+    const started = generation.current;
     fetchExamPage(schoolId, sittingId, deviceKey, page).then(
       (loaded) => {
-        if (ended.current) return;
-        const saved = new Map(loaded.answers.map((entry) => [entry.questionId, entry.answer]));
-        const fresh = Object.fromEntries(loaded.questions.map((question) => [question.id, draftFrom(question.type, saved.get(question.id))]));
-        // What the student already typed on this phone is newer than what the school has.
-        setDrafts((previous) => ({ ...fresh, ...previous }));
-        setInitial((previous) => ({ ...Object.fromEntries(Object.entries(fresh).map(([id, draft]) => [id, isAnswered(draft)])), ...previous }));
-        setPages((previous) => ({ ...previous, [page]: loaded }));
+        if (ended.current || started !== generation.current) return;
+        showPage(page, loaded);
         setSavedClock(clockFrom({ serverTime: loaded.serverTime, ...(loaded.deadlineAt ? { deadlineAt: loaded.deadlineAt } : {}) }, performance.now()));
       },
       (failure: unknown) => {
-        if (isAttemptClosed(failure) || isExamGone(failure)) finish({ reason: 'closed' });
-        else if (isDeviceChanged(failure)) setHeld({ detail: problemOf(failure)?.detail });
+        if (started !== generation.current) return;
+        if (isAttemptClosed(failure) || isExamGone(failure)) attemptOver(isExamGone(failure));
+        else if (isDeviceChanged(failure)) holdAttempt(problemOf(failure)?.detail);
         else setPageError({ page, error: failure });
       },
     );
-  }, [page, held, retry, schoolId, sittingId, deviceKey, finish]);
+  }, [page, held, retry, schoolId, sittingId, deviceKey, showPage, attemptOver, holdAttempt]);
 
   // --- the clock, the saving, the signals --------------------------------------------------------------------------------
 
@@ -172,14 +244,16 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
   // read, whose content is not used here).
   const resync = useCallback(() => {
     if (ended.current) return;
+    const started = generation.current;
     fetchExamPage(schoolId, sittingId, deviceKey, pageRef.current).then(
       (loaded) => setSavedClock(clockFrom({ serverTime: loaded.serverTime, ...(loaded.deadlineAt ? { deadlineAt: loaded.deadlineAt } : {}) }, performance.now())),
       (failure: unknown) => {
-        if (isAttemptClosed(failure) || isExamGone(failure)) finish({ reason: 'closed' });
-        else if (isDeviceChanged(failure)) setHeld({ detail: problemOf(failure)?.detail });
+        if (started !== generation.current) return;
+        if (isAttemptClosed(failure) || isExamGone(failure)) attemptOver(isExamGone(failure));
+        else if (isDeviceChanged(failure)) holdAttempt(problemOf(failure)?.detail);
       },
     );
-  }, [schoolId, sittingId, deviceKey, finish]);
+  }, [schoolId, sittingId, deviceKey, attemptOver, holdAttempt]);
 
   useEffect(() => {
     void activateKeepAwakeAsync('exam');
@@ -232,7 +306,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
   }, []);
 
   useEffect(() => {
-    if (almostUp) void autosave.flush();
+    if (almostUp) void autosave.flush({ now: true });
   }, [almostUp, autosave]);
 
   // Time is up by the server's clock: send what waits, then ask the API (it ends the attempt) until it has.
@@ -240,16 +314,18 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
     if (!timeUp || held !== null) return;
     let busy = false;
     const probe = async () => {
-      if (busy || ended.current) return;
+      if (busy || ended.current || submittingRef.current) return;
       busy = true;
+      const started = generation.current;
       try {
         await autosave.flush();
         if (ended.current) return;
         const loaded = await fetchExamPage(schoolId, sittingId, deviceKey, page);
         setSavedClock(clockFrom({ serverTime: loaded.serverTime, ...(loaded.deadlineAt ? { deadlineAt: loaded.deadlineAt } : {}) }, performance.now()));
       } catch (failure) {
-        if (isAttemptClosed(failure) || isExamGone(failure)) finish({ reason: 'closed' });
-        else if (isDeviceChanged(failure)) setHeld({ detail: problemOf(failure)?.detail });
+        if (started !== generation.current) return;
+        if (isAttemptClosed(failure) || isExamGone(failure)) attemptOver(isExamGone(failure));
+        else if (isDeviceChanged(failure)) holdAttempt(problemOf(failure)?.detail);
       } finally {
         busy = false;
       }
@@ -257,7 +333,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
     void probe();
     const timer = setInterval(() => void probe(), ENDING_POLL_MS);
     return () => clearInterval(timer);
-  }, [timeUp, held, autosave, schoolId, sittingId, deviceKey, page, finish]);
+  }, [timeUp, held, autosave, schoolId, sittingId, deviceKey, page, attemptOver, holdAttempt]);
 
   // --- leaving -----------------------------------------------------------------------------------------------------------
 
@@ -265,7 +341,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
     const leave = () => {
       setGuard(false);
       // One last try; what could not be sent is dropped (the student was told), so nothing sends itself after they are gone.
-      void autosave.flush().finally(() => {
+      void autosave.flush({ now: true }).finally(() => {
         autosave.discard();
         repeat();
       });
@@ -279,6 +355,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
   // --- answering and handing in ------------------------------------------------------------------------------------------
 
   function change(questionId: string, draft: AnswerDraft) {
+    setReplacedNotice(false);
     const before = drafts[questionId];
     setDrafts((previous) => ({ ...previous, [questionId]: draft }));
     const entry = entryFor(questionId, draft);
@@ -289,8 +366,12 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
   async function handIn(savedOnly: boolean) {
     setSubmitting(true);
     setSubmitError(null);
+    // From here the hand in alone says how the attempt ended: a save refused as "closed" meanwhile is not a verdict.
+    submittingRef.current = true;
+    let handing = false;
     try {
-      if (!savedOnly && !(await autosave.flush())) {
+      // A saver that found the attempt closed has nothing to send: the hand in below asks the API what happened.
+      if (!savedOnly && !(await autosave.flush({ now: true })) && !autosave.isClosed()) {
         if (ended.current) return;
         Alert.alert(t('family.quizzes.attempt.unsavedTitle'), t('family.quizzes.attempt.unsavedBody'), [
           { text: t('common.cancel'), style: 'cancel' },
@@ -298,13 +379,26 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
         ]);
         return;
       }
+      autosave.hold();
+      handing = true;
+      await autosave.settle();
       const result = await submitExam(schoolId, sittingId, deviceKey);
-      finish({ reason: 'submitted', submittedAt: result.submittedAt, autoSubmitted: result.autoSubmitted === true });
+      finish({ reason: endOfSession(result) });
     } catch (failure) {
-      if (isAttemptClosed(failure) || isExamGone(failure)) finish({ reason: 'closed' });
-      else if (isDeviceChanged(failure)) setHeld({ detail: problemOf(failure)?.detail });
-      else setSubmitError(isOfflineError(failure) ? t('mobile.exams.run.offlineSubmit') : (problemOf(failure)?.detail ?? t('mobile.exams.run.submitFailed')));
+      if (isAttemptClosed(failure) || isExamGone(failure)) {
+        finish({ reason: endAfterRefusal(isExamGone(failure), timeIsUp()) });
+      } else if (isDeviceChanged(failure)) {
+        handing = false; // the saver stays held until the attempt is taken back
+        holdAttempt(problemOf(failure)?.detail);
+      } else if (isUnconfirmed(failure)) {
+        handInTried.current = true;
+        setSubmitError(t('mobile.exams.run.submitUnconfirmed'));
+      } else {
+        setSubmitError(problemOf(failure)?.detail ?? t('mobile.exams.run.submitFailed'));
+      }
     } finally {
+      submittingRef.current = false;
+      if (handing && !ended.current) autosave.release();
       setSubmitting(false);
     }
   }
@@ -321,6 +415,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
 
   function goTo(index: number) {
     if (index < 0 || index >= session.pageCount) return;
+    setReplacedNotice(false);
     setPage(index);
   }
 
@@ -361,6 +456,13 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
             </Text>
           </Card>
         ) : null}
+        {replacedNotice ? (
+          <Card>
+            <Text variant="label" accessibilityLiveRegion="polite">
+              {t('mobile.exams.run.keptOther')}
+            </Text>
+          </Card>
+        ) : null}
         {timeUp ? (
           <Card>
             <Text variant="label">{t('mobile.exams.run.timeUp')}</Text>
@@ -371,19 +473,37 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
             detail={held.detail}
             accessCodeRequired={accessCodeRequired}
             onTakeBack={async (code) => {
+              // Nothing may go out between the new start and the comparison below.
+              autosave.hold();
+              await autosave.settle();
               const restarted = await startExam(schoolId, sittingId, deviceKey, code);
               setSavedClock(clockFrom(restarted, performance.now()));
-              // The other device may have answered meanwhile: read the pages again, keeping only what was not sent from here.
-              const unsent = new Set(autosave.unsavedQuestionIds());
-              setDrafts((previous) => Object.fromEntries(Object.entries(previous).filter(([id]) => unsent.has(id))));
+              // The other device may have answered meanwhile: look at the school's answers before sending any of ours. A read
+              // that fails leaves everything held here, and the student tries again.
+              const again: [number, ExamPage][] = [];
+              for (const index of pagesHolding(pagesRef.current, autosave.unsavedQuestionIds())) {
+                again.push([index, await fetchExamPage(schoolId, sittingId, deviceKey, index)]);
+              }
+              const school = new Map(
+                again.flatMap(([, loaded]) => {
+                  const saved = new Map(loaded.answers.map((entry) => [entry.questionId, entry.answer]));
+                  return loaded.questions.map((question) => [question.id, saved.get(question.id)] as const);
+                }),
+              );
+              generation.current += 1;
+              const replaced = autosave.reopen(restarted.lastSequence, school);
+              const kept = new Set(autosave.unsavedQuestionIds());
+              // Everything shown from here on is the school's, except what still waits to be sent.
+              setDrafts((previous) => Object.fromEntries(Object.entries(previous).filter(([id]) => kept.has(id))));
               setInitial({});
               setPages({});
               setPageError(null);
               setBaseline(restarted.answeredCount);
-              autosave.reopen(restarted.lastSequence);
+              for (const [index, loaded] of again) showPage(index, loaded);
+              setReplacedNotice(replaced.length > 0);
               setHeld(null);
             }}
-            onClosed={() => finish({ reason: 'closed' })}
+            onClosed={attemptOver}
           />
         ) : null}
         {current ? (
@@ -399,7 +519,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
         ) : failed && held === null ? (
           <Card>
             <Text tone="destructive" accessibilityLiveRegion="polite">
-              {isOfflineError(failed.error) ? t('mobile.exams.run.pageOffline') : (problemOf(failed.error)?.detail ?? t('mobile.exams.run.pageFailed'))}
+              {pageErrorText}
             </Text>
             <Button
               variant="ghost"
@@ -428,12 +548,12 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
               size={14}
               tintColor={saveTrouble ? colors.destructive : colors.mutedForeground}
             />
-            <Text variant="caption" tone={saveTrouble ? 'destructive' : 'muted'} accessibilityLiveRegion="polite">
+            <Text variant="caption" tone={saveTrouble ? 'destructive' : 'muted'} accessibilityLiveRegion={saveTrouble ? 'polite' : 'none'}>
               {saveText}
             </Text>
           </View>
         ) : null}
-        {save.status === 'failed' ? <Button variant="ghost" label={t('mobile.exams.run.saveAgain')} onPress={() => void autosave.flush()} /> : null}
+        {save.status === 'failed' ? <Button variant="ghost" label={t('mobile.exams.run.saveAgain')} onPress={() => void autosave.flush({ now: true })} /> : null}
         <View style={{ flexDirection: 'row', gap: spacing[3] }}>
           {page > 0 ? <Button variant="ghost" fullWidth={false} label={t('mobile.exams.run.previous')} disabled={submitting} onPress={() => goTo(page - 1)} /> : null}
           <View style={{ flex: 1 }}>
@@ -481,7 +601,7 @@ function HeldCard({
   detail: string | undefined;
   accessCodeRequired: boolean;
   onTakeBack: (code: string | undefined) => Promise<void>;
-  onClosed: () => void;
+  onClosed: (unavailable: boolean) => void;
 }) {
   const t = useTranslations();
   const [code, setCode] = useState('');
@@ -495,6 +615,8 @@ function HeldCard({
     return () => clearInterval(timer);
   }, [until]);
   const cooling = until !== null && now < until;
+  useAnnounce(`${t('mobile.exams.run.deviceHeldTitle')}. ${detail ?? t('mobile.exams.run.deviceHeldBody')}`);
+  useAnnounce(error);
 
   async function takeBack() {
     setBusy(true);
@@ -503,7 +625,7 @@ function HeldCard({
       await onTakeBack(code.trim() || undefined);
     } catch (failure) {
       const wait = retryAfterSeconds(failure);
-      if (isAttemptClosed(failure) || isExamGone(failure)) onClosed();
+      if (isAttemptClosed(failure) || isExamGone(failure)) onClosed(isExamGone(failure));
       else {
         if (wait !== undefined) setUntil(performance.now() + wait * 1000);
         setError(isOfflineError(failure) ? t('mobile.exams.run.pageOffline') : (problemOf(failure)?.detail ?? t('mobile.exams.run.takeBackFailed')));
