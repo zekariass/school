@@ -183,6 +183,21 @@ class CreditLedger {
 			.single();
 	}
 
+	/** What pending manual payments and pending credit applications already hold of this invoice. */
+	long pendingOnInvoice(UUID invoiceId) {
+		return this.jdbc.sql("""
+				select (select coalesce(sum(amount_minor), 0) from manual_payments where invoice_id = :inv and status = 'PENDING')
+				     + (select coalesce(sum(amount_minor), 0) from fee_credit_applications where invoice_id = :inv and status = 'PENDING')""")
+			.param("inv", invoiceId)
+			.query(Long.class)
+			.single();
+	}
+
+	/** The most a new use of credit may ask of the invoice: what is open less what already waits for it. */
+	long openAfterPending(UUID invoiceId) {
+		return Math.max(0, openOn(invoiceId) - pendingOnInvoice(invoiceId));
+	}
+
 	/** The credit's balance in a currency (see {@link FeeLedger#creditBalance}). */
 	long balance(UUID schoolId, UUID studentId, String currencyCode) {
 		return this.ledger.creditBalance(schoolId, studentId, currencyCode);

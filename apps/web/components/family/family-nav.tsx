@@ -57,7 +57,7 @@ export function FamilyNav() {
   const assignmentsOn = useAssignmentsAvailable(targets);
   const gradesOn = useResultsAvailable(targets.map((target) => target.schoolId));
   const hasFees = useFamilyHasFees();
-  // A school a child left still serves that child's documents, so transferred schools are asked too.
+  // A school a child left still serves that child's documents, so transferred schools count too.
   const documentsOn = useDocumentsAvailable(
     (children.data?.children ?? []).filter((c) => c.permissions.canViewAcademics).flatMap((c) => c.schools.map((s) => ({ schoolId: s.schoolId, studentId: c.studentId }))),
   );

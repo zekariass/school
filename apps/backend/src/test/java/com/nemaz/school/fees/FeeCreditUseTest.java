@@ -98,6 +98,11 @@ class FeeCreditUseTest extends FeePaymentsTestSupport {
 		assertThat(credit.get("pendingMinor").asLong()).isEqualTo(4_000L);
 		assertThat(credit.get("availableMinor").asLong()).isEqualTo(2_000L);
 		assertThat(requestUse(p, p.bursar(), abel, small, 2_001, 409).get("code").asString()).isEqualTo("fee.credit_insufficient");
+		// the invoice says what a further use may still ask, and the queue's size is counted
+		assertThat(get(p.api() + "/invoices/" + later, p.manager()).get("openAfterPendingMinor").asLong()).isEqualTo(6_000L);
+		JsonNode waiting = get(p.api() + "/credit-pending-count", p.manager());
+		assertThat(waiting.get("applications").asInt()).isEqualTo(1);
+		assertThat(waiting.get("returns").asInt()).isZero();
 
 		// the bursar holds no verify permission; a person holding both roles may not approve their own request
 		assertThat(statusOf(HttpMethod.POST, p.api() + "/credit-applications/" + use + "/approve", p.bursar(), null)).isEqualTo(403);
@@ -145,6 +150,10 @@ class FeeCreditUseTest extends FeePaymentsTestSupport {
 		assertThat(items(get(p.api() + "/credit-applications?status=PENDING", p.manager()))).isEmpty();
 	}
 
+	private String nameOf(UUID userId) {
+		return this.jdbc.queryForObject("select display_name from users where id = ?", String.class, userId);
+	}
+
 	@Test
 	void aVoidRestoresTheCreditReopensTheInvoiceAndACashVoidWaitsForIt() throws Exception {
 		Px p = payments("fee-use-void");
@@ -169,6 +178,14 @@ class FeeCreditUseTest extends FeePaymentsTestSupport {
 		JsonNode voided = decide(p, p.manager2(), "/credit-applications/" + use + "/void", body("reasonCode", "WRONG_INVOICE"), 200);
 		assertThat(voided.get("status").asString()).isEqualTo("VOIDED");
 		assertThat(voided.get("voidReasonCode").asString()).isEqualTo("WRONG_INVOICE");
+		assertThat(voided.get("approvedByName").asString()).isEqualTo(nameOf(p.manager().userId()));
+		assertThat(voided.get("voidedByName").asString()).isEqualTo(nameOf(p.manager2().userId()));
+		assertThat(voided.has("rejectedByName")).isFalse();
+		get(p.api() + "/students/" + abel + "/credit", p.manager()).get("entries").forEach((e) -> {
+			if (e.has("creditApplicationId")) {
+				assertThat(e.get("invoiceNumber").asString()).isEqualTo(voided.get("invoiceNumber").asString());
+			}
+		});
 		assertThat(invoiceStatus(later)).isEqualTo("ISSUED");
 		assertThat(paid(later)).isZero();
 		assertThat(creditOf(abel)).isEqualTo(5_000L);
@@ -218,6 +235,7 @@ class FeeCreditUseTest extends FeePaymentsTestSupport {
 		JsonNode verified = decide(p, p.manager(), "/credit-returns/" + ret + "/verify", null, 200);
 		assertThat(verified.get("status").asString()).isEqualTo("VERIFIED");
 		assertThat(verified.get("verificationMode").asString()).isEqualTo("SECOND_PERSON");
+		assertThat(verified.get("verifiedByName").asString()).isEqualTo(nameOf(p.manager().userId()));
 		assertThat(creditOf(abel)).isEqualTo(4_000L);
 		assertThat(count("select count(*) from student_fee_credits where credit_return_id = ? and kind = 'RETURNED' and amount_minor = -3000", ret))
 			.isEqualTo(1);
@@ -450,7 +468,7 @@ class FeeCreditUseTest extends FeePaymentsTestSupport {
 		});
 		// no staff, no reference, no reason
 		String text = mine.toString();
-		assertThat(text).doesNotContain("BT-REF-998877").doesNotContain(p.manager().userId().toString())
+		assertThat(text).doesNotContain("ByName").doesNotContain("BT-REF-998877").doesNotContain(p.manager().userId().toString())
 			.doesNotContain(p.bursar().userId().toString()).doesNotContain("reasonCode");
 		assertThat(get("/api/v1/me/fees/credits?studentId=" + otherChild, mother)).isEmpty();
 

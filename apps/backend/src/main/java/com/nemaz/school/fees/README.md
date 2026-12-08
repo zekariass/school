@@ -158,6 +158,9 @@ the return is made outside the system (mobile money, a bank transfer, a cheque, 
   with their source ids). Guardians: `GET /api/v1/me/fees/credits` for children of an ACTIVE, unrestricted link with
   `can_view_fees`, read live, only schools with the feature: balances and movements (kind, amount, time; the invoice of a use; the
   method and day of a return); never staff, a reference, a reason or a pending request.
+- **Numbers shown are the numbers enforced.** A staff invoice's `openAfterPendingMinor` is `CreditLedger.openAfterPending`, the
+  check a new use passes; `GET .../fees/credit-pending-count` (`school.fees.read`) counts the two PENDING queues. Staff views also
+  name who approved, verified, rejected or voided, and staff movements carry the invoice number.
 - **Notices** `FEE_CREDIT_APPLIED` (a use approved) and `FEE_CREDIT_RETURNED` (a return verified) to guardians with `can_view_fees`
   and `can_receive_notifications`, the school's name only, once per person and record; nobody is told of a request, a rejection or
   a void.
