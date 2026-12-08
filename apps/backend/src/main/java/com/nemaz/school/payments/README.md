@@ -52,6 +52,10 @@ with their credentials, and `SIMULATED` runs only in the `local` and `test` prof
   `payment_allocations` row per payment): allocations, totals, receipt and notification in **your** transaction. The event is
   delivered at least once and may arrive after a `PaymentFailed` for the same payment (late success). An overpayment is your
   rule (fees: a credit on the student's account).
+- **Until your listener has settled a success, refuse new payments of what it paid**: the core's own check only sees live
+  attempts of the same payable (and answers 409 `payment.already_paid` when the payable's live attempt succeeded while you were
+  being asked), so between SUCCEEDED and your settlement your `resolveForPayer` must not report the amount as still due
+  (fees: `InvoicePayables.SETTLING`, 409 `fee.payment_in_progress` for every payable of the invoice).
 - **Add your typed column** when your table exists: e.g. M31b adds `payments.invoice_id uuid references invoices` with a
   CHECK that it equals `payable_id` when `payable_type = 'SCHOOL_INVOICE'` (Database_Design §4.26 as built), in your own
   migration. Do not edit this module's migration.
