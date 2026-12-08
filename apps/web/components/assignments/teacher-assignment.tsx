@@ -17,10 +17,12 @@ import { errorMessage } from "@/lib/console/errors";
 import { ak, ASSIGNMENTS_GC_MS, deleteAssignment, markStudent, moveAssignment, publishAssignment, unmarkStudent, type StatusMove } from "@/lib/assignments/queries";
 import type { Assignment, MarkStatus, RosterEntry } from "@/lib/assignments/types";
 import { assignmentActions, isFeatureOff, isNothingHere, rosterActions, rosterState, summarizeRoster } from "@/lib/assignments/view";
+import { gk } from "@/lib/grading/queries";
 import { fetchClass, sk } from "@/lib/school/queries";
 import { AttemptBadge, StatusBadge } from "./badges";
 import { AssignmentFormDialog } from "./assignment-form";
 import { FilesView } from "./files-view";
+import { GradebookSection } from "./gradebook";
 import { ObjectiveList } from "./objectives";
 import { ReviewDialog } from "./review-dialog";
 import { useAssignment, useRoster } from "./use-assignments";
@@ -173,6 +175,7 @@ function Page({ assignment }: { assignment: Assignment }) {
       <ObjectiveList schoolId={school.id} assignmentId={assignment.id} canEdit={actions.edit} />
 
       {actions.review ? <RosterSection assignment={assignment} /> : null}
+      {actions.review ? <GradebookSection assignment={assignment} cls={cls.data} /> : null}
 
       {editing ? (
         <AssignmentFormDialog schoolId={school.id} timeZone={school.timezone} mode={{ kind: "edit", assignment }} subjectIds={cls.data?.subjectIds ?? []} onClose={() => setEditing(false)} />
@@ -256,6 +259,8 @@ function RosterRow({ entry, assignmentId, format, onReview }: { entry: RosterEnt
     onSuccess: async () => {
       setError(null);
       await queryClient.invalidateQueries({ queryKey: ak.roster(school.id, assignmentId) });
+      await queryClient.invalidateQueries({ queryKey: ak.scores(school.id, assignmentId) });
+      await queryClient.invalidateQueries({ queryKey: gk.all });
     },
     onError: (e) => setError(errorMessage(e, t("markFailed"))),
   });

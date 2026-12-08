@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 924 |
-| Endpoints with at least one matrix case | 913 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 927 |
+| Endpoints with at least one matrix case | 916 |
 | Endpoints outside the matrix on the justified allow-list | 11 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 28 |
-| Matrix cases | 990 (908 in the main suite, 82 in the moderation and safeguarding suite) |
+| Matrix cases | 993 (911 in the main suite, 82 in the moderation and safeguarding suite) |
 | Personas | 29 (22 fixture personas, 7 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -586,7 +586,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### grading
 
-128 of 128 endpoints have a matrix case; 128 cases.
+131 of 131 endpoints have a matrix case; 131 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -602,6 +602,9 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `GET /api/v1/platform/question-banks/{bankId}/questions/{questionId}/objectives` | GET objectives of a platform bank question | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `PUT /api/v1/platform/question-banks/{bankId}/questions/{questionId}/objectives` | PUT objectives of a platform bank question | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/question-banks/{bankId}/questions/{questionId}/retire` | POST retire a platform bank question | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `DELETE /api/v1/schools/{schoolId}/assignments/{assignmentId}/gradebook` | DELETE stop an assignment counting in the gradebook | **204**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/assignments/{assignmentId}/gradebook` | GET how an assignment counts in the gradebook (its reviewing teachers) | **200**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
+| `PUT /api/v1/schools/{schoolId}/assignments/{assignmentId}/gradebook` | PUT make an assignment count in the gradebook (its reviewing teachers) | **200**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `STUDENT_A1`, `GUARDIAN_A1`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/classes/{classId}/assessment-plans` | GET assessment plans of a class | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `STUDENT_A1`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/classes/{classId}/assessment-plans` | POST assessment plan | **201**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `STUDENT_A1`<br>**404**: all others<br>anonymous **401** |
 | `DELETE /api/v1/schools/{schoolId}/classes/{classId}/assessment-plans/{planId}` | DELETE assessment plan | **204**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `STUDENT_A1`<br>**404**: all others<br>anonymous **401** |
