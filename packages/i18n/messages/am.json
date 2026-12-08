@@ -10358,7 +10358,9 @@
         "loadFailed": "ተቀማጩን መጫን አልተቻለም።",
         "kinds": {
           "OVERPAYMENT": "ከሚገባው በላይ የተከፈለ",
-          "REVERSAL": "የተቀለበሰ"
+          "REVERSAL": "የተቀለበሰ",
+          "APPLIED": "ለመጠየቂያ ክፍያ የዋለ",
+          "RETURNED": "ለቤተሰቡ የተመለሰ"
         }
       }
     },
