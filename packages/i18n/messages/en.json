@@ -2726,6 +2726,54 @@
         "unfeatured": "No longer featured",
         "deleted": "Deleted",
         "other": "Updated"
+      },
+      "featuredSchool": "Featured for the whole school",
+      "collections": {
+        "title": "Collections",
+        "one": "Collection",
+        "open": "My collections",
+        "add": "New collection",
+        "more": "Show more",
+        "pieces": "Pieces of work: {count}",
+        "noPieces": "There is no work in this collection to show.",
+        "emptyTitle": "No collections yet",
+        "emptyBody": "A collection puts pieces of your work together.",
+        "notFoundTitle": "Collection not found",
+        "notFoundBody": "It may have been removed, or it is not shared with you.",
+        "reopen": "Change again",
+        "reopenBody": "It goes back to a draft, and your family cannot see it until it is approved again.",
+        "archiveBody": "The collection is put away. The work in it stays.",
+        "deleteBody": "The collection is deleted. The work in it stays.",
+        "type": {
+          "subject": "Subject",
+          "project": "Project",
+          "learningGoal": "Learning goal",
+          "custom": "My own"
+        },
+        "form": {
+          "title": "Collection",
+          "name": "Name",
+          "kind": "Kind of collection",
+          "class": "Class",
+          "audience": "Who can see it",
+          "pieces": "Work chosen: {count} of {max}",
+          "piecesHint": "Tap work in the order you want it. Your family sees only approved work.",
+          "save": "Save",
+          "discard": "Discard"
+        }
+      },
+      "feedback": {
+        "title": "Teacher feedback",
+        "level": "{level} ({points} of {max})",
+        "total": "Score: {score} of {max}"
+      },
+      "showcase": {
+        "title": "Showcase",
+        "open": "Featured work",
+        "choose": "Which showcase",
+        "school": "Whole school",
+        "emptyTitle": "Nothing featured yet",
+        "emptyBody": "Work that teachers feature appears here."
       }
     },
     "moderation": {

@@ -78,3 +78,10 @@ export const AUTHOR_ROLE_LABEL = {
   GUARDIAN: 'mobile.portfolio.role.guardian',
   STUDENT: 'mobile.portfolio.role.student',
 } as const;
+
+export const COLLECTION_TYPE_LABEL = {
+  SUBJECT: 'mobile.portfolio.collections.type.subject',
+  PROJECT: 'mobile.portfolio.collections.type.project',
+  LEARNING_GOAL: 'mobile.portfolio.collections.type.learningGoal',
+  CUSTOM: 'mobile.portfolio.collections.type.custom',
+} as const;

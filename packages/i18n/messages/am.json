@@ -2726,6 +2726,54 @@
         "unfeatured": "ከአሁን በኋላ ተለይቶ አይቀርብም",
         "deleted": "ተሰርዟል",
         "other": "ተዘምኗል"
+      },
+      "featuredSchool": "ለመላው ትምህርት ቤት የቀረበ",
+      "collections": {
+        "title": "ስብስቦች",
+        "one": "ስብስብ",
+        "open": "የእኔ ስብስቦች",
+        "add": "አዲስ ስብስብ",
+        "more": "ተጨማሪ አሳይ",
+        "pieces": "የሥራ ብዛት፦ {count}",
+        "noPieces": "በዚህ ስብስብ ውስጥ የሚታይ ሥራ የለም።",
+        "emptyTitle": "እስካሁን ስብስብ የለም",
+        "emptyBody": "ስብስብ የሥራዎችዎን ክፍሎች በአንድ ላይ ያስቀምጣል።",
+        "notFoundTitle": "ስብስቡ አልተገኘም",
+        "notFoundBody": "ተወግዶ ሊሆን ይችላል፣ ወይም ለእርስዎ አልተጋራም።",
+        "reopen": "እንደገና ቀይር",
+        "reopenBody": "ወደ ረቂቅ ይመለሳል፤ እንደገና እስኪፀድቅ ድረስ ቤተሰብዎ ማየት አይችልም።",
+        "archiveBody": "ስብስቡ ወደ ማህደር ይገባል። በውስጡ ያሉ ሥራዎች ይቀራሉ።",
+        "deleteBody": "ስብስቡ ይሰረዛል። በውስጡ ያሉ ሥራዎች ይቀራሉ።",
+        "type": {
+          "subject": "የትምህርት ዓይነት",
+          "project": "ፕሮጀክት",
+          "learningGoal": "የመማር ግብ",
+          "custom": "የራሴ"
+        },
+        "form": {
+          "title": "ስብስብ",
+          "name": "ስም",
+          "kind": "የስብስብ ዓይነት",
+          "class": "ክፍል",
+          "audience": "ማን ማየት ይችላል",
+          "pieces": "የተመረጠ ሥራ፦ {count} ከ {max}",
+          "piecesHint": "ሥራዎችን በሚፈልጉት ቅደም ተከተል ይንኩ። ቤተሰብዎ የሚያየው የፀደቀ ሥራ ብቻ ነው።",
+          "save": "አስቀምጥ",
+          "discard": "ተው"
+        }
+      },
+      "feedback": {
+        "title": "የመምህር አስተያየት",
+        "level": "{level} ({points} ከ {max})",
+        "total": "ውጤት፦ {score} ከ {max}"
+      },
+      "showcase": {
+        "title": "የሥራ ማሳያ",
+        "open": "ተመርጠው የቀረቡ ሥራዎች",
+        "choose": "የትኛው ማሳያ",
+        "school": "መላው ትምህርት ቤት",
+        "emptyTitle": "እስካሁን የቀረበ ሥራ የለም",
+        "emptyBody": "መምህራን የመረጧቸው ሥራዎች እዚህ ይታያሉ።"
       }
     },
     "moderation": {

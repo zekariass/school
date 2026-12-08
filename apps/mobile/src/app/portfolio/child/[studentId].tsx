@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { ChildCollections } from '@/components/portfolio/collection-card';
 import { ItemList } from '@/components/portfolio/item-list';
 import { ScreenBand } from '@/components/band';
 import { useMyChildren } from '@/lib/family/queries';
@@ -29,12 +30,15 @@ export default function ChildPortfolio() {
         items={items}
         edges={['bottom']}
         header={
-          <View style={{ paddingBottom: spacing[2] }}>
+          <View style={{ paddingBottom: spacing[2], gap: spacing[3] }}>
             <ScreenBand
               title={child ? t('mobile.portfolio.child.titleFor', { name: child.givenName }) : t('mobile.portfolio.child.title')}
               subtitle={t('mobile.portfolio.child.hint')}
               icon={{ ios: 'photo.on.rectangle.angled', android: 'photo_library' }}
             />
+            {child?.schools.map((school) => (
+              <ChildCollections key={school.schoolId} schoolId={school.schoolId} studentId={child.studentId} />
+            ))}
           </View>
         }
         empty={{ icon: { ios: 'photo.on.rectangle.angled', android: 'photo_library' }, title: t('mobile.portfolio.child.emptyTitle'), body: t('mobile.portfolio.child.emptyBody') }}
