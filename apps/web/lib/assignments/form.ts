@@ -22,6 +22,8 @@ export interface AssignmentFormState {
   audience: "all" | "some";
   studentIds: string[];
   files: { mediaId: string; kind: string }[];
+  /** One shared hand-in per group; fixed once published. */
+  groupWork: boolean;
   /** New assignments only. */
   publish: "draft" | "now" | "later";
   publishLocal: string;
@@ -41,6 +43,7 @@ export function initialForm(): AssignmentFormState {
     audience: "all",
     studentIds: [],
     files: [],
+    groupWork: false,
     publish: "draft",
     publishLocal: "",
   };
@@ -60,6 +63,7 @@ export function formFromAssignment(a: Assignment, timeZone: string): AssignmentF
     audience: a.assignedToAll ? "all" : "some",
     studentIds: [...(a.targetStudentIds ?? [])],
     files: a.files.map((f) => ({ mediaId: f.mediaId, kind: f.kind })),
+    groupWork: a.groupWork ?? false,
     publish: "draft",
     publishLocal: a.publishAt ? (instantToLocal(a.publishAt, timeZone) ?? "") : "",
   };
@@ -117,6 +121,7 @@ export function buildCreateBody(state: AssignmentFormState, classId: string, tim
     maxAttempts: Number(state.maxAttempts),
     ...(state.audience === "some" ? { targetStudentIds: [...state.studentIds] } : {}),
     mediaIds: state.files.map((f) => f.mediaId),
+    ...(state.groupWork ? { groupWork: true } : {}),
     mode: state.publish === "draft" ? "DRAFT" : "PUBLISH",
     ...(state.publish === "later" ? { publishAt: iso(state.publishLocal, timeZone) } : {}),
   };
@@ -160,6 +165,7 @@ export function buildUpdateBody(state: AssignmentFormState, original: Assignment
   } else if (original.assignedToAll || !sameSet(state.studentIds, original.targetStudentIds ?? [])) {
     body.targetStudentIds = [...state.studentIds];
   }
+  if (state.groupWork !== (original.groupWork ?? false)) body.groupWork = state.groupWork;
   if (!sameSet(state.files.map((f) => f.mediaId), original.files.map((f) => f.mediaId))) body.mediaIds = state.files.map((f) => f.mediaId);
   return body;
 }

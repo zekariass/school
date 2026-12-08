@@ -22,3 +22,12 @@ export type Assignment = S["AssignmentView"];
 export type StudentAssignmentEntry = S["StudentAssignmentEntry"];
 export type AssignmentCreate = S["AssignmentRequest"];
 export type AssignmentUpdate = S["AssignmentUpdateRequest"];
+
+export type AssignmentDeadline = S["AssignmentDeadlineView"];
+export type AssignmentGroup = S["AssignmentGroupView"];
+export type GroupMember = S["AssignmentGroupMemberView"];
+export type GroupMarkBody = S["AssignmentGroupMarkRequest"];
+export type Extension = S["AssignmentExtensionView"];
+export type ExtensionBody = S["AssignmentExtensionRequest"];
+export type ExtensionReason = ExtensionBody["reasonCode"];
+export type Contribution = S["SubmissionContributorView"];
