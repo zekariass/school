@@ -12,6 +12,7 @@ import { ScreenBand } from '@/components/band';
 import { ProblemBanner } from '@/components/problem-banner';
 import { useChildHasAssignments } from '@/components/assignments/entries';
 import { useChildHasResults } from '@/components/grading/entries';
+import { useChildHasDocuments } from '@/components/reportcards/entries';
 import { useChildHasTimetable } from '@/components/timetable/entries';
 import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
 import { useMyChildren } from '@/lib/family/queries';
@@ -36,6 +37,7 @@ export default function ChildPoints() {
   const hasTimetable = useChildHasTimetable(child);
   const hasAssignments = useChildHasAssignments(child);
   const hasResults = useChildHasResults(child);
+  const hasDocuments = useChildHasDocuments(child);
 
   async function refresh() {
     setRefreshing(true);
@@ -129,6 +131,18 @@ export default function ChildPoints() {
                   icon: { ios: 'graduationcap', android: 'school' } as const,
                   tone: 'info' as const,
                   onPress: () => router.push({ pathname: '/grading/results', params: { studentId: child.studentId } }),
+                },
+              ]
+            : []),
+          // The child's report cards and transcripts: only when the link allows academics and a school of the child answered the list.
+          ...(hasDocuments
+            ? [
+                {
+                  key: 'documents',
+                  label: t('mobile.reportcards.child.open', { name: firstName }),
+                  icon: { ios: 'doc.text', android: 'description' } as const,
+                  tone: 'primary' as const,
+                  onPress: () => router.push({ pathname: '/documents', params: { studentId: child.studentId } }),
                 },
               ]
             : []),
