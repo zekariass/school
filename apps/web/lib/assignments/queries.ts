@@ -5,6 +5,7 @@ import type {
   AssignmentCreate,
   AssignmentStatus,
   AssignmentUpdate,
+  GradebookLinkRequest,
   ExtensionBody,
   GroupMarkBody,
   MarkStatus,
@@ -39,6 +40,9 @@ export const ak = {
   objectives: (schoolId: string, assignmentId: string) => ["assignments", schoolId, "one", assignmentId, "objectives"] as const,
   objectiveSearch: (schoolId: string, text: string) => ["assignments", schoolId, "objective-search", text] as const,
   subjects: (schoolId: string) => ["assignments", schoolId, "subjects"] as const,
+  gradebook: (schoolId: string, assignmentId: string) => ["assignments", schoolId, "one", assignmentId, "gradebook"] as const,
+  linkCandidates: (schoolId: string, assignmentId: string) => ["assignments", schoolId, "one", assignmentId, "link-candidates"] as const,
+  scores: (schoolId: string, assignmentId: string) => ["assignments", schoolId, "one", assignmentId, "scores"] as const,
   groups: (schoolId: string, assignmentId: string) => ["assignments", schoolId, "one", assignmentId, "groups"] as const,
   extensions: (schoolId: string, assignmentId: string) => ["assignments", schoolId, "one", assignmentId, "extensions"] as const,
 };
@@ -154,6 +158,17 @@ export const replaceObjectives = async (schoolId: string, assignmentId: string, 
       body: { objectiveIds },
     }),
   );
+
+// --- gradebook --------------------------------------------------------------------------------
+
+export const fetchGradebookLink = async (schoolId: string, assignmentId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/assignments/{assignmentId}/gradebook", { params: { path: { schoolId, assignmentId } } }));
+
+export const putGradebookLink = async (schoolId: string, assignmentId: string, body: GradebookLinkRequest) =>
+  unwrap(await api().PUT("/api/v1/schools/{schoolId}/assignments/{assignmentId}/gradebook", { params: { path: { schoolId, assignmentId } }, body }));
+
+export const deleteGradebookLink = async (schoolId: string, assignmentId: string) =>
+  ensureOk(await api().DELETE("/api/v1/schools/{schoolId}/assignments/{assignmentId}/gradebook", { params: { path: { schoolId, assignmentId } } }));
 
 // --- hand-in -----------------------------------------------------------------------------------
 

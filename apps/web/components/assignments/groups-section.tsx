@@ -12,6 +12,7 @@ import { StatTile } from "@/components/school/stat-tile";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/console/errors";
+import { gk } from "@/lib/grading/queries";
 import type { ExtensionTarget } from "@/lib/assignments/extension";
 import { attemptsByGroup, groupCandidates, summarizeGroups } from "@/lib/assignments/groups";
 import { ak, ASSIGNMENTS_GC_MS, deleteGroup, deleteGroupMark } from "@/lib/assignments/queries";
@@ -67,6 +68,8 @@ export function GroupsSection({ schoolId, timeZone, assignment, onExtend }: { sc
       kind === "delete" ? deleteGroup(schoolId, assignment.id, groupId) : deleteGroupMark(schoolId, assignment.id, groupId),
     onSuccess: async (_data, { kind }) => {
       await queryClient.invalidateQueries({ queryKey: ak.all });
+      // A group mark may feed the gradebook (the assignment counts in it).
+      await queryClient.invalidateQueries({ queryKey: gk.all });
       toast.success(t(kind === "delete" ? "deleted" : "markRemoved"));
       close();
     },

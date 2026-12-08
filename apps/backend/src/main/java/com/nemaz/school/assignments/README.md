@@ -110,7 +110,12 @@ type `ASSIGNMENT_DEADLINE_CHANGED`; rate-limit buckets `assignment-group`, `assi
 21. **Never** a group label, a member's name, a mark or a reason in logs, events, audit metadata or notifications
     (`GroupNoTextLeakTest`).
 
+22. **The gradebook** (`GradebookFlow`, the `AssignmentGradebook` SPI): every write that changes a student's group mark (mark, unmark,
+    members, group deletion) or MISSING / EXCUSED mark tells the gradebook in the same transaction, and a refusal there (409,
+    published or finalised marks) rolls the write back. **A new write that changes a grade goes through `GradebookFlow`.** An
+    assignment that counts cannot change its subject. This module never reads the assessment tables.
+
 ## Not built here (see `docs/as-built/M17a.md` and `M17c.md`)
 
-Tags inside the assignment views and lists, library resources as attachments (M19), the link to assessments (M18), offline drafts on
+Tags inside the assignment views and lists, library resources as attachments (M19), offline drafts on
 the phone, screens.
