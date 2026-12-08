@@ -9,6 +9,9 @@ import { SchoolProvider } from "@/components/school/school-context";
 import {
   fk,
   type Credit,
+  type CreditApplication,
+  type CreditReturn,
+  type GuardianCredit,
   type GuardianInvoiceDetail,
   type GuardianReceipt,
   type ManualPayment,
@@ -16,7 +19,10 @@ import {
   type Statement,
 } from "@/lib/fees/queries";
 import type { PaymentStatusView } from "@/lib/payments/queries";
+import { CreditApplicationDetail, CreditReturnDetail } from "./credit-detail";
+import { CreditListView } from "./credit-list";
 import { CreditPanel } from "./credit-panel";
+import { FamilyCredits } from "./family-credit";
 import { FamilyInvoice } from "./family-fees";
 import { FamilyReceipt } from "./family-receipts";
 import { PaymentDetail } from "./payment-detail";
@@ -212,15 +218,126 @@ describe("a receipt and a student's credit", () => {
     expect(html).not.toMatch(/bounced|reason/i);
   });
 
-  it("shows credit only, with no way to apply or return it", () => {
-    const credit: Credit = {
-      studentId: "st-1",
-      balances: [{ currencyCode: "USD", balanceMinor: 5_000 }],
-      entries: [{ id: "c1", kind: "OVERPAYMENT", amountMinor: 5_000, currencyCode: "USD", createdAt: "2026-12-01T09:00:00Z" }],
-    };
-    const html = render(<CreditPanel studentId="st-1" />, { seed: (client) => client.setQueryData(fk.credit("sch-1", "st-1"), credit) });
+  const credit: Credit = {
+    studentId: "st-1",
+    balances: [{ currencyCode: "USD", balanceMinor: 5_000, pendingMinor: 2_000, availableMinor: 3_000 }],
+    entries: [
+      { id: "c2", kind: "APPLIED", amountMinor: -1_000, currencyCode: "USD", createdAt: "2026-12-02T09:00:00Z", creditApplicationId: OTHER, invoiceId: ID },
+      { id: "c1", kind: "OVERPAYMENT", amountMinor: 6_000, currencyCode: "USD", createdAt: "2026-12-01T09:00:00Z" },
+    ],
+  };
+  const panel = (permissions: string[], data: Credit = credit) =>
+    render(<CreditPanel studentId="st-1" />, { permissions, seed: (client) => client.setQueryData(fk.credit("sch-1", "st-1"), data) });
+
+  it("shows the balance, what waits and what is free as the API sent them, with the movements", () => {
+    const html = panel(["school.fees.read"]);
     expect(html).toContain("Credit held: $50.00");
-    expect(html).toContain("not available yet");
+    expect(html).toContain("Waiting for a second person: $20.00");
+    expect(html).toContain("Free to use or return: $30.00");
+    expect(html).toContain("Used to pay an invoice");
+    expect(html).toContain(`/s/sunrise/fees/credit/applications/${OTHER}`);
+    expect(html).not.toContain("<button");
+  });
+
+  it("offers a bursar to use or return it only while the API says something is free", () => {
+    const html = panel(["school.fees.read", "school.fees.record"]);
+    expect(html).toContain("Pay from credit");
+    expect(html).toContain("Return to the family");
+    const held = panel(["school.fees.read", "school.fees.record"], {
+      ...credit,
+      balances: [{ currencyCode: "USD", balanceMinor: 5_000, pendingMinor: 5_000, availableMinor: 0 }],
+    });
+    expect(held).not.toContain("<button");
+  });
+});
+
+describe("a use and a return of credit", () => {
+  const use: CreditApplication = {
+    id: ID,
+    studentId: "st-1",
+    studentName: "Abebe Kebede",
+    invoiceId: OTHER,
+    invoiceNumber: "INV-2026-0001",
+    amountMinor: 3_000,
+    currencyCode: "USD",
+    status: "PENDING",
+    requestedBy: "u2",
+    requestedByName: "Sara Bursar",
+    requestedAt: "2026-12-01T08:00:00Z",
+    singlePerson: false,
+  };
+  const returned: CreditReturn = {
+    id: ID,
+    studentId: "st-1",
+    studentName: "Abebe Kebede",
+    method: "MOBILE_MONEY",
+    amountMinor: 3_000,
+    currencyCode: "USD",
+    returnedOn: "2026-12-01",
+    reference: "TX-9",
+    status: "PENDING",
+    recordedBy: "u2",
+    recordedByName: "Sara Bursar",
+    recordedAt: "2026-12-01T08:00:00Z",
+    singlePerson: false,
+  };
+  const showUse = (permissions: string[], patch: Partial<CreditApplication> = {}) =>
+    render(<CreditApplicationDetail applicationId={ID} />, {
+      permissions,
+      seed: (client) => client.setQueryData(fk.creditApplication("sch-1", ID), { ...use, ...patch }),
+    });
+  const showReturn = (permissions: string[], patch: Partial<CreditReturn> = {}) =>
+    render(<CreditReturnDetail returnId={ID} />, {
+      permissions,
+      seed: (client) => client.setQueryData(fk.creditReturn("sch-1", ID), { ...returned, ...patch }),
+    });
+  const buttons = (html: string) => [...html.matchAll(/<button[^>]*>(?:<svg.*?<\/svg>)?([^<]*)<\/button>/g)].map((m) => m[1]);
+
+  it("offers the decisions of the state to those with the permission", () => {
+    expect(buttons(showUse(["school.fees.verify"]))).toEqual(["Approve", "Reject"]);
+    expect(buttons(showUse(["school.fees.void"]))).toEqual([]);
+    expect(buttons(showUse(["school.fees.void"], { status: "APPLIED" }))).toEqual(["Void"]);
+    expect(buttons(showReturn(["school.fees.verify"]))).toEqual(["Verify", "Reject"]);
+    expect(buttons(showReturn(["school.fees.void"], { status: "VERIFIED" }))).toEqual(["Void"]);
+    expect(buttons(showReturn(["school.fees.verify", "school.fees.void"], { status: "REJECTED" }))).toEqual([]);
+  });
+
+  it("shows the record as the API sent it, with the reason of a void", () => {
+    expect(showReturn([])).toContain("TX-9");
+    expect(showReturn([], { status: "VOIDED", voidedAt: "2026-12-02T08:00:00Z", voidReasonCode: "TRANSFER_FAILED" })).toContain("The transfer failed");
+    expect(showUse([])).toContain("INV-2026-0001");
+  });
+
+  it("opens the list on what waits", () => {
+    const html = render(<CreditListView />, {
+      seed: (client) => client.setQueryData(fk.creditApplications("sch-1", { status: "PENDING" }), page([use])),
+    });
+    expect(html).toContain("Abebe Kebede");
+    expect(html).toContain(`/s/sunrise/fees/credit/applications/${ID}`);
+  });
+});
+
+describe("a guardian's view of the credit", () => {
+  const account: GuardianCredit = {
+    studentId: "st-1",
+    studentName: "Abebe Kebede",
+    schoolId: "sch-1",
+    schoolName: "Sunrise",
+    currencyCode: "USD",
+    balanceMinor: 5_000,
+    entries: [
+      { id: "c3", kind: "REVERSAL", amountMinor: 1_000, createdAt: "2026-12-03T09:00:00Z", reversesId: "c2" },
+      { id: "c2", kind: "RETURNED", amountMinor: -1_000, createdAt: "2026-12-02T09:00:00Z", returnMethod: "CASH", returnedOn: "2026-12-02" },
+      { id: "c1", kind: "APPLIED", amountMinor: -500, createdAt: "2026-12-01T09:00:00Z", invoiceId: OTHER, invoiceNumber: "INV-2026-0001" },
+    ],
+  };
+
+  it("shows the balance and the movements the API sent, and nothing to act on", () => {
+    const html = render(<FamilyCredits />, { seed: (client) => client.setQueryData(fk.familyCredits(), [account]) });
+    expect(html).toContain("Credit held: $50.00");
+    expect(html).toContain("Cash, returned on 2026-12-02");
+    expect(html).toContain("Takes back: Returned to the family");
+    expect(html).toContain(`/family/fees/invoices/${OTHER}`);
     expect(html).not.toContain("<button");
   });
 });

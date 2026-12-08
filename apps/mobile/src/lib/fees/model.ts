@@ -1,7 +1,7 @@
 import { ApiRequestError } from '@/lib/api-error';
 
 import { IN_PROGRESS_CODE } from './pay-key';
-import type { ChildBalance, Installment, Invoice, InvoiceStatus, InvoiceSummary, Receipt } from './types';
+import type { ChildBalance, CreditEntry, Installment, Invoice, InvoiceStatus, InvoiceSummary, Receipt } from './types';
 
 /**
  * What a fees screen shows, decided from the payload alone. The API decides who may see and pay what; the app only words it.
@@ -110,6 +110,11 @@ export function receiptLineKind(line: { type: 'INVOICE' | 'CREDIT'; installmentN
 
 /** Whether the receipt was voided (the API says so; the reason is never sent to a guardian). */
 export const isVoided = (receipt: Pick<Receipt, 'status'>): boolean => receipt.status === 'VOIDED';
+
+/** The movement a reversal takes back, when it is among those the API sent. Only which words to use. */
+export function reversedEntry(entry: Pick<CreditEntry, 'reversesId'>, entries: readonly CreditEntry[]): CreditEntry | undefined {
+  return entry.reversesId ? entries.find((other) => other.id === entry.reversesId) : undefined;
+}
 
 // --- starting a payment -------------------------------------------------------------------------------------------------------
 
