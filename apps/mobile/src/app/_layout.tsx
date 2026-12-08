@@ -139,6 +139,8 @@ function RootNavigator() {
           <Stack.Screen name="quizzes" />
           {/* Report cards and transcripts (M41): a student's or a child's issued documents and transcript requests. */}
           <Stack.Screen name="documents" />
+          {/* Online exams (M42): a student's exam list and one exam (the paper, one page at a time). */}
+          <Stack.Screen name="exams" />
           {/* The communications centre (M10): the announcements inbox, one announcement, the composer, my announcements, the report. */}
           <Stack.Screen name="announcements" />
           {/* Messaging (M9): one conversation, its people, starting a conversation or a group, scheduled messages, blocked people. */}

@@ -3098,6 +3098,98 @@
       "tryAgain": "Please try again.",
       "more": "Show more"
     },
+    "exams": {
+      "title": "Exams",
+      "subtitle": "Online exams your school has scheduled for your classes.",
+      "empty": "There are no exams for you right now.",
+      "off": "Online exams are not available for this school.",
+      "loadFailed": "Your exams could not be loaded.",
+      "entry": {
+        "title": "Exams",
+        "body": "Your scheduled online exams. Open one here when your teacher says it is time."
+      },
+      "offline": {
+        "title": "You need a connection",
+        "body": "An exam is taken online and nothing of it is kept on the phone."
+      },
+      "gone": {
+        "title": "Not available",
+        "body": "This exam is not available to you."
+      },
+      "state": {
+        "SCHEDULED": "Not open yet",
+        "OPEN": "Open",
+        "CLOSED": "Closed"
+      },
+      "attempt": {
+        "NOT_STARTED": "Not started",
+        "IN_PROGRESS": "In progress",
+        "SUBMITTED": "Handed in"
+      },
+      "card": {
+        "opens": "Opens {time}",
+        "closes": "Closes {time}",
+        "duration": "Time allowed: {minutes} minutes",
+        "codeNeeded": "You need an exam code from your teacher.",
+        "oneDevice": "This exam can be open on one phone at a time.",
+        "start": "Start",
+        "continue": "Continue",
+        "details": "Details"
+      },
+      "intro": {
+        "knowTitle": "Before you start",
+        "keepOpen": "Keep this phone connected and charged. Your answers wait on the screen until they are sent, and closing the app before then loses them.",
+        "privacy": "Your teacher can see when this screen is left and when the connection is lost. This is only a record. It changes nothing for you.",
+        "notOpen": "This exam opens {time}.",
+        "over": "This exam is over.",
+        "codeLabel": "Exam code",
+        "codeHint": "Your teacher gives you this code.",
+        "codeHintContinue": "Needed only if you continue on a different phone than before.",
+        "start": "Start the exam",
+        "confirmTitle": "Start the exam?",
+        "confirmBody": "Your {minutes} minutes begin now and cannot be paused.",
+        "confirm": "Start",
+        "keyFailed": "This phone could not prepare the exam. Please try again.",
+        "startFailed": "The exam could not be started. Please try again.",
+        "refresh": "Check again",
+        "startUnconfirmed": "We could not confirm that the exam started, and your time may be running. Check your connection and try again."
+      },
+      "run": {
+        "page": "Page {number} of {total}",
+        "timeLeftMinutes": "Time left: {minutes} min",
+        "saved": "Answers saved",
+        "retrying": "Not saved yet. Your answers are sent when the connection is back. Keep this screen open.",
+        "timeUp": "Time is up. Checking your saved answers.",
+        "leave": "Leave the exam",
+        "leaveTitle": "Leave the exam?",
+        "leaveBody": "The clock keeps running while you are away. The answers already saved are kept.",
+        "leaveUnsaved": "Some answers have not been sent yet and are lost if you leave. The clock keeps running.",
+        "offline": "No connection. Your answers wait on this screen and are sent when you are back online. Keep the app open.",
+        "submitFailed": "Your exam could not be handed in. Try again.",
+        "submitTitle": "Hand in your exam?",
+        "pageOffline": "No connection. This page could not be loaded.",
+        "pageFailed": "This page could not be loaded.",
+        "saveAgain": "Try saving again",
+        "previous": "Previous page",
+        "next": "Next page",
+        "deviceHeld": "Another phone holds this exam.",
+        "deviceHeldTitle": "Another device is using this exam",
+        "deviceHeldBody": "This exam was opened on another device. Continue there, or continue on this phone.",
+        "takeBack": "Continue on this phone",
+        "takeBackFailed": "Could not continue on this phone. Please try again.",
+        "submitUnconfirmed": "We could not confirm that your exam was handed in. Check your connection and try again.",
+        "keptOther": "Some questions were answered on the other device. Those answers were kept."
+      },
+      "ended": {
+        "submittedTitle": "Your exam is handed in.",
+        "timeUpTitle": "Your time is over.",
+        "closedTitle": "This exam has ended.",
+        "savedBody": "The answers that were saved are with your teacher.",
+        "unavailableTitle": "This exam is no longer available.",
+        "unavailableBody": "It may have been cancelled or changed. Ask your teacher.",
+        "back": "All exams"
+      }
+    },
     "reportcards": {
       "title": "Report cards and transcripts",
       "subtitle": "The documents your school has issued.",
