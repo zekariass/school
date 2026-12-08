@@ -1,6 +1,10 @@
-**As built: M42-web, question banks and secure online exams on the web (8 Dec 2026, web only; branch `m42-web/exams`).** The web screens on top of the merged exam backend: teachers keep question banks, compose a quiz from them, schedule and run an exam sitting; students take an exam in the browser. No backend, API, migration or dependency change. Everything stays **off** with the existing `grading` and `exams` features. **No run against a live API and no browser run was done.**
+**As built: M42-web, question banks and secure online exams on the web (8 Dec 2026, web only; branch `m42-web/exams`).** The web screens on top of the merged exam backend: teachers keep question banks, compose a quiz from them, schedule and run an exam sitting; students take an exam in the browser. One small backend addition (an optional `attemptId` on the exam requests, below); no migration or dependency change. Everything stays **off** with the existing `grading` and `exams` features. **No run against a live API and no browser run was done.**
 
 **Not in this slice:** platform question banks in the platform console (writing them), objective tags on bank questions, guardian views, exam notifications and calendar entries.
+
+## API addition
+
+`start`, `answers`, `submit` and `signals` of the student's exam door take an optional `attemptId` (`ExamSession.attemptId`). When it is sent and is not the caller's attempt at that sitting, the answer is 409 `exam.attempt_changed` and nothing is written (grading README rule 25; `ExamSittingTest`). The web sends it on every write, and on the start of a take-back (not on a start from the introduction).
 
 ## Teachers
 
@@ -24,14 +28,15 @@ Routes `/exams` and `/exams/{schoolId}/{sittingId}` (ids only, fixed title "Exam
 - **Saving:** one request at a time, a growing sequence, an unchanged retry with the same number, queued in memory only. Typing is saved after a pause, at least every 10 s, and at once in the last 5 s. Near the end a pending backoff or `Retry-After` is cut so that a retry goes out at least 2 s before the deadline, with at least half a second between retries (every 2 s once the time is over, in case the exam allows a grace); a save that hangs is given up 2 s before the deadline (never sooner than 2 s after it was sent). A `replayed` answer is never "saved": the school's answers of the affected pages are read first, an answer changed on the school's side is left alone (and shown), the rest goes under the next number, at most three times in a row.- **Take-over:** `exam.device_changed` locks the inputs and keeps the typed answers; "Continue here" starts again, reads the pages holding unsent answers and sends only those the school has not changed since.
 - **Clock:** the server's `serverTime` and `deadlineAt` on the monotonic clock; the estimate of the server's time only moves forward, and the deadline is the one told last; read again on return to the page and on reconnection. At zero what waits is sent and the page is read every 3 s until the API says the attempt is over. A hand in without a definitive answer is asked again before "time is over" is ever said.
 - **Signals:** focus (window blur, tab hidden) and connection changes, with the server's estimated time; shown to nobody in the student screens beyond the sentence in the introduction.
-- **Leaving:** the leave button asks first. While a run holds unsent answers, closing or reloading the tab asks (the browser's dialog), whether or not a screen shows the exam. A move inside the app (the browser's back button) keeps the run: what waits is sent at once and retried while the exam lasts, and returning to the exam continues it. Sign-out first sends what waits (at most 5 s), and the browser asks if something still could not be sent.
+- **Leaving:** the leave button asks first. While a run holds unsent answers, closing or reloading the tab asks (the browser's dialog), whether or not a screen shows the exam. A move inside the app (the browser's back button) keeps the run: what waits is sent at once and retried while the exam lasts, and returning to the exam continues it. Sign-out first sends what waits (at most 5 s); if something still cannot be sent, the app asks before the session is ended, and the runs are given up only then. A hidden run more than 60 s (the longest grace) past its deadline is dropped, so it no longer asks on close.
+- **Whose page it is:** a 401 that reaches the browser, `exam.attempt_changed`, or a page or answer of another `attemptId` ends the run: nothing more is sent, nothing of that answer is shown, the device key is dropped and the screen asks the student to sign in again (a full page load).
 - **After:** results and answers links only from the quiz engine's card flags.
 
 ## Secrecy and storage
 
 - Solutions are on staff screens only. A single bank question, extra time and a timeline are read with `gcTime: 0`; mutations have `gcTime: 0`; the access code goes from the response straight into component state.
 - The student side imports nothing of the staff side. The paper, the answers and the access code are never a query, storage, a URL, a title or a log. The `exams` query root holds the exam list only.
-- **Device key** (a decision, please check): held in memory. The key of a running exam is written to `sessionStorage` only when the page goes away, and taken out again as soon as the exam's page opens. So a reload during an exam resumes without counting as a new device, while a second or duplicated tab gets its own key and is a take-over. A second reload before pressing "Continue" gives a new key, so the access code is asked for. The key is deleted when the attempt ends, and sign-out removes every key from memory and from the tab. Nothing else is ever stored.
+- **Device key** (a decision, please check): held in memory. The key of an attempt that is running, or was left and has not ended, is written to `sessionStorage` only when the page goes away, and taken out again as soon as the exam's page opens. So a reload resumes without counting as a new device, while a second or duplicated tab gets its own key and is a take-over. The key is deleted when the attempt ends, and sign-out removes every key from memory and from the tab. Nothing else is ever stored.
 - `components/exams/privacy.test.ts` scans the sources for these rules.
 
 ## Decisions (added by the implementer)
@@ -51,7 +56,7 @@ Routes `/exams` and `/exams/{schoolId}/{sittingId}` (ids only, fixed title "Exam
 
 ## Verification
 
-`lint`, `typecheck` and `test` of `school-web` and `@school/i18n` (turbo, filtered). Unit tests: `lib/exams/student/{autosave,run,device-key,sign-out}.test.ts`, `lib/exams/staff/staff.test.ts`, server renders in both languages (`components/exams/exams.test.tsx`), the source canary. `npm run build`, the CSP shell check and the payload budget were **not** run.
+`lint`, `typecheck` and `test` of `school-web` and `@school/i18n` (turbo, filtered); targeted backend tests of the exam classes, messages, the OpenAPI export and the authorization matrix. Unit tests: `lib/exams/student/{autosave,run,device-key,sign-out}.test.ts`, `lib/exams/staff/staff.test.ts`, server renders in both languages (`components/exams/exams.test.tsx`), the source canary. `npm run build`, the CSP shell check and the payload budget were **not** run.
 
 **Not checked in a browser:** the whole flow against a seeded school; timers in a background tab and after sleep; a second tab and a duplicated tab (the device-key handover relies on `pagehide`); the back button during an exam; keyboard only and a screen reader; 390 px and 1440 px, both themes and languages; an exam with a network allowlist through the web server (needs the forwarded client address).
 

@@ -28,6 +28,8 @@ export type SaveFailure =
   /** `unavailable`: the exam is no longer there for this student (404), which is not the same as time being over. */
   | { kind: "closed"; unavailable?: boolean }
   | { kind: "device" }
+  /** The page is no longer signed in as the student of this attempt: nothing more is sent. */
+  | { kind: "signedOut" }
   | { kind: "rejected"; message: string };
 
 export interface SequencedRequest {
@@ -50,6 +52,7 @@ export interface AutosaveDeps {
   onReplaced: (questionIds: string[], school: SchoolAnswers) => void;
   onClosed: (unavailable: boolean) => void;
   onDeviceChanged: () => void;
+  onSignedOut: () => void;
   /** The time left before the deadline, in milliseconds (the server's clock); `null` without a deadline. */
   timeLeftMs?: () => number | null;
   /** The last sequence the API applied (`ExamSession.lastSequence`): the first request uses the next number. */
@@ -360,7 +363,11 @@ export class SequencedAutosave {
   private refused(error: unknown, request: SequencedRequest | null): false {
     if (this.closed) return false;
     const failure = this.deps.classify(error);
-    if (failure.kind === "closed") {
+    if (failure.kind === "signedOut") {
+      this.discard();
+      this.deps.onStatus("closed");
+      this.deps.onSignedOut();
+    } else if (failure.kind === "closed") {
       this.discard();
       this.deps.onStatus("closed");
       this.deps.onClosed(failure.unavailable === true);

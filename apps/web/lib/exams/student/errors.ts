@@ -22,6 +22,12 @@ export const isAttemptClosed = (error: unknown): boolean => statusOf(error) === 
 /** 409 `exam.device_changed`: another tab or device took the attempt. */
 export const isDeviceChanged = (error: unknown): boolean => statusOf(error) === 409 && codeOf(error) === "exam.device_changed";
 
+/**
+ * This screen is no longer the signed-in student's: the session ended (a 401 that the web server could not renew), or the
+ * request named an attempt that is not the one of whoever is signed in now (409 `exam.attempt_changed`).
+ */
+export const isSessionLost = (error: unknown): boolean => statusOf(error) === 401 || (statusOf(error) === 409 && codeOf(error) === "exam.attempt_changed");
+
 /** 403 `exam.access_code_invalid`. */
 export const isAccessCodeInvalid = (error: unknown): boolean => statusOf(error) === 403 && codeOf(error) === "exam.access_code_invalid";
 
@@ -43,13 +49,13 @@ export function isUnconfirmed(error: unknown): boolean {
 export function classifySaveFailure(error: unknown, fallback: string): SaveFailure {
   const status = statusOf(error);
   if (status === undefined) return { kind: "retry" };
+  if (isSessionLost(error)) return { kind: "signedOut" };
   if (isExamGone(error)) return { kind: "closed", unavailable: true };
   if (isAttemptClosed(error)) return { kind: "closed" };
   if (isDeviceChanged(error)) return { kind: "device" };
   const after = error instanceof ApiRequestError ? error.retryAfter : undefined;
   if (status === 429 || status >= 500) return { kind: "retry", ...(after !== undefined ? { afterMs: Math.max(1, after) * 1000 } : {}) };
-  // An expired session is renewed on the way.
-  if (status === 401 || status === 408 || status === 425) return { kind: "retry" };
+  if (status === 408 || status === 425) return { kind: "retry" };
   // 403 `exam.network_not_allowed` and anything else: the API's sentence, kept until the student changes something or retries.
   return { kind: "rejected", message: errorMessage(error, fallback) };
 }

@@ -89,7 +89,7 @@ describe.each(LOCALES)("the exam screens in %s", (locale) => {
       page: 1,
       pages: { 1: { attemptId: "at1", page: 1, pageCount: 2, answers: [], serverTime: "2026-03-01T08:00:00Z", questions: [{ id: "x", type: "SHORT_TEXT", prompt: "Name a planet", options: [], targets: [], points: 1 } as never] } },
       drafts: {}, initial: {}, baseline: 0, save: { status: "retrying" }, left: 59_000, held: {}, pageError: null, submitting: false, submitError: null,
-      askUnsaved: false, keptOther: true, online: false, ended: null,
+      askUnsaved: false, keptOther: true, online: false, ended: null, dropped: false,
     };
     const noop = async () => undefined;
     const run = { goTo: noop, retryPage: noop, change: noop, saveNow: async () => true, handIn: noop, dismissUnsaved: noop, takeBack: noop };

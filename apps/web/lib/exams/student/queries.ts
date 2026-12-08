@@ -23,11 +23,12 @@ const within = (ms = CALL_TIMEOUT_MS) => AbortSignal.timeout(ms);
 export const fetchExamCards = async (schoolId: string, cursor?: string, limit = EXAM_PAGE_SIZE) =>
   unwrap(await api().GET("/api/v1/schools/{schoolId}/exams", { params: { path: { schoolId }, query: { cursor, limit } } }));
 
-export const startExam = async (schoolId: string, sittingId: string, deviceKey: string, accessCode: string | undefined) =>
+/** `attemptId`: the attempt a screen already shows (a take-back); absent for a start from the introduction. */
+export const startExam = async (schoolId: string, sittingId: string, deviceKey: string, accessCode: string | undefined, attemptId?: string) =>
   unwrap(
     await api().POST("/api/v1/schools/{schoolId}/exams/{sittingId}/start", {
       params: { path: { schoolId, sittingId } },
-      body: accessCode ? { deviceKey, accessCode } : { deviceKey },
+      body: { deviceKey, ...(accessCode ? { accessCode } : {}), ...(attemptId ? { attemptId } : {}) },
       signal: within(),
     }),
   );
@@ -41,31 +42,39 @@ export const fetchExamPage = async (schoolId: string, sittingId: string, deviceK
     }),
   );
 
-export const saveExamAnswers = async (schoolId: string, sittingId: string, deviceKey: string, sequence: number, answers: AnswerEntry[], timeoutMs: number) =>
+export const saveExamAnswers = async (
+  schoolId: string,
+  sittingId: string,
+  deviceKey: string,
+  attemptId: string,
+  sequence: number,
+  answers: AnswerEntry[],
+  timeoutMs: number,
+) =>
   unwrap(
     await api().PUT("/api/v1/schools/{schoolId}/exams/{sittingId}/answers", {
       params: { path: { schoolId, sittingId } },
-      body: { deviceKey, sequence, answers },
+      body: { deviceKey, attemptId, sequence, answers },
       signal: within(timeoutMs),
       // A save that is on its way when the page is left is still delivered where the browser allows it.
       keepalive: new TextEncoder().encode(JSON.stringify(answers)).length < 30_000,
     }),
   );
 
-export const submitExam = async (schoolId: string, sittingId: string, deviceKey: string) =>
+export const submitExam = async (schoolId: string, sittingId: string, deviceKey: string, attemptId: string) =>
   unwrap(
     await api().POST("/api/v1/schools/{schoolId}/exams/{sittingId}/submit", {
       params: { path: { schoolId, sittingId } },
-      body: { deviceKey },
+      body: { deviceKey, attemptId },
       signal: within(),
     }),
   );
 
-export const reportExamSignals = async (schoolId: string, sittingId: string, deviceKey: string, signals: ExamSignalEntry[]) =>
+export const reportExamSignals = async (schoolId: string, sittingId: string, deviceKey: string, attemptId: string, signals: ExamSignalEntry[]) =>
   ensureOk(
     await api().POST("/api/v1/schools/{schoolId}/exams/{sittingId}/signals", {
       params: { path: { schoolId, sittingId } },
-      body: { deviceKey, signals },
+      body: { deviceKey, attemptId, signals },
       signal: within(),
       keepalive: true,
     }),

@@ -14,7 +14,7 @@ function setup(over: { left?: () => number | null; lastSequence?: number } = {})
   const statuses: SaveStatus[] = [];
   const replies: ((request: SequencedRequest) => Promise<ExamSaved>)[] = [];
   const school = new Map<string, QuizAnswer | undefined>();
-  const events = { replaced: [] as string[][], closed: [] as boolean[], device: 0, reads: [] as string[][] };
+  const events = { replaced: [] as string[][], closed: [] as boolean[], device: 0, signedOut: 0, reads: [] as string[][] };
   const autosave = new SequencedAutosave({
     lastSequence: over.lastSequence ?? 0,
     timeLeftMs: over.left ?? (() => null),
@@ -32,6 +32,7 @@ function setup(over: { left?: () => number | null; lastSequence?: number } = {})
     onReplaced: (ids) => events.replaced.push(ids),
     onClosed: (unavailable) => events.closed.push(unavailable),
     onDeviceChanged: () => (events.device += 1),
+    onSignedOut: () => (events.signedOut += 1),
   });
   const fail = (error: unknown) => replies.push(() => Promise.reject(error));
   const replay = (lastSequence: number) => replies.push(() => Promise.resolve(saved(lastSequence, { saved: 0, replayed: true })));
@@ -235,6 +236,21 @@ describe("another device, a closed attempt, a refusal", () => {
     gone.autosave.set(entry("a", "1"));
     await advance(SAVE_DELAY_MS);
     expect(gone.events.closed).toEqual([true]);
+  });
+
+  it("sends nothing more once the page is not this student's any more", async () => {
+    for (const error of [problem(401, "unauthorized"), problem(409, "exam.attempt_changed")]) {
+      const t = setup();
+      t.fail(error);
+      t.autosave.set(entry("a", "1"));
+      await advance(SAVE_DELAY_MS);
+      t.autosave.set(entry("a", "2"));
+      await advance(120_000);
+      await t.autosave.flush({ now: true });
+      expect(t.events.signedOut).toBe(1);
+      expect(t.sent).toHaveLength(1);
+      expect(t.autosave.unsaved()).toBe(false);
+    }
   });
 
   it("keeps refused answers and waits for a change or a retry", async () => {

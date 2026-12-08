@@ -2,9 +2,10 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2Icon, LockIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
 import { qzk } from "@/lib/quizzes/keys";
@@ -33,6 +34,7 @@ const backClass = "inline-flex min-h-11 items-center self-start text-sm font-sem
 export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; schoolId: string; sittingId: string }) {
   const t = useTranslations("family.exams");
   const tq = useTranslations("family.quizzes.attempt");
+  const locale = useLocale();
   const queryClient = useQueryClient();
   // A run that is still live in this tab is taken up again, with what it holds: never a second one beside it.
   const [phase, setPhase] = useState<Phase>(() => {
@@ -66,7 +68,8 @@ export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; sc
   const ended = useCallback(
     (reason: ExamEndReason) => {
       setPhase({ kind: "ended", reason });
-      refreshLists();
+      // Without this student's sign-in nothing is read again here.
+      if (reason !== "signIn") refreshLists();
     },
     [refreshLists],
   );
@@ -91,6 +94,27 @@ export function ExamScreen({ userId, schoolId, sittingId }: { userId: string; sc
       <Suspense fallback={<LoadingRows rows={4} />}>
         <ExamRunner exam={phase.exam} onEnded={ended} onLeft={left} />
       </Suspense>
+    );
+  }
+
+  if (phase.kind === "ended" && phase.reason === "signIn") {
+    return (
+      <div role="alert" className="flex flex-col items-center gap-3 rounded-3xl border bg-card px-6 py-10 text-center" data-testid="exam-sign-in">
+        <LockIcon aria-hidden className="size-10 text-primary" />
+        <h1 className="text-2xl font-bold">{t("ended.signInTitle")}</h1>
+        <p>{t("ended.signInBody")}</p>
+        <Button
+          type="button"
+          className="min-h-11"
+          onClick={() => {
+            // A full load: the server reads whoever is signed in now, and this tab's memory of the exam is gone.
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+            window.location.assign(`/${locale}/sign-in`);
+          }}
+        >
+          {t("ended.signInAgain")}
+        </Button>
+      </div>
     );
   }
 

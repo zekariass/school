@@ -37,18 +37,21 @@ export function openExamRun({
     run: new ExamRun(
       {
         page: (index) => fetchExamPage(schoolId, sittingId, deviceKey, index),
-        save: (sequence, answers, timeoutMs) => saveExamAnswers(schoolId, sittingId, deviceKey, sequence, answers, timeoutMs),
-        submit: () => submitExam(schoolId, sittingId, deviceKey),
-        start: (accessCode) => startExam(schoolId, sittingId, deviceKey, accessCode),
-        signals: (batch) => reportExamSignals(schoolId, sittingId, deviceKey, batch),
+        // Every write names the attempt this screen shows: the API refuses it for anybody else who is signed in by then.
+        save: (sequence, answers, timeoutMs) => saveExamAnswers(schoolId, sittingId, deviceKey, session.attemptId, sequence, answers, timeoutMs),
+        submit: () => submitExam(schoolId, sittingId, deviceKey, session.attemptId),
+        start: (accessCode) => startExam(schoolId, sittingId, deviceKey, accessCode, session.attemptId),
+        signals: (batch) => reportExamSignals(schoolId, sittingId, deviceKey, session.attemptId, batch),
         now: () => performance.now(),
         message: errorMessage,
         texts,
-        // The attempt is over: this tab has no more use for the device key (an exam only unavailable to us keeps it).
+        // The attempt is over for this tab, or its sign-in is: no more use for the device key (an exam only unavailable to us
+        // keeps it).
         onEnded: (reason) => {
           if (reason !== "unavailable") examDeviceKeys().discard(userId, sittingId);
         },
         onClosed: () => liveExams.remove(userId, sittingId),
+        onLeft: () => examDeviceKeys().keep(userId, sittingId),
       },
       session,
       receivedAt,

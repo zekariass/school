@@ -1,11 +1,12 @@
+import { ApiRequestError } from "@/lib/api-error";
 import { draftFrom, entryFor, isAnswered, type AnswerDraft } from "@/lib/quizzes/student/answers";
 import { clockFrom, remainingMs, type ServerClock } from "@/lib/quizzes/student/clock";
 import type { AnswerEntry } from "@/lib/quizzes/student/types";
 import type { QuizAnswer } from "@/lib/quizzes/types";
 
 import { SequencedAutosave, type SaveStatus, type SchoolAnswers } from "./autosave";
-import { classifySaveFailure, isAttemptClosed, isDeviceChanged, isExamGone, isUnconfirmed } from "./errors";
-import { ENDING_POLL_MS, endAfterRefusal, endOfSession, LAST_FLUSH_MS, pagesHolding, requestTimeoutMs, serverNowMs, type ExamEndReason } from "./model";
+import { classifySaveFailure, isAttemptClosed, isDeviceChanged, isExamGone, isSessionLost, isUnconfirmed } from "./errors";
+import { ENDING_POLL_MS, endAfterRefusal, endOfSession, LAST_FLUSH_MS, MAX_GRACE_MS, pagesHolding, requestTimeoutMs, serverNowMs, type ExamEndReason } from "./model";
 import { SignalOutbox } from "./signals";
 import type { ExamPage, ExamSaved, ExamSession, ExamSignalEntry } from "./types";
 
@@ -29,6 +30,8 @@ export interface ExamRunDeps {
   onEnded: (reason: ExamEndReason) => void;
   /** The run is over, ended or left: it holds nothing any more. */
   onClosed?: () => void;
+  /** The student left an attempt that goes on. */
+  onLeft?: () => void;
 }
 
 export interface ExamRunState {
@@ -53,6 +56,8 @@ export interface ExamRunState {
   online: boolean;
   /** How the attempt ended, once it has. A screen shown again later still learns it. */
   ended: ExamEndReason | null;
+  /** The run was given up without an end to tell (sign-out, or long past the deadline while hidden). */
+  dropped: boolean;
 }
 
 /** The server's time is not asked for more often than this after returns to the page. */
@@ -71,6 +76,8 @@ export class ExamRun {
   private handInTried = false;
   private asking = false;
   private probing = false;
+  /** No screen shows the run. */
+  private hidden = false;
   private flushedAtEnd = false;
   private lastProbe: number | null = null;
   private lastResync: number | null = null;
@@ -98,6 +105,7 @@ export class ExamRun {
       keptOther: false,
       online: true,
       ended: null,
+      dropped: false,
     };
     this.autosave = new SequencedAutosave({
       lastSequence: session.lastSequence,
@@ -110,10 +118,15 @@ export class ExamRun {
       onReplaced: (ids, school) => this.showSchools(ids, school),
       onClosed: (unavailable) => this.attemptOver(unavailable),
       onDeviceChanged: () => this.markHeld(undefined),
+      onSignedOut: () => this.signedOut(),
     });
     this.outbox = new SignalOutbox({
-      send: deps.signals,
-      classify: (error) => (isAttemptClosed(error) || isDeviceChanged(error) || isExamGone(error) ? "drop" : "retry"),
+      send: (batch) =>
+        deps.signals(batch).catch((error: unknown) => {
+          if (isSessionLost(error)) this.signedOut();
+          throw error;
+        }),
+      classify: (error) => (isSessionLost(error) || isAttemptClosed(error) || isDeviceChanged(error) || isExamGone(error) ? "drop" : "retry"),
       now: () => new Date(serverNowMs(this.clock, deps.now())).toISOString(),
     });
   }
@@ -129,9 +142,24 @@ export class ExamRun {
     return this.autosave.unsaved();
   }
 
+  /** Hidden and so far past the deadline that no answer is taken any more: there is nothing left to keep. */
+  expired(): boolean {
+    return !this.ended && this.hidden && this.clock.deadline !== null && serverNowMs(this.clock, this.deps.now()) - this.clock.deadline > MAX_GRACE_MS;
+  }
+
+  /** Gives the run up: nothing more is sent and nothing is kept. */
+  abandon(): void {
+    if (this.ended) return;
+    this.autosave.discard();
+    this.outbox.discard();
+    this.update({ dropped: true });
+    this.close();
+  }
+
   /** The view is shown (again). */
   attach(): void {
     if (this.ended) return;
+    this.hidden = false;
     this.outbox.start();
     this.autosave.resume();
     this.loadPage();
@@ -142,6 +170,7 @@ export class ExamRun {
   /** The view is hidden or gone (a move inside the app). What waits is sent; nothing is thrown away. */
   detach(): void {
     if (this.ended) return;
+    this.hidden = true;
     this.autosave.detach();
     void this.outbox.stop();
   }
@@ -164,8 +193,7 @@ export class ExamRun {
     const key = `${started}:${index}`;
     if (this.ended || this.state.held || this.state.pages[index] || this.loading.has(key)) return;
     this.loading.add(key);
-    this.deps
-      .page(index)
+    this.readPage(index)
       .then(
         (loaded) => {
           if (this.ended || started !== this.generation) return;
@@ -173,7 +201,7 @@ export class ExamRun {
           this.showPage(index, loaded);
         },
         (error: unknown) => {
-          if (started !== this.generation) return;
+          if (this.ended || started !== this.generation) return;
           if (!this.handled(error) && this.state.page === index) this.update({ pageError: this.deps.message(error, this.deps.texts.pageFailed) });
         },
       )
@@ -238,7 +266,7 @@ export class ExamRun {
     try {
       await this.autosave.flush({ now: true });
       if (this.ended) return;
-      this.setClock(await this.deps.page(this.state.page));
+      this.setClock(await this.readPage(this.state.page));
     } catch (error) {
       if (started === this.generation) this.handled(error);
     } finally {
@@ -253,7 +281,7 @@ export class ExamRun {
     if (this.lastResync !== null && now - this.lastResync < RESYNC_GAP_MS && now >= this.lastResync) return;
     this.lastResync = now;
     const started = this.generation;
-    this.deps.page(this.state.page).then(
+    this.readPage(this.state.page).then(
       (loaded) => {
         if (!this.ended && started === this.generation) this.setClock(loaded);
       },
@@ -301,9 +329,11 @@ export class ExamRun {
       this.autosave.hold();
       holding = true;
       await this.autosave.settle();
-      this.finish(endOfSession(await this.deps.submit()));
+      this.endWith(await this.deps.submit());
     } catch (error) {
-      if (isAttemptClosed(error) || isExamGone(error)) {
+      if (isSessionLost(error)) {
+        this.signedOut();
+      } else if (isAttemptClosed(error) || isExamGone(error)) {
         this.finish(endAfterRefusal(isExamGone(error), this.timeLeft() === 0));
       } else if (isDeviceChanged(error)) {
         holding = false; // the saver stays held until the attempt is taken back
@@ -336,9 +366,13 @@ export class ExamRun {
       this.autosave.hold();
       await this.autosave.settle();
       const restarted = await this.deps.start(accessCode);
+      if (restarted.attemptId !== this.session.attemptId) {
+        this.signedOut();
+        return;
+      }
       this.setClock(restarted);
       const again: [number, ExamPage][] = [];
-      for (const index of pagesHolding(this.state.pages, this.autosave.unsavedQuestionIds())) again.push([index, await this.deps.page(index)]);
+      for (const index of pagesHolding(this.state.pages, this.autosave.unsavedQuestionIds())) again.push([index, await this.readPage(index)]);
       if (this.ended) return;
       this.generation += 1;
       const replaced = this.autosave.reopen(restarted.lastSequence, schoolAnswers(again.map(([, page]) => page)));
@@ -355,6 +389,11 @@ export class ExamRun {
       this.update({ held: null, keptOther: replaced.length > 0 });
       this.loadPage();
     } catch (error) {
+      if (isSessionLost(error)) {
+        this.signedOut();
+        return;
+      }
+      if (this.ended) return;
       if (isAttemptClosed(error) || isExamGone(error)) {
         this.attemptOver(isExamGone(error));
         return;
@@ -366,14 +405,47 @@ export class ExamRun {
   /** The student leaves on purpose (and was warned): one last try, then nothing sends itself after they are gone. */
   async leave(): Promise<void> {
     await this.autosave.flush({ now: true }).catch(() => false);
+    // The last try may have found the attempt over: that end stands.
+    if (this.ended) return;
     this.autosave.discard();
     await this.outbox.stop().catch(() => undefined);
+    if (this.ended) return;
     this.close();
+    this.deps.onLeft?.();
+  }
+
+  /** A page of the paper, only ever of this run's attempt. */
+  private async readPage(index: number): Promise<ExamPage> {
+    let page: ExamPage;
+    try {
+      page = await this.deps.page(index);
+    } catch (error) {
+      if (isSessionLost(error)) this.signedOut();
+      throw error;
+    }
+    if (page.attemptId !== this.session.attemptId) {
+      this.signedOut();
+      throw new ApiRequestError(409, { code: "exam.attempt_changed", status: 409 } as never);
+    }
+    return page;
+  }
+
+  /** The answer to a hand in, only ever believed for this run's attempt. */
+  private endWith(result: ExamSession): void {
+    if (result.attemptId !== this.session.attemptId) this.signedOut();
+    else this.finish(endOfSession(result));
+  }
+
+  /** The page is no longer signed in as the student of this attempt: the run ends here and sends nothing more. */
+  private signedOut(): void {
+    if (this.ended) return;
+    this.outbox.discard();
+    this.finish("signIn");
   }
 
   private async readSchool(ids: string[]): Promise<SchoolAnswers> {
     const pages: ExamPage[] = [];
-    for (const index of pagesHolding(this.state.pages, ids)) pages.push(await this.deps.page(index));
+    for (const index of pagesHolding(this.state.pages, ids)) pages.push(await this.readPage(index));
     return schoolAnswers(pages);
   }
 
@@ -391,6 +463,7 @@ export class ExamRun {
   private handled(error: unknown): boolean {
     if (isAttemptClosed(error) || isExamGone(error)) this.attemptOver(isExamGone(error));
     else if (isDeviceChanged(error)) this.markHeld(this.deps.message(error, ""));
+    else if (isSessionLost(error)) this.signedOut();
     else return false;
     return true;
   }
@@ -414,8 +487,8 @@ export class ExamRun {
       this.deps
         .submit()
         .then(
-          (result) => this.finish(endOfSession(result)),
-          () => this.finish(endAfterRefusal(false, this.timeLeft() === 0)),
+          (result) => this.endWith(result),
+          (error: unknown) => (isSessionLost(error) ? this.signedOut() : this.finish(endAfterRefusal(false, this.timeLeft() === 0))),
         )
         .finally(() => {
           this.asking = false;

@@ -70,8 +70,9 @@ function setup(over: { minutes?: number } = {}) {
     texts: { saveFailed: "save failed", pageFailed: "page failed", submitFailed: "submit failed", submitUnconfirmed: "unconfirmed" },
     onEnded: (reason) => ends.push(reason),
   };
-  const closed = { count: 0 };
+  const closed = { count: 0, left: 0 };
   deps.onClosed = () => (closed.count += 1);
+  deps.onLeft = () => (closed.left += 1);
   const run = new ExamRun(deps, session(), 0);
   const advance = async (ms: number) => {
     for (let passed = 0; passed < ms; passed += 500) {
@@ -226,6 +227,67 @@ describe("a running exam", () => {
   });
 });
 
+describe("a page that is no longer this student's", () => {
+  it("ends on a 401 from a save and sends nothing more, signals included", async () => {
+    const t = setup();
+    t.run.attach();
+    await t.advance(500);
+    t.failures.save = [problem(401, "unauthorized")];
+    t.type("q0", "mine");
+    await t.advance(2000);
+    t.run.focus(false);
+    await t.advance(60_000);
+    expect(t.ends).toEqual(["signIn"]);
+    expect(t.calls.saves).toHaveLength(1);
+    expect(t.calls.signals).toEqual([]);
+    expect(t.calls.submits).toBe(0);
+    expect(t.state().pages).toEqual({});
+  });
+
+  it("shows nothing of a page that belongs to another attempt", async () => {
+    const t = setup();
+    t.run.attach();
+    await t.advance(500);
+    const theirs = { ...t.page(1), attemptId: "other", answers: [{ questionId: "q1", answer: { text: "theirs" } }] };
+    t.deps.page = async () => theirs;
+    const seen: unknown[] = [];
+    t.run.subscribe(() => seen.push(...Object.values(t.state().drafts).map((draft) => draft.answer.text)));
+    t.run.goTo(1);
+    await t.advance(1000);
+    expect(t.ends).toEqual(["signIn"]);
+    expect(seen).not.toContain("theirs");
+  });
+
+  it("ends when a hand in or a take-back is refused for another attempt", async () => {
+    const submit = setup();
+    submit.run.attach();
+    await submit.advance(500);
+    submit.failures.submit = [problem(409, "exam.attempt_changed")];
+    await submit.run.handIn(false);
+    expect(submit.ends).toEqual(["signIn"]);
+
+    const takeBack = setup();
+    takeBack.run.attach();
+    await takeBack.advance(500);
+    takeBack.failures.save = [problem(409, "exam.device_changed")];
+    takeBack.type("q0", "mine");
+    await takeBack.advance(2000);
+    takeBack.deps.start = async () => Promise.reject(problem(409, "exam.attempt_changed"));
+    await takeBack.run.takeBack(undefined);
+    await takeBack.advance(5000);
+    expect(takeBack.ends).toEqual(["signIn"]);
+    expect(takeBack.calls.saves).toHaveLength(1);
+  });
+
+  it("says when the student left an attempt that goes on", async () => {
+    const t = setup();
+    t.run.attach();
+    await t.advance(500);
+    await t.run.leave();
+    expect([t.closed.left, t.closed.count, t.ends.length]).toEqual([1, 1, 0]);
+  });
+});
+
 describe("the live runs of a tab", () => {
   function registry() {
     const listeners = new Set<(event: BeforeUnloadEvent) => void>();
@@ -242,6 +304,24 @@ describe("the live runs of a tab", () => {
     return { exams, listeners, asks };
   }
   const live = (run: ExamRun) => ({ userId: "u", sittingId: "s", accessCodeRequired: false, run });
+
+  it("drops a hidden run once no answer could be taken any more, and stops asking", async () => {
+    const t = setup({ minutes: 1 });
+    const { exams, listeners, asks } = registry();
+    exams.open("u", "s", () => live(t.run));
+    t.run.attach();
+    await t.advance(500);
+    t.deps.save = () => Promise.reject(new TypeError("offline"));
+    t.type("q0", "never sent");
+    t.run.detach();
+    await t.advance(100_000);
+    expect(asks()).toBe(true);
+    await t.advance(30_000);
+    expect(asks()).toBe(false);
+    expect(listeners.size).toBe(0);
+    expect(exams.get("u", "s")).toBeUndefined();
+    expect([t.state().dropped, t.run.unsaved()]).toEqual([true, false]);
+  });
 
   it("hands the same run to whoever opens the exam again", () => {
     const { exams, listeners } = registry();

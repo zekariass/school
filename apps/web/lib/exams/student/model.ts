@@ -15,6 +15,9 @@ export function examActions(card: Pick<ExamCard, "canStart" | "attempt" | "state
   };
 }
 
+/** The longest grace an exam may have: past the deadline by more than this, no answer is taken. */
+export const MAX_GRACE_MS = 60_000;
+
 /** While time is up and the API has not yet ended the attempt, it is asked again this often. */
 export const ENDING_POLL_MS = 3000;
 /** What is still waiting is sent when this little time is left. */
@@ -34,9 +37,10 @@ export const requestTimeoutMs = (leftMs: number | null): number =>
 
 /**
  * Why the paper is gone, as far as this page knows: handed in; the time ran out; closed (the API takes no more answers and the
- * page cannot say why); unavailable (404: cancelled, changed, no longer this student's).
+ * page cannot say why); unavailable (404: cancelled, changed, no longer this student's); signIn (the page is no longer signed in
+ * as the student of this attempt).
  */
-export type ExamEndReason = "submitted" | "timeUp" | "closed" | "unavailable";
+export type ExamEndReason = "submitted" | "timeUp" | "closed" | "unavailable" | "signIn";
 
 /** The end after a refusal: "time is over" is said only when the server's clock says so. */
 export function endAfterRefusal(unavailable: boolean, timeIsUp: boolean): ExamEndReason {

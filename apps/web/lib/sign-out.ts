@@ -4,10 +4,15 @@ import { forgetPayment } from "@/lib/payments/return-memory";
 
 const EXAM_SEND_MS = 5000;
 
-/** Client side of sign-out: the BFF revokes the session and clears the cookies. */
-export async function signOut(locale: string): Promise<void> {
-  // Answers of a running exam that still wait go out while the session lasts (the browser asks if some could not).
+/**
+ * Client side of sign-out: the BFF revokes the session and clears the cookies. Answers of a running exam that still wait are
+ * sent first, while the session lasts; if some cannot be, `confirmUnsent` asks the person before anything is revoked. `false`
+ * when they chose to stay.
+ */
+export async function signOut(locale: string, confirmUnsent: () => Promise<boolean>): Promise<boolean> {
   await liveExams.send(EXAM_SEND_MS);
+  if (liveExams.unsaved() && !(await confirmUnsent())) return false;
+  liveExams.abandonAll();
   try {
     await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
   } catch {
@@ -21,4 +26,5 @@ export async function signOut(locale: string): Promise<void> {
   const destination = `/${locale}/sign-in`;
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(destination);
+  return true;
 }

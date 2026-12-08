@@ -35,7 +35,8 @@ export function ExamRunner({ exam, onEnded, onLeft }: Props) {
 
   useEffect(() => {
     if (state.ended) onEnded(state.ended);
-  }, [state.ended, onEnded]);
+    else if (state.dropped) onLeft();
+  }, [state.ended, state.dropped, onEnded, onLeft]);
 
   useEffect(() => {
     run.attach();
@@ -71,6 +72,8 @@ export function ExamRunner({ exam, onEnded, onLeft }: Props) {
       accessCodeRequired={accessCodeRequired}
       onLeave={async () => {
         await run.leave();
+        // The last try may have ended the attempt: the closing note says so instead.
+        if (run.getSnapshot().ended) return;
         onLeft();
         router.push(STUDENT_EXAMS);
       }}

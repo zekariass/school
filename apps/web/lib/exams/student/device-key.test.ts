@@ -53,6 +53,22 @@ describe("the device key of a tab", () => {
     expect(values.size).toBe(0);
   });
 
+  it("stays with the tab after the student left an attempt that goes on, over several reloads", () => {
+    const first = tab();
+    const key = first.keys.forSitting(USER, SITTING);
+    first.keys.keep(USER, SITTING);
+    first.keys.leave([]);
+    const second = tab(first.values);
+    second.keys.claim(USER, SITTING);
+    expect(second.values.size).toBe(0);
+    second.keys.leave([]);
+    const third = tab(second.values);
+    expect(third.keys.forSitting(USER, SITTING)).toBe(key);
+    third.keys.discard(USER, SITTING);
+    third.keys.leave([]);
+    expect(third.values.size).toBe(0);
+  });
+
   it("is gone after sign-out, from memory and from the tab", () => {
     const { keys, values } = tab(new Map([["school.exam.left.over", "x"], ["school.calendar", "kept"]]));
     const key = keys.forSitting(USER, SITTING);

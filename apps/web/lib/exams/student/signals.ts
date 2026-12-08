@@ -72,6 +72,13 @@ export class SignalOutbox {
     this.queue = [];
   }
 
+  /** Drops what waits and sends nothing more. */
+  discard(): void {
+    this.stopped = true;
+    this.clear();
+    this.queue = [];
+  }
+
   /** The page is shown again after `stop` (React runs effects twice in development). */
   start(): void {
     this.epoch += 1;

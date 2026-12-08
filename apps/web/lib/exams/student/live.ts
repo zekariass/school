@@ -19,13 +19,35 @@ type UnloadTarget = Pick<Window, "addEventListener" | "removeEventListener">;
 export function createLiveExams(target: () => UnloadTarget) {
   const exams = new Map<string, LiveExam>();
   const keyOf = (userId: string, sittingId: string) => `${userId}:${sittingId}`;
+  const unsaved = () => [...exams.values()].some((exam) => exam.run.unsaved());
   const guard = (event: BeforeUnloadEvent) => {
-    if ([...exams.values()].some((exam) => exam.run.unsaved())) event.preventDefault();
+    sweep();
+    if (unsaved()) event.preventDefault();
   };
+  const unguardWhenEmpty = () => {
+    if (exams.size === 0) target().removeEventListener("beforeunload", guard);
+  };
+  const drop = (which: (exam: LiveExam) => boolean) => {
+    const gone = [...exams].filter(([, exam]) => which(exam));
+    if (gone.length === 0) return;
+    for (const [key, exam] of gone) {
+      exams.delete(key);
+      exam.run.abandon();
+    }
+    unguardWhenEmpty();
+  };
+  /** Lets go of runs that can deliver nothing any more. */
+  function sweep(): void {
+    drop((exam) => exam.run.expired());
+  }
   return {
-    get: (userId: string, sittingId: string): LiveExam | undefined => exams.get(keyOf(userId, sittingId)),
+    get(userId: string, sittingId: string): LiveExam | undefined {
+      sweep();
+      return exams.get(keyOf(userId, sittingId));
+    },
     /** The run that is there, else the one `create` makes. */
     open(userId: string, sittingId: string, create: () => LiveExam): LiveExam {
+      sweep();
       const key = keyOf(userId, sittingId);
       const known = exams.get(key);
       if (known) return known;
@@ -36,11 +58,24 @@ export function createLiveExams(target: () => UnloadTarget) {
     },
     /** The run is over (ended or left). */
     remove(userId: string, sittingId: string): void {
-      if (exams.delete(keyOf(userId, sittingId)) && exams.size === 0) target().removeEventListener("beforeunload", guard);
+      if (exams.delete(keyOf(userId, sittingId))) unguardWhenEmpty();
     },
-    sittings: (): { userId: string; sittingId: string }[] => [...exams.values()].map(({ userId, sittingId }) => ({ userId, sittingId })),
+    sittings(): { userId: string; sittingId: string }[] {
+      sweep();
+      return [...exams.values()].map(({ userId, sittingId }) => ({ userId, sittingId }));
+    },
+    /** Whether any run still has answers to send. */
+    unsaved(): boolean {
+      sweep();
+      return unsaved();
+    },
+    /** Sign-out: every run is given up. */
+    abandonAll(): void {
+      drop(() => true);
+    },
     /** Sends what the runs still hold, waiting at most `withinMs`. */
     async send(withinMs: number): Promise<void> {
+      sweep();
       const waiting = [...exams.values()].filter((exam) => exam.run.unsaved());
       if (waiting.length === 0) return;
       let timer: ReturnType<typeof setTimeout> | undefined;
