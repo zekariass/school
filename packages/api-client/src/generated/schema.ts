@@ -3831,6 +3831,129 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/extensions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The extended deadlines of the assignment (a student's, or a group's in group work), keyset paged: the assignment's reviewing teachers only. A student, a guardian or a classmate never reads this (403 assignments.not_allowed or 404): they see only their own effective deadline in the assignment view */
+        get: operations["listAssignmentExtensions"];
+        /** Sets or changes the extended deadline of ONE student (an assignment for individuals) or ONE group (group work): exactly one of studentId and groupId (400 assignments.extension_target_invalid). dueAt must be in the future (400 assignments.extension_in_past) and later than the assignment's (400 assignments.extension_not_later); lateUntil only when late work is allowed and after dueAt (400 assignments.extension_late_invalid); a reason code. Allowed in every status but ARCHIVED, before and after the original deadline (409 assignments.no_deadline when the assignment has none). The student or the group's members and their guardians are told once (generic text, only once the assignment is published); nobody else. The assignment's reviewing teachers only */
+        put: operations["putAssignmentExtension"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/extensions/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every change of an extension of the assignment (who, when, the old and new dates, the reason code), newest first, keyset paged: the assignment's reviewing teachers only */
+        get: operations["listAssignmentExtensionHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/extensions/{extensionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Takes an extension back: the assignment's own deadline applies again (404 assignments.extension_not_found). The student or the group is told once */
+        delete: operations["deleteAssignmentExtension"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The groups of a group assignment as the caller may read them: the class's reviewing teachers every group with its members' names, mark and extension; a student their own group with its members' names; a guardian the group of their own child with that child only (never the other members, no mark, no extension). Anybody else, and an assignment that is not group work, an empty list */
+        get: operations["listAssignmentGroups"];
+        put?: never;
+        /** Forms a group of a group assignment (the assignment's reviewing teachers only; 409 assignments.not_group_work, 403 assignments.not_allowed for others who see the assignment). A label of at most 40 characters (409 assignments.group_name_taken) and members: ACTIVE students of the class the assignment is addressed to (400 assignments.group_member_invalid), at most the school's assignments.group.max_size (400 assignments.group_too_large), none in another group of the assignment (409 assignments.student_in_other_group). Allowed before and after publishing; recorded in the group history */
+        post: operations["createAssignmentGroup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/groups/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who was added to and removed from the groups of the assignment, and when, newest first, keyset paged: the assignment's reviewing teachers only. Ids and actions only, no labels or names */
+        get: operations["listAssignmentGroupHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/groups/{groupId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes a group that has no hand-in (409 assignments.group_has_work: the children's work stays). Its extension goes with it and the history says so */
+        delete: operations["deleteAssignmentGroup"];
+        options?: never;
+        head?: never;
+        /** Renames a group and/or replaces its members (the assignment's reviewing teachers only). Members added or removed are recorded in the history, with whether the group already had a hand-in; a removed member loses the group's work and their adjusted mark. 404 assignments.group_not_found */
+        patch: operations["updateAssignmentGroup"];
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/assignments/{assignmentId}/groups/{groupId}/mark": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Gives a group one mark, with the members whose own mark differs (replaces the previous one): the assignment's reviewing teachers only, while the assignment is PUBLISHED or CLOSED (409 assignments.invalid_state). Scores 0 to 99999.99 with at most two decimals (400 assignments.mark_invalid), adjustments only for members (400 assignments.mark_member_invalid). Students and guardians never read it from here: the gradebook link receives one result per student */
+        put: operations["putAssignmentGroupMark"];
+        post?: never;
+        /** Takes the mark of a group back (404 assignments.mark_not_found when there is none) */
+        delete: operations["deleteAssignmentGroupMark"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/assignments/{assignmentId}/objectives": {
         parameters: {
             query?: never;
@@ -12553,6 +12676,87 @@ export interface components {
             canReview?: boolean;
             canSubmit?: boolean;
         };
+        /** @description The deadline that applies to one child: the assignment's, or the child's (or their group's) extension when there is one. accepting says whether work would be accepted for the child right now (and, in a group assignment, the child has a group) */
+        AssignmentDeadlineView: {
+            accepting?: boolean;
+            /** Format: date-time */
+            dueAt?: string;
+            extended?: boolean;
+            /** Format: date-time */
+            lateUntil?: string;
+            /** Format: uuid */
+            studentId: string;
+        };
+        /** @description One change of an extension: who, when, the old and the new dates and the reason code */
+        AssignmentExtensionHistoryEntry: {
+            /** @enum {string} */
+            action: "SET" | "CHANGED" | "REMOVED";
+            /** Format: uuid */
+            actorId?: string;
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            groupId?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            newDueAt?: string;
+            /** Format: date-time */
+            newLateUntil?: string;
+            /** Format: date-time */
+            oldDueAt?: string;
+            /** Format: date-time */
+            oldLateUntil?: string;
+            /** @enum {string} */
+            reasonCode?: "ILLNESS" | "ABSENCE" | "SUPPORT_NEEDS" | "TECHNICAL_PROBLEM" | "OTHER";
+            /** Format: uuid */
+            studentId?: string;
+        };
+        /** @description Sets or changes the extension of ONE student (an assignment for individuals) or ONE group (a group assignment): name exactly one of studentId and groupId. dueAt must be in the future and later than the assignment's; lateUntil (only when the assignment allows late work) later than dueAt. Allowed in every status but ARCHIVED, before and after the original deadline */
+        AssignmentExtensionRequest: {
+            /** Format: date-time */
+            dueAt: string;
+            /** Format: uuid */
+            groupId?: string;
+            /** Format: date-time */
+            lateUntil?: string;
+            /** @enum {string} */
+            reasonCode: "ILLNESS" | "ABSENCE" | "SUPPORT_NEEDS" | "TECHNICAL_PROBLEM" | "OTHER";
+            /** Format: uuid */
+            studentId?: string;
+        };
+        /** @description The extension of a group's deadline (only for the class's reviewing teachers) */
+        AssignmentExtensionSummary: {
+            /** Format: date-time */
+            dueAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lateUntil?: string;
+            /** @enum {string} */
+            reasonCode: "ILLNESS" | "ABSENCE" | "SUPPORT_NEEDS" | "TECHNICAL_PROBLEM" | "OTHER";
+        };
+        /** @description An extension: only for the class's reviewing teachers (classmates never learn of it; the reason is a code only teachers read) */
+        AssignmentExtensionView: {
+            /** Format: uuid */
+            assignmentId: string;
+            /** Format: date-time */
+            dueAt: string;
+            /** Format: uuid */
+            groupId?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lateUntil?: string;
+            /** @enum {string} */
+            reasonCode: "ILLNESS" | "ABSENCE" | "SUPPORT_NEEDS" | "TECHNICAL_PROBLEM" | "OTHER";
+            /** Format: uuid */
+            setBy: string;
+            /** Format: uuid */
+            studentId?: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         /** @description One file: ids and variant names, never URLs (ask GET /media/{id}/url for a signed link) */
         AssignmentFileView: {
             /** Format: int32 */
@@ -12567,6 +12771,76 @@ export interface components {
             variants: ("THUMB" | "SMALL" | "MEDIUM" | "LARGE" | "HLS_MASTER" | "POSTER" | "PDF_PREVIEW")[];
             /** Format: int32 */
             width?: number;
+        };
+        /** @description One change of a group or its members. Ids only: no label, no name */
+        AssignmentGroupHistoryEntry: {
+            /** @enum {string} */
+            action: "GROUP_CREATED" | "GROUP_RENAMED" | "GROUP_DELETED" | "MEMBER_ADDED" | "MEMBER_REMOVED";
+            /** Format: uuid */
+            actorId?: string;
+            afterHandIn?: boolean;
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            groupId: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            studentId?: string;
+        };
+        /** @description A member's adjusted mark */
+        AssignmentGroupMarkAdjustment: {
+            score: number;
+            /** Format: uuid */
+            studentId: string;
+        };
+        /** @description The mark of a group: one score for everybody, and the members whose own score differs (replaces the previous mark). Scores are 0 to 99999.99 with at most two decimals; the scale belongs to the gradebook link */
+        AssignmentGroupMarkRequest: {
+            adjustments?: components["schemas"]["AssignmentGroupMarkAdjustment"][];
+            score: number;
+        };
+        /** @description The mark of a group as the class's reviewing teachers see it; students and guardians never read marks from here */
+        AssignmentGroupMarkView: {
+            adjustments: components["schemas"]["AssignmentGroupMarkAdjustment"][];
+            /** Format: date-time */
+            markedAt: string;
+            score: number;
+            studentMarks: components["schemas"]["AssignmentStudentMarkView"][];
+        };
+        /** @description One member of a group */
+        AssignmentGroupMemberView: {
+            displayName?: string;
+            /** Format: uuid */
+            studentId: string;
+        };
+        /** @description A new group of a group assignment: a label such as "Team 1" (at most 40 characters, never text about a child) and its members, ACTIVE students of the class that the assignment is addressed to (at most the school's assignments.group.max_size; one group per student per assignment) */
+        AssignmentGroupRequest: {
+            memberIds?: string[];
+            name: string;
+        };
+        /** @description Edits a group. A null field is unchanged; memberIds replaces the members (members added or removed are recorded, after the first hand-in too) */
+        AssignmentGroupUpdateRequest: {
+            memberIds?: string[];
+            name?: string;
+        };
+        /** @description A group of a group assignment. The class's reviewing teachers see every group with its members, its mark and its extension; a student sees their own group with its members' names; a guardian sees the group of their own child with that child only (never the other members) and no mark */
+        AssignmentGroupView: {
+            /** Format: uuid */
+            assignmentId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Only for the class's reviewing teachers */
+            extension?: components["schemas"]["AssignmentExtensionSummary"];
+            /** @description The state of the group's hand-in: NOT_STARTED, DRAFT, SUBMITTED, RETURNED or RESUBMIT_REQUESTED (teachers never see a draft: it shows as NOT_STARTED until handed in) */
+            handInStatus: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Only for the class's reviewing teachers */
+            mark?: components["schemas"]["AssignmentGroupMarkView"];
+            /** Format: int32 */
+            memberCount?: number;
+            members: components["schemas"]["AssignmentGroupMemberView"][];
+            name: string;
         };
         /** @description Makes the assignment's learning objectives exactly these (an empty list removes them all; at most 50). A new tag needs an objective of an ACTIVE curriculum version in force that the school may use; one the assignment already has stays */
         AssignmentObjectivesRequest: {
@@ -12588,6 +12862,8 @@ export interface components {
             classId: string;
             /** Format: date-time */
             dueAt?: string;
+            /** @description A group assignment: the students hand in one shared piece of work per group (default false). The teacher forms the groups; fixed once the assignment is published */
+            groupWork?: boolean;
             instructions?: string;
             /** Format: date-time */
             lateUntil?: string;
@@ -12604,6 +12880,13 @@ export interface components {
             targetStudentIds?: string[];
             title: string;
         };
+        /** @description One student's mark of a group assignment: the group's mark, or the teacher's adjustment for them */
+        AssignmentStudentMarkView: {
+            adjusted?: boolean;
+            score: number;
+            /** Format: uuid */
+            studentId: string;
+        };
         /** @description Edits an assignment. A null field is unchanged; an empty instruction clears it; clearDueAt and clearLateUntil remove a date; mediaIds replaces the files. Once published only title, instructions, dueAt, allowLate, lateUntil, maxAttempts (not lower) and the files change; type, subject, submission types and targets change while the assignment is a DRAFT or SCHEDULED */
         AssignmentUpdateRequest: {
             allowLate?: boolean;
@@ -12614,6 +12897,8 @@ export interface components {
             clearLateUntil?: boolean;
             /** Format: date-time */
             dueAt?: string;
+            /** @description Turns group work on or off while the assignment is a DRAFT or SCHEDULED (409 assignments.groups_exist when switching it off with groups formed) */
+            groupWork?: boolean;
             instructions?: string;
             /** Format: date-time */
             lateUntil?: string;
@@ -12632,7 +12917,7 @@ export interface components {
         AssignmentView: {
             /** Format: uuid */
             academicPeriodId?: string;
-            /** @description Whether a submission would still be accepted right now (published, not closed, before the deadline or late work allowed) */
+            /** @description Whether a submission would still be accepted right now (published, not closed, before the deadline or late work allowed). For a student or guardian: whether it would be for at least one child of theirs, with the child's own deadline */
             acceptingSubmissions?: boolean;
             allowLate?: boolean;
             assignedToAll?: boolean;
@@ -12651,6 +12936,12 @@ export interface components {
             /** Format: date-time */
             dueAt?: string;
             files: components["schemas"]["AssignmentFileView"][];
+            /**
+             * Format: int32
+             * @description Group assignments, for the class's reviewing teachers: the most students in one group (a school setting)
+             */
+            groupMaxSize?: number;
+            groupWork?: boolean;
             /** Format: uuid */
             id: string;
             instructions?: string;
@@ -12658,6 +12949,8 @@ export interface components {
             lateUntil?: string;
             /** Format: int32 */
             maxAttempts?: number;
+            /** @description For students and guardians (null for the class's teachers): the deadline that applies to each child the caller may act for, with the extension (if any) of that child or their group applied. This is the only deadline a client shows to them; dueAt and lateUntil above are the assignment's own */
+            myDeadlines?: components["schemas"]["AssignmentDeadlineView"][];
             /** Format: date-time */
             publishAt?: string;
             /** Format: date-time */
@@ -14689,6 +14982,21 @@ export interface components {
         };
         CursorPageAnnouncementRecipientView: {
             items: components["schemas"]["AnnouncementRecipientView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageAssignmentExtensionHistoryEntry: {
+            items: components["schemas"]["AssignmentExtensionHistoryEntry"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageAssignmentExtensionView: {
+            items: components["schemas"]["AssignmentExtensionView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageAssignmentGroupHistoryEntry: {
+            items: components["schemas"]["AssignmentGroupHistoryEntry"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -21646,6 +21954,19 @@ export interface components {
             canReview?: boolean;
             canSubmit?: boolean;
         };
+        /** @description One contribution to a group's hand-in: which member, what, when (version is the attempt's version after it) */
+        SubmissionContributorView: {
+            /** @enum {string} */
+            action: "CREATE" | "EDIT" | "SUBMIT";
+            /** Format: date-time */
+            at: string;
+            displayName?: string;
+            onBehalf?: boolean;
+            /** Format: uuid */
+            studentId: string;
+            /** Format: int32 */
+            version?: number;
+        };
         /** @description Marks a student who handed nothing in as MISSING or EXCUSED */
         SubmissionMarkRequest: {
             /** @enum {string} */
@@ -21655,6 +21976,11 @@ export interface components {
         SubmissionRequest: {
             /** Format: uuid */
             clientOpId: string;
+            /**
+             * Format: uuid
+             * @description Group assignments: the group the work is for (an offline hand-in carries the id, never a name). The server uses the student's own group; a different id is 409 assignments.group_mismatch
+             */
+            groupId?: string;
             mediaIds?: string[];
             /** @enum {string} */
             mode?: "DRAFT" | "SUBMIT";
@@ -21673,6 +21999,12 @@ export interface components {
             /** Format: int32 */
             attempts?: number;
             displayName?: string;
+            /**
+             * Format: uuid
+             * @description Group assignments: the student's group
+             */
+            groupId?: string;
+            groupName?: string;
             latest?: components["schemas"]["SubmissionView"];
             state: string;
             /** Format: uuid */
@@ -21680,6 +22012,11 @@ export interface components {
         };
         /** @description Edits a DRAFT submission. A null field is unchanged; empty text clears it; mediaIds replaces the files */
         SubmissionUpdateRequest: {
+            /**
+             * Format: int32
+             * @description The version of the attempt the edit was made against (SubmissionView.version). Required for a group's hand-in (400 assignments.expected_version_required), where another member may have changed it: a different version is 409 assignments.submission_changed
+             */
+            expectedVersion?: number;
             mediaIds?: string[];
             textContent?: string;
         };
@@ -21690,10 +22027,19 @@ export interface components {
             /** Format: int32 */
             attemptNumber?: number;
             capabilities: components["schemas"]["SubmissionCapabilities"];
+            /** @description A group's hand-in: who contributed what and when, for the class's reviewing teachers and the group's own students (never for guardians); null otherwise */
+            contributions?: components["schemas"]["SubmissionContributorView"][];
             /** Format: date-time */
             createdAt: string;
             feedback?: string;
             files: components["schemas"]["AssignmentFileView"][];
+            /**
+             * Format: uuid
+             * @description The group that owns the attempt (group assignments)
+             */
+            groupId?: string;
+            /** @description The group's label */
+            groupName?: string;
             /** Format: uuid */
             id: string;
             late?: boolean;
@@ -21701,8 +22047,11 @@ export interface components {
             returnedAt?: string;
             /** @enum {string} */
             status: "DRAFT" | "SUBMITTED" | "RETURNED" | "RESUBMIT_REQUESTED" | "EXCUSED" | "MISSING";
-            /** Format: uuid */
-            studentId: string;
+            /**
+             * Format: uuid
+             * @description The student who owns the attempt; null for the shared hand-in of a group (see groupId)
+             */
+            studentId?: string;
             /** Format: date-time */
             submittedAt?: string;
             /** Format: uuid */
@@ -21710,6 +22059,8 @@ export interface components {
             /** @description Role of the person who handed it in: STUDENT or GUARDIAN */
             submittedByRole?: string;
             textContent?: string;
+            /** Format: int32 */
+            version?: number;
         };
         SubscriptionResponse: {
             /** Format: date-time */
@@ -32788,6 +33139,382 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AssignmentView"];
                 };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listAssignmentExtensions: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageAssignmentExtensionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putAssignmentExtension: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentExtensionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentExtensionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listAssignmentExtensionHistory: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageAssignmentExtensionHistoryEntry"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteAssignmentExtension: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+                extensionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listAssignmentGroups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentGroupView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createAssignmentGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentGroupRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentGroupView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listAssignmentGroupHistory: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageAssignmentGroupHistoryEntry"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteAssignmentGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateAssignmentGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentGroupUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentGroupView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putAssignmentGroupMark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentGroupMarkRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentGroupView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteAssignmentGroupMark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                assignmentId: string;
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error (RFC 9457 problem details) */
             default: {

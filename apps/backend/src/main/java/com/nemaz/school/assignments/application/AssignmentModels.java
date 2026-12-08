@@ -78,7 +78,8 @@ public final class AssignmentModels {
 	public record AssignmentRequest(@NotNull UUID classId, UUID subjectId, UUID academicPeriodId, @NotNull AssignmentType assignmentType,
 			@NotNull @Size(min = 1, max = 200) String title, @Size(max = 8000) String instructions,
 			@Size(max = 3) List<SubmissionType> submissionTypes, Instant publishAt, Instant dueAt, Boolean allowLate, Instant lateUntil,
-			Integer maxAttempts, @Size(max = 500) List<UUID> targetStudentIds, @Size(max = 10) List<UUID> mediaIds, AssignmentMode mode) {
+			Integer maxAttempts, @Size(max = 500) List<UUID> targetStudentIds, @Size(max = 10) List<UUID> mediaIds, AssignmentMode mode,
+			@Schema(description = "A group assignment: the students hand in one shared piece of work per group (default false). The teacher forms the groups; fixed once the assignment is published") Boolean groupWork) {
 
 		@Override
 		public String toString() {
@@ -91,7 +92,8 @@ public final class AssignmentModels {
 	public record AssignmentUpdateRequest(AssignmentType assignmentType, UUID subjectId, @Size(min = 1, max = 200) String title,
 			@Size(max = 8000) String instructions, @Size(max = 3) List<SubmissionType> submissionTypes, Instant publishAt, Instant dueAt,
 			Boolean clearDueAt, Boolean allowLate, Instant lateUntil, Boolean clearLateUntil, Integer maxAttempts,
-			@Size(max = 500) List<UUID> targetStudentIds, Boolean assignToAll, @Size(max = 10) List<UUID> mediaIds) {
+			@Size(max = 500) List<UUID> targetStudentIds, Boolean assignToAll, @Size(max = 10) List<UUID> mediaIds,
+			@Schema(description = "Turns group work on or off while the assignment is a DRAFT or SCHEDULED (409 assignments.groups_exist when switching it off with groups formed)") Boolean groupWork) {
 
 		@Override
 		public String toString() {
@@ -106,7 +108,8 @@ public final class AssignmentModels {
 
 	@Schema(description = "Starts a submission for the caller (a student) or for the child named by studentId (a guardian with an ACTIVE, unrestricted link that allows academics). clientOpId is the idempotency key of the user's action: the same id again returns the attempt that was already created, whatever the client sent this time. mode DRAFT (default) keeps the work private to the student and their guardians; SUBMIT hands it in. Files are READY uploads of purpose SUBMISSION (context SCHOOL) of the caller")
 	public record SubmissionRequest(UUID studentId, @NotNull UUID clientOpId, @Size(max = 20000) String textContent,
-			@Size(max = 10) List<UUID> mediaIds, SubmissionMode mode) {
+			@Size(max = 10) List<UUID> mediaIds, SubmissionMode mode,
+			@Schema(description = "Group assignments: the group the work is for (an offline hand-in carries the id, never a name). The server uses the student's own group; a different id is 409 assignments.group_mismatch") UUID groupId) {
 
 		@Override
 		public String toString() {
@@ -116,7 +119,8 @@ public final class AssignmentModels {
 	}
 
 	@Schema(description = "Edits a DRAFT submission. A null field is unchanged; empty text clears it; mediaIds replaces the files")
-	public record SubmissionUpdateRequest(@Size(max = 20000) String textContent, @Size(max = 10) List<UUID> mediaIds) {
+	public record SubmissionUpdateRequest(@Size(max = 20000) String textContent, @Size(max = 10) List<UUID> mediaIds,
+			@Schema(description = "The version of the attempt the edit was made against (SubmissionView.version). Required for a group's hand-in (400 assignments.expected_version_required), where another member may have changed it: a different version is 409 assignments.submission_changed") Integer expectedVersion) {
 
 		@Override
 		public String toString() {
@@ -162,16 +166,22 @@ public final class AssignmentModels {
 			int maxAttempts, boolean assignedToAll, @NotNull AssignmentStatus status, Instant publishedAt, Instant closedAt,
 			@NotNull UUID createdBy, @NotNull Instant createdAt, @NotNull List<AssignmentFileView> files,
 			@Schema(description = "The students the assignment is addressed to when it is not for the whole class; only for the class's teachers") List<UUID> targetStudentIds,
-			@Schema(description = "Whether a submission would still be accepted right now (published, not closed, before the deadline or late work allowed)") boolean acceptingSubmissions,
+			boolean groupWork,
+			@Schema(description = "Group assignments, for the class's reviewing teachers: the most students in one group (a school setting)") Integer groupMaxSize,
+			@Schema(description = "For students and guardians (null for the class's teachers): the deadline that applies to each child the caller may act for, with the extension (if any) of that child or their group applied. This is the only deadline a client shows to them; dueAt and lateUntil above are the assignment's own") List<AssignmentGroupModels.AssignmentDeadlineView> myDeadlines,
+			@Schema(description = "Whether a submission would still be accepted right now (published, not closed, before the deadline or late work allowed). For a student or guardian: whether it would be for at least one child of theirs, with the child's own deadline") boolean acceptingSubmissions,
 			@NotNull AssignmentCapabilities capabilities) {
 	}
 
 	@Schema(description = "One attempt of a student. Feedback is shown to the student, their guardians and the class's reviewing teachers; a DRAFT only to the student and their guardians")
-	public record SubmissionView(@NotNull UUID id, @NotNull UUID assignmentId, @NotNull UUID studentId, int attemptNumber,
+	public record SubmissionView(@NotNull UUID id, @NotNull UUID assignmentId, @Schema(description = "The student who owns the attempt; null for the shared hand-in of a group (see groupId)") UUID studentId,
+			@Schema(description = "The group that owns the attempt (group assignments)") UUID groupId, @Schema(description = "The group's label") String groupName,
+			int attemptNumber,
 			@NotNull SubmissionStatus status, boolean late, String textContent, UUID submittedBy,
 			@Schema(description = "Role of the person who handed it in: STUDENT or GUARDIAN") String submittedByRole, Instant submittedAt,
 			Instant returnedAt, String feedback, @NotNull Instant createdAt, @NotNull List<AssignmentFileView> files,
-			@NotNull SubmissionCapabilities capabilities) {
+			@NotNull SubmissionCapabilities capabilities, int version,
+			@Schema(description = "A group's hand-in: who contributed what and when, for the class's reviewing teachers and the group's own students (never for guardians); null otherwise") List<AssignmentGroupModels.SubmissionContributorView> contributions) {
 	}
 
 	@Schema(description = "What the caller may do with this attempt")
@@ -180,7 +190,7 @@ public final class AssignmentModels {
 
 	@Schema(description = "A student of an assignment as the teacher sees them: the latest attempt, or NOT_STARTED")
 	public record SubmissionRosterEntry(@NotNull UUID studentId, String displayName, @NotNull String state, SubmissionView latest,
-			int attempts) {
+			int attempts, @Schema(description = "Group assignments: the student's group") UUID groupId, String groupName) {
 	}
 
 	@Schema(description = "An assignment in a student's list with the student's latest attempt (null when nothing was started)")

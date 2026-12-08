@@ -28,6 +28,11 @@ import org.springframework.stereotype.Component;
  * <b>A submission</b> is visible to: the student and their guardians (the same link rule, every attempt including a DRAFT, while the
  * assignment is PUBLISHED or CLOSED and the student is still ACTIVE in the class and the school), and to the assignment's
  * <b>reviewers</b> once it is no longer a DRAFT. <b>Never to classmates, never to other teachers or managers</b> (children's work).
+ *
+ * <p>
+ * <b>A group's shared hand-in</b> (a submission with {@code group_id}, M17c) is visible to the group's current members (ACTIVE in the
+ * class and the school) and their guardians under the same link rule, and to the reviewers once it is no longer a DRAFT; a student
+ * who was taken out of the group, or who is only a classmate, sees nothing.
  */
 @Component
 class AssignmentAudience {
@@ -97,7 +102,30 @@ class AssignmentAudience {
 				+ " and (" + s + ".student_id = :au_user or exists (select 1 from student_guardians au_sg where au_sg.guardian_id = :au_user"
 				+ " and au_sg.student_id = " + s + ".student_id and au_sg.status = 'ACTIVE' and not au_sg.custody_restricted"
 				+ " and au_sg.can_view_academics)))";
-		return new SqlFragment("(" + own + " or (" + s + ".status <> 'DRAFT' and " + reviewers.sql() + "))", reviewers.params());
+		// the shared hand-in of a group: its current members (ACTIVE in the class and the school) and their guardians, same link rule
+		String group = "(" + live(a) + " and " + schoolActive(a) + " and " + s + ".group_id is not null and exists (select 1 from assignment_group_members au_gm"
+				+ " join class_students au_gc on au_gc.class_id = " + a + ".class_id and au_gc.student_id = au_gm.student_id and au_gc.status = 'ACTIVE'"
+				+ " join school_students au_gs on au_gs.student_id = au_gm.student_id and au_gs.school_id = " + s + ".school_id and au_gs.status = 'ACTIVE'"
+				+ " where au_gm.group_id = " + s + ".group_id and (" + a + ".assigned_to_all or exists (select 1 from assignment_targets au_gtt"
+				+ " where au_gtt.assignment_id = " + a + ".id and au_gtt.student_id = au_gm.student_id))"
+				+ " and (au_gm.student_id = :au_user or exists (select 1 from student_guardians au_gg"
+				+ " where au_gg.guardian_id = :au_user and au_gg.student_id = au_gm.student_id and au_gg.status = 'ACTIVE'"
+				+ " and not au_gg.custody_restricted and au_gg.can_view_academics))))";
+		return new SqlFragment("(" + own + " or " + group + " or (" + s + ".status <> 'DRAFT' and " + reviewers.sql() + "))", reviewers.params());
+	}
+
+	/**
+	 * The students the user acts for at the assignments {@code a}: themself as an addressed student, and the addressed students whose
+	 * guardian they are (ACTIVE, unrestricted link that allows academics). A correlated select of {@code student_id}s: the one place
+	 * that says "whose deadline is mine", for the deadline views, the calendar and the group list. Bind {@code :au_user}.
+	 */
+	String actors(String a) {
+		return "select au_ax.student_id from class_students au_ax join school_students au_axs on au_axs.student_id = au_ax.student_id and au_axs.school_id = "
+				+ a + ".school_id and au_axs.status = 'ACTIVE' where au_ax.class_id = " + a + ".class_id and au_ax.status = 'ACTIVE' and (" + a
+				+ ".assigned_to_all or exists (select 1 from assignment_targets au_at where au_at.assignment_id = " + a
+				+ ".id and au_at.student_id = au_ax.student_id)) and (au_ax.student_id = :au_user or exists (select 1 from student_guardians au_ag"
+				+ " where au_ag.guardian_id = :au_user and au_ag.student_id = au_ax.student_id and au_ag.status = 'ACTIVE'"
+				+ " and not au_ag.custody_restricted and au_ag.can_view_academics))";
 	}
 
 }

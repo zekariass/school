@@ -33,6 +33,9 @@ class RateLimitCallersTest {
 			// t1 assignments (M17a): a teacher's new assignments and a student's attempts per day, floods of one's own content; a retry of
 			// an offline submission must not be refused because Redis is down
 			"assignment-create", "assignment-submit",
+			// t1 assignments groups and extensions (M17c): a reviewing teacher's group, mark and deadline changes of their own class per
+			// day, a flood of one's own content (every write is authorized and audited; nothing is read through them)
+			"assignment-group", "assignment-extension",
 			// t1 portfolio, full (M20): a student's new collections per day and a teacher's feedback per hour, floods of one's own
 			// content (every write is checked and audited; nothing is read through them)
 			"portfolio-collection-create", "portfolio-feedback",

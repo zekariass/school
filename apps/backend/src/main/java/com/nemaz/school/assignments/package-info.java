@@ -9,6 +9,9 @@
  * documents attach only when READY); a guardian may hand in for a child; creating one is idempotent by {@code clientOpId}.</li>
  * <li><b>Visibility</b> is one SQL predicate ({@code AssignmentAudience}): the student, their own guardians and the class's
  * reviewing teachers; never classmates.</li>
+ * <li><b>Group work and individual deadlines</b> (M17c): teacher-made groups with one shared hand-in, one mark per group adjustable
+ * per member (the {@link com.nemaz.school.assignments.AssignmentMarks} port gives one result per student), and extensions for one
+ * student or one group; the effective deadline has one definition (SQL functions of the migration).</li>
  * <li><b>Calendar</b>: due dates are a {@link com.nemaz.school.calendar.CalendarSource} ({@code ASSIGNMENT}).</li>
  * <li><b>Objectives</b>: the module is the authority over the learning-objective tags of its assignments
  * ({@link com.nemaz.school.curriculum.CurriculumTargetPolicy}); the tagging itself is the curriculum module's port.</li>

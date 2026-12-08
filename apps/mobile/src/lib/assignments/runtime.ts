@@ -72,7 +72,8 @@ export const handInOutbox = new HandInOutbox({
   scheduler: { set: (fn, ms) => setTimeout(fn, ms), clear: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>) },
   onSent: (entry, result) => {
     // The stored attempt is in the caches at once; every list and page starts again from the server.
-    queryClient.setQueryData<Submission[]>(attemptsKey(entry.schoolId, entry.assignmentId, result.studentId), (current) => upsertAttempt(current, result));
+    // A group's hand-in has no studentId of its own: the line's student keys it.
+    queryClient.setQueryData<Submission[]>(attemptsKey(entry.schoolId, entry.assignmentId, result.studentId ?? entry.studentId ?? ''), (current) => upsertAttempt(current, result));
     void queryClient.invalidateQueries({ queryKey: [ASSIGNMENTS_ROOT] });
   },
   onRelease: (entry, reason) => {

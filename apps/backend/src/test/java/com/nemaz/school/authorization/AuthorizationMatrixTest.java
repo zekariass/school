@@ -800,6 +800,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(lessonPlanCases()); // t2 lesson planning (M39)
 		cases.addAll(examCases()); // t1 exams (M42)
 		cases.addAll(reportCardCases()); // t1 report cards (M41)
+		cases.addAll(assignmentGroupCases()); // t1 assignment groups and extensions (M17c)
 		return cases;
 	}
 
@@ -6072,6 +6073,83 @@ class AuthorizationMatrixTest {
 			this.jdbc.update("delete from transcript_requests where school_id = ? and student_id = ?", f.schoolA(), userOf(STUDENT_A1));
 			return Map.of("studentId", userOf(STUDENT_A1), "purpose", "OTHER");
 		}, allow(201, STUDENT_A1, GUARDIAN_A1), 404));
+		return cases;
+	}
+
+	// ---- t1 assignment groups and extensions (M17c) ---------------------------------------------------------------
+
+	/** A published group assignment of class 8A (reviewed by the lead and the subject teacher), fresh per call. */
+	private UUID asgGroupWork(Fixture f) {
+		UUID id = asg(f, "PUBLISHED");
+		this.jdbc.update("update assignments set group_work = true where id = ?", id);
+		return id;
+	}
+
+	/** A group of student A1 in the assignment. */
+	private UUID asgGroup(Fixture f, UUID assignment) {
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into assignment_groups (id, assignment_id, school_id, name, created_by) values (?, ?, ?, 'Matrix team', ?)", id, assignment,
+				f.schoolA(), userOf(TEACHER_LEAD_A));
+		this.jdbc.update("insert into assignment_group_members (group_id, assignment_id, school_id, student_id) values (?, ?, ?, ?)", id, assignment,
+				f.schoolA(), userOf(STUDENT_A1));
+		return id;
+	}
+
+	/** An extension of student A1 at a published assignment: the assignment's id and the extension's. */
+	private UUID[] asgExtension(Fixture f) {
+		UUID assignment = asg(f, "PUBLISHED");
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into assignment_extensions (id, assignment_id, school_id, student_id, due_at, reason_code, set_by) "
+				+ "values (?, ?, ?, ?, now() + interval '20 days', 'OTHER', ?)", id, assignment, f.schoolA(), userOf(STUDENT_A1), userOf(TEACHER_LEAD_A));
+		return new UUID[] { assignment, id };
+	}
+
+	List<Case> assignmentGroupCases() {
+		List<Case> cases = new ArrayList<>();
+		String api = SCHOOLS;
+		Name[] teachers = { TEACHER_LEAD_A, TEACHER_SUBJECT_A };
+		Name[] seeOnly = concat(SCHOOL_A_MANAGERS, new Name[] { STUDENT_A1, GUARDIAN_A1 });
+		Name[] seeAll = concat(teachers, seeOnly);
+		Function<Fixture, String> group = (f) -> {
+			UUID a = asgGroupWork(f);
+			return api + f.schoolA() + "/assignments/" + a + "/groups/" + asgGroup(f, a);
+		};
+
+		// --- groups: whoever reads the assignment reads (only their own part of) the groups; the reviewing teachers form them
+		cases.add(school("GET the groups of an assignment (what the caller may read of them)", HttpMethod.GET, (f) -> {
+			UUID a = asgGroupWork(f);
+			asgGroup(f, a);
+			return api + f.schoolA() + "/assignments/" + a + "/groups";
+		}, null, 200, seeAll));
+		cases.add(school("POST form a group (the reviewing teachers)", HttpMethod.POST,
+				(f) -> api + f.schoolA() + "/assignments/" + asgGroupWork(f) + "/groups", (f) -> Map.of("name", "Matrix team", "memberIds", List.of()), 201,
+				teachers, seeOnly));
+		cases.add(school("PATCH a group", HttpMethod.PATCH, group, (f) -> Map.of("name", "Edited"), 200, teachers, seeOnly));
+		cases.add(school("DELETE a group", HttpMethod.DELETE, group, null, 204, teachers, seeOnly));
+		cases.add(school("GET the history of the groups", HttpMethod.GET,
+				(f) -> api + f.schoolA() + "/assignments/" + asgGroupWork(f) + "/groups/history", null, 200, teachers, seeOnly));
+		cases.add(school("PUT the mark of a group", HttpMethod.PUT, (f) -> group.apply(f) + "/mark", (f) -> Map.of("score", 7), 200, teachers, seeOnly));
+		cases.add(school("DELETE the mark of a group", HttpMethod.DELETE, (f) -> {
+			UUID a = asgGroupWork(f);
+			UUID g = asgGroup(f, a);
+			this.jdbc.update("insert into assignment_group_marks (group_id, assignment_id, school_id, score, marked_by) values (?, ?, ?, 7, ?)", g, a,
+					f.schoolA(), userOf(TEACHER_LEAD_A));
+			return api + f.schoolA() + "/assignments/" + a + "/groups/" + g + "/mark";
+		}, null, 204, teachers, seeOnly));
+
+		// --- extensions: the reviewing teachers only (classmates, students and guardians never read them)
+		cases.add(school("GET the extensions of an assignment", HttpMethod.GET, (f) -> api + f.schoolA() + "/assignments/" + asgExtension(f)[0] + "/extensions",
+				null, 200, teachers, seeOnly));
+		cases.add(school("PUT the extension of a student", HttpMethod.PUT, (f) -> api + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED") + "/extensions",
+				(f) -> Map.of("studentId", userOf(STUDENT_A1), "dueAt", java.time.Instant.now().plus(java.time.Duration.ofDays(20)).toString(), "reasonCode",
+						"OTHER"),
+				200, teachers, seeOnly));
+		cases.add(school("DELETE an extension", HttpMethod.DELETE, (f) -> {
+			UUID[] e = asgExtension(f);
+			return api + f.schoolA() + "/assignments/" + e[0] + "/extensions/" + e[1];
+		}, null, 204, teachers, seeOnly));
+		cases.add(school("GET the history of the extensions", HttpMethod.GET,
+				(f) -> api + f.schoolA() + "/assignments/" + asg(f, "PUBLISHED") + "/extensions/history", null, 200, teachers, seeOnly));
 		return cases;
 	}
 
