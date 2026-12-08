@@ -87,11 +87,15 @@ type `ASSIGNMENT_DEADLINE_CHANGED`; rate-limit buckets `assignment-group`, `assi
     students), members are ACTIVE students of the class that the assignment addresses, one group per student per assignment (also a
     database constraint), at most the school's size, a label of at most 40 characters. Every change is a row of
     `assignment_group_history` (ids and actions only), after a hand-in too; a group with a hand-in is never deleted.
-16. **One shared hand-in per group:** the submission is owned by `group_id` (never a `student_id`). Any member, or a member's
-    guardian, writes it; an edit names the version it was made against; who did what is in `submission_contributions` (shown to
-    reviewers and the group's students, never to guardians). The visibility is the group branch of
-    `AssignmentAudience.submissionReadable` (single reads, lists, media policies): **never add a second rule**. A request may carry
-    `groupId` (an offline hand-in carries the id, never a name); the server's own membership decides, also before a replay.
+16. **One shared hand-in per group:** the submission is owned by `group_id` (never a `student_id`). The members themselves write
+    it; an edit names the version it was made against; who did what is in `submission_contributions` (shown to reviewers and the
+    group's students, never to guardians). A request may carry `groupId` (an offline hand-in carries the id, never a name); the
+    server's own membership decides, also before a replay.
+    **A member's guardian sees the state only** (restrictive default, the owner may widen it): status, dates, late flag, group label
+    and their child's deadline; no text, files, feedback, contributors or marks, and no writing. Two predicates of
+    `AssignmentAudience`, one inside the other: `submissionReadable` (the row and its state: lists, single reads) and
+    `submissionContentReadable` (the work: the media policy, and what the views leave in). **A new field or file of a hand-in is
+    shown only to who passes the content rule; never add a rule elsewhere.**
 17. **Reading groups:** reviewers everything; a student their own group with names; a guardian their own child only; everybody else
     nothing.
 18. **One mark per group, adjustable per member**, for reviewers only; `AssignmentMarks.studentMarks` gives the gradebook link one

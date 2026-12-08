@@ -182,8 +182,9 @@ public class AssignmentQueries {
 			SubmissionRow latest = mine.isEmpty() ? null : mine.getLast();
 			SubmissionView latestView = (latest == null) ? null : this.submissions.view(user, row, latest);
 			// the student's own deadline (their extension or their group's) is the one the view carries for them
-			boolean acceptingForStudent = views.get(i).myDeadlines() != null && views.get(i).myDeadlines().stream()
-				.anyMatch((d) -> d.studentId().equals(studentId) && d.accepting());
+			// a group's work is started by the member themself, never by a guardian
+			boolean acceptingForStudent = (!row.groupWork() || studentId.equals(user.userId())) && views.get(i).myDeadlines() != null
+					&& views.get(i).myDeadlines().stream().anyMatch((d) -> d.studentId().equals(studentId) && d.accepting());
 			entries.add(new StudentAssignmentEntry(views.get(i), latestView, mine.size(), canStartAttempt(row, acceptingForStudent, latest)));
 		}
 		return new CursorPage<>(entries, page.nextCursor());
@@ -252,11 +253,14 @@ public class AssignmentQueries {
 			List<AssignmentDeadlineView> own = mine.get(a.id());
 			boolean accepting = (own != null) ? own.stream().anyMatch(AssignmentDeadlineView::accepting) : accepting(a, now);
 			AssignmentStatus s = a.status();
+			// who may hand in: a child's own deadline must still take work, and in group work only the member themself writes
+			boolean maySubmit = own != null && own.stream()
+				.anyMatch((d) -> d.accepting() && (!a.groupWork() || d.studentId().equals(user.userId())));
 			AssignmentCapabilities caps = new AssignmentCapabilities(reviewer && s != AssignmentStatus.ARCHIVED,
 					reviewer && (s == AssignmentStatus.DRAFT || s == AssignmentStatus.SCHEDULED), reviewer && s == AssignmentStatus.PUBLISHED,
 					reviewer && (s == AssignmentStatus.PUBLISHED || s == AssignmentStatus.CLOSED),
 					reviewer && (s == AssignmentStatus.DRAFT || s == AssignmentStatus.SCHEDULED),
-					reviewer && s != AssignmentStatus.DRAFT && s != AssignmentStatus.SCHEDULED, addressed.contains(a.id()) && accepting);
+					reviewer && s != AssignmentStatus.DRAFT && s != AssignmentStatus.SCHEDULED, maySubmit);
 			String[] n = names.getOrDefault(a.id(), new String[2]);
 			views.add(new AssignmentView(a.id(), a.schoolId(), a.classId(), n[0], a.subjectId(), n[1], a.academicPeriodId(), a.type(),
 					a.title(), a.instructions(), a.submissionTypes().stream().sorted().toList(), a.publishAt(), a.dueAt(), a.allowLate(),

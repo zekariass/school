@@ -64,13 +64,11 @@ class GroupSubmissionTest extends GroupTestSupport {
 		assertThat(groupEdit(p, a, id, p.student2(), "ideas and a drawing", 0, 200).get("version").asInt()).isEqualTo(1);
 		assertThat(code(groupEdit(p, a, id, p.student1(), "stale", 0, 409))).isEqualTo("assignments.submission_changed");
 		assertThat(code(start(p, a, p.student2(), null, "second", "DRAFT", 409))).isEqualTo("assignments.attempt_in_progress");
-		// a guardian helps their own child: recorded as an adult acting for that member
-		groupEdit(p, a, id, p.guardian2(), "ideas, a drawing and a title", 1, 200);
+		// a member's guardian does not write the shared work (they do not read it)
+		groupEdit(p, a, id, p.guardian2(), "from a parent", 1, 403);
 		JsonNode mine = get(sub(p, a, id), p.student1());
-		assertThat(mine.get("textContent").asString()).isEqualTo("ideas, a drawing and a title");
-		assertThat(contributions(mine)).containsExactly("CREATE:" + p.s1() + ":false", "EDIT:" + p.s2() + ":false", "EDIT:" + p.s2() + ":true");
-		// a guardian never sees the contributions (they would name the other members)
-		assertThat(absent(get(sub(p, a, id), p.guardian1()), "contributions")).isTrue();
+		assertThat(mine.get("textContent").asString()).isEqualTo("ideas and a drawing");
+		assertThat(contributions(mine)).containsExactly("CREATE:" + p.s1() + ":false", "EDIT:" + p.s2() + ":false");
 		assertThat(statusOf(HttpMethod.PATCH, sub(p, a, id), lonerGuardian, body("textContent", "x", "expectedVersion", 2))).isEqualTo(404);
 		assertThat(statusOf(HttpMethod.PATCH, sub(p, a, id), p.student3(), body("textContent", "x", "expectedVersion", 2))).isEqualTo(404);
 
@@ -80,7 +78,7 @@ class GroupSubmissionTest extends GroupTestSupport {
 		assertThat(handedIn.get("submittedByRole").asString()).isEqualTo("STUDENT");
 		assertThat(status(call(HttpMethod.POST, sub(p, a, id) + "/submit", p.student1(), null, 200))).isEqualTo("SUBMITTED");
 		JsonNode seen = get(sub(p, a, id), p.lead());
-		assertThat(contributions(seen)).hasSize(4).last().isEqualTo("SUBMIT:" + p.s2() + ":false");
+		assertThat(contributions(seen)).hasSize(3).last().isEqualTo("SUBMIT:" + p.s2() + ":false");
 		assertThat(seen.get("contributions").findValuesAsString("displayName")).contains("Abel", "Bethlehem");
 		for (Persona blind : List.of(p.assistant(), p.admin(), p.mathsTeacher(), p.student3(), loner, lonerGuardian)) {
 			assertThat(statusOf(HttpMethod.GET, sub(p, a, id), blind, null)).as(blind.name()).isEqualTo(404);
@@ -122,6 +120,76 @@ class GroupSubmissionTest extends GroupTestSupport {
 			.isEqualTo("assignments.group_assignment");
 	}
 
+	/** The state of a group's hand-in without any of its work. */
+	private void assertStateOnly(JsonNode view, String status) {
+		assertThat(status(view)).isEqualTo(status);
+		assertThat(view.get("groupName").asString()).isEqualTo("Team 1");
+		assertThat(absent(view, "textContent")).as("text").isTrue();
+		assertThat(absent(view, "feedback")).as("feedback").isTrue();
+		assertThat(absent(view, "contributions")).as("contributions").isTrue();
+		assertThat(view.get("files")).as("files").isEmpty();
+		assertThat(view.get("capabilities").get("canEdit").asBoolean()).isFalse();
+		assertThat(view.get("capabilities").get("canSubmit").asBoolean()).isFalse();
+		assertNoName(view, "SHARED-WORDS", "SHARED-FEEDBACK", "Bethlehem");
+	}
+
+	private JsonNode entry(Pf p, UUID assignment, Persona who, UUID student) throws Exception {
+		return get(p.api() + "/students/" + student + "/assignments", who).get("items")
+			.valueStream()
+			.filter((e) -> e.get("assignment").get("id").asString().equals(assignment.toString()))
+			.findFirst()
+			.orElseThrow();
+	}
+
+	@Test
+	void aMembersGuardianSeesWhereTheSharedWorkStandsAndNothingInIt() throws Exception {
+		Pf p = fixture("gs-guardian");
+		UUID a = groupAssignment(p, "maxAttempts", 2);
+		group(p, a, "Team 1", p.s1(), p.s2());
+		// before anything is started the guardian can neither start nor is offered to
+		assertThat(code(start(p, a, p.guardian1(), p.s1(), "by a parent", "DRAFT", 403))).isEqualTo("assignments.not_allowed");
+		assertThat(get(one(p, a), p.guardian1()).get("capabilities").get("canSubmit").asBoolean()).isFalse();
+		assertThat(get(one(p, a), p.student1()).get("capabilities").get("canSubmit").asBoolean()).isTrue();
+		assertThat(entry(p, a, p.guardian1(), p.s1()).get("canStartAttempt").asBoolean()).isFalse();
+		assertThat(entry(p, a, p.student1(), p.s1()).get("canStartAttempt").asBoolean()).isTrue();
+
+		UUID photo = submissionPhoto(p.student2(), p.schoolId());
+		UUID id = id(call(HttpMethod.POST, submissions(p, a), p.student2(),
+				body("clientOpId", newId(), "textContent", "SHARED-WORDS of the team", "mediaIds", List.of(photo), "mode", "DRAFT"), 201));
+		assertStateOnly(get(sub(p, a, id), p.guardian1()), "DRAFT");
+		assertThat(code(call(HttpMethod.POST, sub(p, a, id) + "/submit", p.guardian1(), null, 403))).isEqualTo("assignments.not_allowed");
+		call(HttpMethod.POST, sub(p, a, id) + "/submit", p.student1(), null, 200);
+		review(p, a, id, p.lead(), "RETURN", "SHARED-FEEDBACK for the team", 200);
+
+		// every way to the hand-in gives the guardian the state, the dates and the late flag only
+		JsonNode one = get(sub(p, a, id), p.guardian1());
+		assertStateOnly(one, "RETURNED");
+		assertThat(one.get("late").asBoolean()).isFalse();
+		assertThat(one.get("submittedAt").asString()).isNotBlank();
+		assertThat(one.get("returnedAt").asString()).isNotBlank();
+		assertStateOnly(get(one(p, a) + "/students/" + p.s1() + "/submissions", p.guardian1()).get(0), "RETURNED");
+		assertStateOnly(entry(p, a, p.guardian1(), p.s1()).get("latest"), "RETURNED");
+		JsonNode groups = get(groupsUrl(p, a), p.guardian1());
+		assertThat(groups.get(0).get("handInStatus").asString()).isEqualTo("RETURNED");
+		assertNoName(groups, "Bethlehem", p.s2().toString());
+		assertThat(get(one(p, a), p.guardian1()).get("myDeadlines")).hasSize(1);
+		assertThat(mediaUrlStatus(p.guardian1(), photo)).isEqualTo(404);
+		assertThat(mediaUrlStatus(p.guardian2(), photo)).isEqualTo(404);
+
+		// the member and the teacher read everything, as before
+		for (Persona full : List.of(p.student1(), p.student2(), p.lead())) {
+			JsonNode view = get(sub(p, a, id), full);
+			assertThat(view.get("textContent").asString()).as(full.name()).isEqualTo("SHARED-WORDS of the team");
+			assertThat(view.get("feedback").asString()).isEqualTo("SHARED-FEEDBACK for the team");
+			assertThat(view.get("files")).hasSize(1);
+			assertThat(mediaUrlStatus(full, photo)).isEqualTo(200);
+		}
+		// an assignment for individuals is as it was: the guardian reads and hands in their child's work
+		UUID solo = assignment(p);
+		JsonNode own = start(p, solo, p.guardian1(), p.s1(), "helped by a parent", "SUBMIT", 201);
+		assertThat(get(sub(p, solo, id(own)), p.guardian1()).get("textContent").asString()).isEqualTo("helped by a parent");
+	}
+
 	@Test
 	void anOfflineHandInIsRepeatedSafelyAndNamesItsGroupById() throws Exception {
 		Pf p = fixture("gs-op");
@@ -155,11 +223,16 @@ class GroupSubmissionTest extends GroupTestSupport {
 		UUID first = id(call(HttpMethod.POST, submissions(p, a), p.student1(),
 				body("clientOpId", newId(), "mediaIds", List.of(photo), "mode", "DRAFT"), 201));
 		assertThat(mediaUrlStatus(p.student2(), photo)).isEqualTo(200);
-		assertThat(mediaUrlStatus(p.guardian2(), photo)).isEqualTo(200);
+		// no guardian of a member opens the group's files, not even of the member who uploaded them
+		assertThat(mediaUrlStatus(p.guardian1(), photo)).isEqualTo(404);
+		assertThat(mediaUrlStatus(p.guardian2(), photo)).isEqualTo(404);
 		assertThat(mediaUrlStatus(p.lead(), photo)).isEqualTo(404); // a draft is the group's
 		assertThat(mediaUrlStatus(p.student3(), photo)).isEqualTo(404);
 		call(HttpMethod.POST, sub(p, a, first) + "/submit", p.student2(), null, 200);
 		assertThat(mediaUrlStatus(p.lead(), photo)).isEqualTo(200);
+		assertThat(mediaUrlStatus(p.student1(), photo)).isEqualTo(200);
+		assertThat(mediaUrlStatus(p.guardian1(), photo)).isEqualTo(404);
+		assertThat(mediaUrlStatus(p.guardian2(), photo)).isEqualTo(404);
 		assertThat(mediaUrlStatus(p.student3(), photo)).isEqualTo(404);
 		assertThat(mediaUrlStatus(p.assistant(), photo)).isEqualTo(404);
 

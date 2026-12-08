@@ -37,8 +37,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Reading submissions, always through {@link AssignmentAudience#submissionReadable}: the student and their guardians (every attempt,
- * a DRAFT too), the members of a group and their guardians (the group's shared hand-in), and the assignment's reviewers once an
- * attempt is no longer a DRAFT. A teacher's roster shows each addressed student's latest attempt that is not a DRAFT (in a group
+ * a DRAFT too), the members of a group (the group's shared hand-in; a member's guardian sees its state only, without text, files,
+ * feedback or contributors), and the assignment's reviewers once an attempt is no longer a DRAFT. A teacher's roster shows each addressed student's latest attempt that is not a DRAFT (in a group
  * assignment: their group's), or NOT_STARTED.
  */
 @Component
@@ -313,8 +313,11 @@ class SubmissionQueries {
 					rel = relations.computeIfAbsent(s.studentId(), (id) -> this.access.relationTo(user, s.schoolId(), id));
 				}
 			}
+			// A group's shared work (text, files, feedback, who contributed) is for its members and, once handed in, the reviewers.
+			// Anybody else who sees the row (a member's guardian) gets its state only. The restrictive default: closed unless named here.
+			boolean content = s.groupId() == null || rel == Relation.SELF || (reviewer && s.status() != SubmissionStatus.DRAFT);
 			boolean writer = false;
-			if (rel != Relation.NONE && s.status() == SubmissionStatus.DRAFT) {
+			if (rel != Relation.NONE && (s.groupId() == null || rel == Relation.SELF) && s.status() == SubmissionStatus.DRAFT) {
 				EffectiveDeadlines.Deadline deadline = (s.groupId() != null) ? this.deadlines.ofGroup(a.id(), s.groupId())
 						: this.deadlines.of(a.id(), s.studentId());
 				writer = EffectiveDeadlines.accepting(a, deadline, now);
@@ -333,7 +336,7 @@ class SubmissionQueries {
 				}
 			}
 			List<SubmissionContributorView> contributors = null;
-			if (s.groupId() != null && (reviewer || rel == Relation.SELF)) {
+			if (s.groupId() != null && content) {
 				contributors = new ArrayList<>();
 				for (Contribution c : contributions.getOrDefault(s.id(), List.of())) {
 					SchoolPeople.PersonCard card = cards.get(c.studentId());
@@ -342,9 +345,9 @@ class SubmissionQueries {
 				}
 			}
 			views.add(new SubmissionView(s.id(), s.assignmentId(), s.studentId(), s.groupId(),
-					(s.groupId() == null) ? null : groupNames.get(s.groupId()), s.attemptNumber(), s.status(), s.late(), s.textContent(),
-					submittedBy, role, s.submittedAt(), s.returnedAt(), s.feedback(), s.createdAt(), fileViews.getOrDefault(s.id(), List.of()),
-					caps, s.version(), contributors));
+					(s.groupId() == null) ? null : groupNames.get(s.groupId()), s.attemptNumber(), s.status(), s.late(),
+					content ? s.textContent() : null, submittedBy, role, s.submittedAt(), s.returnedAt(), content ? s.feedback() : null,
+					s.createdAt(), content ? fileViews.getOrDefault(s.id(), List.of()) : List.of(), caps, s.version(), contributors));
 		}
 		return views;
 	}

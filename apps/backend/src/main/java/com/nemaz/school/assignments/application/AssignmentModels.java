@@ -173,7 +173,7 @@ public final class AssignmentModels {
 			@NotNull AssignmentCapabilities capabilities) {
 	}
 
-	@Schema(description = "One attempt of a student. Feedback is shown to the student, their guardians and the class's reviewing teachers; a DRAFT only to the student and their guardians")
+	@Schema(description = "One attempt of a student. Feedback is shown to the student, their guardians and the class's reviewing teachers; a DRAFT only to the student and their guardians. For a group's shared hand-in the guardian of a member gets its state only (status, dates, late): textContent, feedback and contributions are absent and files is empty")
 	public record SubmissionView(@NotNull UUID id, @NotNull UUID assignmentId, @Schema(description = "The student who owns the attempt; null for the shared hand-in of a group (see groupId)") UUID studentId,
 			@Schema(description = "The group that owns the attempt (group assignments)") UUID groupId, @Schema(description = "The group's label") String groupName,
 			int attemptNumber,

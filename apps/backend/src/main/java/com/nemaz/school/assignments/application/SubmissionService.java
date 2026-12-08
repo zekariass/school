@@ -104,6 +104,10 @@ public class SubmissionService {
 		if (relation == Relation.NONE || !this.access.addressedTo(a.id(), student)) {
 			throw ApiException.forbidden("assignments.not_allowed");
 		}
+		// a group's shared work is written by its members themselves: a guardian does not read it, so does not write it either
+		if (a.groupWork() && relation != Relation.SELF) {
+			throw ApiException.forbidden("assignments.not_allowed");
+		}
 		if (!this.access.schoolActive(schoolId)) {
 			throw ApiException.forbidden("assignments.school_inactive");
 		}
@@ -443,13 +447,13 @@ public class SubmissionService {
 	}
 
 	/**
-	 * Who may write the attempt: the student themself or their guardian, and for a group's hand-in a member or a guardian of a
-	 * member (a teacher who can read it, a classmate, the guardian of a person outside the group may not).
+	 * Who may write the attempt: the student themself or their guardian, and for a group's hand-in a member only (a guardian, who
+	 * does not read the shared work, a teacher who can read it and a classmate may not).
 	 */
 	private Acting requireWriter(CurrentUser user, SubmissionRow s) {
 		Acting acting = (s.groupId() != null) ? this.access.actingFor(user, s.schoolId(), s.groupId()).orElse(null)
 				: new Acting(s.studentId(), this.access.relationTo(user, s.schoolId(), s.studentId()));
-		if (acting == null || acting.relation() == Relation.NONE) {
+		if (acting == null || acting.relation() == Relation.NONE || (s.groupId() != null && acting.relation() != Relation.SELF)) {
 			throw ApiException.forbidden("assignments.not_allowed");
 		}
 		return acting;

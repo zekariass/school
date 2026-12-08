@@ -30,9 +30,10 @@ import org.springframework.stereotype.Component;
  * <b>reviewers</b> once it is no longer a DRAFT. <b>Never to classmates, never to other teachers or managers</b> (children's work).
  *
  * <p>
- * <b>A group's shared hand-in</b> (a submission with {@code group_id}, M17c) is visible to the group's current members (ACTIVE in the
- * class and the school) and their guardians under the same link rule, and to the reviewers once it is no longer a DRAFT; a student
- * who was taken out of the group, or who is only a classmate, sees nothing.
+ * <b>A group's shared hand-in</b> (a submission with {@code group_id}, M17c): the work (text, files, feedback) is for the group's
+ * current members (ACTIVE in the class and the school) and, once it is no longer a DRAFT, the reviewers. A member's guardian (same
+ * link rule) sees only that it exists and where it stands ({@link #submissionReadable} against
+ * {@link #submissionContentReadable}); a student who was taken out of the group, or who is only a classmate, sees nothing.
  */
 @Component
 class AssignmentAudience {
@@ -91,10 +92,24 @@ class AssignmentAudience {
 	}
 
 	/**
-	 * May the user see the submission (rows {@code s}) of the assignment (rows {@code a}, joined by the caller): the student and their
-	 * guardians, or a reviewer once it is no longer a DRAFT.
+	 * May the user see that the submission (rows {@code s}) of the assignment (rows {@code a}, joined by the caller) exists and where it
+	 * stands: whoever may read its content, and the guardian of a member of a group's shared hand-in, who sees the state only (the
+	 * views strip the work: see {@link #submissionContentReadable}). Use it for rows and states, never for the work itself.
 	 */
 	SqlFragment submissionReadable(CurrentUser user, String a, String s) {
+		SqlFragment content = submissionContentReadable(user, a, s);
+		String guardianOfMember = groupBranch(a, s, "exists (select 1 from student_guardians au_gg where au_gg.guardian_id = :au_user"
+				+ " and au_gg.student_id = au_gm.student_id and au_gg.status = 'ACTIVE' and not au_gg.custody_restricted"
+				+ " and au_gg.can_view_academics)");
+		return new SqlFragment("(" + content.sql() + " or " + guardianOfMember + ")", content.params());
+	}
+
+	/**
+	 * May the user read the work of the submission (text, files, feedback): the student and their guardians for their own work, the
+	 * current members themselves for a group's shared hand-in (never a member's guardian: it carries other children's words and
+	 * pictures), and a reviewer once it is no longer a DRAFT. The media policy of the files asks this one.
+	 */
+	SqlFragment submissionContentReadable(CurrentUser user, String a, String s) {
 		SqlFragment reviewers = reviewers(user, a);
 		String own = "(" + live(a) + " and " + schoolActive(a) + " and exists (select 1 from class_students au_sc2 join school_students au_ss2"
 				+ " on au_ss2.student_id = au_sc2.student_id and au_ss2.school_id = " + s + ".school_id and au_ss2.status = 'ACTIVE'"
@@ -102,16 +117,21 @@ class AssignmentAudience {
 				+ " and (" + s + ".student_id = :au_user or exists (select 1 from student_guardians au_sg where au_sg.guardian_id = :au_user"
 				+ " and au_sg.student_id = " + s + ".student_id and au_sg.status = 'ACTIVE' and not au_sg.custody_restricted"
 				+ " and au_sg.can_view_academics)))";
-		// the shared hand-in of a group: its current members (ACTIVE in the class and the school) and their guardians, same link rule
-		String group = "(" + live(a) + " and " + schoolActive(a) + " and " + s + ".group_id is not null and exists (select 1 from assignment_group_members au_gm"
+		// the shared hand-in of a group: its current members themselves
+		String member = groupBranch(a, s, "au_gm.student_id = :au_user");
+		return new SqlFragment("(" + own + " or " + member + " or (" + s + ".status <> 'DRAFT' and " + reviewers.sql() + "))", reviewers.params());
+	}
+
+	/**
+	 * A group's shared hand-in (rows {@code s}) with a current, addressed member (ACTIVE in the class and the school) who satisfies
+	 * {@code who} (a condition on {@code au_gm}), while the assignment is live and the school ACTIVE.
+	 */
+	private static String groupBranch(String a, String s, String who) {
+		return "(" + live(a) + " and " + schoolActive(a) + " and " + s + ".group_id is not null and exists (select 1 from assignment_group_members au_gm"
 				+ " join class_students au_gc on au_gc.class_id = " + a + ".class_id and au_gc.student_id = au_gm.student_id and au_gc.status = 'ACTIVE'"
 				+ " join school_students au_gs on au_gs.student_id = au_gm.student_id and au_gs.school_id = " + s + ".school_id and au_gs.status = 'ACTIVE'"
 				+ " where au_gm.group_id = " + s + ".group_id and (" + a + ".assigned_to_all or exists (select 1 from assignment_targets au_gtt"
-				+ " where au_gtt.assignment_id = " + a + ".id and au_gtt.student_id = au_gm.student_id))"
-				+ " and (au_gm.student_id = :au_user or exists (select 1 from student_guardians au_gg"
-				+ " where au_gg.guardian_id = :au_user and au_gg.student_id = au_gm.student_id and au_gg.status = 'ACTIVE'"
-				+ " and not au_gg.custody_restricted and au_gg.can_view_academics))))";
-		return new SqlFragment("(" + own + " or " + group + " or (" + s + ".status <> 'DRAFT' and " + reviewers.sql() + "))", reviewers.params());
+				+ " where au_gtt.assignment_id = " + a + ".id and au_gtt.student_id = au_gm.student_id)) and " + who + "))";
 	}
 
 	/**
