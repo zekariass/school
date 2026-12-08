@@ -16,6 +16,9 @@ import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.pagination.Cursors;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
+import com.nemaz.school.fees.application.FeeCreditModels.CreditReturnMethod;
+import com.nemaz.school.fees.application.FeeCreditModels.GuardianCreditEntry;
+import com.nemaz.school.fees.application.FeeCreditModels.GuardianCreditView;
 import com.nemaz.school.fees.application.FeePaymentModels.CreditBalance;
 import com.nemaz.school.fees.application.FeePaymentModels.CreditEntry;
 import com.nemaz.school.fees.application.FeePaymentModels.CreditKind;
@@ -117,25 +120,38 @@ public class ReceiptService {
 			.orElseThrow(() -> ApiException.notFound("fee.receipt_not_found"));
 	}
 
-	/** A student's credit at the school: the balance per currency and the latest 100 movements. */
+	/**
+	 * A student's credit at the school: the balance per currency (with what pending applications and returns hold, and what is free
+	 * for a new one) and the latest 100 movements.
+	 */
 	public CreditView credit(CurrentUser user, UUID schoolId, UUID studentId) {
 		this.access.requireRead(user, schoolId);
 		this.access.requireSchoolStudent(schoolId, studentId);
 		List<CreditBalance> balances = this.jdbc.sql("""
-				select currency_code, sum(amount_minor) as balance from student_fee_credits
-				where school_id = :s and student_id = :st group by currency_code order by currency_code""")
+				select b.currency_code, b.balance,
+				       (select coalesce(sum(a.amount_minor), 0) from fee_credit_applications a
+				        where a.school_id = :s and a.student_id = :st and a.currency_code = b.currency_code and a.status = 'PENDING')
+				     + (select coalesce(sum(r.amount_minor), 0) from fee_credit_returns r
+				        where r.school_id = :s and r.student_id = :st and r.currency_code = b.currency_code and r.status = 'PENDING') as pending
+				from (select currency_code, sum(amount_minor) as balance from student_fee_credits
+				      where school_id = :s and student_id = :st group by currency_code) b
+				order by b.currency_code""")
 			.param("s", schoolId)
 			.param("st", studentId)
-			.query((rs, i) -> new CreditBalance(rs.getString("currency_code").trim(), rs.getLong("balance")))
+			.query((rs, i) -> new CreditBalance(rs.getString("currency_code").trim(), rs.getLong("balance"), rs.getLong("pending"),
+					Math.max(0, rs.getLong("balance") - rs.getLong("pending"))))
 			.list();
 		List<CreditEntry> entries = this.jdbc.sql("""
-				select id, kind, amount_minor, currency_code, payment_id, manual_payment_id, created_at from student_fee_credits
-				where school_id = :s and student_id = :st order by id desc limit 100""")
+				select c.id, c.kind, c.amount_minor, c.currency_code, c.payment_id, c.manual_payment_id, c.created_at, c.credit_application_id,
+				       c.credit_return_id, c.reverses_id, a.invoice_id
+				from student_fee_credits c left join fee_credit_applications a on a.id = c.credit_application_id
+				where c.school_id = :s and c.student_id = :st order by c.id desc limit 100""")
 			.param("s", schoolId)
 			.param("st", studentId)
 			.query((rs, i) -> new CreditEntry(Rows.uuid(rs, "id"), CreditKind.valueOf(rs.getString("kind")), rs.getLong("amount_minor"),
 					rs.getString("currency_code").trim(), Rows.uuid(rs, "payment_id"), Rows.uuid(rs, "manual_payment_id"),
-					Rows.instant(rs, "created_at")))
+					Rows.instant(rs, "created_at"), Rows.uuid(rs, "credit_application_id"), Rows.uuid(rs, "credit_return_id"),
+					Rows.uuid(rs, "reverses_id"), Rows.uuid(rs, "invoice_id")))
 			.list();
 		return new CreditView(studentId, balances, entries);
 	}
@@ -201,6 +217,63 @@ public class ReceiptService {
 			.param("id", receiptId)
 			.query(this::guardian)
 			.single();
+	}
+
+	/**
+	 * The credit of the caller's children (D47): per child, school and currency where the child's credit ever moved, the balance and
+	 * the latest 100 movements, optionally of one child. Only through an ACTIVE, not custody-restricted link with {@code can_view_fees}
+	 * (read now) and only for schools that have the feature; everybody else gets an empty list. Pending requests are not shown, and
+	 * no staff, reference or reason ever is.
+	 */
+	public List<GuardianCreditView> myCredits(CurrentUser user, UUID studentId) {
+		Set<UUID> students = new HashSet<>();
+		grants(user).forEach((student, grant) -> {
+			if (grant.allows(GuardianPermission.VIEW_FEES) && (studentId == null || studentId.equals(student))) {
+				students.add(student);
+			}
+		});
+		if (students.isEmpty()) {
+			return List.of();
+		}
+		record Account(UUID studentId, String studentName, UUID schoolId, String schoolName, String currency, long balance) {
+		}
+		List<Account> accounts = this.jdbc.sql("""
+				select c.student_id, u.display_name, c.school_id, s.name as school_name, c.currency_code, sum(c.amount_minor) as balance
+				from student_fee_credits c join users u on u.id = c.student_id join schools s on s.id = c.school_id
+				where c.student_id in (:students)
+				group by c.student_id, u.display_name, c.school_id, s.name, c.currency_code
+				order by u.display_name, c.student_id, s.name, c.school_id, c.currency_code""")
+			.param("students", students)
+			.query((rs, i) -> new Account(Rows.uuid(rs, "student_id"), rs.getString("display_name"), Rows.uuid(rs, "school_id"),
+					rs.getString("school_name"), rs.getString("currency_code").trim(), rs.getLong("balance")))
+			.list();
+		List<GuardianCreditView> result = new ArrayList<>();
+		for (Account a : accounts) {
+			if (!this.settings.featureEnabled(a.schoolId())) {
+				continue;
+			}
+			List<GuardianCreditEntry> entries = this.jdbc.sql("""
+					select c.id, c.kind, c.amount_minor, c.created_at, c.reverses_id, a.invoice_id, i.invoice_number, r.method, r.returned_on
+					from student_fee_credits c
+					left join fee_credit_applications a on a.id = c.credit_application_id
+					left join invoices i on i.id = a.invoice_id
+					left join fee_credit_returns r on r.id = c.credit_return_id
+					where c.school_id = :s and c.student_id = :st and c.currency_code = :c
+					order by c.id desc limit 100""")
+				.param("s", a.schoolId())
+				.param("st", a.studentId())
+				.param("c", a.currency())
+				.query((rs, i) -> {
+					String method = rs.getString("method");
+					return new GuardianCreditEntry(Rows.uuid(rs, "id"), CreditKind.valueOf(rs.getString("kind")), rs.getLong("amount_minor"),
+							Rows.instant(rs, "created_at"), Rows.uuid(rs, "invoice_id"), rs.getString("invoice_number"),
+							(method != null) ? CreditReturnMethod.valueOf(method) : null, Rows.date(rs, "returned_on"),
+							Rows.uuid(rs, "reverses_id"));
+				})
+				.list();
+			result.add(new GuardianCreditView(a.studentId(), a.studentName(), a.schoolId(), a.schoolName(), a.currency(), a.balance(), entries));
+		}
+		return result;
 	}
 
 	/** The caller's ACTIVE, not custody-restricted links (read now). */
