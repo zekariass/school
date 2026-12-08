@@ -8,6 +8,7 @@ import { useTranslations } from 'use-intl';
 import { ReportSheet } from '@/components/moderation/report-sheet';
 import { CommentsSection } from '@/components/portfolio/comments-section';
 import { ConsentPanel } from '@/components/portfolio/consent-panels';
+import { FeedbackSection } from '@/components/portfolio/feedback-section';
 import { HistorySection } from '@/components/portfolio/history-section';
 import { MediaGallery } from '@/components/portfolio/media-gallery';
 import { NeedsConnection } from '@/components/portfolio/needs-connection';
@@ -149,7 +150,7 @@ function ItemView({ item }: { item: PortfolioItem }) {
           <Text variant="caption">{[t(ITEM_TYPE_LABEL[item.itemType]), date].filter(Boolean).join(' · ')}</Text>
           <View style={{ flexDirection: 'row', gap: spacing[2], alignItems: 'center', flexWrap: 'wrap' }}>
             <StatusBadge status={item.status} />
-            {item.featured ? <Text variant="caption">{t('mobile.portfolio.featured')}</Text> : null}
+            {item.featured ? <Text variant="caption">{item.featuredScope === 'SCHOOL' ? t('mobile.portfolio.featuredSchool') : t('mobile.portfolio.featured')}</Text> : null}
           </View>
           <Text variant="caption">{t(STATUS_HINT[item.status])}</Text>
           <Text variant="caption">{t('mobile.portfolio.item.audience', { audience: t(VISIBILITY_LABEL[item.effectiveVisibility]) })}</Text>
@@ -237,6 +238,8 @@ function ItemView({ item }: { item: PortfolioItem }) {
             />
           ) : null}
         </View>
+
+        {(item.feedbackCount ?? 0) > 0 ? <FeedbackSection schoolId={item.schoolId} itemId={item.id} /> : null}
 
         {showComments ? <CommentsSection item={item} /> : null}
 

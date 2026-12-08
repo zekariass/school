@@ -32,6 +32,8 @@ const FEED_POST = new RegExp(`^/feed/posts/(${UUID})$`);
 const FEED_STORY = new RegExp(`^/feed/stories/(${UUID})$`);
 /** A portfolio item (PORTFOLIO_SUBMITTED, PORTFOLIO_REVIEWED, PORTFOLIO_NEW_ITEM, PORTFOLIO_COMMENT): `/portfolio/items/{id}`. */
 const PORTFOLIO_ITEM = new RegExp(`^/portfolio/items/(${UUID})$`);
+/** A portfolio collection (PORTFOLIO_COLLECTION_SUBMITTED, _REVIEWED): `/portfolio/collections/{id}`. */
+const PORTFOLIO_COLLECTION = new RegExp(`^/portfolio/collections/(${UUID})$`);
 /** An assignment (NEW_ASSIGNMENT, ASSIGNMENT_RETURNED, ASSIGNMENT_DUE_SOON): `/assignments/{id}`. */
 const ASSIGNMENT = new RegExp(`^/assignments/(${UUID})$`);
 /** A fee invoice (INVOICE_ISSUED, INVOICE_DUE, INVOICE_OVERDUE): `/fees/invoices/{id}`; a receipt (FEE_PAYMENT_RECEIVED, FEE_RECEIPT_ISSUED): `/fees/receipts/{id}`. The id alone: no school, no amount. */
@@ -79,6 +81,8 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
     // the API (404 for anybody who may not see it), so no id is trusted here and nothing about the item is put in the route.
     return `/portfolio/item/${item[1]}${queryOf([['schoolId', idFrom(data, 'schoolId')]])}`;
   }
+  const collection = PORTFOLIO_COLLECTION.exec(trimmed);
+  if (collection) return homeRoute ? `/portfolio/collection/${collection[1]}${queryOf([['schoolId', idFrom(data, 'schoolId')]])}` : null;
   const assignment = ASSIGNMENT.exec(trimmed);
   if (assignment) {
     if (!homeRoute) return null;

@@ -427,6 +427,8 @@ class AuthorizationMatrixTest {
 		cases.addAll(rolloverCases());
 		// t3 fees (M31b)
 		cases.addAll(feePaymentCases());
+		// t3 fees (M31b follow-up, D47): a credit in use
+		cases.addAll(feeCreditCases());
 		return cases;
 	}
 
@@ -5227,6 +5229,123 @@ class AuthorizationMatrixTest {
 		return cases;
 	}
 
+	/**
+	 * A fresh student of school A with 5,000 of credit (cash above what was open, verified by somebody who is none of the personas),
+	 * as the ledger writes it.
+	 */
+	private UUID feeCreditStudent(Fixture f) {
+		UUID invoice = feeInvoiceFor(f, null, 1000);
+		UUID student = this.jdbc.queryForObject("select student_id from invoices where id = ?", UUID.class, invoice);
+		UUID manual = Ids.newId();
+		this.jdbc.update("insert into manual_payments (id, school_id, student_id, method, amount_minor, currency_code, received_on, recorded_by, "
+				+ "recorded_at, allow_credit, status, verified_by, verified_at, verification_mode) select ?, school_id, student_id, 'CASH', 5000, "
+				+ "currency_code, current_date, ?, now(), true, 'VERIFIED', ?, now(), 'SECOND_PERSON' from invoices where id = ?", manual,
+				this.personas.newUser("matrix-credit-recorder").userId(), this.personas.newUser("matrix-credit-verifier").userId(), invoice);
+		this.jdbc.update("insert into student_fee_credits (id, school_id, student_id, currency_code, amount_minor, kind, manual_payment_id, "
+				+ "created_at) select ?, school_id, student_id, currency_code, 5000, 'OVERPAYMENT', id, now() from manual_payments where id = ?",
+				Ids.newId(), manual);
+		return student;
+	}
+
+	/** A use of a fresh student's credit on a new invoice of school A, requested by somebody who is none of the personas. */
+	private UUID feeCreditApplication(Fixture f, String status) {
+		UUID student = feeCreditStudent(f);
+		UUID invoice = feeInvoiceFor(f, student, 10000);
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into fee_credit_applications (id, school_id, student_id, invoice_id, amount_minor, currency_code, requested_by, "
+				+ "requested_at) select ?, school_id, student_id, id, 2000, currency_code, ?, now() from invoices where id = ?", id,
+				this.personas.newUser("matrix-credit-requester").userId(), invoice);
+		if (status.equals("APPLIED")) {
+			this.jdbc.update("update fee_credit_applications set status = 'APPLIED', approved_by = ?, approved_at = now(), "
+					+ "approval_mode = 'SECOND_PERSON' where id = ?", this.personas.newUser("matrix-credit-approver").userId(), id);
+			this.jdbc.update("insert into payment_allocations (id, school_id, credit_application_id, invoice_id, amount_minor, allocated_at) "
+					+ "select ?, school_id, id, invoice_id, amount_minor, now() from fee_credit_applications where id = ?", Ids.newId(), id);
+			this.jdbc.update("insert into student_fee_credits (id, school_id, student_id, currency_code, amount_minor, kind, credit_application_id, "
+					+ "created_at) select ?, school_id, student_id, currency_code, -amount_minor, 'APPLIED', id, now() from fee_credit_applications "
+					+ "where id = ?", Ids.newId(), id);
+			this.jdbc.update("update invoices set amount_paid_minor = 2000, status = 'PARTIALLY_PAID' where id = ?", invoice);
+		}
+		return id;
+	}
+
+	/** A cash return of a fresh student's credit, recorded by somebody who is none of the personas. */
+	private UUID feeCreditReturn(Fixture f, String status) {
+		UUID student = feeCreditStudent(f);
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into fee_credit_returns (id, school_id, student_id, method, amount_minor, currency_code, returned_on, recorded_by, "
+				+ "recorded_at) select ?, school_id, student_id, 'CASH', 1000, currency_code, current_date, ?, now() from student_fee_credits "
+				+ "where student_id = ? limit 1", id, this.personas.newUser("matrix-credit-return-recorder").userId(), student);
+		if (status.equals("VERIFIED")) {
+			this.jdbc.update("update fee_credit_returns set status = 'VERIFIED', verified_by = ?, verified_at = now(), "
+					+ "verification_mode = 'SECOND_PERSON' where id = ?", this.personas.newUser("matrix-credit-return-verifier").userId(), id);
+			this.jdbc.update("insert into student_fee_credits (id, school_id, student_id, currency_code, amount_minor, kind, credit_return_id, "
+					+ "created_at) select ?, school_id, student_id, currency_code, -amount_minor, 'RETURNED', id, now() from fee_credit_returns "
+					+ "where id = ?", Ids.newId(), id);
+		}
+		return id;
+	}
+
+	List<Case> feeCreditCases() {
+		List<Case> cases = new ArrayList<>();
+		// the same split as the manual payments: among the personas only the platform administrator holds school.fees.record, .verify
+		// and .void (and is never the maker of the fixtures, so always a second person); the other administrators of school A read
+		// (school.fees.read) but move no money (403), and so may not the campus administrator, teachers and students (403); everybody
+		// else finds no school (404)
+		Name[] money = { PLATFORM_ADMIN };
+		Name[] readers = SCHOOL_A_MANAGERS;
+		Name[] noMoney = concat(new Name[] { COUNTRY_ADMIN_ET, ORG_ADMIN, SCHOOL_ADMIN_A }, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		Name[] visible = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		java.util.function.Function<Fixture, String> base = (f) -> SCHOOLS + f.schoolA() + "/fees";
+		String today = java.time.LocalDate.now().minusDays(1).toString();
+
+		cases.add(school("GET fee credit applications", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return base.apply(f) + "/credit-applications";
+		}, null, 200, readers, visible));
+		cases.add(school("POST request a use of a student's fee credit", HttpMethod.POST, (f) -> {
+			ensureFees(f);
+			return base.apply(f) + "/credit-applications";
+		}, (f) -> {
+			UUID student = feeCreditStudent(f);
+			return Map.of("studentId", student, "invoiceId", feeInvoiceFor(f, student, 10000), "amountMinor", 1000);
+		}, 201, money, noMoney));
+		cases.add(school("GET a fee credit application", HttpMethod.GET,
+				(f) -> base.apply(f) + "/credit-applications/" + feeCreditApplication(f, "PENDING"), null, 200, readers, visible));
+		cases.add(school("POST approve a fee credit application (a second person)", HttpMethod.POST,
+				(f) -> base.apply(f) + "/credit-applications/" + feeCreditApplication(f, "PENDING") + "/approve", null, 200, money, noMoney));
+		cases.add(school("POST reject a fee credit application (a second person)", HttpMethod.POST,
+				(f) -> base.apply(f) + "/credit-applications/" + feeCreditApplication(f, "PENDING") + "/reject",
+				(f) -> Map.of("reasonCode", "WRONG_INVOICE"), 200, money, noMoney));
+		cases.add(school("POST void a fee credit application (a second person)", HttpMethod.POST,
+				(f) -> base.apply(f) + "/credit-applications/" + feeCreditApplication(f, "APPLIED") + "/void", (f) -> Map.of("reasonCode", "ERROR"),
+				200, money, noMoney));
+
+		cases.add(school("GET fee credit returns", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return base.apply(f) + "/credit-returns";
+		}, null, 200, readers, visible));
+		cases.add(school("POST record a return of a student's fee credit", HttpMethod.POST, (f) -> {
+			ensureFees(f);
+			return base.apply(f) + "/credit-returns";
+		}, (f) -> Map.of("studentId", feeCreditStudent(f), "method", "BANK_TRANSFER", "amountMinor", 1000, "returnedOn", today, "reference",
+				"MATRIX-1"), 201, money, noMoney));
+		cases.add(school("GET a fee credit return", HttpMethod.GET, (f) -> base.apply(f) + "/credit-returns/" + feeCreditReturn(f, "PENDING"),
+				null, 200, readers, visible));
+		cases.add(school("POST verify a fee credit return (a second person)", HttpMethod.POST,
+				(f) -> base.apply(f) + "/credit-returns/" + feeCreditReturn(f, "PENDING") + "/verify", null, 200, money, noMoney));
+		cases.add(school("POST reject a fee credit return (a second person)", HttpMethod.POST,
+				(f) -> base.apply(f) + "/credit-returns/" + feeCreditReturn(f, "PENDING") + "/reject",
+				(f) -> Map.of("reasonCode", "NOT_RETURNED"), 200, money, noMoney));
+		cases.add(school("POST void a fee credit return (a second person)", HttpMethod.POST,
+				(f) -> base.apply(f) + "/credit-returns/" + feeCreditReturn(f, "VERIFIED") + "/void", (f) -> Map.of("reasonCode", "TRANSFER_FAILED"),
+				200, money, noMoney));
+
+		// guardians: everybody may ask and sees only what their own links give (GUARDIAN_A1 sees A1's credit if A1 has any)
+		cases.add(new Case("GET my children's fee credit", HttpMethod.GET, (f) -> "/api/v1/me/fees/credits", null,
+				allow(200, EVERY_ACTIVE_PERSONA)));
+		return cases;
+	}
+
 	// ---- t1 quizzes (M18b) ------------------------------------------------------------------------------------
 
 	private record QzState(UUID quiz, UUID assessment, UUID attempt, UUID trueFalse, UUID essay) {
@@ -6018,6 +6137,10 @@ class AuthorizationMatrixTest {
 		// issue, sign and read the registry: the school's administrators and those above; members 403, everybody else 404
 		Name[] managers = SCHOOL_A_MANAGERS;
 		Name[] notManagers = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		// the school's address and the contact lines printed on documents (school.settings.manage)
+		cases.add(school("GET school address", HttpMethod.GET, (f) -> SCHOOLS + f.schoolA() + "/address", null, 200, managers, notManagers));
+		cases.add(school("PUT school address", HttpMethod.PUT, (f) -> SCHOOLS + f.schoolA() + "/address", (f) -> Map.of(), 200, managers,
+				notManagers));
 		cases.add(school("GET report card capabilities", HttpMethod.GET, (f) -> {
 			ensureReportCards(f);
 			return documentsUrl(f, "/capabilities");

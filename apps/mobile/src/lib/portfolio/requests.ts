@@ -3,6 +3,12 @@ import { assertOk, request, unwrap } from '@/lib/api-error';
 
 import { PORTFOLIO_PAGE_SIZE } from './keys';
 import type {
+  CollectionAction,
+  CollectionPage,
+  CollectionRequest,
+  CollectionUpdateRequest,
+  FeedbackPage,
+  PortfolioCollection,
   ItemRequest,
   ItemUpdateRequest,
   PortfolioCapabilities,
@@ -144,4 +150,46 @@ export const hideComment = (schoolId: string, itemId: string, commentId: string,
 export const deleteComment = (schoolId: string, itemId: string, commentId: string): Promise<void> =>
   request(async () =>
     assertOk(await api.DELETE('/api/v1/schools/{schoolId}/portfolio/items/{itemId}/comments/{commentId}', { params: { path: { schoolId, itemId, commentId } } })),
+  );
+
+// --- the full portfolio (M20): collections, formal feedback, showcases ----------------------------------
+
+export const fetchCollections = (schoolId: string, studentId: string, cursor?: string): Promise<CollectionPage> =>
+  request(async () =>
+    unwrap(await api.GET('/api/v1/schools/{schoolId}/students/{studentId}/portfolio/collections', { params: { path: { schoolId, studentId }, query: page(cursor) } })),
+  );
+
+export const fetchCollection = (schoolId: string, collectionId: string): Promise<PortfolioCollection> =>
+  request(async () => unwrap(await api.GET('/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}', { params: { path: { schoolId, collectionId } } })));
+
+export const createCollection = (schoolId: string, body: CollectionRequest, { idempotencyKey }: Key): Promise<PortfolioCollection> =>
+  request(async () =>
+    unwrap(await api.POST('/api/v1/schools/{schoolId}/portfolio/collections', { params: { path: { schoolId } }, body, headers: { 'Idempotency-Key': idempotencyKey } })),
+  );
+
+export const updateCollection = (schoolId: string, collectionId: string, body: CollectionUpdateRequest): Promise<PortfolioCollection> =>
+  request(async () => unwrap(await api.PATCH('/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}', { params: { path: { schoolId, collectionId } }, body })));
+
+export const changeCollection = (schoolId: string, collectionId: string, action: CollectionAction): Promise<PortfolioCollection> =>
+  request(async () => {
+    const params = { path: { schoolId, collectionId } };
+    if (action === 'submit') return unwrap(await api.POST('/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/submit', { params }));
+    if (action === 'reopen') return unwrap(await api.POST('/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/reopen', { params }));
+    if (action === 'archive') return unwrap(await api.POST('/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/archive', { params, body: {} }));
+    return unwrap(await api.POST('/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}/unarchive', { params, body: {} }));
+  });
+
+export const deleteCollection = (schoolId: string, collectionId: string): Promise<void> =>
+  request(async () => assertOk(await api.DELETE('/api/v1/schools/{schoolId}/portfolio/collections/{collectionId}', { params: { path: { schoolId, collectionId } } })));
+
+export const fetchFeedback = (schoolId: string, itemId: string, cursor?: string): Promise<FeedbackPage> =>
+  request(async () => unwrap(await api.GET('/api/v1/schools/{schoolId}/portfolio/items/{itemId}/feedback', { params: { path: { schoolId, itemId }, query: page(cursor) } })));
+
+export const fetchShowcase = (schoolId: string, classId: string | null, cursor?: string): Promise<PortfolioPage> =>
+  request(async () =>
+    unwrap(
+      classId
+        ? await api.GET('/api/v1/schools/{schoolId}/classes/{classId}/portfolio/featured', { params: { path: { schoolId, classId }, query: page(cursor) } })
+        : await api.GET('/api/v1/schools/{schoolId}/portfolio/featured', { params: { path: { schoolId }, query: page(cursor) } }),
+    ),
   );

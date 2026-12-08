@@ -76,6 +76,16 @@ describe("next.config.ts: headers of every route", () => {
     expect(nextConfig.poweredByHeader).toBe(false);
   });
 
+  it("sends no referrer from the page that carries a document's token, and keeps it out of search", () => {
+    const rules = securityHeaderRules(true);
+    const verify = rules.find((r) => r.source === "/:locale/verify/:token");
+    expect(rules.indexOf(verify!)).toBeGreaterThan(0);
+    expect(verify!.headers).toEqual([
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    ]);
+  });
+
   it("lets only the class-code sign-in use the camera, and sends HSTS (one year, no preload) in production", () => {
     const rules = securityHeaderRules(true);
     const camera = rules.find((r) => r.source === "/:locale/student-code");
