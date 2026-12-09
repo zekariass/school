@@ -10071,6 +10071,13 @@
         "reasonHint": "Kept in the school's records. It is never shown to families or sent in a notification.",
         "save": "Save change",
         "saved": "Lesson changed."
+      },
+      "student": {
+        "title": "My timetable",
+        "subtitle": "Your lessons for the week, with any change your school has made.",
+        "school": "School",
+        "off": "Your school has not switched on the timetable yet.",
+        "loadFailed": "We couldn't load your timetable. Please try again."
       }
     },
     "fees": {

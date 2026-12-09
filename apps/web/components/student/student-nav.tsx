@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDaysIcon, ClipboardCheckIcon, FileClockIcon, GraduationCapIcon, FileBadgeIcon, HomeIcon, IdCardIcon, MessageCircleIcon, NotebookPenIcon, PaletteIcon, type LucideIcon } from "lucide-react";
+import { CalendarClockIcon, CalendarDaysIcon, ClipboardCheckIcon, FileClockIcon, GraduationCapIcon, FileBadgeIcon, HomeIcon, IdCardIcon, MessageCircleIcon, NotebookPenIcon, PaletteIcon, type LucideIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useAssignmentsAvailable } from "@/components/assignments/use-assignments";
@@ -9,15 +9,19 @@ import { useResultsAvailable } from "@/components/grading/use-grading";
 import { useUnreadCount } from "@/components/messaging/use-messaging";
 import { useQuizzesAvailable } from "@/components/quizzes/student/use-quizzes-available";
 import { useDocumentsAvailable } from "@/components/reportcards/use-reportcards";
+import { useTimetableAvailable } from "@/components/timetable/use-timetable-available";
 import { Link, usePathname } from "@/i18n/navigation";
 import { fetchMyCards, ik, IDCARDS_GC_MS } from "@/lib/idcards/queries";
 import { unreadBadge } from "@/lib/messaging/inbox";
 import { cn } from "@/lib/utils";
 
-const TABS: readonly { href: string; key: "home" | "portfolio" | "assignments" | "quizzes" | "exams" | "grades" | "documents" | "messages" | "calendar" | "idcard"; icon: LucideIcon }[] = [
+type TabKey = "home" | "portfolio" | "assignments" | "timetable" | "quizzes" | "exams" | "grades" | "documents" | "messages" | "calendar" | "idcard";
+
+const TABS: readonly { href: string; key: TabKey; icon: LucideIcon }[] = [
   { href: "/student-app", key: "home", icon: HomeIcon },
   { href: "/portfolio", key: "portfolio", icon: PaletteIcon },
   { href: "/assignments", key: "assignments", icon: NotebookPenIcon },
+  { href: "/timetable", key: "timetable", icon: CalendarClockIcon },
   { href: "/quizzes", key: "quizzes", icon: ClipboardCheckIcon },
   { href: "/exams", key: "exams", icon: FileClockIcon },
   { href: "/grades", key: "grades", icon: GraduationCapIcon },
@@ -29,7 +33,8 @@ const TABS: readonly { href: string; key: "home" | "portfolio" | "assignments" |
 
 /**
  * The student's places as pills: home (points and attendance), portfolio, work (only where a school of theirs has assignments on),
- * quizzes and results (only where a school of theirs has grading on), exams (only where one is listed for them), report cards (only where
+ * the timetable, the library and "Progress" (each only where a school of theirs has that feature on, from its capabilities), quizzes and
+ * results (only where a school of theirs has grading on), exams (only where one is listed for them), report cards (only where
  * the API lists them), messages (with the unread number) and calendar.
  */
 export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: string; studentId: string }[] }) {
@@ -44,10 +49,12 @@ export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: st
   const quizzesOn = useQuizzesAvailable(schools.map((s) => s.schoolId));
   const examsOn = useExamsAvailable(schools.map((s) => s.schoolId));
   const documentsOn = useDocumentsAvailable(schools);
+  const timetableOn = useTimetableAvailable(schools.map((s) => s.schoolId));
+  const shown: Partial<Record<TabKey, boolean>> = { assignments: assignmentsOn, timetable: timetableOn, grades: gradesOn, documents: documentsOn, quizzes: quizzesOn, exams: examsOn, idcard: hasCard };
   return (
     <nav aria-label={t("primary")}>
       <ul className="flex flex-nowrap gap-1">
-        {TABS.filter((tab) => (tab.key !== "assignments" || assignmentsOn) && (tab.key !== "grades" || gradesOn) && (tab.key !== "documents" || documentsOn) && (tab.key !== "quizzes" || quizzesOn) && (tab.key !== "exams" || examsOn) && (tab.key !== "idcard" || hasCard)).map((tab) => {
+        {TABS.filter((tab) => shown[tab.key] !== false).map((tab) => {
           const active = tab.key === "home" ? pathname === "/student-app" || pathname === "/points" : pathname.startsWith(tab.href);
           return (
             <li key={tab.href} className="shrink-0">
