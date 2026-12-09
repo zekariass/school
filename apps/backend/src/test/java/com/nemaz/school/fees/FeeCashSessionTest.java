@@ -241,6 +241,10 @@ class FeeCashSessionTest extends FeePaymentsTestSupport {
 		assertThat(record(p, p.bursar(), abel, invoice, 1_000, null, 201).get("status").asString()).isEqualTo("PENDING");
 
 		setting(p.schoolId(), LIMIT, 6_000);
+		// cash dated an earlier day waits for a second person, even with room in the session
+		assertThat(call(HttpMethod.POST, p.api() + "/manual-payments", p.bursar(), body("studentId", abel, "invoiceId", invoice,
+				"method", "CASH", "amountMinor", 10, "receivedOn", today(p.fx()).minusDays(1).toString()), 201).get("status").asString())
+			.isEqualTo("PENDING");
 		assertThat(record(p, p.bursar(), abel, invoice, 4_000, null, 201).get("status").asString()).isEqualTo("VERIFIED");
 		// 4,000 + 2,001 would pass the session's limit: recorded, in the session, waiting
 		JsonNode over = record(p, p.bursar(), abel, invoice, 2_001, null, 201);

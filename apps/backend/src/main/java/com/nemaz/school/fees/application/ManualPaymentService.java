@@ -118,7 +118,7 @@ public class ManualPaymentService {
 		// the session row stays locked until the payment is written: a closing running at the same moment either counts this cash or
 		// is finished first, and then the cash joins no session
 		OpenSession cashSession = (r.method() == ManualPaymentMethod.CASH) ? openSession(schoolId, user.userId(), currency) : null;
-		boolean atOnce = cashSession != null && countsAtOnce(schoolId, today, cashSession, r.amountMinor());
+		boolean atOnce = cashSession != null && r.receivedOn().equals(today) && countsAtOnce(schoolId, today, cashSession, r.amountMinor());
 		UUID sessionId = (cashSession != null) ? cashSession.id() : null;
 		long open;
 		if (r.invoiceId() != null) {
@@ -198,7 +198,7 @@ public class ManualPaymentService {
 	}
 
 	/**
-	 * Whether cash of an open session counts without a second person: below the school's threshold, in a session opened on the
+	 * Whether cash of an open session (and dated today) counts without a second person: below the school's threshold, in a session opened on the
 	 * school's today, and the session's total counted at once (voided ones included) stays within the school's limit. Both settings
 	 * are 0 by default. The session row is locked, so two payments cannot both take the last of the limit.
 	 */
