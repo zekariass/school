@@ -198,6 +198,8 @@ them, then sign in with that number (the code is in the backend log again).
 
 **Demo school with everything switched on (`npm run seed:demo`).** One repeatable command builds *Sunrise Demo Academy*, a school on the highest plan with every feature flag and the settings the features need, and sample data in every area, so you can click through the whole product in one running copy. It uses the public API only (the single SQL statement, which enables the simulated payment provider for the default country, is marked in `scripts/dev/demo/platform.mjs`), shares its client with `seed:local` (`scripts/dev/lib/seed-client.mjs`), and uses invented names and local test phone numbers only (`+251 9111 2xxxx`, the range of `seed:local`; the platform administrator is `0900000001`). It takes about a minute.
 
+The seed also builds a **second school**, *Hillview Academy* (`node scripts/dev/seed-demo.mjs --only-second` adds only that one), with its own staff, classes, fees, an assignment, a post and more, other plan, features, settings and school year, and three people who belong to both schools with one phone number (Rahel Abebe teaches in both, Fatuma Yusuf is a guardian in both, Kidus Tilahun teaches at Sunrise and is a parent at Hillview). `npm run check:multi-school` and `npm run check:multi-school:curated` try to read and change one school's data as the other school's people and report anything that gets through; what they cover and found is in `docs/as-built/multi-school-verification.md`.
+
 Give the demo its **own** API, database, Redis index and bucket, so it never touches your day-to-day copy (it refuses the standard development API on port 8180, the database `school` and any non-local host):
 
 ```bash
