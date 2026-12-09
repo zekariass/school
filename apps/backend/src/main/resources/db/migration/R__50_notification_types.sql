@@ -75,6 +75,11 @@ insert into notification_types (code, category, default_channels, can_be_urgent,
   -- t4 tutors (M25): to the tutor; generic texts, never what was decided, a reason, a document or a reviewer
   ('TUTOR_VERIFICATION_UPDATED','ACCOUNT',  '{IN_APP,PUSH}', false, true,  'The status of the tutor''s verification changed (to the tutor; generic text: never the reason, a document or a reviewer)', false, false),
   ('TUTOR_LISTING_REVIEWED',   'ACCOUNT',   '{IN_APP,PUSH}', false, true,  'The tutor''s listing text and photo were reviewed (to the tutor; generic text: never the outcome or a reason)', false, false),
+  -- m27b tutor listing subscription: to the tutor; generic texts, never an amount, a plan or a price
+  ('TUTOR_LISTING_ENDING',     'ACCOUNT',   '{IN_APP,PUSH}', false, true,  'The tutor''s listing (trial or paid period) ends soon (to the tutor; generic text: never an amount or a price)', false, false),
+  ('TUTOR_LISTING_GRACE',      'ACCOUNT',   '{IN_APP,PUSH}', false, true,  'The tutor''s paid period ended without a payment; the listing still shows for a few days (to the tutor; generic text)', false, false),
+  ('TUTOR_LISTING_EXPIRED',    'ACCOUNT',   '{IN_APP,PUSH}', false, true,  'The tutor''s listing is hidden because it was not renewed; the data is kept (to the tutor; generic text)', false, false),
+  ('TUTOR_LISTING_PAID',       'ACCOUNT',   '{IN_APP,PUSH}', false, true,  'A payment for the tutor''s listing was received and the listing is renewed (to the tutor; generic text: never an amount)', false, false),
   -- t1 assignments (M17a): generic texts, the school's name only: never the title, the instructions, the feedback or a child's name
   ('NEW_ASSIGNMENT',          'LEARNING',  '{IN_APP,PUSH}', false, true,  'New work was set for a class (to the addressed students and their guardians; the school''s name only)', true, false),
   ('ASSIGNMENT_RETURNED',     'LEARNING',  '{IN_APP,PUSH}', false, true,  'A teacher returned handed-in work or asked for a resubmission (to the student and their guardians; it never carries the feedback)', true, false),

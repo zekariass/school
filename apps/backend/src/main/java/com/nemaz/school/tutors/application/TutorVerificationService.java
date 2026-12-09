@@ -82,7 +82,11 @@ public class TutorVerificationService {
 
 	private final Clock clock;
 
-	TutorVerificationService(JdbcClient jdbc, TutorAccess access, MediaService media, RateLimiter limiter, AuditLog audit, Clock clock) {
+	private final ListingEvents listingEvents;
+
+	TutorVerificationService(JdbcClient jdbc, TutorAccess access, MediaService media, RateLimiter limiter, AuditLog audit, Clock clock,
+			ListingEvents listingEvents) {
+		this.listingEvents = listingEvents;
 		this.jdbc = jdbc;
 		this.access = access;
 		this.media = media;
@@ -327,6 +331,7 @@ public class TutorVerificationService {
 			.param("now", java.sql.Timestamp.from(now))
 			.param("id", tutorId)
 			.update();
+		this.listingEvents.changed(tutorId, com.nemaz.school.tutors.TutorListingChanged.Reason.VERIFICATION_CHANGED);
 	}
 
 	// --- helpers -----------------------------------------------------------------------------------

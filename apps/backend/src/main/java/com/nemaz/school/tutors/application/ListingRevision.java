@@ -22,11 +22,19 @@ class ListingRevision {
 
 	private final JdbcClient jdbc;
 
-	ListingRevision(JdbcClient jdbc) {
+	private final ListingEvents events;
+
+	ListingRevision(JdbcClient jdbc, ListingEvents events) {
 		this.jdbc = jdbc;
+		this.events = events;
 	}
 
 	void textChanged(UUID tutorId, Instant now) {
+		boolean listed = this.jdbc.sql("select listing_status = 'LISTED' from tutor_profiles where user_id = :id")
+			.param("id", tutorId)
+			.query(Boolean.class)
+			.optional()
+			.orElse(false);
 		this.jdbc.sql("""
 				update tutor_profiles set listing_content_rev = listing_content_rev + 1,
 				       listing_submitted_at = case when listing_status = 'LISTED' then :now else listing_submitted_at end,
@@ -36,6 +44,9 @@ class ListingRevision {
 			.param("now", Timestamp.from(now))
 			.param("id", tutorId)
 			.update();
+		if (listed) {
+			this.events.changed(tutorId, com.nemaz.school.tutors.TutorListingChanged.Reason.LISTING_CHANGED_FOR_REVIEW);
+		}
 	}
 
 	void touched(UUID tutorId, Instant now) {

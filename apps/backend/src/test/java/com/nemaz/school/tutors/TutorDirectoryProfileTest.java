@@ -303,9 +303,11 @@ class TutorDirectoryProfileTest extends TutorTestSupport {
 		Persona tutor = tutor("preview-tutor");
 		JsonNode hidden = call(HttpMethod.GET, ME + "/directory-preview", tutor, null, 200);
 		assertThat(hidden.get("visible").asBoolean()).isFalse();
-		assertThat(hidden.get("hiddenReasons")).hasSize(2);
+		assertThat(hidden.get("hiddenReasons")).hasSize(3);
 		assertThat(hidden.get("hiddenReasons").get(0).asString()).isEqualTo("NOT_VERIFIED");
 		assertThat(hidden.get("hiddenReasons").get(1).asString()).isEqualTo("LISTING_NOT_APPROVED");
+		// since M27 the listing also needs a trial or a paid period
+		assertThat(hidden.get("hiddenReasons").get(2).asString()).isEqualTo("NO_SUBSCRIPTION");
 		assertThat(hidden.get("profile").get("headline").asString()).isEqualTo("Maths for everyone");
 		Persona listed = listed("preview-listed");
 		JsonNode visible = call(HttpMethod.GET, ME + "/directory-preview", listed, null, 200);

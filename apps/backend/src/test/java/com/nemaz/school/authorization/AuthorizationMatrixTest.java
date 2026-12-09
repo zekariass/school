@@ -40,6 +40,7 @@ import org.springframework.cache.CacheManager;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -112,6 +113,9 @@ class AuthorizationMatrixTest {
 	CacheManager caches;
 
 	@Autowired
+	TransactionTemplate tx;
+
+	@Autowired
 	@Qualifier("requestMappingHandlerMapping")
 	RequestMappingHandlerMapping handlerMappings;
 
@@ -130,6 +134,15 @@ class AuthorizationMatrixTest {
 		// t4 tutors (M25): the cases give profiles to people; nothing of it outlives the run
 		this.jdbc.update("delete from tutor_verification_requests");
 		this.jdbc.update("delete from tutor_profiles");
+		// t4 tutors (M27 part B): the accounting rows of the billing cases (they refuse deletes, so in a test's own transaction without triggers)
+		this.tx.executeWithoutResult((status) -> {
+			this.jdbc.execute("set local session_replication_role = replica");
+			this.jdbc.update("delete from platform_invoice_payments");
+			this.jdbc.update("delete from platform_invoices");
+			this.jdbc.update("delete from subscriptions where subscriber_type = 'TUTOR'");
+			this.jdbc.update("delete from plan_prices where plan_id = (select id from subscription_plans where code = 'TUTOR_PRO')");
+			this.jdbc.update("update subscription_plans set billing_period = 'MONTHLY', is_active = true where code = 'TUTOR_PRO'");
+		});
 		this.caches.getCache("school-configuration").clear();
 	}
 
@@ -3224,6 +3237,35 @@ class AuthorizationMatrixTest {
 				user, verification, verification, listing, listing);
 	}
 
+	private static final String BILLING = "/api/v1/platform/billing";
+
+	/** A price version of the tutor plan (a standard price started a random time ago so that rows never collide). */
+	private UUID m27Price() {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into plan_prices (id, plan_id, country_code, currency_code, amount_minor, kind, effective_from)
+				select ?, id, 'ET', 'ETB', 100000, 'STANDARD', now() - make_interval(secs => ?) from subscription_plans where code = 'TUTOR_PRO'""", id,
+				(double) (3600 + (id.getLeastSignificantBits() & 0xFFFFF)));
+		return id;
+	}
+
+	/** An invoice of the tutor in the given state (VOID and ISSUED only: a paid one needs a payment). The matrix removes them after the run. */
+	private UUID m27Invoice(UUID tutor, String status) {
+		UUID id = Ids.newId();
+		UUID price = m27Price();
+		Integer profiles = this.jdbc.queryForObject("select count(*) from tutor_profiles where user_id = ?", Integer.class, tutor);
+		if (profiles == null || profiles == 0) {
+			m25Profile(tutor, "UNVERIFIED", "DRAFT");
+		}
+		this.jdbc.update("""
+				insert into platform_invoices (id, invoice_no, subscriber_type, tutor_id, plan_id, price_id, country_code, billing_period, description, period_start,
+				                               period_end, currency_code, amount_minor, standard_amount_minor, status, issued_at, due_date, void_reason_code, voided_at)
+				select ?, ?, 'TUTOR', ?, p.id, ?, 'ET', 'MONTHLY', 'TUTOR_PRO MONTHLY', current_date, current_date + 30, 'ETB', 100000, 100000, ?, now(),
+				       current_date + 14, case when ? = 'VOID' then 'OTHER' end, case when ? = 'VOID' then now() end
+				  from subscription_plans p where p.code = 'TUTOR_PRO'""", id, "PI-9999-" + id.toString().substring(24), tutor, price, status, status, status);
+		return id;
+	}
+
 	/** A request of the tutor in the given status with a pending document for the national id. */
 	private UUID m25Request(UUID tutor, String status) {
 		UUID id = Ids.newId();
@@ -3406,6 +3448,10 @@ class AuthorizationMatrixTest {
 			tutorsOn();
 			UUID listed = this.personas.createUser("m26-listed", "ACTIVE");
 			m25Profile(listed, "VERIFIED", "LISTED");
+			this.jdbc.update("""
+					insert into subscriptions (plan_id, subscriber_type, tutor_id, status, current_period_start, current_period_end, grace_ends_at)
+					select id, 'TUTOR', ?, 'ACTIVE', now() - interval '1 day', now() + interval '10 years', now() + interval '10 years 7 days'
+					  from subscription_plans where code = 'TUTOR_PRO'""", listed);
 			return TUTOR_DIRECTORY + "/tutors/" + listed;
 		}, null, browsers, 403));
 		cases.add(new M13Case("GET tutor directory areas", HttpMethod.GET, (f) -> {
@@ -3416,6 +3462,42 @@ class AuthorizationMatrixTest {
 			tutorsOn();
 			return TUTOR_DIRECTORY + "/curriculum";
 		}, null, m13(m13(200, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT", "TUTOR"), students), 403));
+		// --- the listing subscription (M27 part B, t4 tutors): the tutor's own side (a fresh matrix tutor is not verified yet, so the gated calls are 409)
+		String sub = me + "/listing-subscription";
+		cases.add(new M13Case("GET my tutor listing subscription", HttpMethod.GET, (f) -> {
+			m25Reset("fresh");
+			return sub;
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST start my tutor listing trial", HttpMethod.POST, (f) -> {
+			m25Reset("fresh");
+			return sub + "/trial";
+		}, null, m13(409, "TUTOR"), 404));
+		cases.add(new M13Case("POST ask for my tutor listing invoice", HttpMethod.POST, (f) -> {
+			m25Reset("fresh");
+			return sub + "/invoices";
+		}, null, m13(409, "TUTOR"), 404));
+		cases.add(new M13Case("GET my tutor listing invoices", HttpMethod.GET, (f) -> {
+			m25Reset("fresh");
+			return sub + "/invoices";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("GET one of my tutor listing invoices", HttpMethod.GET, (f) -> {
+			m25Reset("fresh");
+			return sub + "/invoices/" + m27Invoice(this.m25Tutor, "VOID");
+		}, null, m13(200, "TUTOR"), 404));
+		// the platform's side: platform administrators only (moderators, country and school administrators included in the refusals)
+		cases.add(new M13Case("GET billing plans", HttpMethod.GET, (f) -> BILLING + "/plans", null, m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("PATCH a billing plan", HttpMethod.PATCH, (f) -> BILLING + "/plans/TUTOR_PRO", (f) -> Map.of("billingPeriod", "MONTHLY"),
+				m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("GET the prices of a plan", HttpMethod.GET, (f) -> BILLING + "/plans/TUTOR_PRO/prices", null, m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("POST a price of a plan", HttpMethod.POST, (f) -> BILLING + "/plans/TUTOR_PRO/prices",
+				(f) -> Map.of("countryCode", "ET", "currencyCode", "ETB", "amountMinor", 100000, "kind", "STANDARD"), m13(201, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("POST retire a price of a plan", HttpMethod.POST, (f) -> BILLING + "/plans/TUTOR_PRO/prices/" + m27Price() + "/retire", null,
+				m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("GET platform invoices", HttpMethod.GET, (f) -> BILLING + "/invoices", null, m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("GET a platform invoice", HttpMethod.GET, (f) -> BILLING + "/invoices/" + m27Invoice(this.personas.createUser("m27-get", "ACTIVE"), "VOID"), null,
+				m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("POST void a platform invoice", HttpMethod.POST, (f) -> BILLING + "/invoices/" + m27Invoice(this.personas.createUser("m27-void", "ACTIVE"), "ISSUED")
+				+ "/void", (f) -> Map.of("reasonCode", "OTHER"), m13(200, "PLATFORM_ADMIN"), 403));
 		// --- last, because every adult who calls it gets a profile: students are refused, the matrix's tutor already has one
 		Map<String, Integer> notAdults = m13(403, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
 		Map<String, Integer> adults = new HashMap<>();

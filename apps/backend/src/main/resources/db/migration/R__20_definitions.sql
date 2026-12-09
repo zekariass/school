@@ -350,6 +350,43 @@ on conflict (key) do update
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
 
+-- m27b tutor listing subscription and directory limits: configuration, never constants. Settable at platform and country level (a
+-- country's value wins). Each has a floor and a ceiling (value_schema) so that a typo cannot switch the product off or give it away.
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+select d.key, d.module, d.value_schema::jsonb, d.default_value::jsonb, array['PLATFORM', 'COUNTRY'], d.description
+from (values
+  ('tutor_listing.trial_days', 'tutors',
+   '{"type": "integer", "minimum": 0, "maximum": 90}', '14',
+   'Days of the free trial of a tutor''s listing, once per tutor (0 = no trial)'),
+  ('tutor_listing.grace_days', 'tutors',
+   '{"type": "integer", "minimum": 1, "maximum": 30}', '7',
+   'Days after a missed payment during which a tutor''s listing still shows, before it is hidden (the data is kept)'),
+  ('tutor_listing.renewal_reminder_days', 'tutors',
+   '{"type": "array", "minItems": 0, "maxItems": 5, "items": {"type": "integer", "minimum": 1, "maximum": 60}}', '[7, 1]',
+   'How many days before a trial or paid period ends a tutor is reminded to renew (one reminder for the nearest offset reached)'),
+  ('tutor_listing.grace_reminder_days', 'tutors',
+   '{"type": "array", "minItems": 0, "maxItems": 5, "items": {"type": "integer", "minimum": 1, "maximum": 30}}', '[1]',
+   'How many days before the grace period ends a tutor who has not paid is reminded that the listing will be hidden'),
+  ('tutor_listing.invoice_valid_days', 'tutors',
+   '{"type": "integer", "minimum": 1, "maximum": 60}', '14',
+   'Days an unpaid listing invoice can be paid at the price it was issued at; after that it is void and a new one is issued at the price then'),
+  ('tutor_directory.search_per_hour', 'tutors',
+   '{"type": "integer", "minimum": 5, "maximum": 600}', '60',
+   'Directory searches one person may make per hour (a defence against scraping)'),
+  ('tutor_directory.search_per_day', 'tutors',
+   '{"type": "integer", "minimum": 20, "maximum": 5000}', '300',
+   'Directory searches one person may make per day'),
+  ('tutor_directory.profile_reads_per_hour', 'tutors',
+   '{"type": "integer", "minimum": 20, "maximum": 2000}', '200',
+   'Tutor profiles one person may open per hour')
+) as d(key, module, value_schema, default_value, description)
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
 -- Platform configuration (docs/Spec_Review.md D42). Settable at platform scope only. The country that applies to a flow
 -- before any school or user is known (phone sign-in, one-time codes, invitation accept); a school's, a user's and an
 -- organization's own country come first (tenancy.CountryResolver). The value must name an ENABLED country: the settings
