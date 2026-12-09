@@ -15629,7 +15629,16 @@
       "safeguarding": "Safeguarding",
       "sync": "Offline sync",
       "system": "System records",
-      "timetable": "Timetable"
+      "timetable": "Timetable",
+      "assignments": "Assignments",
+      "fees": "School fees",
+      "grading": "Results and marks",
+      "idcards": "ID cards",
+      "lessonplans": "Lesson plans",
+      "library": "Library",
+      "payments": "Payments",
+      "reportcards": "Report cards",
+      "tutors": "Tutoring"
     },
     "decision": {
       "reasonLabel": "Reason",

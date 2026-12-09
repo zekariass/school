@@ -15629,7 +15629,16 @@
       "safeguarding": "የልጆች ደህንነት",
       "sync": "ከመስመር ውጭ ማመሳሰል",
       "system": "የሥርዓት መዝገቦች",
-      "timetable": "የትምህርት ሰሌዳ"
+      "timetable": "የትምህርት ሰሌዳ",
+      "assignments": "የቤት ሥራዎች",
+      "fees": "የትምህርት ክፍያ",
+      "grading": "ውጤቶች እና ነጥቦች",
+      "idcards": "መታወቂያ ካርዶች",
+      "lessonplans": "የትምህርት ዕቅዶች",
+      "library": "ቤተ-መጻሕፍት",
+      "payments": "ክፍያዎች",
+      "reportcards": "የውጤት ካርዶች",
+      "tutors": "አስጠኚነት"
     },
     "decision": {
       "reasonLabel": "ምክንያት",
