@@ -210,10 +210,11 @@ public class QuestionBankService {
 	public CursorPage<QuestionSummary> questions(CurrentUser user, UUID schoolId, UUID bankId, QuestionStatus status, Integer difficulty, String cursor,
 			Integer limit) {
 		Caller caller = caller(user, schoolId);
-		this.banks.require(caller, bankId, false);
+		BankRow bank = this.banks.require(caller, bankId, false);
+		boolean review = reviewRequired(caller);
 		int size = Cursors.clampLimit(limit);
-		StringBuilder sql = new StringBuilder("select id, question_type, prompt, difficulty, language, points, status, question_version from bank_questions "
-				+ "where bank_id = :bank");
+		StringBuilder sql = new StringBuilder("select id, question_type, prompt, difficulty, language, points, status, question_version, created_by, updated_by "
+				+ "from bank_questions where bank_id = :bank");
 		Map<String, Object> params = new HashMap<>();
 		params.put("bank", bankId);
 		if (status != null) {
@@ -232,8 +233,13 @@ public class QuestionBankService {
 		params.put("n", size + 1);
 		List<QuestionSummary> out = this.jdbc.sql(sql.toString())
 			.params(params)
-			.query((rs, i) -> new QuestionSummary(Rows.uuid(rs, "id"), QuizRows.type(rs), rs.getString("prompt"), Rows.integer(rs, "difficulty"),
-					rs.getString("language"), rs.getBigDecimal("points"), QuestionStatus.valueOf(rs.getString("status")), rs.getInt("question_version")))
+			.query((rs, i) -> {
+				QuestionStatus state = QuestionStatus.valueOf(rs.getString("status"));
+				UUID author = Rows.uuid(rs, "created_by");
+				return new QuestionSummary(Rows.uuid(rs, "id"), QuizRows.type(rs), rs.getString("prompt"), Rows.integer(rs, "difficulty"), rs.getString("language"),
+						rs.getBigDecimal("points"), state, rs.getInt("question_version"), mayEdit(caller, bank, state, author),
+						mayApprove(caller, bank, state, author, Rows.uuid(rs, "updated_by"), review));
+			})
 			.list();
 		return CursorPage.fromOverfetch(out, size, (q) -> Cursors.encode(q.id().toString()));
 	}
@@ -243,9 +249,8 @@ public class QuestionBankService {
 		Caller caller = caller(user, schoolId);
 		BankRow bank = this.banks.require(caller, bankId, false);
 		BankKeyed q = require(bankId, questionId, false);
-		boolean canEdit = bank.status() == BankStatus.ACTIVE && q.status() != QuestionStatus.RETIRED && this.banks.canEdit(caller, bank, q.createdBy());
-		boolean canApprove = bank.status() == BankStatus.ACTIVE && q.status() == QuestionStatus.DRAFT && this.banks.canContribute(caller, bank)
-				&& !(reviewRequired(caller) && wrote(caller, q));
+		boolean canEdit = mayEdit(caller, bank, q.status(), q.createdBy());
+		boolean canApprove = mayApprove(caller, bank, q.status(), q.createdBy(), q.updatedBy(), reviewRequired(caller));
 		return new QuestionDetail(q.id(), bankId, q.type(), q.prompt(), q.stored().options(), q.stored().targets(), q.key(), q.points(), q.explanation(),
 				q.difficulty(), q.language(), q.status(), q.questionVersion(), canEdit, canApprove);
 	}
@@ -308,7 +313,7 @@ public class QuestionBankService {
 			if (q.status() == QuestionStatus.APPROVED) {
 				continue;
 			}
-			if (review && wrote(caller, q)) {
+			if (review && wrote(caller, q.createdBy(), q.updatedBy())) {
 				throw ApiException.forbidden("exam.approver_is_author");
 			}
 			this.jdbc.sql("""
@@ -403,8 +408,19 @@ public class QuestionBankService {
 		return !caller.platform() && this.settings.getBoolean(REVIEW_REQUIRED, SettingScope.school(caller.schoolId()));
 	}
 
-	private static boolean wrote(Caller caller, BankKeyed q) {
-		return q.createdBy().equals(caller.userId()) || q.updatedBy().equals(caller.userId());
+	private static boolean wrote(Caller caller, UUID createdBy, UUID updatedBy) {
+		return createdBy.equals(caller.userId()) || updatedBy.equals(caller.userId());
+	}
+
+	/** The one answer for "may change this question", in the list and in the single read. */
+	private boolean mayEdit(Caller caller, BankRow bank, QuestionStatus status, UUID author) {
+		return bank.status() == BankStatus.ACTIVE && status != QuestionStatus.RETIRED && this.banks.canEdit(caller, bank, author);
+	}
+
+	/** The one answer for "may approve this version": what {@link #approve} accepts for a draft. */
+	private boolean mayApprove(Caller caller, BankRow bank, QuestionStatus status, UUID author, UUID lastEditor, boolean review) {
+		return bank.status() == BankStatus.ACTIVE && status == QuestionStatus.DRAFT && this.banks.canContribute(caller, bank)
+				&& !(review && wrote(caller, author, lastEditor));
 	}
 
 	private Normalized normalize(QuestionRequest r) {

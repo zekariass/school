@@ -112,7 +112,7 @@ describe('what the API refusals mean', () => {
     expect(classifySaveFailure(problem(503, 'rate_limit.unavailable'), 'x')).toEqual({ kind: 'retry' });
     expect(classifySaveFailure(problem(429, 'rate', 7), 'x')).toEqual({ kind: 'retry', afterMs: 7000 });
     expect(classifySaveFailure(problem(409, 'exam.attempt_closed'), 'x')).toEqual({ kind: 'closed' });
-    expect(classifySaveFailure(problem(404, 'exam.attempt_not_found'), 'x')).toEqual({ kind: 'closed', unavailable: true });
+    expect(classifySaveFailure(problem(404, 'exam.sitting_not_found'), 'x')).toEqual({ kind: 'closed', unavailable: true });
     expect(classifySaveFailure(problem(409, 'exam.device_changed'), 'x')).toEqual({ kind: 'device' });
     expect(classifySaveFailure(problem(403, 'exam.network_not_allowed'), 'x')).toEqual({ kind: 'rejected', message: "The API's sentence." });
   });

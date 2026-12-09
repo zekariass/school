@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 929 |
-| Endpoints with at least one matrix case | 918 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 944 |
+| Endpoints with at least one matrix case | 933 |
 | Endpoints outside the matrix on the justified allow-list | 11 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 28 |
-| Matrix cases | 995 (913 in the main suite, 82 in the moderation and safeguarding suite) |
+| Matrix cases | 1013 (931 in the main suite, 82 in the moderation and safeguarding suite) |
 | Personas | 29 (22 fixture personas, 7 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -481,7 +481,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### fees
 
-73 of 73 endpoints have a matrix case; 73 cases.
+85 of 85 endpoints have a matrix case; 87 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -504,6 +504,8 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `POST /api/v1/schools/{schoolId}/fees/credit-applications/{applicationId}/approve` | POST approve a fee credit application (a second person) | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/fees/credit-applications/{applicationId}/reject` | POST reject a fee credit application (a second person) | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/fees/credit-applications/{applicationId}/void` | POST void a fee credit application (a second person) | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/fees/credit-pending-count` | GET how many fee credit uses and returns wait | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| ″ | GET how many fee credit uses and returns wait | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/fees/credit-returns` | GET fee credit returns | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/fees/credit-returns` | POST record a return of a student's fee credit | **201**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/fees/credit-returns/{returnId}` | GET a fee credit return | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
@@ -533,6 +535,18 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `GET /api/v1/schools/{schoolId}/fees/receipts` | GET fee receipts | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/fees/receipts/{receiptId}` | GET a fee receipt | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/fees/receipts/{receiptId}/pdf` | GET the PDF of a fee receipt | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/fees/reports` | GET fee report access | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/fees/reports/arrears` | GET fee report arrears | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/fees/reports/arrears.csv` | GET fee report arrears.csv | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/fees/reports/cash-book` | GET fee report cash-book | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/fees/reports/cash-book.csv` | GET fee report cash-book.csv | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/fees/reports/collections` | GET fee report collections | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/fees/reports/collections.csv` | GET fee report collections.csv | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/fees/reports/receipt-register` | GET fee report receipt-register | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/fees/reports/receipt-register.csv` | GET fee report receipt-register.csv | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/fees/reports/students/{studentId}/statement` | GET the fee statement of a student of campus A | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| ″ | GET the fee statement of a student of no campus | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/fees/reports/students/{studentId}/statement.csv` | GET the fee statement.csv of a student of campus A | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `CAMPUS_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/fees/roles` | GET the finance roles | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/fees/roles` | POST a finance role to a staff member | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `DELETE /api/v1/schools/{schoolId}/fees/roles/{userId}/{role}` | DELETE a finance role | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
@@ -588,7 +602,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### grading
 
-131 of 131 endpoints have a matrix case; 131 cases.
+133 of 133 endpoints have a matrix case; 133 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -679,9 +693,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `PUT /api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/accommodations/{studentId}` | PUT exam accommodation | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `STUDENT_A1`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/attempts/{attemptId}/signals` | GET exam signal timeline | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `STUDENT_A1`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/cancel` | POST cancel exam sitting | **204**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `STUDENT_A1`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/capabilities` | GET exam quiz capabilities | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `STUDENT_A1`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/grading-queue` | GET exam grading queue | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `STUDENT_A1`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/status` | GET exam live status | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `STUDENT_A1`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/exams` | GET my exams | **200**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/exams/capabilities` | GET exam capabilities | **401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_KE`, `SCHOOL_ADMIN_B`, `PLAIN_USER`, `STUDENT_B1`, `GUARDIAN_A1`, `GUARDIAN_PENDING_A1`, `GUARDIAN_RESTRICTED_A1`, `GUARDIAN_REVOKED_A1`, `GUARDIAN_OF_A2`, `UNRELATED_ADULT`<br>**200**: all others<br>anonymous **401** |
 | `PUT /api/v1/schools/{schoolId}/exams/{sittingId}/answers` | PUT save exam answers | **200**: `STUDENT_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/exams/{sittingId}/paper` | POST a page of an exam paper | **200**: `STUDENT_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/exams/{sittingId}/signals` | POST report exam signals | **204**: `STUDENT_A1`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
@@ -1130,11 +1146,13 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### reportcards
 
-17 of 17 endpoints have a matrix case; 17 cases.
+18 of 18 endpoints have a matrix case; 19 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
 | `POST /api/v1/documents/verify` | POST check a printed document (public) | **200**: every persona<br>anonymous **200** |
+| `GET /api/v1/me/documents/capabilities` | GET where I have documents (own links only) | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
+| ″ | GET where I have documents (own links only) | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/classes/{classId}/report-cards` | POST issue the report cards of a class | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/documents` | GET the registry of documents | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/documents/capabilities` | GET report card capabilities | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |

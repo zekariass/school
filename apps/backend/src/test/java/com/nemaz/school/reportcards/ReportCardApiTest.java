@@ -327,7 +327,8 @@ class ReportCardApiTest extends ReportCardTestSupport {
 		assertThat(this.jdbc.queryForList(sql, String.class, g.studentA1().userId())).hasSize(1);
 		String school = this.jdbc.queryForObject("select name from schools where id = ?", String.class, g.schoolId());
 		assertThat(this.jdbc.queryForList(sql, String.class, g.gA1().userId()).getFirst()).contains(school, "/documents")
-			.doesNotContain("Abel", "Maths", "75");
+			.doesNotContain("Abel", "Maths", "75")
+			.contains("\"studentId\": \"" + g.a1() + "\"");
 		for (Persona nobody : List.of(g.gRestricted(), g.gNoAcademics(), g.gRevoked(), g.gPending(), g.lead(), g.admin())) {
 			assertThat(this.jdbc.queryForList(sql, String.class, nobody.userId())).as(nobody.name()).isEmpty();
 		}

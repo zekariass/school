@@ -20,6 +20,7 @@ export const exk = {
   // --- the sitting of a quiz
   sittingAll: (schoolId: string, quizId: string) => ["exam-staff", schoolId, "sitting", quizId] as const,
   sitting: (schoolId: string, quizId: string) => ["exam-staff", schoolId, "sitting", quizId, "detail"] as const,
+  capabilities: (schoolId: string, quizId: string) => ["exam-staff", schoolId, "sitting", quizId, "capabilities"] as const,
   accommodations: (schoolId: string, quizId: string) => ["exam-staff", schoolId, "sitting", quizId, "accommodations"] as const,
   status: (schoolId: string, quizId: string) => ["exam-staff", schoolId, "sitting", quizId, "status"] as const,
   timeline: (schoolId: string, quizId: string, attemptId: string) => ["exam-staff", schoolId, "sitting", quizId, "timeline", attemptId] as const,

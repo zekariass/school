@@ -114,7 +114,17 @@ class ExamSittingTest extends ExamTestSupport {
 		UUID quiz = draftExam(g, g.mathsTeacher());
 		assertThat(get(quizzes(g, g.class1A()) + "/" + quiz, g.co()).toString()).as("a draft is a draft of the class").contains(PAPER);
 		assertThat(failure(HttpMethod.POST, sitting(g, quiz), g.co(), schedule(60), 403)).as("not the creator, not the lead").isEqualTo("exam.not_allowed");
+		assertThat(get(sitting(g, quiz) + "/capabilities", g.mathsTeacher()).get("canSchedule").asBoolean()).isTrue();
+		assertThat(get(sitting(g, quiz) + "/capabilities", g.co()).get("canSchedule").asBoolean()).isFalse();
+		assertThat(get(exams(g) + "/capabilities", g.studentA1()).get("hasExams").asBoolean()).isFalse();
 		call(HttpMethod.POST, sitting(g, quiz), g.mathsTeacher(), schedule(60), 201);
+		JsonNode scheduled = get(sitting(g, quiz) + "/capabilities", g.lead());
+		assertThat(scheduled.get("scheduled").asBoolean()).isTrue();
+		assertThat(scheduled.get("canSchedule").asBoolean()).isFalse();
+		assertThat(failure(HttpMethod.GET, sitting(g, quiz) + "/capabilities", g.co(), null, 404)).as("hidden like the sitting").isEqualTo("quiz.not_found");
+		assertThat(get(exams(g) + "/capabilities", g.studentA1()).get("hasExams").asBoolean()).isTrue();
+		assertThat(get(exams(g) + "/capabilities", g.studentA1()).get("questionBanks").asBoolean()).isFalse();
+		assertThat(get(exams(g) + "/capabilities", g.lead()).get("questionBanks").asBoolean()).isTrue();
 		for (Persona manager : List.of(g.mathsTeacher(), g.lead(), g.admin())) {
 			assertThat(get(quizzes(g, g.class1A()) + "/" + quiz, manager).toString()).contains(PAPER);
 			get(sitting(g, quiz), manager);
@@ -167,6 +177,7 @@ class ExamSittingTest extends ExamTestSupport {
 		JsonNode accommodation = call(HttpMethod.PUT, sitting(g, quiz) + "/accommodations/" + g.a2(), g.lead(), map("extraTimePct", 50, "reasonCode", "ACCESS_NEED"), 200);
 		assertThat(accommodation.get("extraTimePct").asInt()).isEqualTo(50);
 		assertThat(get(sitting(g, quiz) + "/accommodations", g.lead())).hasSize(1);
+		assertThat(accommodation.get("canRemove").asBoolean()).isTrue();
 		assertThat(failure(HttpMethod.GET, sitting(g, quiz) + "/accommodations", g.co(), null, 403)).as("reasons are for the managers").isEqualTo("exam.not_allowed");
 		assertThat(get(exams(g), g.studentA2()).get("items").get(0).get("durationMinutes").asInt()).isEqualTo(45);
 		assertThat(get(exams(g), g.studentA2()).toString()).doesNotContain("ACCESS_NEED").doesNotContain("reason");
@@ -189,6 +200,7 @@ class ExamSittingTest extends ExamTestSupport {
 		assertThat(signalTypes(quiz, g.a1())).containsExactly("LATE_SUBMIT_REFUSED", "LATE_SUBMIT_REFUSED");
 		assertThat(this.jdbc.queryForObject("select answer ->> 'value' from quiz_attempt_answers where attempt_id = ? and question_id = ?", String.class,
 				attemptId(quiz, g.a1()), tf)).as("only what came in time").isEqualTo("false");
+		assertThat(get(sitting(g, quiz) + "/accommodations", g.lead()).get(0).get("canRemove").asBoolean()).isFalse();
 		// the accommodated student still has time
 		saveExam(g, quiz, g.studentA2(), DEVICE, 1, Map.of(tf, map("value", true)), 200);
 		assertThat(failure(HttpMethod.PUT, sitting(g, quiz) + "/accommodations/" + g.a2(), g.lead(), map("extraTimePct", 10, "reasonCode", "OTHER"), 409))
@@ -366,6 +378,9 @@ class ExamSittingTest extends ExamTestSupport {
 		this.configuration.setFeatureOverride("exams", SettingScope.school(g.schoolId()), false, null, this.personas.platformAdmin().userId());
 		assertThat(startExam(g, quiz, g.studentA1(), DEVICE, null, 403).get("code").asString()).isEqualTo("exam.feature_disabled");
 		assertThat(failure(HttpMethod.GET, sitting(g, quiz), g.lead(), null, 403)).isEqualTo("exam.feature_disabled");
+		assertThat(get(sitting(g, quiz) + "/capabilities", g.lead()).get("enabled").asBoolean()).isFalse();
+		JsonNode off = get(exams(g) + "/capabilities", g.studentA1());
+		assertThat(off.get("enabled").asBoolean() || off.get("hasExams").asBoolean()).isFalse();
 		// off means off: the quiz door does not become a way around the exam's rules
 		assertThat(failure(HttpMethod.POST, mine(g) + "/" + quiz + "/attempts", g.studentA1(), map("clientOpId", UUID.randomUUID()), 404)).isEqualTo("quiz.not_found");
 	}

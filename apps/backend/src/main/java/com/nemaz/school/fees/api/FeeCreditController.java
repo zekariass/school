@@ -11,6 +11,7 @@ import com.nemaz.school.fees.application.CreditReturnService;
 import com.nemaz.school.fees.application.FeeCreditModels.CreditApplicationRequest;
 import com.nemaz.school.fees.application.FeeCreditModels.CreditApplicationStatus;
 import com.nemaz.school.fees.application.FeeCreditModels.CreditApplicationView;
+import com.nemaz.school.fees.application.FeeCreditModels.CreditPendingCount;
 import com.nemaz.school.fees.application.FeeCreditModels.CreditRejectRequest;
 import com.nemaz.school.fees.application.FeeCreditModels.CreditReturnRequest;
 import com.nemaz.school.fees.application.FeeCreditModels.CreditReturnStatus;
@@ -143,6 +144,12 @@ public class FeeCreditController {
 	@Operation(operationId = "voidFeeCreditReturn", summary = "Voids a VERIFIED credit return with a reason code (school.fees.void, never the recorder unless in single-person mode): the credit is restored by a reversal; nothing is deleted. 403 fee.second_person_required; 409 fee.credit_return_state")
 	public CreditReturnView voidReturn(@PathVariable UUID schoolId, @PathVariable UUID returnId, @Valid @RequestBody CreditVoidRequest request) {
 		return this.returns.voidReturn(CurrentUser.require(), schoolId, returnId, request);
+	}
+
+	@GetMapping(BASE + "/credit-pending-count")
+	@Operation(operationId = "getFeeCreditPendingCount", summary = "How many uses of credit and credit returns wait for a second person (school.fees.read)")
+	public CreditPendingCount pendingCount(@PathVariable UUID schoolId) {
+		return this.applications.pendingCount(CurrentUser.require(), schoolId);
 	}
 
 	// --- guardians ------------------------------------------------------------------------------------

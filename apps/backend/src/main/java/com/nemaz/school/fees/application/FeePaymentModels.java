@@ -180,7 +180,7 @@ public final class FeePaymentModels {
 	@Schema(name = "FeeCreditEntry", description = "One movement of a student's credit: an overpayment kept, a use on a later invoice, a return to the family, or the reversal of one of them. Exactly one of paymentId, manualPaymentId, creditApplicationId and creditReturnId is set")
 	public record CreditEntry(@NotNull UUID id, @NotNull CreditKind kind, @NotNull long amountMinor, @NotNull String currencyCode,
 			UUID paymentId, UUID manualPaymentId, @NotNull Instant createdAt, UUID creditApplicationId, UUID creditReturnId,
-			UUID reversesId, UUID invoiceId) {
+			UUID reversesId, UUID invoiceId, String invoiceNumber) {
 	}
 
 	@Schema(name = "FeeCreditView", description = "A student's credit at the school: balances per currency and the latest movements (at most 100)")

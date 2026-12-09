@@ -69,15 +69,17 @@ export const minutesLeft = (ms: number): number => Math.max(0, Math.ceil(ms / 60
 
 /**
  * Why the paper is gone, as far as the phone knows: handed in; the time ran out; closed (the API takes no more answers and the
- * phone cannot say why); unavailable (404: cancelled, changed, no longer this student's).
+ * phone cannot say why); unavailable (404: cancelled, changed, no longer this student's); changed (the attempt is not this
+ * screen's any more, `exam.attempt_changed`).
  */
-export type ExamEndReason = 'submitted' | 'timeUp' | 'closed' | 'unavailable';
+export type ExamEndReason = 'submitted' | 'timeUp' | 'closed' | 'unavailable' | 'changed';
 
 export const END_TEXT = {
   submitted: { title: 'mobile.exams.ended.submittedTitle', body: null },
   timeUp: { title: 'mobile.exams.ended.timeUpTitle', body: 'mobile.exams.ended.savedBody' },
   closed: { title: 'mobile.exams.ended.closedTitle', body: 'mobile.exams.ended.savedBody' },
   unavailable: { title: 'mobile.exams.ended.unavailableTitle', body: 'mobile.exams.ended.unavailableBody' },
+  changed: { title: 'mobile.exams.ended.changedTitle', body: 'mobile.exams.ended.changedBody' },
 } as const satisfies Record<ExamEndReason, { title: string; body: string | null }>;
 
 /** The end after a refusal: "time is over" is said only when the server's clock says so. */

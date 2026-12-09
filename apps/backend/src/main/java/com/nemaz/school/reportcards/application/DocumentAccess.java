@@ -1,5 +1,8 @@
 package com.nemaz.school.reportcards.application;
 
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import com.nemaz.school.common.error.ApiException;
@@ -116,6 +119,28 @@ public class DocumentAccess {
 			.param("student", studentId)
 			.query(Boolean.class)
 			.single();
+	}
+
+	/** A student at a school. */
+	record Enrolment(UUID schoolId, UUID studentId) {
+	}
+
+	/** Every student and school whose documents the caller may read as family: {@link #isFamilyOf}, the flag on. */
+	List<Enrolment> familyEnrolments(UUID userId) {
+		Set<UUID> students = new LinkedHashSet<>();
+		students.add(userId);
+		this.guardians.childrenOf(userId)
+			.stream()
+			.filter((g) -> g.allows(GuardianPermission.VIEW_ACADEMICS))
+			.forEach((g) -> students.add(g.studentId()));
+		return this.jdbc.sql("select school_id, student_id from school_students where student_id in (:students) and status in "
+				+ FAMILY_STATUSES + " order by school_id, student_id")
+			.param("students", students)
+			.query((rs, i) -> new Enrolment(rs.getObject("school_id", UUID.class), rs.getObject("student_id", UUID.class)))
+			.list()
+			.stream()
+			.filter((e) -> enabled(e.schoolId()))
+			.toList();
 	}
 
 	/**

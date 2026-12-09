@@ -8,6 +8,7 @@ import com.nemaz.school.common.web.Idempotent;
 import com.nemaz.school.grading.application.BankModels.ComposeRequest;
 import com.nemaz.school.grading.application.BankModels.ComposeResult;
 import com.nemaz.school.grading.application.ExamComposer;
+import com.nemaz.school.grading.application.ExamModels.QuizCapabilities;
 import com.nemaz.school.grading.application.ExamModels.AccessCode;
 import com.nemaz.school.grading.application.ExamModels.Accommodation;
 import com.nemaz.school.grading.application.ExamModels.AccommodationRequest;
@@ -60,6 +61,13 @@ public class ExamSittingController {
 			summary = "Copies picked and randomly drawn approved bank questions into a DRAFT quiz. 404 exam.question_not_found / exam.bank_not_found; 409 quiz.not_draft / exam.question_not_approved / exam.draw_not_enough / exam.too_many_questions / exam.bank_archived")
 	public ComposeResult compose(@PathVariable UUID schoolId, @PathVariable UUID classId, @PathVariable UUID quizId, @Valid @RequestBody ComposeRequest r) {
 		return this.composer.compose(CurrentUser.require(), schoolId, classId, quizId, r);
+	}
+
+	@GetMapping("/sitting/capabilities")
+	@Operation(operationId = "getExamQuizCapabilities",
+			summary = "What the caller may do with exams and question banks on this quiz; all false while exams are off. Same access as reading the quiz as a grader")
+	public QuizCapabilities capabilities(@PathVariable UUID schoolId, @PathVariable UUID classId, @PathVariable UUID quizId) {
+		return this.sittings.capabilities(CurrentUser.require(), schoolId, classId, quizId);
 	}
 
 	@GetMapping("/sitting")

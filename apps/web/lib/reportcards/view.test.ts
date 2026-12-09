@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ApiRequestError } from "@/lib/api-error";
 import { resolveDeepLink } from "@/lib/notifications/deep-link";
 import { navItems, schoolAccess } from "@/lib/school/access";
-import type { DocumentCapabilities, SchoolDocument } from "./queries";
-import { createKeyTracker, documentActions, familyFailure, outcomeCounts, parseOffset, staffViews } from "./view";
+import type { DocumentCapabilities } from "./queries";
+import { createKeyTracker, familyFailure, outcomeCounts, parseOffset, staffViews } from "./view";
 
 const caps = (patch: Partial<DocumentCapabilities> = {}): DocumentCapabilities => ({
   enabled: true,
@@ -14,43 +14,6 @@ const caps = (patch: Partial<DocumentCapabilities> = {}): DocumentCapabilities =
   languages: ["en"],
   ...patch,
 });
-const doc = (patch: Partial<SchoolDocument> = {}): SchoolDocument => ({
-  id: "d1",
-  documentType: "TRANSCRIPT",
-  status: "PENDING_SIGNATURE",
-  studentId: "s1",
-  language: "en",
-  preparedAt: "2026-12-01T08:00:00Z",
-  preparedByMe: false,
-  ...patch,
-});
-const on = (actions: object) => Object.entries(actions).filter(([, value]) => value).map(([key]) => key).sort();
-
-describe("documentActions", () => {
-  it("lets a second person sign, never the preparer", () => {
-    expect(on(documentActions(doc(), caps()))).toEqual(["cancel", "preview", "sign"]);
-    expect(on(documentActions(doc({ preparedByMe: true }), caps()))).toEqual(["cancel", "preview", "waitsForAnother"]);
-  });
-
-  it("follows the status of an issued, replaced and revoked document", () => {
-    expect(on(documentActions(doc({ status: "ISSUED", mediaId: "m1" }), caps()))).toEqual(["open", "preview", "printData", "replace", "revoke"]);
-    expect(on(documentActions(doc({ status: "SUPERSEDED" }), caps()))).toEqual(["revoke"]);
-    expect(on(documentActions(doc({ status: "REVOKED" }), caps()))).toEqual([]);
-  });
-
-  it("offers a reader only the download", () => {
-    expect(on(documentActions(doc({ status: "ISSUED", mediaId: "m1" }), caps({ canIssue: false, canSign: false })))).toEqual(["open"]);
-    expect(on(documentActions(doc(), caps({ canIssue: false, canSign: false })))).toEqual([]);
-  });
-
-  it("issues a report card again only with its class and period, and nothing while the server is not ready", () => {
-    const card = doc({ documentType: "REPORT_CARD", status: "ISSUED", mediaId: "m1", classId: "c1", academicPeriodId: "p1" });
-    expect(documentActions(card, caps()).reissue).toBe(true);
-    expect(documentActions(card, caps({ readyToIssue: false })).reissue).toBe(false);
-    expect(documentActions(doc(), caps({ readyToIssue: false })).sign).toBe(false);
-  });
-});
-
 describe("small rules", () => {
   it("shows the issue and request sections to issuers only", () => {
     expect(staffViews(caps())).toEqual(["registry", "issue", "requests"]);

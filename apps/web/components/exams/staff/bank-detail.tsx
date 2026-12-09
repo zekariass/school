@@ -180,7 +180,7 @@ export function BankPanel({ schoolId, bankId, bank, onOpenBank }: Props & { bank
           {error}
         </p>
       ) : null}
-      {mayAdd && chosen.length > 0 ? (
+      {chosen.length > 0 ? (
         <Button
           type="button"
           className="self-start"
@@ -210,7 +210,7 @@ export function BankPanel({ schoolId, bankId, bank, onOpenBank }: Props & { bank
                 key={question.id}
                 question={question}
                 number={index + 1}
-                selectable={mayAdd && question.status === "DRAFT"}
+                selectable={question.canApprove}
                 selected={picked[question.id] !== undefined}
                 onSelect={(on) =>
                   setPicked((previous) => {

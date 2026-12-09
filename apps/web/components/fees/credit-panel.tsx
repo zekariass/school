@@ -115,7 +115,7 @@ function Movements({ entries, base, formatInstant }: { entries: Credit["entries"
             ) : null}
             {entry.invoiceId ? (
               <Link href={`${base}/invoices/${entry.invoiceId}`} className={LINK}>
-                {t("openInvoice")}
+                {entry.invoiceNumber ? t("openInvoiceNumbered", { number: entry.invoiceNumber }) : t("openInvoice")}
               </Link>
             ) : null}
           </span>

@@ -62,6 +62,10 @@ checkable through the public verification when a school stops using the feature;
 11. **Governance:** `ReportCardsDataSubject` exports the person's own documents and requests and erases them (not under a legal
     hold); `ReportCardsRetention` is the only class that opens the retention hatch for this table.
 
+12. **Flags for clients.** A registry document's `can` block uses `DocumentRules`, the state rules the actions use; change a rule there.
+    `GET /me/documents/capabilities` follows `DocumentAccess.isFamilyOf` and the flag. The issue notice carries `data.studentId` and
+    nothing else about the student.
+
 ## School address and contact lines
 
 The header, woreda, zone, telephone, P.O. box and fax lines come from `GET/PUT /api/v1/schools/{id}/address` (module `tenancy`,

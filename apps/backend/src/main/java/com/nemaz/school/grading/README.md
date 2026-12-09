@@ -161,6 +161,8 @@ Rule sources: `docs/Database_Design.md` §4.33 ("As built (M42)"), `docs/Spec_Re
     (each needing the gradebook's right); closing it early and releasing its answers are theirs too. **Until `opens_at` the quiz exists only for them** (`ExamAccess.paperHidden`, used by
     `QuizLocator`, the quiz list and the question tag policy). Changed only before it opens; cancelled only without attempts (the quiz is
     a DRAFT again). **The quiz endpoints of a student refuse a quiz that has a sitting**, whatever the switches say.
+    Capability reads and per-item flags (`canEdit`, `canApprove`, `canRemove`, `canSchedule`) come from the methods the actions use;
+    clients never probe an endpoint or derive them from a role.
 25. **Taking it** (`ExamAttemptService`): the student only; the deadline is the server's (`min(start + duration + extra time, closing)`);
     late is 409 `exam.attempt_closed` and recorded; the paper comes one page at a time in the attempt's own order; saves carry a growing
     sequence; the access code (digest only, returned once, guesses limited failing closed) is needed to start and to move; with

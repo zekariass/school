@@ -1,8 +1,8 @@
 # `fees` module (M31a: structures, schedules, automatic invoicing; M31b: payments, cash, receipts, credit in use)
 
 School fees. Part 1 (M31a) bills; part 2 (M31b) takes the money: in-app payments through the payment core (`payments` module, M22a),
-cash, cheques and deposit slips recorded by the school, allocations, credits and receipts. Verified external transfers (claims) are
-M31c and reports M31d. Spec: `docs/Database_Design.md` §4.28, §4.26 and §4.36 (with their "As built" blocks),
+cash, cheques and deposit slips recorded by the school, allocations, credits and receipts. Part 3 (M31d) reports. Verified external
+transfers (claims) are M31c. Spec: `docs/Database_Design.md` §4.28, §4.26 and §4.36 (with their "As built" blocks),
 `docs/Education_Platform.md` §134.7, decisions D15, D16, D30, D37, D42, D45. As-built notes: `docs/as-built/M31a.md`,
 `docs/as-built/M31b.md`, `docs/as-built/M31b-credit.md` (credit in use, D47).
 
@@ -186,6 +186,9 @@ the return is made outside the system (mobile money, a bank transfer, a cheque, 
   with their source ids). Guardians: `GET /api/v1/me/fees/credits` for children of an ACTIVE, unrestricted link with
   `can_view_fees`, read live, only schools with the feature: balances and movements (kind, amount, time; the invoice of a use; the
   method and day of a return); never staff, a reference, a reason or a pending request.
+- **Numbers shown are the numbers enforced.** A staff invoice's `openAfterPendingMinor` is `CreditLedger.openAfterPending`, the
+  check a new use passes; `GET .../fees/credit-pending-count` (`school.fees.read`) counts the two PENDING queues. Staff views also
+  name who approved, verified, rejected or voided, and staff movements carry the invoice number.
 - **Notices** `FEE_CREDIT_APPLIED` (a use approved) and `FEE_CREDIT_RETURNED` (a return verified) to guardians with `can_view_fees`
   and `can_receive_notifications`, the school's name only, once per person and record; nobody is told of a request, a rejection or
   a void.
@@ -224,3 +227,35 @@ the credit or the invoice refused, held amounts, voids and the payment void that
 returns, a double approval, a use racing two payments of the same invoice, the guardian view and who may not read it, idempotent
 requests), `FeeCreditNoTextLeakTest`, `AppendOnlyTablesTest#feeCreditUseRefusesEditsGuardsTheBalanceAndTheRetentionHatchDeletes`,
 the `feeCreditCases` of `AuthorizationMatrixTest`.
+
+## Part 3 (M31d): reports
+
+Arrears and ageing, collection summary, cash book, receipts register and a student's statement, on screen and as CSV. As-built:
+`docs/as-built/M31d.md`. A claims log waits for claims (M31c, not built).
+
+### Rules every change must keep
+
+- **Ships off** with the `fees` feature. Nothing is written but the audit row of an export; nothing is e-mailed.
+- **Who and about whom** is `FeeReportAccess` only: `school.fees.report` at the school (or above) for the whole school; at a campus
+  for the students whose current enrolment is at that campus (`Reach.students`, in every query; another student's statement is
+  404). `CAMPUS_ADMIN` holds no other fee permission. Teachers, students, guardians and the bursar have no report.
+- **No second rule** (`FeeReportQueries`): open = an ISSUED, PARTIALLY_PAID or OVERDUE invoice's total less its allocations;
+  overdue = due date before the school's today; collected = lines of receipts still ISSUED; cash = VERIFIED cash manual payments;
+  credit = the sum of `student_fee_credits`. A use of credit is never collected money. Pending and rejected items appear nowhere;
+  voided ones appear as voided and are not counted. Every sum is per currency.
+- **Days**: a manual payment's day is `received_on`; an in-app payment's is the school-local day of its receipt.
+- **Fee types** are never apportioned: an invoice that bills several categories shows them together.
+- **Cash book** is per recorder and day (cashier sessions are not built); cash given back out of credit is its own column.
+- **Exports**: `CsvCells.safe` on every text cell, audit `fees.report.export` (never a name or an amount), rate limit
+  `fee-report-export` (10 per 10 minutes, fails closed), at most 50,000 rows, `no-store`, no name in a file name.
+- **Cursors** carry dates, ids and numbers only, never a name.
+
+### Endpoints (under `/api/v1/schools/{schoolId}/fees/reports`, each report also as `.csv`)
+
+`` (what the caller's reports cover), `arrears`, `collections?from&to`, `cash-book?from&to&recorderId`, `receipt-register?year`,
+`students/{id}/statement`. Error codes: `fee.report_range_invalid`, `fee.report_too_large`, `fee.rate_limited`,
+`fee.student_not_found`, `fee.feature_disabled`.
+
+### Tests
+
+`FeeReportsTest`, the `feeReportCases` of `AuthorizationMatrixTest`.

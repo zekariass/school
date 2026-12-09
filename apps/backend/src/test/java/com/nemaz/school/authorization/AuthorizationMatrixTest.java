@@ -429,6 +429,42 @@ class AuthorizationMatrixTest {
 		cases.addAll(feePaymentCases());
 		// t3 fees (M31b follow-up, D47): a credit in use
 		cases.addAll(feeCreditCases());
+		// t3 fees (M31d): the fee reports
+		cases.addAll(feeReportCases());
+		return cases;
+	}
+
+	/** A fresh student of school A with an open invoice, enrolled at campus A or at no campus. */
+	private UUID feeReportStudent(Fixture f, boolean onCampusA) {
+		UUID invoice = feeInvoiceFor(f, null, 1000);
+		UUID student = this.jdbc.queryForObject("select student_id from invoices where id = ?", UUID.class, invoice);
+		this.jdbc.update("update school_students set campus_id = ? where school_id = ? and student_id = ?", onCampusA ? f.campusA() : null,
+				f.schoolA(), student);
+		return student;
+	}
+
+	List<Case> feeReportCases() {
+		List<Case> cases = new ArrayList<>();
+		// school.fees.report: the administrators of school A for the whole school and the campus administrator for the students of
+		// campus A only (a student of no campus is not found for them); teachers and students see the school but no report (403);
+		// everybody else finds no school (404)
+		Name[] reporters = concat(SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS);
+		java.util.function.Function<Fixture, String> base = (f) -> {
+			ensureFees(f);
+			return SCHOOLS + f.schoolA() + "/fees/reports";
+		};
+		for (String report : new String[] { "", "/arrears", "/arrears.csv", "/collections", "/collections.csv", "/cash-book", "/cash-book.csv",
+				"/receipt-register", "/receipt-register.csv" }) {
+			cases.add(school("GET fee report" + (report.isEmpty() ? " access" : " " + report.substring(1)), HttpMethod.GET,
+					(f) -> base.apply(f) + report, null, 200, reporters, SCHOOL_A_MEMBERS));
+		}
+		for (String file : new String[] { "statement", "statement.csv" }) {
+			cases.add(school("GET the fee " + file + " of a student of campus A", HttpMethod.GET,
+					(f) -> base.apply(f) + "/students/" + feeReportStudent(f, true) + "/" + file, null, 200, reporters, SCHOOL_A_MEMBERS));
+		}
+		cases.add(school("GET the fee statement of a student of no campus", HttpMethod.GET,
+				(f) -> base.apply(f) + "/students/" + feeReportStudent(f, false) + "/statement", null, 200, SCHOOL_A_MANAGERS,
+				SCHOOL_A_MEMBERS));
 		return cases;
 	}
 
@@ -5327,6 +5363,16 @@ class AuthorizationMatrixTest {
 				(f) -> base.apply(f) + "/credit-applications/" + feeCreditApplication(f, "APPLIED") + "/void", (f) -> Map.of("reasonCode", "ERROR"),
 				200, money, noMoney));
 
+		cases.add(school("GET how many fee credit uses and returns wait", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return base.apply(f) + "/credit-pending-count";
+		}, null, 200, readers, visible));
+
+		cases.add(school("GET how many fee credit uses and returns wait", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return base.apply(f) + "/credit-pending-count";
+		}, null, 200, readers, visible));
+
 		cases.add(school("GET fee credit returns", HttpMethod.GET, (f) -> {
 			ensureFees(f);
 			return base.apply(f) + "/credit-returns";
@@ -6040,6 +6086,8 @@ class AuthorizationMatrixTest {
 			ensureExams(f);
 			return quizRoot.apply(f) + qzQuiz(f, "DRAFT", "NONE").quiz() + "/sitting";
 		}, (f) -> examSchedule(), 201, managers, new Name[] { TEACHER_SUBJECT_A, STUDENT_A1 }));
+		cases.add(school("GET exam quiz capabilities", HttpMethod.GET, (f) -> quizRoot.apply(f) + mxExam(f, "OPEN", "NONE").quiz() + "/sitting/capabilities", null, 200, graders,
+				student));
 		cases.add(school("GET exam sitting", HttpMethod.GET, (f) -> quizRoot.apply(f) + mxExam(f, "OPEN", "NONE").quiz() + "/sitting", null, 200, graders, student));
 		// before it opens the quiz does not exist for the subject teacher who did not write it (404, not 403)
 		Function<Fixture, String> pending = (f) -> quizRoot.apply(f) + mxExam(f, "PENDING", "NONE").quiz() + "/sitting";
@@ -6059,6 +6107,12 @@ class AuthorizationMatrixTest {
 		}, null, 200, graders, student));
 		cases.add(school("GET exam grading queue", HttpMethod.GET, (f) -> quizRoot.apply(f) + mxExam(f, "OPEN", "SUBMITTED").quiz() + "/sitting/grading-queue", null, 200,
 				graders, student));
+
+		// booleans about the caller only: the school's members and administrators (guardians have no exam door)
+		cases.add(new Case("GET exam capabilities", HttpMethod.GET, (f) -> {
+			ensureExams(f);
+			return SCHOOLS + f.schoolA() + "/exams/capabilities";
+		}, null, allow(200, concat(READERS_OF_SCHOOL_A, SCHOOL_A_MEMBERS)), 404));
 
 		// sitting an exam: the student themself, ACTIVE in the class; never staff or a guardian
 		cases.add(new Case("GET my exams", HttpMethod.GET, (f) -> {
@@ -6196,6 +6250,10 @@ class AuthorizationMatrixTest {
 			ensureReportCards(f);
 			return SCHOOLS + f.schoolA() + "/my-transcript-requests?studentId=" + userOf(STUDENT_A1);
 		}, null, allow(200, STUDENT_A1, GUARDIAN_A1), 404));
+		cases.add(new Case("GET where I have documents (own links only)", HttpMethod.GET, (f) -> "/api/v1/me/documents/capabilities", null,
+				allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET where I have documents (own links only)", HttpMethod.GET, (f) -> "/api/v1/me/documents/capabilities", null,
+				allow(200, EVERY_ACTIVE_PERSONA)));
 		cases.add(new Case("POST ask for a transcript (family)", HttpMethod.POST, (f) -> {
 			ensureReportCards(f);
 			return SCHOOLS + f.schoolA() + "/transcript-requests";
