@@ -31,6 +31,7 @@ import { seedPortfolio } from './demo/portfolio.mjs';
 import { seedMoney, seedPayments } from './demo/money.mjs';
 import { seedIdCards, seedTutor, seedGovernance } from './demo/misc.mjs';
 import { printSummary } from './demo/summary.mjs';
+import { seedSecondSchool } from './demo/second-school.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const API = (process.env.SEED_API_URL ?? 'http://localhost:8370').replace(/\/$/, '');
@@ -130,6 +131,14 @@ async function main() {
   ctx.phone = (n) => phoneOf(ctx.dial, n);
   ctx.platformPhone = `${ctx.dial}900000001`;
 
+  // --only-second: add (or complete) only the second school, Hillview Academy, and leave the first school untouched.
+  // SEED_DEMO_SECOND=no builds the first school only.
+  if (process.argv.includes('--only-second')) {
+    await seedSecondSchool(ctx);
+    printSummary(ctx, Date.now() - started);
+    return;
+  }
+
   await setupPlatform(ctx);
   await seedPeople(ctx);
   await seedInvitations(ctx);
@@ -154,6 +163,10 @@ async function main() {
   await seedIdCards(ctx);
   await seedTutor(ctx);
   await seedGovernance(ctx);
+  if (process.env.SEED_DEMO_SECOND !== 'no') {
+    // the second school re-uses the clients and the platform administrator; it keeps its own state in ctx.second
+    await seedSecondSchool(ctx);
+  }
 
   printSummary(ctx, Date.now() - started);
 }
