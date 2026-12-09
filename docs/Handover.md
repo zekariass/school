@@ -131,11 +131,11 @@ Settings you are most likely to change:
 
 The full list, with defaults and meanings, is in `apps/backend/src/main/resources/db/migration/R__20_definitions.sql`.
 
-### 3.5 Name a safeguarding lead (there is no screen)
+### 3.5 Name a safeguarding lead
 
 A safeguarding lead is a staff member who handles child-protection cases. The system refuses to switch on student messaging or student posting until a school has one.
 
-**There is no screen for this yet.** A developer does it through the API. Sign in as the school administrator or a platform administrator:
+There is now a screen for this: **School settings, Safeguarding leads** (`/s/<school>/settings/safeguarding-leads`, linked from the settings and staff pages; needs the permission to manage staff). It lists, appoints and removes leads. If the screen is not available to you, a developer can do the same through the API:
 
 ```bash
 API=https://<your api host>
@@ -150,7 +150,7 @@ curl -s $API/api/v1/schools/<schoolId>/safeguarding/leads -H "Authorization: Bea
   -H 'Content-Type: application/json' -d '{"userId":"<userId>"}'
 ```
 
-Then switch the student settings on, school by school. Building this screen is a small, high-value task.
+Then switch the student settings on, school by school.
 
 ### 3.6 Extra requirements per feature
 
@@ -404,7 +404,6 @@ Weekly: look at the security checks in GitHub Actions and the Dependabot pull re
 ### 9.2 Soon after
 
 - Year-end rollover screen (before the first school year ends).
-- Safeguarding lead screen.
 - Real emergency contact texts (the seeded ones are placeholders).
 - Answer the open questions in the three safety rule documents.
 
@@ -413,9 +412,8 @@ Weekly: look at the security checks in GitHub Actions and the Dependabot pull re
 - Parents contacting tutors, tutor listing fees (needs a legal view first).
 - Reconciliation of payments, payouts to schools, billing schools for their plan.
 - Checking payments made outside the app (needs the provider's terms).
-- Annual academic plan screens.
+- Web screens for the annual academic plan, lesson-plan templates and lesson-plan reviewers (the server has them).
 - Phone screens for lesson plans, curriculum, marklists, ID cards.
-- A web library for students and parents.
 - Data export and deletion for the newer modules.
 - Message search and automatic translation (no translation service is connected).
 
@@ -426,5 +424,25 @@ Weekly: look at the security checks in GitHub Actions and the Dependabot pull re
 - Official formats from the Ministry or Bureau of Education for lesson plans and report cards, and the pass and promotion rules.
 - The curriculum source and its licence.
 - Whether a tutor directory for children is acceptable.
+
+### 9.5 Open items found by the browser walks (all non-urgent)
+
+Two long walks of a seeded school as every role (details in `docs/as-built/e2e-learning.md` and `docs/as-built/e2e-school-money.md`) found and fixed many problems. These are still open:
+
+- **Not walked at all:** the phone apps, push, e-mail and SMS delivery, the camera QR scan, real Chapa and ArifPay, the nightly analytics with real data, retention jobs, dark theme, right-to-left, other countries. Do these on staging.
+- **Roster import:** parent contacts in an import file are stored as candidates that nothing reads yet; parents are invited from the student's page.
+- **Erasure requests:** the school sees the name of a student or staff member, not of a guardian.
+- **Notifications** show dates in the Gregorian style even for a school that uses the Ethiopian calendar.
+- **Small screens:** a "Roll saved" message covers the attendance buttons for a few seconds; list settings show raw values; the family library cards lack grade and subject names (the API does not give them to guardians); two children with identical full names can only be numbered; students get no timetable-change notification.
+- **Cash book** does not yet list the session difference per cashier; the Amharic words for receipt differ between notifications and screens; consent texts still say "draft placeholder" until a lawyer reviews them.
+
+### 9.6 Choices made for you (change them if you disagree)
+
+- Fee reports: campus administrators see the reports of their own campus only.
+- Gradebook link: an assignment marked "missing" counts as absent (zero, as the school's setting says); on drafts the teacher's latest action wins; an assessment linked to an assignment cannot use a rubric.
+- Cashier sessions: switched off until a school sets both the small-cash limit and the per-session limit; with only one verifier the cashier may sign off their own session, flagged; a signer accepts a difference only with a reason code.
+- Recording a manual payment does not subtract credit uses that are still waiting for approval.
+- Guardians cannot see the other members of a student's group, only the status.
+- Exams: no screen-capture protection yet (recommended before real exams); the student side sends an attempt id so that another sign-in on a shared computer cannot write into a classmate's attempt.
 
 Do **not** build the items that were removed from the plan (booking and tutoring sessions, live video and others). See `docs/Spec_Review.md` decisions D32 to D40.
