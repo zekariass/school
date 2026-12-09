@@ -5839,6 +5839,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the caller may do with exams and question banks on this quiz; all false while exams are off. Same access as reading the quiz as a grader */
+        get: operations["getExamQuizCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/grading-queue": {
         parameters: {
             query?: never;
@@ -6652,6 +6669,23 @@ export interface paths {
         };
         /** The online exams of the caller's classes (students only), without anything of their questions. 404 exam.sitting_not_found; 403 exam.feature_disabled */
         get: operations["listMyExams"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/exams/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What online exams offer the caller in the school; all false while the features are off. 404 for a school the caller cannot see */
+        get: operations["getExamCapabilities"];
         put?: never;
         post?: never;
         delete?: never;
@@ -13725,6 +13759,10 @@ export interface components {
         };
         /** @description A question in the list of a bank, without options or solution */
         BankQuestionSummary: {
+            /** @description The caller may approve this version */
+            canApprove: boolean;
+            /** @description The caller may change or retire this question */
+            canEdit: boolean;
             /** Format: int32 */
             difficulty?: number;
             /** Format: uuid */
@@ -15897,6 +15935,8 @@ export interface components {
             code: string;
         };
         ExamAccommodation: {
+            /** @description The caller may remove this extra time (not once the student has started) */
+            canRemove: boolean;
             /** Format: int32 */
             extraTimePct: number;
             /**
@@ -15917,6 +15957,15 @@ export interface components {
              * @enum {string}
              */
             reasonCode: "LEARNING_SUPPORT" | "LANGUAGE_SUPPORT" | "ACCESS_NEED" | "OTHER";
+        };
+        /** @description What online exams offer the caller in one school, for menus and links. Everything is false while the features are off */
+        ExamCapabilities: {
+            /** @description The school has grading and exams on */
+            enabled: boolean;
+            /** @description The caller is a student whose own exam list is not empty */
+            hasExams: boolean;
+            /** @description The caller may open the school's question banks */
+            questionBanks: boolean;
         };
         /** @description An online exam of one of the student's classes: when it is, how long the student has (their own time) and where they stand. Nothing of its questions. timeZone is the school's, to show opensAt and closesAt in. */
         ExamCard: {
@@ -16039,6 +16088,17 @@ export interface components {
             objectiveId?: string;
             points?: number;
             types?: ("SINGLE_CHOICE" | "MULTI_CHOICE" | "TRUE_FALSE" | "SHORT_TEXT" | "NUMERIC" | "ESSAY" | "MATCHING" | "ORDERING")[];
+        };
+        /** @description What the caller may do with online exams and question banks on one quiz they grade */
+        ExamQuizCapabilities: {
+            /** @description The caller may copy questions from banks into this quiz */
+            canCompose: boolean;
+            /** @description The caller may schedule a sitting for this quiz (its questions are checked when scheduling) */
+            canSchedule: boolean;
+            /** @description The school has grading and exams on */
+            enabled: boolean;
+            /** @description The quiz has a sitting to read */
+            scheduled: boolean;
         };
         /** @description Saves answers of the attempt in progress; each entry replaces that question's answer. sequence grows with every save of the attempt: a save whose sequence was already passed (a retry, or an older request arriving late) changes nothing. */
         ExamSaveRequest: {
@@ -39012,6 +39072,39 @@ export interface operations {
             };
         };
     };
+    getExamQuizCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                classId: string;
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamQuizCapabilities"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getExamGradingQueue: {
         parameters: {
             query?: never;
@@ -40795,6 +40888,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursorPageExamCard"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getExamCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamCapabilities"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

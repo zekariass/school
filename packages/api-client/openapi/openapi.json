@@ -21519,6 +21519,60 @@
         "tags" : [ "exams" ]
       }
     },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/capabilities" : {
+      "get" : {
+        "operationId" : "getExamQuizCapabilities",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamQuizCapabilities"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What the caller may do with exams and question banks on this quiz; all false while exams are off. Same access as reading the quiz as a grader",
+        "tags" : [ "exams" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/grading-queue" : {
       "get" : {
         "operationId" : "getExamGradingQueue",
@@ -24333,6 +24387,44 @@
           }
         },
         "summary" : "The online exams of the caller's classes (students only), without anything of their questions. 404 exam.sitting_not_found; 403 exam.feature_disabled",
+        "tags" : [ "exams" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/exams/capabilities" : {
+      "get" : {
+        "operationId" : "getExamCapabilities",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamCapabilities"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What online exams offer the caller in the school; all false while the features are off. 404 for a school the caller cannot see",
         "tags" : [ "exams" ]
       }
     },
@@ -50030,6 +50122,14 @@
         "type" : "object",
         "description" : "A question in the list of a bank, without options or solution",
         "properties" : {
+          "canApprove" : {
+            "type" : "boolean",
+            "description" : "The caller may approve this version"
+          },
+          "canEdit" : {
+            "type" : "boolean",
+            "description" : "The caller may change or retire this question"
+          },
           "difficulty" : {
             "type" : "integer",
             "format" : "int32"
@@ -50061,7 +50161,7 @@
             "enum" : [ "SINGLE_CHOICE", "MULTI_CHOICE", "TRUE_FALSE", "SHORT_TEXT", "NUMERIC", "ESSAY", "MATCHING", "ORDERING" ]
           }
         },
-        "required" : [ "id", "points", "prompt", "questionVersion", "status", "type" ]
+        "required" : [ "canApprove", "canEdit", "id", "points", "prompt", "questionVersion", "status", "type" ]
       },
       "BankQuestionUpdateRequest" : {
         "type" : "object",
@@ -55655,6 +55755,10 @@
       "ExamAccommodation" : {
         "type" : "object",
         "properties" : {
+          "canRemove" : {
+            "type" : "boolean",
+            "description" : "The caller may remove this extra time (not once the student has started)"
+          },
           "extraTimePct" : {
             "type" : "integer",
             "format" : "int32"
@@ -55672,7 +55776,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "extraTimePct", "reasonCode", "studentId" ]
+        "required" : [ "canRemove", "extraTimePct", "reasonCode", "studentId" ]
       },
       "ExamAccommodationRequest" : {
         "type" : "object",
@@ -55691,6 +55795,25 @@
           }
         },
         "required" : [ "extraTimePct", "reasonCode" ]
+      },
+      "ExamCapabilities" : {
+        "type" : "object",
+        "description" : "What online exams offer the caller in one school, for menus and links. Everything is false while the features are off",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean",
+            "description" : "The school has grading and exams on"
+          },
+          "hasExams" : {
+            "type" : "boolean",
+            "description" : "The caller is a student whose own exam list is not empty"
+          },
+          "questionBanks" : {
+            "type" : "boolean",
+            "description" : "The caller may open the school's question banks"
+          }
+        },
+        "required" : [ "enabled", "hasExams", "questionBanks" ]
       },
       "ExamCard" : {
         "type" : "object",
@@ -55983,6 +56106,29 @@
           }
         },
         "required" : [ "bankId", "count" ]
+      },
+      "ExamQuizCapabilities" : {
+        "type" : "object",
+        "description" : "What the caller may do with online exams and question banks on one quiz they grade",
+        "properties" : {
+          "canCompose" : {
+            "type" : "boolean",
+            "description" : "The caller may copy questions from banks into this quiz"
+          },
+          "canSchedule" : {
+            "type" : "boolean",
+            "description" : "The caller may schedule a sitting for this quiz (its questions are checked when scheduling)"
+          },
+          "enabled" : {
+            "type" : "boolean",
+            "description" : "The school has grading and exams on"
+          },
+          "scheduled" : {
+            "type" : "boolean",
+            "description" : "The quiz has a sitting to read"
+          }
+        },
+        "required" : [ "canCompose", "canSchedule", "enabled", "scheduled" ]
       },
       "ExamSaveRequest" : {
         "type" : "object",
