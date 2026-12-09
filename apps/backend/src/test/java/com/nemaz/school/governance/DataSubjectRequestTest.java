@@ -339,7 +339,7 @@ class DataSubjectRequestTest extends PortfolioTestSupport {
 			.isEqualTo("READY");
 		download(p.guardian1(), request, 200);
 		// the note lives only on the hold
-		assertThat(auditRowsContaining("4711")).isZero();
+		assertThat(auditRowsContaining("Court order")).isZero();
 		assertThat(get(PLATFORM + "/legal-holds", platform).toString()).contains("4711");
 	}
 

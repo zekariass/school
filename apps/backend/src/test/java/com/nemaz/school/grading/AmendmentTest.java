@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.nemaz.school.support.RandomIds;
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.support.Persona;
 import org.junit.jupiter.api.Test;
@@ -104,7 +105,7 @@ class AmendmentTest extends MarklistTestSupport {
 			assertThat(inbox).hasSize(1);
 			String text = inbox.get(0).get("title").asString() + " " + inbox.get(0).get("body").asString();
 			assertThat(text).contains("Maths");
-			assertThat(text).doesNotContain("95").doesNotContain("70").doesNotContain("recounted").doesNotContain("MARKING_ERROR");
+			assertThat(RandomIds.removed(text)).doesNotContain("95").doesNotContain("70").doesNotContain("recounted").doesNotContain("MARKING_ERROR");
 		}
 		// not to the other child's family, a restricted link or a guardian without academics
 		for (UUID user : List.of(g.a2(), g.gA2().userId(), g.gRestricted().userId(), g.gNoAcademics().userId(), g.gRevoked().userId(), g.gPending().userId())) {
