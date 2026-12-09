@@ -33,6 +33,8 @@ create function refresh_adult_confirmation(p_user uuid) returns void language pl
 declare
 	ok boolean;
 begin
+	-- one refresh of a person at a time: two concurrent changes (two links revoked at once) cannot both read a stale basis
+	perform 1 from users where id = p_user for update;
 	select u.account_type = 'STANDARD' and u.deleted_at is null
 	       and not exists (select 1 from student_profiles s where s.user_id = u.id)
 	       and (u.date_of_birth is null or u.date_of_birth <= current_date - interval '18 years')

@@ -435,4 +435,19 @@ class TutorInquiryTest extends TutorInquiryTestSupport {
 	@org.springframework.beans.factory.annotation.Autowired
 	com.nemaz.school.messaging.application.TutorInquiryMaintenance maintenance;
 
+	@Test
+	void aConfirmationWhoseBasisIsGoneNeverLetsAnybodyIn() throws Exception {
+		Persona tutor = listedTutor("r14-stale-tutor");
+		Persona guardian = this.personas.newUser("r14-stale-guardian");
+		UUID school = this.personas.newSchool("r14-stale");
+		UUID link = this.personas.linkGuardian(this.personas.newStudent(school, "r14-stale-child"), guardian.userId(), "ACTIVE", false);
+		UUID inquiry = inquire(guardian, tutor, "Hello");
+		// the only link is revoked, and the column is left set as if a concurrent refresh had read the old state
+		this.jdbc.update("update student_guardians set status = 'REVOKED', revoked_at = now() where id = ?", link);
+		this.jdbc.update("update users set adult_confirmed_at = now() where id = ?", guardian.userId());
+		assertThat(code(start(guardian, listedTutor("r14-stale-other"), "PARENT", "PRIMARY", "Hello", 403))).isEqualTo("messaging.not_allowed");
+		assertThat(statusOf(HttpMethod.GET, API + "/" + inquiry, guardian, null)).isEqualTo(404);
+		assertThat(statusOf(HttpMethod.GET, "/api/v1/tutor-directory/search?q=zz", guardian, null)).isEqualTo(403);
+	}
+
 }

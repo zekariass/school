@@ -240,7 +240,8 @@ public class Eligibility {
 	/**
 	 * A live member of a tutor conversation (alias of {@code conversation_members}): not left; an ACTIVE, plain, not deleted account
 	 * that is not and never was a student profile; acting as the TUTOR (a tutor profile exists) or as the INQUIRER (a verified adult:
-	 * {@code users.adult_confirmed_at} set and no known date of birth under 18 on {@code :el_today}). Never a child.
+	 * {@code users.adult_confirmed_at} set, its basis still true now (a verified phone with a date of birth, or an ACTIVE, not
+	 * custody-restricted guardian link) and no known date of birth under 18 on {@code :el_today}). Never a child.
 	 */
 	public static String tutorInquiryMember(String alias) {
 		return """
@@ -249,7 +250,10 @@ public class Eligibility {
 				             and tu.account_type = 'STANDARD'
 				             and not exists (select 1 from student_profiles ts where ts.user_id = tu.id)
 				             and (tu.date_of_birth is null or tu.date_of_birth <= cast(:el_today as date) - interval '18 years')
-				             and (%1$s.acting_as <> 'INQUIRER' or tu.adult_confirmed_at is not null))
+				             and (%1$s.acting_as <> 'INQUIRER' or (tu.adult_confirmed_at is not null
+				                  and ((tu.phone_verified_at is not null and tu.date_of_birth is not null)
+				                       or exists (select 1 from student_guardians tg where tg.guardian_id = tu.id and tg.status = 'ACTIVE'
+				                                  and not tg.custody_restricted)))))
 				 and (%1$s.acting_as <> 'TUTOR' or exists (select 1 from tutor_profiles tp where tp.user_id = %1$s.user_id)))"""
 			.formatted(alias);
 	}

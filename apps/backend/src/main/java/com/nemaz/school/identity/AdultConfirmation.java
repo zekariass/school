@@ -9,9 +9,9 @@ import java.util.UUID;
  * {@code users.adult_confirmed_at} is derived by the database (the trigger function {@code refresh_adult_confirmation}): set when the
  * account is a plain, not deleted account that is not and never was a student profile, is not a known minor, and either has a
  * verified phone with a date of birth showing 18 or over, or holds an ACTIVE, not custody-restricted guardian link that a school
- * verified; cleared at once when that stops being true. This check requires the column <em>and</em> the live floor (an ACTIVE,
- * plain, not deleted account, no student profile now or ever, no known date of birth under 18 on today's date), so a stale value
- * never lets anybody in.
+ * verified; cleared at once when that stops being true (each refresh locks the person's row first). This check requires the column
+ * <em>and</em> the live floor (an ACTIVE, plain, not deleted account, no student profile now or ever, no known date of birth under 18 on
+ * today's date) <em>and</em> the basis, read again now, so a stale value never lets anybody in.
  */
 public interface AdultConfirmation {
 

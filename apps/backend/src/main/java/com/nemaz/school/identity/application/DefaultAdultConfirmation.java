@@ -11,7 +11,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** {@link AdultConfirmation} over {@code users.adult_confirmed_at} and the live floor (read on every call, never cached). */
+/** {@link AdultConfirmation} over {@code users.adult_confirmed_at}, the live floor and the live basis (read on every call, never cached). */
 @Component
 @Transactional(readOnly = true)
 class DefaultAdultConfirmation implements AdultConfirmation {
@@ -38,7 +38,10 @@ class DefaultAdultConfirmation implements AdultConfirmation {
 				               where u.id = :id and u.adult_confirmed_at is not null
 				                 and u.account_type = 'STANDARD' and u.status = 'ACTIVE' and u.deleted_at is null
 				                 and not exists (select 1 from student_profiles s where s.user_id = u.id)
-				                 and (u.date_of_birth is null or u.date_of_birth <= :cutoff))""")
+				                 and (u.date_of_birth is null or u.date_of_birth <= :cutoff)
+				                 and ((u.phone_verified_at is not null and u.date_of_birth is not null)
+				                      or exists (select 1 from student_guardians g where g.guardian_id = u.id and g.status = 'ACTIVE'
+				                                 and not g.custody_restricted)))""")
 			.param("id", userId)
 			.param("cutoff", cutoff)
 			.query(Boolean.class)
