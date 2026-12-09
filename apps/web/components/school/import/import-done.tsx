@@ -23,7 +23,7 @@ const DESTINATION: Record<ImportKind, string> = {
   SUBJECTS: "academic",
 };
 
-/** Step 5, finished: what the import did. Parent contacts are only counted: nobody is invited by an import. */
+/** Step 5, finished: what the import did. Parent contacts are only counted: the import stages them (`guardian_contact_candidates`), but no module reads them yet and nobody is invited by an import. */
 export function DoneStage({ job }: { job: ImportJob }) {
   const t = useTranslations("school.import.done");
   const { school } = useSchool();

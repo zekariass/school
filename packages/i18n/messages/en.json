@@ -6266,7 +6266,7 @@
             "unchanged": "{count, plural, one {# row changes nothing} other {# rows change nothing}}",
             "skipped": "{count, plural, one {# row is left out} other {# rows are left out}}"
           },
-          "contactsNote": "Parent contacts in the file are saved for a later invitation. Nobody is invited and no account is made.",
+          "contactsNote": "Parent contacts in the file are read but not used yet: nobody is invited, nothing is sent and no account is made. Invite parents from the student's page.",
           "failed": "We couldn't start the import. Please try again.",
           "checkAgainHelp": "Check the file again before importing.",
           "cancel": "Cancel",
@@ -6333,8 +6333,8 @@
         "updated": "Updated",
         "unchanged": "No change",
         "skipped": "Left out",
-        "contacts": "{count, plural, one {# parent contact saved for invitation} other {# parent contacts saved for invitation}}",
-        "contactsNote": "Nobody is invited yet and no account was made.",
+        "contacts": "{count, plural, one {# parent contact was read from your file} other {# parent contacts were read from your file}}",
+        "contactsNote": "They are not used yet: nobody is invited, nothing is sent and no account was made. To connect a parent, invite them from the student's page.",
         "goTo": {
           "STUDENTS": "Go to students",
           "STAFF": "Go to teachers",
