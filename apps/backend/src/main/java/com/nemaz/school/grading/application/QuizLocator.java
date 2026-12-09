@@ -64,7 +64,7 @@ class QuizLocator {
 	}
 
 	Located find(ClassRights rights, UUID quizId, boolean lock) {
-		QuizRow quiz = this.rows.quiz(quizId, lock).filter((q) -> rights.ref().schoolId().equals(q.schoolId())).orElseThrow(() -> ApiException.notFound("quiz.not_found"));
+		QuizRow quiz = this.rows.quiz(rights.ref().schoolId(), quizId, lock).orElseThrow(() -> ApiException.notFound("quiz.not_found"));
 		Row assessment = this.jdbc.sql("select " + AssessmentService.COLUMNS + " from assessments a where a.quiz_id = :quiz and a.class_id = :class and a.school_id = :school"
 				+ (lock ? " for update" : ""))
 			.param("quiz", quizId)

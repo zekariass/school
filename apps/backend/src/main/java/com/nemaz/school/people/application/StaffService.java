@@ -142,7 +142,25 @@ public class StaffService {
 	public StaffView add(CurrentUser actor, UUID schoolId, AddStaff r) {
 		this.gate.require(actor, schoolId, Permissions.SCHOOL_STAFF_MANAGE);
 		Provisioned provisioned = provision(actor, actor.userId(), schoolId, r, null);
-		return get(actor, schoolId, provisioned.staffId());
+		StaffView view = get(actor, schoolId, provisioned.staffId());
+		// The answer to an add shows what the administrator typed, whether the account is new or already existed: the name and
+		// contact details of an account that was found are not read back.
+		String typedName = typedName(r);
+		return new StaffView(view.id(), view.userId(), typedName, null, view.staffType(), view.status(), view.jobTitle(),
+				view.campusId(), view.startedOn(), view.endedOn(), view.employeeNumber(),
+				provisioned.typedPhone(), provisioned.typedEmail());
+	}
+
+	private static String typedName(AddStaff r) {
+		if (notBlank(r.displayName())) {
+			return r.displayName().trim();
+		}
+		String given = r.givenName().trim();
+		return notBlank(r.familyName()) ? given + " " + r.familyName().trim() : given;
+	}
+
+	private static boolean notBlank(String value) {
+		return value != null && !value.isBlank();
 	}
 
 	/**
@@ -191,7 +209,7 @@ public class StaffService {
 				: school.defaultLanguageCode();
 		ProvisionedUser person = this.accounts.findOrCreateVerified(new ProvisionRequest(r.phone(), r.email(),
 				(r.country() != null) ? r.country() : school.countryCode(), r.givenName(), r.familyName(), r.displayName(),
-				language));
+				language, actorId, schoolId));
 		boolean already = this.jdbc.sql("""
 				select exists (select 1 from school_staff where school_id = :s and user_id = :u and status in ('INVITED', 'ACTIVE'))""")
 			.param("s", schoolId)
@@ -245,10 +263,12 @@ public class StaffService {
 			.metadata("accountCreated", person.created())
 			.metadata("phone", Masking.phone(person.phoneE164()))
 			.metadata("email", Masking.email(person.email())));
-		return new Provisioned(staffId, person.id(), person.created());
+		return new Provisioned(staffId, person.id(), person.created(), Masking.phone(person.typedPhoneE164()),
+				Masking.email(person.typedEmail()));
 	}
 
-	public record Provisioned(UUID staffId, UUID userId, boolean accountCreated) {
+	/** {@code typedPhone} and {@code typedEmail} are the typed contact details, masked (null when not typed). */
+	public record Provisioned(UUID staffId, UUID userId, boolean accountCreated, String typedPhone, String typedEmail) {
 	}
 
 	@Transactional(readOnly = true)

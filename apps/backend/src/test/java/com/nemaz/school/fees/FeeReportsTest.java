@@ -368,6 +368,10 @@ class FeeReportsTest extends FeePaymentsTestSupport {
 		assertThat(values(register.get("items"), "studentId")).containsExactly(north.toString());
 		assertThat(register.get("receipts").asLong()).isEqualTo(1L);
 		assertThat(register.get("missingNumbers") == null || register.get("missingNumbers").isNull()).isTrue();
+		// the school's counter has also run in an earlier year: the school sees that year, a campus only its own receipts' years
+		this.jdbc.update("insert into receipt_sequences (school_id, receipt_year, last_no) values (?, 2019, 1)", p.schoolId());
+		assertThat(list(report(p, p.manager(), "/receipt-register").get("years")).stream().map(JsonNode::asInt).toList()).contains(2019);
+		assertThat(list(report(p, northAdmin, "/receipt-register").get("years")).stream().map(JsonNode::asInt).toList()).doesNotContain(2019);
 		report(p, northAdmin, "/students/" + north + "/statement");
 		for (UUID other : List.of(south, nowhere)) {
 			for (String file : List.of("/statement", "/statement.csv")) {

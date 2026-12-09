@@ -180,6 +180,121 @@ class UserProvisioningApiTest extends AuthTestSupport {
 		this.mvc.perform(get(URL + "/" + UUID.randomUUID()).with(admin.bearer())).andExpect(status().isNotFound());
 	}
 
+	private String phoneOf(UUID userId) {
+		return this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class, userId);
+	}
+
+	@Test
+	void anAdministratorBelowThePlatformFindsOnlyPeopleInsideTheirOwnScope() throws Exception {
+		Persona platform = this.personas.platformAdmin();
+		Persona orgAdmin = this.personas.get(Name.ORG_ADMIN);
+		Persona countryAdminKe = this.personas.get(Name.COUNTRY_ADMIN_KE);
+		// a teacher of a school that belongs to no organization, and a person who belongs to no school at all
+		UUID otherSchool = this.personas.newSchool("lookup-other-school");
+		UUID outsider = this.personas.newTeacher(otherSchool, "lookup-outsider");
+		UUID nobody = this.personas.newUser("lookup-nobody").userId();
+		for (UUID hidden : new UUID[] { outsider, nobody }) {
+			// the organization administrator finds neither by phone nor by id: the answer is the one of an unknown person
+			this.mvc.perform(lookup(orgAdmin, Map.of("phone", phoneOf(hidden)))).andExpect(status().isNotFound());
+			this.mvc.perform(get(URL + "/" + hidden).with(orgAdmin.bearer())).andExpect(status().isNotFound());
+			this.mvc.perform(lookup(countryAdminKe, Map.of("phone", phoneOf(hidden)))).andExpect(status().isNotFound());
+			this.mvc.perform(get(URL + "/" + hidden).with(countryAdminKe.bearer())).andExpect(status().isNotFound());
+			// the platform administrator finds them
+			this.mvc.perform(lookup(platform, Map.of("phone", phoneOf(hidden)))).andExpect(status().isOk());
+			this.mvc.perform(get(URL + "/" + hidden).with(platform.bearer())).andExpect(status().isOk());
+		}
+		// ... the same person as seen by an administrator whose scope covers the school
+		Persona schoolOfOutsiderCountry = this.personas.get(Name.COUNTRY_ADMIN_ET);
+		this.mvc.perform(lookup(schoolOfOutsiderCountry, Map.of("phone", phoneOf(outsider)))).andExpect(status().isOk());
+		this.mvc.perform(get(URL + "/" + outsider).with(schoolOfOutsiderCountry.bearer())).andExpect(status().isOk());
+	}
+
+	@Test
+	void anOrganizationAdministratorFindsPeopleWhoHoldARoleOrAMembershipInTheirOrganization() throws Exception {
+		Persona orgAdmin = this.personas.get(Name.ORG_ADMIN);
+		Persona schoolAdminA = this.personas.get(Name.SCHOOL_ADMIN_A);
+		Persona teacherA = this.personas.get(Name.TEACHER_LEAD_A);
+		Persona studentA = this.personas.get(Name.STUDENT_A1);
+		Persona schoolAdminB = this.personas.get(Name.SCHOOL_ADMIN_B);
+		for (Persona inside : new Persona[] { schoolAdminA, teacherA, studentA, schoolAdminB }) {
+			if (phoneOf(inside.userId()) != null) {
+				this.mvc.perform(lookup(orgAdmin, Map.of("phone", phoneOf(inside.userId())))).andExpect(status().isOk());
+			}
+			this.mvc.perform(get(URL + "/" + inside.userId()).with(orgAdmin.bearer())).andExpect(status().isOk());
+		}
+		// the independent school of the other country is outside the organization
+		Persona keAdmin = this.personas.get(Name.COUNTRY_ADMIN_KE);
+		this.mvc.perform(get(URL + "/" + keAdmin.userId()).with(orgAdmin.bearer())).andExpect(status().isNotFound());
+		// every answer is audited with ids only
+		assertThat(this.jdbc.queryForObject(
+				"select count(*) from audit_logs where action = 'user.lookup' and actor_user_id = ? and target_id = ?", Integer.class,
+				orgAdmin.userId(), teacherA.userId())).isGreaterThanOrEqualTo(2);
+		assertThat(this.jdbc.queryForObject(
+				"select count(*) from audit_logs where action = 'user.lookup' and coalesce(metadata::text, '') like ?", Integer.class,
+				"%" + phoneOf(teacherA.userId()) + "%")).isZero();
+	}
+
+	@Test
+	void creatingAUserWhoseContactExistsAnswersLikeANewAccountForAdministratorsBelowThePlatform() throws Exception {
+		Persona platform = this.personas.platformAdmin();
+		Persona orgAdmin = this.personas.get(Name.ORG_ADMIN);
+		UUID outsider = this.personas.newTeacher(this.personas.newSchool("create-outsider-school"), "Real Name Of Outsider");
+		String phone = phoneOf(outsider);
+		String national = "0" + phone.substring(4);
+		String masked = phone.substring(0, 5) + "****" + phone.substring(phone.length() - 3);
+		// a new contact: 201 with the typed name and the masked contact
+		JsonNode fresh = this.json.readTree(create(orgAdmin, Map.of("phone", Personas.newPhone(), "givenName", "Typed", "familyName", "Name"))
+			.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+		// an existing contact: the same status and shape, the existing id, nothing of the account but the typed values
+		JsonNode found = this.json.readTree(create(orgAdmin, Map.of("phone", national, "givenName", "Typed", "familyName", "Name"))
+			.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+		assertThat(found.get("id").asString()).isEqualTo(outsider.toString());
+		assertThat(found.get("displayName").asString()).isEqualTo("Typed Name");
+		assertThat(found.get("maskedPhone").asString()).isEqualTo(masked);
+		assertThat(found.size()).isEqualTo(fresh.size());
+		assertThat(found.toString()).doesNotContain("Real Name Of Outsider");
+		assertThat(this.jdbc.queryForObject("select display_name from users where id = ?", String.class, outsider))
+			.isEqualTo("Real Name Of Outsider");
+		// found by e-mail while another phone is typed: the typed phone is what is shown
+		String email = "create-existing-" + UUID.randomUUID() + "@example.com";
+		this.jdbc.update("update users set email = ?, email_verified_at = now() where id = ?", email, outsider);
+		String typedPhone = Personas.newPhone();
+		JsonNode byEmail = this.json.readTree(create(orgAdmin, Map.of("email", email, "phone", typedPhone, "givenName", "Typed"))
+			.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+		assertThat(byEmail.get("maskedPhone").asString()).isEqualTo(typedPhone.substring(0, 5) + "****" + typedPhone.substring(typedPhone.length() - 3));
+		// the platform administrator keeps the plain answer
+		create(platform, Map.of("phone", national, "givenName", "Typed")).andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("user.phone_taken"));
+		// it is charged to the lookup limit: 30 per 15 minutes
+		Persona busy = this.personas.withRole("create-busy-org-admin", "ORGANIZATION_ADMIN",
+				com.nemaz.school.common.security.AccessScope.organization(this.personas.fixture().organization()));
+		for (int i = 0; i < 30; i++) {
+			create(busy, Map.of("phone", national, "givenName", "Typed")).andExpect(status().isCreated());
+		}
+		create(busy, Map.of("phone", national, "givenName", "Typed")).andExpect(status().isTooManyRequests());
+	}
+
+	@Test
+	void creatingAUserWhoseAccountIsNotActiveIsRefusedNeutrallyAndAudited() throws Exception {
+		Persona orgAdmin = this.personas.get(Name.ORG_ADMIN);
+		UUID locked = this.personas.createUser("Locked Person", "LOCKED");
+		create(orgAdmin, Map.of("phone", "0" + phoneOf(locked).substring(4), "givenName", "Typed")).andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("user.contact_unavailable"));
+		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action = 'user.attach_refused' and actor_user_id = ? and target_id = ?",
+				Integer.class, orgAdmin.userId(), locked)).isEqualTo(1);
+	}
+
+	@Test
+	void lookupMissesAndOutOfScopeAnswersAreAuditedToo() throws Exception {
+		Persona orgAdmin = this.personas.get(Name.ORG_ADMIN);
+		UUID outsider = this.personas.newTeacher(this.personas.newSchool("audit-outsider-school"), "audit-outsider");
+		this.mvc.perform(lookup(orgAdmin, Map.of("phone", Personas.newPhone()))).andExpect(status().isNotFound());
+		this.mvc.perform(lookup(orgAdmin, Map.of("phone", phoneOf(outsider)))).andExpect(status().isNotFound());
+		this.mvc.perform(get(URL + "/" + outsider).with(orgAdmin.bearer())).andExpect(status().isNotFound());
+		assertThat(this.jdbc.queryForList("select metadata->>'result' from audit_logs where action = 'user.lookup' and outcome = 'FAILURE' and actor_user_id = ? order by occurred_at desc limit 3",
+				String.class, orgAdmin.userId())).containsExactlyInAnyOrder("NOT_FOUND", "OUT_OF_SCOPE", "OUT_OF_SCOPE");
+	}
+
 	@Test
 	void aSchoolAdminWithoutRoleManagementCannotCreateOrLookUp() throws Exception {
 		Persona schoolAdmin = this.personas.get(Name.SCHOOL_ADMIN_A);

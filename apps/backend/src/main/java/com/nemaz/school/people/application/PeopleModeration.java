@@ -88,7 +88,7 @@ class PeopleModeration implements ReportTarget, SchoolSuspension {
 				theirs as (
 				  select class_id from class_students where student_id = :other and status = 'ACTIVE'
 				  union select class_id from class_teachers where teacher_id = :other and status = 'ACTIVE')
-				select mine.school_id from mine join theirs on theirs.class_id = mine.class_id limit 1""")
+				select mine.school_id from mine join theirs on theirs.class_id = mine.class_id order by mine.school_id limit 1""")
 			.param("me", me)
 			.param("other", other)
 			.query(UUID.class)
@@ -103,7 +103,7 @@ class PeopleModeration implements ReportTarget, SchoolSuspension {
 				where st.user_id = :me and st.status = 'ACTIVE'
 				  and (exists (select 1 from school_staff o where o.school_id = st.school_id and o.user_id = :other and o.status = 'ACTIVE')
 				       or exists (select 1 from school_students s where s.school_id = st.school_id and s.student_id = :other and s.status = 'ACTIVE'))
-				limit 1""")
+				order by st.school_id limit 1""")
 			.param("me", me)
 			.param("other", other)
 			.query(UUID.class)
@@ -118,7 +118,7 @@ class PeopleModeration implements ReportTarget, SchoolSuspension {
 				join school_students ss on ss.student_id = sg.student_id and ss.status = 'ACTIVE'
 				where sg.guardian_id = :me and sg.status = 'ACTIVE' and not sg.custody_restricted
 				  and exists (select 1 from school_staff o where o.school_id = ss.school_id and o.user_id = :other and o.status = 'ACTIVE')
-				limit 1""")
+				order by ss.school_id limit 1""")
 			.param("me", me)
 			.param("other", other)
 			.query(UUID.class)

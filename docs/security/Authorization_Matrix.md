@@ -17,7 +17,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 | Endpoints with at least one matrix case | 941 |
 | Endpoints outside the matrix on the justified allow-list | 11 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 28 |
-| Matrix cases | 1021 (939 in the main suite, 82 in the moderation and safeguarding suite) |
+| Matrix cases | 1023 (941 in the main suite, 82 in the moderation and safeguarding suite) |
 | Personas | 29 (22 fixture personas, 7 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -796,7 +796,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### identity
 
-12 of 21 endpoints have a matrix case; 12 cases.
+12 of 21 endpoints have a matrix case; 14 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -806,9 +806,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `PUT /api/v1/me/avatar` | PUT my avatar (unknown media) | **401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `PUT /api/v1/me/password` | PUT /me/password (weak password: refused for every signed-in persona) | **401**: `SUSPENDED_USER`<br>**400**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/users` | POST user | **201**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `COUNTRY_ADMIN_KE`, `ORG_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `POST /api/v1/platform/users/lookup` | POST user lookup | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `COUNTRY_ADMIN_KE`, `ORG_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/users/lookup` | POST user lookup | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_ET`, `COUNTRY_ADMIN_KE`, `ORG_ADMIN`<br>**403**: all others<br>anonymous **401** |
+| ″ | POST user lookup (a person of school A) | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_KE`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/users/search` | POST search one account | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`, `SUPPORT_AGENT`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/platform/users/{id}` | GET user by id | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `COUNTRY_ADMIN_KE`, `ORG_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/users/{id}` | GET user by id | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_ET`, `COUNTRY_ADMIN_KE`, `ORG_ADMIN`<br>**403**: all others<br>anonymous **401** |
+| ″ | GET user by id (a person of school A) | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**404**: `COUNTRY_ADMIN_KE`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/users/{userId}/lock` | POST lock an account | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/users/{userId}/lock-history` | GET an account's lock history | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/users/{userId}/unlock` | POST unlock an account | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |

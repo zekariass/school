@@ -174,7 +174,7 @@ public class StudentService {
 			throw ApiException.conflict("student.limit_reached");
 		}
 		UUID studentId = this.accounts.createManaged(new ManagedRequest(r.givenName(), r.middleName(), r.familyName(),
-				r.dateOfBirth(), r.gender(), r.username(), school.defaultLanguageCode()));
+				r.dateOfBirth(), r.gender(), r.username(), school.defaultLanguageCode(), actorId, schoolId));
 		this.jdbc.sql("insert into student_profiles (user_id, avatar_config, name_fold) values (:u, cast(:cfg as jsonb), :fold)")
 			.param("u", studentId)
 			.param("cfg", configJson(r.avatarConfig()))
@@ -202,7 +202,7 @@ public class StudentService {
 	/** Changes a student on behalf of the roster import (absent fields stay); no permission check. */
 	public void updateForImport(UUID actorId, UUID schoolId, UUID studentId, UpdateStudent r, String externalRef) {
 		Row before = find(schoolId, studentId);
-		applyUpdate(schoolId, studentId, before, r, externalRef);
+		applyUpdate(actorId, schoolId, studentId, before, r, externalRef);
 		this.audit.record(AuditEntry.of("student.update", AuditOutcome.SUCCESS)
 			.actor(actorId)
 			.target("student", studentId)
@@ -227,7 +227,7 @@ public class StudentService {
 			if (!teacher) {
 				throw ApiException.forbidden("student.access_denied");
 			}
-			ids = new HashSet<>(this.classes.activeStudentIdsOfTeacher(user.userId()));
+			ids = new HashSet<>(this.classes.activeStudentIdsOfTeacher(schoolId, user.userId()));
 		}
 		if (f.classId() != null) {
 			if (!manager && !this.classAccess.canTeach(user, f.classId())) {
@@ -277,7 +277,7 @@ public class StudentService {
 			.query(this::row)
 			.list();
 		CursorPage<Row> page = CursorPage.fromOverfetch(rows, size, (row) -> Cursors.encode(row.displayName(), row.enrollmentId().toString()));
-		return new CursorPage<>(views(page.items(), (row) -> DataAccessLevel.FULL), page.nextCursor());
+		return new CursorPage<>(views(schoolId, page.items(), (row) -> DataAccessLevel.FULL), page.nextCursor());
 	}
 
 	/**
@@ -315,7 +315,7 @@ public class StudentService {
 			}
 		}
 		Row before = find(schoolId, studentId);
-		applyUpdate(schoolId, studentId, before, r, null);
+		applyUpdate(user.userId(), schoolId, studentId, before, r, null);
 		this.audit.record(AuditEntry.of("student.update", AuditOutcome.SUCCESS)
 			.target("student", studentId)
 			.school(schoolId)
@@ -399,12 +399,12 @@ public class StudentService {
 		this.audit.record(AuditEntry.of("student.password.set", AuditOutcome.SUCCESS).target("student", studentId).school(schoolId));
 	}
 
-	private void applyUpdate(UUID schoolId, UUID studentId, Row before, UpdateStudent r, String externalRef) {
+	private void applyUpdate(UUID actorId, UUID schoolId, UUID studentId, Row before, UpdateStudent r, String externalRef) {
 		if (r.dateOfBirth() != null && r.dateOfBirth().isAfter(LocalDate.now(this.clock))) {
 			throw ApiException.badRequest("student.invalid_birth_date");
 		}
 		this.accounts.updateManaged(studentId, new ManagedChange(r.givenName(), r.middleName(), r.familyName(),
-				r.dateOfBirth(), r.gender(), r.username()));
+				r.dateOfBirth(), r.gender(), r.username(), actorId, schoolId));
 		if (r.avatarConfig() != null) {
 			this.jdbc.sql("update student_profiles set avatar_config = cast(:cfg as jsonb) where user_id = :u")
 				.param("cfg", configJson(r.avatarConfig()))
@@ -455,7 +455,7 @@ public class StudentService {
 		if (level == null) {
 			throw ApiException.notFound("student.not_found");
 		}
-		return views(List.of(find(schoolId, studentId)), (row) -> level).getFirst();
+		return views(schoolId, List.of(find(schoolId, studentId)), (row) -> level).getFirst();
 	}
 
 	private Row find(UUID schoolId, UUID studentId) {
@@ -468,9 +468,9 @@ public class StudentService {
 			.orElseThrow(() -> ApiException.notFound("student.not_found"));
 	}
 
-	private List<StudentView> views(List<Row> rows, java.util.function.Function<Row, DataAccessLevel> level) {
+	private List<StudentView> views(UUID schoolId, List<Row> rows, java.util.function.Function<Row, DataAccessLevel> level) {
 		Map<UUID, MediaSummary> avatars = this.media.summaries(rows.stream().map(Row::avatarMediaId).filter(java.util.Objects::nonNull).toList());
-		Map<UUID, List<StudentClass>> classOf = this.classes.activeClassesOf(rows.stream().map(Row::studentId).toList());
+		Map<UUID, List<StudentClass>> classOf = this.classes.activeClassesOf(schoolId, rows.stream().map(Row::studentId).toList());
 		List<StudentView> views = new ArrayList<>();
 		for (Row row : rows) {
 			MediaSummary avatar = (row.avatarMediaId() != null) ? avatars.get(row.avatarMediaId()) : null;

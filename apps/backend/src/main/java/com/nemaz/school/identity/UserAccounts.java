@@ -14,8 +14,9 @@ public interface UserAccounts {
 	/**
 	 * Finds the user by an exact normalized phone or email, or creates an ACTIVE STANDARD account whose
 	 * destination counts as verified (the administrator vouches for it, as for {@code POST /platform/users}).
-	 * When both are given and name different users, or the match is not ACTIVE, it is a 409. Never creates
-	 * duplicates.
+	 * When both are given and name different users, it is a 409. A match that is not ACTIVE is refused with a neutral 409
+	 * ({@code user.contact_unavailable}, audited with the actor and school of the request, and counted against the actor);
+	 * the answer never says what the account is. Never creates duplicates.
 	 */
 	ProvisionedUser findOrCreateVerified(ProvisionRequest request);
 
@@ -41,20 +42,35 @@ public interface UserAccounts {
 	/** Reverses {@link #lock}: a LOCKED account becomes ACTIVE (it signs in again). False when it was not LOCKED. */
 	boolean unlock(UUID userId);
 
+	/**
+	 * {@code actorId} is the administrator who adds the person and {@code schoolId} the school they add them to: both are named
+	 * explicitly (a roster import runs without a signed-in user) and used to audit and count a refusal.
+	 */
 	record ProvisionRequest(String phone, String email, String country, String givenName, String familyName,
-			String displayName, String preferredLanguageCode) {
+			String displayName, String preferredLanguageCode, UUID actorId, UUID schoolId) {
+
+		public ProvisionRequest(String phone, String email, String country, String givenName, String familyName,
+				String displayName, String preferredLanguageCode) {
+			this(phone, email, country, givenName, familyName, displayName, preferredLanguageCode, null, null);
+		}
+
 	}
 
+	/**
+	 * {@code phoneE164} and {@code email} are the account's own; {@code typedPhoneE164} and {@code typedEmail} are what the
+	 * request typed (normalized, null when not typed): an answer to the person who typed them shows only those.
+	 */
 	record ProvisionedUser(UUID id, boolean created, String displayName, String preferredLanguageCode, String phoneE164,
-			String email) {
+			String email, String typedPhoneE164, String typedEmail) {
 	}
 
+	/** {@code actorId} and {@code schoolId}: who creates the account and for which school (a roster import has no signed-in user). */
 	record ManagedRequest(String givenName, String middleName, String familyName, LocalDate dateOfBirth, String gender,
-			String username, String preferredLanguageCode) {
+			String username, String preferredLanguageCode, UUID actorId, UUID schoolId) {
 	}
 
 	record ManagedChange(String givenName, String middleName, String familyName, LocalDate dateOfBirth, String gender,
-			String username) {
+			String username, UUID actorId, UUID schoolId) {
 	}
 
 }

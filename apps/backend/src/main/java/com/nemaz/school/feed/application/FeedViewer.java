@@ -38,11 +38,11 @@ final class FeedViewer {
 
 	private final Map<String, Boolean> comment = new HashMap<>();
 
-	private final Map<UUID, Boolean> classmates = new HashMap<>();
+	private final Map<String, Boolean> classmates = new HashMap<>();
 
 	private Set<UUID> ownStudents;
 
-	private Set<UUID> taughtStudents;
+	private final Map<UUID, Set<UUID>> taughtStudents = new HashMap<>();
 
 	FeedViewer(CurrentUser user, FeedAccess access) {
 		this.user = user;
@@ -98,16 +98,15 @@ final class FeedViewer {
 				(k) -> this.access.classes().canViewRoster(this.user, classId));
 	}
 
-	private boolean teaches(UUID studentId) {
-		if (this.taughtStudents == null) {
-			this.taughtStudents = this.access.memberships().activeStudentIdsOfTeacher(this.user.userId());
-		}
-		return this.taughtStudents.contains(studentId);
+	private boolean teaches(UUID schoolId, UUID studentId) {
+		return this.taughtStudents
+			.computeIfAbsent(schoolId, (s) -> this.access.memberships().activeStudentIdsOfTeacher(s, this.user.userId()))
+			.contains(studentId);
 	}
 
-	private boolean classmate(UUID otherUserId) {
-		return this.classmates.computeIfAbsent(otherUserId,
-				(k) -> this.access.memberships().shareActiveClass(this.user.userId(), otherUserId));
+	private boolean classmate(UUID schoolId, UUID otherUserId) {
+		return this.classmates.computeIfAbsent(schoolId + ":" + otherUserId,
+				(k) -> this.access.memberships().shareActiveClass(schoolId, this.user.userId(), otherUserId));
 	}
 
 	boolean canSeeTag(FeedScope scope, UUID schoolId, UUID classId, UUID studentId) {
@@ -117,7 +116,7 @@ final class FeedViewer {
 		if (scope == FeedScope.CLASS) {
 			return rosterOf(classId);
 		}
-		return this.access.feedManager(this.user, schoolId) || teaches(studentId) || classmate(studentId);
+		return this.access.feedManager(this.user, schoolId) || teaches(schoolId, studentId) || classmate(schoolId, studentId);
 	}
 
 	boolean canSeeName(FeedAuthorRole role, UUID personId, FeedScope scope, UUID schoolId, UUID classId) {
@@ -127,7 +126,7 @@ final class FeedViewer {
 		return switch (role) {
 			case TEACHER, SCHOOL_ADMIN -> true;
 			case GUARDIAN -> staff(scope, schoolId, classId);
-			case STUDENT -> staff(scope, schoolId, classId) || ownStudents().contains(personId) || classmate(personId);
+			case STUDENT -> staff(scope, schoolId, classId) || ownStudents().contains(personId) || classmate(schoolId, personId);
 		};
 	}
 
