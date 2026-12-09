@@ -127,6 +127,21 @@ public class ExamAttemptService {
 
 	// --- the list ---------------------------------------------------------------------------------------------------------------
 
+	/** Which sittings are the caller's own (params school, me), over {@code exam_sittings es} and {@code quizzes q}. */
+	private static final String MINE = "es.school_id = :school and es.status = 'SCHEDULED' and q.status = 'PUBLISHED' and exists (select 1 from class_students cs "
+			+ "where cs.class_id = es.class_id and cs.student_id = :me and cs.status = 'ACTIVE')";
+
+	/** Whether {@link #cards} would answer with at least one exam; false where it would refuse. */
+	@Transactional(readOnly = true)
+	public boolean hasExams(CurrentUser user, UUID schoolId) {
+		return this.access.isActiveStudent(schoolId, user.userId()) && this.exams.enabled(schoolId)
+				&& this.jdbc.sql("select exists (select 1 from exam_sittings es join quizzes q on q.id = es.quiz_id where " + MINE + ")")
+					.param("school", schoolId)
+					.param("me", user.userId())
+					.query(Boolean.class)
+					.single();
+	}
+
 	@Transactional(readOnly = true)
 	public CursorPage<ExamCard> cards(CurrentUser user, UUID schoolId, String cursor, Integer limit) {
 		if (!this.access.isActiveStudent(schoolId, user.userId())) {
@@ -141,8 +156,7 @@ public class ExamAttemptService {
 				+ "left join campuses c on c.id = cl.campus_id and c.school_id = es.school_id left join subjects s on s.id = a.subject_id "
 				+ "left join exam_accommodations ac on ac.exam_sitting_id = es.id and ac.student_id = :me "
 				+ "left join quiz_attempts t on t.quiz_id = es.quiz_id and t.student_id = :me "
-				+ "where es.school_id = :school and es.status = 'SCHEDULED' and q.status = 'PUBLISHED' and exists (select 1 from class_students cs "
-				+ "where cs.class_id = es.class_id and cs.student_id = :me and cs.status = 'ACTIVE')");
+				+ "where " + MINE);
 		Map<String, Object> params = new HashMap<>();
 		params.put("school", schoolId);
 		params.put("me", user.userId());

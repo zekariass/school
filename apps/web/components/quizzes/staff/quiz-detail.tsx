@@ -6,8 +6,7 @@ import { useTranslations } from "next-intl";
 import { lazy, Suspense, useCallback, useState } from "react";
 import { toast } from "sonner";
 import { useFormatInstant } from "@/components/calendar-preference";
-import { useBankList } from "@/components/exams/staff/use-banks";
-import { useSitting } from "@/components/exams/staff/use-sitting";
+import { useQuizExamCapabilities, useSitting } from "@/components/exams/staff/use-sitting";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
 import { StatusBadge } from "@/components/grading/badges";
 import { useAssessmentResults } from "@/components/grading/use-grading";
@@ -90,12 +89,12 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
     [onDirtyChange],
   );
   const can = quizActions(quiz, column.data?.canWrite === true);
-  // The quiz's online exam: `null` when it has none, an error where the school or this person has no online exams.
-  const sitting = useSitting(schoolId, classId, quizId);
-  const exam = sitting.data ?? null;
+  // The quiz's online exam: the API says whether there is one and what this person may do about it.
+  const examCan = useQuizExamCapabilities(schoolId, classId, quizId).data;
+  const sitting = useSitting(schoolId, classId, quizId, examCan?.scheduled === true);
+  const exam = examCan?.scheduled ? (sitting.data ?? null) : null;
   // Closing an exam early and releasing its answers are for those who manage the sitting (the API says who).
   const runsSitting = exam === null || exam.canManage;
-  const banks = useBankList(schoolId, can.edit && sitting.isSuccess);
   // Questions copied from a bank replace what the editor holds: it is built again from the quiz.
   const [composed, setComposed] = useState(0);
 
@@ -232,7 +231,7 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
         </div>
       ) : null}
 
-      {sitting.isSuccess && (exam || can.give) ? (
+      {exam || examCan?.canSchedule ? (
         <Suspense fallback={<LoadingRows rows={2} />}>
           <SittingSection
             schoolId={schoolId}
@@ -240,7 +239,7 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
             quizId={quizId}
             timeZone={quiz.timeZone}
             sitting={exam}
-            canSchedule={can.give}
+            canSchedule={examCan?.canSchedule === true}
             ready={!dirty && quiz.questions.length > 0}
             canGrade={can.grade}
           />
@@ -255,7 +254,7 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
         <h4 id="quiz-questions-title" className="text-lg font-bold">
           {t("questions.title")}
         </h4>
-        {can.edit && banks.query.isSuccess ? (
+        {can.edit && examCan?.canCompose ? (
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" variant="outline" disabled={dirty} onClick={() => open("compose")} data-testid="quiz-compose">
               <LibraryIcon aria-hidden />

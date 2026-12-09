@@ -3,13 +3,23 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSaverIntervalFn } from "@/components/data-saver";
 import { EXAM_SECRET_GC_MS, EXAM_STAFF_GC_MS, exk, STATUS_POLL_MS } from "@/lib/exams/staff/keys";
-import { fetchAccommodations, fetchGradingQueue, fetchLiveStatus, fetchSitting, fetchTimeline } from "@/lib/exams/staff/sitting-queries";
+import { fetchAccommodations, fetchGradingQueue, fetchLiveStatus, fetchQuizExamCapabilities, fetchSitting, fetchTimeline } from "@/lib/exams/staff/sitting-queries";
 
 const base = { retry: false, staleTime: 10_000 } as const;
 
-/** The quiz's sitting, or `null` when it has none. An error means online exams are not there for this person. */
-export function useSitting(schoolId: string, classId: string, quizId: string) {
-  return useQuery({ queryKey: exk.sitting(schoolId, quizId), queryFn: () => fetchSitting(schoolId, classId, quizId), gcTime: EXAM_STAFF_GC_MS, ...base });
+/** What this person may do with exams and question banks on the quiz (all false where the school has no exams). */
+export function useQuizExamCapabilities(schoolId: string, classId: string, quizId: string) {
+  return useQuery({
+    queryKey: exk.capabilities(schoolId, quizId),
+    queryFn: () => fetchQuizExamCapabilities(schoolId, classId, quizId),
+    gcTime: EXAM_STAFF_GC_MS,
+    ...base,
+  });
+}
+
+/** The quiz's sitting, asked for only when the capabilities say there is one. */
+export function useSitting(schoolId: string, classId: string, quizId: string, enabled: boolean) {
+  return useQuery({ queryKey: exk.sitting(schoolId, quizId), queryFn: () => fetchSitting(schoolId, classId, quizId), gcTime: EXAM_STAFF_GC_MS, enabled, ...base });
 }
 
 /** Where every student stands; asked again while the exam is open, and now and then while it waits to open. */

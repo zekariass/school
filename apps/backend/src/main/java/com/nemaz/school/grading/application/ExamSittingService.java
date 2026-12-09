@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -29,6 +30,7 @@ import com.nemaz.school.grading.application.ExamModels.Accommodation;
 import com.nemaz.school.grading.application.ExamModels.AccommodationRequest;
 import com.nemaz.school.grading.application.ExamModels.GradingItem;
 import com.nemaz.school.grading.application.ExamModels.LiveStatus;
+import com.nemaz.school.grading.application.ExamModels.QuizCapabilities;
 import com.nemaz.school.grading.application.ExamModels.ReasonCode;
 import com.nemaz.school.grading.application.ExamModels.ResultsRelease;
 import com.nemaz.school.grading.application.ExamModels.Signal;
@@ -84,12 +86,14 @@ public class ExamSittingService {
 
 	private final SchoolPeople people;
 
+	private final BankAccess banks;
+
 	private final Clock clock;
 
 	private final SecureRandom random = new SecureRandom();
 
 	ExamSittingService(JdbcClient jdbc, AuditLog audit, QuizLocator locator, QuizAuthoringService authoring, QuizRows rows, ExamSittings sittings,
-			ExamAccess exams, SchoolPeople people, Clock clock) {
+			ExamAccess exams, SchoolPeople people, BankAccess banks, Clock clock) {
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.locator = locator;
@@ -98,6 +102,7 @@ public class ExamSittingService {
 		this.sittings = sittings;
 		this.exams = exams;
 		this.people = people;
+		this.banks = banks;
 		this.clock = clock;
 	}
 
@@ -106,6 +111,18 @@ public class ExamSittingService {
 	}
 
 	// --- the sitting -------------------------------------------------------------------------------------------------------
+
+	/** The flags of one quiz, for those who may read it as graders. Exams switched off is an answer here, not a refusal. */
+	@Transactional(readOnly = true)
+	public QuizCapabilities capabilities(CurrentUser user, UUID schoolId, UUID classId, UUID quizId) {
+		Located l = this.locator.read(user, schoolId, classId, quizId, false);
+		if (!this.exams.enabled(schoolId)) {
+			return new QuizCapabilities(false, false, false, false);
+		}
+		boolean scheduled = this.sittings.ofQuiz(quizId, false).isPresent();
+		boolean draft = writable(l) && l.quiz().status() == QuizStatus.DRAFT;
+		return new QuizCapabilities(true, scheduled, draft && !scheduled && manages(user, l), draft && this.banks.findSchool(user, schoolId).isPresent());
+	}
 
 	@Transactional(readOnly = true)
 	public SittingDetail get(CurrentUser user, UUID schoolId, UUID classId, UUID quizId) {
@@ -269,8 +286,10 @@ public class ExamSittingService {
 			.query((rs, i) -> new Row(Rows.uuid(rs, "student_id"), rs.getInt("extra_time_pct"), ReasonCode.valueOf(rs.getString("reason_code"))))
 			.list();
 		Map<UUID, PersonCard> cards = this.people.cards(found.stream().map(Row::student).toList());
+		boolean writable = writable(held.quiz());
+		Set<UUID> started = new HashSet<>(this.jdbc.sql("select student_id from quiz_attempts where quiz_id = :quiz").param("quiz", quizId).query(UUID.class).list());
 		return found.stream()
-			.map((row) -> new Accommodation(row.student(), name(cards, row.student()), row.pct(), row.reason()))
+			.map((row) -> new Accommodation(row.student(), name(cards, row.student()), row.pct(), row.reason(), writable && !started.contains(row.student())))
 			.sorted(Comparator.comparing((Accommodation a) -> (a.studentName() == null) ? "" : a.studentName().toLowerCase(Locale.ROOT))
 				.thenComparing(Accommodation::studentId))
 			.toList();
@@ -321,7 +340,7 @@ public class ExamSittingService {
 			.target("exam_sitting", s.id())
 			.school(schoolId)
 			.metadata("studentId", studentId.toString()));
-		return new Accommodation(studentId, name(this.people.cards(List.of(studentId)), studentId), r.extraTimePct(), r.reasonCode());
+		return new Accommodation(studentId, name(this.people.cards(List.of(studentId)), studentId), r.extraTimePct(), r.reasonCode(), attempt == null);
 	}
 
 	/** Only before the student starts. */
@@ -450,6 +469,11 @@ public class ExamSittingService {
 		requireManager(user, l);
 		Sitting sitting = this.sittings.ofQuiz(quizId, true).orElseThrow(() -> ApiException.notFound("exam.sitting_not_found"));
 		return new Held(l, sitting);
+	}
+
+	/** What {@link QuizLocator#write} requires beyond reading, as an answer. */
+	private static boolean writable(Located l) {
+		return l.rights().canWrite(l.assessment().subjectId()) && !l.rights().ref().archived();
 	}
 
 	private boolean manages(CurrentUser user, Located l) {

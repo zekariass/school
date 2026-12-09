@@ -140,7 +140,7 @@ export interface NavOptions {
   gradingEnabled?: boolean;
   /** Whether lesson planning is on and the caller can do something with it (`GET .../lesson-plans/capabilities`; the feature ships off). */
   lessonPlansEnabled?: boolean;
-  /** Whether the school has question banks on for this person (`GET .../question-banks` answers 200; the feature ships off). */
+  /** Whether the school has question banks on for this person (`GET .../exams/capabilities` says `questionBanks`; the feature ships off). */
   questionBanksEnabled?: boolean;
   /** Whether report cards are on for the school (`GET .../documents/capabilities` says `enabled`; the feature ships off). */
   reportCardsEnabled?: boolean;

@@ -2,7 +2,7 @@
 
 import { useInfiniteQuery, useQueries } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { EXAM_GC_MS, examKeys, fetchExamCards } from "@/lib/exams/student/queries";
+import { EXAM_GC_MS, examKeys, fetchExamCapabilities, fetchExamCards } from "@/lib/exams/student/queries";
 import type { ExamCard } from "@/lib/exams/student/types";
 import { nextCursorOf } from "@/lib/feed/pages";
 
@@ -21,18 +21,18 @@ export function useExamCards(schoolId: string) {
 }
 
 /**
- * Whether the "Exams" link is offered: only once the exam list of one of the student's schools answered with an exam (the
- * feature ships off, and a school without exams answers nothing or refuses).
+ * Whether the "Exams" link is offered: only once one of the student's schools says there is an exam (`hasExams`; the feature
+ * ships off).
  */
 export function useExamsAvailable(schoolIds: readonly string[]): boolean {
   const results = useQueries({
     queries: [...new Set(schoolIds)].map((schoolId) => ({
-      queryKey: examKeys.probe(schoolId),
-      queryFn: () => fetchExamCards(schoolId, undefined, 1),
+      queryKey: examKeys.capabilities(schoolId),
+      queryFn: () => fetchExamCapabilities(schoolId),
       staleTime: 5 * 60_000,
       gcTime: EXAM_GC_MS,
       retry: false,
     })),
   });
-  return results.some((r) => r.isSuccess && (r.data.items?.length ?? 0) > 0);
+  return results.some((r) => r.data?.hasExams === true);
 }
