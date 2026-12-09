@@ -40,6 +40,9 @@ describe('fees privacy and money rules', () => {
     expect(device).toMatch(/directory\.delete\(\)/);
     const users = files.filter((file) => /deviceReceiptShareDeps\(/.test(code(file)) && rel(file) !== SHARE_DEVICE);
     expect(users.map(rel)).toEqual(['/components/fees/receipt-pdf-button.tsx']);
+    // Leftovers go at sign-out and when the session ends (clearFeesMemory), and at app start.
+    expect(code(join(SRC, 'lib', 'fees', 'runtime.ts'))).toMatch(/purgeSharedReceipts\(\)/);
+    expect(code(join(SRC, 'lib', 'bootstrap.ts'))).toMatch(/purgeSharedReceipts\(\)/);
     expect(code(join(SRC, 'components', 'fees', 'receipt-pdf-button.tsx'))).toMatch(/gcTime: 0/);
   });
 

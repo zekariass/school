@@ -1,5 +1,6 @@
 import { getDeviceId } from '@/lib/db/device-id';
 import { getDatabase } from '@/lib/db/database';
+import { purgeSharedReceipts } from '@/lib/fees/receipt-share-device';
 import { loadPreferences, type StoredPreferences } from '@/lib/preferences/preferences-provider';
 
 export interface BootstrapResult {
@@ -13,6 +14,8 @@ export interface BootstrapResult {
  * Fonts are embedded natively (expo-font config plugin), so there is nothing to await.
  */
 export async function bootstrap(): Promise<BootstrapResult> {
+  // A receipt PDF left by an app that was closed while sharing it (one look at one cache folder; never throws).
+  purgeSharedReceipts();
   const [preferences] = await Promise.all([
     loadPreferences(),
     getDatabase().catch((error: unknown) => {
