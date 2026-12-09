@@ -5,8 +5,11 @@ export type Payment = components["schemas"]["PaymentView"];
 /** The two things a guardian can pay: an invoice, or one instalment of it. */
 export type FeePayableType = "SCHOOL_INVOICE" | "SCHOOL_INVOICE_INSTALLMENT";
 
+/** What the payment core is asked to charge: a school's fee invoice (or instalment) or the platform's invoice to a tutor (M27c). */
+export type PayableType = FeePayableType | "PLATFORM_INVOICE";
+
 export interface Payable {
-  payableType: FeePayableType;
+  payableType: PayableType;
   payableId: string;
 }
 
