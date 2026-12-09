@@ -157,6 +157,11 @@ function Loaded({
   }
 
   const showSchoolFilter = !fixedSchool && schools.length > 1;
+  // "All schools": every agenda entry names its school (a person at two schools must tell "Closed day" of one from the other)
+  const schoolNames = useMemo(
+    () => (showSchoolFilter && !schoolFilter ? new Map(schools.map((s) => [s.id, s.name] as const)) : undefined),
+    [showSchoolFilter, schoolFilter, schools],
+  );
   const showChildFilter = isGuardian && kids.length > 0;
   const weeks = view === "month" ? monthGrid(anchor, system, today).weeks : view === "week" ? [weekGrid(anchor, system, today)] : [];
   const listDays = eachDay(range.from, range.to);
@@ -292,6 +297,7 @@ function Loaded({
                     showEmpty
                     onAdd={(iso) => setCreating({ day: iso })}
                     headingLevel={3}
+                    schoolNames={schoolNames}
                   />
                 </section>
               ) : null}
@@ -307,6 +313,7 @@ function Loaded({
               showEmpty={view === "week"}
               onAdd={(iso) => setCreating({ day: iso })}
               headingLevel={3}
+              schoolNames={schoolNames}
             />
           )}
         </div>
