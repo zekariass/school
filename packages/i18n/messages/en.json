@@ -15786,7 +15786,9 @@
         "NOT_VERIFIED": "Your identity is not verified.",
         "SUSPENDED": "Your profile is suspended.",
         "LISTING_NOT_APPROVED": "Your listing has not been approved.",
-        "ACCOUNT_INACTIVE": "Your account is not active."
+        "ACCOUNT_INACTIVE": "Your account is not active.",
+        "NO_SUBSCRIPTION": "You have no active listing subscription. Start your trial or subscribe to be shown.",
+        "SUBSCRIPTION_ENDED": "Your listing subscription has ended. Renew it to be shown again."
       }
     }
   },
