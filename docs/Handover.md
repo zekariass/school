@@ -207,6 +207,22 @@ Open `http://localhost:3100/en/sign-in`. Sign in as the test administrator `0900
 
 Phone app: read `apps/mobile/README.md`.
 
+### 5.1 The demo school: everything switched on, with sample data
+
+`npm run seed:local` makes a small school. To click through **the whole product**, use `npm run seed:demo` instead. It builds one school, *Sunrise Demo Academy*, on the highest plan, with every feature switched on and sample data in every area. It takes about a minute and can be run again at any time: a second run adds only what is missing. Everything is invented: made-up names and test phone numbers (`+251 9111 2xxxx`).
+
+Give the demo its own copy of the API, database and Redis index (so it never touches your own working copy), then run the seed. The exact commands are in `README.md`, "Demo data" (database `school_demo`, API on port 8370, web on port 3370, Redis index 7). The seed refuses to run against the normal development API (port 8180), against the database `school`, or against anything that is not on your own computer. Sign in with a phone number from the table the seed prints at the end. The sign-in code is not sent by SMS: it appears in the API's log as a `[console SMS]` line (the seed reads those lines itself). Start with `+251900000001` (platform console), `+251911120001` (school administrator), `+251911120021` (a parent) and `+251911120006` (a class teacher). Student class codes are printed too (`/en/student-code`).
+
+What the demo school contains:
+
+- **Setup:** the highest plan, every feature flag, the settings that features need (student messaging and contributions, portfolios, both QR attendance methods, staff attendance, a second person for billing, cash sessions), the tutor directory and data requests, and the simulated payment provider.
+- **People:** an administrator and a deputy (for second signatures), two finance managers, a bursar, a safeguarding lead, five teachers; two classes of 12 students with class codes (four also have a user name and password); nine parents with two children each, including two children with the same first name and a family where one parent's link is restricted by custody; invitations that are waiting, revoked, accepted and rejected.
+- **Learning:** curriculum (adopted and mapped), timetable (published, with a substitute), annual plan, library, lesson plans in each review state, assignments (individual, group, extension, counted in the gradebook), quizzes with every question type, a question bank and an online exam, grading scheme, rubric, assessment plans, marklists (published, waiting, draft, an amendment), class results with ranks, report cards (one revoked) and a transcript.
+- **School life:** attendance (rolls, QR code with student check-ins, cards, absence reports, staff), points and badges, consent, feed (posts, a story, contributions), messages, announcements, calendar, portfolios, student numbers and ID cards, a safeguarding concern, reports in the moderation queue, data requests, a verified and listed tutor.
+- **Money:** fee items, plan, structure, discounts, schedule, invoice runs, cash and cheque payments checked by a second person, a bounced cheque (receipt voided), credit used and returned, a cash session signed off, and online payments with the simulated provider.
+
+What it cannot show: invoices marked overdue (the nightly job does that), class rolls of earlier days (students joined today), an expired invitation, and real SMS, e-mail, push or payment providers. The simulated provider has no payment page; the seed completes its payments through a control that exists only in the `local` profile. To start again from nothing, drop the database and run the steps of `README.md` again.
+
 Stop the services with `npm run infra:down`. Your data stays.
 
 If the database container does not start, your local data volume may come from another PostgreSQL major version. Local data is only test data: remove that one volume (`docker volume rm school_pgdata`), start again and seed again. **Never do this on a server.**
