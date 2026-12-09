@@ -5374,7 +5374,7 @@
     },
     "studentApp": {
       "title": "Student home",
-      "body": "Your points and your portfolio are here. For everything else, use the School app on your phone or tablet and sign in with the same class code.",
+      "body": "Your points, your portfolio and everything else your school has switched on for you are in the bar at the top of the page. The School app on your phone or tablet works too: sign in with the same class code.",
       "portfolioLink": "My portfolio",
       "tiles": {
         "portfolio": "Show your best work",
