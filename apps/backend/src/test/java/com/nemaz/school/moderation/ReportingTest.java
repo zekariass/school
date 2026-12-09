@@ -212,6 +212,24 @@ class ReportingTest extends ModerationTestSupport {
 	}
 
 	@Test
+	void whenAReporterAndAPersonShareContextsInTwoSchoolsTheReportGoesToTheSchoolWithTheLowerId() throws Exception {
+		Msg a = school("rep-both-a");
+		Msg b = school("rep-both-b");
+		UUID teacher = a.subject().userId();
+		UUID reporter = a.lead().userId();
+		// both work in both schools, in a class of each
+		for (UUID person : List.of(teacher, reporter)) {
+			this.jdbc.update("""
+					insert into school_staff (id, school_id, user_id, staff_type, status, started_on)
+					values (?, ?, ?, 'TEACHER', 'ACTIVE', current_date)""", Ids.newId(), b.schoolId(), person);
+			this.personas.addTeacherToClass(b.schoolId(), b.classId(), person, "ASSISTANT", null);
+		}
+		report(a.lead(), "USER", teacher, "OTHER", null, 201);
+		UUID expected = List.of(a.schoolId(), b.schoolId()).stream().min(java.util.Comparator.comparing(UUID::toString)).orElseThrow();
+		assertThat(row(caseOf("USER", teacher))).containsEntry("school_id", expected);
+	}
+
+	@Test
 	void aReportIsStoredOnlyInTheCaseOfItsOwnSchool() throws Exception {
 		Msg a = school("rep-fk-a");
 		Msg b = school("rep-fk-b");

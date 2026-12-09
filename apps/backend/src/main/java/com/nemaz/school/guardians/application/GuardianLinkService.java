@@ -421,7 +421,7 @@ public class GuardianLinkService {
 		SchoolRef school = this.directory.school(schoolId).orElseThrow(() -> ApiException.notFound("school.not_found"));
 		ProvisionedUser adult = this.accounts.findOrCreateVerified(new ProvisionRequest(r.phone(), r.email(),
 				(r.country() != null) ? r.country() : school.countryCode(), r.name().trim(), null, r.name().trim(),
-				school.defaultLanguageCode()));
+				school.defaultLanguageCode(), user.userId(), schoolId));
 		if (adult.id().equals(studentId) || isManaged(adult.id())) {
 			throw ApiException.conflict("guardian.account_not_eligible");
 		}
@@ -482,8 +482,7 @@ public class GuardianLinkService {
 		return new GuardianLinkView(view.id(), view.studentId(), view.studentName(), view.guardianId(), r.name().trim(),
 				view.relationshipType(), view.primary(), view.status(), view.requestedVia(), view.verificationMethod(),
 				view.verifiedAt(), view.createdAt(), view.permissions(), view.custodyRestricted(), view.restrictionNote(),
-				(r.phone() != null && !r.phone().isBlank()) ? view.guardianPhone() : null,
-				(r.email() != null && !r.email().isBlank()) ? view.guardianEmail() : null, view.invitedName(),
+				Masking.phone(adult.typedPhoneE164()), Masking.email(adult.typedEmail()), view.invitedName(),
 				view.contactMatchesInvitation(), view.decisionNote(), view.decidedAt());
 	}
 

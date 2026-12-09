@@ -214,7 +214,7 @@ class GuardianAccessTest extends GuardianTestSupport {
 	}
 
 	@Test
-	void theAnswerToALinkShowsOnlyWhatWasTypedAndALockedAccountAnswersLikeAnyOther() throws Exception {
+	void theAnswerToALinkShowsOnlyWhatWasTyped() throws Exception {
 		Setup s = setup("Typed link school");
 		String url = school(s.schoolId()) + "/students/" + s.studentId() + "/guardians";
 		Persona existing = this.personas.newUser("Real Guardian Account");
@@ -225,13 +225,32 @@ class GuardianAccessTest extends GuardianTestSupport {
 		assertThat(found.get("guardianName").asString()).isEqualTo("Typed Name");
 		assertThat(found.toString()).doesNotContain("Real Guardian Account").doesNotContain("hidden-guardian");
 		assertThat(found.has("guardianEmail") && !found.get("guardianEmail").isNull()).isFalse();
-		// an account that is locked is not told apart: the same answer, and it stays locked
+		// the answer shows the typed phone when the account was found by e-mail
+		UUID byEmail = this.personas.newUser("Found By Email").userId();
+		this.jdbc.update("update users set email = ?, email_verified_at = now() where id = ?", "guardian-found@example.com", byEmail);
+		String typedPhone = newPhone();
+		JsonNode typed = post(url, s.admin(), Map.of("email", "guardian-found@example.com", "phone", typedPhone, "name", "Typed Three",
+				"relationshipType", "AUNT_UNCLE"), 201);
+		assertThat(typed.get("guardianPhone").asString()).isEqualTo(typedPhone.substring(0, 5) + "****" + typedPhone.substring(typedPhone.length() - 3));
+	}
+
+	@Test
+	void anAccountThatIsNotActiveIsNeverLinkedAsAGuardianAndTheRefusalIsAuditedAndCounted() throws Exception {
+		Setup s = setup("Refused link school");
+		String url = school(s.schoolId()) + "/students/" + s.studentId() + "/guardians";
 		UUID locked = this.personas.createUser("Locked Guardian", "LOCKED");
-		String lockedPhone = this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class, locked);
-		JsonNode answer = post(url, s.admin(), Map.of("phone", lockedPhone, "name", "Typed Two", "relationshipType", "FATHER"), 201);
-		assertThat(answer.get("guardianName").asString()).isEqualTo("Typed Two");
-		assertThat(answer.toString()).doesNotContain("Locked Guardian");
+		String phone = this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class, locked);
+		for (int i = 0; i < 10; i++) {
+			JsonNode refused = post(url, s.admin(), Map.of("phone", phone, "name", "Typed Two", "relationshipType", "FATHER"), 409);
+			assertThat(errorCode(refused)).isEqualTo("user.contact_unavailable");
+			assertThat(refused.toString()).doesNotContain("Locked Guardian");
+		}
+		assertThat(errorCode(post(url, s.admin(), Map.of("phone", phone, "name", "Typed Two", "relationshipType", "FATHER"), 429)))
+			.isEqualTo("auth.rate_limited");
+		assertThat(this.jdbc.queryForObject("select count(*) from student_guardians where guardian_id = ?", Integer.class, locked)).isZero();
 		assertThat(this.jdbc.queryForObject("select status from users where id = ?", String.class, locked)).isEqualTo("LOCKED");
+		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action = 'user.attach_refused' and school_id = ? and actor_user_id = ?",
+				Integer.class, s.schoolId(), s.admin().userId())).as("every refusal, the one answered with the rate limit too").isEqualTo(11);
 	}
 
 	@Test

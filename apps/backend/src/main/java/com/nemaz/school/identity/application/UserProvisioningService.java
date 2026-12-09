@@ -22,7 +22,10 @@ import com.nemaz.school.reference.ReferenceData;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Minimal user provisioning for administrators (full invitations arrive with M3/M5): creates
@@ -54,8 +57,13 @@ public class UserProvisioningService {
 
 	private final JdbcClient jdbc;
 
+	/** Writes the audit row of a refusal or a miss in its own transaction (the caller's rolls back with the answer). */
+	private final TransactionTemplate independent;
+
 	UserProvisioningService(UserRepository users, ReferenceData reference, AuthRateLimits limits, AuditLog audit,
-			Clock clock, PhoneInputs phones, AccessControl access, JdbcClient jdbc) {
+			Clock clock, PhoneInputs phones, AccessControl access, JdbcClient jdbc, PlatformTransactionManager transactions) {
+		this.independent = new TransactionTemplate(transactions);
+		this.independent.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 		this.phones = phones;
 		this.access = access;
 		this.jdbc = jdbc;
@@ -66,7 +74,14 @@ public class UserProvisioningService {
 		this.clock = clock;
 	}
 
-	public User create(Provision p) {
+	/**
+	 * Creates the account. For a platform administrator a phone or email that is taken is 409 ({@code user.phone_taken},
+	 * {@code user.email_taken}). For anybody else the answer to an existing contact is the same as for a new account: the
+	 * existing id with the typed name and the typed contact masked (charged to the lookup limit), so that the call does not
+	 * tell whether a contact belongs to somebody; an account that is not active is the neutral 409
+	 * {@code user.contact_unavailable} (audited, counted).
+	 */
+	public Created create(CurrentUser actor, Provision p) {
 		boolean hasPhone = notBlank(p.phone());
 		boolean hasEmail = notBlank(p.email());
 		if (!hasPhone && !hasEmail) {
@@ -83,6 +98,26 @@ public class UserProvisioningService {
 		String language = notBlank(p.preferredLanguageCode()) ? p.preferredLanguageCode() : null;
 		if (language != null && !this.reference.languageExists(language)) {
 			throw ApiException.badRequest("language.unknown");
+		}
+		boolean platform = this.access.accessible(actor, Permissions.PLATFORM_ROLES_MANAGE).platform();
+		if (!platform) {
+			this.limits.userLookup(actor.userId());
+			Optional<User> byPhone = (phone != null) ? this.users.findByPhoneE164(phone) : Optional.empty();
+			Optional<User> byEmail = (email != null) ? this.users.findByEmail(email) : Optional.empty();
+			if (byPhone.isPresent() && byEmail.isPresent() && !byPhone.get().getId().equals(byEmail.get().getId())) {
+				throw ApiException.conflict("user.contact_conflict");
+			}
+			User existing = byPhone.or(() -> byEmail).orElse(null);
+			if (existing != null) {
+				if (!existing.isActive()) {
+					this.independent.executeWithoutResult((status) -> this.audit
+						.record(AuditEntry.of("user.attach_refused", AuditOutcome.DENIED).target("user", existing.getId())));
+					this.limits.attachRefused(actor.userId());
+					throw ApiException.conflict("user.contact_unavailable");
+				}
+				this.audit.record(AuditEntry.of("user.lookup", AuditOutcome.SUCCESS).target("user", existing.getId()));
+				return new Created(existing.getId(), displayName, Masking.phone(phone), Masking.email(email));
+			}
 		}
 		if (phone != null && this.users.findByPhoneE164(phone).isPresent()) {
 			throw ApiException.conflict("user.phone_taken");
@@ -109,10 +144,14 @@ public class UserProvisioningService {
 			.target("user", user.getId())
 			.metadata("phone", Masking.phone(phone))
 			.metadata("email", Masking.email(email)));
-		return user;
+		return new Created(user.getId(), user.getDisplayName(), Masking.phone(user.getPhoneE164()),
+				Masking.email(user.getEmail()));
 	}
 
-	/** An exact match on one phone or one email; {@code user.not_found} (404) otherwise. */
+	public record Created(UUID id, String displayName, String maskedPhone, String maskedEmail) {
+	}
+
+	/** An exact match on one phone or one email; {@code user.not_found} (404) otherwise (a person outside the scope too). */
 	public UserMatch lookup(CurrentUser actor, String phone, String email, String country) {
 		boolean hasPhone = notBlank(phone);
 		boolean hasEmail = notBlank(email);
@@ -130,9 +169,7 @@ public class UserProvisioningService {
 			String normalized = Emails.normalize(email).orElseThrow(() -> ApiException.badRequest("user.invalid_email"));
 			found = this.users.findByEmail(normalized);
 		}
-		User user = found.filter((u) -> u.getDeletedAt() == null)
-			.filter((u) -> inCallersScope(actor, u.getId()))
-			.orElseThrow(() -> ApiException.notFound("user.not_found"));
+		User user = visible(actor, found.filter((u) -> u.getDeletedAt() == null));
 		this.audit.record(AuditEntry.of("user.lookup", AuditOutcome.SUCCESS).target("user", user.getId()));
 		return new UserMatch(user.getId(), user.getDisplayName(),
 				byPhone ? Masking.phone(user.getPhoneE164()) : Masking.email(user.getEmail()), user.getStatus().name());
@@ -144,14 +181,25 @@ public class UserProvisioningService {
 	 */
 	public UserMatch get(CurrentUser actor, UUID id) {
 		this.limits.userGet(actor.userId());
-		User user = this.users.findById(id)
-			.filter((u) -> u.getDeletedAt() == null)
-			.filter((u) -> inCallersScope(actor, u.getId()))
-			.orElseThrow(() -> ApiException.notFound("user.not_found"));
+		User user = visible(actor, this.users.findById(id).filter((u) -> u.getDeletedAt() == null));
 		this.audit.record(AuditEntry.of("user.lookup", AuditOutcome.SUCCESS).target("user", user.getId()));
 		String destination = (user.getPhoneE164() != null) ? Masking.phone(user.getPhoneE164())
 				: Masking.email(user.getEmail());
 		return new UserMatch(user.getId(), user.getDisplayName(), destination, user.getStatus().name());
+	}
+
+	/**
+	 * The user when the caller may know them, else the one 404 of an unknown person. A miss and an out-of-scope person are both
+	 * audited (the {@code result} tells them apart in the audit only, in its own transaction so the row survives the rollback).
+	 */
+	private User visible(CurrentUser actor, Optional<User> found) {
+		if (found.isPresent() && inCallersScope(actor, found.get().getId())) {
+			return found.get();
+		}
+		String result = found.isPresent() ? "OUT_OF_SCOPE" : "NOT_FOUND";
+		this.independent.executeWithoutResult((status) -> this.audit
+			.record(AuditEntry.of("user.lookup", AuditOutcome.FAILURE).metadata("result", result)));
+		throw ApiException.notFound("user.not_found");
 	}
 
 	private static final UUID NO_ID = new UUID(0, 0);

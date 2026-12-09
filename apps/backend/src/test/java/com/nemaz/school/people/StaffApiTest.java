@@ -137,14 +137,48 @@ class StaffApiTest extends SchoolApiTestSupport {
 	}
 
 	@Test
-	void aLockedAccountAnswersLikeAnyOtherExistingAccount() throws Exception {
+	void theAnswerShowsTheTypedPhoneWhenTheAccountWasFoundByEmail() throws Exception {
+		Persona existing = this.personas.newUser("Found By Email");
+		String accountPhone = this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class, existing.userId());
+		String email = "found-" + Ids.newId() + "@example.com";
+		this.jdbc.update("update users set email = ?, email_verified_at = now() where id = ?", email, existing.userId());
+		String typedPhone = Personas.newPhone();
+		JsonNode answer = post(staff(), this.admin, Map.of("email", email, "phone", typedPhone, "givenName", "Typed", "staffType", "TEACHER"),
+				201);
+		String masked = typedPhone.substring(0, 5) + "****" + typedPhone.substring(typedPhone.length() - 3);
+		assertThat(answer.get("maskedPhone").asString()).isEqualTo(masked);
+		assertThat(answer.get("maskedPhone").asString()).isNotEqualTo(
+				accountPhone.substring(0, 5) + "****" + accountPhone.substring(accountPhone.length() - 3));
+		assertThat(answer.get("maskedEmail").asString()).startsWith(email.substring(0, 1) + "***");
+	}
+
+	@Test
+	void anAccountThatIsNotActiveIsNeverAttachedAndTheRefusalIsAuditedAndCounted() throws Exception {
 		UUID locked = this.personas.createUser("Locked Person", "LOCKED");
 		String phone = this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class, locked);
-		JsonNode answer = post(staff(), this.admin, Map.of("phone", phone, "givenName", "Typed", "staffType", "TEACHER"), 201);
-		assertThat(answer.get("displayName").asString()).isEqualTo("Typed");
-		assertThat(answer.toString()).doesNotContain("Locked Person").doesNotContain("not_active");
-		// the account stays locked: adding it to a school never signs it in
+		// a plain add and an add that would also hand out an administrative role are refused alike, with one neutral answer
+		for (Map<String, Object> body : List.of(
+				Map.<String, Object>of("phone", phone, "givenName", "Typed", "staffType", "TEACHER"),
+				Map.<String, Object>of("phone", phone, "givenName", "Typed", "staffType", "ADMINISTRATOR", "adminRole", "SCHOOL_ADMIN"))) {
+			JsonNode refused = post(staff(), this.admin, body, 409);
+			assertThat(errorCode(refused)).isEqualTo("user.contact_unavailable");
+			assertThat(refused.toString()).doesNotContain("Locked Person").doesNotContain("LOCKED");
+		}
+		assertThat(this.jdbc.queryForObject("select count(*) from school_staff where user_id = ?", Integer.class, locked)).isZero();
+		assertThat(this.jdbc.queryForObject("select count(*) from role_assignments where user_id = ?", Integer.class, locked)).isZero();
 		assertThat(this.jdbc.queryForObject("select status from users where id = ?", String.class, locked)).isEqualTo("LOCKED");
+		// every refusal is audited with the school and the administrator, and no phone
+		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action = 'user.attach_refused' and school_id = ? and actor_user_id = ?",
+				Integer.class, this.schoolId, this.admin.userId())).isEqualTo(2);
+		assertThat(this.jdbc.queryForList("select coalesce(metadata::text, '') from audit_logs where action = 'user.attach_refused' and school_id = ?",
+				String.class, this.schoolId).toString()).doesNotContain(phone);
+		// the refusals count against the administrator: past the limit the answer is the rate limit
+		for (int i = 0; i < 8; i++) {
+			assertThat(errorCode(post(staff(), this.admin, Map.of("phone", phone, "givenName", "Typed", "staffType", "TEACHER"), 409)))
+				.isEqualTo("user.contact_unavailable");
+		}
+		assertThat(errorCode(post(staff(), this.admin, Map.of("phone", phone, "givenName", "Typed", "staffType", "TEACHER"), 429)))
+			.isEqualTo("auth.rate_limited");
 	}
 
 	@Test

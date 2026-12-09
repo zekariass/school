@@ -272,6 +272,36 @@ class ImportSafetyApiTest extends ImportTestSupport {
 		assertThat(again.get("rows").get("unchanged").asInt()).isEqualTo(3);
 	}
 
+	@Test
+	void aStaffImportNeverAttachesAnAccountThatIsNotActiveAndTheRefusalNamesTheInitiator() throws Exception {
+		UUID locked = this.personas.createUser("Locked Person", "LOCKED");
+		String lockedPhone = this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class, locked);
+		String csv = "given_name,father_name,grandfather_name,phone,email,staff_type,job_title,external_id\n"
+				+ "Locked,Person,,0" + lockedPhone.substring(4) + ",,TEACHER,,L-1\n"
+				+ "Fine,Person,,0911000020,,TEACHER,,L-2\n";
+		JsonNode job = validated(this.admin, this.schoolId, "STAFF", uploadCsv(this.admin, this.schoolId, csv), null);
+		commit(this.admin, this.schoolId, id(job), true, 202);
+		awaitJob(this.admin, this.schoolId, id(job), "COMPLETED", "FAILED");
+		assertThat(count("select count(*) from school_staff where user_id = ?", locked)).isZero();
+		// the batch with the refused row leaves nothing behind
+		assertThat(count("select count(*) from school_staff where school_id = ?", this.schoolId)).isZero();
+		assertThat(count("select count(*) from audit_logs where action = 'user.attach_refused' and school_id = ? and actor_user_id = ?",
+				this.schoolId, this.admin.userId())).isEqualTo(1);
+	}
+
+	@Test
+	void aRefusedUsernameInAStudentImportIsAuditedForTheInitiatorAndTheSchool() throws Exception {
+		UUID holder = this.personas.newStudent(this.personas.newSchool("Username holder school"), "Holder");
+		this.jdbc.update("update users set username = 'held.by.another' where id = ?", holder);
+		String csv = "given_name,father_name,date_of_birth,username\nAbel,Bekele,2012-05-14,held.by.another\nSara,Haile,2012-06-01,free.name.one\n";
+		JsonNode job = validated(this.admin, this.schoolId, "STUDENTS", uploadCsv(this.admin, this.schoolId, csv), null);
+		commit(this.admin, this.schoolId, id(job), true, 202);
+		assertThat(awaitJob(this.admin, this.schoolId, id(job), "COMPLETED", "FAILED").get("status").asString()).isEqualTo("FAILED");
+		assertThat(count("select count(*) from users where username = 'free.name.one'")).isZero();
+		assertThat(count("select count(*) from audit_logs where action = 'user.username_conflict' and school_id = ? and actor_user_id = ?",
+				this.schoolId, this.admin.userId())).isEqualTo(1);
+	}
+
 	// --- the other import types, in the recommended order ---------------------------------
 
 	@Test

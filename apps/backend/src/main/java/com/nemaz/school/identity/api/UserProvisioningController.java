@@ -3,13 +3,11 @@ package com.nemaz.school.identity.api;
 import java.util.UUID;
 
 import com.nemaz.school.common.security.CurrentUser;
-import com.nemaz.school.common.security.Masking;
 import com.nemaz.school.common.security.Permissions;
 import com.nemaz.school.common.web.Idempotent;
 import com.nemaz.school.identity.application.UserProvisioningService;
 import com.nemaz.school.identity.application.UserProvisioningService.Provision;
 import com.nemaz.school.identity.application.UserProvisioningService.UserMatch;
-import com.nemaz.school.identity.domain.User;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -55,9 +53,12 @@ public class UserProvisioningController {
 	@Idempotent
 	@PreAuthorize(CAN_MANAGE_ROLES)
 	@Operation(operationId = "createUser",
-			summary = "Create an ACTIVE user whose phone or email is marked verified (the administrator vouches for it)")
+			summary = """
+			Create an ACTIVE user whose phone or email is marked verified (the administrator vouches for it). For an \
+			administrator below the platform an existing phone or email answers like a new account (the existing id, the typed \
+			name, the typed contact masked) and a contact whose account is not active is 409 user.contact_unavailable""")
 	public CreatedUserResponse create(@Valid @RequestBody CreateUserRequest r) {
-		return CreatedUserResponse.from(this.service.create(new Provision(r.phone(), r.email(), r.country(),
+		return CreatedUserResponse.from(this.service.create(CurrentUser.require(), new Provision(r.phone(), r.email(), r.country(),
 				r.givenName(), r.familyName(), r.displayName(), r.preferredLanguage())));
 	}
 
@@ -107,9 +108,8 @@ public class UserProvisioningController {
 	public record CreatedUserResponse(@NotNull UUID id, @NotNull String displayName, String maskedPhone,
 			String maskedEmail) {
 
-		static CreatedUserResponse from(User u) {
-			return new CreatedUserResponse(u.getId(), u.getDisplayName(), Masking.phone(u.getPhoneE164()),
-					Masking.email(u.getEmail()));
+		static CreatedUserResponse from(UserProvisioningService.Created c) {
+			return new CreatedUserResponse(c.id(), c.displayName(), c.maskedPhone(), c.maskedEmail());
 		}
 
 	}

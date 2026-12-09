@@ -9765,7 +9765,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Create an ACTIVE user whose phone or email is marked verified (the administrator vouches for it)",
+        "summary" : "Create an ACTIVE user whose phone or email is marked verified (the administrator vouches for it). For an administrator below the platform an existing phone or email answers like a new account (the existing id, the typed name, the typed contact masked) and a contact whose account is not active is 409 user.contact_unavailable",
         "tags" : [ "platform-users" ]
       }
     },

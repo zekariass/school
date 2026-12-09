@@ -264,6 +264,10 @@ class StudentApiTest extends SchoolApiTestSupport {
 		// ... and past the limit the answer is the rate limit, not the conflict
 		assertThat(errorCode(post(url, probe, Map.of("givenName", "Dup", "username", "held.elsewhere"), 429)))
 			.isEqualTo("auth.rate_limited");
+		// the limit answers before any username is looked up: a name nobody holds gets the same 429
+		assertThat(errorCode(post(url, probe, Map.of("givenName", "Late", "username", "free.late"), 429))).isEqualTo("auth.rate_limited");
+		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action = 'user.username_conflict' and actor_user_id = ? and school_id = ?",
+				Integer.class, probe.userId(), otherSchool)).isEqualTo(20);
 		// the audit rows hold no username
 		assertThat(this.jdbc.queryForList("select coalesce(metadata::text, '') from audit_logs where action = 'user.username_conflict' and actor_user_id = ?",
 				String.class, probe.userId()).toString()).doesNotContain("held.elsewhere");

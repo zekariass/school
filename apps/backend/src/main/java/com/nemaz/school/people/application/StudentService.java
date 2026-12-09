@@ -174,7 +174,7 @@ public class StudentService {
 			throw ApiException.conflict("student.limit_reached");
 		}
 		UUID studentId = this.accounts.createManaged(new ManagedRequest(r.givenName(), r.middleName(), r.familyName(),
-				r.dateOfBirth(), r.gender(), r.username(), school.defaultLanguageCode()));
+				r.dateOfBirth(), r.gender(), r.username(), school.defaultLanguageCode(), actorId, schoolId));
 		this.jdbc.sql("insert into student_profiles (user_id, avatar_config, name_fold) values (:u, cast(:cfg as jsonb), :fold)")
 			.param("u", studentId)
 			.param("cfg", configJson(r.avatarConfig()))
@@ -202,7 +202,7 @@ public class StudentService {
 	/** Changes a student on behalf of the roster import (absent fields stay); no permission check. */
 	public void updateForImport(UUID actorId, UUID schoolId, UUID studentId, UpdateStudent r, String externalRef) {
 		Row before = find(schoolId, studentId);
-		applyUpdate(schoolId, studentId, before, r, externalRef);
+		applyUpdate(actorId, schoolId, studentId, before, r, externalRef);
 		this.audit.record(AuditEntry.of("student.update", AuditOutcome.SUCCESS)
 			.actor(actorId)
 			.target("student", studentId)
@@ -315,7 +315,7 @@ public class StudentService {
 			}
 		}
 		Row before = find(schoolId, studentId);
-		applyUpdate(schoolId, studentId, before, r, null);
+		applyUpdate(user.userId(), schoolId, studentId, before, r, null);
 		this.audit.record(AuditEntry.of("student.update", AuditOutcome.SUCCESS)
 			.target("student", studentId)
 			.school(schoolId)
@@ -399,12 +399,12 @@ public class StudentService {
 		this.audit.record(AuditEntry.of("student.password.set", AuditOutcome.SUCCESS).target("student", studentId).school(schoolId));
 	}
 
-	private void applyUpdate(UUID schoolId, UUID studentId, Row before, UpdateStudent r, String externalRef) {
+	private void applyUpdate(UUID actorId, UUID schoolId, UUID studentId, Row before, UpdateStudent r, String externalRef) {
 		if (r.dateOfBirth() != null && r.dateOfBirth().isAfter(LocalDate.now(this.clock))) {
 			throw ApiException.badRequest("student.invalid_birth_date");
 		}
 		this.accounts.updateManaged(studentId, new ManagedChange(r.givenName(), r.middleName(), r.familyName(),
-				r.dateOfBirth(), r.gender(), r.username()));
+				r.dateOfBirth(), r.gender(), r.username(), actorId, schoolId));
 		if (r.avatarConfig() != null) {
 			this.jdbc.sql("update student_profiles set avatar_config = cast(:cfg as jsonb) where user_id = :u")
 				.param("cfg", configJson(r.avatarConfig()))

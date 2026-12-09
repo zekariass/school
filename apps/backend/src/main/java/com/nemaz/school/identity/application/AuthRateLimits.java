@@ -68,6 +68,16 @@ public class AuthRateLimits {
 		this.limiter.consume("user-get-actor", actorId.toString(), 300, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
 	}
 
+	/** 10 refusals to attach an account that is not active per administrator per 15 minutes. */
+	void attachRefused(java.util.UUID actorId) {
+		this.limiter.consume("attach-refused-actor", actorId.toString(), 10, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
+	}
+
+	/** Refuses (429) once the administrator has used up the refused-username limit, before any username is looked up. */
+	void usernameConflictCheck(java.util.UUID actorId) {
+		this.limiter.check("username-conflict-actor", actorId.toString(), 20, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
+	}
+
 	/** 20 refused usernames per administrator per 15 minutes (usernames are unique across schools): only refusals count. */
 	void usernameConflict(java.util.UUID actorId) {
 		this.limiter.consume("username-conflict-actor", actorId.toString(), 20, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
