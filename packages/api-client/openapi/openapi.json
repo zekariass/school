@@ -68538,6 +68538,10 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "canWrite" : {
+            "type" : "boolean",
+            "description" : "The caller may run this quiz: change it, give it, close it and mark it (the gradebook column's own canWrite is false while the quiz is being taken)"
+          },
           "classId" : {
             "type" : "string",
             "format" : "uuid"
@@ -68615,7 +68619,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "answersRelease", "answersReleased", "assessmentId", "assessmentStatus", "attempts", "attemptsAllowed", "classId", "closed", "id", "questions", "scoringPolicy", "shuffleOptions", "shuffleQuestions", "status", "timeZone", "title", "totalPoints", "version" ]
+        "required" : [ "answersRelease", "answersReleased", "assessmentId", "assessmentStatus", "attempts", "attemptsAllowed", "canWrite", "classId", "closed", "id", "questions", "scoringPolicy", "shuffleOptions", "shuffleQuestions", "status", "timeZone", "title", "totalPoints", "version" ]
       },
       "QuizGradeEntry" : {
         "type" : "object",

@@ -21233,6 +21233,8 @@ export interface components {
             attempts: components["schemas"]["QuizAttemptCounts"];
             /** Format: int32 */
             attemptsAllowed: number;
+            /** @description The caller may run this quiz: change it, give it, close it and mark it (the gradebook column's own canWrite is false while the quiz is being taken) */
+            canWrite: boolean;
             /** Format: uuid */
             classId: string;
             /** @description The window is over (closing time passed or closed by the teacher) */
