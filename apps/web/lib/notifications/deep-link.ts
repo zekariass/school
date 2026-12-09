@@ -59,6 +59,9 @@ export function resolveDeepLink(
   // A child's credit was used or returned (`FEE_CREDIT_APPLIED`, `FEE_CREDIT_RETURNED`): `/fees/credits/{studentId}`.
   const credit = FEE_CREDIT.exec(base);
   if (credit) return `/family/fees/credits/${credit[1]}`;
+  // `GUARDIAN_LINK_REQUESTED` sends the people who check family connections to `/s/{slug}/guardian-links`, which is the families page here.
+  const links = GUARDIAN_LINKS.exec(base);
+  if (links) return `/s/${links[1]}/families`;
   const feeRun = FEE_RUN.exec(base);
   if (feeRun) return `/s/${feeRun[1]}/fees/runs/${feeRun[2]}`;
   // Announcement links name only the announcement; the school comes from the notification (its `schoolId`, in `data` too).
@@ -138,6 +141,7 @@ const FEE_INVOICE = /^\/fees\/invoices\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
 const FEE_RECEIPT = /^\/fees\/receipts\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEE_CREDIT = /^\/fees\/credits\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const FEE_RUN = /^\/s\/([a-z0-9][a-z0-9-]*)\/fees\/runs\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const GUARDIAN_LINKS = /^\/s\/([a-z0-9][a-z0-9-]*)\/guardian-links$/i;
 const FEED_APPROVALS = "/feed/approvals";
 const LESSON_PLAN = /^\/lesson-plans\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const TIMETABLE = "/timetable";
