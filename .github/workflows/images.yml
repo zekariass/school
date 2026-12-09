@@ -96,6 +96,24 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # The web app fixes the address of the live-update socket into its code when it is built (apps/web/Dockerfile). A release
+      # tag (v1.2.3) gets the production address, every other build the staging one. Both are repository variables holding
+      # wss://<api host>/ws; empty keeps the local default (live updates then fall back to polling).
+      - name: Web build settings
+        id: web
+        env:
+          REF: ${{ github.ref }}
+          STAGING_URL: ${{ vars.WEB_REALTIME_URL_STAGING }}
+          PRODUCTION_URL: ${{ vars.WEB_REALTIME_URL_PRODUCTION }}
+        run: |
+          url="$STAGING_URL"
+          case "$REF" in refs/tags/v*) url="$PRODUCTION_URL" ;; esac
+          if [ -n "$url" ] && ! [[ "$url" =~ ^wss://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?$ ]]; then
+            echo "::error title=Invalid web realtime address::WEB_REALTIME_URL_STAGING / WEB_REALTIME_URL_PRODUCTION must look like wss://api.example.org/ws"
+            exit 1
+          fi
+          echo "realtime=$url" >> "$GITHUB_OUTPUT"
+
       - name: Image metadata
         id: meta
         uses: docker/metadata-action@v6
@@ -114,7 +132,9 @@ jobs:
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
-          build-args: ${{ matrix.build_args }}
+          build-args: |
+            ${{ matrix.build_args }}
+            ${{ matrix.image == 'web' && format('NEXT_PUBLIC_REALTIME_URL={0}', steps.web.outputs.realtime) || '' }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
