@@ -21,7 +21,8 @@
 --   * new: tutor_inquiry_notices (a message that looked like contact details or an off-platform payment: kinds only, never the
 --     text), tutor_inquiry_blocks (blocks between tutors and inquirers, separate from school blocks), tutor_inquiry_flags (the
 --     automated flags to the platform moderation queue, at most once per tutor, kind and week).
---   * tutor_profiles gains the moderation columns of a listing suspended by a moderation case.
+--   * tutor_profiles gains the moderation columns of a listing suspended by a moderation case; tutor_listing_case_suspensions holds one
+--     row per suspending case.
 --   * policy_documents and consent_records accept TUTOR_TERMS and TUTOR_FAMILY_NOTICE (texts in R__60, DRAFT: legal review).
 
 -- --- the verified adult -----------------------------------------------------------------------------------------------------------
@@ -257,6 +258,17 @@ alter table tutor_profiles
     check (listing_status_before_moderation is null
            or listing_status_before_moderation in ('DRAFT', 'PENDING_REVIEW', 'LISTED', 'PAUSED', 'EXPIRED'));
 create index ix_tutor_profiles_moderation_case on tutor_profiles (moderation_case_id) where moderation_case_id is not null;
+
+-- every confirmed case that suspended a listing has its own row: lifting one case lifts only its row, and the listing returns only when
+-- no unlifted row is left (tutor_profiles.moderation_case_id stays the evidence hold of the first case and is never overwritten)
+create table tutor_listing_case_suspensions (
+  tutor_id      uuid not null references users,
+  case_id       uuid not null,
+  suspended_at  timestamptz not null default now(),
+  lifted_at     timestamptz,
+  primary key (tutor_id, case_id)
+);
+create index ix_tutor_listing_case_suspensions_live on tutor_listing_case_suspensions (tutor_id) where lifted_at is null;
 
 -- --- tutor terms and the family notice (texts: R__60, DRAFT pending legal review) -------------------------------------------
 

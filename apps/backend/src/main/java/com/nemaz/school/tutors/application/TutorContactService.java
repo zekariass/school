@@ -141,34 +141,62 @@ class TutorContactService implements TutorContacts {
 			.orElse(null);
 	}
 
+	/**
+	 * One row per suspending case: the first suspends the listing (keeping the earlier status), later ones only add their row. The
+	 * evidence hold ({@code moderation_case_id}) is never touched here.
+	 */
 	@Override
 	public void suspendForCase(UUID tutorId, UUID caseId) {
-		if (!this.tutors.hasProfile(tutorId)) {
+		if (!this.tutors.hasProfile(tutorId) || caseId == null) {
 			return;
 		}
 		Timestamp now = Timestamp.from(this.clock.instant());
-		int changed = this.jdbc.sql("""
+		this.jdbc.sql("select user_id from tutor_profiles where user_id = :t for update").param("t", tutorId).query(UUID.class).optional();
+		int added = this.jdbc.sql("""
+				insert into tutor_listing_case_suspensions (tutor_id, case_id, suspended_at) values (:t, :c, :now)
+				on conflict (tutor_id, case_id) do update set lifted_at = null where tutor_listing_case_suspensions.lifted_at is not null""")
+			.param("t", tutorId)
+			.param("c", caseId)
+			.param("now", now)
+			.update();
+		this.jdbc.sql("""
 				update tutor_profiles
 				   set listing_status_before_moderation = case when listing_status = 'SUSPENDED' then listing_status_before_moderation
 				                                               else listing_status end,
-				       listing_status = 'SUSPENDED', moderation_case_id = :c, moderation_suspended_at = :now, updated_at = :now,
-				       version = version + 1
+				       listing_status = 'SUSPENDED', moderation_suspended_at = :now, updated_at = :now, version = version + 1
 				 where user_id = :t and moderation_suspended_at is null""")
-			.param("c", caseId)
 			.param("now", now)
 			.param("t", tutorId)
 			.update();
-		if (changed > 0) {
+		if (added > 0) {
 			this.audit.record(AuditEntry.of("tutor.listing.suspend", AuditOutcome.SUCCESS)
 				.target("tutor", tutorId)
-				.metadata("caseId", (caseId != null) ? caseId.toString() : null));
+				.metadata("caseId", caseId.toString()));
 		}
 		this.listingEvents.changed(tutorId, Reason.SUSPENDED);
 	}
 
+	/**
+	 * Lifts the row of this case only. The listing returns to what it was only when no other case still suspends it (a REMOVE or a
+	 * suspension of another case keeps it suspended).
+	 */
 	@Override
 	public void liftCaseSuspension(UUID tutorId, UUID caseId) {
-		int changed = this.jdbc.sql("""
+		Timestamp now = Timestamp.from(this.clock.instant());
+		this.jdbc.sql("select user_id from tutor_profiles where user_id = :t for update").param("t", tutorId).query(UUID.class).optional();
+		int lifted = this.jdbc.sql("""
+				update tutor_listing_case_suspensions set lifted_at = :now where tutor_id = :t and case_id = :c and lifted_at is null""")
+			.param("now", now)
+			.param("t", tutorId)
+			.param("c", caseId)
+			.update();
+		if (lifted == 0) {
+			return;
+		}
+		this.audit.record(AuditEntry.of("tutor.listing.case_lifted", AuditOutcome.SUCCESS)
+			.target("tutor", tutorId)
+			.metadata("caseId", caseId.toString()));
+		int reinstated = this.jdbc.sql("""
 				update tutor_profiles
 				   set listing_status = case
 				         when coalesce(listing_status_before_moderation, 'DRAFT') = 'LISTED'
@@ -178,17 +206,14 @@ class TutorContactService implements TutorContacts {
 				         when coalesce(listing_status_before_moderation, 'DRAFT') = 'LISTED'
 				              and listing_approved_rev is distinct from listing_content_rev then :now
 				         else listing_submitted_at end,
-				       listing_status_before_moderation = null, moderation_case_id = null, moderation_suspended_at = null,
-				       updated_at = :now, version = version + 1
-				 where user_id = :t and moderation_case_id = :c and moderation_suspended_at is not null""")
-			.param("now", Timestamp.from(this.clock.instant()))
+				       listing_status_before_moderation = null, moderation_suspended_at = null, updated_at = :now, version = version + 1
+				 where user_id = :t and moderation_suspended_at is not null
+				   and not exists (select 1 from tutor_listing_case_suspensions s where s.tutor_id = :t and s.lifted_at is null)""")
+			.param("now", now)
 			.param("t", tutorId)
-			.param("c", caseId)
 			.update();
-		if (changed > 0) {
-			this.audit.record(AuditEntry.of("tutor.listing.reinstate", AuditOutcome.SUCCESS)
-				.target("tutor", tutorId)
-				.metadata("caseId", caseId.toString()));
+		if (reinstated > 0) {
+			this.audit.record(AuditEntry.of("tutor.listing.reinstate", AuditOutcome.SUCCESS).target("tutor", tutorId));
 			this.listingEvents.changed(tutorId, Reason.REINSTATED);
 		}
 	}

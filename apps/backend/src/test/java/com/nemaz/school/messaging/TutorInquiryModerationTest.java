@@ -152,4 +152,30 @@ class TutorInquiryModerationTest extends TutorInquiryTestSupport {
 		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(statusOf(inquiry)).isEqualTo("CLOSED"));
 	}
 
+	@Test
+	void aListingStaysSuspendedWhileAnyConfirmedCaseStandsAndTheEvidenceHoldIsKept() throws Exception {
+		Persona tutor = listedTutor("r14-cases-tutor");
+		Persona family = adult("r14-cases-family");
+		UUID inquiry = inquire(family, tutor, "Hello");
+		sendTo(tutor, inquiry, "Send me a photo of your child.", 201);
+		Persona moderator = this.personas.platformModerator("r14-cases-moderator");
+		UUID profileCase = report(family, "TUTOR_PROFILE", tutor.userId(), 201);
+		assertThat(this.jdbc.queryForObject("select moderation_case_id from tutor_profiles where user_id = ?", UUID.class, tutor.userId()))
+			.isEqualTo(profileCase);
+		UUID messageCase = report(family, "MESSAGE", lastMessage(inquiry), 201);
+		decide(moderator, messageCase, "HIDE");
+		decide(moderator, profileCase, "REMOVE");
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_listing_case_suspensions where tutor_id = ? and lifted_at is null", Integer.class,
+				tutor.userId())).isEqualTo(2);
+		// restoring the hidden message lifts that case only: the removal still stands, so the listing stays suspended
+		call(HttpMethod.POST, "/api/v1/moderation/cases/" + messageCase + "/restore", moderator, body("reason", "The message was misread at first"), 200);
+		assertThat(this.jdbc.queryForObject("select listing_status from tutor_profiles where user_id = ?", String.class, tutor.userId())).isEqualTo("SUSPENDED");
+		assertThat(this.jdbc.queryForObject("select moderation_suspended_at is not null from tutor_profiles where user_id = ?", Boolean.class,
+				tutor.userId())).isTrue();
+		// the evidence hold of the profile case was never overwritten
+		assertThat(this.jdbc.queryForObject("select moderation_case_id from tutor_profiles where user_id = ?", UUID.class, tutor.userId()))
+			.isEqualTo(profileCase);
+		assertThat(code(start(adult("r14-cases-new"), tutor, "PARENT", "PRIMARY", "Hello", 403))).isEqualTo("messaging.not_allowed");
+	}
+
 }
