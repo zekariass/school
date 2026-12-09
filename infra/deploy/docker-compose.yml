@@ -97,6 +97,12 @@ services:
       SCHOOL_MEDIA_SCANNER_ALLOW_NONE: ${SCHOOL_MEDIA_SCANNER_ALLOW_NONE:-false}
       SCHOOL_MEDIA_SCANNER_CLAMAV_HOST: ${SCHOOL_MEDIA_SCANNER_CLAMAV_HOST:-clamav}
       SCHOOL_MEDIA_SCANNER_CLAMAV_PORT: ${SCHOOL_MEDIA_SCANNER_CLAMAV_PORT:-3310}
+      # scanner tuning (docs/ops/Runbook.md section 7.1): passed through only when set in .env, else the application's defaults
+      SCHOOL_MEDIA_SCANNER_CLAMAV_TIMEOUT:
+      SCHOOL_MEDIA_SCANNER_CLAMAV_MAX_SIZE:
+      SCHOOL_MEDIA_SCANNER_MAX_ATTEMPTS:
+      SCHOOL_MEDIA_SCANNER_MAX_AGE:
+      SCHOOL_MEDIA_SCANNER_QUARANTINE_RETENTION:
       # t3 payments (M22b): payment provider adapters, passed through ONLY when set in .env (all off by default). Switching an
       # adapter on is not enough: a country uses it only once an operator enables it in country_payment_providers
       # (docs/ops/Runbook.md, "Switch a payment provider on for a country").
