@@ -146,6 +146,31 @@ class AttendanceCredentialApiTest extends QrTestSupport {
 	}
 
 	@Test
+	void aChildEnrolledInTwoSchoolsHoldsOneLiveCardInEachAndEachSchoolRevokesOnlyItsOwn() throws Exception {
+		Setup home = setup("Cred two home");
+		Setup away = setup("Cred two away");
+		enrolInBothSchools(home, away);
+		String homeToken = issue(home, home.s1());
+		String awayToken = issue(away, home.s1());
+		assertThat(homeToken).isNotEqualTo(awayToken);
+		// still one live card per student in a school
+		assertThat(errorCode(issue(home, home.admin(), home.s1(), 409))).contains("attendance.credential_exists");
+		assertThat(errorCode(issue(away, away.admin(), home.s1(), 409))).contains("attendance.credential_exists");
+		// revoking the card of one school leaves the other's alone
+		call(HttpMethod.POST, studentCredentials(away, home.s1()) + "/revoke", away.admin(), map("reason", "LOST"), 200);
+		assertThat(count("select count(*) from attendance_credentials where student_id = ? and school_id = ? and revoked_at is null",
+				home.s1(), home.schoolId())).isEqualTo(1);
+		assertThat(count("select count(*) from attendance_credentials where student_id = ? and school_id = ? and revoked_at is null",
+				home.s1(), away.schoolId())).isZero();
+		// and the database allows one live card per student and school only
+		assertThatThrownBy(() -> this.jdbc.update("""
+				insert into attendance_credentials (id, school_id, student_id, token_hash, key_id, issued_by, issued_at, expires_at)
+				values (?, ?, ?, ?, 't1', ?, now(), now() + interval '1 day')""", com.nemaz.school.common.id.Ids.newId(), home.schoolId(),
+				home.s1(), "dup-" + com.nemaz.school.common.id.Ids.newId(), home.leadId()))
+			.hasMessageContaining("ux_attendance_credential_active_student");
+	}
+
+	@Test
 	void revokeReissueAndOneLiveCredentialPerStudent() throws Exception {
 		Setup s = setup("Cred revoke school");
 		String first = issue(s, s.s1());

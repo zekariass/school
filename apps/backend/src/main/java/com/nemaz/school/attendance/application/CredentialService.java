@@ -107,8 +107,8 @@ public class CredentialService {
 		requireStudentAccess(user, schoolId, studentId);
 		requireActiveStudent(schoolId, studentId);
 		this.keys.activeKeyId();
-		AdvisoryLocks.acquire(this.jdbc, "attendance-credential:" + studentId);
-		if (liveStudentCredential(studentId)) {
+		AdvisoryLocks.acquire(this.jdbc, lockKey(schoolId, studentId));
+		if (liveStudentCredential(schoolId, studentId)) {
 			throw ApiException.conflict("attendance.credential_exists");
 		}
 		return insert(user, schoolId, studentId, null, ttl(ttlDays));
@@ -121,7 +121,7 @@ public class CredentialService {
 		requireActiveStudent(schoolId, studentId);
 		CredentialReason why = reissueReason(reason);
 		this.keys.activeKeyId();
-		AdvisoryLocks.acquire(this.jdbc, "attendance-credential:" + studentId);
+		AdvisoryLocks.acquire(this.jdbc, lockKey(schoolId, studentId));
 		revokeLive(schoolId, "student_id", studentId, why, user.userId());
 		return insert(user, schoolId, studentId, null, ttl(ttlDays));
 	}
@@ -129,7 +129,7 @@ public class CredentialService {
 	/** Revokes the student's live credential; 404 {@code attendance.credential_not_found} when there is none. */
 	public AttendanceCredentialView revokeForStudent(CurrentUser user, UUID schoolId, UUID studentId, CredentialReason reason) {
 		requireStudentAccess(user, schoolId, studentId);
-		AdvisoryLocks.acquire(this.jdbc, "attendance-credential:" + studentId);
+		AdvisoryLocks.acquire(this.jdbc, lockKey(schoolId, studentId));
 		UUID id = revokeLive(schoolId, "student_id", studentId, reason, user.userId()).stream()
 			.findFirst()
 			.orElseThrow(() -> ApiException.notFound("attendance.credential_not_found"));
@@ -150,7 +150,7 @@ public class CredentialService {
 		requireStaffAccess(user, schoolId, staffId);
 		requireActiveStaff(schoolId, staffId);
 		this.keys.activeKeyId();
-		AdvisoryLocks.acquire(this.jdbc, "attendance-credential:" + staffId);
+		AdvisoryLocks.acquire(this.jdbc, lockKey(schoolId, staffId));
 		if (this.jdbc.sql("select exists (select 1 from attendance_credentials where staff_id = :s and revoked_at is null)")
 			.param("s", staffId)
 			.query(Boolean.class)
@@ -166,14 +166,14 @@ public class CredentialService {
 		requireActiveStaff(schoolId, staffId);
 		CredentialReason why = reissueReason(reason);
 		this.keys.activeKeyId();
-		AdvisoryLocks.acquire(this.jdbc, "attendance-credential:" + staffId);
+		AdvisoryLocks.acquire(this.jdbc, lockKey(schoolId, staffId));
 		revokeLive(schoolId, "staff_id", staffId, why, user.userId());
 		return insert(user, schoolId, null, staffId, ttl(ttlDays));
 	}
 
 	public AttendanceCredentialView revokeForStaff(CurrentUser user, UUID schoolId, UUID staffId, CredentialReason reason) {
 		requireStaffAccess(user, schoolId, staffId);
-		AdvisoryLocks.acquire(this.jdbc, "attendance-credential:" + staffId);
+		AdvisoryLocks.acquire(this.jdbc, lockKey(schoolId, staffId));
 		UUID id = revokeLive(schoolId, "staff_id", staffId, reason, user.userId()).stream()
 			.findFirst()
 			.orElseThrow(() -> ApiException.notFound("attendance.credential_not_found"));
@@ -281,8 +281,8 @@ public class CredentialService {
 		List<CredentialSheetItem> items = new ArrayList<>();
 		List<CredentialSheetSkip> skipped = new ArrayList<>();
 		for (UUID studentId : students) {
-			AdvisoryLocks.acquire(this.jdbc, "attendance-credential:" + studentId);
-			if (liveStudentCredential(studentId)) {
+			AdvisoryLocks.acquire(this.jdbc, lockKey(schoolId, studentId));
+			if (liveStudentCredential(schoolId, studentId)) {
 				if (!replace) {
 					skipped.add(new CredentialSheetSkip(studentId, "ALREADY_ISSUED"));
 					continue;
@@ -395,7 +395,7 @@ public class CredentialService {
 		}
 		this.keys.activeKeyId();
 		UUID person = (studentId != null) ? studentId : staffId;
-		AdvisoryLocks.acquire(this.jdbc, "attendance-credential:" + person);
+		AdvisoryLocks.acquire(this.jdbc, lockKey(schoolId, person));
 		revokeLive(schoolId, (studentId != null) ? "student_id" : "staff_id", person, CredentialReason.REPLACED, actorId);
 		return insert(actorId, schoolId, studentId, staffId, this.time.now(), expiresAt, idCardId);
 	}
@@ -488,8 +488,14 @@ public class CredentialService {
 		return ids;
 	}
 
-	private boolean liveStudentCredential(UUID studentId) {
-		return this.jdbc.sql("select exists (select 1 from attendance_credentials where student_id = :s and revoked_at is null)")
+	/** One lock per person and school: a student enrolled in two schools holds a card in each. */
+	private static String lockKey(UUID schoolId, UUID personId) {
+		return "attendance-credential:" + schoolId + ":" + personId;
+	}
+
+	private boolean liveStudentCredential(UUID schoolId, UUID studentId) {
+		return this.jdbc.sql("select exists (select 1 from attendance_credentials where school_id = :school and student_id = :s and revoked_at is null)")
+			.param("school", schoolId)
 			.param("s", studentId)
 			.query(Boolean.class)
 			.single();
