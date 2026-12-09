@@ -13409,7 +13409,8 @@
         "approve": "አጽድቅ",
         "refuse": "ከልክል",
         "decided": "ውሳኔዎ ተቀምጧል።",
-        "decideFailed": "ውሳኔውን ማስቀመጥ አልተቻለም።"
+        "decideFailed": "ውሳኔውን ማስቀመጥ አልተቻለም።",
+        "aboutNamed": "ስለ {name} (አካውንት {id})"
       }
     },
     "quizzes": {

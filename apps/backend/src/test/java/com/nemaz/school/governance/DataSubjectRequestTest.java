@@ -204,6 +204,10 @@ class DataSubjectRequestTest extends PortfolioTestSupport {
 		assertThat(statusOf(HttpMethod.GET, school(p) + "/requests", p.lead(), null)).isEqualTo(403);
 		// the school decides
 		assertThat(ids(get(school(p) + "/requests?pending=true", p.admin()))).containsExactly(request.toString());
+		// the school's approver sees the name of the subject, who is a student of the school (only on the school's endpoint)
+		String subjectName = this.jdbc.queryForObject("select display_name from users where id = ?", String.class, p.s1());
+		assertThat(get(school(p) + "/requests?pending=true", p.admin()).get("items").get(0).get("subjectName").asString()).isEqualTo(subjectName);
+		assertThat(get(PLATFORM + "/requests/" + request, this.personas.platformAdmin()).toString()).doesNotContain(subjectName);
 		assertThat(code(post(school(p) + "/requests/" + request + "/decision", p.admin(), body("decision", "REFUSE"), 400)))
 			.isEqualTo("governance.reason_required");
 		JsonNode decided = post(school(p) + "/requests/" + request + "/decision", p.admin(), body("decision", "APPROVE"), 200);

@@ -13409,7 +13409,8 @@
         "approve": "Approve",
         "refuse": "Refuse",
         "decided": "Your decision was saved.",
-        "decideFailed": "We could not save the decision."
+        "decideFailed": "We could not save the decision.",
+        "aboutNamed": "About {name} (account {id})"
       }
     },
     "quizzes": {

@@ -290,7 +290,10 @@ public class DataSubjectRequestService {
 	private List<SchoolRequest> schoolRows(UUID schoolId, UUID only, boolean pendingOnly, UUID after, int n) {
 		return this.jdbc.sql("""
 				select r.id, r.request_type, r.subject_user_id, r.requested_by, r.acting_as, r.status, r.created_at,
-				       a.decision, a.reason_code, a.decided_at
+				       a.decision, a.reason_code, a.decided_at,
+				       (select u.display_name from users u where u.id = r.subject_user_id
+				          and (exists (select 1 from school_students ss where ss.school_id = a.school_id and ss.student_id = r.subject_user_id)
+				            or exists (select 1 from school_staff st where st.school_id = a.school_id and st.user_id = r.subject_user_id))) as subject_name
 				from data_subject_request_approvals a join data_subject_requests r on r.id = a.request_id
 				where a.school_id = :school and (cast(:only as uuid) is null or r.id = :only)
 				  and (not :pending or (a.decision = 'PENDING' and r.status in ('AWAITING_APPROVAL', 'HELD')))
@@ -302,7 +305,7 @@ public class DataSubjectRequestService {
 			.param("after", after)
 			.param("n", n)
 			.query((rs, i) -> new SchoolRequest(rs.getObject("id", UUID.class), RequestType.valueOf(rs.getString("request_type")),
-					rs.getObject("subject_user_id", UUID.class), rs.getObject("requested_by", UUID.class),
+					rs.getObject("subject_user_id", UUID.class), rs.getString("subject_name"), rs.getObject("requested_by", UUID.class),
 					ActingAs.valueOf(rs.getString("acting_as")), Status.valueOf(rs.getString("status")).toPublic(),
 					Decision.valueOf(rs.getString("decision")), reason(rs.getString("reason_code")),
 					instant(rs.getTimestamp("decided_at")), rs.getTimestamp("created_at").toInstant()))

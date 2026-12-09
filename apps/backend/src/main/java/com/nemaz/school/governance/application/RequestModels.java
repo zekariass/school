@@ -112,6 +112,7 @@ public final class RequestModels {
 	public record SchoolRequest(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID id,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) RequestType type,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID subjectUserId,
+			@Schema(description = "The subject's display name, only when the subject is a student or staff member (any status) of this school; absent otherwise. Never in audit rows, events or the platform view") String subjectName,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID requestedBy,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) ActingAs actingAs,
 			@Schema(requiredMode = Schema.RequiredMode.REQUIRED) PublicStatus status,
