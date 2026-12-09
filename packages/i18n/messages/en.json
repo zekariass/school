@@ -6016,6 +6016,40 @@
         "phoneHint": "Leave empty to print the school's number, {phone}.",
         "poBox": "P.O. box",
         "fax": "Fax"
+      },
+      "modules": {
+        "messaging": "Messages",
+        "guardians": "Guardians",
+        "fees": "Fees",
+        "classes": "Classes",
+        "students": "Students",
+        "notifications": "Notifications",
+        "timetable": "Timetable"
+      },
+      "options": {
+        "grading_rank_visibility": {
+          "NONE": "Nobody",
+          "STAFF": "Staff only",
+          "OWN": "Staff and each child's family"
+        },
+        "portfolio_max_visibility": {
+          "STUDENT_TEACHER": "The student and teachers only",
+          "GUARDIANS": "Up to the student's guardians",
+          "CLASS": "Up to the class",
+          "SCHOOL": "Up to the whole school"
+        },
+        "messaging_student_group_create": {
+          "TEACHER_ONLY": "Only teachers start them",
+          "STUDENTS_WITH_APPROVAL": "Students ask, a teacher approves"
+        },
+        "messaging_student_teacher_direct_initiator": {
+          "TEACHER_ONLY": "Only the teacher starts",
+          "EITHER": "The teacher or the student starts"
+        },
+        "calendar_reminder_audience": {
+          "PARTICIPANTS": "Those who said yes or maybe",
+          "EVERYONE": "Everybody who can see the event"
+        }
       }
     },
     "numbers": {
@@ -8848,7 +8882,7 @@
         },
         "reminderAudience": {
           "title": "Who is reminded of events",
-          "description": "Only the people who answered yes or maybe (PARTICIPANTS), or everybody who can see the event (EVERYONE: guardians and staff)."
+          "description": "Only the people who answered yes or maybe, or everybody who can see the event (guardians and staff)."
         }
       }
     },
@@ -9339,7 +9373,7 @@
         },
         "maxVisibility": {
           "title": "Widest audience of a piece of work",
-          "description": "STUDENT_TEACHER, GUARDIANS, CLASS or SCHOOL. Showing files to the class or the school also needs media consent."
+          "description": "How far a piece of work may be shown, from the student and teachers up to the whole school. Showing files to the class or the school also needs media consent."
         },
         "assistantsCapture": {
           "title": "Assistant teachers may add work",
@@ -12871,7 +12905,7 @@
         },
         "rankVisibility": {
           "title": "Who sees ranks",
-          "description": "NONE: nobody, and ranks are not worked out. STAFF: staff only. OWN: staff, and each family sees only its own child."
+          "description": "With Nobody, ranks are not worked out. Otherwise staff only, or staff and each family for its own child."
         },
         "rankRequiresAllSubjects": {
           "title": "Rank only complete results",

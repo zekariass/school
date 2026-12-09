@@ -6016,6 +6016,40 @@
         "phoneHint": "የትምህርት ቤቱ ቁጥር {phone} እንዲታተም ባዶ ይተዉት።",
         "poBox": "የፖ.ሣ.ቁ",
         "fax": "ፋክስ"
+      },
+      "modules": {
+        "messaging": "መልእክቶች",
+        "guardians": "አሳዳጊዎች",
+        "fees": "ክፍያዎች",
+        "classes": "ክፍሎች",
+        "students": "ተማሪዎች",
+        "notifications": "ማሳወቂያዎች",
+        "timetable": "የጊዜ ሰሌዳ"
+      },
+      "options": {
+        "grading_rank_visibility": {
+          "NONE": "ማንም",
+          "STAFF": "ሠራተኞች ብቻ",
+          "OWN": "ሠራተኞችና የእያንዳንዱ ልጅ ቤተሰብ"
+        },
+        "portfolio_max_visibility": {
+          "STUDENT_TEACHER": "ተማሪውና መምህራን ብቻ",
+          "GUARDIANS": "እስከ ተማሪው አሳዳጊዎች",
+          "CLASS": "እስከ ክፍሉ",
+          "SCHOOL": "እስከ መላው ትምህርት ቤት"
+        },
+        "messaging_student_group_create": {
+          "TEACHER_ONLY": "መምህራን ብቻ ይጀምራሉ",
+          "STUDENTS_WITH_APPROVAL": "ተማሪዎች ይጠይቃሉ፤ መምህር ያጸድቃል"
+        },
+        "messaging_student_teacher_direct_initiator": {
+          "TEACHER_ONLY": "መምህሩ ብቻ ይጀምራል",
+          "EITHER": "መምህሩ ወይም ተማሪው ይጀምራል"
+        },
+        "calendar_reminder_audience": {
+          "PARTICIPANTS": "አዎ ወይም ምናልባት ያሉ ሰዎች",
+          "EVERYONE": "ዝግጅቱን ማየት የሚችሉ ሁሉ"
+        }
       }
     },
     "numbers": {
@@ -8848,7 +8882,7 @@
         },
         "reminderAudience": {
           "title": "ስለ ዝግጅቶች የሚታወሱ ሰዎች",
-          "description": "አዎ ወይም ምናልባት ብለው የመለሱ ሰዎች ብቻ (PARTICIPANTS)፣ ወይም ዝግጅቱን ማየት የሚችሉ ሁሉ (EVERYONE፦ አሳዳጊዎችና ሠራተኞች)።"
+          "description": "አዎ ወይም ምናልባት ብለው የመለሱ ሰዎች ብቻ፣ ወይም ዝግጅቱን ማየት የሚችሉ ሁሉ (አሳዳጊዎችና ሠራተኞች)።"
         }
       }
     },
@@ -9339,7 +9373,7 @@
         },
         "maxVisibility": {
           "title": "የአንድ ሥራ ሰፊው ታዳሚ",
-          "description": "STUDENT_TEACHER፣ GUARDIANS፣ CLASS ወይም SCHOOL። ፋይሎችን ለክፍል ወይም ለትምህርት ቤት ማሳየት የሚዲያ ፈቃድም ይፈልጋል።"
+          "description": "አንድ ሥራ እስከ የት ድረስ ሊታይ እንደሚችል፤ ከተማሪውና ከመምህራን ጀምሮ እስከ መላው ትምህርት ቤት። ፋይሎችን ለክፍል ወይም ለትምህርት ቤት ማሳየት የሚዲያ ፈቃድም ይፈልጋል።"
         },
         "assistantsCapture": {
           "title": "ረዳት መምህራን ሥራ መጨመር ይችላሉ",
@@ -12871,7 +12905,7 @@
         },
         "rankVisibility": {
           "title": "ደረጃን የሚያየው ማን ነው",
-          "description": "NONE፦ ማንም አያይም፣ ደረጃም አይሰላም። STAFF፦ ሠራተኞች ብቻ። OWN፦ ሠራተኞች፣ እያንዳንዱ ቤተሰብም የራሱን ልጅ ብቻ ያያል።"
+          "description": "«ማንም» ሲሆን ደረጃ አይሰላም። ካልሆነ ሠራተኞች ብቻ፣ ወይም ሠራተኞችና እያንዳንዱ ቤተሰብ ለልጁ ብቻ።"
         },
         "rankRequiresAllSubjects": {
           "title": "የተሟሉ ውጤቶችን ብቻ ደረጃ ስጥ",
