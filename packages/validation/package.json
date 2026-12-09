@@ -12,7 +12,8 @@
     "./family": "./src/family.ts",
     "./login-code": "./src/login-code.ts",
     "./country": "./src/country.ts",
-    "./safety": "./src/safety.ts"
+    "./safety": "./src/safety.ts",
+    "./school-labels": "./src/school-labels.ts"
   },
   "scripts": {
     "lint": "eslint .",

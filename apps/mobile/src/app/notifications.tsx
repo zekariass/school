@@ -1,11 +1,14 @@
+import { useMemo } from 'react';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
+import { schoolLabelOf, schoolLabelsFor } from '@school/validation/school-labels';
 
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, EmptyState, Text } from '@/components/ui';
+import { useMe } from '@/lib/auth/use-me';
 import { useFormatInstant } from '@/lib/calendar/use-format-instant';
 import type { InboxItem } from '@/lib/notifications/events';
 import { useInbox, useInboxActions, useUnreadCount } from '@/lib/notifications/queries';
@@ -21,6 +24,9 @@ export default function NotificationsScreen() {
   const { colors, spacing } = useAppTheme();
   const { activeRole, preview } = useSession();
   const inbox = useInbox(false);
+  const me = useMe();
+  // Only a person of several schools gets the school's name on each item (from /me, memory only).
+  const schools = useMemo(() => schoolLabelsFor(me.data), [me.data]);
   const unread = useUnreadCount();
   const { markRead, markAllRead } = useInboxActions();
 
@@ -43,7 +49,7 @@ export default function NotificationsScreen() {
       <FlatList
         data={preview ? [] : items}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <Row item={item} onPress={() => open(item)} />}
+        renderItem={({ item }) => <Row item={item} school={schoolLabelOf(schools, item.schoolId)} onPress={() => open(item)} />}
         contentContainerStyle={{ flexGrow: 1, padding: spacing[4], gap: spacing[2] }}
         refreshControl={
           <RefreshControl
@@ -92,7 +98,7 @@ export default function NotificationsScreen() {
   );
 }
 
-function Row({ item, onPress }: { item: InboxItem; onPress: () => void }) {
+function Row({ item, school, onPress }: { item: InboxItem; school: string | null; onPress: () => void }) {
   const t = useTranslations();
   const { colors, radii, spacing } = useAppTheme();
   const format = useFormatInstant();
@@ -101,7 +107,7 @@ function Row({ item, onPress }: { item: InboxItem; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[unread ? t('mobile.notifications.unreadItem') : null, item.priority === 'URGENT' ? t('mobile.announcements.type.urgent') : null, item.title, item.body, format(item.createdAt)]
+      accessibilityLabel={[unread ? t('mobile.notifications.unreadItem') : null, item.priority === 'URGENT' ? t('mobile.announcements.type.urgent') : null, item.title, item.body, school, format(item.createdAt)]
         .filter(Boolean)
         .join('. ')}
       onPress={onPress}
@@ -135,6 +141,7 @@ function Row({ item, onPress }: { item: InboxItem; onPress: () => void }) {
         ) : null}
         <Text variant={unread ? 'label' : 'body'}>{item.title}</Text>
         {item.body ? <Text tone="muted">{item.body}</Text> : null}
+        {school ? <Text variant="caption" tone="muted">{school}</Text> : null}
         <Text variant="caption">{format(item.createdAt)}</Text>
       </View>
     </Pressable>

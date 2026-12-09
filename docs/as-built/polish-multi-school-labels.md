@@ -1,0 +1,8 @@
+# Polish: multi-school labels
+
+Four small items for people who belong to several schools.
+
+1. **School name on notifications.** `@school/validation/school-labels` (`schoolLabelsFor`, `schoolLabelOf`) turns the `/me` the app already holds (memberships, grants, role assignments) into a school id to name map. The map is empty unless the person belongs to more than one school, so a one-school person sees no change. Web: `NotificationContent` (bell and inbox) reads the shared `["me"]` query (one request, not one per item). Phone: `app/notifications.tsx` uses `useMe()`. Nothing is stored, nothing goes in a URL, no name is invented (a school `/me` does not name gets no label).
+2. **Choose a school.** One listed school: "You work at {name}. Open it below." (`schoolPicker.subtitleOne`, en and am); several: the existing text; none: no subtitle, only the empty notice. The phone has no such picker.
+3. **`GET /platform/schools?q=`.** Case-insensitive contains match on name, short name or slug (`%`, `_` and `\` are literal; at most 100 characters; blank is no filter). It is ANDed with the caller's accessible scopes, so scoped administrators search only inside their scope. Pagination unchanged. Test: `PlatformSchoolApiTest.listSearchesNameShortNameAndSlugWithinTheCallersScope`. OpenAPI and generated types regenerated.
+4. **Family fee totals by currency.** Already the case on the web: `totalsByCurrency` (`lib/fees/view.ts`, tested) gives one `family-total-{CURRENCY}` tile per currency and nothing sums across currencies. The phone shows per-child balances and no total, so there was nothing to change. No code change for this item.

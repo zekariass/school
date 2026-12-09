@@ -8274,6 +8274,15 @@
           }
         }, {
           "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "in" : "query",
           "name" : "cursor",
           "required" : false,
           "schema" : {
@@ -8310,7 +8319,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "List the schools the caller can see, newest first, filtered by country, organization, status",
+        "summary" : "List the schools the caller can see, newest first, filtered by country, organization, status and a name, short name or slug search (q)",
         "tags" : [ "platform-schools" ]
       },
       "post" : {
