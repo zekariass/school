@@ -150,6 +150,27 @@ class QuestionBankTest extends ExamTestSupport {
 	}
 
 	@Test
+	void anArchivedBankRefusesChangingAndRetiringItsQuestionsAsItsFlagsSay() throws Exception {
+		G g = e("bank-archived");
+		UUID bank = id(call(HttpMethod.POST, banks(g), g.mathsTeacher(), map("name", "Old " + UUID.randomUUID()), 201));
+		String question = banks(g) + "/" + bank + "/questions/"
+				+ id(call(HttpMethod.POST, banks(g) + "/" + bank + "/questions", g.mathsTeacher(), trueFalse("Kept as it was", true), 201));
+		assertThat(get(question, g.mathsTeacher()).get("canEdit").asBoolean()).isTrue();
+		call(HttpMethod.PATCH, banks(g) + "/" + bank, g.mathsTeacher(), map("status", "ARCHIVED"), 200);
+
+		assertThat(get(question, g.mathsTeacher()).get("canEdit").asBoolean()).isFalse();
+		assertThat(failure(HttpMethod.PUT, question, g.mathsTeacher(), map("expectedVersion", 1, "question", trueFalse("Changed", false)), 409))
+			.isEqualTo("exam.bank_archived");
+		assertThat(failure(HttpMethod.POST, question + "/retire", g.mathsTeacher(), null, 409)).isEqualTo("exam.bank_archived");
+		JsonNode unchanged = get(question, g.mathsTeacher());
+		assertThat(unchanged.get("status").asString()).isEqualTo("DRAFT");
+		assertThat(unchanged.get("prompt").asString()).isEqualTo("Kept as it was");
+
+		call(HttpMethod.PATCH, banks(g) + "/" + bank, g.mathsTeacher(), map("status", "ACTIVE"), 200);
+		call(HttpMethod.POST, question + "/retire", g.mathsTeacher(), null, 200);
+	}
+
+	@Test
 	void platformBanksAreWrittenByThePlatformOnlyReadBySchoolsAndCopiedNeverChanged() throws Exception {
 		G g = e("bank-platform");
 		Persona platform = this.personas.platformAdmin();

@@ -21,7 +21,6 @@ import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.WebSocketSession;
-import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 import org.springframework.web.socket.config.annotation.WebSocketTransportRegistration;
@@ -37,7 +36,6 @@ import org.springframework.web.socket.server.standard.ServletServerContainerFact
  * ({@link StompAuthInterceptor}). Allowed origins are {@code school.cors.allowed-origins}.
  */
 @Configuration(proxyBeanMethods = false)
-@EnableWebSocketMessageBroker
 class RealtimeConfig implements WebSocketMessageBrokerConfigurer {
 
 	static final int MESSAGE_LIMIT = 64 * 1024;

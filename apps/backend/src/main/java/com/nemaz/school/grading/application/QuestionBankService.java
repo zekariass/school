@@ -268,9 +268,7 @@ public class QuestionBankService {
 		Caller caller = caller(user, schoolId);
 		BankRow bank = writable(caller, bankId);
 		BankKeyed q = require(bankId, questionId, true);
-		if (!this.banks.canEdit(caller, bank, q.createdBy())) {
-			throw ApiException.forbidden("exam.not_allowed");
-		}
+		requireEditor(caller, bank, q.createdBy());
 		if (q.status() == QuestionStatus.RETIRED) {
 			throw ApiException.conflict("exam.question_retired");
 		}
@@ -333,9 +331,7 @@ public class QuestionBankService {
 		Caller caller = caller(user, schoolId);
 		BankRow bank = writable(caller, bankId);
 		BankKeyed q = require(bankId, questionId, true);
-		if (!this.banks.canEdit(caller, bank, q.createdBy())) {
-			throw ApiException.forbidden("exam.not_allowed");
-		}
+		requireEditor(caller, bank, q.createdBy());
 		if (q.status() != QuestionStatus.RETIRED) {
 			this.jdbc.sql("update bank_questions set status = 'RETIRED', updated_at = now(), version = version + 1 where id = :id").param("id", questionId).update();
 			record("exam.question.retire", questionId, schoolId);
@@ -386,7 +382,23 @@ public class QuestionBankService {
 		if (!this.banks.canContribute(caller, bank)) {
 			throw ApiException.forbidden("exam.not_allowed");
 		}
-		if (bank.status() != BankStatus.ACTIVE) {
+		requireOpen(bank);
+	}
+
+	/** Changing or retiring a question: the editor's right, in a bank that is still open (see {@link #mayEdit}). */
+	private void requireEditor(Caller caller, BankRow bank, UUID author) {
+		if (!this.banks.canEdit(caller, bank, author)) {
+			throw ApiException.forbidden("exam.not_allowed");
+		}
+		requireOpen(bank);
+	}
+
+	private static boolean open(BankRow bank) {
+		return bank.status() == BankStatus.ACTIVE;
+	}
+
+	private static void requireOpen(BankRow bank) {
+		if (!open(bank)) {
 			throw ApiException.conflict("exam.bank_archived");
 		}
 	}
@@ -414,7 +426,7 @@ public class QuestionBankService {
 
 	/** The one answer for "may change this question", in the list and in the single read. */
 	private boolean mayEdit(Caller caller, BankRow bank, QuestionStatus status, UUID author) {
-		return bank.status() == BankStatus.ACTIVE && status != QuestionStatus.RETIRED && this.banks.canEdit(caller, bank, author);
+		return open(bank) && status != QuestionStatus.RETIRED && this.banks.canEdit(caller, bank, author);
 	}
 
 	/** The one answer for "may approve this version": what {@link #approve} accepts for a draft. */

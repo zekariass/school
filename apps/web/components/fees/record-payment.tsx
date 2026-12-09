@@ -153,7 +153,7 @@ function RecordFormFields({ statement, initialInvoiceId }: { statement: Statemen
   );
   const [errors, setErrors] = useState<RecordErrors>({});
   const [confirming, setConfirming] = useState<ManualPaymentRequest | null>(null);
-  const [recordedId, setRecordedId] = useState<string | null>(null);
+  const [recorded, setRecorded] = useState<{ id: string; counted: boolean } | null>(null);
   const set = (patch: Partial<RecordForm>) => setForm((current) => ({ ...current, ...patch }));
   const base = `/s/${school.slug}/fees`;
 
@@ -171,7 +171,8 @@ function RecordFormFields({ statement, initialInvoiceId }: { statement: Statemen
     toastOnError: false,
     onSuccess: (payment) => {
       setConfirming(null);
-      setRecordedId(payment.id);
+      // The API says whether it counts already (small cash of an open cash session) or waits for a second person.
+      setRecorded({ id: payment.id, counted: payment.status === "VERIFIED" });
       setForm(emptyRecordForm(today));
     },
   });
@@ -185,22 +186,22 @@ function RecordFormFields({ statement, initialInvoiceId }: { statement: Statemen
     setConfirming(built.request);
   }
 
-  if (recordedId) {
+  if (recorded) {
     return (
       <EmptyNotice
         icon={CircleCheckIcon}
         action={
           <div className="flex flex-wrap justify-center gap-2">
             <Button asChild>
-              <Link href={`${base}/payments/${recordedId}`}>{t("openPayment")}</Link>
+              <Link href={`${base}/payments/${recorded.id}`}>{t("openPayment")}</Link>
             </Button>
-            <Button variant="outline" onClick={() => setRecordedId(null)}>
+            <Button variant="outline" onClick={() => setRecorded(null)}>
               {t("another")}
             </Button>
           </div>
         }
       >
-        {t("done")}
+        {recorded.counted ? t("doneCounted") : t("done")}
       </EmptyNotice>
     );
   }
@@ -248,7 +249,7 @@ function RecordFormFields({ statement, initialInvoiceId }: { statement: Statemen
         <ConfirmDialog
           destructive={false}
           title={t("confirmTitle")}
-          description={t("confirmBody", {
+          description={t(confirming.method === "CASH" ? "confirmBodyCash" : "confirmBody", {
             amount: money(confirming.amountMinor, currency),
             method: tm(confirming.method),
             date: format(confirming.receivedOn),
