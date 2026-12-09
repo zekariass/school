@@ -326,9 +326,10 @@ class ReportCardApiTest extends ReportCardTestSupport {
 		await().atMost(java.time.Duration.ofSeconds(30)).untilAsserted(() -> assertThat(this.jdbc.queryForList(sql, String.class, g.gA1().userId())).hasSize(1));
 		assertThat(this.jdbc.queryForList(sql, String.class, g.studentA1().userId())).hasSize(1);
 		String school = this.jdbc.queryForObject("select name from schools where id = ?", String.class, g.schoolId());
-		assertThat(this.jdbc.queryForList(sql, String.class, g.gA1().userId()).getFirst()).contains(school, "/documents")
-			.doesNotContain("Abel", "Maths", "75")
-			.contains("\"studentId\": \"" + g.a1() + "\"");
+		String told = this.jdbc.queryForList(sql, String.class, g.gA1().userId()).getFirst();
+		assertThat(told).contains(school, "/documents").contains("\"studentId\": \"" + g.a1() + "\"");
+		// the id is random hex (it may hold the digits of a mark), so it is taken out before looking for the child's data
+		assertThat(told.replace(g.a1().toString(), "")).doesNotContain("Abel", "Maths", "75");
 		for (Persona nobody : List.of(g.gRestricted(), g.gNoAcademics(), g.gRevoked(), g.gPending(), g.lead(), g.admin())) {
 			assertThat(this.jdbc.queryForList(sql, String.class, nobody.userId())).as(nobody.name()).isEmpty();
 		}
