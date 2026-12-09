@@ -31,4 +31,15 @@ class EvidenceCaseLookup implements EvidenceCases {
 			.list());
 	}
 
+	@Override
+	public boolean standingCaseAbout(String targetType, UUID targetId) {
+		return this.jdbc.sql("""
+				select exists (select 1 from moderation_cases where target_type = :t and target_id = :id
+				               and status in ('OPEN', 'ASSIGNED', 'ESCALATED'))""")
+			.param("t", targetType)
+			.param("id", targetId)
+			.query(Boolean.class)
+			.single();
+	}
+
 }

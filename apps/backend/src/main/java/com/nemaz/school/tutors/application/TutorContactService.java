@@ -12,6 +12,8 @@ import com.nemaz.school.audit.AuditOutcome;
 import com.nemaz.school.consent.PlatformNotices;
 import com.nemaz.school.consent.PlatformNotices.Notice;
 import com.nemaz.school.identity.AdultConfirmation;
+import com.nemaz.school.moderation.EvidenceCases;
+import com.nemaz.school.moderation.TargetTypes;
 import com.nemaz.school.tutors.TutorContacts;
 import com.nemaz.school.tutors.TutorListingStatus;
 import com.nemaz.school.tutors.TutorListingChanged.Reason;
@@ -47,8 +49,13 @@ class TutorContactService implements TutorContacts {
 
 	private final Clock clock;
 
+	private final EvidenceCases evidence;
+
+	private final TutorBanMarkers bans;
+
 	TutorContactService(JdbcClient jdbc, TutorAccess tutors, TutorDirectoryAccess directory, TutorListingStatus listings,
-			AdultConfirmation adults, PlatformNotices notices, ListingEvents listingEvents, AuditLog audit, Clock clock) {
+			AdultConfirmation adults, PlatformNotices notices, ListingEvents listingEvents, AuditLog audit, Clock clock, EvidenceCases evidence,
+			TutorBanMarkers bans) {
 		this.jdbc = jdbc;
 		this.tutors = tutors;
 		this.directory = directory;
@@ -58,6 +65,8 @@ class TutorContactService implements TutorContacts {
 		this.listingEvents = listingEvents;
 		this.audit = audit;
 		this.clock = clock;
+		this.evidence = evidence;
+		this.bans = bans;
 	}
 
 	@Override
@@ -142,6 +151,38 @@ class TutorContactService implements TutorContacts {
 	}
 
 	/**
+	 * Evidence of a moderation case concerns the tutor: the listing is suspended by a case, a case that suspended it or the evidence hold
+	 * of the profile still exists, or a case about the profile still stands. Then nothing of the tutor's inquiries or profile is erased
+	 * or purged.
+	 */
+	@Override
+	@Transactional(readOnly = true)
+	public boolean evidenceHeld(UUID tutorId) {
+		if (tutorId == null) {
+			return false;
+		}
+		boolean suspended = this.jdbc.sql("""
+				select exists (select 1 from tutor_profiles where user_id = :t and moderation_suspended_at is not null)
+				    or exists (select 1 from tutor_listing_case_suspensions where tutor_id = :t and lifted_at is null)""")
+			.param("t", tutorId)
+			.query(Boolean.class)
+			.single();
+		if (suspended || this.evidence.standingCaseAbout(TargetTypes.TUTOR_PROFILE, tutorId)) {
+			return true;
+		}
+		List<UUID> cases = new java.util.ArrayList<>(this.jdbc.sql("select case_id from tutor_listing_case_suspensions where tutor_id = :t")
+			.param("t", tutorId)
+			.query(UUID.class)
+			.list());
+		this.jdbc.sql("select moderation_case_id from tutor_profiles where user_id = :t and moderation_case_id is not null")
+			.param("t", tutorId)
+			.query(UUID.class)
+			.optional()
+			.ifPresent(cases::add);
+		return !cases.isEmpty() && !this.evidence.stillHeld(cases).isEmpty();
+	}
+
+	/**
 	 * One row per suspending case: the first suspends the listing (keeping the earlier status), later ones only add their row. The
 	 * evidence hold ({@code moderation_case_id}) is never touched here.
 	 */
@@ -169,6 +210,7 @@ class TutorContactService implements TutorContacts {
 			.param("t", tutorId)
 			.update();
 		if (added > 0) {
+			this.bans.record(tutorId, caseId);
 			this.audit.record(AuditEntry.of("tutor.listing.suspend", AuditOutcome.SUCCESS)
 				.target("tutor", tutorId)
 				.metadata("caseId", caseId.toString()));
@@ -193,6 +235,7 @@ class TutorContactService implements TutorContacts {
 		if (lifted == 0) {
 			return;
 		}
+		this.bans.forget(caseId);
 		this.audit.record(AuditEntry.of("tutor.listing.case_lifted", AuditOutcome.SUCCESS)
 			.target("tutor", tutorId)
 			.metadata("caseId", caseId.toString()));

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.nemaz.school.IntegrationTest;
+import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.support.Persona;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -176,6 +177,49 @@ class TutorInquiryModerationTest extends TutorInquiryTestSupport {
 		assertThat(this.jdbc.queryForObject("select moderation_case_id from tutor_profiles where user_id = ?", UUID.class, tutor.userId()))
 			.isEqualTo(profileCase);
 		assertThat(code(start(adult("r14-cases-new"), tutor, "PARENT", "PRIMARY", "Hello", 403))).isEqualTo("messaging.not_allowed");
+	}
+
+	private UUID verificationDocument(Persona owner, String checksum) {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into media (id, owner_id, purpose, context_type, context_id, bucket, object_key, mime_type, media_kind, size_bytes, status, checksum_sha256)
+				values (?, ?, 'VERIFICATION_DOC', 'USER', ?, 'school-media-test', ?, 'application/pdf', 'DOCUMENT', 1000, 'READY', ?)""", id,
+				owner.userId(), owner.userId(), "users/" + owner.userId() + "/verification-doc/" + id + "/original", checksum);
+		return id;
+	}
+
+	@Test
+	void aTutorRemovedByACaseCannotReturnWithTheSamePhoneOrDocument() throws Exception {
+		Persona tutor = listedTutor("r14-ban-tutor");
+		String checksum = "ab".repeat(32);
+		UUID document = verificationDocument(tutor, checksum);
+		UUID request = Ids.newId();
+		this.jdbc.update("insert into tutor_verification_requests (id, tutor_id, country_code, status, submitted_at) values (?, ?, 'ET', 'VERIFIED', now())",
+				request, tutor.userId());
+		this.jdbc.update("""
+				insert into tutor_verification_documents (request_id, requirement_id, media_id, status)
+				select ?, id, ?, 'ACCEPTED' from verification_requirements where country_code = 'ET' and code = 'NATIONAL_ID'""", request, document);
+		Persona family = adult("r14-ban-family");
+		inquire(family, tutor, "Hello");
+		UUID caseId = report(family, "TUTOR_PROFILE", tutor.userId(), 201);
+		decide(this.personas.platformModerator("r14-ban-moderator"), caseId, "REMOVE");
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_ban_markers where case_id = ?", Integer.class, caseId)).isEqualTo(2);
+		// keyed hashes only: never the value
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_ban_markers where marker_hash = ?", Integer.class, checksum)).isZero();
+		// the old account is erased (the phone is free again) and somebody comes back with it: refused like any ineligible account
+		String phone = this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class, tutor.userId());
+		this.jdbc.update("update users set phone_e164 = null, phone_verified_at = null, email = ? where id = ?", "erased-" + tutor.userId() + "@example.org",
+				tutor.userId());
+		Persona returning = this.personas.newUser("r14-ban-returning");
+		this.jdbc.update("update users set phone_e164 = ? where id = ?", phone, returning.userId());
+		assertThat(code(call(HttpMethod.POST, "/api/v1/tutors/me", returning, body("countryCode", "ET", "adultConfirmed", true), 403)))
+			.isEqualTo("tutor.not_eligible");
+		// another phone with the same identity document: the verification is refused
+		Persona other = this.personas.newUser("r14-ban-other");
+		call(HttpMethod.POST, "/api/v1/tutors/me", other, body("countryCode", "ET", "adultConfirmed", true), 201);
+		UUID copy = verificationDocument(other, checksum);
+		call(HttpMethod.PUT, "/api/v1/tutors/me/verification/documents/NATIONAL_ID", other, body("mediaId", copy), 200);
+		assertThat(code(call(HttpMethod.POST, "/api/v1/tutors/me/verification/submit", other, null, 403))).isEqualTo("tutor.not_eligible");
 	}
 
 }

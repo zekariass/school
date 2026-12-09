@@ -94,4 +94,36 @@ class TutorInquiryGovernanceTest extends TutorInquiryTestSupport {
 		}
 	}
 
+	@Test
+	void nothingOfATutorUnderACaseIsErasedOrPurged() throws Exception {
+		Persona tutor = listedTutor("gov-case-tutor");
+		Persona family = adult("gov-case-family");
+		UUID inquiry = inquire(family, tutor, "A question");
+		this.jdbc.update("insert into tutor_inquiry_flags (tutor_id, kind, window_start) values (?, 'CONTACT_DETAILS', current_date)", tutor.userId());
+		// an open case about the tutor's profile (nothing decided yet): its evidence stays
+		call(org.springframework.http.HttpMethod.POST, "/api/v1/moderation/reports", family,
+				body("targetType", "TUTOR_PROFILE", "targetId", tutor.userId(), "reasonCode", "SAFETY_CONCERN"), 201);
+		ErasureResult familyErased = hook().erase(new ErasureContext(UUID.randomUUID(), family.userId(), family.userId(), Set.of()));
+		assertThat(familyErased.retained()).contains(RetainedReason.MODERATION_EVIDENCE);
+		ErasureResult tutorErased = hook().erase(new ErasureContext(UUID.randomUUID(), tutor.userId(), tutor.userId(), Set.of()));
+		assertThat(tutorErased.retained()).contains(RetainedReason.MODERATION_EVIDENCE);
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_inquiries where id = ?", Integer.class, inquiry)).isEqualTo(1);
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_inquiry_flags where tutor_id = ?", Integer.class, tutor.userId())).isEqualTo(1);
+		PersonalDataHook tutors = this.hooks.stream().filter((h) -> h.module().equals("tutors")).findFirst().orElseThrow();
+		assertThat(tutors.erase(new ErasureContext(UUID.randomUUID(), tutor.userId(), tutor.userId(), Set.of())).retained())
+			.contains(RetainedReason.MODERATION_EVIDENCE);
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_profiles where user_id = ?", Integer.class, tutor.userId())).isEqualTo(1);
+		// nor does the retention purge remove a closed inquiry of that tutor
+		call(org.springframework.http.HttpMethod.POST, API + "/" + inquiry + "/close", family, null, 200);
+		this.jdbc.update("update tutor_inquiries set closed_at = now() - interval '400 days' where id = ?", inquiry);
+		this.settings.set("governance.retention.enabled", SettingScope.platform(), this.json.valueToTree(true), this.personas.platformAdmin().userId());
+		try {
+			purge().purgeExpired();
+			assertThat(this.jdbc.queryForObject("select count(*) from tutor_inquiries where id = ?", Integer.class, inquiry)).isEqualTo(1);
+		}
+		finally {
+			clear("governance.retention.enabled");
+		}
+	}
+
 }

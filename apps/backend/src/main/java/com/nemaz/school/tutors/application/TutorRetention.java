@@ -51,7 +51,14 @@ public class TutorRetention implements RetentionPurge {
 
 	private final Clock clock;
 
-	TutorRetention(JdbcClient jdbc, RetentionPolicies policies, LegalHolds holds, MediaService media, TransactionTemplate tx, Clock clock) {
+	/** M27a: the ban markers of tutors removed by a confirmed moderation case (keyed hashes only). */
+	static final String BAN_CATEGORY = "TUTOR_BAN_MARKERS";
+
+	private final TutorBanMarkers bans;
+
+	TutorRetention(JdbcClient jdbc, RetentionPolicies policies, LegalHolds holds, MediaService media, TransactionTemplate tx, Clock clock,
+			TutorBanMarkers bans) {
+		this.bans = bans;
 		this.jdbc = jdbc;
 		this.policies = policies;
 		this.holds = holds;
@@ -67,7 +74,7 @@ public class TutorRetention implements RetentionPurge {
 
 	@Override
 	public Map<String, RetentionAction> categories() {
-		return Map.of(CATEGORY, RetentionAction.DELETE);
+		return Map.of(CATEGORY, RetentionAction.DELETE, BAN_CATEGORY, RetentionAction.DELETE);
 	}
 
 	@Scheduled(cron = "0 15 5 * * *", zone = "UTC")
@@ -81,11 +88,15 @@ public class TutorRetention implements RetentionPurge {
 		if (!this.policies.enabled(null)) {
 			return 0;
 		}
+		Instant now = this.clock.instant();
+		int markers = this.policies.rule(BAN_CATEGORY, null).map((r) -> this.tx.execute((status) -> this.bans.purgeBefore(r.cutoff(now)))).orElse(0);
+		if (markers > 0) {
+			log.info("Retention: {} tutor ban marker(s) removed", markers);
+		}
 		RetentionRule rule = this.policies.rule(CATEGORY, null).orElse(null);
 		if (rule == null) {
-			return 0;
+			return markers;
 		}
-		Instant now = this.clock.instant();
 		Timestamp cutoff = Timestamp.from(rule.cutoff(now));
 		int total = 0;
 		while (true) {
@@ -129,7 +140,7 @@ public class TutorRetention implements RetentionPurge {
 		if (total > 0) {
 			log.info("Retention: {} rejected tutor verification request(s) removed", total);
 		}
-		return total;
+		return total + markers;
 	}
 
 }

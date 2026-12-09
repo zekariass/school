@@ -42,6 +42,12 @@ public interface TutorContacts {
 	 */
 	boolean listingLive(UUID tutorId);
 
+	/**
+	 * Whether evidence of a moderation case concerns the tutor (a suspension by a case, a case that still exists, a standing case about
+	 * the profile): erasure and retention keep the tutor's inquiries and profile while it holds.
+	 */
+	boolean evidenceHeld(UUID tutorId);
+
 	/** Whether the account has a tutor profile (a tutor never starts an inquiry, R14.2). */
 	boolean isTutor(UUID userId);
 

@@ -24,6 +24,7 @@ import com.nemaz.school.governance.RetentionPolicies;
 import com.nemaz.school.governance.RetentionPolicies.RetentionRule;
 import com.nemaz.school.governance.RetentionPurge;
 import com.nemaz.school.moderation.EvidenceCases;
+import com.nemaz.school.tutors.TutorContacts;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,8 +71,11 @@ class TutorInquiryDataSubject implements PersonalDataHook, RetentionPurge {
 
 	private final Clock clock;
 
+	private final TutorContacts tutors;
+
 	TutorInquiryDataSubject(JdbcClient jdbc, EvidenceCases evidence, RetentionPolicies policies, LegalHolds holds, TransactionTemplate tx,
-			Clock clock) {
+			Clock clock, TutorContacts tutors) {
+		this.tutors = tutors;
 		this.jdbc = jdbc;
 		this.evidence = evidence;
 		this.policies = policies;
@@ -164,12 +168,26 @@ class TutorInquiryDataSubject implements PersonalDataHook, RetentionPurge {
 		}
 		delete(removable);
 		int blocks = this.jdbc.sql("delete from tutor_inquiry_blocks where blocker_id = :me or blocked_id = :me").param("me", me).update();
-		int flags = this.jdbc.sql("delete from tutor_inquiry_flags where tutor_id = :me").param("me", me).update();
+		int flags = 0;
+		if (this.tutors.evidenceHeld(me)) {
+			// the automated flags of a tutor under a case are part of its evidence
+			kept.add(RetainedReason.MODERATION_EVIDENCE);
+		}
+		else {
+			flags = this.jdbc.sql("delete from tutor_inquiry_flags where tutor_id = :me").param("me", me).update();
+		}
 		return ErasureResult.of(!inquiries.isEmpty() || blocks > 0 || flags > 0, kept);
 	}
 
-	/** A message of the inquiry's conversation is the evidence of a moderation case that still exists. */
+	/**
+	 * Evidence of a moderation case: a message of the inquiry's conversation is the evidence of a case that still exists, or evidence of
+	 * a case concerns the inquiry's tutor (the tutors module's answer: a suspension by a case, a case still held or standing).
+	 */
 	private boolean heldAsEvidence(UUID inquiryId) {
+		UUID tutor = this.jdbc.sql("select tutor_id from tutor_inquiries where id = :i").param("i", inquiryId).query(UUID.class).optional().orElse(null);
+		if (tutor != null && this.tutors.evidenceHeld(tutor)) {
+			return true;
+		}
 		List<UUID> cases = this.jdbc.sql("""
 				select distinct m.moderation_case_id from messages m join tutor_inquiries ti on ti.conversation_id = m.conversation_id
 				 where ti.id = :i and m.moderation_case_id is not null""")

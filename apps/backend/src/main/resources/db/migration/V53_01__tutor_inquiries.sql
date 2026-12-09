@@ -270,6 +270,19 @@ create table tutor_listing_case_suspensions (
 );
 create index ix_tutor_listing_case_suspensions_live on tutor_listing_case_suspensions (tutor_id) where lifted_at is null;
 
+-- a tutor removed by a confirmed case cannot come back as a fresh account: keyed hashes (never the value) of the verified phone and of
+-- the verification documents' checksums, per case; removed when the case is lifted, else by the retention purge (TUTOR_BAN_MARKERS)
+create table tutor_ban_markers (
+  id           uuid primary key default uuidv7(),
+  kind         text not null check (kind in ('PHONE', 'DOCUMENT')),
+  marker_hash  text not null check (marker_hash ~ '^[0-9a-f]{64}$'),
+  case_id      uuid not null,
+  created_at   timestamptz not null default now(),
+  unique (kind, marker_hash, case_id)
+);
+create index ix_tutor_ban_markers_case on tutor_ban_markers (case_id);
+create index ix_tutor_ban_markers_created on tutor_ban_markers (created_at);
+
 -- --- tutor terms and the family notice (texts: R__60, DRAFT pending legal review) -------------------------------------------
 
 alter table policy_documents drop constraint policy_documents_policy_type_check;
@@ -284,5 +297,6 @@ alter table consent_records add constraint consent_records_consent_type_check
 -- --- retention (M21a rules): a closed inquiry and its conversation, after the period. A PLACEHOLDER pending counsel, inert while
 -- governance.retention.enabled is off.
 insert into retention_policies (scope_type, data_category, retention_days, action) values
-  ('PLATFORM', 'TUTOR_INQUIRIES_CLOSED', 365, 'DELETE')
+  ('PLATFORM', 'TUTOR_INQUIRIES_CLOSED', 365, 'DELETE'),
+  ('PLATFORM', 'TUTOR_BAN_MARKERS', 3650, 'DELETE')
 on conflict do nothing;
