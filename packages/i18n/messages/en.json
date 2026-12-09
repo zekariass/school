@@ -248,6 +248,7 @@
     "policies": "Policies",
     "family": "My children",
     "points": "Points & badges",
+    "pointsShort": "Points",
     "attendance": "Attendance",
     "feed": "School feed",
     "announcements": "Announcements",
@@ -14547,6 +14548,15 @@
       "pointsChange": "Points: {points}",
       "badges": "Badges earned",
       "studentTitle": "My points",
+      "tabs": {
+        "label": "Points sections",
+        "school": "School",
+        "home": "Home",
+        "badges": "Badges",
+        "attendance": "Attendance"
+      },
+      "schoolPicker": "School",
+      "badgesEmpty": "No badges earned yet.",
       "studentSubtitle": "Hi {name}! Here is what you've earned.",
       "noSchool": "You are not in a school yet.",
       "childTitle": "Points",
@@ -15030,6 +15040,18 @@
       "noSchools": "No school to show for this child.",
       "filter": "Child",
       "noSubject": "Other",
+      "tabs": {
+        "label": "Show results by",
+        "terms": "Terms",
+        "subjects": "Subjects",
+        "latest": "Latest",
+        "termPicker": "Choose a term",
+        "subjectPicker": "Choose a subject",
+        "otherResults": "Not in a term",
+        "noTermYet": "Nothing has been published for a term yet.",
+        "noTermResults": "Nothing has been published for this term yet.",
+        "noResultsYet": "No results have been published yet."
+      },
       "period": {
         "badge": "Period grade",
         "unnamed": "Period",
