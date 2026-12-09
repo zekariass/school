@@ -33,6 +33,9 @@ class TranscriptApiTest extends ReportCardTestSupport {
 		assertThat(pending.get("status").asString()).isEqualTo("PENDING_SIGNATURE");
 		assertThat(pending.get("serialNo").asString()).isEqualTo("TR-000001");
 		assertThat(pending.has("mediaId")).isFalse();
+		// the preparer may look at it and drop it, not sign it; the second person may sign
+		assertThat(can(pending)).containsExactlyInAnyOrder("preview", "cancel");
+		assertThat(can(get(documents(g) + "/" + id, rc.signer()))).contains("sign", "preview", "cancel");
 		assertThat(get(schoolUrl(g) + "/my-documents?studentId=" + g.a1(), g.gA1())).isEmpty();
 		assertThat(sign(g, id, g.admin(), 409).get("code").asString()).isEqualTo("reportcards.signer_same_person");
 		for (Persona other : List.of(g.lead(), g.studentA1())) {
@@ -42,6 +45,7 @@ class TranscriptApiTest extends ReportCardTestSupport {
 			assertThat(statusOf(HttpMethod.POST, documents(g) + "/" + id + "/sign", stranger, null)).isEqualTo(404);
 		}
 		assertThat(sign(g, id, rc.signer(), 200).get("status").asString()).isEqualTo("ISSUED");
+		assertThat(can(document(g, id))).containsExactlyInAnyOrder("open", "preview", "replace", "revoke", "printData");
 
 		byte[] pdf = pdf(id);
 		String text = textOf(pdf);
@@ -67,6 +71,14 @@ class TranscriptApiTest extends ReportCardTestSupport {
 		assertThat(failure(HttpMethod.GET, documents(g) + "/" + id + "/print-data?offsetXMm=300", g.admin(), null, 400)).isEqualTo("reportcards.offset_invalid");
 		assertThat(statusOf(HttpMethod.GET, documents(g) + "/" + id + "/print-data", g.gA1(), null)).isEqualTo(404);
 		assertThat(statusOf(HttpMethod.GET, documents(g) + "/" + id + "/preview", g.studentA1(), null)).isEqualTo(403);
+	}
+
+	/** The names of the {@code can} flags that are true. */
+	private static List<String> can(JsonNode document) {
+		JsonNode can = document.get("can");
+		return java.util.stream.Stream.of("open", "preview", "sign", "cancel", "replace", "revoke", "printData")
+			.filter((flag) -> can.get(flag).asBoolean())
+			.toList();
 	}
 
 	private static String rowOf(String text, String label) {
@@ -128,9 +140,19 @@ class TranscriptApiTest extends ReportCardTestSupport {
 		Rc rc = schoolWithTerm1("tr-request");
 		G g = rc.g();
 		String requests = schoolUrl(g) + "/transcript-requests";
+		String mine = "/api/v1/me/documents/capabilities";
+		JsonNode before = get(mine, g.gA1()).get("students");
+		assertThat(before).hasSize(1);
+		assertThat(before.get(0).get("studentId").asString()).isEqualTo(g.a1().toString());
+		assertThat(before.get(0).get("schoolId").asString()).isEqualTo(g.schoolId().toString());
+		assertThat(before.get(0).get("canRequestTranscript").asBoolean()).isTrue();
+		for (Persona nobody : List.of(g.gRestricted(), g.gNoAcademics(), g.gRevoked(), g.gPending(), g.lead(), g.admin(), g.outsider())) {
+			assertThat(get(mine, nobody).get("students")).as(nobody.name()).isEmpty();
+		}
 		JsonNode asked = call(HttpMethod.POST, requests, g.gA1(), map("studentId", g.a1(), "purpose", "SCHOLARSHIP"), 201);
 		assertThat(asked.get("status").asString()).isEqualTo("OPEN");
 		assertThat(failure(HttpMethod.POST, requests, g.studentA1(), map("purpose", "OTHER"), 409)).isEqualTo("reportcards.request_exists");
+		assertThat(get(mine, g.studentA1()).get("students").get(0).get("canRequestTranscript").asBoolean()).isFalse();
 		for (Persona other : List.of(g.gA2(), g.gRestricted(), g.gNoAcademics(), g.gRevoked(), g.gPending(), g.studentA2(), g.lead(), g.admin(),
 				g.outsider(), g.otherAdmin())) {
 			assertThat(failure(HttpMethod.POST, requests, other, map("studentId", g.a1(), "purpose", "OTHER"), 404)).as(other.name())

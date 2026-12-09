@@ -1,8 +1,8 @@
 "use client";
 
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { DOCUMENTS_GC_MS, fetchCapabilities, fetchMyDocuments, fetchTemplates, rk } from "@/lib/reportcards/queries";
+import { DOCUMENTS_GC_MS, fetchCapabilities, fetchFamilyCapabilities, fetchTemplates, rk } from "@/lib/reportcards/queries";
 import { createKeyTracker } from "@/lib/reportcards/view";
 
 const base = { gcTime: DOCUMENTS_GC_MS, retry: false, staleTime: 20_000 } as const;
@@ -22,24 +22,21 @@ export function useKeyTracker() {
 
 export interface DocumentTarget {
   schoolId: string;
-  /** Absent for the student's own documents. */
-  studentId?: string;
+  studentId: string;
 }
 
 /**
- * Whether the family navigation offers "Report cards": the API has no family capabilities, so it is the list of documents itself
- * that answers (200, empty or not). A school with the feature off answers 403 and offers nothing; while the answers are not in,
- * nothing is offered.
+ * Whether the navigation offers "Report cards": the API's capabilities name one of these students at one of these schools (only
+ * schools with the feature on are named). Nothing is offered while the answer is not in.
  */
 export function useDocumentsAvailable(targets: readonly DocumentTarget[]): boolean {
-  const results = useQueries({
-    queries: targets.map(({ schoolId, studentId }) => ({
-      queryKey: rk.mine(schoolId, studentId ?? "self"),
-      queryFn: () => fetchMyDocuments(schoolId, studentId),
-      gcTime: DOCUMENTS_GC_MS,
-      staleTime: 5 * 60_000,
-      retry: false,
-    })),
+  const capabilities = useQuery({
+    queryKey: rk.familyCapabilities,
+    queryFn: fetchFamilyCapabilities,
+    enabled: targets.length > 0,
+    gcTime: DOCUMENTS_GC_MS,
+    staleTime: 5 * 60_000,
+    retry: false,
   });
-  return results.some((r) => r.isSuccess);
+  return (capabilities.data?.students ?? []).some((e) => targets.some((t) => t.schoolId === e.schoolId && t.studentId === e.studentId));
 }

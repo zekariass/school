@@ -55,8 +55,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class CreditReturnService {
 
 	private static final String SELECT = """
-			select c.*, u.display_name as student_name, r.display_name as recorder_name
-			from fee_credit_returns c join users u on u.id = c.student_id join users r on r.id = c.recorded_by""";
+			select c.*, u.display_name as student_name, r.display_name as recorder_name,
+			       vf.display_name as verifier_name, rj.display_name as rejecter_name, vd.display_name as voider_name
+			from fee_credit_returns c join users u on u.id = c.student_id join users r on r.id = c.recorded_by
+			left join users vf on vf.id = c.verified_by left join users rj on rj.id = c.rejected_by
+			left join users vd on vd.id = c.voided_by""";
 
 	private final FeeAccess access;
 
@@ -307,7 +310,8 @@ public class CreditReturnService {
 				Rows.uuid(rs, "recorded_by"), rs.getString("recorder_name"), Rows.instant(rs, "recorded_at"), Rows.uuid(rs, "verified_by"),
 				Rows.instant(rs, "verified_at"), verification, Rows.uuid(rs, "rejected_by"), Rows.instant(rs, "rejected_at"),
 				(rejectionCode != null) ? CreditRejectionReason.valueOf(rejectionCode) : null, rejection, Rows.uuid(rs, "voided_by"),
-				Rows.instant(rs, "voided_at"), (voidCode != null) ? CreditVoidReason.valueOf(voidCode) : null, voidMode, single);
+				Rows.instant(rs, "voided_at"), (voidCode != null) ? CreditVoidReason.valueOf(voidCode) : null, voidMode, single,
+				rs.getString("verifier_name"), rs.getString("rejecter_name"), rs.getString("voider_name"));
 	}
 
 }
