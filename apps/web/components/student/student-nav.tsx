@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useAssignmentsAvailable } from "@/components/assignments/use-assignments";
 import { useExamsAvailable } from "@/components/exams/student/use-exams";
 import { useResultsAvailable } from "@/components/grading/use-grading";
-import { useUnreadCount } from "@/components/messaging/use-messaging";
+import { useStudentMessagingHidden, useUnreadCount } from "@/components/messaging/use-messaging";
 import { useQuizzesAvailable } from "@/components/quizzes/student/use-quizzes-available";
 import { useDocumentsAvailable } from "@/components/reportcards/use-reportcards";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -30,12 +30,13 @@ const TABS: readonly { href: string; key: "home" | "portfolio" | "assignments" |
 /**
  * The student's places as pills: home (points and attendance), portfolio, work (only where a school of theirs has assignments on),
  * quizzes and results (only where a school of theirs has grading on), exams (only where one is listed for them), report cards (only where
- * the API lists them), messages (with the unread number) and calendar.
+ * the API lists them), messages (with the unread number; not while the student's schools have student messaging off) and calendar.
  */
 export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: string; studentId: string }[] }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const unread = useUnreadCount().data?.unread ?? 0;
+  const noMessages = useStudentMessagingHidden();
   const badge = unreadBadge(unread);
   const assignmentsOn = useAssignmentsAvailable(schools);
   // The ID card pill appears once the student has a card (`GET /me/id-cards` is empty while the school has the feature off).
@@ -47,7 +48,7 @@ export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: st
   return (
     <nav aria-label={t("primary")}>
       <ul className="flex flex-nowrap gap-1">
-        {TABS.filter((tab) => (tab.key !== "assignments" || assignmentsOn) && (tab.key !== "grades" || gradesOn) && (tab.key !== "documents" || documentsOn) && (tab.key !== "quizzes" || quizzesOn) && (tab.key !== "exams" || examsOn) && (tab.key !== "idcard" || hasCard)).map((tab) => {
+        {TABS.filter((tab) => (tab.key !== "assignments" || assignmentsOn) && (tab.key !== "grades" || gradesOn) && (tab.key !== "documents" || documentsOn) && (tab.key !== "quizzes" || quizzesOn) && (tab.key !== "exams" || examsOn) && (tab.key !== "idcard" || hasCard) && (tab.key !== "messages" || !noMessages)).map((tab) => {
           const active = tab.key === "home" ? pathname === "/student-app" || pathname === "/points" : pathname.startsWith(tab.href);
           return (
             <li key={tab.href} className="shrink-0">

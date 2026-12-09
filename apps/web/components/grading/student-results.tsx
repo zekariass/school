@@ -6,6 +6,7 @@ import { useState } from "react";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { SelectField } from "@/components/school/fields";
 import { errorMessage } from "@/lib/console/errors";
+import { childShortName } from "@/lib/family/names";
 import { familyKeys, fetchMyChildren, type MyChild } from "@/lib/family/queries";
 import { cn } from "@/lib/utils";
 import { ResultsList } from "./results-list";
@@ -94,7 +95,7 @@ function ChildChips({ kids, selected, onPick, label }: { kids: readonly MyChild[
           data-testid={`results-child-${child.studentId}`}
           className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", selected === child.studentId ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
         >
-          {child.givenName || child.displayName}
+          {childShortName(child, kids)}
         </button>
       ))}
     </div>

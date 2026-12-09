@@ -14,6 +14,7 @@ import { ApiRequestError, ensureOk } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { fetchSupportAccount, pak, type LockHistoryItem, type SupportAccountView } from "@/lib/console/platform-admin";
 import { formatCountdown, hasEnded, isEnding, secondsLeft } from "@/lib/console/support";
+import { shortId } from "@/lib/short-id";
 import { ProblemNotice } from "./problem-notice";
 import { ErrorNotice, LoadingRows } from "./states";
 
@@ -297,7 +298,7 @@ export function SupportAccountPanel({
                 </TableCell>
                 <TableCell>{t(`support.view.relationValue.${e.relation}`)}</TableCell>
                 <TableCell className="font-mono text-xs" title={e.schoolId}>
-                  {e.schoolId?.slice(0, 8) ?? "—"}
+                  {e.schoolId ? shortId(e.schoolId) : "—"}
                 </TableCell>
               </TableRow>
             ))}

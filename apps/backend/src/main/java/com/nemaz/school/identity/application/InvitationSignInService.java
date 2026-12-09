@@ -171,7 +171,7 @@ public class InvitationSignInService {
 				fail(destination, "contact_unavailable", null);
 				return Result.UNAVAILABLE;
 			}
-			String name = name(displayName, target);
+			String name = name(displayName, target, (language != null) ? language : target.languageCode());
 			ProvisionedUser account = this.accounts.findOrCreateVerified(new ProvisionRequest(
 					(destination.channel() == Channel.SMS) ? destination.value() : null,
 					(destination.channel() == Channel.EMAIL) ? destination.value() : null, null, name, null, name,
@@ -259,13 +259,13 @@ public class InvitationSignInService {
 		return this.redeemers.getFirst();
 	}
 
-	private String name(String displayName, InvitationTarget target) {
+	private String name(String displayName, InvitationTarget target, String language) {
 		String name = blankToNull(displayName);
 		if (name == null) {
 			name = blankToNull(target.suggestedName());
 		}
 		if (name == null) {
-			Locale locale = (target.languageCode() != null) ? Locale.forLanguageTag(target.languageCode())
+			Locale locale = (language != null) ? Locale.forLanguageTag(language)
 					: LocaleContextHolder.getLocale();
 			name = this.messages.getMessage("account.default_guardian_name", null, "Parent", locale);
 		}

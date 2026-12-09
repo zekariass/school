@@ -15,6 +15,7 @@ import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.tutors.application.TutorModels.RequirementPolicyUpdate;
 import com.nemaz.school.tutors.application.TutorModels.RequirementPolicyView;
 
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -99,7 +100,8 @@ public class TutorRequirementService {
 	}
 
 	private List<Row> rows(CurrentUser user, String countryCode, String lock) {
-		String language = (user.locale() != null) ? user.locale().getLanguage().toLowerCase(Locale.ROOT) : "en";
+		// the language of the request (the app's), like every other text of the server
+		String language = LocaleContextHolder.getLocale().getLanguage().toLowerCase(Locale.ROOT);
 		return this.jdbc.sql("""
 				select id, code, coalesce(name_i18n ->> :lang, name_i18n ->> 'en', code) as name, is_mandatory, requires_document, sort_order
 				  from verification_requirements where country_code = :country order by sort_order, code""" + lock)
