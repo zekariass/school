@@ -120,6 +120,34 @@ of `AuthorizationMatrixTest` (`feePaymentCases`), `AppendOnlyTablesTest#feePayme
 Support: `FeePaymentsTestSupport` (payments on, the simulated provider for the school's country, a bursar who is staff, two finance
 managers, invoices written straight into the table).
 
+## Receipt PDF and public check (M31b follow-up)
+
+### Rules every change must keep
+
+- **Made on demand, stored nowhere** (`ReceiptPrintService`, `fees.infrastructure.ReceiptRenderer`): the receipt is immutable but
+  for its one-time void, so a page made now is current. `receipts.media_id` stays unused and there is no media purpose.
+- **Same readers as the receipt**: the service asks `ReceiptService` before anything else. Never add a second rule.
+- **Figures only from the stored receipt** (number, issue date, method, lines, totals, status); nothing is summed or recomputed. The
+  school's name, address and contact lines and the student's name are read at printing. One document for everybody: no staff name,
+  no payer, no void reason.
+- **A voided receipt** carries the mark across every page and a boxed sentence with the date of the void.
+- The engine and font are those of report cards (`common.pdf`); text the font cannot show refuses the print (422
+  `fee.receipt_unprintable`). Dates follow the school's calendar. Labels are `fee.receipt.pdf.*` in both bundles.
+- **Verification**: the QR opens the web page of printed documents, `{verify-base-url}/{language}/verify/{token}`, which asks the
+  one public `POST /api/v1/documents/verify` (`reportcards`; fees implements `reportcards.VerifiableReceipts`). The answer for a
+  receipt: VALID or VOIDED, school name, receipt number, school-local issue date, amount and currency, nothing else. The token is
+  derived (`reportcards.ReceiptCodes`: an HMAC of the receipt id under `school.documents.secrets.*`), never stored; the first print
+  sets `receipts.verification_hash`. Without a key and address nothing is printed (503 `fee.receipt_print_unavailable`). The check
+  keeps working when the school switches fees off.
+- Rate limit `fee-receipt-print-user` (300 an hour per person, fails closed); audit `fees.receipt.print` with ids only.
+
+| Endpoint | Who |
+|---|---|
+| `GET .../fees/receipts/{id}/pdf[?language=]` | `school.fees.read` |
+| `GET /api/v1/me/fees/receipts/{id}/pdf[?language=]` | the receipt's guardian readers |
+
+Tests: `FeeReceiptPdfTest` (set `-Dreceipt.pdf.dir=` to look at the pages).
+
 ## Credit in use (M31b follow-up, owner decision D47)
 
 A student's credit (an overpayment kept, a late second success) **can pay a later invoice** and **can be returned to the family**;

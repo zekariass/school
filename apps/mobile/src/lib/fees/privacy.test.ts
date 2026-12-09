@@ -29,9 +29,28 @@ describe('fees privacy and money rules', () => {
     expect(files.length).toBeGreaterThan(25);
   });
 
-  it('never writes anything to the phone: no key-value store, SQLite, SecureStore, offline cache, outbox or file write', () => {
+  /** The one file that touches the file system: the receipt PDF while the share sheet is open. */
+  const SHARE_DEVICE = '/lib/fees/receipt-share-device.ts';
+
+  it('writes a file only for the share sheet: in the cache folder, deleted afterwards', () => {
+    const device = code(join(SRC, 'lib', 'fees', 'receipt-share-device.ts'));
+    expect(device).toMatch(/createShareCache\('receipts-share'\)/);
+    expect(device).toMatch(/cache\.dispose\(uri\)/);
+    expect(device).not.toMatch(/Paths\.document|@\/lib\/storage|async-storage|expo-sqlite|expo-secure-store|MediaLibrary/i);
+    const cache = code(join(SRC, 'lib', 'media', 'share-cache.ts'));
+    expect(cache).toMatch(/new Directory\(Paths\.cache, folderName\)/);
+    expect(cache).not.toMatch(/Paths\.document|documentDirectory|Paths\.bundle/);
+    const users = files.filter((file) => /deviceReceiptShareDeps\(/.test(code(file)) && rel(file) !== SHARE_DEVICE);
+    expect(users.map(rel)).toEqual(['/components/fees/receipt-pdf-button.tsx']);
+    // Leftovers go at sign-out and when the session ends (clearFeesMemory), and at app start.
+    expect(code(join(SRC, 'lib', 'fees', 'runtime.ts'))).toMatch(/purgeSharedReceipts\(\)/);
+    expect(code(join(SRC, 'lib', 'bootstrap.ts'))).toMatch(/purgeSharedReceipts\(\)/);
+    expect(code(join(SRC, 'components', 'fees', 'receipt-pdf-button.tsx'))).toMatch(/gcTime: 0/);
+  });
+
+  it('never writes anything else to the phone: no key-value store, SQLite, SecureStore, offline cache, outbox or file write', () => {
     const forbidden = [/@\/lib\/storage/, /async-storage/i, /expo-sqlite/, /expo-secure-store/, /@\/lib\/offline/, /@\/lib\/sync/, /@\/lib\/db/, /expo-file-system/, /writeAsStringAsync|\.write\(|\.create\(|\.copy\(|\.move\(/];
-    const offenders = files.filter((file) => forbidden.some((pattern) => pattern.test(code(file))));
+    const offenders = files.filter((file) => rel(file) !== SHARE_DEVICE && forbidden.some((pattern) => pattern.test(code(file))));
     expect(offenders.map(rel)).toEqual([]);
   });
 

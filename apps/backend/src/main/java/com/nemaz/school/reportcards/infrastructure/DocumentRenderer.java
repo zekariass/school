@@ -8,12 +8,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import com.nemaz.school.common.pdf.DocumentFonts;
+import com.nemaz.school.common.pdf.PdfCanvas;
+import com.nemaz.school.common.pdf.PdfCanvas.Align;
+import com.nemaz.school.common.pdf.PdfCanvas.Fitted;
 import com.nemaz.school.reportcards.infrastructure.DocumentSnapshot.Area;
 import com.nemaz.school.reportcards.infrastructure.DocumentSnapshot.SubjectRow;
 import com.nemaz.school.reportcards.infrastructure.DocumentSnapshot.Summary;
 import com.nemaz.school.reportcards.infrastructure.DocumentSnapshot.YearBlock;
-import com.nemaz.school.reportcards.infrastructure.PdfCanvas.Align;
-import com.nemaz.school.reportcards.infrastructure.PdfCanvas.Fitted;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;

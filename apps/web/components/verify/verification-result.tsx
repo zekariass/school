@@ -10,12 +10,13 @@ import {
   TriangleAlertIcon,
   type LucideIcon,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { AuthCardTitle } from "@/components/auth/auth-card-title";
 import { useFormatDate } from "@/components/calendar-preference";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useRouter } from "@/i18n/navigation";
+import { formatMoney } from "@/lib/fees/money";
 import type { VerificationOutcome, VerificationStatus } from "@/lib/server/verify-document";
 import { cn } from "@/lib/utils";
 
@@ -23,14 +24,16 @@ const LOOK: Record<VerificationStatus, { icon: LucideIcon; tone: string }> = {
   VALID: { icon: BadgeCheckIcon, tone: "border-primary bg-accent" },
   SUPERSEDED: { icon: ReplaceIcon, tone: "border-border bg-muted" },
   REVOKED: { icon: CircleXIcon, tone: "border-destructive bg-destructive/10" },
+  VOIDED: { icon: CircleXIcon, tone: "border-destructive bg-destructive/10" },
   UNKNOWN: { icon: CircleHelpIcon, tone: "border-border bg-muted" },
 };
 
-/** What the school's records say about a printed document: exactly the fields of the public answer. */
+/** What the school's records say about a printed document or receipt: exactly the fields of the public answer. */
 export function VerificationResult({ outcome }: { outcome: VerificationOutcome }) {
   const t = useTranslations("verifyDocument");
   const formatDate = useFormatDate();
   const router = useRouter();
+  const locale = useLocale();
 
   let body: React.ReactNode;
   if (outcome.kind === "answer") {
@@ -38,6 +41,11 @@ export function VerificationResult({ outcome }: { outcome: VerificationOutcome }
     const rows = [
       [t("documentType"), outcome.documentType ? t(`types.${outcome.documentType}`) : null],
       [t("school"), outcome.schoolName ?? null],
+      [t("receiptNumber"), outcome.receiptNumber ?? null],
+      [
+        t("amount"),
+        outcome.amountMinor !== undefined && outcome.currencyCode ? formatMoney(outcome.amountMinor, outcome.currencyCode, locale) : null,
+      ],
       [t("issuedOn"), outcome.issuedOn ? formatDate(outcome.issuedOn) : null],
     ].filter((row): row is [string, string] => row[1] !== null);
     body = (

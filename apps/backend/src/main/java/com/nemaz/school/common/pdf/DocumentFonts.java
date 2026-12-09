@@ -1,4 +1,4 @@
-package com.nemaz.school.reportcards.infrastructure;
+package com.nemaz.school.common.pdf;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -30,7 +30,7 @@ public class DocumentFonts {
 
 	private final CmapLookup glyphs;
 
-	DocumentFonts() {
+	public DocumentFonts() {
 		this.regular = read(DIRECTORY + "NotoSansEthiopic-Regular.ttf");
 		this.bold = read(DIRECTORY + "NotoSansEthiopic-Bold.ttf");
 		try {
@@ -52,11 +52,11 @@ public class DocumentFonts {
 		}
 	}
 
-	byte[] regular() {
+	public byte[] regular() {
 		return this.regular;
 	}
 
-	byte[] bold() {
+	public byte[] bold() {
 		return this.bold;
 	}
 

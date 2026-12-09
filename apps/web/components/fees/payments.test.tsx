@@ -192,6 +192,8 @@ describe("a receipt and a student's credit", () => {
     expect(html).toContain("Kept as credit");
     expect(html).toContain("$1,300.00");
     expect(html).toContain("The cheque bounced");
+    // a voided receipt can still be printed: its pages say that it is void
+    expect(html).toContain("Download PDF");
   });
 
   it("shows a guardian a voided receipt without any reason", () => {
@@ -216,6 +218,7 @@ describe("a receipt and a student's credit", () => {
     expect(html).toContain("This receipt was voided");
     expect(html).toContain(`/family/fees/invoices/${OTHER}`);
     expect(html).not.toMatch(/bounced|reason/i);
+    expect(html).toContain("Download PDF");
   });
 
   const credit: Credit = {

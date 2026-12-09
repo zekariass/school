@@ -1,4 +1,4 @@
-package com.nemaz.school.reportcards.infrastructure;
+package com.nemaz.school.common.pdf;
 
 import java.awt.Color;
 import java.io.IOException;
@@ -19,13 +19,13 @@ import org.apache.pdfbox.util.Matrix;
  * Drawing on one page with the origin at the top left. Two kinds of marks: the <b>form</b> (lines, boxes, labels), which a
  * data-only print onto pre-printed stationery leaves out, and the <b>data</b> (what the system filled in), always drawn.
  */
-final class PdfCanvas {
+public final class PdfCanvas {
 
-	static final float ASCENT = 0.82f;
+	public static final float ASCENT = 0.82f;
 
-	static final float LEADING = 1.28f;
+	public static final float LEADING = 1.28f;
 
-	enum Align {
+	public enum Align {
 
 		LEFT, CENTER, RIGHT
 
@@ -41,7 +41,7 @@ final class PdfCanvas {
 
 	final PDFont bold;
 
-	PdfCanvas(PDPageContentStream stream, float pageHeight, boolean dataOnly, PDFont regular, PDFont bold) {
+	public PdfCanvas(PDPageContentStream stream, float pageHeight, boolean dataOnly, PDFont regular, PDFont bold) {
 		this.stream = stream;
 		this.pageHeight = pageHeight;
 		this.dataOnly = dataOnly;
@@ -49,7 +49,7 @@ final class PdfCanvas {
 		this.bold = bold;
 	}
 
-	static float width(PDFont font, float size, String text) throws IOException {
+	public static float width(PDFont font, float size, String text) throws IOException {
 		return font.getStringWidth(text) / 1000f * size;
 	}
 
@@ -70,17 +70,17 @@ final class PdfCanvas {
 		this.stream.endText();
 	}
 
-	void label(float x, float baseline, PDFont font, float size, Align align, String text) throws IOException {
+	public void label(float x, float baseline, PDFont font, float size, Align align, String text) throws IOException {
 		if (!this.dataOnly) {
 			draw(x, baseline, font, size, align, text);
 		}
 	}
 
-	void value(float x, float baseline, PDFont font, float size, Align align, String text) throws IOException {
+	public void value(float x, float baseline, PDFont font, float size, Align align, String text) throws IOException {
 		draw(x, baseline, font, size, align, text);
 	}
 
-	void line(float x1, float y1, float x2, float y2, float weight) throws IOException {
+	public void line(float x1, float y1, float x2, float y2, float weight) throws IOException {
 		if (this.dataOnly) {
 			return;
 		}
@@ -90,7 +90,7 @@ final class PdfCanvas {
 		this.stream.stroke();
 	}
 
-	void dotted(float x1, float y, float x2) throws IOException {
+	public void dotted(float x1, float y, float x2) throws IOException {
 		if (this.dataOnly) {
 			return;
 		}
@@ -99,7 +99,7 @@ final class PdfCanvas {
 		this.stream.setLineDashPattern(new float[0], 0);
 	}
 
-	void box(float x, float y, float w, float h, float weight) throws IOException {
+	public void box(float x, float y, float w, float h, float weight) throws IOException {
 		if (this.dataOnly) {
 			return;
 		}
@@ -108,7 +108,7 @@ final class PdfCanvas {
 		this.stream.stroke();
 	}
 
-	void dashedBox(float x, float y, float w, float h) throws IOException {
+	public void dashedBox(float x, float y, float w, float h) throws IOException {
 		if (this.dataOnly) {
 			return;
 		}
@@ -121,7 +121,7 @@ final class PdfCanvas {
 	 * The lines of {@code text} no wider than {@code maxWidth}: broken at spaces and Ethiopic word spaces, and inside a word only
 	 * when the word alone is too wide. Line breaks of the text are kept. Nothing is ever cut off.
 	 */
-	static List<String> wrap(PDFont font, float size, String text, float maxWidth) throws IOException {
+	public static List<String> wrap(PDFont font, float size, String text, float maxWidth) throws IOException {
 		List<String> lines = new ArrayList<>();
 		if (text == null || text.isEmpty()) {
 			return lines;
@@ -155,15 +155,15 @@ final class PdfCanvas {
 	}
 
 	/** Text fitted into a width: one line at the largest size from {@code size} to {@code min}, else wrapped at {@code min}. */
-	record Fitted(float size, List<String> lines) {
+	public record Fitted(float size, List<String> lines) {
 
-		float height() {
+		public float height() {
 			return Math.max(1, this.lines.size()) * this.size * LEADING;
 		}
 
 	}
 
-	static Fitted fit(PDFont font, float size, float min, String text, float maxWidth) throws IOException {
+	public static Fitted fit(PDFont font, float size, float min, String text, float maxWidth) throws IOException {
 		if (text == null || text.isEmpty()) {
 			return new Fitted(size, List.of());
 		}
@@ -178,7 +178,7 @@ final class PdfCanvas {
 	}
 
 	/** Fitted text in a cell, vertically centred. */
-	void cell(Fitted fitted, PDFont font, float x, float y, float w, float h, Align align, boolean form) throws IOException {
+	public void cell(Fitted fitted, PDFont font, float x, float y, float w, float h, Align align, boolean form) throws IOException {
 		float top = y + (h - fitted.height()) / 2f;
 		float anchor = switch (align) {
 			case LEFT -> x + 3;
@@ -198,7 +198,7 @@ final class PdfCanvas {
 	}
 
 	/** The QR code of {@code content} as filled squares, {@code size} points wide. */
-	void qr(String content, float x, float y, float size) throws IOException {
+	public void qr(String content, float x, float y, float size) throws IOException {
 		BitMatrix matrix;
 		try {
 			matrix = new QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 0, 0,
@@ -220,7 +220,7 @@ final class PdfCanvas {
 	}
 
 	/** A large diagonal grey mark across the page. */
-	void watermark(String text, float pageWidth) throws IOException {
+	public void watermark(String text, float pageWidth) throws IOException {
 		float size = 40;
 		float length = width(this.bold, size, text);
 		if (length > pageWidth) {

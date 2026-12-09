@@ -7,6 +7,7 @@ import { useTranslations } from 'use-intl';
 import { ScreenBand } from '@/components/band';
 import { FeesNeedConnection } from '@/components/fees/fee-ui';
 import { ReceiptBody } from '@/components/fees/receipt-body';
+import { ReceiptPdfButton } from '@/components/fees/receipt-pdf-button';
 import { ProblemBanner } from '@/components/problem-banner';
 import { Button, EmptyState, Screen } from '@/components/ui';
 import { isNothingHere, isUuid, needsConnection } from '@/lib/fees/model';
@@ -59,6 +60,7 @@ export default function ReceiptScreen() {
         <>
           <ScreenBand title={t('school.fees.receipt.title', { number: receipt.data.number })} subtitle={receipt.data.schoolName} icon={{ ios: 'doc.text', android: 'receipt_long' }} />
           <ReceiptBody receipt={receipt.data} />
+          <ReceiptPdfButton receiptId={receipt.data.id} number={receipt.data.number} />
           <Button variant="ghost" label={t('family.fees.receiptList.backToReceipts')} onPress={() => router.replace('/fees/receipts')} />
         </>
       ) : null}

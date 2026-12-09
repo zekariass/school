@@ -8,6 +8,9 @@ import type { AccommodationRequest, Sitting, SittingRequest } from "./types";
  */
 const api = () => getBrowserApi();
 
+export const fetchQuizExamCapabilities = async (schoolId: string, classId: string, quizId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/capabilities", { params: { path: { schoolId, classId, quizId } } }));
+
 /** `null` when the quiz has no sitting. Every other refusal (the feature off, no right) is thrown. */
 export async function fetchSitting(schoolId: string, classId: string, quizId: string): Promise<Sitting | null> {
   try {

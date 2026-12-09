@@ -102,7 +102,7 @@ describe.each(LOCALES)("the exam screens in %s", (locale) => {
     const panel = (value: Sitting) =>
       render(<SittingPanel schoolId="sch-1" classId="c1" quizId="q1" sitting={value} canGrade />, locale, (c) => {
         c.setQueryData(exk.status("sch-1", "q1"), live);
-        c.setQueryData(exk.accommodations("sch-1", "q1"), [{ studentId: "st1", studentName: "A", extraTimePct: 25, reasonCode: "OTHER" }]);
+        c.setQueryData(exk.accommodations("sch-1", "q1"), [{ studentId: "st1", studentName: "A", extraTimePct: 25, reasonCode: "OTHER", canRemove: true }]);
       });
     const manager = panel(sitting());
     for (const id of ["sitting-edit", "sitting-cancel", "access-code-new", "accommodations"]) expect(count(manager, id), id).toBe(1);
@@ -115,7 +115,7 @@ describe.each(LOCALES)("the exam screens in %s", (locale) => {
     const bank: Bank = { id: "b1", platform: false, name: "Algebra", visibility: "PRIVATE", status: "ACTIVE", owned: true, canContribute: true, canManage: true, questionCount: 1, approvedCount: 0, createdAt: "2026-01-01T00:00:00Z" };
     const view = (value: Bank) =>
       render(<BankPanel schoolId="sch-1" bankId="b1" bank={value} onBack={() => undefined} onOpenBank={() => undefined} />, locale, (c) =>
-        c.setQueryData(exk.questions("sch-1", "b1", "", ""), pages([{ id: "q", type: "ESSAY", prompt: "Why?", points: 2, status: "DRAFT", questionVersion: 1, difficulty: 2 }])),
+        c.setQueryData(exk.questions("sch-1", "b1", "", ""), pages([{ id: "q", type: "ESSAY", prompt: "Why?", points: 2, status: "DRAFT", questionVersion: 1, difficulty: 2, canEdit: value.canContribute, canApprove: value.canContribute }])),
       );
     const owner = view(bank);
     for (const id of ["question-new", "question-import", "bank-settings", "bank-question-row"]) expect(count(owner, id), id).toBe(1);

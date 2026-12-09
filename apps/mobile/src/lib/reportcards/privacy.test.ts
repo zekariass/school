@@ -41,15 +41,19 @@ describe('report cards privacy', () => {
     const users = files.filter((file) => /expo-file-system|expo-sharing/.test(code(file)));
     expect(users).toEqual([DEVICE]);
     const device = code(DEVICE);
+    expect(device).toMatch(/createShareCache\('reportcards-share'\)/);
+    expect(device).toMatch(/cache\.dispose\(uri\)/);
     // Only the cache folder: never the documents folder, and the file is deleted after the share and by a purge.
-    expect(device).toMatch(/Paths\.cache/);
-    expect(device).not.toMatch(/Paths\.document|documentDirectory|Paths\.bundle/);
-    expect(device).toMatch(/\.delete\(\)/);
-    expect(device).toMatch(/export function purgeSharedFiles/);
+    const cache = code(join(SRC, 'lib', 'media', 'share-cache.ts'));
+    expect(cache).toMatch(/new Directory\(Paths\.cache, folderName\)/);
+    expect(cache).not.toMatch(/Paths\.document|documentDirectory|Paths\.bundle/);
+    expect(cache).toMatch(/file\.delete\(\)/);
+    expect(cache).toMatch(/directory\.delete\(\)/);
   });
 
-  it('removes leftovers when the list screen opens', () => {
-    expect(code(join(SRC, 'app', 'documents', 'index.tsx'))).toMatch(/purgeSharedFiles\(\)/);
+  it('removes leftovers at app start, at sign-out and when the session ends', () => {
+    expect(code(join(SRC, 'lib', 'bootstrap.ts'))).toMatch(/purgeSharedFiles\(\)/);
+    expect(code(join(SRC, 'lib', 'session', 'session-provider.tsx')).match(/purgeSharedFiles\(\)/g)).toHaveLength(2);
   });
 
   it('never logs: no console call, no analytics', () => {

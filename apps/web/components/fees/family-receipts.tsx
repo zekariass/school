@@ -11,6 +11,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { FEES_GC_MS, fetchFamilyReceipt, fetchFamilyReceipts, fk, type GuardianReceipt } from "@/lib/fees/queries";
 import { ListBody, Money, ReceiptStatusBadge, useFeeList } from "./fees-ui";
 import { ReceiptBody } from "./receipt-body";
+import { ReceiptPdfButton } from "./receipt-pdf-button";
 
 const BACK = "inline-flex min-h-11 items-center gap-2 self-start font-semibold text-primary underline-offset-4 hover:underline";
 
@@ -110,6 +111,7 @@ export function FamilyReceipt({ receiptId }: { receiptId: string }) {
         creditMinor={data.creditMinor}
         invoiceHref={(invoiceId) => `/family/fees/invoices/${invoiceId}`}
       />
+      <ReceiptPdfButton receiptId={data.id} number={data.number} />
     </section>
   );
 }

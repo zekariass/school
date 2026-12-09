@@ -63,6 +63,13 @@ export class SignalOutbox {
     return this.running;
   }
 
+  /** Nothing more is kept or sent (the attempt is no longer this screen's). */
+  discard(): void {
+    this.stopped = true;
+    this.clear();
+    this.queue = [];
+  }
+
   /** The screen is gone: one last attempt, then nothing more is kept or sent. */
   async stop(): Promise<void> {
     await this.flush();

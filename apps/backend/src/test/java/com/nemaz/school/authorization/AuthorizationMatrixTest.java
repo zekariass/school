@@ -5241,6 +5241,12 @@ class AuthorizationMatrixTest {
 		}, null, 200, readers, visible));
 		cases.add(school("GET a fee receipt", HttpMethod.GET,
 				(f) -> base.apply(f) + "/receipts/" + feeReceiptOf(f, null, null, userOf(PLATFORM_ADMIN)), null, 200, readers, visible));
+		// the PDF of a receipt is read by exactly those who read the receipt
+		cases.add(school("GET the PDF of a fee receipt", HttpMethod.GET,
+				(f) -> base.apply(f) + "/receipts/" + feeReceiptOf(f, null, null, userOf(PLATFORM_ADMIN)) + "/pdf", null, 200, readers, visible));
+		cases.add(new Case("GET the PDF of one receipt of my child (the receipt's own readers)", HttpMethod.GET,
+				(f) -> "/api/v1/me/fees/receipts/" + feeReceiptOf(f, null, userOf(STUDENT_A1), userOf(PLATFORM_ADMIN)) + "/pdf", null,
+				allow(200, GUARDIAN_A1), 404));
 		cases.add(school("GET the fee credit of a student", HttpMethod.GET, (f) -> {
 			ensureFees(f);
 			return base.apply(f) + "/students/" + userOf(STUDENT_A1) + "/credit";
@@ -6157,6 +6163,8 @@ class AuthorizationMatrixTest {
 			ensureExams(f);
 			return quizRoot.apply(f) + qzQuiz(f, "DRAFT", "NONE").quiz() + "/sitting";
 		}, (f) -> examSchedule(), 201, managers, new Name[] { TEACHER_SUBJECT_A, STUDENT_A1 }));
+		cases.add(school("GET exam quiz capabilities", HttpMethod.GET, (f) -> quizRoot.apply(f) + mxExam(f, "OPEN", "NONE").quiz() + "/sitting/capabilities", null, 200, graders,
+				student));
 		cases.add(school("GET exam sitting", HttpMethod.GET, (f) -> quizRoot.apply(f) + mxExam(f, "OPEN", "NONE").quiz() + "/sitting", null, 200, graders, student));
 		// before it opens the quiz does not exist for the subject teacher who did not write it (404, not 403)
 		Function<Fixture, String> pending = (f) -> quizRoot.apply(f) + mxExam(f, "PENDING", "NONE").quiz() + "/sitting";
@@ -6176,6 +6184,12 @@ class AuthorizationMatrixTest {
 		}, null, 200, graders, student));
 		cases.add(school("GET exam grading queue", HttpMethod.GET, (f) -> quizRoot.apply(f) + mxExam(f, "OPEN", "SUBMITTED").quiz() + "/sitting/grading-queue", null, 200,
 				graders, student));
+
+		// booleans about the caller only: the school's members and administrators (guardians have no exam door)
+		cases.add(new Case("GET exam capabilities", HttpMethod.GET, (f) -> {
+			ensureExams(f);
+			return SCHOOLS + f.schoolA() + "/exams/capabilities";
+		}, null, allow(200, concat(READERS_OF_SCHOOL_A, SCHOOL_A_MEMBERS)), 404));
 
 		// sitting an exam: the student themself, ACTIVE in the class; never staff or a guardian
 		cases.add(new Case("GET my exams", HttpMethod.GET, (f) -> {

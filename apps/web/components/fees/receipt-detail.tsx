@@ -12,6 +12,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { FEES_GC_MS, fetchReceipt, fk } from "@/lib/fees/queries";
 import { ReceiptStatusBadge } from "./fees-ui";
 import { ReceiptBody } from "./receipt-body";
+import { ReceiptPdfButton } from "./receipt-pdf-button";
 
 /** One receipt of the school: what it paid, and when it was voided and why (finance staff only see the reason). */
 export function ReceiptDetail({ receiptId }: { receiptId: string }) {
@@ -61,6 +62,7 @@ export function ReceiptDetail({ receiptId }: { receiptId: string }) {
         creditMinor={data.creditMinor}
         invoiceHref={(invoiceId) => `${base}/invoices/${invoiceId}`}
       />
+      <ReceiptPdfButton schoolId={school.id} receiptId={data.id} number={data.number} />
       {data.manualPaymentId ? (
         <Button asChild variant="outline" className="self-start">
           <Link href={`${base}/payments/${data.manualPaymentId}`}>{t("openPayment")}</Link>

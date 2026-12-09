@@ -250,6 +250,12 @@ describe("resolveDeepLink", () => {
   });
 });
 
+describe("a quiz that was given", () => {
+  it("opens the student's quizzes", () => {
+    expect(resolveDeepLink({ path: "/quizzes" }, { schoolId: "0198c2f0-1111-7000-8000-000000000001" })).toBe("/quizzes");
+  });
+});
+
 describe("lesson plan notifications", () => {
   const planId = "0192f0a0-1111-7222-8333-444455556666";
   const data = { path: `/lesson-plans/${planId}` };

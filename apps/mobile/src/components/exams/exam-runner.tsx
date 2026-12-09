@@ -8,7 +8,7 @@ import { useTranslations } from 'use-intl';
 
 import { useAnnounce } from '@/lib/a11y/use-announce';
 import { problemOf } from '@/lib/api-error';
-import { classifySaveFailure, isAccessCodeInvalid, isAttemptClosed, isDeviceChanged, isExamGone, isUnconfirmed, retryAfterSeconds } from '@/lib/exams/errors';
+import { classifySaveFailure, isAccessCodeInvalid, isAttemptChanged, isAttemptClosed, isDeviceChanged, isExamGone, isUnconfirmed, ownPage, retryAfterSeconds } from '@/lib/exams/errors';
 import { SequencedAutosave, type SaveStatus } from '@/lib/exams/autosave';
 import {
   EXAM_WARNING_LABEL,
@@ -120,6 +120,36 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
     [onEnded],
   );
 
+  // Filled once the saver and the signal outbox exist: they send nothing more for an attempt that is not this screen's.
+  const stopSending = useRef(() => {});
+  const attemptChanged = useCallback(() => {
+    if (ended.current) return;
+    stopSending.current();
+    finish({ reason: 'changed' });
+  }, [finish]);
+
+  /** A page of the paper, only ever of this run's attempt. */
+  const readPage = useCallback(
+    async (index: number) => {
+      try {
+        return ownPage(await fetchExamPage(schoolId, sittingId, deviceKey, index), session.attemptId);
+      } catch (failure) {
+        if (isAttemptChanged(failure)) attemptChanged();
+        throw failure;
+      }
+    },
+    [schoolId, sittingId, deviceKey, session.attemptId, attemptChanged],
+  );
+
+  /** The answer to a hand in, only ever believed for this run's attempt. */
+  const finishWith = useCallback(
+    (result: ExamSession) => {
+      if (result.attemptId !== session.attemptId) attemptChanged();
+      else finish({ reason: endOfSession(result) });
+    },
+    [session.attemptId, attemptChanged, finish],
+  );
+
   const timeIsUp = useCallback(() => (clockRef.current ? remainingMs(clockRef.current, performance.now()) === 0 : false), []);
 
   /**
@@ -132,11 +162,11 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
       if (ended.current || submittingRef.current || asking.current) return;
       if (!unavailable && handInTried.current) {
         asking.current = true;
-        submitExam(schoolId, sittingId, deviceKey)
-          .then(
-            (result) => finish({ reason: endOfSession(result) }),
-            () => finish({ reason: endAfterRefusal(false, timeIsUp()) }),
-          )
+        submitExam(schoolId, sittingId, deviceKey, session.attemptId)
+          .then(finishWith, (failure: unknown) => {
+            if (isAttemptChanged(failure)) attemptChanged();
+            else finish({ reason: endAfterRefusal(false, timeIsUp()) });
+          })
           .finally(() => {
             asking.current = false;
           });
@@ -144,7 +174,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
       }
       finish({ reason: endAfterRefusal(unavailable, timeIsUp()) });
     },
-    [schoolId, sittingId, deviceKey, finish, timeIsUp],
+    [schoolId, sittingId, deviceKey, session.attemptId, finish, finishWith, attemptChanged, timeIsUp],
   );
 
   const [autosave] = useState(
@@ -152,7 +182,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
       new SequencedAutosave({
         lastSequence: session.lastSequence,
         timeLeftMs: () => (clockRef.current ? remainingMs(clockRef.current, performance.now()) : null),
-        send: (request) => saveExamAnswers(schoolId, sittingId, deviceKey, request.sequence, request.answers),
+        send: (request) => saveExamAnswers(schoolId, sittingId, deviceKey, session.attemptId, request.sequence, request.answers),
         classify: (error) => classifySaveFailure(error, t('family.quizzes.attempt.save.failed')),
         onStatus: (status, message) => {
           setSave({ status, message });
@@ -165,8 +195,8 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
           generation.current += 1;
           setHeld((previous) => previous ?? {});
         },
-        read: async (questionIds) =>
-          schoolAnswers(await Promise.all(pagesHolding(pagesRef.current, questionIds).map((index) => fetchExamPage(schoolId, sittingId, deviceKey, index)))),
+        onAttemptChanged: () => attemptChanged(),
+        read: async (questionIds) => schoolAnswers(await Promise.all(pagesHolding(pagesRef.current, questionIds).map(readPage))),
         onChecked: (school, replaced) => {
           const types = new Map(Object.values(pagesRef.current).flatMap((loaded) => loaded.questions.map((question) => [question.id, question.type] as const)));
           setDrafts((previous) => followSchool(previous, types, school));
@@ -181,14 +211,22 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
   const [signals] = useState(
     () =>
       new SignalOutbox({
-        send: (batch) => reportExamSignals(schoolId, sittingId, deviceKey, batch),
-        classify: (error) => (isAttemptClosed(error) || isDeviceChanged(error) || isExamGone(error) ? 'drop' : 'retry'),
+        send: (batch) =>
+          reportExamSignals(schoolId, sittingId, deviceKey, session.attemptId, batch).catch((failure: unknown) => {
+            if (isAttemptChanged(failure)) attemptChanged();
+            throw failure;
+          }),
+        classify: (error) => (isAttemptChanged(error) || isAttemptClosed(error) || isDeviceChanged(error) || isExamGone(error) ? 'drop' : 'retry'),
         // The server's time as far as we know it: the phone's own date is never read.
         now: () => new Date(clockRef.current ? serverNowMs(clockRef.current, performance.now()) : Date.parse(session.serverTime)).toISOString(),
       }),
   );
 
   clockRef.current = clock;
+  stopSending.current = () => {
+    autosave.discard();
+    signals.discard();
+  };
   const left = remainingMs(clock, Math.max(now, clock.at));
   const timeUp = left === 0;
   const almostUp = left !== null && left <= LAST_FLUSH_MS;
@@ -245,7 +283,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
   useEffect(() => {
     if (held !== null || pagesRef.current[page] || ended.current) return;
     const started = generation.current;
-    fetchExamPage(schoolId, sittingId, deviceKey, page).then(
+    readPage(page).then(
       (loaded) => {
         if (ended.current || started !== generation.current) return;
         showPage(page, loaded);
@@ -258,7 +296,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
         else setPageError({ page, error: failure });
       },
     );
-  }, [page, held, retry, schoolId, sittingId, deviceKey, showPage, syncClock, attemptOver, holdAttempt]);
+  }, [page, held, retry, readPage, showPage, syncClock, attemptOver, holdAttempt]);
 
   // --- the clock, the saving, the signals --------------------------------------------------------------------------------
 
@@ -267,7 +305,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
   const resync = useCallback(() => {
     if (ended.current) return;
     const started = generation.current;
-    fetchExamPage(schoolId, sittingId, deviceKey, pageRef.current).then(
+    readPage(pageRef.current).then(
       (loaded) => syncClock(loaded),
       (failure: unknown) => {
         if (started !== generation.current) return;
@@ -275,7 +313,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
         else if (isDeviceChanged(failure)) holdAttempt(problemOf(failure)?.detail);
       },
     );
-  }, [schoolId, sittingId, deviceKey, syncClock, attemptOver, holdAttempt]);
+  }, [readPage, syncClock, attemptOver, holdAttempt]);
 
   useEffect(() => {
     void activateKeepAwakeAsync('exam');
@@ -343,7 +381,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
       try {
         await autosave.flush({ now: true });
         if (ended.current) return;
-        const loaded = await fetchExamPage(schoolId, sittingId, deviceKey, page);
+        const loaded = await readPage(page);
         syncClock(loaded);
       } catch (failure) {
         if (started !== generation.current) return;
@@ -356,7 +394,7 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
     void probe();
     const timer = setInterval(() => void probe(), ENDING_POLL_MS);
     return () => clearInterval(timer);
-  }, [timeUp, held, autosave, schoolId, sittingId, deviceKey, page, syncClock, attemptOver, holdAttempt]);
+  }, [timeUp, held, autosave, readPage, page, syncClock, attemptOver, holdAttempt]);
 
   // --- leaving -----------------------------------------------------------------------------------------------------------
 
@@ -411,10 +449,11 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
       autosave.hold();
       handing = true;
       await autosave.settle();
-      const result = await submitExam(schoolId, sittingId, deviceKey);
-      finish({ reason: endOfSession(result) });
+      finishWith(await submitExam(schoolId, sittingId, deviceKey, session.attemptId));
     } catch (failure) {
-      if (isAttemptClosed(failure) || isExamGone(failure)) {
+      if (isAttemptChanged(failure)) {
+        attemptChanged();
+      } else if (isAttemptClosed(failure) || isExamGone(failure)) {
         finish({ reason: endAfterRefusal(isExamGone(failure), timeIsUp()) });
       } else if (isDeviceChanged(failure)) {
         handing = false; // the saver stays held until the attempt is taken back
@@ -505,13 +544,20 @@ export function ExamRunner({ schoolId, sittingId, deviceKey, session, receivedAt
               // Nothing may go out between the new start and the comparison below.
               autosave.hold();
               await autosave.settle();
-              const restarted = await startExam(schoolId, sittingId, deviceKey, code);
+              const restarted = await startExam(schoolId, sittingId, deviceKey, code, session.attemptId).catch((failure: unknown) => {
+                if (isAttemptChanged(failure)) attemptChanged();
+                throw failure;
+              });
+              if (restarted.attemptId !== session.attemptId) {
+                attemptChanged();
+                return;
+              }
               syncClock(restarted);
               // The other device may have answered meanwhile: look at the school's answers before sending any of ours. A read
               // that fails leaves everything held here, and the student tries again.
               const again: [number, ExamPage][] = [];
               for (const index of pagesHolding(pagesRef.current, autosave.unsavedQuestionIds())) {
-                again.push([index, await fetchExamPage(schoolId, sittingId, deviceKey, index)]);
+                again.push([index, await readPage(index)]);
               }
               const school = schoolAnswers(again.map(([, loaded]) => loaded));
               generation.current += 1;

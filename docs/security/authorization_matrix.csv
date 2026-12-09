@@ -332,6 +332,7 @@ fees,GET,/api/v1/me/fees/invoices,main,GET my children's invoices,200,200,200,20
 fees,GET,/api/v1/me/fees/invoices/{invoiceId},main,GET one invoice of my child (404 for everybody without a link: the invoice's family is another),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/me/fees/receipts,main,GET my children's receipts,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
 fees,GET,/api/v1/me/fees/receipts/{receiptId},main,"GET one receipt of my child (only an ACTIVE, unrestricted link with can_view_fees)",404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,200,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/me/fees/receipts/{receiptId}/pdf,main,GET the PDF of one receipt of my child (the receipt's own readers),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,200,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/assignments,main,GET fee assignments,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/assignments,main,POST fee assignment,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/assignments/bulk,main,POST bulk fee assignment,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
@@ -381,6 +382,7 @@ fees,GET,/api/v1/schools/{schoolId}/fees/payment-plans/{planId},main,GET a payme
 fees,PATCH,/api/v1/schools/{schoolId}/fees/payment-plans/{planId},main,PATCH a payment plan,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/receipts,main,GET fee receipts,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/receipts/{receiptId},main,GET a fee receipt,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/receipts/{receiptId}/pdf,main,GET the PDF of a fee receipt,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/reports,main,GET fee report access,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/reports/arrears,main,GET fee report arrears,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/reports/arrears.csv,main,GET fee report arrears.csv,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
@@ -525,9 +527,11 @@ grading,DELETE,/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sit
 grading,PUT,/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/accommodations/{studentId},main,PUT exam accommodation,200,200,404,200,200,404,404,404,401,200,404,404,403,404,404,404,404,404,404,404,404,404,,,,,,,,401
 grading,GET,/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/attempts/{attemptId}/signals,main,GET exam signal timeline,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,,,401
 grading,POST,/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/cancel,main,POST cancel exam sitting,204,204,404,204,204,404,404,404,401,204,404,404,403,404,404,404,404,404,404,404,404,404,,,,,,,,401
+grading,GET,/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/capabilities,main,GET exam quiz capabilities,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,,,401
 grading,GET,/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/grading-queue,main,GET exam grading queue,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,,,401
 grading,GET,/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/status,main,GET exam live status,200,200,404,200,200,404,404,404,401,200,200,404,403,404,404,404,404,404,404,404,404,404,,,,,,,,401
 grading,GET,/api/v1/schools/{schoolId}/exams,main,GET my exams,404,404,404,404,404,404,404,404,401,404,404,404,200,200,200,404,404,404,404,404,404,404,,,,,,,,401
+grading,GET,/api/v1/schools/{schoolId}/exams/capabilities,main,GET exam capabilities,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,404,404,404,404,404,404,,,,,,,,401
 grading,PUT,/api/v1/schools/{schoolId}/exams/{sittingId}/answers,main,PUT save exam answers,404,404,404,404,404,404,404,404,401,404,404,404,200,404,404,404,404,404,404,404,404,404,,,,,,,,401
 grading,POST,/api/v1/schools/{schoolId}/exams/{sittingId}/paper,main,POST a page of an exam paper,404,404,404,404,404,404,404,404,401,404,404,404,200,404,404,404,404,404,404,404,404,404,,,,,,,,401
 grading,POST,/api/v1/schools/{schoolId}/exams/{sittingId}/signals,main,POST report exam signals,404,404,404,404,404,404,404,404,401,404,404,404,204,404,404,404,404,404,404,404,404,404,,,,,,,,401

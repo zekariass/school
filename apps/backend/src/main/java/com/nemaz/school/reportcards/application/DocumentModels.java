@@ -176,7 +176,17 @@ public final class DocumentModels {
 	@Schema(name = "DocumentVerificationStatus")
 	public enum VerificationStatus {
 
-		VALID, SUPERSEDED, REVOKED, UNKNOWN
+		VALID, SUPERSEDED, REVOKED,
+		/** A fee receipt the school cancelled: it is no proof of payment. */
+		VOIDED, UNKNOWN
+
+	}
+
+	/** What kind of printed paper the public check recognised. */
+	@Schema(name = "VerifiedDocumentType")
+	public enum VerifiedType {
+
+		REPORT_CARD, TRANSCRIPT, RECEIPT
 
 	}
 
@@ -190,9 +200,15 @@ public final class DocumentModels {
 
 	}
 
-	/** Everything the public verification answers: nothing about the student. */
+	/**
+	 * Everything the public verification answers: nothing about the student. The number and the amount are sent for a fee receipt
+	 * only (what the holder of the paper compares it with).
+	 */
 	@Schema(name = "DocumentVerification")
-	public record Verification(@NotNull VerificationStatus status, DocumentType documentType, String schoolName, LocalDate issuedOn) {
+	public record Verification(@NotNull VerificationStatus status, VerifiedType documentType, String schoolName, LocalDate issuedOn,
+			@Schema(description = "A fee receipt's number") String receiptNumber,
+			@Schema(description = "A fee receipt's amount in minor units of currencyCode") Long amountMinor,
+			@Schema(description = "A fee receipt's currency") String currencyCode) {
 	}
 
 }

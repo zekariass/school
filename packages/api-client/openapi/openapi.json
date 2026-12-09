@@ -1369,7 +1369,7 @@
           }
         },
         "security" : [ ],
-        "summary" : "Checks the token of a printed report card or transcript. PUBLIC: no sign-in and the caller is never looked at. The answer holds only the status (VALID, SUPERSEDED, REVOKED or UNKNOWN), the kind of document, the school's name and the date of issue: nothing about the student. An unknown and a malformed token both answer UNKNOWN. Limited per client address and per token start (429 reportcards.verify_rate_limited)",
+        "summary" : "Checks the token of a printed report card, transcript or fee receipt. PUBLIC: no sign-in and the caller is never looked at. The answer holds only the status (VALID, SUPERSEDED, REVOKED, VOIDED or UNKNOWN), the kind of document, the school's name and the date of issue, and for a fee receipt its number and amount: nothing about the student. An unknown and a malformed token both answer UNKNOWN. Limited per client address and per token start (429 reportcards.verify_rate_limited)",
         "tags" : [ "document-verification" ]
       }
     },
@@ -3199,6 +3199,52 @@
           }
         },
         "summary" : "One receipt of the caller's child. 404 fee.receipt_not_found for anybody who may not read it and for an unknown id alike",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/me/fees/receipts/{receiptId}/pdf" : {
+      "get" : {
+        "operationId" : "printMyChildReceipt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "receiptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The receipt of the caller's child as a PDF, for exactly those who may read the receipt (404 fee.receipt_not_found for anybody else). A voided one is clearly marked, without a reason",
         "tags" : [ "fees" ]
       }
     },
@@ -21519,6 +21565,60 @@
         "tags" : [ "exams" ]
       }
     },
+    "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/capabilities" : {
+      "get" : {
+        "operationId" : "getExamQuizCapabilities",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamQuizCapabilities"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What the caller may do with exams and question banks on this quiz; all false while exams are off. Same access as reading the quiz as a grader",
+        "tags" : [ "exams" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/classes/{classId}/quizzes/{quizId}/sitting/grading-queue" : {
       "get" : {
         "operationId" : "getExamGradingQueue",
@@ -24333,6 +24433,44 @@
           }
         },
         "summary" : "The online exams of the caller's classes (students only), without anything of their questions. 404 exam.sitting_not_found; 403 exam.feature_disabled",
+        "tags" : [ "exams" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/exams/capabilities" : {
+      "get" : {
+        "operationId" : "getExamCapabilities",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamCapabilities"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "What online exams offer the caller in the school; all false while the features are off. 404 for a school the caller cannot see",
         "tags" : [ "exams" ]
       }
     },
@@ -27309,6 +27447,60 @@
           }
         },
         "summary" : "One receipt (school.fees.read). 404 fee.receipt_not_found",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/receipts/{receiptId}/pdf" : {
+      "get" : {
+        "operationId" : "printFeeReceipt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "receiptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The receipt as a PDF to print or save (school.fees.read), a voided one clearly marked. language is optional (else the request's). 422 fee.receipt_unprintable; 503 fee.receipt_print_unavailable while no verification key is configured",
         "tags" : [ "fees" ]
       }
     },
@@ -50997,6 +51189,14 @@
         "type" : "object",
         "description" : "A question in the list of a bank, without options or solution",
         "properties" : {
+          "canApprove" : {
+            "type" : "boolean",
+            "description" : "The caller may approve this version"
+          },
+          "canEdit" : {
+            "type" : "boolean",
+            "description" : "The caller may change or retire this question"
+          },
           "difficulty" : {
             "type" : "integer",
             "format" : "int32"
@@ -51028,7 +51228,7 @@
             "enum" : [ "SINGLE_CHOICE", "MULTI_CHOICE", "TRUE_FALSE", "SHORT_TEXT", "NUMERIC", "ESSAY", "MATCHING", "ORDERING" ]
           }
         },
-        "required" : [ "id", "points", "prompt", "questionVersion", "status", "type" ]
+        "required" : [ "canApprove", "canEdit", "id", "points", "prompt", "questionVersion", "status", "type" ]
       },
       "BankQuestionUpdateRequest" : {
         "type" : "object",
@@ -56542,20 +56742,33 @@
       "DocumentVerification" : {
         "type" : "object",
         "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "A fee receipt's amount in minor units of currencyCode"
+          },
+          "currencyCode" : {
+            "type" : "string",
+            "description" : "A fee receipt's currency"
+          },
           "documentType" : {
             "type" : "string",
-            "enum" : [ "REPORT_CARD", "TRANSCRIPT" ]
+            "enum" : [ "REPORT_CARD", "TRANSCRIPT", "RECEIPT" ]
           },
           "issuedOn" : {
             "type" : "string",
             "format" : "date"
+          },
+          "receiptNumber" : {
+            "type" : "string",
+            "description" : "A fee receipt's number"
           },
           "schoolName" : {
             "type" : "string"
           },
           "status" : {
             "type" : "string",
-            "enum" : [ "VALID", "SUPERSEDED", "REVOKED", "UNKNOWN" ]
+            "enum" : [ "VALID", "SUPERSEDED", "REVOKED", "VOIDED", "UNKNOWN" ]
           }
         },
         "required" : [ "status" ]
@@ -56638,6 +56851,10 @@
       "ExamAccommodation" : {
         "type" : "object",
         "properties" : {
+          "canRemove" : {
+            "type" : "boolean",
+            "description" : "The caller may remove this extra time (not once the student has started)"
+          },
           "extraTimePct" : {
             "type" : "integer",
             "format" : "int32"
@@ -56655,7 +56872,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "extraTimePct", "reasonCode", "studentId" ]
+        "required" : [ "canRemove", "extraTimePct", "reasonCode", "studentId" ]
       },
       "ExamAccommodationRequest" : {
         "type" : "object",
@@ -56674,6 +56891,25 @@
           }
         },
         "required" : [ "extraTimePct", "reasonCode" ]
+      },
+      "ExamCapabilities" : {
+        "type" : "object",
+        "description" : "What online exams offer the caller in one school, for menus and links. Everything is false while the features are off",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean",
+            "description" : "The school has grading and exams on"
+          },
+          "hasExams" : {
+            "type" : "boolean",
+            "description" : "The caller is a student whose own exam list is not empty"
+          },
+          "questionBanks" : {
+            "type" : "boolean",
+            "description" : "The caller may open the school's question banks"
+          }
+        },
+        "required" : [ "enabled", "hasExams", "questionBanks" ]
       },
       "ExamCard" : {
         "type" : "object",
@@ -56966,6 +57202,29 @@
           }
         },
         "required" : [ "bankId", "count" ]
+      },
+      "ExamQuizCapabilities" : {
+        "type" : "object",
+        "description" : "What the caller may do with online exams and question banks on one quiz they grade",
+        "properties" : {
+          "canCompose" : {
+            "type" : "boolean",
+            "description" : "The caller may copy questions from banks into this quiz"
+          },
+          "canSchedule" : {
+            "type" : "boolean",
+            "description" : "The caller may schedule a sitting for this quiz (its questions are checked when scheduling)"
+          },
+          "enabled" : {
+            "type" : "boolean",
+            "description" : "The school has grading and exams on"
+          },
+          "scheduled" : {
+            "type" : "boolean",
+            "description" : "The quiz has a sitting to read"
+          }
+        },
+        "required" : [ "canCompose", "canSchedule", "enabled", "scheduled" ]
       },
       "ExamSaveRequest" : {
         "type" : "object",

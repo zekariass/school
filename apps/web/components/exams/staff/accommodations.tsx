@@ -78,8 +78,9 @@ export function Accommodations({
               <span className="text-sm">
                 {t("percent", { percent: item.extraTimePct })} · {t(`reasons.${item.reasonCode}`)}
               </span>
-              {canAdd ? (
+              {item.canRemove ? (
                 <Button
+                  data-testid="accommodation-remove"
                   type="button"
                   variant="ghost"
                   size="sm"

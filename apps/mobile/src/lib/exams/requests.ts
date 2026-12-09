@@ -14,19 +14,19 @@ import type { ExamCardPage, ExamPage, ExamSaved, ExamSession, ExamSignalEntry } 
 export const fetchExamCards = (schoolId: string, cursor?: string, limit: number = EXAM_CARDS_PAGE_SIZE): Promise<ExamCardPage> =>
   request(async () => unwrap(await api.GET('/api/v1/schools/{schoolId}/exams', { params: { path: { schoolId }, query: { limit, ...(cursor ? { cursor } : {}) } } })));
 
-export const startExam = (schoolId: string, sittingId: string, deviceKey: string, accessCode?: string): Promise<ExamSession> =>
+export const startExam = (schoolId: string, sittingId: string, deviceKey: string, accessCode?: string, attemptId?: string): Promise<ExamSession> =>
   request(async () =>
-    unwrap(await api.POST('/api/v1/schools/{schoolId}/exams/{sittingId}/start', { params: { path: { schoolId, sittingId } }, body: { deviceKey, ...(accessCode ? { accessCode } : {}) } })),
+    unwrap(await api.POST('/api/v1/schools/{schoolId}/exams/{sittingId}/start', { params: { path: { schoolId, sittingId } }, body: { deviceKey, ...(accessCode ? { accessCode } : {}), ...(attemptId ? { attemptId } : {}) } })),
   );
 
 export const fetchExamPage = (schoolId: string, sittingId: string, deviceKey: string, page: number): Promise<ExamPage> =>
   request(async () => unwrap(await api.POST('/api/v1/schools/{schoolId}/exams/{sittingId}/paper', { params: { path: { schoolId, sittingId } }, body: { deviceKey, page } })));
 
-export const saveExamAnswers = (schoolId: string, sittingId: string, deviceKey: string, sequence: number, answers: AnswerEntry[]): Promise<ExamSaved> =>
-  request(async () => unwrap(await api.PUT('/api/v1/schools/{schoolId}/exams/{sittingId}/answers', { params: { path: { schoolId, sittingId } }, body: { deviceKey, sequence, answers } })));
+export const saveExamAnswers = (schoolId: string, sittingId: string, deviceKey: string, attemptId: string, sequence: number, answers: AnswerEntry[]): Promise<ExamSaved> =>
+  request(async () => unwrap(await api.PUT('/api/v1/schools/{schoolId}/exams/{sittingId}/answers', { params: { path: { schoolId, sittingId } }, body: { deviceKey, attemptId, sequence, answers } })));
 
-export const submitExam = (schoolId: string, sittingId: string, deviceKey: string): Promise<ExamSession> =>
-  request(async () => unwrap(await api.POST('/api/v1/schools/{schoolId}/exams/{sittingId}/submit', { params: { path: { schoolId, sittingId } }, body: { deviceKey } })));
+export const submitExam = (schoolId: string, sittingId: string, deviceKey: string, attemptId: string): Promise<ExamSession> =>
+  request(async () => unwrap(await api.POST('/api/v1/schools/{schoolId}/exams/{sittingId}/submit', { params: { path: { schoolId, sittingId } }, body: { deviceKey, attemptId } })));
 
-export const reportExamSignals = (schoolId: string, sittingId: string, deviceKey: string, signals: ExamSignalEntry[]): Promise<void> =>
-  request(async () => assertOk(await api.POST('/api/v1/schools/{schoolId}/exams/{sittingId}/signals', { params: { path: { schoolId, sittingId } }, body: { deviceKey, signals } })));
+export const reportExamSignals = (schoolId: string, sittingId: string, deviceKey: string, attemptId: string, signals: ExamSignalEntry[]): Promise<void> =>
+  request(async () => assertOk(await api.POST('/api/v1/schools/{schoolId}/exams/{sittingId}/signals', { params: { path: { schoolId, sittingId } }, body: { deviceKey, attemptId, signals } })));
