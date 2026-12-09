@@ -10193,8 +10193,8 @@
         "loadFailed": "Could not load the statement.",
         "empty": "This student has no invoices.",
         "totals": {
-          "total": "Billed",
-          "paid": "Paid",
+          "total": "Billed, still open",
+          "paid": "Paid on open invoices",
           "balance": "Open balance",
           "overdue": "Past due"
         },
