@@ -3263,6 +3263,13 @@
       "nothingHere": {
         "title": "Nothing here",
         "body": "We could not find this page."
+      },
+      "pdf": {
+        "open": "Open or share PDF",
+        "preparing": "Preparing the PDF…",
+        "unavailable": "This phone cannot share files.",
+        "failed": "Could not get the PDF of this receipt.",
+        "shareTitle": "Receipt"
       }
     },
     "exams": {
@@ -10770,7 +10777,10 @@
         "voidedNoDate": "This receipt was voided.",
         "voidReason": "Reason: {reason}.",
         "openPayment": "Open the recorded payment",
-        "fingerprint": "Receipt fingerprint: {value}"
+        "fingerprint": "Receipt fingerprint: {value}",
+        "downloadPdf": "Download PDF",
+        "preparingPdf": "Preparing the PDF…",
+        "pdfFailed": "Could not make the PDF of this receipt."
       },
       "credit": {
         "title": "Credit",
@@ -15629,7 +15639,7 @@
   },
   "verifyDocument": {
     "title": "Check a document",
-    "intro": "This is what our records say about the report card or transcript whose code you scanned.",
+    "intro": "This is what our records say about the report card, transcript or receipt whose code you scanned.",
     "status": {
       "VALID": {
         "title": "Valid",
@@ -15646,12 +15656,17 @@
       "UNKNOWN": {
         "title": "Not recognised",
         "detail": "We have no document with this code. Scan the code on the printed document again, or ask the school."
+      },
+      "VOIDED": {
+        "title": "Cancelled",
+        "detail": "The school issued this receipt and later cancelled it. It is not proof of payment."
       }
     },
     "documentType": "Document",
     "types": {
       "REPORT_CARD": "Report card",
-      "TRANSCRIPT": "Transcript"
+      "TRANSCRIPT": "Transcript",
+      "RECEIPT": "Fee receipt"
     },
     "school": "School",
     "issuedOn": "Date of issue",
@@ -15661,6 +15676,8 @@
     "retryIn": "Try again in about {seconds} seconds.",
     "unavailableTitle": "We couldn't check the document",
     "unavailable": "The check is not available right now. Please try again later.",
-    "again": "Try again"
+    "again": "Try again",
+    "receiptNumber": "Receipt number",
+    "amount": "Amount"
   }
 }

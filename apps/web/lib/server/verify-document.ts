@@ -1,6 +1,6 @@
 /**
- * The public check of a printed report card or transcript (`POST /api/v1/documents/verify`), called by the web server for
- * the page `/{locale}/verify/{token}`.
+ * The public check of a printed report card, transcript or fee receipt (`POST /api/v1/documents/verify`), called by the web
+ * server for the page `/{locale}/verify/{token}`.
  *
  * The token is a secret of the document's holder: it goes into the request body and nowhere else. No session is attached,
  * nothing is cached and nothing is logged. The browser's real address goes along (U-40) so that the API's limits count the
@@ -13,15 +13,25 @@ const TIMEOUT_MS = 15_000;
 /** The shape of a token; anything else cannot be one, and gets the API's answer for an unknown one without asking. */
 const TOKEN = /^[A-Za-z0-9_-]{22}$/;
 
-const STATUSES = ["VALID", "SUPERSEDED", "REVOKED", "UNKNOWN"] as const;
-const TYPES = ["REPORT_CARD", "TRANSCRIPT"] as const;
+const STATUSES = ["VALID", "SUPERSEDED", "REVOKED", "VOIDED", "UNKNOWN"] as const;
+const TYPES = ["REPORT_CARD", "TRANSCRIPT", "RECEIPT"] as const;
 
 export type VerificationStatus = (typeof STATUSES)[number];
 export type DocumentType = (typeof TYPES)[number];
 
 /** What the page shows. Holds nothing of the token. */
 export type VerificationOutcome =
-  | { kind: "answer"; status: VerificationStatus; documentType?: DocumentType; schoolName?: string; issuedOn?: string }
+  | {
+      kind: "answer";
+      status: VerificationStatus;
+      documentType?: DocumentType;
+      schoolName?: string;
+      issuedOn?: string;
+      /** A fee receipt only: its number, and its amount in minor units of `currencyCode`. */
+      receiptNumber?: string;
+      amountMinor?: number;
+      currencyCode?: string;
+    }
   | { kind: "limited"; message?: string; retryAfter?: number }
   | { kind: "unavailable" };
 
@@ -40,6 +50,9 @@ export function readAnswer(body: unknown): VerificationOutcome {
     documentType: TYPES.find((t) => t === raw.documentType),
     schoolName: text(raw.schoolName),
     issuedOn: text(raw.issuedOn),
+    receiptNumber: text(raw.receiptNumber),
+    amountMinor: Number.isSafeInteger(raw.amountMinor) ? (raw.amountMinor as number) : undefined,
+    currencyCode: typeof raw.currencyCode === "string" && /^[A-Z]{3}$/.test(raw.currencyCode) ? raw.currencyCode : undefined,
   };
 }
 

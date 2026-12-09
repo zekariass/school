@@ -3263,6 +3263,13 @@
       "nothingHere": {
         "title": "እዚህ ምንም የለም",
         "body": "ይህንን ገጽ ማግኘት አልቻልንም።"
+      },
+      "pdf": {
+        "open": "PDF ክፈት ወይም አጋራ",
+        "preparing": "PDF በማዘጋጀት ላይ…",
+        "unavailable": "ይህ ስልክ ፋይሎችን ማጋራት አይችልም።",
+        "failed": "የዚህን ደረሰኝ PDF ማግኘት አልተቻለም።",
+        "shareTitle": "ደረሰኝ"
       }
     },
     "exams": {
@@ -10770,7 +10777,10 @@
         "voidedNoDate": "ይህ ደረሰኝ ዋጋ ቢስ ተደርጓል።",
         "voidReason": "ምክንያት፦ {reason}።",
         "openPayment": "የተመዘገበውን ክፍያ ክፈት",
-        "fingerprint": "የደረሰኙ መለያ አሻራ፦ {value}"
+        "fingerprint": "የደረሰኙ መለያ አሻራ፦ {value}",
+        "downloadPdf": "PDF አውርድ",
+        "preparingPdf": "PDF በማዘጋጀት ላይ…",
+        "pdfFailed": "የዚህን ደረሰኝ PDF ማዘጋጀት አልተቻለም።"
       },
       "credit": {
         "title": "ተቀማጭ ሂሳብ",
@@ -15629,7 +15639,7 @@
   },
   "verifyDocument": {
     "title": "ሰነድ ያረጋግጡ",
-    "intro": "ኮዱን ስለቃኙት ሪፖርት ካርድ ወይም ትራንስክሪፕት መዝገባችን የሚለው ይህ ነው።",
+    "intro": "የቃኙት ኮድ ስላለው የውጤት ካርድ፣ ትራንስክሪፕት ወይም ደረሰኝ መዝገባችን የሚለው ይህ ነው።",
     "status": {
       "VALID": {
         "title": "ትክክለኛ",
@@ -15646,12 +15656,17 @@
       "UNKNOWN": {
         "title": "አልታወቀም",
         "detail": "በዚህ ኮድ የተመዘገበ ሰነድ የለንም። በታተመው ሰነድ ላይ ያለውን ኮድ እንደገና ይቃኙ ወይም ትምህርት ቤቱን ይጠይቁ።"
+      },
+      "VOIDED": {
+        "title": "ተሰርዟል",
+        "detail": "ትምህርት ቤቱ ይህን ደረሰኝ ሰጥቶ በኋላ ሰርዞታል። የክፍያ ማረጋገጫ አይደለም።"
       }
     },
     "documentType": "ሰነድ",
     "types": {
       "REPORT_CARD": "ሪፖርት ካርድ",
-      "TRANSCRIPT": "ትራንስክሪፕት"
+      "TRANSCRIPT": "ትራንስክሪፕት",
+      "RECEIPT": "የክፍያ ደረሰኝ"
     },
     "school": "ትምህርት ቤት",
     "issuedOn": "የተሰጠበት ቀን",
@@ -15661,6 +15676,8 @@
     "retryIn": "ከ{seconds} ሰከንድ ገደማ በኋላ እንደገና ይሞክሩ።",
     "unavailableTitle": "ሰነዱን ማረጋገጥ አልቻልንም",
     "unavailable": "ማረጋገጫው አሁን አይገኝም። እባክዎ ቆይተው ይሞክሩ።",
-    "again": "እንደገና ሞክር"
+    "again": "እንደገና ሞክር",
+    "receiptNumber": "የደረሰኝ ቁጥር",
+    "amount": "መጠን"
   }
 }

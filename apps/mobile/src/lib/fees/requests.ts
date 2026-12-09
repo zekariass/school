@@ -29,6 +29,13 @@ export const fetchReceipts = (studentId: string | null, cursor?: string, limit?:
 export const fetchReceipt = (receiptId: string): Promise<Receipt> =>
   request(async () => unwrap(await api.GET('/api/v1/me/fees/receipts/{receiptId}', { params: { path: { receiptId } } })));
 
+/** The PDF of one receipt, made by the API on demand. Only for the share flow: the bytes are never cached. */
+export const fetchReceiptPdf = (receiptId: string): Promise<ArrayBuffer> =>
+  request(
+    async () =>
+      unwrap(await api.GET('/api/v1/me/fees/receipts/{receiptId}/pdf', { params: { path: { receiptId } }, parseAs: 'arrayBuffer' })) as unknown as ArrayBuffer,
+  );
+
 /** The credit held for the caller's children, per school and currency, with its latest movements (at most 100 each). */
 export const fetchCredits = (studentId: string | null): Promise<Credit[]> =>
   request(async () => unwrap(await api.GET('/api/v1/me/fees/credits', { params: { query: studentId ? { studentId } : {} } })));
