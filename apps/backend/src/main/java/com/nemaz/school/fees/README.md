@@ -38,7 +38,25 @@ transfers (claims) are M31c. Spec: `docs/Database_Design.md` §4.28, §4.26 and 
 
 `items`, `structures` (+ `activate`, `archive`), `payment-plans`, `assignments` (+ `bulk`, `optional-items`, `end`), `discounts`
 (+ `end`), `schedules` (+ `activate`, `pause`, `resume`, `end`), `runs` (+ `approve`, `cancel`, `exceptions`), `invoices` (+ `cancel`),
-`students/{id}/statement`, `roles`; and `/api/v1/me/fees/{balances,invoices,invoices/{id}}` for guardians.
+`students/{id}/statement`, `roles`, `student-search`; and `/api/v1/me/fees/{balances,invoices,invoices/{id}}` for guardians.
+
+### The fee desk's student picker (`GET .../fees/student-search`, `FeeStudentSearch`)
+
+A bursar or finance manager holds neither `school.students.manage` nor teacher status, so the school's student list is refused to them,
+yet every fee action starts by choosing a student. This is the one narrow read for it. Rules every change must keep:
+
+- **Who:** `school.fees.read`, `.manage` or `.record` at the school (whole school), or at a **campus** (that campus's students only; a
+  campus grant never covers the school; a student without a campus is seen only school-wide). `school.fees.report` alone (campus
+  administrators) is **not** enough. A school the caller cannot see is 404, a member without the permission 403, then 403
+  `fee.feature_disabled`.
+- **What comes back:** `FeeStudentChoice` = id, display name, the names of the current classes and the campus name. **Never** a date
+  of birth, gender, username, student number, contact, guardian, status or avatar: a new field needs the no-leak test
+  (`FeeStudentSearchTest`) and a reason. The student number may be *searched* (prefix or part) but is not returned.
+- **Search:** `q` (at most 100 characters; display name, the folded name key `student_profiles.name_fold`, or student number; `%` and `_`
+  are text), `includeFormer` (the current or latest enrolment of any status, for statements and invoice filters), keyset paging on
+  (display name, enrolment id).
+- **Limit:** 120 searches per minute and person, bucket `fee-student-search`, failing **closed** (429 `fee.rate_limited`, 503
+  `rate_limit.unavailable`). Not audited (it reads names the fee lists already show).
 
 ## Settings, permissions, notification types
 

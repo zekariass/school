@@ -72,7 +72,7 @@ export function RecordPayment() {
           />
         ) : (
           <div className="flex flex-col gap-3">
-            <StudentSelect label={t("student")} value={null} onChange={(student) => setStudentId(student?.id ?? "")} />
+            <StudentSelect label={t("student")} value={null} onChange={(student) => setStudentId(student?.id ?? "")} from="fees" />
             <p className="text-sm text-muted-foreground">
               {t("fromInvoice")}{" "}
               <Link href={base} className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
