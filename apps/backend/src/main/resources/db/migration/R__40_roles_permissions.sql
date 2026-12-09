@@ -126,7 +126,7 @@ insert into permissions (code, module, description) values
   ('school.fees.record', 'fees', 'Record cash, cheque and deposit-slip payments (M31b)'),
   ('school.fees.verify', 'fees', 'Verify recorded payments and review payment claims (M31b, M31c)'),
   ('school.fees.void',   'fees', 'Void a recorded payment and its receipt with a reason (M31b)'),
-  ('school.fees.report', 'fees', 'Export the fee reports: arrears, collection, cash book, receipts register (M31d)')
+  ('school.fees.report', 'fees', 'See and export the fee reports: arrears, collection, cash book, receipts register, student statements (M31d); at a campus, for its students only')
 on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
@@ -389,7 +389,9 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('SCHOOL_FINANCE_MANAGER', 'school.fees.manage'),
   ('SCHOOL_FINANCE_MANAGER', 'school.fees.verify'),
   ('SCHOOL_FINANCE_MANAGER', 'school.fees.void'),
-  ('SCHOOL_FINANCE_MANAGER', 'school.fees.report');
+  ('SCHOOL_FINANCE_MANAGER', 'school.fees.report'),
+  -- M31d: a campus administrator reads the fee reports of the students of their campus only (no other fee permission)
+  ('CAMPUS_ADMIN', 'school.fees.report');
 
 -- t5 library (M19): every administrator who may grant SCHOOL_ADMIN (the same no-escalation rule as above)
 insert into declared_role_permissions (role_code, permission_code) values

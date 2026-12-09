@@ -34,6 +34,19 @@ describe("the fees tabs", () => {
     expect(feesTabs(as())).toEqual([]);
   });
 
+  it("shows the reports only with the report permission, also without any other fee permission", () => {
+    expect(feesTabs(as("school.fees.read", "school.fees.report"))).toContain("reports");
+    expect(feesTabs(as("school.fees.read", "school.fees.record"))).not.toContain("reports");
+    expect(feesTabs(as("school.fees.report"))).toEqual(["reports"]);
+    expect(activeFeesTab("/s/sunrise/fees/reports/students/abc", "/s/sunrise/fees")).toBe("reports");
+  });
+
+  it("lists Fees for a campus administrator who only has the reports", () => {
+    const campus: MeLike = { scopes: [{ scope: { type: "CAMPUS" }, schoolSlug: "sunrise", permissions: ["school.fees.report"] }] };
+    expect(navItems(schoolAccess(campus, "sunrise"))).toContain("fees");
+    expect(navItems(schoolAccess(campus, "moon"))).not.toContain("fees");
+  });
+
   it("knows which tab a page belongs to", () => {
     const base = "/s/sunrise/fees";
     expect(activeFeesTab(base, base)).toBe("invoices");

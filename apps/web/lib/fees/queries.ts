@@ -113,6 +113,8 @@ export const fk = {
   creditReturns: (schoolId: string, filters: object = {}) => ["fees", schoolId, "credit-returns", filters] as const,
   creditPending: (schoolId: string) => ["fees", schoolId, "credit-pending"] as const,
   creditReturn: (schoolId: string, returnId: string) => ["fees", schoolId, "credit-return", returnId] as const,
+  reportAccess: (schoolId: string) => ["fees", schoolId, "report", "access"] as const,
+  report: (schoolId: string, kind: string, filters: object = {}) => ["fees", schoolId, "report", kind, filters] as const,
   /** The guardian's side, across schools. */
   family: ["fees", "family"] as const,
   familyBalances: ["fees", "family", "balances"] as const,

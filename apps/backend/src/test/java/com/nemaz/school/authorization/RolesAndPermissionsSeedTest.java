@@ -76,9 +76,10 @@ class RolesAndPermissionsSeedTest {
 			Permissions.SCHOOL_EXAMS_MANAGE,
 			// t1 report cards (M41)
 			Permissions.SCHOOL_REPORTCARDS_ISSUE, Permissions.SCHOOL_REPORTCARDS_SIGN);
-		// A campus administrator reads the school and manages the classes of its own campus (M3a).
+		// A campus administrator reads the school and manages the classes of its own campus (M3a), and reads the fee reports of
+		// that campus's students (M31d, Database_Design 4.36).
 		assertThat(permissionsOf("CAMPUS_ADMIN")).containsExactlyInAnyOrder(Permissions.SCHOOL_READ,
-				Permissions.CLASS_MANAGE);
+				Permissions.CLASS_MANAGE, Permissions.SCHOOL_FEES_REPORT);
 		assertThat(permissionsOf("SCHOOL_STAFF")).containsExactly(Permissions.SCHOOL_READ);
 	}
 
@@ -93,9 +94,12 @@ class RolesAndPermissionsSeedTest {
 					Permissions.SCHOOL_FEES_VOID);
 		}
 		// nobody who teaches, takes the roll or leads safeguarding holds a fee permission
-		for (String role : List.of("SCHOOL_STAFF", "SAFEGUARDING_LEAD", "CAMPUS_ADMIN", "SUPPORT_AGENT", "PLATFORM_MODERATOR")) {
+		for (String role : List.of("SCHOOL_STAFF", "SAFEGUARDING_LEAD", "SUPPORT_AGENT", "PLATFORM_MODERATOR")) {
 			assertThat(permissionsOf(role)).as(role).noneMatch((p) -> p.startsWith("school.fees."));
 		}
+		// the campus administrator has the reports (limited to the campus's students) and nothing else of fees
+		assertThat(permissionsOf("CAMPUS_ADMIN").stream().filter((p) -> p.startsWith("school.fees.")))
+			.containsExactly(Permissions.SCHOOL_FEES_REPORT);
 	}
 
 	@Test

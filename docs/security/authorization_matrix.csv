@@ -374,6 +374,18 @@ fees,GET,/api/v1/schools/{schoolId}/fees/payment-plans/{planId},main,GET a payme
 fees,PATCH,/api/v1/schools/{schoolId}/fees/payment-plans/{planId},main,PATCH a payment plan,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/receipts,main,GET fee receipts,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/receipts/{receiptId},main,GET a fee receipt,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports,main,GET fee report access,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/arrears,main,GET fee report arrears,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/arrears.csv,main,GET fee report arrears.csv,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/cash-book,main,GET fee report cash-book,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/cash-book.csv,main,GET fee report cash-book.csv,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/collections,main,GET fee report collections,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/collections.csv,main,GET fee report collections.csv,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/receipt-register,main,GET fee report receipt-register,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/receipt-register.csv,main,GET fee report receipt-register.csv,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/students/{studentId}/statement,main,GET the fee statement of a student of campus A,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/students/{studentId}/statement,main,GET the fee statement of a student of no campus,200,200,404,200,200,404,404,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/students/{studentId}/statement.csv,main,GET the fee statement.csv of a student of campus A,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/roles,main,GET the finance roles,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/roles,main,POST a finance role to a staff member,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,DELETE,/api/v1/schools/{schoolId}/fees/roles/{userId}/{role},main,DELETE a finance role,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
