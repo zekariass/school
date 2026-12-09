@@ -142,7 +142,25 @@ public class StaffService {
 	public StaffView add(CurrentUser actor, UUID schoolId, AddStaff r) {
 		this.gate.require(actor, schoolId, Permissions.SCHOOL_STAFF_MANAGE);
 		Provisioned provisioned = provision(actor, actor.userId(), schoolId, r, null);
-		return get(actor, schoolId, provisioned.staffId());
+		StaffView view = get(actor, schoolId, provisioned.staffId());
+		// The answer to an add shows what the administrator typed, whether the account is new or already existed: the name and
+		// contact details of an account that was found are not read back.
+		String typedName = typedName(r);
+		return new StaffView(view.id(), view.userId(), typedName, null, view.staffType(), view.status(), view.jobTitle(),
+				view.campusId(), view.startedOn(), view.endedOn(), view.employeeNumber(),
+				notBlank(r.phone()) ? view.maskedPhone() : null, notBlank(r.email()) ? view.maskedEmail() : null);
+	}
+
+	private static String typedName(AddStaff r) {
+		if (notBlank(r.displayName())) {
+			return r.displayName().trim();
+		}
+		String given = r.givenName().trim();
+		return notBlank(r.familyName()) ? given + " " + r.familyName().trim() : given;
+	}
+
+	private static boolean notBlank(String value) {
+		return value != null && !value.isBlank();
 	}
 
 	/**

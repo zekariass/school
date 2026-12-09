@@ -85,9 +85,8 @@ class DefaultUserAccounts implements UserAccounts {
 		}
 		User existing = byPhone.or(() -> byEmail).orElse(null);
 		if (existing != null) {
-			if (!existing.isActive()) {
-				throw ApiException.conflict("user.not_active");
-			}
+			// The account is used whatever its state: the answer must not tell the caller whether a contact belongs to an
+			// account, nor what state it is in (an account that is not active simply cannot sign in).
 			return view(existing, false);
 		}
 		String givenName = p.givenName().trim();

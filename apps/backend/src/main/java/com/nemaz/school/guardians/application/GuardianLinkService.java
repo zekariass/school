@@ -476,7 +476,15 @@ public class GuardianLinkService {
 		if (adult.created()) {
 			welcome(adult, school);
 		}
-		return load(linkId, true);
+		// The answer shows what the administrator typed, whether the account is new or already existed: the name and contact
+		// details of an account that was found are not read back.
+		GuardianLinkView view = load(linkId, true);
+		return new GuardianLinkView(view.id(), view.studentId(), view.studentName(), view.guardianId(), r.name().trim(),
+				view.relationshipType(), view.primary(), view.status(), view.requestedVia(), view.verificationMethod(),
+				view.verifiedAt(), view.createdAt(), view.permissions(), view.custodyRestricted(), view.restrictionNote(),
+				(r.phone() != null && !r.phone().isBlank()) ? view.guardianPhone() : null,
+				(r.email() != null && !r.email().isBlank()) ? view.guardianEmail() : null, view.invitedName(),
+				view.contactMatchesInvitation(), view.decisionNote(), view.decidedAt());
 	}
 
 	// --- helpers --------------------------------------------------------------------------

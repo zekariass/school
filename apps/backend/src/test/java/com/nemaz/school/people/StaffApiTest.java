@@ -118,6 +118,36 @@ class StaffApiTest extends SchoolApiTestSupport {
 	}
 
 	@Test
+	void theAnswerToAnAddShowsOnlyWhatWasTypedWhetherOrNotTheAccountExisted() throws Exception {
+		Persona existing = this.personas.newUser("Real Account Name");
+		String phone = this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class, existing.userId());
+		this.jdbc.update("update users set email = ?, email_verified_at = now() where id = ?",
+				"hidden-" + Ids.newId() + "@example.com", existing.userId());
+		JsonNode found = post(staff(), this.admin, Map.of("phone", phone, "givenName", "Typed", "familyName", "Person",
+				"staffType", "TEACHER"), 201);
+		assertThat(found.get("displayName").asString()).isEqualTo("Typed Person");
+		assertThat(found.has("avatar") && !found.get("avatar").isNull()).isFalse();
+		assertThat(found.has("maskedEmail") && !found.get("maskedEmail").isNull()).isFalse();
+		assertThat(found.toString()).doesNotContain("Real Account Name").doesNotContain("hidden-");
+		// a new account answers in the same shape
+		JsonNode created = post(staff(), this.admin, Map.of("phone", Personas.newPhone(), "givenName", "Typed", "familyName", "Person",
+				"staffType", "TEACHER"), 201);
+		assertThat(created.get("displayName").asString()).isEqualTo("Typed Person");
+		assertThat(created.has("maskedEmail") && !created.get("maskedEmail").isNull()).isFalse();
+	}
+
+	@Test
+	void aLockedAccountAnswersLikeAnyOtherExistingAccount() throws Exception {
+		UUID locked = this.personas.createUser("Locked Person", "LOCKED");
+		String phone = this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class, locked);
+		JsonNode answer = post(staff(), this.admin, Map.of("phone", phone, "givenName", "Typed", "staffType", "TEACHER"), 201);
+		assertThat(answer.get("displayName").asString()).isEqualTo("Typed");
+		assertThat(answer.toString()).doesNotContain("Locked Person").doesNotContain("not_active");
+		// the account stays locked: adding it to a school never signs it in
+		assertThat(this.jdbc.queryForObject("select status from users where id = ?", String.class, locked)).isEqualTo("LOCKED");
+	}
+
+	@Test
 	void addingTheSamePersonTwiceIsAConflictAndNeverCreatesADuplicateUser() throws Exception {
 		String phone = Personas.newPhone();
 		post(staff(), this.admin, Map.of("phone", phone, "givenName", "Once", "staffType", "TEACHER"), 201);

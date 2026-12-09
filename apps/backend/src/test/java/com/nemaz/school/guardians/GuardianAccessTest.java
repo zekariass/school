@@ -214,6 +214,27 @@ class GuardianAccessTest extends GuardianTestSupport {
 	}
 
 	@Test
+	void theAnswerToALinkShowsOnlyWhatWasTypedAndALockedAccountAnswersLikeAnyOther() throws Exception {
+		Setup s = setup("Typed link school");
+		String url = school(s.schoolId()) + "/students/" + s.studentId() + "/guardians";
+		Persona existing = this.personas.newUser("Real Guardian Account");
+		String phone = this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class, existing.userId());
+		this.jdbc.update("update users set email = ?, email_verified_at = now() where id = ?", "hidden-guardian@example.com",
+				existing.userId());
+		JsonNode found = post(url, s.admin(), Map.of("phone", phone, "name", "Typed Name", "relationshipType", "MOTHER"), 201);
+		assertThat(found.get("guardianName").asString()).isEqualTo("Typed Name");
+		assertThat(found.toString()).doesNotContain("Real Guardian Account").doesNotContain("hidden-guardian");
+		assertThat(found.has("guardianEmail") && !found.get("guardianEmail").isNull()).isFalse();
+		// an account that is locked is not told apart: the same answer, and it stays locked
+		UUID locked = this.personas.createUser("Locked Guardian", "LOCKED");
+		String lockedPhone = this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class, locked);
+		JsonNode answer = post(url, s.admin(), Map.of("phone", lockedPhone, "name", "Typed Two", "relationshipType", "FATHER"), 201);
+		assertThat(answer.get("guardianName").asString()).isEqualTo("Typed Two");
+		assertThat(answer.toString()).doesNotContain("Locked Guardian");
+		assertThat(this.jdbc.queryForObject("select status from users where id = ?", String.class, locked)).isEqualTo("LOCKED");
+	}
+
+	@Test
 	void guardiansSeeTheirChildrensAvatarsOnly() throws Exception {
 		Setup s = setup("Avatar school");
 		UUID adult = this.personas.newUser("avatar-parent").userId();
