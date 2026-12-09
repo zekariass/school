@@ -27,6 +27,9 @@ class QuizEngineTest extends QuizTestSupport {
 	@Autowired
 	QuizMaintenance maintenance;
 
+	@Autowired
+	javax.sql.DataSource dataSource;
+
 	@Test
 	void aQuizGoesFromDraftToPublishedMarksAndTheReleasedReview() throws Exception {
 		G g = g("quiz-life");
@@ -464,6 +467,34 @@ class QuizEngineTest extends QuizTestSupport {
 		assertThat(failure(HttpMethod.POST, other.base() + "/quizzes/" + quiz + "/attempts", other.studentA1(), map("clientOpId", UUID.randomUUID()), 404)).isEqualTo("quiz.not_found");
 		assertThat(failure(HttpMethod.GET, quizzes(other, other.class1A()) + "/" + quiz, other.lead(), null, 404)).isEqualTo("quiz.not_found");
 		assertThat(failure(HttpMethod.GET, mine(g), other.studentA1(), null, 400)).as("a student of another school").isEqualTo("grading.student_required");
+	}
+
+	@Test
+	void aQuizOfAnotherSchoolIsNeverLockedByAGraderOfThisOne() throws Exception {
+		G g = g("quiz-lock-scope");
+		UUID quiz = createQuiz(g, g.lead());
+		G other = g("quiz-lock-scope-2");
+		java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newSingleThreadExecutor();
+		try (java.sql.Connection holder = this.dataSource.getConnection()) {
+			// somebody holds the quiz row for update ...
+			holder.setAutoCommit(false);
+			try (java.sql.PreparedStatement lock = holder.prepareStatement("select id from quizzes where id = ? for update")) {
+				lock.setObject(1, quiz);
+				lock.executeQuery().close();
+			}
+			// ... a grader of another school asking for it is told it does not exist at once, without waiting for the row
+			java.util.concurrent.Future<String> answer = executor.submit(() -> failure(HttpMethod.PUT, quizzes(other, other.class1A()) + "/" + quiz + "/questions",
+					other.lead(), map("questions", questions()), 404));
+			try {
+				assertThat(answer.get(10, java.util.concurrent.TimeUnit.SECONDS)).isEqualTo("quiz.not_found");
+			}
+			finally {
+				holder.rollback();
+			}
+		}
+		finally {
+			executor.shutdown();
+		}
 	}
 
 }
