@@ -1,7 +1,8 @@
 "use client";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { ChevronRightIcon, PlusIcon, SearchIcon, UserPlusIcon, UsersIcon } from "lucide-react";
+import { ChevronRightIcon, PlusIcon, SearchIcon, ShieldCheckIcon, UserPlusIcon, UsersIcon } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormField } from "@/components/console/form-field";
@@ -60,10 +61,18 @@ export function TeachersView() {
           title={t("title")}
           description={t("subtitle")}
           actions={
-            <Button onClick={() => setAdding(true)}>
-              <PlusIcon className="size-4" aria-hidden />
-              {t("add")}
-            </Button>
+            <>
+              <Button asChild variant="outline">
+                <Link href={`/s/${encodeURIComponent(school.slug)}/settings/safeguarding-leads`}>
+                  <ShieldCheckIcon className="size-4" aria-hidden />
+                  {t("leadsLink")}
+                </Link>
+              </Button>
+              <Button onClick={() => setAdding(true)}>
+                <PlusIcon className="size-4" aria-hidden />
+                {t("add")}
+              </Button>
+            </>
           }
         />
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderOpenIcon, GraduationCapIcon, ChartNoAxesColumnIcon, ClipboardCheckIcon, HashIcon, ImagesIcon, MegaphoneIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, TrophyIcon, CalendarDaysIcon, NotebookPenIcon, ClipboardListIcon, FileBadgeIcon } from "lucide-react";
+import { FolderOpenIcon, GraduationCapIcon, ShieldCheckIcon, ChartNoAxesColumnIcon, ClipboardCheckIcon, HashIcon, ImagesIcon, MegaphoneIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, TrophyIcon, CalendarDaysIcon, NotebookPenIcon, ClipboardListIcon, FileBadgeIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -205,6 +205,14 @@ export function SchoolSettingsView() {
                   <Link href={`/s/${encodeURIComponent(school.slug)}/settings/student-numbers`}>
                     <HashIcon className="size-4" aria-hidden />
                     {t("studentNumbersLink")}
+                  </Link>
+                </Button>
+              ) : null}
+              {permissions.has(SP.staff) ? (
+                <Button asChild variant="outline">
+                  <Link href={`/s/${encodeURIComponent(school.slug)}/settings/safeguarding-leads`}>
+                    <ShieldCheckIcon className="size-4" aria-hidden />
+                    {t("leadsLink")}
                   </Link>
                 </Button>
               ) : null}
