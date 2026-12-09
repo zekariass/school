@@ -4466,7 +4466,9 @@
           "column": "Column",
           "code": "Code",
           "message": "Problem",
-          "moreProblems": "{count, plural, one {One more problem is not listed.} other {# more problems are not listed.}}"
+          "moreProblems": "{count, plural, one {One more problem is not listed.} other {# more problems are not listed.}}",
+          "createdDone": "Created",
+          "updatedDone": "Updated"
         },
         "history": {
           "title": "Earlier imports",
@@ -12776,7 +12778,7 @@
         "assessment": "Assessment mark",
         "periodScore": "Period score",
         "proposed": "New value: {score}",
-        "changed": "From {from} to {to}",
+        "changed": "Changed from {from} to {to}",
         "requestedAt": "Proposed {when}",
         "ownRequest": "Somebody else has to decide your proposal.",
         "status": {
@@ -13315,7 +13317,7 @@
         "subject": "Subject",
         "any": "Any",
         "pickVersionFirst": "Choose a version to narrow by subject.",
-        "level": "Level",
+        "level": "Grade level",
         "tabsLabel": "Find objectives",
         "tabs": {
           "search": "Search",
@@ -13348,7 +13350,7 @@
         "denied": "You cannot record this level.",
         "failed": "The level could not be recorded.",
         "objectiveRequired": "Choose an objective.",
-        "level": "Level",
+        "level": "Mastery level",
         "chooseLevel": "Choose a level",
         "levelRequired": "Choose a level.",
         "note": "Why this level (optional)",

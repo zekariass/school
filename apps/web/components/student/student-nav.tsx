@@ -59,7 +59,7 @@ export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: st
   const shown: Partial<Record<TabKey, boolean>> = { assignments: assignmentsOn, timetable: timetableOn, grades: gradesOn, progress: progressOn, documents: documentsOn, library: libraryOn, quizzes: quizzesOn, exams: examsOn, idcard: hasCard };
   return (
     <nav aria-label={t("primary")}>
-      <ul className="flex flex-nowrap gap-1">
+      <ul className="flex flex-nowrap gap-1 xl:flex-wrap xl:py-1">
         {TABS.filter((tab) => shown[tab.key] !== false).map((tab) => {
           const active = tab.key === "home" ? pathname === "/student-app" || pathname === "/points" : pathname.startsWith(tab.href);
           return (
