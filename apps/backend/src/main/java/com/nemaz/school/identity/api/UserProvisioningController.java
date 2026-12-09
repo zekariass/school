@@ -33,7 +33,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Minimal user provisioning for administrators. Users are global identities; what a user may
  * do is decided by role assignments, which are scope-checked on their own. Holding
- * {@code platform.roles.manage} at any scope is therefore enough to create or find a user.
+ * {@code platform.roles.manage} at any scope is enough to create a user; finding one (by phone, e-mail or id) is limited to
+ * the people inside the caller's own scope, except for platform administrators.
  */
 @RestController
 @RequestMapping("/api/v1/platform/users")
@@ -63,8 +64,9 @@ public class UserProvisioningController {
 	@PostMapping("/lookup")
 	@PreAuthorize(CAN_MANAGE_ROLES)
 	@Operation(operationId = "lookupUser", summary = """
-			Find a user by an exact phone or email (no listing or search); 404 when there is none. The phone or email travels \
-			in the body, never in the URL; never cached (Cache-Control: no-store)""")
+			Find a user by an exact phone or email (no listing or search); 404 when there is none or, for an administrator \
+			below the platform, when the person holds no role or membership inside the administrator's scope. The phone or \
+			email travels in the body, never in the URL; never cached (Cache-Control: no-store)""")
 	public ResponseEntity<UserMatchResponse> lookup(@Valid @RequestBody UserLookupRequest r) {
 		UserMatchResponse match = UserMatchResponse.from(this.service.lookup(CurrentUser.require(), r.phone(), r.email(),
 				r.country()));
@@ -73,9 +75,11 @@ public class UserProvisioningController {
 
 	@GetMapping("/{id}")
 	@PreAuthorize(CAN_MANAGE_ROLES)
-	@Operation(operationId = "getUser", summary = "A user's display name and masked destination, by id")
+	@Operation(operationId = "getUser", summary = """
+			A user's display name and masked destination, by id; 404 for a user outside the caller's scope (platform \
+			administrators see everybody)""")
 	public UserMatchResponse get(@PathVariable UUID id) {
-		return UserMatchResponse.from(this.service.get(id));
+		return UserMatchResponse.from(this.service.get(CurrentUser.require(), id));
 	}
 
 	public record CreateUserRequest(@Size(max = 32, message = "validation.tooLong") String phone,

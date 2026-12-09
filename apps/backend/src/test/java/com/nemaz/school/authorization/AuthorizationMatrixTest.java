@@ -291,10 +291,20 @@ class AuthorizationMatrixTest {
 		cases.add(new Case("POST user lookup", HttpMethod.POST, (f) -> PLATFORM + "/users/lookup",
 				(f) -> Map.of("phone", this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class,
 						this.personas.get(PLAIN_USER).userId())),
-				allow(200, roleManagers)));
+				merge(allow(200, PLATFORM_ADMIN), allow(404, COUNTRY_ADMIN_ET, COUNTRY_ADMIN_KE, ORG_ADMIN))));
+		// below the platform a person is found only inside the caller's own scope: the administrator of school A is in the
+		// organization and in ET, not in KE
+		cases.add(new Case("POST user lookup (a person of school A)", HttpMethod.POST, (f) -> PLATFORM + "/users/lookup",
+				(f) -> Map.of("phone", this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class,
+						this.personas.get(SCHOOL_ADMIN_A).userId())),
+				merge(allow(200, PLATFORM_ADMIN, COUNTRY_ADMIN_ET, ORG_ADMIN), allow(404, COUNTRY_ADMIN_KE))));
 
 		cases.add(new Case("GET user by id", HttpMethod.GET,
-				(f) -> PLATFORM + "/users/" + this.personas.get(PLAIN_USER).userId(), null, allow(200, roleManagers)));
+				(f) -> PLATFORM + "/users/" + this.personas.get(PLAIN_USER).userId(), null,
+				merge(allow(200, PLATFORM_ADMIN), allow(404, COUNTRY_ADMIN_ET, COUNTRY_ADMIN_KE, ORG_ADMIN))));
+		cases.add(new Case("GET user by id (a person of school A)", HttpMethod.GET,
+				(f) -> PLATFORM + "/users/" + this.personas.get(SCHOOL_ADMIN_A).userId(), null,
+				merge(allow(200, PLATFORM_ADMIN, COUNTRY_ADMIN_ET, ORG_ADMIN), allow(404, COUNTRY_ADMIN_KE))));
 
 		// --- school by slug: school.read on the school; everyone else gets 404, as for an unknown slug
 		cases.add(new Case("GET school A by slug", HttpMethod.GET,

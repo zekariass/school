@@ -2,6 +2,7 @@ package com.nemaz.school.identity.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -9,13 +10,17 @@ import com.nemaz.school.audit.AuditEntry;
 import com.nemaz.school.audit.AuditLog;
 import com.nemaz.school.audit.AuditOutcome;
 import com.nemaz.school.common.error.ApiException;
+import com.nemaz.school.common.security.AccessControl;
+import com.nemaz.school.common.security.AccessibleScopes;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Masking;
+import com.nemaz.school.common.security.Permissions;
 import com.nemaz.school.identity.domain.User;
 import com.nemaz.school.identity.infrastructure.UserRepository;
 import com.nemaz.school.reference.ReferenceData;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +29,10 @@ import org.springframework.transaction.annotation.Transactional;
  * an ACTIVE STANDARD account whose phone or email counts as verified (the administrator
  * vouches for it) so the person can sign in with a one-time code, and finds a user by an
  * exact phone or email, for assigning roles. There is deliberately no listing or search.
+ * <p>
+ * A lookup (by phone, email or id) answers about anybody for a platform administrator. For an administrator of a country or an
+ * organization it answers only about people who already hold a role or a school membership inside that scope; everybody else is
+ * {@code user.not_found}. Every lookup is rate limited and audited (ids only).
  */
 @Service
 @Transactional
@@ -41,9 +50,15 @@ public class UserProvisioningService {
 
 	private final PhoneInputs phones;
 
+	private final AccessControl access;
+
+	private final JdbcClient jdbc;
+
 	UserProvisioningService(UserRepository users, ReferenceData reference, AuthRateLimits limits, AuditLog audit,
-			Clock clock, PhoneInputs phones) {
+			Clock clock, PhoneInputs phones, AccessControl access, JdbcClient jdbc) {
 		this.phones = phones;
+		this.access = access;
+		this.jdbc = jdbc;
 		this.users = users;
 		this.reference = reference;
 		this.limits = limits;
@@ -98,7 +113,6 @@ public class UserProvisioningService {
 	}
 
 	/** An exact match on one phone or one email; {@code user.not_found} (404) otherwise. */
-	@Transactional(readOnly = true)
 	public UserMatch lookup(CurrentUser actor, String phone, String email, String country) {
 		boolean hasPhone = notBlank(phone);
 		boolean hasEmail = notBlank(email);
@@ -116,7 +130,10 @@ public class UserProvisioningService {
 			String normalized = Emails.normalize(email).orElseThrow(() -> ApiException.badRequest("user.invalid_email"));
 			found = this.users.findByEmail(normalized);
 		}
-		User user = found.filter((u) -> u.getDeletedAt() == null).orElseThrow(() -> ApiException.notFound("user.not_found"));
+		User user = found.filter((u) -> u.getDeletedAt() == null)
+			.filter((u) -> inCallersScope(actor, u.getId()))
+			.orElseThrow(() -> ApiException.notFound("user.not_found"));
+		this.audit.record(AuditEntry.of("user.lookup", AuditOutcome.SUCCESS).target("user", user.getId()));
 		return new UserMatch(user.getId(), user.getDisplayName(),
 				byPhone ? Masking.phone(user.getPhoneE164()) : Masking.email(user.getEmail()), user.getStatus().name());
 	}
@@ -125,14 +142,51 @@ public class UserProvisioningService {
 	 * A user by id (ids are unguessable UUIDs), for listings that only hold ids such as role
 	 * assignments: display name and masked destination, never the full phone or email.
 	 */
-	@Transactional(readOnly = true)
-	public UserMatch get(UUID id) {
+	public UserMatch get(CurrentUser actor, UUID id) {
+		this.limits.userGet(actor.userId());
 		User user = this.users.findById(id)
 			.filter((u) -> u.getDeletedAt() == null)
+			.filter((u) -> inCallersScope(actor, u.getId()))
 			.orElseThrow(() -> ApiException.notFound("user.not_found"));
+		this.audit.record(AuditEntry.of("user.lookup", AuditOutcome.SUCCESS).target("user", user.getId()));
 		String destination = (user.getPhoneE164() != null) ? Masking.phone(user.getPhoneE164())
 				: Masking.email(user.getEmail());
 		return new UserMatch(user.getId(), user.getDisplayName(), destination, user.getStatus().name());
+	}
+
+	private static final UUID NO_ID = new UUID(0, 0);
+
+	/**
+	 * A platform administrator sees everybody. Any other holder of {@code platform.roles.manage} sees a person only when they
+	 * hold an active role, or a staff or student membership, inside the scopes the permission covers for the caller.
+	 */
+	private boolean inCallersScope(CurrentUser actor, UUID userId) {
+		AccessibleScopes scopes = this.access.accessible(actor, Permissions.PLATFORM_ROLES_MANAGE);
+		if (scopes.platform()) {
+			return true;
+		}
+		if (scopes.isEmpty()) {
+			return false;
+		}
+		return this.jdbc.sql("""
+				with scoped as (
+				  select id, organization_id from schools
+				  where country_code in (:countries) or organization_id in (:orgs) or id in (:schools))
+				select exists (
+				  select 1 from role_assignments ra
+				  where ra.user_id = :u and ra.status = 'ACTIVE'
+				    and (ra.school_id in (select id from scoped)
+				         or ra.organization_id in (:orgs)
+				         or ra.organization_id in (select organization_id from scoped where organization_id is not null)
+				         or ra.country_code in (:countries)))
+				  or exists (select 1 from school_staff m where m.user_id = :u and m.school_id in (select id from scoped))
+				  or exists (select 1 from school_students m where m.student_id = :u and m.school_id in (select id from scoped))""")
+			.param("u", userId)
+			.param("countries", scopes.countryCodes().isEmpty() ? List.of("--") : List.copyOf(scopes.countryCodes()))
+			.param("orgs", scopes.organizationIds().isEmpty() ? List.of(NO_ID) : List.copyOf(scopes.organizationIds()))
+			.param("schools", scopes.schoolIds().isEmpty() ? List.of(NO_ID) : List.copyOf(scopes.schoolIds()))
+			.query(Boolean.class)
+			.single();
 	}
 
 	private static boolean notBlank(String value) {

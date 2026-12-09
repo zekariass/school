@@ -63,6 +63,11 @@ public class AuthRateLimits {
 		this.limiter.consume("user-lookup-actor", actorId.toString(), 30, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
 	}
 
+	/** 300 per administrator per 15 minutes: a user by id is read to name the people of a listing, so more than a lookup. */
+	void userGet(java.util.UUID actorId) {
+		this.limiter.consume("user-get-actor", actorId.toString(), 300, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
+	}
+
 	/**
 	 * Student login codes. Failures are what count (a classroom signs in from one address): refused once 20
 	 * failures from one client address or 10 for one code prefix fell in 15 minutes, and 300 attempts of any
