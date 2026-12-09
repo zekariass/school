@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.nemaz.school.IntegrationTest;
+import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.support.Persona;
 
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,34 @@ class PortfolioListsTest extends PortfolioTestSupport {
 		}
 		assertThat(statusOf(HttpMethod.GET, url, p.admin(), null)).isEqualTo(200);
 		assertThat(statusOf(HttpMethod.GET, url, null, null)).isEqualTo(401);
+	}
+
+	/**
+	 * Multi-school: a student of another school is "not found" under this school's path, also for a reviewer and for a teacher who
+	 * teaches that student at the other school (the answer used to be an empty 200, which told a known id from an unknown one).
+	 */
+	@Test
+	void aStudentOfAnotherSchoolIsNotFoundHereEvenForAReviewerAndForATeacherWhoTeachesThemThere() throws Exception {
+		Pf p = pf("lst-ms");
+		setting(p.schoolId(), "portfolio.full.enabled", true);
+		UUID classB = this.jdbc.queryForObject("select class_id from class_students where student_id = ?", UUID.class,
+				p.studentB().userId());
+		// the lead teacher of school A also teaches in school B (the same account, a second school membership)
+		this.jdbc.update("""
+				insert into school_staff (id, school_id, user_id, staff_type, status, started_on)
+				values (?, ?, ?, 'TEACHER', 'ACTIVE', current_date)""", Ids.newId(), p.schoolB(), p.leadId());
+		this.personas.addTeacherToClass(p.schoolB(), classB, p.leadId(), "LEAD", null);
+		for (String path : List.of("/portfolio", "/portfolio/collections")) {
+			String foreign = p.api() + "/students/" + p.studentB().userId() + path;
+			assertThat(statusOf(HttpMethod.GET, foreign, p.lead(), null)).as("lead " + path).isEqualTo(404);
+			assertThat(statusOf(HttpMethod.GET, foreign, p.admin(), null)).as("administrator " + path).isEqualTo(404);
+			// the same answer as for an id that exists nowhere
+			assertThat(statusOf(HttpMethod.GET, p.api() + "/students/" + UUID.randomUUID() + path, p.admin(), null)).as("unknown " + path)
+				.isEqualTo(404);
+		}
+		// in the student's own school the same teacher reads the portfolio
+		assertThat(statusOf(HttpMethod.GET, "/api/v1/schools/" + p.schoolB() + "/students/" + p.studentB().userId() + "/portfolio", p.lead(),
+				null)).isEqualTo(200);
 	}
 
 	@Test
