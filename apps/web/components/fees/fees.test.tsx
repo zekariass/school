@@ -4,15 +4,12 @@ import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { SchoolProvider } from "@/components/school/school-context";
-import { ApiRequestError } from "@/lib/api-error";
 import { fk, type Invoice, type InvoiceSummary, type Run } from "@/lib/fees/queries";
-import { sk } from "@/lib/school/queries";
 import { FamilyFees, FamilyInvoice } from "./family-fees";
 import { FeesShell } from "./fees-shell";
 import { InvoiceDetail } from "./invoice-detail";
 import { InvoicesView } from "./invoices-view";
 import { RunDetail } from "./run-detail";
-import { StudentSelect } from "./student-select";
 
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
@@ -140,20 +137,16 @@ describe("the invoice list", () => {
     expect(html).toContain("No invoices yet");
   });
 
-  it("leaves the student filter out, with no refusal on the page, for finance staff who may not list students", () => {
-    const key = sk.studentList(SCHOOL.id, { picker: true, anyStatus: false, q: "" });
-    const refusal = new ApiRequestError(403, { code: "student.access_denied", detail: "You are not allowed to do this for this student." } as never);
-    const build = (c: QueryClient) => {
-      c.setQueryData(fk.invoices(SCHOOL.id, {}), page([]));
-      c.getQueryCache()
-        .build(c, { queryKey: key })
-        .setState({ status: "error", error: refusal, errorUpdateCount: 1, errorUpdatedAt: 1 });
-    };
-    const filter = render(<InvoicesView />, { seed: build });
-    expect(filter).not.toContain("You are not allowed to do this for this student.");
-    expect(filter).not.toContain('type="search"');
-    const form = render(<StudentSelect label="Student" value={null} onChange={() => undefined} />, { seed: build });
-    expect(form).toContain("Your role cannot search students by name.");
+  it("offers the student filter to finance staff through the fee picker, never through the school's student list", () => {
+    const html = render(<InvoicesView />, {
+      seed: (c) => {
+        c.setQueryData(fk.invoices(SCHOOL.id, {}), page([]));
+        c.setQueryData(fk.students(SCHOOL.id, { picker: true, anyStatus: true, q: "" }), [{ id: "s1", name: "Abel Kebede", detail: "5A" }]);
+      },
+    });
+    expect(html).toContain('type="search"');
+    expect(html).toContain("Abel Kebede");
+    expect(html).not.toContain("Your role cannot search students by name.");
   });
 });
 

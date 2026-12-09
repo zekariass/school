@@ -208,7 +208,7 @@ function DiscountDialog({ onClose }: { onClose: () => void }) {
       onSubmit={submit}
       onClose={onClose}
     >
-      <StudentSelect label={t("fields.student")} value={student} onChange={setStudent} error={message("studentId")} />
+      <StudentSelect label={t("fields.student")} value={student} onChange={setStudent} error={message("studentId")} from="fees" />
       <SelectField
         label={t("fields.type")}
         value={form.type}

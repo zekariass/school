@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 951 |
-| Endpoints with at least one matrix case | 940 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 952 |
+| Endpoints with at least one matrix case | 941 |
 | Endpoints outside the matrix on the justified allow-list | 11 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 28 |
-| Matrix cases | 1020 (938 in the main suite, 82 in the moderation and safeguarding suite) |
+| Matrix cases | 1021 (939 in the main suite, 82 in the moderation and safeguarding suite) |
 | Personas | 29 (22 fixture personas, 7 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -481,7 +481,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### fees
 
-92 of 92 endpoints have a matrix case; 94 cases.
+93 of 93 endpoints have a matrix case; 95 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -577,6 +577,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `PATCH /api/v1/schools/{schoolId}/fees/structures/{structureId}` | PATCH a fee structure | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/fees/structures/{structureId}/activate` | POST activate a fee structure | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/schools/{schoolId}/fees/structures/{structureId}/archive` | POST archive a fee structure | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/schools/{schoolId}/fees/student-search` | GET fee student search (the fee desk's student picker) | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/fees/students/{studentId}/credit` | GET the fee credit of a student | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/schools/{schoolId}/fees/students/{studentId}/statement` | GET the fee statement of a student | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`<br>**404**: all others<br>anonymous **401** |
 

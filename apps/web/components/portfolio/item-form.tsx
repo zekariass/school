@@ -363,6 +363,7 @@ function FormBody({
             ) : (
               <StudentTags
                 students={taggable}
+                loading={roster.isPending}
                 value={state.taggedStudentIds}
                 onChange={(ids) => setState(withStudents(state, ids))}
                 max={MAX_TAGS}

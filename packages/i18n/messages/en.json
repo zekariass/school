@@ -5616,7 +5616,8 @@
         "deactivateTitle": "Deactivate {name}?",
         "deactivateBody": "They stop teaching their classes and lose access as a teacher. Their history stays. Administrative roles are not removed.",
         "deactivateConfirm": "Deactivate"
-      }
+      },
+      "leadsLink": "Safeguarding leads"
     },
     "students": {
       "title": "Students",
@@ -6028,6 +6029,7 @@
         "poBox": "P.O. box",
         "fax": "Fax"
       },
+      "leadsLink": "Safeguarding leads",
       "modules": {
         "messaging": "Messages",
         "guardians": "Guardians",
@@ -6310,7 +6312,7 @@
             "unchanged": "{count, plural, one {# row changes nothing} other {# rows change nothing}}",
             "skipped": "{count, plural, one {# row is left out} other {# rows are left out}}"
           },
-          "contactsNote": "Parent contacts in the file are saved for a later invitation. Nobody is invited and no account is made.",
+          "contactsNote": "Parent contacts in the file are read but not used yet: nobody is invited, nothing is sent and no account is made. Invite parents from the student's page.",
           "failed": "We couldn't start the import. Please try again.",
           "checkAgainHelp": "Check the file again before importing.",
           "cancel": "Cancel",
@@ -6377,8 +6379,8 @@
         "updated": "Updated",
         "unchanged": "No change",
         "skipped": "Left out",
-        "contacts": "{count, plural, one {# parent contact saved for invitation} other {# parent contacts saved for invitation}}",
-        "contactsNote": "Nobody is invited yet and no account was made.",
+        "contacts": "{count, plural, one {# parent contact was read from your file} other {# parent contacts were read from your file}}",
+        "contactsNote": "They are not used yet: nobody is invited, nothing is sent and no account was made. To connect a parent, invite them from the student's page.",
         "goTo": {
           "STUDENTS": "Go to students",
           "STAFF": "Go to teachers",
@@ -10177,8 +10179,7 @@
         "search": "Search by name",
         "loading": "Searching...",
         "failed": "Could not search the students.",
-        "none": "No student found.",
-        "refused": "Your role cannot search students by name. Open the student's invoice instead, or ask a school administrator."
+        "none": "No student found."
       },
       "invoices": {
         "filters": {
@@ -13470,7 +13471,8 @@
         "approve": "Approve",
         "refuse": "Refuse",
         "decided": "Your decision was saved.",
-        "decideFailed": "We could not save the decision."
+        "decideFailed": "We could not save the decision.",
+        "aboutNamed": "About {name} (account {id})"
       }
     },
     "quizzes": {
@@ -14430,6 +14432,40 @@
           "title": "Second signature on report cards",
           "description": "A report card is issued only after a second person approves it. A transcript always needs a second person."
         }
+      }
+    },
+    "leads": {
+      "title": "Safeguarding leads",
+      "subtitle": "The people who read safeguarding incidents at this school. A school needs at least one before it can switch on student messaging or student contributions.",
+      "add": "Designate a lead",
+      "listLabel": "Safeguarding leads",
+      "empty": "This school has no safeguarding lead yet. Designate an active member of staff (the principal may be one) so that student messaging and student contributions can be switched on.",
+      "since": "Lead since {date}",
+      "remove": "Remove",
+      "removed": "Safeguarding lead removed.",
+      "removeFailed": "We couldn't remove this lead.",
+      "loadFailed": "We couldn't load the safeguarding leads.",
+      "removeTitle": "Remove {name} as a safeguarding lead?",
+      "removeBody": "They will no longer be able to read this school's safeguarding incidents.",
+      "removeConfirm": "Remove lead",
+      "privacyNote": "Only safeguarding leads can read incidents. Designating and removing a lead is recorded in the audit log.",
+      "notice": {
+        "featuresWithoutLead": "Student messaging or student contributions are on, but this school has no safeguarding lead. Designate one now.",
+        "noLead": "This school has no safeguarding lead, so student messaging and student contributions cannot be switched on.",
+        "lastLead": "This is the only lead. It cannot be removed while student messaging or student contributions are on: designate another lead first."
+      },
+      "addDialog": {
+        "title": "Designate a safeguarding lead",
+        "description": "Choose an active member of staff. They will be able to read this school's safeguarding incidents.",
+        "search": "Search staff",
+        "person": "Staff member",
+        "placeholder": "Choose a person",
+        "loading": "Loading…",
+        "none": "No other active member of staff found.",
+        "choose": "Choose a person first.",
+        "submit": "Designate",
+        "done": "Safeguarding lead designated.",
+        "failed": "We couldn't designate this person."
       }
     }
   },

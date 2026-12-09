@@ -7985,6 +7985,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/fees/student-search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Students of the school by name or student number, for the fee screens (school.fees.read, .manage or .record at the school, or at a campus for that campus's students only). ACTIVE students unless includeFormer. Answers only id, display name, class names and campus name, ordered by name, paged by cursor. 429 fee.rate_limited, 403 fee.feature_disabled */
+        get: operations["searchFeeStudents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/fees/students/{studentId}/credit": {
         parameters: {
             query?: never;
@@ -15762,6 +15779,11 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageFeeStudentChoice: {
+            items: components["schemas"]["FeeStudentChoice"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageGradingAssessment: {
             items: components["schemas"]["GradingAssessment"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -17354,6 +17376,8 @@ export interface components {
             rejectedAt?: string;
             /** Format: uuid */
             rejectedBy?: string;
+            /** @description Display name of the member of staff who rejected it */
+            rejectedByName?: string;
             /** @enum {string} */
             rejectionCode?: "NOT_RECEIVED" | "WRONG_AMOUNT" | "WRONG_STUDENT" | "DUPLICATE" | "OTHER";
             singlePerson: boolean;
@@ -17368,6 +17392,8 @@ export interface components {
             verifiedAt?: string;
             /** Format: uuid */
             verifiedBy?: string;
+            /** @description Display name of the member of staff who verified it (like recordedByName; staff only) */
+            verifiedByName?: string;
             /** @enum {string} */
             voidMode?: "SECOND_PERSON" | "SINGLE_PERSON";
             /** @enum {string} */
@@ -17376,6 +17402,8 @@ export interface components {
             voidedAt?: string;
             /** Format: uuid */
             voidedBy?: string;
+            /** @description Display name of the member of staff who voided it */
+            voidedByName?: string;
         };
         /** @description Voids a verified manual payment and its receipt with a reason code */
         FeeManualPaymentVoidRequest: {
@@ -17609,6 +17637,16 @@ export interface components {
             name: string;
             /** @enum {string} */
             status: "DRAFT" | "ACTIVE" | "ARCHIVED";
+        };
+        /** @description A student found for the fee screens: id, display name, the names of the current classes and the campus name. Nothing else about the child */
+        FeeStudentChoice: {
+            /** @description Name of the student's campus; absent when none */
+            campusLabel?: string;
+            /** @description Names of the student's current classes, comma separated; absent when none */
+            classLabel?: string;
+            displayName: string;
+            /** Format: uuid */
+            id: string;
         };
         FeeStudentStatementReport: {
             /** Format: date */
@@ -22546,6 +22584,8 @@ export interface components {
             requestedBy: string;
             /** @enum {string} */
             status: "IN_REVIEW" | "IN_PROGRESS" | "READY" | "COMPLETED" | "REFUSED" | "CANCELLED" | "EXPIRED";
+            /** @description The subject's display name, only when the subject is a student or staff member (any status) of this school; absent otherwise. Never in audit rows, events or the platform view */
+            subjectName?: string;
             /** Format: uuid */
             subjectUserId: string;
             /** @enum {string} */
@@ -44869,6 +44909,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeeStructureView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    searchFeeStudents: {
+        parameters: {
+            query?: {
+                q?: string;
+                includeFormer?: boolean;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageFeeStudentChoice"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

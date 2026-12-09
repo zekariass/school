@@ -103,6 +103,7 @@ const api = () => getBrowserApi();
 export const fk = {
   all: (schoolId: string) => ["fees", schoolId] as const,
   availability: (schoolId: string) => ["fees", schoolId, "availability"] as const,
+  students: (schoolId: string, filters: object = {}) => ["fees", schoolId, "students", filters] as const,
   items: (schoolId: string, filters: object = {}) => ["fees", schoolId, "items", filters] as const,
   structures: (schoolId: string, filters: object = {}) => ["fees", schoolId, "structures", filters] as const,
   plans: (schoolId: string, filters: object = {}) => ["fees", schoolId, "plans", filters] as const,
@@ -164,6 +165,17 @@ export async function fetchFeesAvailable(schoolId: string): Promise<boolean> {
 export function isFeatureDisabled(error: unknown): boolean {
   return error instanceof ApiRequestError && error.problem?.code === "fee.feature_disabled";
 }
+
+/**
+ * The fee desk's student picker (`school.fees.read`, `.manage` or `.record`): bursars and finance managers may not list the school's
+ * students, so the fee screens search here. The answer is an id, the name, the class names and the campus name, nothing else.
+ */
+export const fetchFeeStudents = async (schoolId: string, filters: { q?: string; includeFormer?: boolean }, cursor?: string, limit = 20) =>
+  unwrap(
+    await api().GET("/api/v1/schools/{schoolId}/fees/student-search", {
+      params: { ...path(schoolId), query: { q: filters.q || undefined, includeFormer: filters.includeFormer || undefined, cursor, limit } },
+    }),
+  );
 
 export const fetchItems = async (schoolId: string, filters: { active?: boolean }, cursor?: string, limit = FEES_PAGE) =>
   unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/items", { params: { ...path(schoolId), query: { ...filters, cursor, limit } } }));

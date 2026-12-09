@@ -2251,6 +2251,12 @@ class AuthorizationMatrixTest {
 		cases.add(school("PATCH a payment plan", HttpMethod.PATCH, (f) -> base.apply(f) + "/payment-plans/" + feePlan(f), (f) -> Map.of("active", false), 200,
 				fee, visible));
 
+		// --- the picker of the fee screens: school.fees.read, .manage or .record; the answer is id, name, classes and campus only
+		cases.add(school("GET fee student search (the fee desk's student picker)", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return base.apply(f) + "/student-search?q=a";
+		}, null, 200, fee, visible));
+
 		// --- assignments and discounts
 		cases.add(school("GET fee assignments", HttpMethod.GET, (f) -> {
 			ensureFees(f);

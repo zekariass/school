@@ -8,18 +8,30 @@ import { FormField } from "@/components/console/form-field";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { errorMessage, hasProblemCode } from "@/lib/console/errors";
-import { fetchStudents, sk, type StudentView } from "@/lib/school/queries";
+import { errorMessage } from "@/lib/console/errors";
+import { FEES_GC_MS, fetchFeeStudents, fk } from "@/lib/fees/queries";
+import { fetchStudents, sk } from "@/lib/school/queries";
 import { useDebounced } from "@/lib/school/use-debounced";
 
-/** One student of the school, found by name. The chosen student is shown as a chip with a button to change. */
+interface Found {
+  id: string;
+  name: string;
+  /** Classes and campus, to tell two students of the same name apart. */
+  detail?: string;
+}
+
+/**
+ * One student of the school, found by name. The chosen student is shown as a chip with a button to change.
+ * `from="fees"` searches through the fee desk's own picker (`school.fees.read|manage|record`, which a bursar or finance manager holds;
+ * they may not list the school's students); the default is the school's student list (`school.students.manage` or a teacher).
+ */
 export function StudentSelect({
   label,
   value,
   onChange,
   error,
   anyStatus = false,
-  hideWhenRefused = false,
+  from = "school",
 }: {
   label: string;
   value: { id: string; name: string } | null;
@@ -27,23 +39,30 @@ export function StudentSelect({
   error?: string | null;
   /** Also finds students who left or graduated (documents are issued to them too). */
   anyStatus?: boolean;
-  /** For a filter: render nothing for a person who may not list students, instead of saying so. */
-  hideWhenRefused?: boolean;
+  from?: "school" | "fees";
 }) {
   const t = useTranslations("school.fees.studentSelect");
   const { school } = useSchool();
   const [search, setSearch] = useState("");
   const q = useDebounced(search.trim());
   const results = useQuery({
-    queryKey: sk.studentList(school.id, { picker: true, anyStatus, q }),
-    queryFn: () => fetchStudents(school.id, { status: anyStatus ? undefined : "ACTIVE", q }, undefined, 20),
+    gcTime: from === "fees" ? FEES_GC_MS : undefined,
+    queryKey:
+      from === "fees"
+        ? fk.students(school.id, { picker: true, anyStatus, q })
+        : sk.studentList(school.id, { picker: true, anyStatus, q }),
+    queryFn: async (): Promise<Found[]> => {
+      if (from === "fees") {
+        const page = await fetchFeeStudents(school.id, { q, includeFormer: anyStatus });
+        return page.items.map((s) => ({ id: s.id, name: s.displayName, detail: [s.classLabel, s.campusLabel].filter(Boolean).join(" · ") }));
+      }
+      const page = await fetchStudents(school.id, { status: anyStatus ? undefined : "ACTIVE", q }, undefined, 20);
+      return page.items.map((s) => ({ id: s.id, name: s.displayName }));
+    },
     staleTime: 30_000,
     enabled: value === null,
-    retry: false,
   });
-  // Bursars and finance managers may not list the school's students (they reach one through an invoice).
-  const refused = hasProblemCode(results.error, "student.access_denied");
-  const items: StudentView[] = results.data?.items ?? [];
+  const items: Found[] = results.data ?? [];
 
   if (value) {
     return (
@@ -55,23 +74,6 @@ export function StudentSelect({
             <XIcon className="size-4" aria-hidden />
           </Button>
         </div>
-        {error ? (
-          <p role="alert" className="text-sm font-medium text-destructive">
-            {error}
-          </p>
-        ) : null}
-      </div>
-    );
-  }
-
-  if (refused) {
-    if (hideWhenRefused) return null;
-    return (
-      <div className="flex flex-col gap-1.5">
-        <span className="text-sm leading-none font-medium">{label}</span>
-        <p role="status" className="rounded-xl border bg-muted/50 p-3 text-sm text-muted-foreground">
-          {t("refused")}
-        </p>
         {error ? (
           <p role="alert" className="text-sm font-medium text-destructive">
             {error}
@@ -110,10 +112,11 @@ export function StudentSelect({
               <li key={student.id}>
                 <button
                   type="button"
-                  onClick={() => onChange({ id: student.id, name: student.displayName })}
+                  onClick={() => onChange({ id: student.id, name: student.name })}
                   className="flex min-h-11 w-full items-center gap-3 px-3 text-start text-sm font-medium outline-none hover:bg-muted focus-visible:bg-muted"
                 >
-                  <span className="min-w-0 truncate">{student.displayName}</span>
+                  <span className="min-w-0 truncate">{student.name}</span>
+                  {student.detail ? <span className="ms-auto min-w-0 truncate text-xs font-normal text-muted-foreground">{student.detail}</span> : null}
                 </button>
               </li>
             ))}
