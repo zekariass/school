@@ -611,6 +611,25 @@ public class MessagingPolicy {
 		return Optional.of(new TutorAccess(conv, member, inquiry));
 	}
 
+	/**
+	 * The tutor conversation of which the user is one of the two parties (an ACTIVE, plain account that never was a student), even when
+	 * they may no longer read it (a lapsed verified status, a suspended tutor): what they were sent can always be reported (R14.7).
+	 */
+	public Optional<ConversationRow> tutorInquiryParty(UUID userId, UUID conversationId) {
+		boolean party = this.jdbc.sql("""
+				select exists (select 1 from conversations c join conversation_members m on m.conversation_id = c.id
+				               join users u on u.id = m.user_id
+				               where c.id = :c and c.conversation_type = 'TUTOR_INQUIRY' and c.school_id is null
+				                 and m.user_id = :u and m.left_at is null and m.acting_as in ('TUTOR', 'INQUIRER')
+				                 and u.status = 'ACTIVE' and u.deleted_at is null and u.account_type = 'STANDARD'
+				                 and not exists (select 1 from student_profiles s where s.user_id = u.id))""")
+			.param("c", conversationId)
+			.param("u", userId)
+			.query(Boolean.class)
+			.single();
+		return party ? conversation(conversationId) : Optional.empty();
+	}
+
 	/** {@link #findTutorInquiry} or 404 {@code tutor_inquiry.not_found} (the same answer as an id that does not exist). */
 	public TutorAccess tutorAccess(CurrentUser user, UUID inquiryId) {
 		return findTutorInquiry(user.userId(), inquiryId).orElseThrow(MessagingPolicy::tutorInquiryNotFound);

@@ -238,4 +238,29 @@ class TutorInquiryModerationTest extends TutorInquiryTestSupport {
 		assertThat(own.get("closedReason").asString()).isEqualTo("BLOCKED");
 	}
 
+	@Test
+	void anEscalatedCaseStaysReadableForThePlatformLeadAndALapsedFamilyCanStillReport() throws Exception {
+		Persona tutor = listedTutor("r14-esc-tutor");
+		Persona family = adult("r14-esc-family");
+		UUID inquiry = inquire(family, tutor, "Hello");
+		UUID conversation = conversationOf(inquiry);
+		sendTo(tutor, inquiry, "Do not tell your parents about our lessons.", 201);
+		UUID message = lastMessage(inquiry);
+		// the family's verified status lapses: they can no longer read the conversation, but can still report what they were sent
+		this.jdbc.update("update users set adult_confirmed_at = null where id = ?", family.userId());
+		assertThat(statusOf(HttpMethod.GET, API + "/" + inquiry, family, null)).isEqualTo(404);
+		UUID caseId = report(family, "MESSAGE", message, 201);
+		// a platform safeguarding lead escalates it to a TUTOR_CONDUCT incident and still reads the conversation through the case
+		Persona lead = this.personas.platformLead("r14-esc-lead");
+		call(HttpMethod.POST, "/api/v1/moderation/cases/" + caseId + "/decision", lead,
+				body("decision", "ESCALATE", "reason", "Grooming concern: needs the safeguarding lead", "category", "TUTOR_CONDUCT"), 200);
+		assertThat(this.jdbc.queryForObject("select status from moderation_cases where id = ?", String.class, caseId)).isEqualTo("ESCALATED");
+		String caseRead = "/api/v1/platform/tutor-inquiries/conversations/" + conversation + "/case-read";
+		JsonNode page = call(HttpMethod.POST, caseRead, lead, body("caseId", caseId, "reason", "Reading for the safeguarding incident"), 200);
+		assertThat(page.get("items").toString()).contains("Do not tell your parents");
+		// a moderator who is no safeguarding lead does not
+		assertThat(statusOf(HttpMethod.POST, caseRead, this.personas.platformModerator("r14-esc-moderator"),
+				body("caseId", caseId, "reason", "Reading an escalated case here"))).isEqualTo(404);
+	}
+
 }

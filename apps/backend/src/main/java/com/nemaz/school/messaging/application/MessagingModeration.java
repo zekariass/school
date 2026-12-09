@@ -100,13 +100,14 @@ class MessagingModeration implements ReportTarget, ModerationTarget {
 		}
 		// a message of a tutor conversation (R14.7): reportable by its two members while they may read it; no school, so the
 		// case goes to the platform queue
-		var tutorAccess = this.policy.findTutorInquiryOfConversation(reporter.userId(), facts.conversationId()).orElse(null);
-		if (tutorAccess != null) {
+		// a party keeps the right to report what they were sent even when they may no longer read the conversation
+		ConversationRow tutorConversation = this.policy.tutorInquiryParty(reporter.userId(), facts.conversationId()).orElse(null);
+		if (tutorConversation != null) {
 			boolean visible = this.jdbc.sql("select exists (select 1 from messages where id = :m and status in ('SENT', 'EDITED'))")
 				.param("m", id)
 				.query(Boolean.class)
 				.single();
-			return visible ? Optional.of(ref(tutorAccess.conversation(), id, facts.senderId())) : Optional.empty();
+			return visible ? Optional.of(ref(tutorConversation, id, facts.senderId())) : Optional.empty();
 		}
 		Access access = this.policy.find(reporter.userId(), facts.conversationId(), false).orElse(null);
 		if (access == null) {

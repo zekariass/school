@@ -132,8 +132,13 @@ class AutomatedFlagService implements AutomatedFlags, CaseBoundReads {
 		// never through the throwing CaseAccess.workable: an exception crossing a transactional bean would mark the caller's
 		// transaction rollback-only even when it is handled
 		CaseRow row = this.access.find(caseId);
-		if (row == null || !row.open() || !this.access.canWorkQueue(user, row) || this.access.conflicted(user.userId(), row)
+		if (row == null || !this.access.canWorkQueue(user, row) || this.access.conflicted(user.userId(), row)
 				|| !this.access.featureEnabled(row.schoolId())) {
+			return Optional.empty();
+		}
+		// an escalated case stays readable for the safeguarding leads who now hold its incident
+		boolean escalatedForLead = "ESCALATED".equals(row.status()) && this.access.isLead(user, row);
+		if (!row.open() && !escalatedForLead) {
 			return Optional.empty();
 		}
 		return Optional.of(new OpenCase(row.id(), row.targetType(), row.targetId(), row.schoolId(), row.queue()));
