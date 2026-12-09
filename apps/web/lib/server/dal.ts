@@ -8,6 +8,7 @@ import { SP, schoolAccess } from "@/lib/school/access";
 import { createServerApi } from "./api";
 import { getAccessToken, getRefreshToken } from "./session";
 import { offersLessonPlans } from "@/lib/lesson-plans/access";
+import { isWorkspaceMembership } from "@/lib/post-sign-in";
 
 export type Me = components["schemas"]["MeResponse"];
 export type SchoolSummary = components["schemas"]["SchoolSummary"];
@@ -111,7 +112,8 @@ export const getWorkspaceSchool = cache(async (slug: string): Promise<WorkspaceS
   const me = await requireSession();
   const access = schoolAccess(me, slug);
   if (access.permissions.has(SP.read)) return getSchoolBySlug(slug);
-  const membership = me.memberships.find((m) => m.schoolSlug === slug);
+  // Only a teacher or staff membership opens the workspace; a parent or a student of this school gets the same 404 as a stranger.
+  const membership = me.memberships.find((m) => m.schoolSlug === slug && isWorkspaceMembership(m.type));
   if (!membership) notFound();
   // `/me` sends the configuration of every membership's country next to the memberships.
   const country = me.countries.find((c) => c.code === membership.countryCode);
