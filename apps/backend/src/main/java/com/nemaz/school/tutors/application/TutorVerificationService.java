@@ -31,6 +31,7 @@ import com.nemaz.school.tutors.application.TutorModels.RequirementView;
 import com.nemaz.school.tutors.application.TutorModels.VerificationStatus;
 import com.nemaz.school.tutors.application.TutorModels.VerificationView;
 
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -128,7 +129,7 @@ public class TutorVerificationService {
 		if (shown.isEmpty()) {
 			shown = latestRequest(p.userId());
 		}
-		List<RequirementView> requirements = requirements(p.countryCode(), language(user), shown.map(Request::id).orElse(null));
+		List<RequirementView> requirements = requirements(p.countryCode(), language(), shown.map(Request::id).orElse(null));
 		boolean editable = p.verification() != VerificationStatus.SUSPENDED
 				&& !(shown.isPresent() && shown.get().status() == RequestStatus.PENDING_REVIEW);
 		boolean submittable = shown.isPresent() && (shown.get().status() == RequestStatus.DRAFT || shown.get().status() == RequestStatus.NEEDS_INFO)
@@ -169,8 +170,9 @@ public class TutorVerificationService {
 		return missing;
 	}
 
-	private static String language(CurrentUser user) {
-		return (user.locale() != null) ? user.locale().getLanguage().toLowerCase(Locale.ROOT) : "en";
+	/** The language of the request (the app's), like every other text of the server. */
+	private static String language() {
+		return LocaleContextHolder.getLocale().getLanguage().toLowerCase(Locale.ROOT);
 	}
 
 	// --- documents ---------------------------------------------------------------------------------

@@ -10,6 +10,7 @@ import tools.jackson.databind.JsonNode;
 
 import org.springframework.http.HttpMethod;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -44,6 +45,12 @@ class TutorVerificationTest extends TutorTestSupport {
 		assertThat(view.get("requirements").findValuesAsString("code")).containsExactly("NATIONAL_ID", "POLICE_CLEARANCE");
 		assertThat(view.get("requirements").get(0).get("mandatory").asBoolean()).isTrue();
 		assertThat(view.get("requirements").get(0).get("name").asString()).isEqualTo("National ID or passport");
+		// the names follow the language of the app that asks, not the account's stored preference
+		var amharic = this.mvc.perform(request(HttpMethod.GET, VERIFICATION).header("Accept-Language", "am").with(tutor.bearer()))
+			.andReturn()
+			.getResponse();
+		assertThat(this.json.readTree(amharic.getContentAsString()).get("requirements").get(0).get("name").asString())
+			.isEqualTo("ብሔራዊ መታወቂያ ወይም ፓስፖርት");
 		assertThat(view.get("canSubmit").asBoolean()).isFalse();
 		attach(tutor, "NATIONAL_ID", readyDocument(tutor), 200);
 		view = call(HttpMethod.GET, VERIFICATION, tutor, null, 200);
