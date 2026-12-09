@@ -10123,7 +10123,8 @@
         "search": "Search by name",
         "loading": "Searching...",
         "failed": "Could not search the students.",
-        "none": "No student found."
+        "none": "No student found.",
+        "refused": "Your role cannot search students by name. Open the student's invoice instead, or ask a school administrator."
       },
       "invoices": {
         "filters": {
