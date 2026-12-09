@@ -12062,7 +12062,16 @@
         "full": "A collection holds at most {max} resources.",
         "failed": "We couldn't add it. Please try again."
       },
-      "manageCategories": "Categories"
+      "manageCategories": "Categories",
+      "family": {
+        "title": "Library",
+        "subtitleStudent": "Books, notes and worksheets your school shares with you.",
+        "subtitleGuardian": "Books, notes and worksheets your children's schools share with families.",
+        "school": "School",
+        "back": "Back to the library",
+        "empty": "Nothing has been shared with you yet.",
+        "loadFailed": "We couldn't load your children's schools. Please try again."
+      }
     },
     "grading": {
       "tab": {

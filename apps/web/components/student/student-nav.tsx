@@ -1,12 +1,13 @@
 "use client";
 
-import { CalendarClockIcon, CalendarDaysIcon, ClipboardCheckIcon, FileClockIcon, GaugeIcon, GraduationCapIcon, FileBadgeIcon, HomeIcon, IdCardIcon, MessageCircleIcon, NotebookPenIcon, PaletteIcon, type LucideIcon } from "lucide-react";
+import { CalendarClockIcon, CalendarDaysIcon, ClipboardCheckIcon, FileClockIcon, GaugeIcon, GraduationCapIcon, FileBadgeIcon, HomeIcon, IdCardIcon, LibraryBigIcon, MessageCircleIcon, NotebookPenIcon, PaletteIcon, type LucideIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useAssignmentsAvailable } from "@/components/assignments/use-assignments";
 import { useProgressAvailable } from "@/components/curriculum/use-progress-available";
 import { useExamsAvailable } from "@/components/exams/student/use-exams";
 import { useResultsAvailable } from "@/components/grading/use-grading";
+import { useLibrarySchools } from "@/components/library/use-library";
 import { useUnreadCount } from "@/components/messaging/use-messaging";
 import { useQuizzesAvailable } from "@/components/quizzes/student/use-quizzes-available";
 import { useDocumentsAvailable } from "@/components/reportcards/use-reportcards";
@@ -16,7 +17,7 @@ import { fetchMyCards, ik, IDCARDS_GC_MS } from "@/lib/idcards/queries";
 import { unreadBadge } from "@/lib/messaging/inbox";
 import { cn } from "@/lib/utils";
 
-type TabKey = "home" | "portfolio" | "assignments" | "timetable" | "quizzes" | "exams" | "grades" | "progress" | "documents" | "messages" | "calendar" | "idcard";
+type TabKey = "home" | "portfolio" | "assignments" | "timetable" | "quizzes" | "exams" | "grades" | "progress" | "documents" | "library" | "messages" | "calendar" | "idcard";
 
 const TABS: readonly { href: string; key: TabKey; icon: LucideIcon }[] = [
   { href: "/student-app", key: "home", icon: HomeIcon },
@@ -28,6 +29,7 @@ const TABS: readonly { href: string; key: TabKey; icon: LucideIcon }[] = [
   { href: "/grades", key: "grades", icon: GraduationCapIcon },
   { href: "/progress", key: "progress", icon: GaugeIcon },
   { href: "/documents", key: "documents", icon: FileBadgeIcon },
+  { href: "/library", key: "library", icon: LibraryBigIcon },
   { href: "/messages", key: "messages", icon: MessageCircleIcon },
   { href: "/calendar", key: "calendar", icon: CalendarDaysIcon },
   { href: "/id-card", key: "idcard", icon: IdCardIcon },
@@ -53,7 +55,8 @@ export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: st
   const documentsOn = useDocumentsAvailable(schools);
   const timetableOn = useTimetableAvailable(schools.map((s) => s.schoolId));
   const progressOn = useProgressAvailable(schools.map((s) => s.schoolId));
-  const shown: Partial<Record<TabKey, boolean>> = { assignments: assignmentsOn, timetable: timetableOn, grades: gradesOn, progress: progressOn, documents: documentsOn, quizzes: quizzesOn, exams: examsOn, idcard: hasCard };
+  const libraryOn = useLibrarySchools(schools.map((s) => s.schoolId)).length > 0;
+  const shown: Partial<Record<TabKey, boolean>> = { assignments: assignmentsOn, timetable: timetableOn, grades: gradesOn, progress: progressOn, documents: documentsOn, library: libraryOn, quizzes: quizzesOn, exams: examsOn, idcard: hasCard };
   return (
     <nav aria-label={t("primary")}>
       <ul className="flex flex-nowrap gap-1">
