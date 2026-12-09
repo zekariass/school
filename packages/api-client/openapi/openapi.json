@@ -58145,6 +58145,10 @@
           "recorderName" : {
             "type" : "string"
           },
+          "session" : {
+            "$ref" : "#/components/schemas/FeeCashBookSession",
+            "description" : "Set for cash recorded in a cashier session"
+          },
           "singlePerson" : {
             "type" : "boolean"
           },
@@ -58161,6 +58165,34 @@
           }
         },
         "required" : [ "amountMinor", "currencyCode", "date", "id", "kind", "recorderId", "recorderName", "singlePerson", "status", "studentId", "studentName" ]
+      },
+      "FeeCashBookSession" : {
+        "type" : "object",
+        "description" : "The cashier session the cash of an entry belongs to, as it stands now",
+        "properties" : {
+          "differenceMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Counted less expected of the latest count, for the whole session (all its students). Only in a school-wide report, and only while that count waits or is signed off"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "openedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "singlePerson" : {
+            "type" : "boolean",
+            "description" : "A closing of the session was decided in single-person mode"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "CLOSED", "SIGNED_OFF", "REJECTED" ]
+          }
+        },
+        "required" : [ "id", "openedAt", "singlePerson", "status" ]
       },
       "FeeCashBookTotals" : {
         "type" : "object",
