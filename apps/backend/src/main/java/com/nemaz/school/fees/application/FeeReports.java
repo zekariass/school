@@ -12,6 +12,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -34,6 +35,7 @@ import com.nemaz.school.fees.application.FeeReportModels.ArrearsReport;
 import com.nemaz.school.fees.application.FeeReportModels.ArrearsRow;
 import com.nemaz.school.fees.application.FeeReportModels.CashBook;
 import com.nemaz.school.fees.application.FeeReportModels.CashEntry;
+import com.nemaz.school.fees.application.FeeReportModels.CashEntrySession;
 import com.nemaz.school.fees.application.FeeReportModels.CollectionReport;
 import com.nemaz.school.fees.application.FeeReportModels.CollectionReturnRow;
 import com.nemaz.school.fees.application.FeeReportModels.CollectionRow;
@@ -234,11 +236,26 @@ public class FeeReports {
 		Range range = range(schoolId, from, to);
 		List<CashEntry> entries = bounded(
 				this.queries.cashEntries(reach, recorderId, range.from(), range.to(), null, null, MAX_ROWS + 1));
-		Csv csv = new Csv(List.of("date", "recorder", "type", "student", "receipt", "amount", "status", "single_person", "currency"));
+		ZoneId zone = zone(schoolId);
+		List<String> columns = new ArrayList<>(List.of("date", "recorder", "type", "student", "receipt", "amount", "status",
+				"single_person", "currency", "session", "session_opened", "session_status", "session_single_person"));
+		if (reach.schoolWide()) {
+			columns.add("session_difference");
+		}
+		Csv csv = new Csv(columns);
 		for (CashEntry e : entries) {
-			csv.row(e.date(), text(e.recorderName()), csv.code("type", e.kind()), text(e.studentName()), text(e.receiptNumber()),
-					csv.amount(e.amountMinor(), e.currencyCode()), csv.code("status", e.status()),
-					e.singlePerson() ? csv.code("flag", "YES") : "", e.currencyCode());
+			CashEntrySession session = e.session();
+			List<Object> cells = new ArrayList<>(Arrays.asList(e.date(), text(e.recorderName()), csv.code("type", e.kind()),
+					text(e.studentName()), text(e.receiptNumber()), csv.amount(e.amountMinor(), e.currencyCode()),
+					csv.code("status", e.status()), e.singlePerson() ? csv.code("flag", "YES") : "", e.currencyCode(),
+					(session != null) ? session.id() : "", (session != null) ? local(session.openedAt(), zone) : "",
+					(session != null) ? csv.code("session", session.status()) : "",
+					(session != null && session.singlePerson()) ? csv.code("flag", "YES") : ""));
+			if (reach.schoolWide()) {
+				cells.add((session != null && session.differenceMinor() != null)
+						? csv.amount(session.differenceMinor(), e.currencyCode()) : "");
+			}
+			csv.row(cells.toArray());
 		}
 		Map<String, String> metadata = new LinkedHashMap<>(dates(range));
 		if (recorderId != null) {

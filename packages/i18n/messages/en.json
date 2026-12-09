@@ -11023,7 +11023,7 @@
           }
         },
         "cashBook": {
-          "intro": "Verified cash by the person who recorded it and the day it was received. Cash waiting for a second person is not here. Cash sessions and their sign-off are on the Cash sessions tab.",
+          "intro": "Verified cash by the person who recorded it and the day it was received. Cash waiting for a second person is not here. Cash recorded in a cash session shows the session and its sign-off as they stand now.",
           "period": "{from} to {to}",
           "received": "Cash received",
           "voided": "Voided",
@@ -11033,6 +11033,11 @@
           "singlePerson": "Single-person decision",
           "loadFailed": "Could not load the cash book.",
           "empty": "No cash in this period.",
+          "session": {
+            "column": "Cash session",
+            "opened": "Opened {when}",
+            "difference": "Session difference: {amount}"
+          },
           "entryKinds": {
             "RECEIVED": "Received",
             "RETURNED": "Returned to family"
