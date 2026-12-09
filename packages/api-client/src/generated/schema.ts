@@ -2543,7 +2543,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the schools the caller can see, newest first, filtered by country, organization, status */
+        /** List the schools the caller can see, newest first, filtered by country, organization, status and a name, short name or slug search (q) */
         get: operations["listSchools"];
         put?: never;
         /** Create a school (ONBOARDING) in an enabled country; unset fields inherit the country's defaults */
@@ -31488,6 +31488,7 @@ export interface operations {
                 countryCode?: string;
                 organizationId?: string;
                 status?: "ONBOARDING" | "ACTIVE" | "SUSPENDED" | "ARCHIVED";
+                q?: string;
                 cursor?: string;
                 limit?: number;
             };
