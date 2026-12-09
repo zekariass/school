@@ -1763,7 +1763,8 @@ create table moderation_cases (                  -- R-18 step 2
   safeguarding_incident_id uuid references safeguarding_incidents
   -- + std
 );
-create unique index ux_open_case_per_target on moderation_cases (target_type, target_id) where status in ('OPEN','ASSIGNED');
+create unique index ux_open_case_per_target on moderation_cases (target_type, target_id, school_id) nulls not distinct where status in ('OPEN','ASSIGNED');  -- one open case per target and school
+-- + unique (id, school_id), and content_reports (case_id, school_id) references moderation_cases (id, school_id)
 
 create table moderation_actions (                -- append-only history
   id              uuid primary key default uuidv7(),
