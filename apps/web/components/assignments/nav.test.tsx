@@ -36,12 +36,12 @@ describe("the work pill of a student", () => {
 
   it("is not offered before the API has answered, or when no school has assignments on", () => {
     expect(hrefs(render(<StudentNav schools={schools} />))).not.toContain("/assignments");
-    expect(hrefs(render(<StudentNav />))).toEqual(["/student-app", "/portfolio", "/messages", "/calendar"]);
+    expect(hrefs(render(<StudentNav />))).toEqual(["/student-app", "/points", "/portfolio", "/messages", "/calendar"]);
   });
 
   it("is offered, after the portfolio, once a school answered the list", () => {
     const html = render(<StudentNav schools={schools} />, (c) => c.setQueryData(ak.probe("sch-1", "stu-1"), EMPTY_PAGE));
-    expect(hrefs(html)).toEqual(["/student-app", "/portfolio", "/assignments", "/messages", "/calendar"]);
+    expect(hrefs(html)).toEqual(["/student-app", "/points", "/portfolio", "/assignments", "/messages", "/calendar"]);
     expect(html).toContain("Assignments");
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   });

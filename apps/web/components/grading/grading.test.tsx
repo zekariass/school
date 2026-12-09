@@ -13,6 +13,7 @@ import { ClassGradesTab } from "./class-grades-tab";
 import { GradebookGrid } from "./gradebook-grid";
 import { PeriodGradesView } from "./period-grades";
 import { ResultsList } from "./results-list";
+import { ResultsTabs } from "./results-tabs";
 import { RubricsView } from "./rubrics-view";
 import { SchemesView } from "./schemes-view";
 import { StatusBadge } from "./badges";
@@ -229,13 +230,44 @@ describe("the results a student or guardian reads", () => {
   };
   const view = (results: FamilyResult[], lines: FamilyPeriodGrade[] = []) => render(<ResultsList schoolId={SCHOOL.id} studentId="k1" />, seed(results, lines));
 
-  it("shows each published result by subject with the mark, the label and the date", () => {
+  it("opens on the subjects when no term is known, one subject at a time, with the mark, the label and the date", () => {
     const html = view([result({}), result({ assessmentId: "a2", title: "Quiz", subjectId: "e", subjectName: "English", score: 9, maxScore: 10, gradeLabel: undefined })]);
-    expect(html.match(/data-testid="results-subject"/g)).toHaveLength(2);
+    expect(html.match(/data-testid="results-subject"/g)).toHaveLength(1);
+    expect(html.match(/data-testid="subject-chip"/g)).toHaveLength(2);
+    expect(html).toContain("Maths");
+    expect(html).toContain("English");
     expect(html).toContain("31.5 out of 40");
     expect(html).toContain("B+");
-    expect(html).toContain("9 out of 10");
     expect(html).toContain("at 2026-12-01T10:00:00Z");
+    expect(html).not.toContain('data-testid="term-chip"');
+  });
+
+  it("can show another subject, and the latest results of every subject", () => {
+    const results = [result({}), result({ assessmentId: "a2", title: "Quiz", subjectId: "e", subjectName: "English", score: 9, maxScore: 10, gradeLabel: undefined, publishedAt: "2026-12-05T10:00:00Z" })];
+    const subject = render(<ResultsTabs results={results} lines={[]} overall={[]} defaultTab="subjects" defaultKey="e" />, () => undefined);
+    expect(subject).toContain("9 out of 10");
+    expect(subject).not.toContain("31.5 out of 40");
+    const latest = render(<ResultsTabs results={results} lines={[]} overall={[]} defaultTab="latest" />, () => undefined);
+    expect(latest).toContain("31.5 out of 40");
+    expect(latest).toContain("9 out of 10");
+    expect(latest.indexOf("Quiz")).toBeLessThan(latest.indexOf("Term exam"));
+  });
+
+  it("opens on the newest term when a term is published, with the term's result and its subjects, and a chip for each term", () => {
+    const t2 = { ...period, academicPeriodId: "t2", periodName: "Term 2", score: 80, publishedAt: "2027-03-02T10:00:00Z" };
+    const html = render(
+      <ResultsTabs
+        results={[result({ academicPeriodId: "t1" }), result({ assessmentId: "a2", academicPeriodId: "t2", title: "Mid exam", publishedAt: "2027-03-01T10:00:00Z" })]}
+        lines={[period, t2]}
+        overall={[]}
+      />,
+      () => undefined,
+    );
+    expect(html.match(/data-testid="term-chip"/g)).toHaveLength(2);
+    expect(html).toContain("Mid exam");
+    expect(html).toContain("80 percent");
+    expect(html).not.toContain("Term exam");
+    expect(html).not.toContain("78.5 percent");
   });
 
   it("says absent and excused in words and never a mark that was not sent", () => {

@@ -248,6 +248,7 @@
     "policies": "ፖሊሲዎች",
     "family": "ልጆቼ",
     "points": "ነጥቦች እና ባጆች",
+    "pointsShort": "ነጥቦች",
     "attendance": "ተገኝነት",
     "feed": "የትምህርት ቤት ዜና",
     "announcements": "ማስታወቂያዎች",
@@ -14547,6 +14548,15 @@
       "pointsChange": "ነጥብ፦ {points}",
       "badges": "የተገኙ ባጆች",
       "studentTitle": "ነጥቦቼ",
+      "tabs": {
+        "label": "የነጥብ ክፍሎች",
+        "school": "ትምህርት ቤት",
+        "home": "ቤት",
+        "badges": "ባጆች",
+        "attendance": "ተገኝነት"
+      },
+      "schoolPicker": "ትምህርት ቤት",
+      "badgesEmpty": "እስካሁን የተገኘ ባጅ የለም።",
       "studentSubtitle": "ሰላም {name}! ያገኙት ይህ ነው።",
       "noSchool": "እስካሁን በትምህርት ቤት ውስጥ አይደሉም።",
       "childTitle": "ነጥቦች",
@@ -15030,6 +15040,18 @@
       "noSchools": "ለዚህ ልጅ የሚታይ ትምህርት ቤት የለም።",
       "filter": "ልጅ",
       "noSubject": "ሌላ",
+      "tabs": {
+        "label": "ውጤቶችን በዚህ አሳይ",
+        "terms": "ወቅቶች",
+        "subjects": "የትምህርት ዓይነቶች",
+        "latest": "አዲሶቹ",
+        "termPicker": "ወቅት ይምረጡ",
+        "subjectPicker": "የትምህርት ዓይነት ይምረጡ",
+        "otherResults": "ከወቅት ውጭ",
+        "noTermYet": "ለአንድም ወቅት እስካሁን የታተመ የለም።",
+        "noTermResults": "ለዚህ ወቅት እስካሁን የታተመ የለም።",
+        "noResultsYet": "እስካሁን የታተመ ውጤት የለም።"
+      },
       "period": {
         "badge": "የጊዜ ውጤት",
         "unnamed": "ጊዜ",
