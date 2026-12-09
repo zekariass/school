@@ -499,7 +499,8 @@ public class QuizAuthoringService {
 		return new QuizDetail(q.id(), a.id(), a.classId(), a.subjectId(), a.periodId(), q.title(), q.instructions(), q.status(), a.weight(),
 				(q.timeLimitSeconds() == null) ? null : q.timeLimitSeconds() / 60, q.attemptsAllowed(), q.shuffleQuestions(), q.shuffleOptions(), q.scoringPolicy(),
 				q.answersRelease(), q.opensAt(), q.closesAt(), q.closedAt(), q.publishedAt(), q.answersReleasedAt(), q.closed(now), q.answersReleased(now), a.status(),
-				zone(l.rights().ref().schoolId(), l.rights().ref().campusId()).getId(), total, counts(q.id()), questions, q.version());
+				zone(l.rights().ref().schoolId(), l.rights().ref().campusId()).getId(), total, counts(q.id()), questions, q.version(),
+				l.rights().canWrite(a.subjectId()) && !l.rights().ref().archived());
 	}
 
 	QuizAttemptCounts counts(UUID quizId) {

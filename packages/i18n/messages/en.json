@@ -4188,7 +4188,7 @@
       "loadFailed": "The curriculum could not be loaded.",
       "window": "In force {from} to {to}",
       "windowOpen": "In force from {from}",
-      "counts": "{levels} levels, {subjects} subjects, {objectives} objectives",
+      "counts": "{levels, plural, one {# level} other {# levels}}, {subjects, plural, one {# subject} other {# subjects}}, {objectives, plural, one {# objective} other {# objectives}}",
       "filters": {
         "system": "Education system",
         "allSystems": "All systems",
@@ -4319,7 +4319,7 @@
         },
         "openEnded": "No end date",
         "none": "Not given",
-        "counts": "{levels} levels, {subjects} subjects, {topics} topics, {objectives} objectives"
+        "counts": "{levels, plural, one {# level} other {# levels}}, {subjects, plural, one {# subject} other {# subjects}}, {topics, plural, one {# topic} other {# topics}}, {objectives, plural, one {# objective} other {# objectives}}"
       },
       "tree": {
         "loadFailed": "This part of the curriculum could not be loaded.",
@@ -12468,7 +12468,7 @@
         "new": "New rubric",
         "empty": "There are no rubrics yet.",
         "inUse": "In use",
-        "summary": "{criteria} criteria, {points} points at most",
+        "summary": "{criteria, plural, one {# criterion} other {# criteria}}, {points, plural, one {# point} other {# points}} at most",
         "edit": "Edit",
         "delete": "Delete",
         "deleted": "Rubric deleted.",
@@ -13570,7 +13570,7 @@
           "ORDERING": "Putting in order"
         },
         "points": "Points",
-        "pointsValue": "{points} points",
+        "pointsValue": "{points, plural, one {# point} other {# points}}",
         "prompt": "Question",
         "explanation": "Explanation",
         "explanationHint": "Optional. Students read it only when answers are released.",

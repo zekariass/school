@@ -13,7 +13,7 @@ import { clashesOfError } from "@/lib/timetable/clash";
 import { buildGrid, filterEntries, gridWeekdays, isSameSlot, movedRequest, type GridMode } from "@/lib/timetable/grid";
 import { hhmm, periodLabel } from "@/lib/timetable/lessons";
 import type { Lookups, NameIndex } from "@/lib/timetable/lookups";
-import { checkEntry, replaceEntry, tk, type BellPeriod, type Clash, type Entry, type Version } from "@/lib/timetable/queries";
+import { checkEntry, refreshAfterLessonChange, replaceEntry, type BellPeriod, type Clash, type Entry, type Version } from "@/lib/timetable/queries";
 import { weekdayName } from "@/lib/timetable/week";
 import { cn } from "@/lib/utils";
 import { ClashNotice } from "./clash-notice";
@@ -72,7 +72,7 @@ export function GridEditor({
     onSuccess: async (clashes) => {
       setMoveClashes(clashes);
       if (clashes.length === 0) toast.success(t("moved"));
-      await Promise.all([tk.entries(school.id, version.id), tk.coverage(school.id, version.id)].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+      await refreshAfterLessonChange(queryClient, school.id, version.id);
     },
     onError: (error) => {
       // A race the index caught, or any other refusal: the API's own words.

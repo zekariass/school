@@ -243,6 +243,7 @@ public class AssessmentPlanService {
 		if (total.compareTo(HUNDRED) != 0) {
 			throw ApiException.conflict("grading.weights_must_total_100");
 		}
+		requireNoReleasedGrades(classId, plan);
 		this.jdbc.sql("update assessment_plans set status = 'ACTIVE', updated_at = now(), version = version + 1 where id = :id").param("id", planId).update();
 		this.audit.record(AuditEntry.of("grading.plan.activate", AuditOutcome.SUCCESS)
 			.target("assessment_plan", planId)
@@ -343,6 +344,25 @@ public class AssessmentPlanService {
 		GradingAccess.requireWrite(rights, plan.subjectId());
 		GradingAccess.requireOpen(rights);
 		return plan;
+	}
+
+	/**
+	 * A plan takes over the period grades of its subject. While grades published without a plan are with the families it cannot
+	 * start: a manager takes them back first. Checked under the lock a publication takes, so neither slips past the other.
+	 */
+	private void requireNoReleasedGrades(UUID classId, PlanRow plan) {
+		AdvisoryLocks.acquire(this.jdbc, "grading.period:" + classId + ":" + plan.subjectId() + ":" + plan.periodId());
+		boolean released = this.jdbc.sql("""
+				select exists (select 1 from period_grades where class_id = :class and subject_id = :subject and academic_period_id = :period
+				  and status = 'PUBLISHED')""")
+			.param("class", classId)
+			.param("subject", plan.subjectId())
+			.param("period", plan.periodId())
+			.query(Boolean.class)
+			.single();
+		if (released) {
+			throw ApiException.conflict("grading.plan_period_published");
+		}
 	}
 
 	/** A plan whose marklist is submitted, approved or published cannot change. */

@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { SchoolProvider } from "@/components/school/school-context";
 import { StudentNav } from "@/components/student/student-nav";
 import { gk } from "@/lib/grading/queries";
-import type { AssessmentResults, Capabilities } from "@/lib/grading/types";
+import type { Capabilities } from "@/lib/grading/types";
 import { qzk } from "@/lib/quizzes/keys";
 import type { QuizDetail, QuizSummary } from "@/lib/quizzes/staff/types";
 import type { PaperAttempt, QuizCard, Review } from "@/lib/quizzes/student/types";
@@ -150,18 +150,15 @@ function detail(over: Partial<QuizDetail> = {}): QuizDetail {
   return {
     id: "qz1", assessmentId: "a1", classId: "c1", title: "Fractions", status: "DRAFT", attemptsAllowed: 1, shuffleQuestions: false, shuffleOptions: false,
     scoringPolicy: "BEST", answersRelease: "MANUAL", closed: false, answersReleased: false, assessmentStatus: "DRAFT", timeZone: "Africa/Nairobi", totalPoints: 2,
-    attempts: { total: 0, inProgress: 0, submitted: 0, graded: 0 }, version: 1,
+    attempts: { total: 0, inProgress: 0, submitted: 0, graded: 0 }, version: 1, canWrite: true,
     questions: [{ id: "q1", type: "SINGLE_CHOICE", prompt: "Pick one", points: 2, sortOrder: 0, targets: [], options: [{ id: "a", text: "Half" }, { id: "b", text: "Third" }], key: { optionId: "a" } }],
     ...over,
   };
 }
 
-const column = (canWrite: boolean) => (c: QueryClient) => c.setQueryData(gk.assessmentResults("sch-1", "c1", "a1"), { canWrite, assessment: {}, results: [] } as unknown as AssessmentResults);
-
 const panel = (quiz: QuizDetail, canWrite = true) =>
   render(
-    <QuizPanel schoolId="sch-1" classId="c1" quizId="qz1" quiz={quiz} subjects={[]} periods={[]} onBack={() => undefined} onShowAssessments={() => undefined} onDirtyChange={() => undefined} />,
-    column(canWrite),
+    <QuizPanel schoolId="sch-1" classId="c1" quizId="qz1" quiz={{ ...quiz, canWrite }} subjects={[]} periods={[]} onBack={() => undefined} onShowAssessments={() => undefined} onDirtyChange={() => undefined} />,
   );
 
 const buttons = (html: string) => ["quiz-edit", "quiz-delete", "quiz-give", "quiz-close", "quiz-release", "quiz-transfer"].filter((id) => count(html, id) > 0);

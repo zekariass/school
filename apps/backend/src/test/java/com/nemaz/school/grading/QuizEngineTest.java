@@ -49,6 +49,9 @@ class QuizEngineTest extends QuizTestSupport {
 		JsonNode opened = call(HttpMethod.POST, quizzes(g, g.class1A()) + "/" + quiz + "/open", g.mathsTeacher(), null, 200);
 		assertThat(opened.get("status").asString()).isEqualTo("PUBLISHED");
 		assertThat(opened.get("assessmentStatus").asString()).isEqualTo("OPEN");
+		// the teacher can still run a quiz that is being taken, although its gradebook column takes no marks by hand yet
+		assertThat(opened.get("canWrite").asBoolean()).isTrue();
+		assertThat(get(g.assessments() + "/" + assessment + "/results", g.lead()).get("canWrite").asBoolean()).isFalse();
 		assertThat(failure(HttpMethod.PUT, quizzes(g, g.class1A()) + "/" + quiz + "/questions", g.lead(), map("questions", questions()), 409)).isEqualTo("quiz.not_draft");
 		JsonNode assessmentView = get(g.assessments() + "/" + assessment, g.lead());
 		assertThat(dec(assessmentView.get("maxScore"))).isEqualByComparingTo("20");
