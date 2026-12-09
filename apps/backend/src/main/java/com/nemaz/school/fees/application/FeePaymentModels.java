@@ -62,6 +62,16 @@ public final class FeePaymentModels {
 
 	}
 
+	/**
+	 * How a verified manual payment came to count: as {@link DecisionMode}, or CASH_SESSION: cash below the school's threshold
+	 * accepted at once into the cashier's open session, to be covered by that session's sign-off.
+	 */
+	public enum VerificationMode {
+
+		SECOND_PERSON, SINGLE_PERSON, CASH_SESSION
+
+	}
+
 	/** How the money of a receipt arrived. */
 	public enum ReceiptMethod {
 
@@ -121,14 +131,14 @@ public final class FeePaymentModels {
 	public record VoidRequest(@NotNull VoidReason reasonCode) {
 	}
 
-	@Schema(name = "FeeManualPaymentView", description = "A manual payment as the school's finance staff see it. singlePerson flags a decision the recorder made alone in single-person mode")
+	@Schema(name = "FeeManualPaymentView", description = "A manual payment as the school's finance staff see it. singlePerson flags a decision the recorder made alone in single-person mode; verificationMode CASH_SESSION is cash accepted at once into the cashier's session")
 	public record ManualPaymentView(@NotNull UUID id, @NotNull UUID studentId, @NotNull String studentName, UUID invoiceId,
 			String invoiceNumber, @NotNull ManualPaymentMethod method, @NotNull long amountMinor, @NotNull String currencyCode,
 			@NotNull LocalDate receivedOn, String reference, @NotNull boolean allowCredit, @NotNull ManualPaymentStatus status,
 			@NotNull UUID recordedBy, @NotNull String recordedByName, @NotNull Instant recordedAt, UUID verifiedBy,
-			Instant verifiedAt, DecisionMode verificationMode, UUID rejectedBy, Instant rejectedAt, RejectionReason rejectionCode,
+			Instant verifiedAt, VerificationMode verificationMode, UUID rejectedBy, Instant rejectedAt, RejectionReason rejectionCode,
 			UUID voidedBy, Instant voidedAt, VoidReason voidReasonCode, DecisionMode voidMode, UUID receiptId,
-			@NotNull boolean singlePerson) {
+			@NotNull boolean singlePerson, @Schema(description = "The cash session this cash belongs to") UUID cashSessionId) {
 
 		@Override
 		public String toString() {

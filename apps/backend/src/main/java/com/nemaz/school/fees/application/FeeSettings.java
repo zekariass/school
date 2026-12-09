@@ -24,6 +24,8 @@ public class FeeSettings {
 
 	static final String DUE_DAYS_BEFORE = "fees.reminders.due_days_before";
 
+	static final String CASH_APPROVAL_THRESHOLD = "fees.cash.approval_threshold_minor";
+
 	private final SettingsService settings;
 
 	private final FeatureService features;
@@ -50,6 +52,14 @@ public class FeeSettings {
 			return ApprovalMode.DISABLED;
 		}
 		return ApprovalMode.SECOND_PERSON;
+	}
+
+	/**
+	 * Cash below this amount (minor units of the school's currency) that joins an open cash session is verified at once and covered
+	 * by the session's sign-off; 0, the default, means no threshold: every manual payment needs a second person.
+	 */
+	long cashApprovalThreshold(UUID schoolId) {
+		return this.settings.getInt(CASH_APPROVAL_THRESHOLD, SettingScope.school(schoolId)).orElse(0);
 	}
 
 	/** Days before the due date of the INVOICE_DUE reminder; 0 = no reminder. */

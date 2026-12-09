@@ -6848,6 +6848,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schools/{schoolId}/fees/cash-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The school's cash sessions, newest first, by status or only the caller's own (school.fees.read): the sign-off queue is status=CLOSED */
+        get: operations["listFeeCashSessions"];
+        put?: never;
+        /** Opens the caller's cash session with its opening float (school.fees.record). Cash the caller records while it is open belongs to it. 400 fee.cash_amount_invalid, fee.campus_invalid; 409 fee.cash_session_open (one per cashier); 429 fee.rate_limited */
+        post: operations["openFeeCashSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One cash session with its counts (school.fees.read); its payments are the manual payments with cashSessionId. 404 fee.cash_session_not_found */
+        get: operations["getFeeCashSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The cashier's count of their open session, or a new count after a rejection (school.fees.record, only the cashier). The server computes what was expected and the difference. 400 fee.cash_amount_invalid; 403 fee.cash_session_not_yours; 409 fee.cash_session_state, fee.cash_difference_reason_required; 429 fee.rate_limited */
+        post: operations["closeFeeCashSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends the waiting count back with a reason code (school.fees.verify, never the cashier unless in single-person mode); the cashier counts again. No money moves. 403 fee.second_person_required; 409 fee.cash_session_state */
+        post: operations["rejectFeeCashSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}/sign-off": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Signs off the waiting count (school.fees.verify, never the cashier unless the school is in single-person mode, which is flagged). 403 fee.second_person_required; 409 fee.cash_session_state, fee.cash_session_pending_entries, fee.cash_session_changed; 429 fee.rate_limited */
+        post: operations["signOffFeeCashSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schools/{schoolId}/fees/credit-applications": {
         parameters: {
             query?: never;
@@ -7149,10 +7235,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Cash, cheques and deposit slips recorded at the school, newest first, by status or student (school.fees.read): the verification queue is status=PENDING */
+        /** Cash, cheques and deposit slips recorded at the school, newest first, by status, student or cash session (school.fees.read): the verification queue is status=PENDING */
         get: operations["listFeeManualPayments"];
         put?: never;
-        /** Records cash, a cheque or a deposit slip (school.fees.record). It stays PENDING (nothing allocated, no receipt) until a second person verifies it. 400 fee.amount_invalid, fee.received_on_invalid, fee.reference_invalid; 404 fee.student_not_found, fee.invoice_not_found; 409 fee.invoice_not_payable, fee.amount_exceeds_balance (more than is open: set allowCredit); 429 fee.rate_limited */
+        /** Records cash, a cheque or a deposit slip (school.fees.record). It stays PENDING (nothing allocated, no receipt) until a second person verifies it, except cash below the school's fees.cash.approval_threshold_minor recorded into the caller's open cash session, which is VERIFIED and receipted at once (verificationMode CASH_SESSION). Cash joins the caller's open cash session. 400 fee.amount_invalid, fee.received_on_invalid, fee.reference_invalid; 404 fee.student_not_found, fee.invoice_not_found; 409 fee.invoice_not_payable, fee.amount_exceeds_balance (more than is open: set allowCredit); 429 fee.rate_limited */
         post: operations["recordFeeManualPayment"];
         delete?: never;
         options?: never;
@@ -15331,6 +15417,11 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageFeeCashSessionView: {
+            items: components["schemas"]["FeeCashSessionView"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageFeeCreditApplicationView: {
             items: components["schemas"]["FeeCreditApplicationView"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -16299,6 +16390,114 @@ export interface components {
             studentId: string;
             studentName: string;
         };
+        /** @description One closing of a cash session, as it was counted (never edited), and what was decided about it */
+        FeeCashCountView: {
+            /** Format: int32 */
+            attempt: number;
+            /** Format: date-time */
+            countedAt: string;
+            /** Format: int64 */
+            countedMinor: number;
+            /** Format: date-time */
+            decidedAt?: string;
+            /** Format: uuid */
+            decidedBy?: string;
+            decidedByName?: string;
+            /** @enum {string} */
+            decision?: "SIGNED_OFF" | "REJECTED";
+            /** @enum {string} */
+            decisionMode?: "SECOND_PERSON" | "SINGLE_PERSON";
+            /**
+             * Format: int64
+             * @description countedMinor less expectedMinor
+             */
+            differenceMinor: number;
+            /** @enum {string} */
+            differenceReasonCode?: "WRONG_CHANGE" | "ENTRY_ERROR" | "UNRECORDED_MONEY" | "CASH_PAID_OUT" | "MISSING_CASH" | "OTHER";
+            /** Format: int64 */
+            expectedMinor: number;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            rejectionCode?: "RECOUNT_NEEDED" | "ENTRY_WRONG" | "DIFFERENCE_UNEXPLAINED" | "MONEY_NOT_HANDED_OVER" | "OTHER";
+        };
+        /** @description The cash the cashier counted, opening float included */
+        FeeCashSessionCloseRequest: {
+            /** Format: int64 */
+            countedMinor: number;
+            /**
+             * @description Required when the count differs from what is expected
+             * @enum {string}
+             */
+            differenceReasonCode?: "WRONG_CHANGE" | "ENTRY_ERROR" | "UNRECORDED_MONEY" | "CASH_PAID_OUT" | "MISSING_CASH" | "OTHER";
+        };
+        /** @description Opens the caller's cash session; the currency is the school's */
+        FeeCashSessionOpenRequest: {
+            /**
+             * Format: uuid
+             * @description The campus of the desk; omitted: the school as a whole
+             */
+            campusId?: string;
+            /**
+             * Format: int64
+             * @description The cash in the drawer before the first payment (minor units, 0 or more)
+             */
+            openingFloatMinor: number;
+        };
+        /** @description Sends the count the caller looked at back to the cashier */
+        FeeCashSessionRejectRequest: {
+            /** Format: uuid */
+            countId: string;
+            /** @enum {string} */
+            reasonCode: "RECOUNT_NEEDED" | "ENTRY_WRONG" | "DIFFERENCE_UNEXPLAINED" | "MONEY_NOT_HANDED_OVER" | "OTHER";
+        };
+        /** @description Signs off the count the caller looked at */
+        FeeCashSessionSignOffRequest: {
+            /** Format: uuid */
+            countId: string;
+        };
+        /** @description A cashier's session. cashMinor and expectedMinor are what the session's payments say now (waiting and verified ones; rejected and voided ones do not count) */
+        FeeCashSessionView: {
+            /**
+             * Format: int32
+             * @description Payments accepted at once under the school's threshold
+             */
+            acceptedAtOnceCount: number;
+            /** Format: uuid */
+            campusId?: string;
+            campusName?: string;
+            /** Format: int64 */
+            cashMinor: number;
+            /** Format: uuid */
+            cashierId: string;
+            cashierName: string;
+            /** @description A payment was rejected or voided since the waiting count: it must be counted again */
+            changedSinceCount: boolean;
+            /** @description Oldest first */
+            counts: components["schemas"]["FeeCashCountView"][];
+            currencyCode: string;
+            /**
+             * Format: int64
+             * @description openingFloatMinor plus cashMinor
+             */
+            expectedMinor: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: int64 */
+            openingFloatMinor: number;
+            /** Format: int32 */
+            paymentCount: number;
+            /**
+             * Format: int32
+             * @description Payments of the session still waiting for a second person
+             */
+            pendingCount: number;
+            singlePerson: boolean;
+            /** @enum {string} */
+            status: "OPEN" | "CLOSED" | "SIGNED_OFF" | "REJECTED";
+        };
         /** @description Asks to pay an open invoice of the student from the student's credit; a second person approves it before money moves */
         FeeCreditApplicationRequest: {
             /** Format: int64 */
@@ -16521,11 +16720,16 @@ export interface components {
             /** Format: uuid */
             studentId: string;
         };
-        /** @description A manual payment as the school's finance staff see it. singlePerson flags a decision the recorder made alone in single-person mode */
+        /** @description A manual payment as the school's finance staff see it. singlePerson flags a decision the recorder made alone in single-person mode; verificationMode CASH_SESSION is cash accepted at once into the cashier's session */
         FeeManualPaymentView: {
             allowCredit: boolean;
             /** Format: int64 */
             amountMinor: number;
+            /**
+             * Format: uuid
+             * @description The cash session this cash belongs to
+             */
+            cashSessionId?: string;
             currencyCode: string;
             /** Format: uuid */
             id: string;
@@ -16557,7 +16761,7 @@ export interface components {
             studentId: string;
             studentName: string;
             /** @enum {string} */
-            verificationMode?: "SECOND_PERSON" | "SINGLE_PERSON";
+            verificationMode?: "SECOND_PERSON" | "SINGLE_PERSON" | "CASH_SESSION";
             /** Format: date-time */
             verifiedAt?: string;
             /** Format: uuid */
@@ -41156,6 +41360,217 @@ export interface operations {
             };
         };
     };
+    listFeeCashSessions: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "CLOSED" | "SIGNED_OFF" | "REJECTED";
+                mine?: boolean;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageFeeCashSessionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    openFeeCashSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeCashSessionOpenRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeCashSessionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getFeeCashSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeCashSessionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    closeFeeCashSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeCashSessionCloseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeCashSessionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rejectFeeCashSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeCashSessionRejectRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeCashSessionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    signOffFeeCashSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schoolId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeCashSessionSignOffRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeCashSessionView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listFeeCreditApplications: {
         parameters: {
             query?: {
@@ -41923,6 +42338,7 @@ export interface operations {
             query?: {
                 status?: "PENDING" | "VERIFIED" | "REJECTED" | "VOIDED";
                 studentId?: string;
+                cashSessionId?: string;
                 cursor?: string;
                 limit?: number;
             };

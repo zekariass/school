@@ -414,7 +414,10 @@ from (values
    'A one-person school: the same person may create and approve (schedules, manual runs, and later cash and voids). Every such action is flagged in the audit'),
   ('fees.reminders.due_days_before', 'fees',
    '{"type": "integer", "minimum": 0, "maximum": 30}', '3', '{PLATFORM,COUNTRY,ORGANIZATION,SCHOOL}',
-   'Days before the due date on which guardians get the INVOICE_DUE reminder (0 turns the reminder off; the overdue notice is sent once)')
+   'Days before the due date on which guardians get the INVOICE_DUE reminder (0 turns the reminder off; the overdue notice is sent once)'),
+  ('fees.cash.approval_threshold_minor', 'fees',
+   '{"type": "integer", "minimum": 0, "maximum": 2000000000}', '0', '{SCHOOL}',
+   'Cash below this amount (in minor units, for example cents) that a cashier records into their open cash session counts at once and is checked by the session''s sign-off. 0 (the default): every cash payment needs a second person')
 ) as d(key, module, value_schema, default_value, allowed_scopes, description)
 on conflict (key) do update
   set module = excluded.module,

@@ -27,6 +27,7 @@ export const canAssignFeeRoles = (permissions: Permissions) => permissions.has(S
 export type FeesTabId =
   | "invoices"
   | "payments"
+  | "cash"
   | "receipts"
   | "credit"
   | "runs"
@@ -42,6 +43,7 @@ export type FeesTabId =
 export const FEES_TAB_PATH: Record<FeesTabId, string> = {
   invoices: "",
   payments: "payments",
+  cash: "cash",
   receipts: "receipts",
   credit: "credit",
   runs: "runs",
@@ -58,7 +60,7 @@ export const FEES_TAB_PATH: Record<FeesTabId, string> = {
 export function feesTabs(permissions: Permissions): FeesTabId[] {
   if (!canReadFees(permissions) && !canAssignFeeRoles(permissions)) return [];
   const tabs: FeesTabId[] = [];
-  if (canReadFees(permissions)) tabs.push("invoices", "payments", "receipts", "credit", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans");
+  if (canReadFees(permissions)) tabs.push("invoices", "payments", "cash", "receipts", "credit", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans");
   if (canAssignFeeRoles(permissions)) tabs.push("roles");
   return tabs;
 }

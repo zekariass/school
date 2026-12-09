@@ -77,7 +77,8 @@ record|verify|void|report` and roles `SCHOOL_BURSAR`, `SCHOOL_FINANCE_MANAGER` (
   row of a school invoice counts), locks the invoice and does nothing when the payment already has its receipt (unique
   `receipts.payment_id` backs it). A late success for an invoice another payment settled (or that was cancelled meanwhile) becomes
   a **credit**, never a second allocation. `PaymentFailed` changes nothing.
-- **Two people** (`ManualPaymentService`): `school.fees.record` records (PENDING, nothing allocated); verify and reject need
+- **Two people** (`ManualPaymentService`; the one exception for small cash in a session is under "Cash sessions", off by default):
+  `school.fees.record` records (PENDING, nothing allocated); verify and reject need
   `school.fees.verify`, void needs `school.fees.void`, and each is refused to the recorder (403 `fee.second_person_required`)
   unless the school's `fees.single_person_mode` is on; then the row (`verification_mode`, `rejection_mode`, `void_mode` =
   `SINGLE_PERSON`) and the audit (`flagged`) say so. `fees.second_approval = false` does **not** relax money. The database CHECKs
@@ -196,3 +197,52 @@ the credit or the invoice refused, held amounts, voids and the payment void that
 returns, a double approval, a use racing two payments of the same invoice, the guardian view and who may not read it, idempotent
 requests), `FeeCreditNoTextLeakTest`, `AppendOnlyTablesTest#feeCreditUseRefusesEditsGuardsTheBalanceAndTheRetentionHatchDeletes`,
 the `feeCreditCases` of `AuthorizationMatrixTest`.
+
+## Cash sessions (M31b follow-up, D30 and D37)
+
+A cashier's day or shift: opening float, the cash they record, their count, and a different person's sign-off.
+
+### Rules every change must keep
+
+- **Ships off** with the `fees` feature. **The threshold is off by default**: `fees.cash.approval_threshold_minor` (school scope,
+  minor units of the school's currency) is 0, and then every manual payment needs a second person exactly as before.
+- **Open** (`school.fees.record`): one open session per cashier and school (partial unique index), optionally at a campus; one
+  currency per session (the school's). **Cash** the cashier records while it is open belongs to it (`manual_payments.cash_session_id`,
+  set at the insert, never changed). Cheques and slips never do; a session is never required to record cash.
+- **Close** (`school.fees.record`, only the cashier): the counted amount, opening float included. The server computes expected =
+  float + the session's PENDING and VERIFIED payments, and the difference; a difference needs a reason code (`WRONG_CHANGE`,
+  `ENTRY_ERROR`, `UNRECORDED_MONEY`, `CASH_PAID_OUT`, `MISSING_CASH`, `OTHER`). Cash credit returns (D47) are not subtracted: cash
+  paid out of the drawer shows as a difference and is explained.
+- **Sign off or reject** (`school.fees.verify`): never the cashier, except in `fees.single_person_mode`, flagged in the row
+  (`decision_mode`) and the audit. The request names the count. Sign-off needs no PENDING payment in the session
+  (`fee.cash_session_pending_entries`) and the expected amount unchanged since the count (`fee.cash_session_changed`). A rejected
+  count (`RECOUNT_NEEDED`, `ENTRY_WRONG`, `DIFFERENCE_UNEXPLAINED`, `MONEY_NOT_HANDED_OVER`, `OTHER`) is followed by a new one.
+- **Threshold**: with a threshold above 0, cash **below** it that joins an open session is VERIFIED, allocated and receipted in the
+  recording transaction (`verification_mode = CASH_SESSION`, `requires_second_approval = false`; the database allows that only for
+  cash with a session). At or above it, without a session, or any other method: PENDING. A void is still a second person's.
+- **History is never edited** (triggers): `cash_sessions` changes only its status (OPEN → CLOSED → SIGNED_OFF | REJECTED,
+  REJECTED → CLOSED, each backed by its count); `cash_session_counts` never changes a figure and is decided once.
+- **Locks**: the session row first, then invoices, the credit account, the receipt counter. Recording cash locks the open session
+  before writing, so a closing counts it or it joins no session.
+- **Audit** `fees.cash_session.open|close|sign_off|reject`: ids, codes and flags, never an amount or a name. Rate limits: the
+  `fee-payment-record-user` and `fee-payment-decide-user` buckets.
+- **Not here**: the cash book report (built separately, per recorder and day; follow-up: group it by cash session).
+
+### Endpoints
+
+| Endpoint | Who |
+|---|---|
+| `GET .../fees/cash-sessions` (`status`, `mine`), `GET .../cash-sessions/{id}` | `school.fees.read` |
+| `POST .../fees/cash-sessions` (`@Idempotent`) | `school.fees.record` |
+| `POST .../cash-sessions/{id}/close` (`@Idempotent`) | `school.fees.record`, the cashier |
+| `POST .../cash-sessions/{id}/sign-off`, `/reject` | `school.fees.verify`, a second person |
+| `GET .../fees/manual-payments?cashSessionId=` | `school.fees.read` |
+
+Error codes: `fee.cash_session_open`, `fee.cash_session_not_found`, `fee.cash_session_state`, `fee.cash_session_not_yours`,
+`fee.cash_amount_invalid`, `fee.cash_difference_reason_required`, `fee.cash_session_pending_entries`, `fee.cash_session_changed`
+(and `fee.campus_invalid`, `fee.second_person_required`, `fee.rate_limited`).
+
+### Tests
+
+`FeeCashSessionTest`, `AppendOnlyTablesTest#cashSessionsRefuseEditsAndDeletesButTheRetentionHatchDeletes`, the
+`feeCashSessionCases` of `AuthorizationMatrixTest`.
