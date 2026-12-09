@@ -2,6 +2,7 @@
 # with a Cloudflare Origin CA certificate. Put the certificate and key in infra/deploy/certs/ on the server
 # (origin.pem, origin.key; never commit them) and set CADDYFILE=Caddyfile.origin-tls, PROXY_BIND_TLS=0.0.0.0
 # and PROXY_HTTPS_PORT=443 in .env. Restrict the host firewall to Cloudflare's published IP ranges.
+# The key must be owned by root (sudo chown root:root, chmod 600): the proxy has no capability to read another user's file.
 
 {
 	auto_https off
