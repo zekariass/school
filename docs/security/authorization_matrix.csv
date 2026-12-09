@@ -418,6 +418,7 @@ fees,GET,/api/v1/schools/{schoolId}/fees/structures/{structureId},main,GET a fee
 fees,PATCH,/api/v1/schools/{schoolId}/fees/structures/{structureId},main,PATCH a fee structure,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/structures/{structureId}/activate,main,POST activate a fee structure,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/structures/{structureId}/archive,main,POST archive a fee structure,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/student-search,main,GET fee student search (the fee desk's student picker),200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/students/{studentId}/credit,main,GET the fee credit of a student,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/students/{studentId}/statement,main,GET the fee statement of a student,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 governance,GET,/api/v1/me/data-requests,main,GET my data requests,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401

@@ -29253,6 +29253,74 @@
         "tags" : [ "fees" ]
       }
     },
+    "/api/v1/schools/{schoolId}/fees/student-search" : {
+      "get" : {
+        "operationId" : "searchFeeStudents",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "includeFormer",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageFeeStudentChoice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Students of the school by name or student number, for the fee screens (school.fees.read, .manage or .record at the school, or at a campus for that campus's students only). ACTIVE students unless includeFormer. Answers only id, display name, class names and campus name, ordered by name, paged by cursor. 429 fee.rate_limited, 403 fee.feature_disabled",
+        "tags" : [ "fees" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/fees/students/{studentId}/credit" : {
       "get" : {
         "operationId" : "getFeeCredit",
@@ -55483,6 +55551,22 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageFeeStudentChoice" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeStudentChoice"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageGradingAssessment" : {
         "type" : "object",
         "properties" : {
@@ -59158,6 +59242,10 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "rejectedByName" : {
+            "type" : "string",
+            "description" : "Display name of the member of staff who rejected it"
+          },
           "rejectionCode" : {
             "type" : "string",
             "enum" : [ "NOT_RECEIVED", "WRONG_AMOUNT", "WRONG_STUDENT", "DUPLICATE", "OTHER" ]
@@ -59188,6 +59276,10 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "verifiedByName" : {
+            "type" : "string",
+            "description" : "Display name of the member of staff who verified it (like recordedByName; staff only)"
+          },
           "voidMode" : {
             "type" : "string",
             "enum" : [ "SECOND_PERSON", "SINGLE_PERSON" ]
@@ -59203,6 +59295,10 @@
           "voidedBy" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "voidedByName" : {
+            "type" : "string",
+            "description" : "Display name of the member of staff who voided it"
           }
         },
         "required" : [ "allowCredit", "amountMinor", "currencyCode", "id", "method", "receivedOn", "recordedAt", "recordedBy", "recordedByName", "singlePerson", "status", "studentId", "studentName" ]
@@ -59727,6 +59823,28 @@
           }
         },
         "required" : [ "academicYearId", "currencyCode", "id", "items", "name", "status" ]
+      },
+      "FeeStudentChoice" : {
+        "type" : "object",
+        "description" : "A student found for the fee screens: id, display name, the names of the current classes and the campus name. Nothing else about the child",
+        "properties" : {
+          "campusLabel" : {
+            "type" : "string",
+            "description" : "Name of the student's campus; absent when none"
+          },
+          "classLabel" : {
+            "type" : "string",
+            "description" : "Names of the student's current classes, comma separated; absent when none"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "displayName", "id" ]
       },
       "FeeStudentStatementReport" : {
         "type" : "object",
@@ -71767,6 +71885,10 @@
           "status" : {
             "type" : "string",
             "enum" : [ "IN_REVIEW", "IN_PROGRESS", "READY", "COMPLETED", "REFUSED", "CANCELLED", "EXPIRED" ]
+          },
+          "subjectName" : {
+            "type" : "string",
+            "description" : "The subject's display name, only when the subject is a student or staff member (any status) of this school; absent otherwise. Never in audit rows, events or the platform view"
           },
           "subjectUserId" : {
             "type" : "string",
