@@ -91,7 +91,7 @@ public class FeeReportController {
 	}
 
 	@GetMapping(BASE + "/cash-book")
-	@Operation(operationId = "getFeeCashBook", summary = "The cash book per recorder and day over from..to: verified cash received, cash since voided (not counted) and cash given back out of credit, with the entries. Cashier sessions are not built. 400 fee.report_range_invalid")
+	@Operation(operationId = "getFeeCashBook", summary = "The cash book per recorder and day over from..to: verified cash received, cash since voided (not counted) and cash given back out of credit, with the entries. It does not group by cash session. 400 fee.report_range_invalid")
 	public CashBook cashBook(@PathVariable UUID schoolId,
 			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
 			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
