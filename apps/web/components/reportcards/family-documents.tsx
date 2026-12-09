@@ -27,6 +27,7 @@ import {
 import { familyFailure } from "@/lib/reportcards/view";
 import { cn } from "@/lib/utils";
 import { useKeyTracker } from "./use-reportcards";
+import { childLabel } from "@/lib/family/child-label";
 
 export interface DocumentSchool {
   schoolId: string;
@@ -87,7 +88,7 @@ export function FamilyDocuments() {
               onClick={() => setPicked(kid.studentId)}
               className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", child?.studentId === kid.studentId ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
             >
-              {kid.givenName || kid.displayName}
+              {childLabel(kid, kids)}
             </button>
           ))}
         </div>

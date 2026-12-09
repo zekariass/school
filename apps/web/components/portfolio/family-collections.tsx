@@ -9,6 +9,7 @@ import type { MyChild } from "@/lib/family/queries";
 import { collectionPath } from "@/lib/portfolio/paths";
 import { fetchCapabilities, fetchStudentCollections, PORTFOLIO_GC_MS, pfk } from "@/lib/portfolio/queries";
 import { CollectionList } from "./collection-list";
+import { childLabel } from "@/lib/family/child-label";
 
 /**
  * The collections of the guardian's children that their teachers approved. It appears only for the schools whose
@@ -43,7 +44,7 @@ export function FamilyCollections({ childrenShown }: { childrenShown: readonly M
         <div key={`${child.studentId}-${school.schoolId}`} className="flex flex-col gap-2">
           {lists.length > 1 ? (
             <h3 className="font-bold">
-              {child.givenName || child.displayName} · {school.schoolName}
+              {childLabel(child, childrenShown)} · {school.schoolName}
             </h3>
           ) : null}
           <CollectionList

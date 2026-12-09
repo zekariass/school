@@ -23,6 +23,7 @@ import { useMessagesPlace } from "./messages-context";
 import { PersonBadge, usePersonText } from "./person-name";
 import { contactName } from "@/lib/messaging/participants";
 import { useCapabilities, useContacts } from "./use-messaging";
+import { childLabel } from "@/lib/family/child-label";
 
 /**
  * Starting a conversation. There is no directory and no search: a guardian picks a child and then one of that child's
@@ -86,7 +87,7 @@ function GuardianStart({ kids }: { kids: MyChild[] }) {
       </div>
       {child && school ? (
         <>
-          <ContactList title={t("teachersOf", { child: child.givenName })} query={teachers} schoolId={school.schoolId} studentId={child.studentId} />
+          <ContactList title={t("teachersOf", { child: childLabel(child, kids) })} query={teachers} schoolId={school.schoolId} studentId={child.studentId} />
           {capabilities.data?.canStartParentParent && (parents.data?.length ?? 0) > 0 ? (
             <ContactList title={t("otherParents")} query={parents} schoolId={school.schoolId} studentId={child.studentId} />
           ) : null}

@@ -18,6 +18,7 @@ import { useFamilyCredits } from "./family-credit";
 import { InvoiceStatusBadge, ListBody, Money, useFeeList, useMoney } from "./fees-ui";
 import { InvoiceBody } from "./invoice-parts";
 import { PayInvoice } from "./pay-invoice";
+import { childLabel } from "@/lib/family/child-label";
 
 /**
  * A guardian's view of what their children's schools have billed (`GET /me/fees/...`): what is open per child, then the
@@ -99,7 +100,7 @@ export function FamilyFees() {
             </Chip>
             {kids.map((child) => (
               <Chip key={child.studentId} active={selected === child.studentId} onClick={() => setPicked(child.studentId)}>
-                {child.givenName || child.displayName}
+                {childLabel(child, kids)}
               </Chip>
             ))}
           </div>

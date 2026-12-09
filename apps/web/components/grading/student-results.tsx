@@ -9,6 +9,7 @@ import { errorMessage } from "@/lib/console/errors";
 import { familyKeys, fetchMyChildren, type MyChild } from "@/lib/family/queries";
 import { cn } from "@/lib/utils";
 import { ResultsList } from "./results-list";
+import { childLabel } from "@/lib/family/child-label";
 
 export interface StudentSchool {
   schoolId: string;
@@ -94,7 +95,7 @@ function ChildChips({ kids, selected, onPick, label }: { kids: readonly MyChild[
           data-testid={`results-child-${child.studentId}`}
           className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", selected === child.studentId ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
         >
-          {child.givenName || child.displayName}
+          {childLabel(child, kids)}
         </button>
       ))}
     </div>
