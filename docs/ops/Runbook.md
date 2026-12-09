@@ -54,7 +54,7 @@ Unauthenticated, status only (no component details):
 | `/actuator/info` | `build.version`, `build.time`, `app.commit` (full git SHA of the image) | "is the right version live" checks |
 | `/api/v1/meta` | service metadata and server time | clients |
 
-`/actuator/prometheus` is **not** public in `prod` (and the proxy answers 404 for every `/actuator/*` path except health and info). Scrape it from inside the host (`http://backend:8080/actuator/prometheus`).
+`/actuator/prometheus` is **not** public in `prod` (and the proxy answers 404 for every `/actuator/*` path except health and info). Scrape it from inside the host (`http://backend:8080/actuator/prometheus`). **Checked in the rehearsal (section 14): without a bearer token that URL answers 401 in the deployed profiles, and no scrape credential exists**, so a Prometheus scraper cannot read it yet. With a signed-in user's bearer token it answers 200 (from inside the host the scanner metrics read `school_media_scanner_up 1.0`). A scrape credential is a developer task; until then the alerts of sections 7 and 7.1 cannot be fed by a scraper. (`OTLP_METRICS_EXPORT_ENABLED=true` switches OTLP push on, but the kit does not pass the collector's address through either.)
 
 Web: **there is no dedicated health route in the Next.js app today** (`apps/web/app/api` has only `auth`, `bff`, `invitations`). Until one is added, the kit probes `GET /en/sign-in` (a public page that renders without the API). Its version is the image label `org.opencontainers.image.revision` set by `images.yml`; `deploy.sh` and the workflow compare the API commit only. A `GET /api/health` route returning `{"status":"ok","commit":...}` would be a small, worthwhile web change.
 
