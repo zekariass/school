@@ -68,6 +68,11 @@ public class AuthRateLimits {
 		this.limiter.consume("user-get-actor", actorId.toString(), 300, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
 	}
 
+	/** 20 refused usernames per administrator per 15 minutes (usernames are unique across schools): only refusals count. */
+	void usernameConflict(java.util.UUID actorId) {
+		this.limiter.consume("username-conflict-actor", actorId.toString(), 20, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
+	}
+
 	/**
 	 * Student login codes. Failures are what count (a classroom signs in from one address): refused once 20
 	 * failures from one client address or 10 for one code prefix fell in 15 minutes, and 300 attempts of any

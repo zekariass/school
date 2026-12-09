@@ -6,8 +6,12 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+import com.nemaz.school.audit.AuditEntry;
+import com.nemaz.school.audit.AuditLog;
+import com.nemaz.school.audit.AuditOutcome;
 import com.nemaz.school.common.error.ApiException;
 import com.nemaz.school.common.id.Ids;
+import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.identity.SignInMethodChanged;
 import com.nemaz.school.identity.UserAccounts;
 import com.nemaz.school.identity.domain.AccountType;
@@ -22,7 +26,10 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** {@link UserAccounts}: account creation and changes for other modules (people), with account-level invariants. */
 @Service
@@ -52,9 +59,21 @@ class DefaultUserAccounts implements UserAccounts {
 
 	private final ApplicationEventPublisher events;
 
+	private final AuthRateLimits limits;
+
+	private final AuditLog audit;
+
+	/** Writes the audit row of a refused username in its own transaction (the caller's rolls back with the refusal). */
+	private final TransactionTemplate independent;
+
 	DefaultUserAccounts(UserRepository users, PasswordCredentialRepository credentials, PasswordEncoder encoder,
 			ReferenceData reference, TokenService tokens, UserSnapshotCache snapshots, Clock clock, PhoneInputs phones,
-			PasswordPolicy passwordPolicy, ApplicationEventPublisher events) {
+			PasswordPolicy passwordPolicy, ApplicationEventPublisher events, AuthRateLimits limits, AuditLog audit,
+			PlatformTransactionManager transactions) {
+		this.limits = limits;
+		this.audit = audit;
+		this.independent = new TransactionTemplate(transactions);
+		this.independent.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 		this.phones = phones;
 		this.passwordPolicy = passwordPolicy;
 		this.events = events;
@@ -117,6 +136,20 @@ class DefaultUserAccounts implements UserAccounts {
 		return view(user, true);
 	}
 
+	/**
+	 * The refusal of a username that is already taken. Usernames are unique across all schools, so a refusal tells the caller
+	 * that the name exists somewhere: every refusal is audited (in its own transaction, so the row survives the rollback) and
+	 * counted against the caller, and past the limit the answer is 429 instead.
+	 */
+	private ApiException usernameTaken() {
+		CurrentUser.current().ifPresent((actor) -> {
+			this.independent.executeWithoutResult((status) -> this.audit
+				.record(AuditEntry.of("user.username_conflict", AuditOutcome.DENIED)));
+			this.limits.usernameConflict(actor.userId());
+		});
+		return ApiException.conflict("user.username_taken");
+	}
+
 	@Override
 	public UUID createManaged(ManagedRequest r) {
 		String givenName = r.givenName().trim();
@@ -127,7 +160,7 @@ class DefaultUserAccounts implements UserAccounts {
 			throw ApiException.badRequest("language.unknown");
 		}
 		if (username != null && this.users.findByUsername(username).isPresent()) {
-			throw ApiException.conflict("user.username_taken");
+			throw usernameTaken();
 		}
 		User user = User.createManaged(givenName, middle, family, displayName(givenName, middle, family),
 				r.dateOfBirth(), blankToNull(r.gender()), username, r.preferredLanguageCode());
@@ -135,7 +168,7 @@ class DefaultUserAccounts implements UserAccounts {
 			return this.users.saveAndFlush(user).getId();
 		}
 		catch (DataIntegrityViolationException ex) {
-			throw ApiException.conflict("user.username_taken");
+			throw usernameTaken();
 		}
 	}
 
@@ -150,7 +183,7 @@ class DefaultUserAccounts implements UserAccounts {
 			username = normalizeUsername(c.username());
 			if (username != null && !username.equalsIgnoreCase(user.getUsername())
 					&& this.users.findByUsername(username).isPresent()) {
-				throw ApiException.conflict("user.username_taken");
+				throw usernameTaken();
 			}
 		}
 		user.updateManaged(givenName, middle, family, displayName(givenName, middle, family),
@@ -160,7 +193,7 @@ class DefaultUserAccounts implements UserAccounts {
 			this.users.saveAndFlush(user);
 		}
 		catch (DataIntegrityViolationException ex) {
-			throw ApiException.conflict("user.username_taken");
+			throw usernameTaken();
 		}
 	}
 

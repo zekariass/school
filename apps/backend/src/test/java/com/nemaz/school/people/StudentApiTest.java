@@ -245,6 +245,38 @@ class StudentApiTest extends SchoolApiTestSupport {
 	}
 
 	@Test
+	void refusedUsernamesAreAuditedAndCountedAgainstTheAdministrator() throws Exception {
+		post(students(), this.admin, Map.of("givenName", "Holder", "username", "held.elsewhere"), 201);
+		UUID otherSchool = this.personas.newSchool("Username probe school");
+		Persona probe = this.personas.schoolAdmin(otherSchool, "username-probe");
+		String url = school(otherSchool) + "/students";
+		// a name nobody holds is created as usual and counts for nothing
+		for (int i = 0; i < 25; i++) {
+			post(url, probe, Map.of("givenName", "Free" + i, "username", "free.name" + i), 201);
+		}
+		// a name that exists in another school is refused, audited and counted ...
+		for (int i = 0; i < 20; i++) {
+			assertThat(errorCode(post(url, probe, Map.of("givenName", "Dup", "username", "held.elsewhere"), 409)))
+				.isEqualTo("user.username_taken");
+		}
+		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action = 'user.username_conflict' and actor_user_id = ?",
+				Integer.class, probe.userId())).isEqualTo(20);
+		// ... and past the limit the answer is the rate limit, not the conflict
+		assertThat(errorCode(post(url, probe, Map.of("givenName", "Dup", "username", "held.elsewhere"), 429)))
+			.isEqualTo("auth.rate_limited");
+		// the audit rows hold no username
+		assertThat(this.jdbc.queryForList("select coalesce(metadata::text, '') from audit_logs where action = 'user.username_conflict' and actor_user_id = ?",
+				String.class, probe.userId()).toString()).doesNotContain("held.elsewhere");
+		// a change of a username is counted the same way
+		UUID mine = uuid(post(students(), this.admin, Map.of("givenName", "Own", "username", "own.name"), 201), "id");
+		Persona other = this.personas.schoolAdmin(this.schoolId, "username-patcher");
+		for (int i = 0; i < 20; i++) {
+			call(HttpMethod.PATCH, students() + "/" + mine, other, Map.of("username", "held.elsewhere"), 409);
+		}
+		call(HttpMethod.PATCH, students() + "/" + mine, other, Map.of("username", "held.elsewhere"), 429);
+	}
+
+	@Test
 	void passwordSignInIsOffByDefaultAndWorksOnlyWhereTheSchoolAllowsIt() throws Exception {
 		UUID id = uuid(post(students(), this.admin, Map.of("givenName", "Older", "username", "older.kid"), 201), "id");
 		UUID noName = uuid(post(students(), this.admin, Map.of("givenName", "Nameless"), 201), "id");
