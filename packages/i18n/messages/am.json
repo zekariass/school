@@ -271,7 +271,8 @@
     "lessonPlans": "የትምህርት ዕቅዶች",
     "questionBanks": "የጥያቄ ባንኮች",
     "exams": "ፈተናዎች",
-    "reportCards": "የውጤት ካርድ"
+    "reportCards": "የውጤት ካርድ",
+    "progress": "ሂደት"
   },
   "locale": {
     "label": "ቋንቋ"

@@ -271,7 +271,8 @@
     "lessonPlans": "Lesson plans",
     "questionBanks": "Question banks",
     "exams": "Exams",
-    "reportCards": "Report cards"
+    "reportCards": "Report cards",
+    "progress": "Progress"
   },
   "locale": {
     "label": "Language"
