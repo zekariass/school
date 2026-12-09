@@ -1,6 +1,7 @@
 package com.nemaz.school.grading;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.nemaz.school.IntegrationTest;
@@ -99,6 +100,36 @@ class MarklistWorkflowTest extends MarklistTestSupport {
 		}
 		assertThat(inbox(g.gRestricted().userId())).isEmpty();
 		assertThat(inbox(g.gNoAcademics().userId())).isEmpty();
+	}
+
+	@Test
+	void aPlanCannotStartWhileGradesPublishedWithoutOneAreWithTheFamilies() throws Exception {
+		G g = g("ml-released");
+		UUID exam = assessment(g, g.class1A(), g.maths(), g.period1(), "Test", 100, 100.0, g.mathsTeacher());
+		enter(g, g.class1A(), exam, g.mathsTeacher(), mark(g.a1(), 80));
+		publishAssessment(g, g.class1A(), exam, g.mathsTeacher());
+		Map<String, Object> group = map("subjectId", g.maths(), "academicPeriodId", g.period1());
+		call(HttpMethod.POST, g.cls(g.class1A()) + "/period-grades/publish", g.mathsTeacher(), group, 200);
+		UUID plan = id(createPlan(g, g.class1A(), g.maths(), g.period1(), g.mathsTeacher(), 201, comp("Final", "FINAL", 100, 100, 0)));
+		String activate = plans(g, g.class1A()) + "/" + plan + "/activate";
+		assertThat(failure(HttpMethod.POST, activate, g.mathsTeacher(), null, 409)).isEqualTo("grading.plan_period_published");
+		// taken back by a manager, the plan may start
+		call(HttpMethod.POST, g.cls(g.class1A()) + "/period-grades/unpublish", g.admin(),
+				map("subjectId", g.maths(), "academicPeriodId", g.period1(), "reasonCode", "CORRECTION"), 200);
+		call(HttpMethod.POST, activate, g.mathsTeacher(), null, 200);
+	}
+
+	@Test
+	void aGradeTheFamiliesAlreadySeeIsNotRewrittenByASubmittedMarklist() throws Exception {
+		G g = g("ml-kept");
+		Setup s = setup(g);
+		call(HttpMethod.POST, g.cls(g.class1A()) + "/period-grades/compute", g.mathsTeacher(), map("subjectId", g.maths(), "academicPeriodId", g.period1()), 200);
+		// data from before the activation was guarded: a released line in a group that has a plan
+		this.jdbc.update("update period_grades set status = 'PUBLISHED', published_at = now() where student_id = ? and class_id = ?", g.a1(), g.class1A());
+		enter(g, g.class1A(), s.quiz(), g.mathsTeacher(), markAt(g.a1(), 2, 0));
+		step(g, g.class1A(), s.marklist(), "submit", g.mathsTeacher(), 200);
+		JsonNode seen = get(g.grading() + "/period-grades", g.studentA1());
+		assertThat(dec(seen.get(0).get("score"))).isEqualByComparingTo("80");
 	}
 
 	@Test

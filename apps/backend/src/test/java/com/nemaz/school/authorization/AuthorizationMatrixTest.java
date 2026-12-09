@@ -429,6 +429,7 @@ class AuthorizationMatrixTest {
 		cases.addAll(feePaymentCases());
 		// t3 fees (M31b follow-up, D47): a credit in use
 		cases.addAll(feeCreditCases());
+		cases.addAll(feeCashSessionCases());
 		// t3 fees (M31d): the fee reports
 		cases.addAll(feeReportCases());
 		return cases;
@@ -5396,6 +5397,82 @@ class AuthorizationMatrixTest {
 		// guardians: everybody may ask and sees only what their own links give (GUARDIAN_A1 sees A1's credit if A1 has any)
 		cases.add(new Case("GET my children's fee credit", HttpMethod.GET, (f) -> "/api/v1/me/fees/credits", null,
 				allow(200, EVERY_ACTIVE_PERSONA)));
+		return cases;
+	}
+
+	// ---- t3 fees: cash sessions (M31b) ------------------------------------------------------------------------
+
+	/** The count the sign-off and reject cases decide (set by the url function of the case being run). */
+	private volatile UUID cashCountLast;
+
+	/** Closes whatever session the person still has open at school A, so that a case may open one (one open per cashier). */
+	private void closeOpenCashSessions(Fixture f, UUID cashier) {
+		for (UUID session : this.jdbc.queryForList("select id from cash_sessions where school_id = ? and cashier_id = ? and status = 'OPEN'",
+				UUID.class, f.schoolA(), cashier)) {
+			cashCount(session);
+		}
+	}
+
+	/** A session of the cashier at school A with a float of 0, still open. */
+	private UUID cashSession(Fixture f, UUID cashier) {
+		ensureFees(f);
+		closeOpenCashSessions(f, cashier);
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into cash_sessions (id, school_id, cashier_id, currency_code, opening_float_minor, opened_at) "
+				+ "select ?, s.id, ?, c.default_currency_code, 0, now() from schools s join countries c on c.code = s.country_code where s.id = ?",
+				id, cashier, f.schoolA());
+		return id;
+	}
+
+	/** Closes the session with a balanced count of its float and answers the count. */
+	private UUID cashCount(UUID session) {
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into cash_session_counts (id, school_id, session_id, cashier_id, counted_by, attempt, expected_minor, "
+				+ "counted_minor, counted_at) select ?, school_id, id, cashier_id, cashier_id, 1, opening_float_minor, opening_float_minor, now() from cash_sessions "
+				+ "where id = ?", id, session);
+		this.jdbc.update("update cash_sessions set status = 'CLOSED' where id = ?", session);
+		return id;
+	}
+
+	/** A closed session of somebody who is none of the personas, waiting for its sign-off. */
+	private UUID closedCashSession(Fixture f) {
+		UUID session = cashSession(f, this.personas.newUser("matrix-cashier").userId());
+		this.cashCountLast = cashCount(session);
+		return session;
+	}
+
+	List<Case> feeCashSessionCases() {
+		List<Case> cases = new ArrayList<>();
+		// opening and counting need school.fees.record, signing off and rejecting school.fees.verify: the split of the manual payments
+		Name[] money = { PLATFORM_ADMIN };
+		Name[] readers = SCHOOL_A_MANAGERS;
+		Name[] noMoney = concat(new Name[] { COUNTRY_ADMIN_ET, ORG_ADMIN, SCHOOL_ADMIN_A }, SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		Name[] visible = concat(SCHOOL_A_VISITING_ADMINS, SCHOOL_A_MEMBERS);
+		java.util.function.Function<Fixture, String> base = (f) -> SCHOOLS + f.schoolA() + "/fees/cash-sessions";
+
+		cases.add(school("GET fee cash sessions", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return base.apply(f);
+		}, null, 200, readers, visible));
+		cases.add(school("POST open a fee cash session", HttpMethod.POST, (f) -> {
+			ensureFees(f);
+			closeOpenCashSessions(f, userOf(PLATFORM_ADMIN));
+			return base.apply(f);
+		}, (f) -> Map.of("openingFloatMinor", 0), 201, money, noMoney));
+		cases.add(school("GET a fee cash session", HttpMethod.GET, (f) -> base.apply(f) + "/" + closedCashSession(f), null, 200, readers,
+				visible));
+		cases.add(school("POST close a fee cash session (its cashier)", HttpMethod.POST,
+				(f) -> base.apply(f) + "/" + cashSession(f, userOf(PLATFORM_ADMIN)) + "/close", (f) -> Map.of("countedMinor", 0), 200, money,
+				noMoney));
+		cases.add(school("POST close a fee cash session for its absent cashier", HttpMethod.POST,
+				(f) -> base.apply(f) + "/" + cashSession(f, this.personas.newUser("matrix-absent-cashier").userId()) + "/close-for-cashier",
+				(f) -> Map.of("countedMinor", 0, "absenceReasonCode", "CASHIER_UNAVAILABLE"), 200, money, noMoney));
+		cases.add(school("POST sign off a fee cash session (a second person)", HttpMethod.POST,
+				(f) -> base.apply(f) + "/" + closedCashSession(f) + "/sign-off", (f) -> Map.of("countId", this.cashCountLast), 200, money,
+				noMoney));
+		cases.add(school("POST reject a fee cash session (a second person)", HttpMethod.POST,
+				(f) -> base.apply(f) + "/" + closedCashSession(f) + "/reject",
+				(f) -> Map.of("countId", this.cashCountLast, "reasonCode", "RECOUNT_NEEDED"), 200, money, noMoney));
 		return cases;
 	}
 

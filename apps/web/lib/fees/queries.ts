@@ -42,6 +42,15 @@ export type ManualPaymentStatus = ManualPayment["status"];
 export type ManualPaymentMethod = ManualPayment["method"];
 export type RejectionReason = S["FeeManualPaymentRejectRequest"]["reasonCode"];
 export type VoidReason = S["FeeManualPaymentVoidRequest"]["reasonCode"];
+export type CashSession = S["FeeCashSessionView"];
+export type CashCount = S["FeeCashCountView"];
+export type CashSessionStatus = CashSession["status"];
+export type CashDifferenceReason = NonNullable<S["FeeCashSessionCloseRequest"]["differenceReasonCode"]>;
+export type CashRejectionReason = S["FeeCashSessionRejectRequest"]["reasonCode"];
+export type CashAbsenceReason = S["FeeCashSessionCloseForCashierRequest"]["absenceReasonCode"];
+export type CashSessionCloseForCashierRequest = S["FeeCashSessionCloseForCashierRequest"];
+export type CashSessionOpenRequest = S["FeeCashSessionOpenRequest"];
+export type CashSessionCloseRequest = S["FeeCashSessionCloseRequest"];
 export type Receipt = S["FeeReceiptView"];
 export type GuardianReceipt = S["GuardianReceiptView"];
 export type ReceiptLine = S["FeeReceiptLine"];
@@ -72,6 +81,10 @@ export const MANUAL_METHODS: readonly ManualPaymentMethod[] = ["CASH", "CHEQUE",
 export const MANUAL_STATUSES: readonly ManualPaymentStatus[] = ["PENDING", "VERIFIED", "REJECTED", "VOIDED"];
 export const REJECTION_REASONS: readonly RejectionReason[] = ["NOT_RECEIVED", "WRONG_AMOUNT", "WRONG_STUDENT", "DUPLICATE", "OTHER"];
 export const VOID_REASONS: readonly VoidReason[] = ["ERROR", "DUPLICATE", "WRONG_STUDENT", "BOUNCED", "RETURNED", "OTHER"];
+export const CASH_SESSION_STATUSES: readonly CashSessionStatus[] = ["OPEN", "CLOSED", "REJECTED", "SIGNED_OFF"];
+export const CASH_DIFFERENCE_REASONS: readonly CashDifferenceReason[] = ["WRONG_CHANGE", "ENTRY_ERROR", "UNRECORDED_MONEY", "CASH_PAID_OUT", "MISSING_CASH", "OTHER"];
+export const CASH_ABSENCE_REASONS: readonly CashAbsenceReason[] = ["CASHIER_UNAVAILABLE", "CASHIER_LEFT", "ACCESS_REMOVED", "OTHER"];
+export const CASH_REJECTION_REASONS: readonly CashRejectionReason[] = ["RECOUNT_NEEDED", "ENTRY_WRONG", "DIFFERENCE_UNEXPLAINED", "MONEY_NOT_HANDED_OVER", "OTHER"];
 export const RECEIPT_METHODS: readonly ReceiptMethod[] = ["ONLINE", "CASH", "CHEQUE", "BANK_DEPOSIT_SLIP"];
 export const RECEIPT_STATUSES: readonly ReceiptStatus[] = ["ISSUED", "VOIDED"];
 export const CREDIT_KINDS: readonly CreditKind[] = ["OVERPAYMENT", "APPLIED", "RETURNED", "REVERSAL"];
@@ -105,6 +118,8 @@ export const fk = {
   roles: (schoolId: string) => ["fees", schoolId, "roles"] as const,
   manualPayments: (schoolId: string, filters: object = {}) => ["fees", schoolId, "manual-payments", filters] as const,
   manualPayment: (schoolId: string, paymentId: string) => ["fees", schoolId, "manual-payment", paymentId] as const,
+  cashSessions: (schoolId: string, filters: object = {}) => ["fees", schoolId, "cash-sessions", filters] as const,
+  cashSession: (schoolId: string, sessionId: string) => ["fees", schoolId, "cash-session", sessionId] as const,
   receipts: (schoolId: string, filters: object = {}) => ["fees", schoolId, "receipts", filters] as const,
   receipt: (schoolId: string, receiptId: string) => ["fees", schoolId, "receipt", receiptId] as const,
   credit: (schoolId: string, studentId: string) => ["fees", schoolId, "credit", studentId] as const,
@@ -241,7 +256,7 @@ export const fetchFeeRoles = async (schoolId: string) =>
 
 export const fetchManualPayments = async (
   schoolId: string,
-  filters: { status?: ManualPaymentStatus; studentId?: string },
+  filters: { status?: ManualPaymentStatus; studentId?: string; cashSessionId?: string },
   cursor?: string,
   limit = FEES_PAGE,
 ) =>
@@ -251,6 +266,17 @@ export const fetchManualPayments = async (
 
 export const fetchManualPayment = async (schoolId: string, paymentId: string) =>
   unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/manual-payments/{paymentId}", { params: { path: { schoolId, paymentId } } }));
+
+export const fetchCashSessions = async (
+  schoolId: string,
+  filters: { status?: CashSessionStatus; mine?: boolean },
+  cursor?: string,
+  limit = FEES_PAGE,
+) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/cash-sessions", { params: { ...path(schoolId), query: { ...filters, cursor, limit } } }));
+
+export const fetchCashSession = async (schoolId: string, sessionId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}", { params: { path: { schoolId, sessionId } } }));
 
 export const fetchReceipts = async (
   schoolId: string,

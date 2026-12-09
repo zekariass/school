@@ -71,6 +71,11 @@ public class FeeAccess {
 		return LocalDate.now(this.clock.withZone(this.countries.schoolZone(schoolId)));
 	}
 
+	/** The school's own date of a moment (its zone). */
+	LocalDate dateAt(UUID schoolId, java.time.Instant moment) {
+		return moment.atZone(this.countries.schoolZone(schoolId)).toLocalDate();
+	}
+
 	/** The currency of the school's country. */
 	String currency(UUID schoolId) {
 		return this.countries.forSchool(schoolId).currencyCode();

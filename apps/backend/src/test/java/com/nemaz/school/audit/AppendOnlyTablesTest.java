@@ -419,6 +419,56 @@ class AppendOnlyTablesTest {
 		}
 	}
 
+	/**
+	 * t3 fees (M31b, cash sessions): a session changes only its status and only as its closings say, a closing's figures never change
+	 * and its decision is made once. The retention hatch deletes (never updates).
+	 */
+	@Test
+	void cashSessionsRefuseEditsAndDeletesButTheRetentionHatchDeletes() {
+		UUID schoolId = this.personas.newSchool("Cash session ledger school");
+		UUID cashier = newUser();
+		UUID signer = newUser();
+		String currency = this.jdbc.queryForObject("select c.default_currency_code from schools s join countries c on c.code = s.country_code "
+				+ "where s.id = ?", String.class, schoolId);
+		UUID session = Ids.newId();
+		UUID count = Ids.newId();
+		this.jdbc.update("""
+				insert into cash_sessions (id, school_id, cashier_id, currency_code, opening_float_minor, opened_at)
+				values (?, ?, ?, ?, 100, now())""", session, schoolId, cashier, currency);
+		try {
+			assertRefused("cash_sessions", "update cash_sessions set opening_float_minor = 1 where id = ?", session);
+			assertRefused("cash_sessions", "update cash_sessions set status = 'SIGNED_OFF' where id = ?", session);
+			assertRefused("cash_sessions", "update cash_sessions set status = 'CLOSED' where id = ?", session);
+			assertRefused("cash_sessions", "delete from cash_sessions where id = ?", session);
+			this.jdbc.update("""
+					insert into cash_session_counts (id, school_id, session_id, cashier_id, counted_by, attempt, expected_minor, counted_minor,
+					                                 counted_at)
+					values (?, ?, ?, ?, ?, 1, 100, 100, now())""", count, schoolId, session, cashier, cashier);
+			this.jdbc.update("update cash_sessions set status = 'CLOSED' where id = ?", session);
+			assertRefused("cash_session_counts", "update cash_session_counts set counted_minor = 1 where id = ?", count);
+			assertRefused("cash_session_counts", "delete from cash_session_counts where id = ?", count);
+			// signed off only by a decision on the closing
+			assertRefused("cash_sessions", "update cash_sessions set status = 'SIGNED_OFF' where id = ?", session);
+			this.jdbc.update("update cash_session_counts set decision = 'SIGNED_OFF', decided_by = ?, decided_at = now(), "
+					+ "decision_mode = 'SECOND_PERSON' where id = ?", signer, count);
+			assertRefused("cash_session_counts", "update cash_session_counts set decided_by = ? where id = ?", cashier, count);
+			this.jdbc.update("update cash_sessions set status = 'SIGNED_OFF' where id = ?", session);
+			assertRefused("cash_sessions", "update cash_sessions set status = 'CLOSED' where id = ?", session);
+			// a decided session takes no further count
+			assertRefused("cash_session_counts", "insert into cash_session_counts (id, school_id, session_id, cashier_id, counted_by, attempt, "
+					+ "expected_minor, counted_minor, counted_at) select uuidv7(), school_id, id, cashier_id, cashier_id, 2, 0, 0, now() "
+					+ "from cash_sessions where id = ?", session);
+			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
+				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
+				this.jdbc.update("update cash_session_counts set counted_minor = 1 where id = ?", count);
+			})).hasMessageContaining("cash_session_counts is append-only");
+		}
+		finally {
+			assertThat(purge("delete from cash_session_counts where id = ?", count)).isLessThanOrEqualTo(1);
+			assertThat(purge("delete from cash_sessions where id = ?", session)).isEqualTo(1);
+		}
+	}
+
 	/** t6 governance (M21a): portfolio_approvals refuses UPDATE and DELETE, and lets a retention transaction delete. */
 	@Test
 	void portfolioApprovalsRefuseUpdateAndDeleteButTheRetentionHatchDeletes() {

@@ -148,6 +148,59 @@ class FeeReportsTest extends FeePaymentsTestSupport {
 		assertThat(list(report(p, p.manager(), "/cash-book?recorderId=" + p.manager().userId()).get("items"))).isEmpty();
 	}
 
+	@Test
+	void theCashBookNamesTheSessionAndShowsItsDifferenceOnlySchoolWide() throws Exception {
+		Px p = payments("rep-session");
+		UUID north = student(p.fx(), "Northstudent");
+		UUID south = student(p.fx(), "Southstudent");
+		UUID northCampus = campus(p, "North", north);
+		campus(p, "South", south);
+		Persona northAdmin = campusAdmin(p, northCampus, "rep-session-north");
+		verifiedCash(p, north, invoice(p, north, 10_000), 100); // before any session
+		UUID session = id(call(HttpMethod.POST, p.api() + "/cash-sessions", p.bursar(), body("openingFloatMinor", 0), 201));
+		verifiedCash(p, north, invoice(p, north, 10_000), 1_000);
+		verifiedCash(p, south, invoice(p, south, 10_000), 2_000);
+
+		assertSession(p, p.manager(), "OPEN", null);
+		JsonNode closed = call(HttpMethod.POST, p.api() + "/cash-sessions/" + session + "/close", p.bursar(),
+				body("countedMinor", 2_300, "differenceReasonCode", "MISSING_CASH"), 200);
+		assertSession(p, p.manager(), "CLOSED", -700L);
+		assertSession(p, northAdmin, "CLOSED", null);
+		UUID count = id(closed.get("counts").get(0));
+		call(HttpMethod.POST, p.api() + "/cash-sessions/" + session + "/reject", p.manager(),
+				body("countId", count, "reasonCode", "RECOUNT_NEEDED"), 200);
+		assertSession(p, p.manager(), "REJECTED", null);
+		JsonNode recounted = call(HttpMethod.POST, p.api() + "/cash-sessions/" + session + "/close", p.bursar(),
+				body("countedMinor", 2_900, "differenceReasonCode", "WRONG_CHANGE"), 200);
+		call(HttpMethod.POST, p.api() + "/cash-sessions/" + session + "/sign-off", p.manager(),
+				body("countId", id(recounted.get("counts").get(1))), 200);
+		assertSession(p, p.manager(), "SIGNED_OFF", -100L);
+		assertSession(p, northAdmin, "SIGNED_OFF", null);
+
+		String whole = csv(p, p.manager(), "/cash-book.csv");
+		assertThat(whole).contains("Session difference").contains("Signed off").contains(session.toString()).contains("-1.00");
+		String campus = csv(p, northAdmin, "/cash-book.csv");
+		assertThat(campus).contains("Signed off").doesNotContain("Session difference").doesNotContain("-1.00");
+	}
+
+	/** The one entry outside a session has none; those inside carry the session, and the difference only when expected. */
+	private void assertSession(Px p, Persona as, String status, Long difference) throws Exception {
+		List<JsonNode> items = list(report(p, as, "/cash-book").get("items"));
+		List<JsonNode> inside = items.stream().filter((e) -> e.hasNonNull("session")).toList();
+		assertThat(inside).hasSize(items.size() - 1).isNotEmpty();
+		for (JsonNode entry : inside) {
+			JsonNode session = entry.get("session");
+			assertThat(session.get("status").asString()).isEqualTo(status);
+			assertThat(session.get("singlePerson").asBoolean()).isFalse();
+			if (difference == null) {
+				assertThat(session.hasNonNull("differenceMinor")).isFalse();
+			}
+			else {
+				assertThat(session.get("differenceMinor").asLong()).isEqualTo(difference);
+			}
+		}
+	}
+
 	// --- receipts register ----------------------------------------------------------------------------
 
 	@Test

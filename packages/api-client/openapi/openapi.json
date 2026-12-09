@@ -25181,6 +25181,390 @@
         "tags" : [ "fees" ]
       }
     },
+    "/api/v1/schools/{schoolId}/fees/cash-sessions" : {
+      "get" : {
+        "operationId" : "listFeeCashSessions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "CLOSED", "SIGNED_OFF", "REJECTED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "mine",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageFeeCashSessionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The school's cash sessions, newest first, by status or only the caller's own (school.fees.read): the sign-off queue is status=CLOSED",
+        "tags" : [ "fees" ]
+      },
+      "post" : {
+        "operationId" : "openFeeCashSession",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeCashSessionOpenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCashSessionView"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Opens the caller's cash session with its opening float (school.fees.record). Cash the caller records while it is open belongs to it. 400 fee.cash_amount_invalid, fee.campus_invalid; 409 fee.cash_session_open (one per cashier); 429 fee.rate_limited",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}" : {
+      "get" : {
+        "operationId" : "getFeeCashSession",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCashSessionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One cash session with its counts (school.fees.read); its payments are the manual payments with cashSessionId. 404 fee.cash_session_not_found",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}/close" : {
+      "post" : {
+        "operationId" : "closeFeeCashSession",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeCashSessionCloseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCashSessionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The cashier's count of their open session, or a new count after a rejection (school.fees.record, only the cashier). The server computes what was expected and the difference. 400 fee.cash_amount_invalid; 403 fee.cash_session_not_yours; 409 fee.cash_session_state, fee.cash_difference_reason_required; 429 fee.rate_limited",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}/close-for-cashier" : {
+      "post" : {
+        "operationId" : "closeFeeCashSessionForCashier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeCashSessionCloseForCashierRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCashSessionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Counts an open or sent-back session of an absent cashier, with a reason code (school.fees.verify, never the cashier). Somebody else then signs it off. 400 fee.cash_amount_invalid; 403 fee.cash_session_own; 409 fee.cash_session_state, fee.cash_difference_reason_required; 429 fee.rate_limited",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}/reject" : {
+      "post" : {
+        "operationId" : "rejectFeeCashSession",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeCashSessionRejectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCashSessionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Sends the waiting count back with a reason code (school.fees.verify, never the cashier unless in single-person mode); the cashier counts again. No money moves. 403 fee.second_person_required; 409 fee.cash_session_state",
+        "tags" : [ "fees" ]
+      }
+    },
+    "/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}/sign-off" : {
+      "post" : {
+        "operationId" : "signOffFeeCashSession",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schoolId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeCashSessionSignOffRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeCashSessionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Signs off the waiting count (school.fees.verify, never the cashier or the person who counted, unless the school is in single-person mode, which is flagged). 403 fee.second_person_required; 409 fee.cash_session_state, fee.cash_session_pending_entries, fee.cash_session_changed; 429 fee.rate_limited",
+        "tags" : [ "fees" ]
+      }
+    },
     "/api/v1/schools/{schoolId}/fees/credit-applications" : {
       "get" : {
         "operationId" : "listFeeCreditApplications",
@@ -26447,6 +26831,14 @@
           }
         }, {
           "in" : "query",
+          "name" : "cashSessionId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
           "name" : "cursor",
           "required" : false,
           "schema" : {
@@ -26483,7 +26875,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Cash, cheques and deposit slips recorded at the school, newest first, by status or student (school.fees.read): the verification queue is status=PENDING",
+        "summary" : "Cash, cheques and deposit slips recorded at the school, newest first, by status, student or cash session (school.fees.read): the verification queue is status=PENDING",
         "tags" : [ "fees" ]
       },
       "post" : {
@@ -26529,7 +26921,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Records cash, a cheque or a deposit slip (school.fees.record). It stays PENDING (nothing allocated, no receipt) until a second person verifies it. 400 fee.amount_invalid, fee.received_on_invalid, fee.reference_invalid; 404 fee.student_not_found, fee.invoice_not_found; 409 fee.invoice_not_payable, fee.amount_exceeds_balance (more than is open: set allowCredit); 429 fee.rate_limited",
+        "summary" : "Records cash, a cheque or a deposit slip (school.fees.record). It stays PENDING (nothing allocated, no receipt) until a second person verifies it, except cash below the school's fees.cash.approval_threshold_minor recorded into a cash session the caller opened today, within fees.cash.session_at_once_limit_minor (both 0 = off by default), which is VERIFIED and receipted at once (verificationMode CASH_SESSION). Cash joins the caller's open cash session. 400 fee.amount_invalid, fee.received_on_invalid, fee.reference_invalid; 404 fee.student_not_found, fee.invoice_not_found; 409 fee.invoice_not_payable, fee.amount_exceeds_balance (more than is open: set allowCredit); 429 fee.rate_limited",
         "tags" : [ "fees" ]
       }
     },
@@ -27314,7 +27706,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "The cash book per recorder and day over from..to: verified cash received, cash since voided (not counted) and cash given back out of credit, with the entries. Cashier sessions are not built. 400 fee.report_range_invalid",
+        "summary" : "The cash book per recorder and day over from..to: verified cash received, cash since voided (not counted) and cash given back out of credit, with the entries. It does not group by cash session. 400 fee.report_range_invalid",
         "tags" : [ "fee-reports" ]
       }
     },
@@ -54979,6 +55371,22 @@
         },
         "required" : [ "items" ]
       },
+      "CursorPageFeeCashSessionView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeCashSessionView"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
       "CursorPageFeeCreditApplicationView" : {
         "type" : "object",
         "properties" : {
@@ -57737,6 +58145,10 @@
           "recorderName" : {
             "type" : "string"
           },
+          "session" : {
+            "$ref" : "#/components/schemas/FeeCashBookSession",
+            "description" : "Set for cash recorded in a cashier session"
+          },
           "singlePerson" : {
             "type" : "boolean"
           },
@@ -57753,6 +58165,34 @@
           }
         },
         "required" : [ "amountMinor", "currencyCode", "date", "id", "kind", "recorderId", "recorderName", "singlePerson", "status", "studentId", "studentName" ]
+      },
+      "FeeCashBookSession" : {
+        "type" : "object",
+        "description" : "The cashier session the cash of an entry belongs to, as it stands now",
+        "properties" : {
+          "differenceMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Counted less expected of the latest count, for the whole session (all its students). Only in a school-wide report, and only while that count waits or is signed off"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "openedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "singlePerson" : {
+            "type" : "boolean",
+            "description" : "A closing of the session was decided in single-person mode"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "CLOSED", "SIGNED_OFF", "REJECTED" ]
+          }
+        },
+        "required" : [ "id", "openedAt", "singlePerson", "status" ]
       },
       "FeeCashBookTotals" : {
         "type" : "object",
@@ -57774,6 +58214,234 @@
           }
         },
         "required" : [ "currencyCode", "receivedMinor", "returnedMinor", "voidedMinor" ]
+      },
+      "FeeCashCountView" : {
+        "type" : "object",
+        "description" : "One closing of a cash session, as it was counted (never edited), and what was decided about it",
+        "properties" : {
+          "absenceReasonCode" : {
+            "type" : "string",
+            "description" : "Set when somebody else than the cashier counted",
+            "enum" : [ "CASHIER_UNAVAILABLE", "CASHIER_LEFT", "ACCESS_REMOVED", "OTHER" ]
+          },
+          "attempt" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "countedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "countedBy" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Who counted: the cashier, or somebody else for an absent one"
+          },
+          "countedByName" : {
+            "type" : "string"
+          },
+          "countedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "decidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "decidedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "decidedByName" : {
+            "type" : "string"
+          },
+          "decision" : {
+            "type" : "string",
+            "enum" : [ "SIGNED_OFF", "REJECTED" ]
+          },
+          "decisionMode" : {
+            "type" : "string",
+            "enum" : [ "SECOND_PERSON", "SINGLE_PERSON" ]
+          },
+          "differenceMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "countedMinor less expectedMinor"
+          },
+          "differenceReasonCode" : {
+            "type" : "string",
+            "enum" : [ "WRONG_CHANGE", "ENTRY_ERROR", "UNRECORDED_MONEY", "CASH_PAID_OUT", "MISSING_CASH", "OTHER" ]
+          },
+          "expectedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rejectionCode" : {
+            "type" : "string",
+            "enum" : [ "RECOUNT_NEEDED", "ENTRY_WRONG", "DIFFERENCE_UNEXPLAINED", "MONEY_NOT_HANDED_OVER", "OTHER" ]
+          }
+        },
+        "required" : [ "attempt", "countedAt", "countedBy", "countedByName", "countedMinor", "differenceMinor", "expectedMinor", "id" ]
+      },
+      "FeeCashSessionCloseForCashierRequest" : {
+        "type" : "object",
+        "description" : "The count of an absent cashier's session, by somebody else, with the reason",
+        "properties" : {
+          "absenceReasonCode" : {
+            "type" : "string",
+            "enum" : [ "CASHIER_UNAVAILABLE", "CASHIER_LEFT", "ACCESS_REMOVED", "OTHER" ]
+          },
+          "countedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "differenceReasonCode" : {
+            "type" : "string",
+            "description" : "Required when the count differs from what is expected",
+            "enum" : [ "WRONG_CHANGE", "ENTRY_ERROR", "UNRECORDED_MONEY", "CASH_PAID_OUT", "MISSING_CASH", "OTHER" ]
+          }
+        },
+        "required" : [ "absenceReasonCode", "countedMinor" ]
+      },
+      "FeeCashSessionCloseRequest" : {
+        "type" : "object",
+        "description" : "The cash the cashier counted, opening float included",
+        "properties" : {
+          "countedMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "differenceReasonCode" : {
+            "type" : "string",
+            "description" : "Required when the count differs from what is expected",
+            "enum" : [ "WRONG_CHANGE", "ENTRY_ERROR", "UNRECORDED_MONEY", "CASH_PAID_OUT", "MISSING_CASH", "OTHER" ]
+          }
+        },
+        "required" : [ "countedMinor" ]
+      },
+      "FeeCashSessionOpenRequest" : {
+        "type" : "object",
+        "description" : "Opens the caller's cash session; the currency is the school's",
+        "properties" : {
+          "campusId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The campus of the desk; omitted: the school as a whole"
+          },
+          "openingFloatMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The cash in the drawer before the first payment (minor units, 0 or more)"
+          }
+        },
+        "required" : [ "openingFloatMinor" ]
+      },
+      "FeeCashSessionRejectRequest" : {
+        "type" : "object",
+        "description" : "Sends the count the caller looked at back to the cashier",
+        "properties" : {
+          "countId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "RECOUNT_NEEDED", "ENTRY_WRONG", "DIFFERENCE_UNEXPLAINED", "MONEY_NOT_HANDED_OVER", "OTHER" ]
+          }
+        },
+        "required" : [ "countId", "reasonCode" ]
+      },
+      "FeeCashSessionSignOffRequest" : {
+        "type" : "object",
+        "description" : "Signs off the count the caller looked at",
+        "properties" : {
+          "countId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "countId" ]
+      },
+      "FeeCashSessionView" : {
+        "type" : "object",
+        "description" : "A cashier's session. cashMinor and expectedMinor are what the session's payments say now (waiting and verified ones; rejected and voided ones do not count)",
+        "properties" : {
+          "acceptedAtOnceCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Payments accepted at once under the school's threshold"
+          },
+          "campusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "campusName" : {
+            "type" : "string"
+          },
+          "cashMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "cashierId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "cashierName" : {
+            "type" : "string"
+          },
+          "changedSinceCount" : {
+            "type" : "boolean",
+            "description" : "A payment was rejected or voided since the latest count: a waiting count must be counted again; a signed-off one no longer matches the session's payments"
+          },
+          "counts" : {
+            "type" : "array",
+            "description" : "Oldest first",
+            "items" : {
+              "$ref" : "#/components/schemas/FeeCashCountView"
+            }
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "expectedMinor" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "openingFloatMinor plus cashMinor"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "openedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "openingFloatMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "paymentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pendingCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Payments of the session still waiting for a second person"
+          },
+          "singlePerson" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "CLOSED", "SIGNED_OFF", "REJECTED" ]
+          }
+        },
+        "required" : [ "acceptedAtOnceCount", "cashMinor", "cashierId", "cashierName", "changedSinceCount", "counts", "currencyCode", "expectedMinor", "id", "openedAt", "openingFloatMinor", "paymentCount", "pendingCount", "singlePerson", "status" ]
       },
       "FeeCollectionReport" : {
         "type" : "object",
@@ -58428,7 +59096,7 @@
       },
       "FeeManualPaymentView" : {
         "type" : "object",
-        "description" : "A manual payment as the school's finance staff see it. singlePerson flags a decision the recorder made alone in single-person mode",
+        "description" : "A manual payment as the school's finance staff see it. singlePerson flags a decision the recorder made alone in single-person mode; verificationMode CASH_SESSION is cash accepted at once into the cashier's session",
         "properties" : {
           "allowCredit" : {
             "type" : "boolean"
@@ -58436,6 +59104,11 @@
           "amountMinor" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "cashSessionId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The cash session this cash belongs to"
           },
           "currencyCode" : {
             "type" : "string"
@@ -58505,7 +59178,7 @@
           },
           "verificationMode" : {
             "type" : "string",
-            "enum" : [ "SECOND_PERSON", "SINGLE_PERSON" ]
+            "enum" : [ "SECOND_PERSON", "SINGLE_PERSON", "CASH_SESSION" ]
           },
           "verifiedAt" : {
             "type" : "string",
@@ -68538,6 +69211,10 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "canWrite" : {
+            "type" : "boolean",
+            "description" : "The caller may run this quiz: change it, give it, close it and mark it (the gradebook column's own canWrite is false while the quiz is being taken)"
+          },
           "classId" : {
             "type" : "string",
             "format" : "uuid"
@@ -68615,7 +69292,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "answersRelease", "answersReleased", "assessmentId", "assessmentStatus", "attempts", "attemptsAllowed", "classId", "closed", "id", "questions", "scoringPolicy", "shuffleOptions", "shuffleQuestions", "status", "timeZone", "title", "totalPoints", "version" ]
+        "required" : [ "answersRelease", "answersReleased", "assessmentId", "assessmentStatus", "attempts", "attemptsAllowed", "canWrite", "classId", "closed", "id", "questions", "scoringPolicy", "shuffleOptions", "shuffleQuestions", "status", "timeZone", "title", "totalPoints", "version" ]
       },
       "QuizGradeEntry" : {
         "type" : "object",

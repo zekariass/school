@@ -9,7 +9,6 @@ import { useFormatInstant } from "@/components/calendar-preference";
 import { useQuizExamCapabilities, useSitting } from "@/components/exams/staff/use-sitting";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
 import { StatusBadge } from "@/components/grading/badges";
-import { useAssessmentResults } from "@/components/grading/use-grading";
 import { ConfirmDialog } from "@/components/school/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -69,14 +68,13 @@ const CONFIRM_KEY: Record<Confirmed, "open" | "close" | "release" | "delete" | "
 };
 
 /**
- * One quiz as its teacher sees it. The buttons follow the quiz's own state and the API's `canWrite` of its gradebook column;
+ * One quiz as its teacher sees it. The buttons follow the quiz's own state and its `canWrite`;
  * the API checks every step again and its sentence is shown.
  */
 export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack, onShowAssessments, onDirtyChange, quiz }: Props & { quiz: QuizDetail }) {
   const t = useTranslations("school.quizzes");
   const queryClient = useQueryClient();
   const formatInstant = useFormatInstant(quiz.timeZone);
-  const column = useAssessmentResults(schoolId, classId, quiz.assessmentId);
   const [action, setAction] = useState<Action>(null);
   const [error, setError] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -88,7 +86,7 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
     },
     [onDirtyChange],
   );
-  const can = quizActions(quiz, column.data?.canWrite === true);
+  const can = quizActions(quiz);
   // The quiz's online exam: the API says whether there is one and what this person may do about it.
   const examCan = useQuizExamCapabilities(schoolId, classId, quizId).data;
   const sitting = useSitting(schoolId, classId, quizId, examCan?.scheduled === true);

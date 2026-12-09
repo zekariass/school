@@ -4196,7 +4196,7 @@
       "loadFailed": "The curriculum could not be loaded.",
       "window": "In force {from} to {to}",
       "windowOpen": "In force from {from}",
-      "counts": "{levels} levels, {subjects} subjects, {objectives} objectives",
+      "counts": "{levels, plural, one {# level} other {# levels}}, {subjects, plural, one {# subject} other {# subjects}}, {objectives, plural, one {# objective} other {# objectives}}",
       "filters": {
         "system": "Education system",
         "allSystems": "All systems",
@@ -4327,7 +4327,7 @@
         },
         "openEnded": "No end date",
         "none": "Not given",
-        "counts": "{levels} levels, {subjects} subjects, {topics} topics, {objectives} objectives"
+        "counts": "{levels, plural, one {# level} other {# levels}}, {subjects, plural, one {# subject} other {# subjects}}, {topics, plural, one {# topic} other {# topics}}, {objectives, plural, one {# objective} other {# objectives}}"
       },
       "tree": {
         "loadFailed": "This part of the curriculum could not be loaded.",
@@ -10103,7 +10103,8 @@
         "payments": "Payments",
         "receipts": "Receipts",
         "credit": "Credit",
-        "reports": "Reports"
+        "reports": "Reports",
+        "cash": "Cash sessions"
       },
       "invoiceStatus": {
         "DRAFT": "Draft",
@@ -10646,7 +10647,7 @@
         "VOIDED": "Voided"
       },
       "payments": {
-        "intro": "Cash, cheques and deposit slips received at the school. Each one counts only after a second person has verified it.",
+        "intro": "Cash, cheques and deposit slips received at the school. Each one counts only after a second person has verified it, except small cash that your school lets a cash session cover.",
         "record": "Record a payment",
         "filters": {
           "status": "Status",
@@ -10716,7 +10717,9 @@
           "BOUNCED": "The cheque bounced",
           "RETURNED": "The money was returned",
           "OTHER": "Another reason"
-        }
+        },
+        "acceptedInSession": "This cash counted at once because it is below the school's limit. It is checked when somebody else signs off the cash session.",
+        "seeCashSession": "See the cash session"
       },
       "desk": {
         "back": "Back to the payments",
@@ -10755,7 +10758,9 @@
           "date": "Enter a valid date.",
           "future": "This date cannot be in the future.",
           "tooLong": "Use at most 60 characters."
-        }
+        },
+        "confirmBodyCash": "{amount}, {method}, received on {date}, for {name}. Invoice: {invoice}. Another person must verify it before it counts, unless your school accepts small cash during an open cash session.",
+        "doneCounted": "Recorded and receipted. It belongs to your open cash session, which another person signs off."
       },
       "receipts": {
         "intro": "Every receipt the school has issued. A voided receipt stays listed.",
@@ -11028,7 +11033,7 @@
           }
         },
         "cashBook": {
-          "intro": "Verified cash by the person who recorded it and the day it was received. Cash waiting for a second person is not here. Cashier sessions are not available yet.",
+          "intro": "Verified cash by the person who recorded it and the day it was received. Cash waiting for a second person is not here. Cash recorded in a cash session shows the session and its sign-off as they stand now.",
           "period": "{from} to {to}",
           "received": "Cash received",
           "voided": "Voided",
@@ -11038,6 +11043,11 @@
           "singlePerson": "Single-person decision",
           "loadFailed": "Could not load the cash book.",
           "empty": "No cash in this period.",
+          "session": {
+            "column": "Cash session",
+            "opened": "Opened {when}",
+            "difference": "Session difference: {amount}"
+          },
           "entryKinds": {
             "RECEIVED": "Received",
             "RETURNED": "Returned to family"
@@ -11111,6 +11121,123 @@
             "status": "Status"
           }
         }
+      },
+      "cashStatus": {
+        "OPEN": "Open",
+        "CLOSED": "Waiting for sign-off",
+        "REJECTED": "Sent back to count again",
+        "SIGNED_OFF": "Signed off"
+      },
+      "cash": {
+        "intro": "A cashier opens a session with the cash in the drawer, records payments, then counts the drawer. Another person signs off the count.",
+        "filters": {
+          "status": "Status",
+          "all": "Any status"
+        },
+        "columns": {
+          "opened": "Opened",
+          "cashier": "Cashier",
+          "expected": "Expected cash",
+          "status": "Status",
+          "actions": "Actions",
+          "received": "Received",
+          "student": "Student",
+          "amount": "Amount"
+        },
+        "open": "Open",
+        "openNamed": "Open the cash session of {name}",
+        "loadFailed": "Could not load the cash sessions.",
+        "empty": "No cash sessions here.",
+        "emptyWaiting": "No count is waiting for sign-off.",
+        "mine": "Your cash session is open",
+        "noneOpen": "You have no open cash session",
+        "noneOpenHint": "Open one before you take cash, so that the day's cash is counted and signed off.",
+        "expectedNow": "Expected in the drawer now:",
+        "goToMine": "Go to my session",
+        "openSession": "Open a session",
+        "sentBack": "A count of yours was sent back.",
+        "countAgain": "Count again",
+        "openTitle": "Open a cash session",
+        "openBody": "Count the cash that is in the drawer before the first payment.",
+        "openingFloat": "Cash in the drawer ({currency})",
+        "openingFloatHint": "Enter 0 for an empty drawer.",
+        "campus": "Campus",
+        "wholeSchool": "The whole school",
+        "openDone": "Your cash session is open.",
+        "back": "Back to the cash sessions",
+        "heading": "Cash session of {name}",
+        "singlePerson": "One person both counted and decided on this session, as this school allows. It is marked for review.",
+        "changed": "A payment was rejected or voided after the count. Send the count back so the cash is counted again.",
+        "pendingNote": "Some payments of this session still wait for verification. Verify or reject them before you sign off.",
+        "float": "Opening cash",
+        "cashRecorded": "Cash recorded",
+        "expected": "Expected",
+        "paymentCount": "Payments",
+        "pendingCount": "Waiting for verification",
+        "acceptedAtOnce": "Counted at once",
+        "close": "Count and close",
+        "closeTitle": "Count the drawer",
+        "closeBody": "Count all the cash, the opening cash included. The count cannot be edited afterwards.",
+        "countedAmount": "Cash counted ({currency})",
+        "countedHint": "Everything in the drawer.",
+        "reasonForDifference": "Reason for a difference",
+        "reasonForDifferenceHint": "Needed only if your count differs from what is expected.",
+        "noDifference": "No difference",
+        "submitCount": "Submit the count",
+        "closeDone": "The count was submitted. Another person signs it off.",
+        "counts": "Counts",
+        "counted": "Counted",
+        "difference": "Difference",
+        "countedAt": "Counted at",
+        "decision": "Decision",
+        "decidedAt": "Decided at",
+        "waiting": "Waiting for sign-off",
+        "signedOffBy": "Signed off by {name}",
+        "rejectedBy": "Sent back by {name}",
+        "signOff": "Sign off",
+        "signOffTitle": "Sign off this count?",
+        "signOffBody": "Counted {counted}, expected {expected}, difference {difference}. Check the cash yourself before you sign. A signed-off session cannot be reopened.",
+        "signOffDone": "The cash session was signed off.",
+        "reject": "Send back",
+        "rejectTitle": "Send this count back?",
+        "rejectBody": "The cashier counts again. The earlier count stays on record.",
+        "rejectDone": "The count was sent back.",
+        "reason": "Reason",
+        "pickReason": "Choose a reason",
+        "saveFailed": "Could not complete this step.",
+        "payments": "Cash recorded in this session",
+        "noPayments": "No cash was recorded in this session.",
+        "errors": {
+          "required": "This is required.",
+          "amount": "Enter an amount such as 1250.50."
+        },
+        "differenceReasons": {
+          "WRONG_CHANGE": "Wrong change was given",
+          "ENTRY_ERROR": "A payment was entered wrongly",
+          "UNRECORDED_MONEY": "Money received but not recorded",
+          "CASH_PAID_OUT": "Cash was paid out of the drawer",
+          "MISSING_CASH": "Cash is missing",
+          "OTHER": "Another reason"
+        },
+        "rejectionReasons": {
+          "RECOUNT_NEEDED": "The cash must be counted again",
+          "ENTRY_WRONG": "A payment is wrong",
+          "DIFFERENCE_UNEXPLAINED": "The difference is not explained",
+          "MONEY_NOT_HANDED_OVER": "The money was not handed over",
+          "OTHER": "Another reason"
+        },
+        "countedBy": "Counted by",
+        "closeForCashier": "Close for the cashier",
+        "closeForCashierTitle": "Count for the cashier",
+        "closeForCashierBody": "Use this only when the cashier cannot count. Count all the cash, the opening cash included. Somebody else then signs it off.",
+        "absenceReason": "Why the cashier does not count",
+        "absenceReasons": {
+          "CASHIER_UNAVAILABLE": "The cashier is not available",
+          "CASHIER_LEFT": "The cashier has left",
+          "ACCESS_REMOVED": "The cashier no longer has access",
+          "OTHER": "Another reason"
+        },
+        "changedSignedOff": "A payment was voided after the sign-off. The signed count no longer matches this session's payments."
       }
     },
     "assignments": {
@@ -12351,7 +12478,7 @@
         "new": "New rubric",
         "empty": "There are no rubrics yet.",
         "inUse": "In use",
-        "summary": "{criteria} criteria, {points} points at most",
+        "summary": "{criteria, plural, one {# criterion} other {# criteria}}, {points, plural, one {# point} other {# points}} at most",
         "edit": "Edit",
         "delete": "Delete",
         "deleted": "Rubric deleted.",
@@ -13453,7 +13580,7 @@
           "ORDERING": "Putting in order"
         },
         "points": "Points",
-        "pointsValue": "{points} points",
+        "pointsValue": "{points, plural, one {# point} other {# points}}",
         "prompt": "Question",
         "explanation": "Explanation",
         "explanationHint": "Optional. Students read it only when answers are released.",

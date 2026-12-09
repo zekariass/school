@@ -81,6 +81,7 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
 
       {data.status === "PENDING" ? <p className="rounded-2xl bg-muted p-4 text-sm">{t("pendingNote")}</p> : null}
       {data.singlePerson ? <p className="rounded-2xl border border-dashed p-4 text-sm">{t("singlePerson")}</p> : null}
+      {data.verificationMode === "CASH_SESSION" ? <p className="rounded-2xl border border-dashed p-4 text-sm">{t("acceptedInSession")}</p> : null}
 
       <Card className="shadow-none">
         <CardContent>
@@ -121,6 +122,11 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
         {data.receiptId ? (
           <Button asChild variant="outline">
             <Link href={`${base}/receipts/${data.receiptId}`}>{t("seeReceipt")}</Link>
+          </Button>
+        ) : null}
+        {data.cashSessionId ? (
+          <Button asChild variant="outline">
+            <Link href={`${base}/cash/${data.cashSessionId}`}>{t("seeCashSession")}</Link>
           </Button>
         ) : null}
         {allowed.includes("verify") ? (
