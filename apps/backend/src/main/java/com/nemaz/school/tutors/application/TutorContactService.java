@@ -136,6 +136,17 @@ class TutorContactService implements TutorContacts {
 
 	@Override
 	@Transactional(readOnly = true)
+	public boolean directoryOpenFor(UUID tutorId) {
+		return tutorId != null && this.jdbc.sql("select country_code from tutor_profiles where user_id = :t")
+			.param("t", tutorId)
+			.query(String.class)
+			.optional()
+			.map((c) -> this.tutors.enabled(c.trim()))
+			.orElse(false);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public boolean isTutor(UUID userId) {
 		return userId != null && this.tutors.hasProfile(userId);
 	}

@@ -450,4 +450,19 @@ class TutorInquiryTest extends TutorInquiryTestSupport {
 		assertThat(statusOf(HttpMethod.GET, "/api/v1/tutor-directory/search?q=zz", guardian, null)).isEqualTo(403);
 	}
 
+	@Test
+	void switchingTheDirectoryOffClosesExistingConversationsToo() throws Exception {
+		Persona tutor = listedTutor("r14-off-tutor");
+		Persona family = adult("r14-off-family");
+		UUID inquiry = inquire(family, tutor, "Hello");
+		clear("tutor_directory.enabled");
+		for (Persona who : List.of(family, tutor)) {
+			assertThat(statusOf(HttpMethod.GET, API + "/" + inquiry, who, null)).isEqualTo(404);
+			assertThat(statusOf(HttpMethod.GET, API + "/" + inquiry + "/messages", who, null)).isEqualTo(404);
+			assertThat(code(sendTo(who, inquiry, "Still there?", 404))).isEqualTo("tutor_inquiry.not_found");
+		}
+		directoryOn();
+		sendTo(tutor, inquiry, "Yes", 201);
+	}
+
 }

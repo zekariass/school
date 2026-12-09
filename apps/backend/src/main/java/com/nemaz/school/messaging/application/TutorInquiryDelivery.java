@@ -118,7 +118,7 @@ class TutorInquiryDelivery {
 			}
 		}
 		UUID recipient = inquiry.otherOf(event.senderId());
-		if (!this.eligibility.isTutorInquiryMember(event.conversationId(), recipient)
+		if (!this.tutors.directoryOpenFor(inquiry.tutorId()) || !this.eligibility.isTutorInquiryMember(event.conversationId(), recipient)
 				|| (recipient.equals(inquiry.tutorId()) && !this.tutors.inGoodStanding(recipient))) {
 			return 0;
 		}

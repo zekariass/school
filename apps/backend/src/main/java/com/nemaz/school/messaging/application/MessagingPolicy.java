@@ -604,6 +604,10 @@ public class MessagingPolicy {
 		if (member.actingAs() == ActingAs.TUTOR && !this.tutors.inGoodStanding(userId)) {
 			return Optional.empty();
 		}
+		// switching the directory off for the tutor's country closes the area: existing conversations are not reachable either
+		if (!this.tutors.directoryOpenFor(inquiry.tutorId())) {
+			return Optional.empty();
+		}
 		return Optional.of(new TutorAccess(conv, member, inquiry));
 	}
 

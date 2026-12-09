@@ -48,6 +48,12 @@ public interface TutorContacts {
 	 */
 	boolean evidenceHeld(UUID tutorId);
 
+	/**
+	 * Whether the tutor directory is switched on for the tutor's country now ({@code tutor_directory.enabled}). While it is off nothing
+	 * about the tutor is reachable: existing inquiries included.
+	 */
+	boolean directoryOpenFor(UUID tutorId);
+
 	/** Whether the account has a tutor profile (a tutor never starts an inquiry, R14.2). */
 	boolean isTutor(UUID userId);
 
