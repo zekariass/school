@@ -271,7 +271,8 @@
     "lessonPlans": "Lesson plans",
     "questionBanks": "Question banks",
     "exams": "Exams",
-    "reportCards": "Report cards"
+    "reportCards": "Report cards",
+    "progress": "Progress"
   },
   "locale": {
     "label": "Language"
@@ -4473,7 +4474,9 @@
           "column": "Column",
           "code": "Code",
           "message": "Problem",
-          "moreProblems": "{count, plural, one {One more problem is not listed.} other {# more problems are not listed.}}"
+          "moreProblems": "{count, plural, one {One more problem is not listed.} other {# more problems are not listed.}}",
+          "createdDone": "Created",
+          "updatedDone": "Updated"
         },
         "history": {
           "title": "Earlier imports",
@@ -5382,7 +5385,7 @@
     },
     "studentApp": {
       "title": "Student home",
-      "body": "Your points and your portfolio are here. For everything else, use the School app on your phone or tablet and sign in with the same class code.",
+      "body": "Your points, your portfolio and everything else your school has switched on for you are in the bar at the top of the page. The School app on your phone or tablet works too: sign in with the same class code.",
       "portfolioLink": "My portfolio",
       "tiles": {
         "portfolio": "Show your best work",
@@ -6024,6 +6027,40 @@
         "phoneHint": "Leave empty to print the school's number, {phone}.",
         "poBox": "P.O. box",
         "fax": "Fax"
+      },
+      "modules": {
+        "messaging": "Messages",
+        "guardians": "Guardians",
+        "fees": "Fees",
+        "classes": "Classes",
+        "students": "Students",
+        "notifications": "Notifications",
+        "timetable": "Timetable"
+      },
+      "options": {
+        "grading_rank_visibility": {
+          "NONE": "Nobody",
+          "STAFF": "Staff only",
+          "OWN": "Staff and each child's family"
+        },
+        "portfolio_max_visibility": {
+          "STUDENT_TEACHER": "The student and teachers only",
+          "GUARDIANS": "Up to the student's guardians",
+          "CLASS": "Up to the class",
+          "SCHOOL": "Up to the whole school"
+        },
+        "messaging_student_group_create": {
+          "TEACHER_ONLY": "Only teachers start them",
+          "STUDENTS_WITH_APPROVAL": "Students ask, a teacher approves"
+        },
+        "messaging_student_teacher_direct_initiator": {
+          "TEACHER_ONLY": "Only the teacher starts",
+          "EITHER": "The teacher or the student starts"
+        },
+        "calendar_reminder_audience": {
+          "PARTICIPANTS": "Those who said yes or maybe",
+          "EVERYONE": "Everybody who can see the event"
+        }
       }
     },
     "numbers": {
@@ -8856,7 +8893,7 @@
         },
         "reminderAudience": {
           "title": "Who is reminded of events",
-          "description": "Only the people who answered yes or maybe (PARTICIPANTS), or everybody who can see the event (EVERYONE: guardians and staff)."
+          "description": "Only the people who answered yes or maybe, or everybody who can see the event (guardians and staff)."
         }
       }
     },
@@ -9347,7 +9384,7 @@
         },
         "maxVisibility": {
           "title": "Widest audience of a piece of work",
-          "description": "STUDENT_TEACHER, GUARDIANS, CLASS or SCHOOL. Showing files to the class or the school also needs media consent."
+          "description": "How far a piece of work may be shown, from the student and teachers up to the whole school. Showing files to the class or the school also needs media consent."
         },
         "assistantsCapture": {
           "title": "Assistant teachers may add work",
@@ -10080,6 +10117,13 @@
         "reasonHint": "Kept in the school's records. It is never shown to families or sent in a notification.",
         "save": "Save change",
         "saved": "Lesson changed."
+      },
+      "student": {
+        "title": "My timetable",
+        "subtitle": "Your lessons for the week, with any change your school has made.",
+        "school": "School",
+        "off": "Your school has not switched on the timetable yet.",
+        "loadFailed": "We couldn't load your timetable. Please try again."
       }
     },
     "fees": {
@@ -12064,7 +12108,16 @@
         "full": "A collection holds at most {max} resources.",
         "failed": "We couldn't add it. Please try again."
       },
-      "manageCategories": "Categories"
+      "manageCategories": "Categories",
+      "family": {
+        "title": "Library",
+        "subtitleStudent": "Books, notes and worksheets your school shares with you.",
+        "subtitleGuardian": "Books, notes and worksheets your children's schools share with families.",
+        "school": "School",
+        "back": "Back to the library",
+        "empty": "Nothing has been shared with you yet.",
+        "loadFailed": "We couldn't load your children's schools. Please try again."
+      }
     },
     "grading": {
       "tab": {
@@ -12735,7 +12788,7 @@
         "assessment": "Assessment mark",
         "periodScore": "Period score",
         "proposed": "New value: {score}",
-        "changed": "From {from} to {to}",
+        "changed": "Changed from {from} to {to}",
         "requestedAt": "Proposed {when}",
         "ownRequest": "Somebody else has to decide your proposal.",
         "status": {
@@ -12864,7 +12917,7 @@
         },
         "rankVisibility": {
           "title": "Who sees ranks",
-          "description": "NONE: nobody, and ranks are not worked out. STAFF: staff only. OWN: staff, and each family sees only its own child."
+          "description": "With Nobody, ranks are not worked out. Otherwise staff only, or staff and each family for its own child."
         },
         "rankRequiresAllSubjects": {
           "title": "Rank only complete results",
@@ -13274,7 +13327,7 @@
         "subject": "Subject",
         "any": "Any",
         "pickVersionFirst": "Choose a version to narrow by subject.",
-        "level": "Level",
+        "level": "Grade level",
         "tabsLabel": "Find objectives",
         "tabs": {
           "search": "Search",
@@ -13307,7 +13360,7 @@
         "denied": "You cannot record this level.",
         "failed": "The level could not be recorded.",
         "objectiveRequired": "Choose an objective.",
-        "level": "Level",
+        "level": "Mastery level",
         "chooseLevel": "Choose a level",
         "levelRequired": "Choose a level.",
         "note": "Why this level (optional)",

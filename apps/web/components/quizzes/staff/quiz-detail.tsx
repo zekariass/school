@@ -93,6 +93,8 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
   const exam = examCan?.scheduled ? (sitting.data ?? null) : null;
   // Closing an exam early and releasing its answers are for those who manage the sitting (the API says who).
   const runsSitting = exam === null || exam.canManage;
+  // A sitting that has not opened is cancelled or changed, never closed (the API refuses 409 `exam.not_open_yet`).
+  const sittingNotOpen = exam?.state === "SCHEDULED";
   // Questions copied from a bank replace what the editor holds: it is built again from the quiz.
   const [composed, setComposed] = useState(0);
 
@@ -195,7 +197,7 @@ export function QuizPanel({ schoolId, classId, quizId, subjects, periods, onBack
             {t("actions.open")}
           </Button>
         ) : null}
-        {can.close && runsSitting ? (
+        {can.close && runsSitting && !sittingNotOpen ? (
           <Button type="button" variant="outline" onClick={() => open("close")} data-testid="quiz-close">
             <SquareIcon aria-hidden />
             {t("actions.close")}

@@ -65,6 +65,7 @@ export function WeekDialog({ onClose }: { onClose: () => void }) {
         else if (week) make.mutate(week.from);
       }}
       onClose={onClose}
+      hideCancel={result !== null}
       className="sm:max-w-xl"
     >
       {result ? (

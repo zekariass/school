@@ -271,7 +271,8 @@
     "lessonPlans": "የትምህርት ዕቅዶች",
     "questionBanks": "የጥያቄ ባንኮች",
     "exams": "ፈተናዎች",
-    "reportCards": "የውጤት ካርድ"
+    "reportCards": "የውጤት ካርድ",
+    "progress": "ሂደት"
   },
   "locale": {
     "label": "ቋንቋ"
@@ -4473,7 +4474,9 @@
           "column": "ዓምድ",
           "code": "ኮድ",
           "message": "ችግር",
-          "moreProblems": "{count, plural, one {አንድ ተጨማሪ ችግር አልተዘረዘረም።} other {# ተጨማሪ ችግሮች አልተዘረዘሩም።}}"
+          "moreProblems": "{count, plural, one {አንድ ተጨማሪ ችግር አልተዘረዘረም።} other {# ተጨማሪ ችግሮች አልተዘረዘሩም።}}",
+          "createdDone": "የተፈጠሩ",
+          "updatedDone": "የተዘመኑ"
         },
         "history": {
           "title": "ቀደም ያሉ ማስገባቶች",
@@ -5382,7 +5385,7 @@
     },
     "studentApp": {
       "title": "የተማሪ መነሻ",
-      "body": "ነጥቦቻችሁና የሥራ ስብስባችሁ እዚህ አሉ። ለሌላው ነገር ሁሉ በስልካችሁ ወይም በታብሌታችሁ ላይ ያለውን School መተግበሪያ ተጠቀሙ፤ በተመሳሳይ የክፍል ኮድ ግቡ።",
+      "body": "ነጥቦችዎ፣ የሥራ ስብስብዎና ትምህርት ቤትዎ ለእርስዎ ያበራላቸው ሌሎች ነገሮች ሁሉ በገጹ ላይኛው ክፍል ባለው አሞሌ ውስጥ አሉ። በስልክዎ ወይም በታብሌትዎ ላይ ያለው School መተግበሪያም ይሠራል፤ በተመሳሳይ የክፍል ኮድ ይግቡ።",
       "portfolioLink": "የሥራ ስብስቤ",
       "tiles": {
         "portfolio": "ምርጥ ሥራዎን ያሳዩ",
@@ -6024,6 +6027,40 @@
         "phoneHint": "የትምህርት ቤቱ ቁጥር {phone} እንዲታተም ባዶ ይተዉት።",
         "poBox": "የፖ.ሣ.ቁ",
         "fax": "ፋክስ"
+      },
+      "modules": {
+        "messaging": "መልእክቶች",
+        "guardians": "አሳዳጊዎች",
+        "fees": "ክፍያዎች",
+        "classes": "ክፍሎች",
+        "students": "ተማሪዎች",
+        "notifications": "ማሳወቂያዎች",
+        "timetable": "የጊዜ ሰሌዳ"
+      },
+      "options": {
+        "grading_rank_visibility": {
+          "NONE": "ማንም",
+          "STAFF": "ሠራተኞች ብቻ",
+          "OWN": "ሠራተኞችና የእያንዳንዱ ልጅ ቤተሰብ"
+        },
+        "portfolio_max_visibility": {
+          "STUDENT_TEACHER": "ተማሪውና መምህራን ብቻ",
+          "GUARDIANS": "እስከ ተማሪው አሳዳጊዎች",
+          "CLASS": "እስከ ክፍሉ",
+          "SCHOOL": "እስከ መላው ትምህርት ቤት"
+        },
+        "messaging_student_group_create": {
+          "TEACHER_ONLY": "መምህራን ብቻ ይጀምራሉ",
+          "STUDENTS_WITH_APPROVAL": "ተማሪዎች ይጠይቃሉ፤ መምህር ያጸድቃል"
+        },
+        "messaging_student_teacher_direct_initiator": {
+          "TEACHER_ONLY": "መምህሩ ብቻ ይጀምራል",
+          "EITHER": "መምህሩ ወይም ተማሪው ይጀምራል"
+        },
+        "calendar_reminder_audience": {
+          "PARTICIPANTS": "አዎ ወይም ምናልባት ያሉ ሰዎች",
+          "EVERYONE": "ዝግጅቱን ማየት የሚችሉ ሁሉ"
+        }
       }
     },
     "numbers": {
@@ -8856,7 +8893,7 @@
         },
         "reminderAudience": {
           "title": "ስለ ዝግጅቶች የሚታወሱ ሰዎች",
-          "description": "አዎ ወይም ምናልባት ብለው የመለሱ ሰዎች ብቻ (PARTICIPANTS)፣ ወይም ዝግጅቱን ማየት የሚችሉ ሁሉ (EVERYONE፦ አሳዳጊዎችና ሠራተኞች)።"
+          "description": "አዎ ወይም ምናልባት ብለው የመለሱ ሰዎች ብቻ፣ ወይም ዝግጅቱን ማየት የሚችሉ ሁሉ (አሳዳጊዎችና ሠራተኞች)።"
         }
       }
     },
@@ -9347,7 +9384,7 @@
         },
         "maxVisibility": {
           "title": "የአንድ ሥራ ሰፊው ታዳሚ",
-          "description": "STUDENT_TEACHER፣ GUARDIANS፣ CLASS ወይም SCHOOL። ፋይሎችን ለክፍል ወይም ለትምህርት ቤት ማሳየት የሚዲያ ፈቃድም ይፈልጋል።"
+          "description": "አንድ ሥራ እስከ የት ድረስ ሊታይ እንደሚችል፤ ከተማሪውና ከመምህራን ጀምሮ እስከ መላው ትምህርት ቤት። ፋይሎችን ለክፍል ወይም ለትምህርት ቤት ማሳየት የሚዲያ ፈቃድም ይፈልጋል።"
         },
         "assistantsCapture": {
           "title": "ረዳት መምህራን ሥራ መጨመር ይችላሉ",
@@ -10080,6 +10117,13 @@
         "reasonHint": "በትምህርት ቤቱ መዝገብ ውስጥ ይቀመጣል። ለቤተሰቦች አይታይም፣ በማሳወቂያም አይላክም።",
         "save": "ለውጡን አስቀምጥ",
         "saved": "ትምህርቱ ተቀይሯል።"
+      },
+      "student": {
+        "title": "የእኔ የጊዜ ሰሌዳ",
+        "subtitle": "የሳምንቱ ትምህርቶችዎ፣ ትምህርት ቤትዎ ያደረገውን ማንኛውንም ለውጥ ጨምሮ።",
+        "school": "ትምህርት ቤት",
+        "off": "ትምህርት ቤትዎ የጊዜ ሰሌዳውን ገና አላበራም።",
+        "loadFailed": "የጊዜ ሰሌዳዎን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።"
       }
     },
     "fees": {
@@ -12064,7 +12108,16 @@
         "full": "አንድ ስብስብ ቢበዛ {max} ጽሑፎችን ይይዛል።",
         "failed": "መጨመር አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
       },
-      "manageCategories": "ምድቦች"
+      "manageCategories": "ምድቦች",
+      "family": {
+        "title": "ቤተ መጻሕፍት",
+        "subtitleStudent": "ትምህርት ቤትዎ የሚያጋራዎት መጻሕፍት፣ ማስታወሻዎችና የሥራ ወረቀቶች።",
+        "subtitleGuardian": "የልጆችዎ ትምህርት ቤቶች ለቤተሰቦች የሚያጋሯቸው መጻሕፍት፣ ማስታወሻዎችና የሥራ ወረቀቶች።",
+        "school": "ትምህርት ቤት",
+        "back": "ወደ ቤተ መጻሕፍቱ ተመለስ",
+        "empty": "እስካሁን ምንም የተጋራልዎት ነገር የለም።",
+        "loadFailed": "የልጆችዎን ትምህርት ቤቶች መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።"
+      }
     },
     "grading": {
       "tab": {
@@ -12735,7 +12788,7 @@
         "assessment": "የምዘና ነጥብ",
         "periodScore": "የጊዜ ነጥብ",
         "proposed": "አዲሱ እሴት፦ {score}",
-        "changed": "ከ{from} ወደ {to}",
+        "changed": "ከ{from} ወደ {to} ተቀይሯል",
         "requestedAt": "የተጠየቀበት {when}",
         "ownRequest": "የእርስዎን ጥያቄ ሌላ ሰው መወሰን አለበት።",
         "status": {
@@ -12864,7 +12917,7 @@
         },
         "rankVisibility": {
           "title": "ደረጃን የሚያየው ማን ነው",
-          "description": "NONE፦ ማንም አያይም፣ ደረጃም አይሰላም። STAFF፦ ሠራተኞች ብቻ። OWN፦ ሠራተኞች፣ እያንዳንዱ ቤተሰብም የራሱን ልጅ ብቻ ያያል።"
+          "description": "«ማንም» ሲሆን ደረጃ አይሰላም። ካልሆነ ሠራተኞች ብቻ፣ ወይም ሠራተኞችና እያንዳንዱ ቤተሰብ ለልጁ ብቻ።"
         },
         "rankRequiresAllSubjects": {
           "title": "የተሟሉ ውጤቶችን ብቻ ደረጃ ስጥ",
@@ -13274,7 +13327,7 @@
         "subject": "የትምህርት ዓይነት",
         "any": "ማንኛውም",
         "pickVersionFirst": "በትምህርት ዓይነት ለማጥበብ ስሪት ይምረጡ።",
-        "level": "ደረጃ",
+        "level": "የክፍል ደረጃ",
         "tabsLabel": "ዓላማዎችን ፈልግ",
         "tabs": {
           "search": "ፈልግ",
@@ -13307,7 +13360,7 @@
         "denied": "ይህን ደረጃ መመዝገብ አይችሉም።",
         "failed": "ደረጃውን መመዝገብ አልተቻለም።",
         "objectiveRequired": "ዓላማ ይምረጡ።",
-        "level": "ደረጃ",
+        "level": "የብቃት ደረጃ",
         "chooseLevel": "ደረጃ ይምረጡ",
         "levelRequired": "ደረጃ ይምረጡ።",
         "note": "ይህ ደረጃ ለምን (አማራጭ)",
