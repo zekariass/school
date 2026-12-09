@@ -21,7 +21,11 @@ alter table plan_prices
   add column retired_at     timestamptz,               -- from this instant the price is not offered any more (a standard price: none applies)
   add column retired_by     uuid references users,
   add column created_by     uuid references users,
-  add column created_at     timestamptz not null default now();
+  add column created_at     timestamptz not null default now(),
+  -- what one period of this price buys: copied from the plan when the version is added and never changed, so changing a plan's period
+  -- later cannot make an old price buy more or less; a price whose period is not the plan's current one is not quoted
+  add column billing_period text check (billing_period in ('MONTHLY', 'TERMLY', 'YEARLY'));
+update plan_prices set billing_period = (select p.billing_period from subscription_plans p where p.id = plan_prices.plan_id);
 alter table plan_prices add primary key (id);
 alter table plan_prices
   add constraint ck_plan_prices_window check (effective_until is null or effective_until > effective_from),
@@ -46,10 +50,10 @@ begin
     raise exception 'plan_prices is append-only: a price is retired, never deleted';
   end if;
   if (new.id, new.plan_id, new.country_code, new.currency_code, new.amount_minor, new.kind, new.effective_from, new.effective_until,
-      new.created_by, new.created_at)
+      new.created_by, new.created_at, new.billing_period)
      is distinct from
      (old.id, old.plan_id, old.country_code, old.currency_code, old.amount_minor, old.kind, old.effective_from, old.effective_until,
-      old.created_by, old.created_at) then
+      old.created_by, old.created_at, old.billing_period) then
     raise exception 'plan_prices is append-only: a price is never edited, a new version is added';
   end if;
   if old.retired_at is not null and (new.retired_at, new.retired_by) is distinct from (old.retired_at, old.retired_by) then
@@ -172,9 +176,18 @@ begin
   end if;
   if new.status is distinct from old.status
      and not ((old.status in ('ISSUED', 'OVERDUE') and new.status in ('PAID', 'VOID', 'OVERDUE'))
-           or (old.status = 'VOID' and new.status = 'PAID')       -- a late verified success for an invoice that had expired
-           or (old.status = 'PAID' and new.status = 'VOID')) then   -- a reversal recorded by the platform
+           or (old.status = 'VOID' and new.status = 'PAID' and old.void_reason_code = 'EXPIRED')   -- a late verified success of an invoice that expired
+           or (old.status = 'PAID' and new.status = 'VOID')) then                                    -- a reversal recorded by the platform
     raise exception 'platform_invoices is append-only: the status % cannot become %', old.status, new.status;
+  end if;
+  -- what was bought and when it was paid never changes; a reversal only adds that the invoice is void
+  if old.status = 'PAID' and (new.paid_at, new.period_start, new.period_end, new.paid_payment_id)
+                             is distinct from (old.paid_at, old.period_start, old.period_end, old.paid_payment_id) then
+    raise exception 'platform_invoices is append-only: a paid invoice keeps its payment and period';
+  end if;
+  if old.status = 'PAID' and new.status = 'PAID'
+     and (new.void_reason_code, new.voided_at) is distinct from (old.void_reason_code, old.voided_at) then
+    raise exception 'platform_invoices is append-only: a paid invoice is not marked void without being voided';
   end if;
   if old.paid_payment_id is not null and new.paid_payment_id is distinct from old.paid_payment_id and new.status <> 'VOID' then
     raise exception 'platform_invoices is append-only: the payment of an invoice is not replaced';
@@ -199,6 +212,20 @@ create table platform_invoice_payments (
 );
 create index ix_platform_invoice_payments_invoice on platform_invoice_payments (invoice_id);
 create index ix_platform_invoice_payments_currency on platform_invoice_payments (currency_code);
+
+-- the ledger of settlements: a row is written once and never changed or deleted (only a named retention job may delete)
+create function platform_invoice_payments_guard() returns trigger language plpgsql as $$
+begin
+  if tg_op = 'DELETE' and coalesce(current_setting('school.retention_purge', true), '') = 'on' then
+    return old;
+  end if;
+  raise exception 'platform_invoice_payments is append-only';
+end;
+$$;
+create trigger tr_platform_invoice_payments_guard before update or delete on platform_invoice_payments
+  for each row execute function platform_invoice_payments_guard();
+create trigger tr_platform_invoice_payments_no_truncate before truncate on platform_invoice_payments
+  for each statement execute function append_only_no_truncate();
 
 -- --- 4. the typed invoice column of the payment core ----------------------------------------------------------------------
 

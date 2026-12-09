@@ -22,8 +22,8 @@ on conflict (code) do nothing;
 -- 0 until the commercial team sets them (amount_minor is in ETB cents).
 -- (plan_prices is a versioned list since M27b: a price is inserted only when the plan has no standard price for the country yet,
 -- so an operator's new version or retirement is never overwritten.)
-insert into plan_prices (plan_id, country_code, currency_code, amount_minor)
-select p.id, 'ET', 'ETB', 0
+insert into plan_prices (plan_id, country_code, currency_code, amount_minor, billing_period)
+select p.id, 'ET', 'ETB', 0, p.billing_period
 from subscription_plans p
 where p.code in ('SCHOOL_FREE', 'SCHOOL_BASIC', 'SCHOOL_STANDARD', 'SCHOOL_PREMIUM', 'ENTERPRISE')
   and not exists (select 1 from plan_prices x where x.plan_id = p.id and x.country_code = 'ET' and x.kind = 'STANDARD');

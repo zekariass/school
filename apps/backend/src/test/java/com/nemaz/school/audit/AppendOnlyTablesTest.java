@@ -527,4 +527,52 @@ class AppendOnlyTablesTest {
 		}
 	}
 
+	// t4 tutors (M27 part B): the settlement ledger of platform invoices refuses UPDATE and DELETE like the other ledgers; only a retention
+	// transaction deletes.
+	@Test
+	void platformInvoicePaymentsRefuseUpdateAndDeleteButTheRetentionHatchDeletes() {
+		UUID user = this.personas.createUser("ledger-tutor", "ACTIVE");
+		UUID plan = this.jdbc.queryForObject("select id from subscription_plans where code = 'TUTOR_PRO'", UUID.class);
+		UUID price = Ids.newId();
+		UUID invoice = Ids.newId();
+		UUID payment = Ids.newId();
+		this.jdbc.update("""
+				insert into tutor_profiles (user_id, country_code, adult_confirmed_at, verification_status, verified_at) values (?, 'ET', now(), 'VERIFIED', now())""", user);
+		this.jdbc.update("""
+				insert into plan_prices (id, plan_id, country_code, currency_code, amount_minor, kind, effective_from, billing_period)
+				values (?, ?, 'ET', 'ETB', 1000, 'STANDARD', now() - interval '9 years', 'MONTHLY')""", price, plan);
+		this.jdbc.update("""
+				insert into platform_invoices (id, invoice_no, subscriber_type, tutor_id, plan_id, price_id, country_code, billing_period, description, period_start,
+				                               period_end, currency_code, amount_minor, standard_amount_minor, status, due_date)
+				values (?, ?, 'TUTOR', ?, ?, ?, 'ET', 'MONTHLY', 'TUTOR_PRO MONTHLY', current_date, current_date + 30, 'ETB', 1000, 1000, 'ISSUED', current_date + 14)""",
+				invoice, "PI-0000-" + invoice.toString().substring(24), user, plan, price);
+		this.jdbc.update("""
+				insert into payments (id, payable_type, payable_id, country_code, payer_id, provider_code, amount_minor, currency_code, merchant_reference,
+				                      idempotency_key, initiated_at, expires_at)
+				values (?, 'PLATFORM_INVOICE', ?, 'ET', ?, 'SIMULATED', 1000, 'ETB', ?, ?, now(), now() + interval '1 hour')""", payment, invoice, user,
+				"ledger_" + payment.toString().replace("-", ""), "ledger-" + payment);
+		this.jdbc.update("insert into platform_invoice_payments (payment_id, invoice_id, outcome, amount_minor, currency_code) values (?, ?, 'SURPLUS', 1000, 'ETB')",
+				payment, invoice);
+		try {
+			assertRefused("platform_invoice_payments", "update platform_invoice_payments set outcome = 'APPLIED' where payment_id = ?", payment);
+			assertRefused("platform_invoice_payments", "delete from platform_invoice_payments where payment_id = ?", payment);
+			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
+				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
+				this.jdbc.update("update platform_invoice_payments set outcome = 'APPLIED' where payment_id = ?", payment);
+			})).hasMessageContaining("platform_invoice_payments is append-only");
+			assertThatThrownBy(() -> this.jdbc.execute("truncate platform_invoice_payments")).hasMessageContaining("append-only");
+			assertThat(purge("delete from platform_invoice_payments where payment_id = ?", payment)).isEqualTo(1);
+		}
+		finally {
+			this.tx.executeWithoutResult((status) -> {
+				this.jdbc.execute("set local session_replication_role = replica");
+				this.jdbc.update("delete from platform_invoice_payments where payment_id = ?", payment);
+				this.jdbc.update("delete from payments where id = ?", payment);
+				this.jdbc.update("delete from platform_invoices where id = ?", invoice);
+				this.jdbc.update("delete from plan_prices where id = ?", price);
+				this.jdbc.update("delete from tutor_profiles where user_id = ?", user);
+			});
+		}
+	}
+
 }
