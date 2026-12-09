@@ -36,6 +36,8 @@ class PersonalDataHooksGuardTest {
 			"realtime", "socket sessions in memory and Redis pub/sub doorbells (ids only, never stored)",
 			"reference", "countries, languages, calendars, administrative areas; addresses of organizations, schools and campuses only",
 			"subscriptions", "plans and the subscriptions of schools and organizations (no person)",
+			"billing", "platform invoices of schools and tutors: a tutor's invoices are exported and unlinked by the tutors module's hook "
+					+ "(TutorDataSubject); paid invoices stay as accounting records without a link to the person (M27 part B)",
 			"tenancy", "organizations, schools, campuses, holidays and settings (actor ids only, no personal values)");
 
 	/**
