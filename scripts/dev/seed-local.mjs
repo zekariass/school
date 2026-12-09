@@ -10,70 +10,36 @@
 // guardians. Run it again and it reports the existing school and changes nothing.
 // DEVELOPMENT ONLY: it refuses an API that is not on localhost.
 
-import { createInterface } from 'node:readline/promises';
-import { readFileSync } from 'node:fs';
+import { PLATFORM_ADMIN_LOCAL, assertLocalApi, createClient } from './lib/seed-client.mjs';
 
 const API = (process.env.SEED_API_URL ?? 'http://localhost:8180').replace(/\/$/, '');
 const LOG = process.env.SEED_BACKEND_LOG;
 const SLUG = process.env.SEED_SCHOOL_SLUG ?? 'demo-school-seed';
-const ADMIN_PHONE_LOCAL = '0900000001'; // application-local.yaml: school.bootstrap.admin.phone
+const ADMIN_PHONE_LOCAL = PLATFORM_ADMIN_LOCAL;
 
-if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(API)) {
-  console.error(`Refusing to seed ${API}: only a local API is allowed.`);
+try {
+  assertLocalApi(API);
+} catch (e) {
+  console.error(e.message);
   process.exit(1);
 }
 
-const v1 = `${API}/api/v1`;
-let token = '';
+const client = createClient({ api: API, log: LOG });
+let adminPhone = '';
 let creating = false;
 
 async function call(method, path, body, { auth = true, allow = [] } = {}) {
-  const res = await fetch(`${v1}${path}`, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(auth && token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const text = await res.text();
-  const json = text ? JSON.parse(text) : null;
-  if (res.status === 429 && path.startsWith('/auth/')) {
-    throw new Error('The API limits sign-in codes per phone number: wait a few minutes (or restart the API) and run again.');
+  const r = await client.call(auth ? adminPhone : null, method, path, body);
+  if (r.status >= 300 && !allow.includes(r.status)) {
+    throw new Error(`${method} ${path} -> ${r.status} ${JSON.stringify(r.body).slice(0, 300)}`);
   }
-  if (!res.ok && !allow.includes(res.status)) {
-    throw new Error(`${method} ${path} -> ${res.status} ${text.slice(0, 300)}`);
-  }
-  return { status: res.status, body: json };
-}
-
-function logCodes() {
-  if (!LOG) return [];
-  return readFileSync(LOG, 'utf8')
-    .split('\n')
-    .filter((l) => l.includes('console SMS'));
+  return { status: r.status, body: r.body };
 }
 
 async function signInAsAdmin() {
-  const before = logCodes().length;
-  await call('POST', '/auth/otp/request', { phone: ADMIN_PHONE_LOCAL }, { auth: false });
-  let code;
-  if (LOG) {
-    for (let i = 0; i < 20 && !code; i++) {
-      const lines = logCodes();
-      if (lines.length > before) code = lines.at(-1).match(/:\s(\d{4,8})\s/)?.[1];
-      else await new Promise((r) => setTimeout(r, 500));
-    }
-    if (!code) throw new Error(`No sign-in code appeared in ${LOG}`);
-  } else {
-    const rl = createInterface({ input: process.stdin, output: process.stdout });
-    code = (await rl.question('Sign-in code for Dev Admin (printed in the API log): ')).trim();
-    rl.close();
-  }
-  const meta = (await call('GET', '/meta', undefined, { auth: false })).body;
-  const phone = `${meta.countries.find((c) => c.code === meta.defaultCountry).phoneCountryCode}${ADMIN_PHONE_LOCAL.slice(1)}`;
-  const res = await call('POST', '/auth/otp/verify', { phone, code }, { auth: false });
-  token = res.body.accessToken;
+  const meta = await client.getMeta();
+  adminPhone = `${meta.countries.find((c) => c.code === meta.defaultCountry).phoneCountryCode}${ADMIN_PHONE_LOCAL.slice(1)}`;
+  await client.token(adminPhone);
   return meta;
 }
 
