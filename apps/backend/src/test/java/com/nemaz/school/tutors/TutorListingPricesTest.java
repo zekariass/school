@@ -173,11 +173,55 @@ class TutorListingPricesTest extends TutorListingTestSupport {
 		// a price for another country does not make this one cheaper or dearer, and the list can be narrowed to one country
 		String other = this.jdbc.queryForObject("select code from countries where code <> ? order by code limit 1", String.class, COUNTRY).trim();
 		String currency = this.jdbc.queryForObject("select default_currency_code from countries where code = ?", String.class, other).trim();
+		this.jdbc.update("""
+				insert into country_payment_providers (country_code, provider_code, is_enabled, sort_order) values (?, 'SIMULATED', true, 0)
+				on conflict (country_code, provider_code) do update set is_enabled = true""", other);
 		call(HttpMethod.POST, PRICES, admin(), map("countryCode", other, "currencyCode", currency, "amountMinor", 5_000, "kind", "STANDARD"), 201);
 		assertThat(versions()).hasSize(1);
 		assertThat(call(HttpMethod.GET, PRICES, admin(), null, 200).get("prices")).hasSize(2);
 		Persona tutor = approved("country-tutor");
 		assertThat(quoted(tutor)).isEqualTo(100_000);
+	}
+
+	@Test
+	void aPriceNeedsAnEnabledProviderOfTheCountryThatCollectsItsCurrency() throws Exception {
+		String other = this.jdbc.queryForObject("select code from countries where code <> ? order by code limit 1", String.class, COUNTRY).trim();
+		String currency = this.jdbc.queryForObject("select default_currency_code from countries where code = ?", String.class, other).trim();
+		this.jdbc.update("delete from country_payment_providers where country_code = ?", other);
+		assertThat(code(call(HttpMethod.POST, PRICES, admin(), map("countryCode", other, "currencyCode", currency, "amountMinor", 5_000, "kind", "STANDARD"), 422)))
+			.isEqualTo("billing.currency_not_collectable");
+		// the country's provider switched off: the same refusal; switched on again: the price is accepted
+		this.jdbc.update("update country_payment_providers set is_enabled = false where country_code = ? and provider_code = 'SIMULATED'", COUNTRY);
+		assertThat(code(create(100_000, "STANDARD", null, null, 422))).isEqualTo("billing.currency_not_collectable");
+		this.jdbc.update("update country_payment_providers set is_enabled = true where country_code = ? and provider_code = 'SIMULATED'", COUNTRY);
+		create(100_000, "STANDARD", null, null, 201);
+		assertThat(versions()).hasSize(1);
+	}
+
+	@Test
+	void changingThePlansPeriodNeverReinterpretsAPriceThatWasAddedForAnotherPeriod() throws Exception {
+		JsonNode monthly = create(100_000, "STANDARD", null, null, 201);
+		assertThat(monthly.get("billingPeriod").asString()).isEqualTo("MONTHLY");
+		Persona tutor = approved("period-tutor");
+		assertThat(quoted(tutor)).isEqualTo(100_000);
+		call(HttpMethod.PATCH, BILLING + "/plans/" + PLAN, admin(), map("billingPeriod", "YEARLY"), 200);
+		// the price still says it is for a month, and is not quoted for a year
+		assertThat(quoted(tutor)).isEqualTo(-1);
+		assertThat(versions().get(0).get("billingPeriod").asString()).isEqualTo("MONTHLY");
+		assertThat(code(create(80_000, "PROMOTION", null, at(Duration.ofDays(10)), 409))).isEqualTo("billing.no_standard_price");
+		this.clock.advance(Duration.ofSeconds(2));
+		JsonNode yearly = create(900_000, "STANDARD", null, null, 201);
+		assertThat(yearly.get("billingPeriod").asString()).isEqualTo("YEARLY");
+		assertThat(quoted(tutor)).isEqualTo(900_000);
+		// a promotion belongs to the period of the standard price it lowers
+		JsonNode promo = create(700_000, "PROMOTION", null, at(Duration.ofDays(10)), 201);
+		assertThat(promo.get("billingPeriod").asString()).isEqualTo("YEARLY");
+		assertThat(quoted(tutor)).isEqualTo(700_000);
+		// back to monthly: neither the old monthly price nor the yearly one is quoted until a price is added for the month
+		call(HttpMethod.PATCH, BILLING + "/plans/" + PLAN, admin(), map("billingPeriod", "MONTHLY"), 200);
+		assertThat(quoted(tutor)).isEqualTo(-1);
+		assertThatThrownBy(() -> this.jdbc.update("update plan_prices set billing_period = 'YEARLY' where id = ?", java.util.UUID.fromString(monthly.get("id").asString())))
+			.hasMessageContaining("append-only");
 	}
 
 	@Test

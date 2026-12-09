@@ -1804,7 +1804,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change a plan's billing period (a tutor plan is MONTHLY or YEARLY: 400 billing.period_not_supported) and whether it can be bought (active=false: no new subscription or invoice, what was issued stays payable). 404 billing.plan_not_found. Audited. platform.billing.manage */
+        /** Change a plan's billing period (a tutor plan is MONTHLY or YEARLY: 400 billing.period_not_supported) and whether it can be bought (active=false: no new subscription or invoice, what was issued stays payable). A price is for the billing period the plan had when it was added: after the period changes the old prices are no longer quoted and each country needs a new price. 404 billing.plan_not_found. Audited. platform.billing.manage */
         patch: operations["updateBillingPlan"];
         trace?: never;
     };
@@ -1818,7 +1818,7 @@ export interface paths {
         /** Every version of the plan's prices (optionally of one country), the history included, with where each is in time (SCHEDULED, CURRENT, SUPERSEDED, EXPIRED, RETIRED). 404 billing.plan_not_found. platform.billing.manage */
         get: operations["listPlanPrices"];
         put?: never;
-        /** Add a price version for a plan in a country: a STANDARD price (a change of the price; it must start after the country's latest standard price) or a PROMOTION (needs an end, the standard price's currency, an amount not above it, no overlap). It applies from effectiveFrom (default now, never in the past) to new quotes only: invoices already issued keep their price. 400 billing.amount_invalid|country_invalid|currency_invalid|effective_in_past|effective_too_far|window_invalid|promotion_not_lower, 409 billing.price_not_newer|no_standard_price|promotion_currency_mismatch|promotion_overlaps. Audited. platform.billing.manage */
+        /** Add a price version for a plan in a country: a STANDARD price (a change of the price; it must start after the country's latest standard price) or a PROMOTION (needs an end, the standard price's currency, an amount not above it, no overlap). It applies from effectiveFrom (default now, never in the past) to new quotes only: invoices already issued keep their price. 400 billing.amount_invalid|country_invalid|currency_invalid|effective_in_past|effective_too_far|window_invalid|promotion_not_lower, 409 billing.price_not_newer|no_standard_price|promotion_currency_mismatch|promotion_overlaps, 422 billing.currency_not_collectable (no enabled payment provider of the country collects the currency). Audited. platform.billing.manage */
         post: operations["createPlanPrice"];
         delete?: never;
         options?: never;
@@ -20839,10 +20839,11 @@ export interface components {
             code: string;
             name: string;
         };
-        /** @description One version of a price. Prices are versioned and never edited: a change is a new version with an effective date */
+        /** @description One version of a price for one billing period (the plan's period when it was added). Prices are versioned and never edited: a change is a new version with an effective date; after the plan's period changes the prices of the old period are no longer quoted, so each country needs a new price */
         PlanPrice: {
             /** Format: int64 */
             amountMinor?: number;
+            billingPeriod?: string;
             countryCode: string;
             /** Format: date-time */
             createdAt: string;

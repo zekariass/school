@@ -70,6 +70,13 @@ class TutorInvoiceSubscriber implements PlatformInvoiceSubscriber {
 		return TutorListingSubscriptionService.SUBSCRIBER_TYPE;
 	}
 
+	@Override
+	public void lock(UUID subscriberId) {
+		if (subscriberId != null && this.access.hasProfile(subscriberId)) {
+			this.access.require(subscriberId, true);
+		}
+	}
+
 	/** The tutor themself, while not suspended and while the directory is on in their country (read live, per attempt). */
 	@Override
 	@Transactional(readOnly = true)

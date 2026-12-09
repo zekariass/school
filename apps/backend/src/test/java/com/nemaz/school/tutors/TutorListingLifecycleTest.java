@@ -250,9 +250,17 @@ class TutorListingLifecycleTest extends TutorListingTestSupport {
 
 	@Test
 	void aYearlyPlanIsBilledInCalendarYearsInTheTutorsCountryZone() throws Exception {
-		call(HttpMethod.PATCH, BILLING + "/plans/" + PLAN, admin(), map("billingPeriod", "YEARLY"), 200);
-		price(900_000);
+		price(100_000);
 		Persona tutor = approved("yearly-tutor");
+		assertThat(subscription(tutor).get("price").get("billingPeriod").asString()).isEqualTo("MONTHLY");
+		call(HttpMethod.PATCH, BILLING + "/plans/" + PLAN, admin(), map("billingPeriod", "YEARLY"), 200);
+		// the monthly price does not become a yearly one: until a price is set for the yearly period nobody can subscribe
+		JsonNode unpriced = subscription(tutor);
+		assertThat(unpriced.has("price")).isFalse();
+		assertThat(unpriced.get("blocked").asString()).isEqualTo("NO_PRICE");
+		assertThat(code(call(HttpMethod.POST, SUBSCRIPTION + "/invoices", tutor, null, 422))).isEqualTo("tutor.subscription_no_price");
+		this.clock.advance(Duration.ofSeconds(2));
+		price(900_000);
 		pay(tutor);
 		JsonNode view = subscription(tutor);
 		long days = Duration.between(instant(view, "periodStart"), instant(view, "periodEnd")).toDays();

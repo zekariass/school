@@ -17,6 +17,7 @@ import com.nemaz.school.common.error.ApiException;
 import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
+import com.nemaz.school.subscriptions.PriceCurrencyPolicy;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.CreatePlanPriceRequest;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.PlanPriceList;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.PlanPriceView;
@@ -26,6 +27,7 @@ import com.nemaz.school.subscriptions.application.PlanPriceModels.PriceKind;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.PriceState;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.RetirePlanPriceRequest;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -66,7 +68,10 @@ public class PlanPriceService {
 
 	private final Clock clock;
 
-	PlanPriceService(JdbcClient jdbc, AuditLog audit, Clock clock) {
+	private final ObjectProvider<PriceCurrencyPolicy> currencies;
+
+	PlanPriceService(JdbcClient jdbc, AuditLog audit, Clock clock, ObjectProvider<PriceCurrencyPolicy> currencies) {
+		this.currencies = currencies;
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.clock = clock;
@@ -138,6 +143,11 @@ public class PlanPriceService {
 		if (!exists("select exists (select 1 from currencies where code = :v)", r.currencyCode())) {
 			throw ApiException.badRequest("billing.currency_invalid");
 		}
+		// a price nobody can pay would make a trial unconvertible: the country must have an enabled provider that collects the currency
+		PriceCurrencyPolicy collectable = this.currencies.getIfAvailable();
+		if (amount > 0 && collectable != null && !collectable.collectable(r.countryCode(), r.currencyCode())) {
+			throw ApiException.unprocessable("billing.currency_not_collectable");
+		}
 		Instant from = (r.effectiveFrom() != null) ? r.effectiveFrom() : now;
 		if (from.isBefore(now.minus(SKEW))) {
 			throw ApiException.badRequest("billing.effective_in_past");
@@ -147,7 +157,7 @@ public class PlanPriceService {
 		}
 		Instant until = r.effectiveUntil();
 		Row standardAtStart = rows(plan.id(), r.countryCode()).stream()
-			.filter((x) -> x.kind() == PriceKind.STANDARD && !x.from().isAfter(from))
+			.filter((x) -> x.kind() == PriceKind.STANDARD && !x.from().isAfter(from) && java.util.Objects.equals(x.period(), plan.period()))
 			.findFirst()
 			.orElse(null);
 		if (r.kind() == PriceKind.STANDARD) {
@@ -192,8 +202,8 @@ public class PlanPriceService {
 		}
 		UUID id = Ids.newId();
 		this.jdbc.sql("""
-				insert into plan_prices (id, plan_id, country_code, currency_code, amount_minor, kind, effective_from, effective_until, created_by)
-				values (:id, :plan, :c, :cur, :amount, :kind, :from, :until, :by)""")
+				insert into plan_prices (id, plan_id, country_code, currency_code, amount_minor, kind, effective_from, effective_until, created_by, billing_period)
+				values (:id, :plan, :c, :cur, :amount, :kind, :from, :until, :by, :period)""")
 			.param("id", id)
 			.param("plan", plan.id())
 			.param("c", r.countryCode())
@@ -203,6 +213,7 @@ public class PlanPriceService {
 			.param("from", Timestamp.from(from))
 			.param("until", (until != null) ? Timestamp.from(until) : null)
 			.param("by", user.userId())
+			.param("period", plan.period())
 			.update();
 		this.audit.record(AuditEntry.of("billing.price.create", AuditOutcome.SUCCESS)
 			.target("plan_price", id)
@@ -211,6 +222,7 @@ public class PlanPriceService {
 			.metadata("currency", r.currencyCode())
 			.metadata("amountMinor", amount)
 			.metadata("kind", r.kind().name())
+			.metadata("billingPeriod", plan.period())
 			.metadata("effectiveFrom", from.toString())
 			.metadata("effectiveUntil", (until != null) ? until.toString() : null));
 		return one(plan, id, now);
@@ -248,19 +260,19 @@ public class PlanPriceService {
 	// --- helpers -----------------------------------------------------------------------------------
 
 	private record Row(UUID id, String country, String currency, long amount, PriceKind kind, Instant from, Instant until, Instant retiredAt,
-			Instant createdAt) {
+			Instant createdAt, String period) {
 	}
 
 	private static Row row(ResultSet rs, int i) throws SQLException {
 		return new Row(Rows.uuid(rs, "id"), rs.getString("country_code").trim(), rs.getString("currency_code").trim(), rs.getLong("amount_minor"),
 				PriceKind.valueOf(rs.getString("kind")), Rows.instant(rs, "effective_from"), Rows.instant(rs, "effective_until"),
-				Rows.instant(rs, "retired_at"), Rows.instant(rs, "created_at"));
+				Rows.instant(rs, "retired_at"), Rows.instant(rs, "created_at"), rs.getString("billing_period"));
 	}
 
 	/** The plan's price rows, newest standard first within a country (so the first started standard row is the one in force). */
 	private List<Row> rows(UUID planId, String country) {
 		return this.jdbc.sql("""
-				select id, country_code, currency_code, amount_minor, kind, effective_from, effective_until, retired_at, created_at
+				select id, country_code, currency_code, amount_minor, kind, effective_from, effective_until, retired_at, created_at, billing_period
 				  from plan_prices where plan_id = :plan and (cast(:country as text) is null or country_code = :country)
 				 order by country_code, kind desc, effective_from desc, id""")
 			.param("plan", planId)
@@ -291,7 +303,7 @@ public class PlanPriceService {
 				.anyMatch((x) -> x.kind() == PriceKind.STANDARD && x.country().equals(r.country()) && x.from().isAfter(r.from()) && !x.from().isAfter(now));
 			state = newer ? PriceState.SUPERSEDED : PriceState.CURRENT;
 		}
-		return new PlanPriceView(r.id(), planCode, r.country(), r.currency(), r.amount(), r.kind(), r.from(), r.until(), r.retiredAt(), state,
+		return new PlanPriceView(r.id(), planCode, r.period(), r.country(), r.currency(), r.amount(), r.kind(), r.from(), r.until(), r.retiredAt(), state,
 				r.createdAt());
 	}
 

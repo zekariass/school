@@ -30,4 +30,9 @@ class DefaultOnlinePayments implements OnlinePayments {
 				&& !this.providers.available(this.countries.forSchool(schoolId).code(), currencyCode).isEmpty();
 	}
 
+	@Override
+	public boolean offeredInCountry(String countryCode, String currencyCode) {
+		return !this.providers.available(countryCode, currencyCode).isEmpty();
+	}
+
 }

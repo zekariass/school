@@ -70,6 +70,7 @@ class PlatformInvoicePayables implements PayableSource {
 		if (!"ISSUED".equals(t.status()) && !"OVERDUE".equals(t.status())) {
 			return Optional.empty();
 		}
+		// a payment the provider confirmed that is not settled yet; a live attempt is the core's to answer (its payer resumes it)
 		boolean settling = this.jdbc.sql("""
 				select exists (select 1 from payments p
 				                where p.platform_invoice_id = :id and p.status = 'SUCCEEDED' and p.verification_status = 'VERIFIED'
