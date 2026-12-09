@@ -193,6 +193,14 @@ public class MarklistService {
 			throw ApiException.conflict("grading.marklist_status");
 		}
 		requirePeriodResultsOpen(m);
+		// a mark is written under its assessment's lock, which also reads the marklist's status: taking the locks here makes a write that
+		// started earlier finish first (the results below include it) and one that starts later see the submitted marklist and refuse
+		this.jdbc.sql("""
+				select a.id from assessments a join assessment_plan_components c on c.id = a.assessment_plan_component_id and c.school_id = a.school_id
+				where c.plan_id = :plan order by a.id for update of a""")
+			.param("plan", m.planId())
+			.query(UUID.class)
+			.list();
 		PlanRow plan = this.queries.plan(classId, m.planId(), true).orElseThrow();
 		requireComplete(plan);
 		this.periods.recomputePlan(schoolId, classId, plan, null);

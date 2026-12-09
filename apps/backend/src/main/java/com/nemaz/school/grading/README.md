@@ -118,7 +118,12 @@ Nothing here changes a school that creates no plan: M18a's weights path stays as
     `school.grading.approve` and is never the submitter (also a CHECK); publishing makes the plan's assessments, marks and lines PUBLISHED in
     one transaction and tells the family once (`GradesPublished` PERIOD; the per-assessment events are `MARKLIST_ASSESSMENT`, which feed
     the evidence and tell nobody). **An assessment of a plan is published only with its marklist**, and M18a's period publish and take-back
-    refuse a group that has a plan (`grading.marklist_required`).
+    refuse a group that has a plan (`grading.marklist_required`); taking back an assessment that is not part of the plan
+    (`ResultService.unpublish`) leaves the period lines, the marklist and the results alone, because the plan computes those lines. A mark is
+    written under its assessment's row lock and `ResultService.apply` updates a stored result only while it still has the version and the
+    DRAFT status it was read with (otherwise the entry is a CONFLICT `grading.result_changed`); `MarklistService.submit` takes the plan's
+    assessment locks before it recomputes, so a write in flight finishes first and is part of the submitted results, and a later one finds
+    the marklist locked.
 17. **Amendments** (`AmendmentService`, `result_amendment_requests`, append-only `result_amendments`): after PUBLISHED a change is proposed by
     a writer of the subject with a reason code and decided by another person with `school.grading.approve` (never the requester, also a CHECK);
     approval applies the change, recomputes the line and the class's period results, writes the ledger row and publishes `ResultAmended`

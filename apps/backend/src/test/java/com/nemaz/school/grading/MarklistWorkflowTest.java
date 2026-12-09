@@ -1,8 +1,14 @@
 package com.nemaz.school.grading;
 
+import java.sql.Connection;
+import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import com.nemaz.school.IntegrationTest;
 import org.junit.jupiter.api.Test;
@@ -280,6 +286,86 @@ class MarklistWorkflowTest extends MarklistTestSupport {
 		String audit = this.jdbc.queryForList("select metadata::text from audit_logs where action = 'grading.marklist.export' and metadata::text like ?", String.class,
 				"%" + g.class1A() + "%").toString();
 		assertThat(audit).contains(g.class1A().toString()).doesNotContain("Abel").doesNotContainPattern(":\\s*\"?80(\\.0+)?\"?\\s*[,}]");
+	}
+
+	@Test
+	void takingBackAnAssessmentOutsideThePlanLeavesThePublishedMarklistItsLinesAndResultsAlone() throws Exception {
+		G g = g("ml-takeback");
+		Setup s = setup(g);
+		// an assessment of the group that is not part of the plan, released on its own
+		UUID extra = assessment(g, g.class1A(), g.maths(), g.period1(), "Extra", 20, 10.0, g.mathsTeacher());
+		enter(g, g.class1A(), extra, g.mathsTeacher(), mark(g.a1(), 15));
+		publishAssessment(g, g.class1A(), extra, g.mathsTeacher());
+		step(g, g.class1A(), s.marklist(), "submit", g.mathsTeacher(), 200);
+		step(g, g.class1A(), s.marklist(), "publish", g.mathsTeacher(), 200);
+		assertThat(get(g.grading() + "/period-grades", g.studentA1())).hasSize(1);
+		// the manager takes the extra assessment back: only that assessment returns to grading
+		call(HttpMethod.POST, g.cls(g.class1A()) + "/assessments/" + extra + "/unpublish", g.admin(), map("reasonCode", "CORRECTION"), 200);
+		assertThat(get(g.cls(g.class1A()) + "/assessments/" + extra, g.mathsTeacher()).get("status").asString()).isEqualTo("GRADING");
+		assertThat(sheet(g, g.class1A(), s.marklist(), g.mathsTeacher()).get("marklist").get("status").asString()).isEqualTo("PUBLISHED");
+		assertThat(this.jdbc.queryForList("select distinct status from period_grades where class_id = ? and subject_id = ? and academic_period_id = ?", String.class,
+				g.class1A(), g.maths(), g.period1())).containsExactly("PUBLISHED");
+		assertThat(this.jdbc.queryForList("select distinct status from assessment_results where assessment_id in (?, ?)", String.class, s.quiz(), s.fin()))
+			.containsExactly("PUBLISHED");
+		// what the families see is still the released marklist
+		JsonNode grades = get(g.grading() + "/period-grades", g.studentA1());
+		assertThat(grades).hasSize(1);
+		assertThat(dec(grades.get(0).get("score"))).isEqualByComparingTo("80");
+		assertThat(get(g.grading() + "/results", g.studentA1()).get("items")).hasSize(2);
+		// the marklist is still taken back as a whole, with its lines and results, by its own endpoint
+		call(HttpMethod.POST, marklists(g, g.class1A()) + "/" + s.marklist() + "/unpublish", g.admin(), map("reasonCode", "ENTERED_IN_ERROR"), 200);
+		assertThat(get(g.grading() + "/period-grades", g.studentA1())).isEmpty();
+	}
+
+	@Test
+	void aMarkBeingWrittenWhenTheMarklistIsSubmittedIsPartOfTheSubmittedResults() throws Exception {
+		G g = g("ml-race");
+		Setup s = setup(g);
+		ExecutorService pool = Executors.newSingleThreadExecutor();
+		try (Connection writer = this.jdbc.getDataSource().getConnection()) {
+			writer.setAutoCommit(false);
+			// a write in flight: it holds the assessment's lock and has already read the marklist as a draft
+			try (Statement st = writer.createStatement()) {
+				st.execute("select id from assessments where id = '" + s.quiz() + "' for update");
+			}
+			Future<JsonNode> submit = pool.submit(() -> step(g, g.class1A(), s.marklist(), "submit", g.mathsTeacher(), 200));
+			long deadline = System.currentTimeMillis() + 15_000;
+			while (System.currentTimeMillis() < deadline && this.jdbc.queryForObject(
+					"select count(*) from pg_stat_activity where wait_event_type = 'Lock' and query like '%for update of a%'", Integer.class) == 0) {
+				Thread.sleep(50);
+			}
+			// the submission waits for the write instead of results being finalized around it
+			assertThat(submit.isDone()).isFalse();
+			try (Statement st = writer.createStatement()) {
+				st.execute("update assessment_results set score = 10, version = version + 1 where assessment_id = '" + s.quiz() + "' and student_id = '" + g.a1() + "'");
+			}
+			writer.commit();
+			assertThat(submit.get(30, TimeUnit.SECONDS).get("status").asString()).isEqualTo("SUBMITTED");
+		}
+		finally {
+			pool.shutdownNow();
+		}
+		// Abel: quiz 100, final 80 -> (100 * 40 + 80 * 60) / 100 = 88: the submitted line and the FINAL results carry the new mark
+		JsonNode lines = sheet(g, g.class1A(), s.marklist(), g.mathsTeacher());
+		assertThat(dec(rowOf(lines, g.a1()).get("score"))).isEqualByComparingTo("88");
+		assertThat(this.jdbc.queryForList("select distinct status from assessment_results where assessment_id = ?", String.class, s.quiz())).containsExactly("FINAL");
+		assertThat(failure(HttpMethod.PUT, g.cls(g.class1A()) + "/assessments/" + s.quiz() + "/results", g.mathsTeacher(),
+				map("entries", List.of(markAt(g.a1(), 2, 0))), 409)).isEqualTo("grading.marklist_locked");
+	}
+
+	@Test
+	void aResultThatLeftDraftSinceItWasReadIsNotOverwrittenByAWriteWithItsVersion() throws Exception {
+		G g = g("ml-guard");
+		UUID exam = assessment(g, g.class1A(), g.maths(), g.period1(), "Test", 100, 100.0, g.mathsTeacher());
+		enter(g, g.class1A(), exam, g.mathsTeacher(), mark(g.a1(), 60));
+		int version = resultOf(g, g.class1A(), exam, g.a1(), g.mathsTeacher()).get("version").asInt();
+		// the stored result is no longer a draft (a state only the marklist workflow sets) while the writer still holds its version
+		this.jdbc.update("update assessment_results set status = 'FINAL' where assessment_id = ? and student_id = ?", exam, g.a1());
+		JsonNode saved = enter(g, g.class1A(), exam, g.mathsTeacher(), markAt(g.a1(), 90, version));
+		assertThat(codes(saved.get("outcomes"))).containsExactly("grading.result_changed");
+		assertThat(saved.get("conflicts").asInt()).isEqualTo(1);
+		assertThat(this.jdbc.queryForObject("select score from assessment_results where assessment_id = ? and student_id = ?", java.math.BigDecimal.class, exam, g.a1()))
+			.isEqualByComparingTo("60");
 	}
 
 }
