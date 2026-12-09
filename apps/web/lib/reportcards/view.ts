@@ -1,44 +1,6 @@
 import { ApiRequestError } from "@/lib/api-error";
 import { newIdempotencyKey } from "@/lib/console/idempotency";
-import type { DocumentCapabilities, IssueOutcome, SchoolDocument } from "./queries";
-
-/**
- * Which buttons a document of the registry gets. The API sends no per-document flags, so they follow the capabilities and the
- * status exactly as the endpoints document them; the API decides again on every call and its sentence is shown.
- */
-export interface DocumentActions {
-  open: boolean;
-  preview: boolean;
-  sign: boolean;
-  /** The caller prepared it: a second person has to sign. */
-  waitsForAnother: boolean;
-  cancel: boolean;
-  /** A report card: make a new one that supersedes this one. */
-  reissue: boolean;
-  /** A transcript: prepare a new one that supersedes this one. */
-  replace: boolean;
-  revoke: boolean;
-  printData: boolean;
-}
-
-export function documentActions(doc: SchoolDocument, caps: DocumentCapabilities): DocumentActions {
-  const issue = caps.canIssue === true;
-  const sign = caps.canSign === true;
-  const ready = caps.readyToIssue === true;
-  const pending = doc.status === "PENDING_SIGNATURE";
-  const issued = doc.status === "ISSUED";
-  return {
-    open: issued && !!doc.mediaId,
-    preview: (issue || sign) && (pending || issued),
-    sign: sign && ready && pending && doc.preparedByMe !== true,
-    waitsForAnother: sign && pending && doc.preparedByMe === true,
-    cancel: (issue || sign) && pending,
-    reissue: issue && ready && doc.documentType === "REPORT_CARD" && (issued || pending) && !!doc.classId && !!doc.academicPeriodId,
-    replace: issue && ready && doc.documentType === "TRANSCRIPT" && issued,
-    revoke: issue && (issued || doc.status === "SUPERSEDED"),
-    printData: issue && issued,
-  };
-}
+import type { DocumentCapabilities, IssueOutcome } from "./queries";
 
 export type StaffView = "registry" | "issue" | "requests";
 

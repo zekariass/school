@@ -101,13 +101,19 @@ public final class DocumentModels {
 	public record RevokeRequest(@NotNull RevocationReason reasonCode) {
 	}
 
+	@Schema(name = "SchoolDocumentCan", description = "What the caller may do with this document now. The action still decides: signing also refuses when the results changed")
+	public record DocumentCan(@Schema(description = "Open the issued PDF (mediaId)") boolean open, boolean preview, boolean sign,
+			boolean cancel, @Schema(description = "Issue the report card again, or replace the transcript") boolean replace, boolean revoke,
+			boolean printData) {
+	}
+
 	@Schema(name = "SchoolDocument")
 	public record DocumentView(@NotNull UUID id, @NotNull DocumentType documentType, @NotNull DocumentStatus status, String serialNo,
 			TranscriptPurpose purpose, @NotNull UUID studentId, String studentName, UUID classId, String className, UUID academicPeriodId,
 			String periodName, @NotNull String language, @NotNull Instant preparedAt,
 			@Schema(description = "True when the caller prepared it, so they cannot sign it") boolean preparedByMe, Instant issuedAt,
 			LocalDate issuedOn, @Schema(description = "The PDF (GET /media/{id}/url); only while ISSUED") UUID mediaId, UUID replacesId,
-			Instant endedAt) {
+			Instant endedAt, @NotNull DocumentCan can) {
 
 		@Override
 		public String toString() {
@@ -145,6 +151,15 @@ public final class DocumentModels {
 			return "TranscriptRequest[id=" + this.id + "]";
 		}
 
+	}
+
+	@Schema(name = "FamilyDocumentStudent", description = "A student whose documents the caller reads, at a school with report cards on")
+	public record FamilyStudent(@NotNull UUID schoolId, @NotNull UUID studentId,
+			@Schema(description = "False while a transcript request is open") boolean canRequestTranscript) {
+	}
+
+	@Schema(name = "FamilyDocumentCapabilities")
+	public record FamilyCapabilities(@NotNull List<FamilyStudent> students) {
 	}
 
 	@Schema(name = "SchoolDocumentTemplate")

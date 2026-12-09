@@ -26,6 +26,8 @@ public class FeeSettings {
 
 	static final String CASH_APPROVAL_THRESHOLD = "fees.cash.approval_threshold_minor";
 
+	static final String CASH_SESSION_AT_ONCE_LIMIT = "fees.cash.session_at_once_limit_minor";
+
 	private final SettingsService settings;
 
 	private final FeatureService features;
@@ -60,6 +62,11 @@ public class FeeSettings {
 	 */
 	long cashApprovalThreshold(UUID schoolId) {
 		return this.settings.getInt(CASH_APPROVAL_THRESHOLD, SettingScope.school(schoolId)).orElse(0);
+	}
+
+	/** The most cash one session may count at once; 0, the default, means nothing counts at once, whatever the threshold. */
+	long cashSessionAtOnceLimit(UUID schoolId) {
+		return this.settings.getInt(CASH_SESSION_AT_ONCE_LIMIT, SettingScope.school(schoolId)).orElse(0);
 	}
 
 	/** Days before the due date of the INVOICE_DUE reminder; 0 = no reminder. */

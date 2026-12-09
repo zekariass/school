@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   BILLING_CYCLES,
   CANCEL_REASONS,
+  CASH_ABSENCE_REASONS,
   CASH_DIFFERENCE_REASONS,
   CASH_REJECTION_REASONS,
   CASH_SESSION_STATUSES,
@@ -24,6 +25,7 @@ import {
   VOID_REASONS,
 } from "@/lib/fees/queries";
 import { CREDIT_REJECTIONS, CREDIT_VOIDS } from "@/lib/fees/credit";
+import { AGE_BUCKETS, CASH_KINDS, CASH_STATUSES, MOVEMENT_KINDS, REPORT_KINDS } from "@/lib/fees/reports";
 
 /**
  * The fee screens fail quietly when a catalog key is missing (production shows nothing for a key no catalog has), so this
@@ -136,6 +138,7 @@ describe("the fee screens' catalog keys", () => {
     { path: "school.fees.receiptStatus", codes: RECEIPT_STATUSES },
     { path: "school.fees.cashStatus", codes: CASH_SESSION_STATUSES },
     { path: "school.fees.cash.differenceReasons", codes: CASH_DIFFERENCE_REASONS },
+    { path: "school.fees.cash.absenceReasons", codes: CASH_ABSENCE_REASONS },
     { path: "school.fees.cash.rejectionReasons", codes: CASH_REJECTION_REASONS },
     { path: "school.fees.cash.errors", codes: ["required", "amount"] },
     { path: "school.fees.payment.rejectionReasons", codes: REJECTION_REASONS },
@@ -153,7 +156,12 @@ describe("the fee screens' catalog keys", () => {
       path: "family.fees.paymentReturn",
       codes: ["succeeded", "pending", "review", "failed", "cancelled", "reversed", "unknown"].map((outcome) => `${outcome}.${part}`),
     })),
-    { path: "school.fees.tabs", codes: ["payments", "cash", "receipts", "credit", "invoices", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans", "roles"] },
+    { path: "school.fees.tabs", codes: ["payments", "cash", "receipts", "credit", "reports", "invoices", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans", "roles"] },
+    { path: "school.fees.reports.kinds", codes: REPORT_KINDS },
+    { path: "school.fees.reports.age", codes: AGE_BUCKETS },
+    { path: "school.fees.reports.cashBook.entryKinds", codes: CASH_KINDS },
+    { path: "school.fees.reports.cashBook.entryStatus", codes: CASH_STATUSES },
+    { path: "school.fees.reports.statement.kinds", codes: MOVEMENT_KINDS },
     {
       path: "school.fees.validation",
       codes: ["required", "amount", "percent", "number", "range", "date", "order", "sharesTotal", "tooMany", "duplicate", "pickOne"],

@@ -43,7 +43,7 @@ export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: st
   const gradesOn = useResultsAvailable(schools.map((s) => s.schoolId));
   const quizzesOn = useQuizzesAvailable(schools.map((s) => s.schoolId));
   const examsOn = useExamsAvailable(schools.map((s) => s.schoolId));
-  const documentsOn = useDocumentsAvailable(schools.map((s) => ({ schoolId: s.schoolId })));
+  const documentsOn = useDocumentsAvailable(schools);
   return (
     <nav aria-label={t("primary")}>
       <ul className="flex flex-nowrap gap-1">

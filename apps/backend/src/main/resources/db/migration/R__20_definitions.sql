@@ -417,7 +417,10 @@ from (values
    'Days before the due date on which guardians get the INVOICE_DUE reminder (0 turns the reminder off; the overdue notice is sent once)'),
   ('fees.cash.approval_threshold_minor', 'fees',
    '{"type": "integer", "minimum": 0, "maximum": 2000000000}', '0', '{SCHOOL}',
-   'Cash below this amount (in minor units, for example cents) that a cashier records into their open cash session counts at once and is checked by the session''s sign-off. 0 (the default): every cash payment needs a second person')
+   'Cash below this amount (in minor units, for example cents) that a cashier records into a cash session they opened today counts at once and is checked by the session''s sign-off, within fees.cash.session_at_once_limit_minor. 0 (the default): every cash payment needs a second person'),
+  ('fees.cash.session_at_once_limit_minor', 'fees',
+   '{"type": "integer", "minimum": 0, "maximum": 2000000000}', '0', '{SCHOOL}',
+   'The most cash (in minor units) that one cash session may count at once under fees.cash.approval_threshold_minor; what would go beyond it waits for a second person. 0 (the default): nothing counts at once')
 ) as d(key, module, value_schema, default_value, allowed_scopes, description)
 on conflict (key) do update
   set module = excluded.module,

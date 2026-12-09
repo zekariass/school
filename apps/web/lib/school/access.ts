@@ -35,6 +35,7 @@ export const SP = {
   feesRecord: "school.fees.record",
   feesVerify: "school.fees.verify",
   feesVoid: "school.fees.void",
+  feesReport: "school.fees.report",
   timetableManage: "school.timetable.manage",
   libraryManage: "school.library.manage",
   dataGovernance: "school.data_governance.manage",
@@ -178,9 +179,10 @@ export function navItems(access: SchoolAccess, options: NavOptions = {}): NavId[
   if (access.isTeacher || access.isStaff) items.push("concern");
   // The school's calendar: members who work at the school (the API decides who may create what, from its capabilities).
   if (canOpenCalendar(access)) items.push("calendar");
-  // Fees: holders of `school.fees.read` (administrators, bursars, finance managers). The menu hides the item while the school
-  // has the feature off (`useFeesAvailable`): the API answers 403 `fee.feature_disabled` then. Teachers never see balances.
-  if (can(SP.feesRead)) items.push("fees");
+  // Fees: holders of `school.fees.read` (administrators, bursars, finance managers) and of `school.fees.report` (also campus
+  // administrators, who see only the reports). The menu hides the item while the school has the feature off (`useFeesAvailable`):
+  // the API answers 403 `fee.feature_disabled` then. Teachers never see balances.
+  if (can(SP.feesRead) || can(SP.feesReport)) items.push("fees");
   // The timetable: members who work at the school, and only where the school has it on (`GET .../timetable/capabilities`).
   if (options.timetableEnabled && canOpenTimetable(access)) items.push("timetable");
   // Lesson plans (staff only): only where the school has them on and the API says the caller can do something with them.

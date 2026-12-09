@@ -20,10 +20,12 @@ import com.nemaz.school.common.pagination.Cursors;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
+import com.nemaz.school.fees.application.CashSessionModels.CashAbsenceReason;
 import com.nemaz.school.fees.application.CashSessionModels.CashCountView;
 import com.nemaz.school.fees.application.CashSessionModels.CashDecision;
 import com.nemaz.school.fees.application.CashSessionModels.CashDifferenceReason;
 import com.nemaz.school.fees.application.CashSessionModels.CashRejectionReason;
+import com.nemaz.school.fees.application.CashSessionModels.CashSessionCloseForCashierRequest;
 import com.nemaz.school.fees.application.CashSessionModels.CashSessionCloseRequest;
 import com.nemaz.school.fees.application.CashSessionModels.CashSessionOpenRequest;
 import com.nemaz.school.fees.application.CashSessionModels.CashSessionRejectRequest;
@@ -46,8 +48,10 @@ import org.springframework.transaction.annotation.Transactional;
  * <li><b>Close</b> ({@code school.fees.record}, <b>only the cashier</b>): the counted amount. The server computes what is expected
  * (float plus the session's payments that are waiting or verified) and the difference, which needs a reason code. Each closing is
  * a row of its own; a count that was sent back is followed by another one.</li>
- * <li><b>Sign off</b> or <b>reject</b> ({@code school.fees.verify}): by <b>a person other than the cashier</b> (the school's
- * single-person mode is the only exception, flagged), naming the count they looked at. A sign-off needs every payment of the
+ * <li><b>Close for an absent cashier</b> ({@code school.fees.verify}, <b>not the cashier</b>): the same count with a reason
+ * code, so that a session is never left open for good.</li>
+ * <li><b>Sign off</b> or <b>reject</b> ({@code school.fees.verify}): by <b>a person who is neither the cashier nor the
+ * counter</b> (the school's single-person mode is the only exception, flagged), naming the count they looked at. A sign-off needs every payment of the
  * session decided, and the expected amount unchanged since the count.</li>
  * </ul>
  * Every transition locks the session row first (the order everywhere: the session, then invoices, the credit account, the receipt
@@ -134,13 +138,33 @@ public class CashSessionService {
 		if (!session.cashierId().equals(user.userId())) {
 			throw ApiException.forbidden("fee.cash_session_not_yours");
 		}
+		count(user, schoolId, session, r.countedMinor(), r.differenceReasonCode(), null);
+		return view(schoolId, sessionId);
+	}
+
+	public CashSessionView closeForCashier(CurrentUser user, UUID schoolId, UUID sessionId, CashSessionCloseForCashierRequest r) {
+		this.access.require(user, schoolId, Permissions.SCHOOL_FEES_VERIFY);
+		decideLimit(user);
+		requireAmount(r.countedMinor());
+		Locked session = lock(schoolId, sessionId);
+		if (session.cashierId().equals(user.userId())) {
+			throw ApiException.forbidden("fee.cash_session_own");
+		}
+		count(user, schoolId, session, r.countedMinor(), r.differenceReasonCode(), r.absenceReasonCode());
+		return view(schoolId, sessionId);
+	}
+
+	/** Writes one closing of the locked session; {@code absence} is set exactly when the counter is not the cashier. */
+	private void count(CurrentUser user, UUID schoolId, Locked session, long counted, CashDifferenceReason difference,
+			CashAbsenceReason absence) {
+		UUID sessionId = session.id();
 		if (session.status() != CashSessionStatus.OPEN && session.status() != CashSessionStatus.REJECTED) {
 			throw ApiException.conflict("fee.cash_session_state");
 		}
 		// read after the lock: a payment that was being recorded is either committed and counted, or joins no session
 		long expected = session.openingFloat() + entries(sessionId).cash();
-		boolean differs = r.countedMinor() != expected;
-		CashDifferenceReason reason = differs ? r.differenceReasonCode() : null;
+		boolean differs = counted != expected;
+		CashDifferenceReason reason = differs ? difference : null;
 		if (differs && reason == null) {
 			throw ApiException.conflict("fee.cash_difference_reason_required");
 		}
@@ -150,28 +174,34 @@ public class CashSessionService {
 			.query(Integer.class)
 			.single();
 		this.jdbc.sql("""
-				insert into cash_session_counts (id, school_id, session_id, cashier_id, attempt, expected_minor, counted_minor,
-				                                 difference_reason_code, counted_at)
-				values (:id, :s, :session, :u, :attempt, :expected, :counted, :reason, :at)""")
+				insert into cash_session_counts (id, school_id, session_id, cashier_id, counted_by, absence_reason_code, attempt,
+				                                 expected_minor, counted_minor, difference_reason_code, counted_at)
+				values (:id, :s, :session, :cashier, :by, :absence, :attempt, :expected, :counted, :reason, :at)""")
 			.param("id", countId)
 			.param("s", schoolId)
 			.param("session", sessionId)
-			.param("u", user.userId())
+			.param("cashier", session.cashierId())
+			.param("by", user.userId())
+			.param("absence", (absence != null) ? absence.name() : null)
 			.param("attempt", attempt)
 			.param("expected", expected)
-			.param("counted", r.countedMinor())
+			.param("counted", counted)
 			.param("reason", (reason != null) ? reason.name() : null)
 			.param("at", java.sql.Timestamp.from(this.clock.instant()))
 			.update();
 		move(sessionId, CashSessionStatus.CLOSED);
-		this.audit.record(AuditEntry.of("fees.cash_session.close", AuditOutcome.SUCCESS)
+		AuditEntry entry = AuditEntry.of((absence != null) ? "fees.cash_session.close_for_cashier" : "fees.cash_session.close",
+				AuditOutcome.SUCCESS)
 			.target("cash_session", sessionId)
 			.school(schoolId)
 			.metadata("countId", countId.toString())
 			.metadata("attempt", attempt)
 			.metadata("difference", differs)
-			.metadata("reasonCode", (reason != null) ? reason.name() : null));
-		return view(schoolId, sessionId);
+			.metadata("reasonCode", (reason != null) ? reason.name() : null);
+		if (absence != null) {
+			entry = entry.metadata("cashierId", session.cashierId().toString()).metadata("absenceReasonCode", absence.name());
+		}
+		this.audit.record(entry);
 	}
 
 	// --- sign off, reject -----------------------------------------------------------------------------
@@ -181,7 +211,7 @@ public class CashSessionService {
 		decideLimit(user);
 		Locked session = lock(schoolId, sessionId);
 		Waiting count = waiting(session, r.countId());
-		DecisionMode mode = this.access.moneyDecision(schoolId, session.cashierId(), user.userId());
+		DecisionMode mode = decisionMode(schoolId, session, count, user.userId());
 		Entries entries = entries(sessionId);
 		if (entries.pending() > 0) {
 			throw ApiException.conflict("fee.cash_session_pending_entries");
@@ -206,7 +236,7 @@ public class CashSessionService {
 		CashRejectionReason reason = r.reasonCode();
 		Locked session = lock(schoolId, sessionId);
 		Waiting count = waiting(session, r.countId());
-		DecisionMode mode = this.access.moneyDecision(schoolId, session.cashierId(), user.userId());
+		DecisionMode mode = decisionMode(schoolId, session, count, user.userId());
 		decide(count.id(), CashDecision.REJECTED, user.userId(), mode, reason);
 		move(sessionId, CashSessionStatus.REJECTED);
 		this.audit.record(AuditEntry.of("fees.cash_session.reject", AuditOutcome.SUCCESS)
@@ -300,7 +330,13 @@ public class CashSessionService {
 			.single();
 	}
 
-	private record Waiting(UUID id, long expected) {
+	private record Waiting(UUID id, long expected, UUID countedBy) {
+	}
+
+	/** The cashier and whoever counted are both makers of a count: either one decides it only in single-person mode. */
+	private DecisionMode decisionMode(UUID schoolId, Locked session, Waiting count, UUID actor) {
+		UUID maker = actor.equals(count.countedBy()) ? count.countedBy() : session.cashierId();
+		return this.access.moneyDecision(schoolId, maker, actor);
 	}
 
 	/** The count that waits for a decision, which must be the one the caller names (a recount is never decided unseen). */
@@ -308,10 +344,10 @@ public class CashSessionService {
 		if (session.status() != CashSessionStatus.CLOSED) {
 			throw ApiException.conflict("fee.cash_session_state");
 		}
-		return this.jdbc.sql("select id, expected_minor from cash_session_counts where session_id = :s and id = :id and decision is null")
+		return this.jdbc.sql("select id, expected_minor, counted_by from cash_session_counts where session_id = :s and id = :id and decision is null")
 			.param("s", session.id())
 			.param("id", countId)
-			.query((rs, i) -> new Waiting(Rows.uuid(rs, "id"), rs.getLong("expected_minor")))
+			.query((rs, i) -> new Waiting(Rows.uuid(rs, "id"), rs.getLong("expected_minor"), Rows.uuid(rs, "counted_by")))
 			.optional()
 			.orElseThrow(() -> ApiException.conflict("fee.cash_session_state"));
 	}
@@ -351,7 +387,8 @@ public class CashSessionService {
 		}
 		Map<UUID, List<CashCountView>> counts = new HashMap<>();
 		this.jdbc.sql("""
-				select c.*, d.display_name as decider_name from cash_session_counts c
+				select c.*, d.display_name as decider_name, k.display_name as counter_name from cash_session_counts c
+				join users k on k.id = c.counted_by
 				left join users d on d.id = c.decided_by
 				where c.session_id in (:ids) order by c.session_id, c.attempt""")
 			.param("ids", sessions.stream().map(CashSessionView::id).toList())
@@ -359,7 +396,7 @@ public class CashSessionService {
 			.list();
 		return sessions.stream().map((s) -> {
 			List<CashCountView> own = counts.getOrDefault(s.id(), List.of());
-			boolean changed = s.status() == CashSessionStatus.CLOSED && !own.isEmpty()
+			boolean changed = (s.status() == CashSessionStatus.CLOSED || s.status() == CashSessionStatus.SIGNED_OFF) && !own.isEmpty()
 					&& own.getLast().expectedMinor() != s.expectedMinor();
 			boolean single = own.stream().anyMatch((c) -> c.decisionMode() == DecisionMode.SINGLE_PERSON);
 			return new CashSessionView(s.id(), s.campusId(), s.campusName(), s.cashierId(), s.cashierName(), s.currencyCode(),
@@ -382,12 +419,14 @@ public class CashSessionService {
 		String decision = rs.getString("decision");
 		String mode = rs.getString("decision_mode");
 		String rejection = rs.getString("rejection_code");
+		String absence = rs.getString("absence_reason_code");
 		return new CashCountView(Rows.uuid(rs, "id"), rs.getInt("attempt"), rs.getLong("expected_minor"), rs.getLong("counted_minor"),
 				rs.getLong("difference_minor"), (reason != null) ? CashDifferenceReason.valueOf(reason) : null,
 				Rows.instant(rs, "counted_at"), (decision != null) ? CashDecision.valueOf(decision) : null,
 				Rows.uuid(rs, "decided_by"), rs.getString("decider_name"), Rows.instant(rs, "decided_at"),
 				(mode != null) ? DecisionMode.valueOf(mode) : null,
-				(rejection != null) ? CashRejectionReason.valueOf(rejection) : null);
+				(rejection != null) ? CashRejectionReason.valueOf(rejection) : null, Rows.uuid(rs, "counted_by"),
+				rs.getString("counter_name"), (absence != null) ? CashAbsenceReason.valueOf(absence) : null);
 	}
 
 }

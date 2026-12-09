@@ -430,6 +430,42 @@ class AuthorizationMatrixTest {
 		// t3 fees (M31b follow-up, D47): a credit in use
 		cases.addAll(feeCreditCases());
 		cases.addAll(feeCashSessionCases());
+		// t3 fees (M31d): the fee reports
+		cases.addAll(feeReportCases());
+		return cases;
+	}
+
+	/** A fresh student of school A with an open invoice, enrolled at campus A or at no campus. */
+	private UUID feeReportStudent(Fixture f, boolean onCampusA) {
+		UUID invoice = feeInvoiceFor(f, null, 1000);
+		UUID student = this.jdbc.queryForObject("select student_id from invoices where id = ?", UUID.class, invoice);
+		this.jdbc.update("update school_students set campus_id = ? where school_id = ? and student_id = ?", onCampusA ? f.campusA() : null,
+				f.schoolA(), student);
+		return student;
+	}
+
+	List<Case> feeReportCases() {
+		List<Case> cases = new ArrayList<>();
+		// school.fees.report: the administrators of school A for the whole school and the campus administrator for the students of
+		// campus A only (a student of no campus is not found for them); teachers and students see the school but no report (403);
+		// everybody else finds no school (404)
+		Name[] reporters = concat(SCHOOL_A_MANAGERS, SCHOOL_A_VISITING_ADMINS);
+		java.util.function.Function<Fixture, String> base = (f) -> {
+			ensureFees(f);
+			return SCHOOLS + f.schoolA() + "/fees/reports";
+		};
+		for (String report : new String[] { "", "/arrears", "/arrears.csv", "/collections", "/collections.csv", "/cash-book", "/cash-book.csv",
+				"/receipt-register", "/receipt-register.csv" }) {
+			cases.add(school("GET fee report" + (report.isEmpty() ? " access" : " " + report.substring(1)), HttpMethod.GET,
+					(f) -> base.apply(f) + report, null, 200, reporters, SCHOOL_A_MEMBERS));
+		}
+		for (String file : new String[] { "statement", "statement.csv" }) {
+			cases.add(school("GET the fee " + file + " of a student of campus A", HttpMethod.GET,
+					(f) -> base.apply(f) + "/students/" + feeReportStudent(f, true) + "/" + file, null, 200, reporters, SCHOOL_A_MEMBERS));
+		}
+		cases.add(school("GET the fee statement of a student of no campus", HttpMethod.GET,
+				(f) -> base.apply(f) + "/students/" + feeReportStudent(f, false) + "/statement", null, 200, SCHOOL_A_MANAGERS,
+				SCHOOL_A_MEMBERS));
 		return cases;
 	}
 
@@ -5322,6 +5358,16 @@ class AuthorizationMatrixTest {
 				(f) -> base.apply(f) + "/credit-applications/" + feeCreditApplication(f, "APPLIED") + "/void", (f) -> Map.of("reasonCode", "ERROR"),
 				200, money, noMoney));
 
+		cases.add(school("GET how many fee credit uses and returns wait", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return base.apply(f) + "/credit-pending-count";
+		}, null, 200, readers, visible));
+
+		cases.add(school("GET how many fee credit uses and returns wait", HttpMethod.GET, (f) -> {
+			ensureFees(f);
+			return base.apply(f) + "/credit-pending-count";
+		}, null, 200, readers, visible));
+
 		cases.add(school("GET fee credit returns", HttpMethod.GET, (f) -> {
 			ensureFees(f);
 			return base.apply(f) + "/credit-returns";
@@ -5375,8 +5421,8 @@ class AuthorizationMatrixTest {
 	/** Closes the session with a balanced count of its float and answers the count. */
 	private UUID cashCount(UUID session) {
 		UUID id = Ids.newId();
-		this.jdbc.update("insert into cash_session_counts (id, school_id, session_id, cashier_id, attempt, expected_minor, counted_minor, "
-				+ "counted_at) select ?, school_id, id, cashier_id, 1, opening_float_minor, opening_float_minor, now() from cash_sessions "
+		this.jdbc.update("insert into cash_session_counts (id, school_id, session_id, cashier_id, counted_by, attempt, expected_minor, "
+				+ "counted_minor, counted_at) select ?, school_id, id, cashier_id, cashier_id, 1, opening_float_minor, opening_float_minor, now() from cash_sessions "
 				+ "where id = ?", id, session);
 		this.jdbc.update("update cash_sessions set status = 'CLOSED' where id = ?", session);
 		return id;
@@ -5412,6 +5458,9 @@ class AuthorizationMatrixTest {
 		cases.add(school("POST close a fee cash session (its cashier)", HttpMethod.POST,
 				(f) -> base.apply(f) + "/" + cashSession(f, userOf(PLATFORM_ADMIN)) + "/close", (f) -> Map.of("countedMinor", 0), 200, money,
 				noMoney));
+		cases.add(school("POST close a fee cash session for its absent cashier", HttpMethod.POST,
+				(f) -> base.apply(f) + "/" + cashSession(f, this.personas.newUser("matrix-absent-cashier").userId()) + "/close-for-cashier",
+				(f) -> Map.of("countedMinor", 0, "absenceReasonCode", "CASHIER_UNAVAILABLE"), 200, money, noMoney));
 		cases.add(school("POST sign off a fee cash session (a second person)", HttpMethod.POST,
 				(f) -> base.apply(f) + "/" + closedCashSession(f) + "/sign-off", (f) -> Map.of("countId", this.cashCountLast), 200, money,
 				noMoney));
@@ -6264,6 +6313,10 @@ class AuthorizationMatrixTest {
 			ensureReportCards(f);
 			return SCHOOLS + f.schoolA() + "/my-transcript-requests?studentId=" + userOf(STUDENT_A1);
 		}, null, allow(200, STUDENT_A1, GUARDIAN_A1), 404));
+		cases.add(new Case("GET where I have documents (own links only)", HttpMethod.GET, (f) -> "/api/v1/me/documents/capabilities", null,
+				allow(200, EVERY_ACTIVE_PERSONA)));
+		cases.add(new Case("GET where I have documents (own links only)", HttpMethod.GET, (f) -> "/api/v1/me/documents/capabilities", null,
+				allow(200, EVERY_ACTIVE_PERSONA)));
 		cases.add(new Case("POST ask for a transcript (family)", HttpMethod.POST, (f) -> {
 			ensureReportCards(f);
 			return SCHOOLS + f.schoolA() + "/transcript-requests";

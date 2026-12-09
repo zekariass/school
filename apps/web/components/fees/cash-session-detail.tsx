@@ -21,25 +21,28 @@ import { unwrap } from "@/lib/api-error";
 import { getBrowserApi } from "@/lib/api-client";
 import { errorMessage } from "@/lib/console/errors";
 import { canRecordPayments, canVerifyPayments } from "@/lib/fees/access";
-import { cashActions, closeRequest, parseCashAmount, type CashAmountError } from "@/lib/fees/cash";
+import { cashActions, closeForCashierRequest, closeRequest, parseCashAmount, type CashAmountError } from "@/lib/fees/cash";
 import {
+  CASH_ABSENCE_REASONS,
   CASH_DIFFERENCE_REASONS,
   CASH_REJECTION_REASONS,
   FEES_GC_MS,
   fetchCashSession,
   fetchManualPayments,
   fk,
+  type CashAbsenceReason,
   type CashCount,
   type CashDifferenceReason,
   type CashRejectionReason,
   type CashSession,
+  type CashSessionCloseForCashierRequest,
   type CashSessionCloseRequest,
   type ManualPayment,
 } from "@/lib/fees/queries";
 import { CashStatusBadge, ListBody, Money, PaymentStatusBadge, useFeeList, useMoney, useProblemMessage } from "./fees-ui";
 import { useOnce } from "./use-once";
 
-type Action = "count" | "signOff" | "reject";
+type Action = "count" | "countForCashier" | "signOff" | "reject";
 
 /**
  * One cash session: what the drawer should hold (the API's figure), every count with its difference and decision, and the
@@ -84,7 +87,9 @@ export function CashSessionDetail({ sessionId }: { sessionId: string }) {
       </div>
 
       {data.singlePerson ? <p className="rounded-2xl border border-dashed p-4 text-sm">{t("singlePerson")}</p> : null}
-      {data.changedSinceCount ? <p className="rounded-2xl bg-muted p-4 text-sm">{t("changed")}</p> : null}
+      {data.changedSinceCount ? (
+        <p className="rounded-2xl bg-muted p-4 text-sm">{data.status === "SIGNED_OFF" ? t("changedSignedOff") : t("changed")}</p>
+      ) : null}
       {data.status === "CLOSED" && data.pendingCount > 0 ? <p className="rounded-2xl bg-muted p-4 text-sm">{t("pendingNote")}</p> : null}
 
       <Card className="shadow-none">
@@ -113,6 +118,12 @@ export function CashSessionDetail({ sessionId }: { sessionId: string }) {
             {data.status === "REJECTED" ? t("countAgain") : t("close")}
           </Button>
         ) : null}
+        {allowed.countForCashier ? (
+          <Button variant="outline" onClick={() => setAction("countForCashier")}>
+            <CalculatorIcon className="size-4" aria-hidden />
+            {t("closeForCashier")}
+          </Button>
+        ) : null}
         {allowed.decide && waiting ? (
           <>
             <Button onClick={() => setAction("signOff")}>
@@ -131,6 +142,7 @@ export function CashSessionDetail({ sessionId }: { sessionId: string }) {
       <SessionPayments sessionId={data.id} />
 
       {action === "count" ? <CountDialog session={data} onClose={() => setAction(null)} /> : null}
+      {action === "countForCashier" ? <CountDialog session={data} forCashier onClose={() => setAction(null)} /> : null}
       {action === "signOff" && waiting ? <SignOffDialog session={data} count={waiting} onClose={() => setAction(null)} /> : null}
       {action === "reject" && waiting ? <RejectDialog sessionId={data.id} countId={waiting.id} onClose={() => setAction(null)} /> : null}
     </div>
@@ -172,6 +184,10 @@ function Counts({ session }: { session: CashSession }) {
                 {count.differenceReasonCode ? ` · ${t(`differenceReasons.${count.differenceReasonCode}`)}` : ""}
               </Fact>
               <Fact label={t("countedAt")}>{formatInstant(count.countedAt)}</Fact>
+              <Fact label={t("countedBy")}>
+                {count.countedByName}
+                {count.absenceReasonCode ? ` · ${t(`absenceReasons.${count.absenceReasonCode}`)}` : ""}
+              </Fact>
               <Fact label={t("decision")}>
                 {count.decision === "SIGNED_OFF"
                   ? t("signedOffBy", { name: count.decidedByName ?? "" })
@@ -246,7 +262,8 @@ function useRefresh() {
   return () => void client.invalidateQueries({ queryKey: fk.all(school.id) });
 }
 
-function CountDialog({ session, onClose }: { session: CashSession; onClose: () => void }) {
+/** The count: the cashier's own, or (with a reason) somebody else's for a cashier who cannot. */
+function CountDialog({ session, forCashier = false, onClose }: { session: CashSession; forCashier?: boolean; onClose: () => void }) {
   const t = useTranslations("school.fees.cash");
   const { school } = useSchool();
   const problem = useProblemMessage();
@@ -255,15 +272,15 @@ function CountDialog({ session, onClose }: { session: CashSession; onClose: () =
   const [text, setText] = useState("");
   const [reason, setReason] = useState<CashDifferenceReason | "">("");
   const [error, setError] = useState<CashAmountError | null>(null);
+  const [absence, setAbsence] = useState<CashAbsenceReason | "">("");
+  const [absenceMissing, setAbsenceMissing] = useState(false);
   const close = useSubmit({
-    mutationFn: async (request: CashSessionCloseRequest, idempotencyKey) =>
-      unwrap(
-        await getBrowserApi().POST("/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}/close", {
-          params: { path: { schoolId: school.id, sessionId: session.id } },
-          headers: { "Idempotency-Key": idempotencyKey },
-          body: request,
-        }),
-      ),
+    mutationFn: async (request: CashSessionCloseRequest | CashSessionCloseForCashierRequest, idempotencyKey) => {
+      const options = { params: { path: { schoolId: school.id, sessionId: session.id } }, headers: { "Idempotency-Key": idempotencyKey } };
+      return "absenceReasonCode" in request
+        ? unwrap(await getBrowserApi().POST("/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}/close-for-cashier", { ...options, body: request }))
+        : unwrap(await getBrowserApi().POST("/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}/close", { ...options, body: request }));
+    },
     invalidate: [fk.all(school.id)],
     successMessage: t("closeDone"),
     errorFallback: t("saveFailed"),
@@ -274,15 +291,17 @@ function CountDialog({ session, onClose }: { session: CashSession; onClose: () =
   function submit() {
     const amount = parseCashAmount(text, session.currencyCode);
     setError(amount.error);
-    if (amount.minor === null) return;
-    once.run(() => close.mutate(closeRequest(amount.minor, reason), { onError: refresh, onSettled: once.release }));
+    setAbsenceMissing(forCashier && !absence);
+    if (amount.minor === null || (forCashier && !absence)) return;
+    const request = forCashier && absence ? closeForCashierRequest(amount.minor, reason, absence) : closeRequest(amount.minor, reason);
+    once.run(() => close.mutate(request, { onError: refresh, onSettled: once.release }));
   }
 
   return (
     <FormDialog
       icon={CalculatorIcon}
-      title={t("closeTitle")}
-      description={t("closeBody")}
+      title={forCashier ? t("closeForCashierTitle") : t("closeTitle")}
+      description={forCashier ? t("closeForCashierBody") : t("closeBody")}
       submitLabel={t("submitCount")}
       pending={close.isPending}
       error={close.isError ? problem(close.error, t("saveFailed")) : null}
@@ -300,6 +319,16 @@ function CountDialog({ session, onClose }: { session: CashSession; onClose: () =
         noneLabel={t("noDifference")}
         options={CASH_DIFFERENCE_REASONS.map((code) => ({ value: code, label: t(`differenceReasons.${code}`) }))}
       />
+      {forCashier ? (
+        <SelectField
+          label={t("absenceReason")}
+          value={absence}
+          onChange={(value) => setAbsence(value as CashAbsenceReason | "")}
+          placeholder={t("pickReason")}
+          error={absenceMissing ? t("pickReason") : null}
+          options={CASH_ABSENCE_REASONS.map((code) => ({ value: code, label: t(`absenceReasons.${code}`) }))}
+        />
+      ) : null}
     </FormDialog>
   );
 }

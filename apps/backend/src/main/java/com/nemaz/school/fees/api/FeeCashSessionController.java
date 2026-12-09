@@ -5,6 +5,7 @@ import java.util.UUID;
 import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.web.Idempotent;
+import com.nemaz.school.fees.application.CashSessionModels.CashSessionCloseForCashierRequest;
 import com.nemaz.school.fees.application.CashSessionModels.CashSessionCloseRequest;
 import com.nemaz.school.fees.application.CashSessionModels.CashSessionOpenRequest;
 import com.nemaz.school.fees.application.CashSessionModels.CashSessionRejectRequest;
@@ -27,8 +28,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Cashier sessions (M31b): opened and closed by the cashier ({@code school.fees.record}), signed off or sent back by a different
- * holder of {@code school.fees.verify} (the school's single-person mode is the only exception, flagged), read with
+ * Cashier sessions (M31b): opened and closed by the cashier ({@code school.fees.record}), closed for an absent cashier by a
+ * holder of {@code school.fees.verify}, signed off or sent back by a holder who is neither the cashier nor the counter (the school's single-person mode is the only exception, flagged), read with
  * {@code school.fees.read}. A school the caller cannot see is 404, a member without the permission 403, a school without the
  * feature 403 {@code fee.feature_disabled}.
  */
@@ -74,8 +75,16 @@ public class FeeCashSessionController {
 		return this.sessions.close(CurrentUser.require(), schoolId, sessionId, request);
 	}
 
+	@PostMapping(BASE + "/{sessionId}/close-for-cashier")
+	@Idempotent
+	@Operation(operationId = "closeFeeCashSessionForCashier", summary = "Counts an open or sent-back session of an absent cashier, with a reason code (school.fees.verify, never the cashier). Somebody else then signs it off. 400 fee.cash_amount_invalid; 403 fee.cash_session_own; 409 fee.cash_session_state, fee.cash_difference_reason_required; 429 fee.rate_limited")
+	public CashSessionView closeForCashier(@PathVariable UUID schoolId, @PathVariable UUID sessionId,
+			@Valid @RequestBody CashSessionCloseForCashierRequest request) {
+		return this.sessions.closeForCashier(CurrentUser.require(), schoolId, sessionId, request);
+	}
+
 	@PostMapping(BASE + "/{sessionId}/sign-off")
-	@Operation(operationId = "signOffFeeCashSession", summary = "Signs off the waiting count (school.fees.verify, never the cashier unless the school is in single-person mode, which is flagged). 403 fee.second_person_required; 409 fee.cash_session_state, fee.cash_session_pending_entries, fee.cash_session_changed; 429 fee.rate_limited")
+	@Operation(operationId = "signOffFeeCashSession", summary = "Signs off the waiting count (school.fees.verify, never the cashier or the person who counted, unless the school is in single-person mode, which is flagged). 403 fee.second_person_required; 409 fee.cash_session_state, fee.cash_session_pending_entries, fee.cash_session_changed; 429 fee.rate_limited")
 	public CashSessionView signOff(@PathVariable UUID schoolId, @PathVariable UUID sessionId,
 			@Valid @RequestBody CashSessionSignOffRequest request) {
 		return this.sessions.signOff(CurrentUser.require(), schoolId, sessionId, request);

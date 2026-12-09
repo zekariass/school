@@ -62,7 +62,7 @@ public class FeePaymentController {
 	@PostMapping(BASE + "/manual-payments")
 	@ResponseStatus(HttpStatus.CREATED)
 	@Idempotent
-	@Operation(operationId = "recordFeeManualPayment", summary = "Records cash, a cheque or a deposit slip (school.fees.record). It stays PENDING (nothing allocated, no receipt) until a second person verifies it, except cash below the school's fees.cash.approval_threshold_minor recorded into the caller's open cash session, which is VERIFIED and receipted at once (verificationMode CASH_SESSION). Cash joins the caller's open cash session. 400 fee.amount_invalid, fee.received_on_invalid, fee.reference_invalid; 404 fee.student_not_found, fee.invoice_not_found; 409 fee.invoice_not_payable, fee.amount_exceeds_balance (more than is open: set allowCredit); 429 fee.rate_limited")
+	@Operation(operationId = "recordFeeManualPayment", summary = "Records cash, a cheque or a deposit slip (school.fees.record). It stays PENDING (nothing allocated, no receipt) until a second person verifies it, except cash below the school's fees.cash.approval_threshold_minor recorded into a cash session the caller opened today, within fees.cash.session_at_once_limit_minor (both 0 = off by default), which is VERIFIED and receipted at once (verificationMode CASH_SESSION). Cash joins the caller's open cash session. 400 fee.amount_invalid, fee.received_on_invalid, fee.reference_invalid; 404 fee.student_not_found, fee.invoice_not_found; 409 fee.invoice_not_payable, fee.amount_exceeds_balance (more than is open: set allowCredit); 429 fee.rate_limited")
 	public ManualPaymentView record(@PathVariable UUID schoolId, @Valid @RequestBody ManualPaymentRequest request) {
 		return this.manual.record(CurrentUser.require(), schoolId, request);
 	}

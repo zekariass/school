@@ -46,6 +46,13 @@ public final class CashSessionModels {
 
 	}
 
+	/** Why somebody other than the cashier counted the session (a code only). */
+	public enum CashAbsenceReason {
+
+		CASHIER_UNAVAILABLE, CASHIER_LEFT, ACCESS_REMOVED, OTHER
+
+	}
+
 	public enum CashDecision {
 
 		SIGNED_OFF, REJECTED
@@ -75,6 +82,18 @@ public final class CashSessionModels {
 
 	}
 
+	@Schema(name = "FeeCashSessionCloseForCashierRequest", description = "The count of an absent cashier's session, by somebody else, with the reason")
+	public record CashSessionCloseForCashierRequest(@NotNull Long countedMinor,
+			@Schema(description = "Required when the count differs from what is expected") CashDifferenceReason differenceReasonCode,
+			@NotNull CashAbsenceReason absenceReasonCode) {
+
+		@Override
+		public String toString() {
+			return "CashSessionCloseForCashierRequest[" + this.absenceReasonCode + "]";
+		}
+
+	}
+
 	@Schema(name = "FeeCashSessionSignOffRequest", description = "Signs off the count the caller looked at")
 	public record CashSessionSignOffRequest(@NotNull UUID countId) {
 	}
@@ -87,7 +106,9 @@ public final class CashSessionModels {
 	public record CashCountView(@NotNull UUID id, @NotNull int attempt, @NotNull long expectedMinor, @NotNull long countedMinor,
 			@Schema(description = "countedMinor less expectedMinor") @NotNull long differenceMinor,
 			CashDifferenceReason differenceReasonCode, @NotNull Instant countedAt, CashDecision decision, UUID decidedBy,
-			String decidedByName, Instant decidedAt, DecisionMode decisionMode, CashRejectionReason rejectionCode) {
+			String decidedByName, Instant decidedAt, DecisionMode decisionMode, CashRejectionReason rejectionCode,
+			@Schema(description = "Who counted: the cashier, or somebody else for an absent one") @NotNull UUID countedBy,
+			@NotNull String countedByName, @Schema(description = "Set when somebody else than the cashier counted") CashAbsenceReason absenceReasonCode) {
 
 		@Override
 		public String toString() {
@@ -103,7 +124,7 @@ public final class CashSessionModels {
 			@Schema(description = "Payments of the session still waiting for a second person") @NotNull int pendingCount,
 			@Schema(description = "Payments accepted at once under the school's threshold") @NotNull int acceptedAtOnceCount,
 			@NotNull long cashMinor, @Schema(description = "openingFloatMinor plus cashMinor") @NotNull long expectedMinor,
-			@Schema(description = "A payment was rejected or voided since the waiting count: it must be counted again") @NotNull boolean changedSinceCount,
+			@Schema(description = "A payment was rejected or voided since the latest count: a waiting count must be counted again; a signed-off one no longer matches the session's payments") @NotNull boolean changedSinceCount,
 			@Schema(description = "Oldest first") @NotNull List<CashCountView> counts, @NotNull boolean singlePerson) {
 
 		@Override

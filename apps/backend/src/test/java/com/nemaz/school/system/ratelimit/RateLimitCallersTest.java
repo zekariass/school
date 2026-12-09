@@ -56,6 +56,8 @@ class RateLimitCallersTest {
 			"fee-payment-record-user", "fee-payment-decide-user",
 			// t3 fees (M31b follow-up, D47): requesting a use of credit or recording a return, and the second person's decisions
 			"fee-credit-record-user", "fee-credit-decide-user",
+			// t3 fees (M31d): the CSV exports of children's names with amounts
+			"fee-report-export",
 			// t1 marklists (M40): the CSV exports of a class's marks and ranks
 			"marklist-export",
 			// t1 exams (M42): guessing the access code of an exam

@@ -342,6 +342,7 @@ fees,GET,/api/v1/schools/{schoolId}/fees/cash-sessions,main,GET fee cash session
 fees,POST,/api/v1/schools/{schoolId}/fees/cash-sessions,main,POST open a fee cash session,201,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId},main,GET a fee cash session,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}/close,main,POST close a fee cash session (its cashier),200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,POST,/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}/close-for-cashier,main,POST close a fee cash session for its absent cashier,200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}/reject,main,POST reject a fee cash session (a second person),200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/cash-sessions/{sessionId}/sign-off,main,POST sign off a fee cash session (a second person),200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/credit-applications,main,GET fee credit applications,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
@@ -350,6 +351,8 @@ fees,GET,/api/v1/schools/{schoolId}/fees/credit-applications/{applicationId},mai
 fees,POST,/api/v1/schools/{schoolId}/fees/credit-applications/{applicationId}/approve,main,POST approve a fee credit application (a second person),200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/credit-applications/{applicationId}/reject,main,POST reject a fee credit application (a second person),200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/credit-applications/{applicationId}/void,main,POST void a fee credit application (a second person),200,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/credit-pending-count,main,GET how many fee credit uses and returns wait,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/credit-pending-count,main,GET how many fee credit uses and returns wait,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/credit-returns,main,GET fee credit returns,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/credit-returns,main,POST record a return of a student's fee credit,201,403,404,403,403,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/credit-returns/{returnId},main,GET a fee credit return,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
@@ -378,6 +381,18 @@ fees,GET,/api/v1/schools/{schoolId}/fees/payment-plans/{planId},main,GET a payme
 fees,PATCH,/api/v1/schools/{schoolId}/fees/payment-plans/{planId},main,PATCH a payment plan,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/receipts,main,GET fee receipts,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/receipts/{receiptId},main,GET a fee receipt,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports,main,GET fee report access,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/arrears,main,GET fee report arrears,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/arrears.csv,main,GET fee report arrears.csv,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/cash-book,main,GET fee report cash-book,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/cash-book.csv,main,GET fee report cash-book.csv,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/collections,main,GET fee report collections,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/collections.csv,main,GET fee report collections.csv,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/receipt-register,main,GET fee report receipt-register,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/receipt-register.csv,main,GET fee report receipt-register.csv,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/students/{studentId}/statement,main,GET the fee statement of a student of campus A,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/students/{studentId}/statement,main,GET the fee statement of a student of no campus,200,200,404,200,200,404,404,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
+fees,GET,/api/v1/schools/{schoolId}/fees/reports/students/{studentId}/statement.csv,main,GET the fee statement.csv of a student of campus A,200,200,404,200,200,404,200,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,GET,/api/v1/schools/{schoolId}/fees/roles,main,GET the finance roles,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,POST,/api/v1/schools/{schoolId}/fees/roles,main,POST a finance role to a staff member,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 fees,DELETE,/api/v1/schools/{schoolId}/fees/roles/{userId}/{role},main,DELETE a finance role,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
@@ -847,6 +862,8 @@ reference,GET,/api/v1/reference/countries,main,GET /reference/countries,200,200,
 reference,GET,/api/v1/reference/countries/{code}/administrative-areas,main,GET /reference/countries/{code}/administrative-areas,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
 reference,GET,/api/v1/reference/languages,main,GET /reference/languages,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
 reportcards,POST,/api/v1/documents/verify,moderation,POST check a printed document (public),200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200
+reportcards,GET,/api/v1/me/documents/capabilities,main,GET where I have documents (own links only),200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
+reportcards,GET,/api/v1/me/documents/capabilities,main,GET where I have documents (own links only),200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
 reportcards,POST,/api/v1/schools/{schoolId}/classes/{classId}/report-cards,main,POST issue the report cards of a class,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 reportcards,GET,/api/v1/schools/{schoolId}/documents,main,GET the registry of documents,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401
 reportcards,GET,/api/v1/schools/{schoolId}/documents/capabilities,main,GET report card capabilities,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,,,,,,,,401

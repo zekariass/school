@@ -1,8 +1,8 @@
 # `fees` module (M31a: structures, schedules, automatic invoicing; M31b: payments, cash, receipts, credit in use)
 
 School fees. Part 1 (M31a) bills; part 2 (M31b) takes the money: in-app payments through the payment core (`payments` module, M22a),
-cash, cheques and deposit slips recorded by the school, allocations, credits and receipts. Verified external transfers (claims) are
-M31c and reports M31d. Spec: `docs/Database_Design.md` §4.28, §4.26 and §4.36 (with their "As built" blocks),
+cash, cheques and deposit slips recorded by the school, allocations, credits and receipts. Part 3 (M31d) reports. Verified external
+transfers (claims) are M31c. Spec: `docs/Database_Design.md` §4.28, §4.26 and §4.36 (with their "As built" blocks),
 `docs/Education_Platform.md` §134.7, decisions D15, D16, D30, D37, D42, D45. As-built notes: `docs/as-built/M31a.md`,
 `docs/as-built/M31b.md`, `docs/as-built/M31b-credit.md` (credit in use, D47).
 
@@ -159,6 +159,9 @@ the return is made outside the system (mobile money, a bank transfer, a cheque, 
   with their source ids). Guardians: `GET /api/v1/me/fees/credits` for children of an ACTIVE, unrestricted link with
   `can_view_fees`, read live, only schools with the feature: balances and movements (kind, amount, time; the invoice of a use; the
   method and day of a return); never staff, a reference, a reason or a pending request.
+- **Numbers shown are the numbers enforced.** A staff invoice's `openAfterPendingMinor` is `CreditLedger.openAfterPending`, the
+  check a new use passes; `GET .../fees/credit-pending-count` (`school.fees.read`) counts the two PENDING queues. Staff views also
+  name who approved, verified, rejected or voided, and staff movements carry the invoice number.
 - **Notices** `FEE_CREDIT_APPLIED` (a use approved) and `FEE_CREDIT_RETURNED` (a return verified) to guardians with `can_view_fees`
   and `can_receive_notifications`, the school's name only, once per person and record; nobody is told of a request, a rejection or
   a void.
@@ -198,14 +201,48 @@ returns, a double approval, a use racing two payments of the same invoice, the g
 requests), `FeeCreditNoTextLeakTest`, `AppendOnlyTablesTest#feeCreditUseRefusesEditsGuardsTheBalanceAndTheRetentionHatchDeletes`,
 the `feeCreditCases` of `AuthorizationMatrixTest`.
 
+## Part 3 (M31d): reports
+
+Arrears and ageing, collection summary, cash book, receipts register and a student's statement, on screen and as CSV. As-built:
+`docs/as-built/M31d.md`. A claims log waits for claims (M31c, not built).
+
+### Rules every change must keep
+
+- **Ships off** with the `fees` feature. Nothing is written but the audit row of an export; nothing is e-mailed.
+- **Who and about whom** is `FeeReportAccess` only: `school.fees.report` at the school (or above) for the whole school; at a campus
+  for the students whose current enrolment is at that campus (`Reach.students`, in every query; another student's statement is
+  404). `CAMPUS_ADMIN` holds no other fee permission. Teachers, students, guardians and the bursar have no report.
+- **No second rule** (`FeeReportQueries`): open = an ISSUED, PARTIALLY_PAID or OVERDUE invoice's total less its allocations;
+  overdue = due date before the school's today; collected = lines of receipts still ISSUED; cash = VERIFIED cash manual payments;
+  credit = the sum of `student_fee_credits`. A use of credit is never collected money. Pending and rejected items appear nowhere;
+  voided ones appear as voided and are not counted. Every sum is per currency.
+- **Days**: a manual payment's day is `received_on`; an in-app payment's is the school-local day of its receipt.
+- **Fee types** are never apportioned: an invoice that bills several categories shows them together.
+- **Cash book** is per recorder and day (it does not group by cash session); cash given back out of credit is its own column.
+  Cash counted at once (`CASH_SESSION`) is verified cash like any other.
+- **Exports**: `CsvCells.safe` on every text cell, audit `fees.report.export` (never a name or an amount), rate limit
+  `fee-report-export` (10 per 10 minutes, fails closed), at most 50,000 rows, `no-store`, no name in a file name.
+- **Cursors** carry dates, ids and numbers only, never a name.
+
+### Endpoints (under `/api/v1/schools/{schoolId}/fees/reports`, each report also as `.csv`)
+
+`` (what the caller's reports cover), `arrears`, `collections?from&to`, `cash-book?from&to&recorderId`, `receipt-register?year`,
+`students/{id}/statement`. Error codes: `fee.report_range_invalid`, `fee.report_too_large`, `fee.rate_limited`,
+`fee.student_not_found`, `fee.feature_disabled`.
+
+### Tests
+
+`FeeReportsTest`, the `feeReportCases` of `AuthorizationMatrixTest`.
+
 ## Cash sessions (M31b follow-up, D30 and D37)
 
 A cashier's day or shift: opening float, the cash they record, their count, and a different person's sign-off.
 
 ### Rules every change must keep
 
-- **Ships off** with the `fees` feature. **The threshold is off by default**: `fees.cash.approval_threshold_minor` (school scope,
-  minor units of the school's currency) is 0, and then every manual payment needs a second person exactly as before.
+- **Ships off** with the `fees` feature. **Counting at once is off by default**: `fees.cash.approval_threshold_minor` and
+  `fees.cash.session_at_once_limit_minor` (school scope, minor units of the school's currency) are 0, and then every manual payment
+  needs a second person exactly as before.
 - **Open** (`school.fees.record`): one open session per cashier and school (partial unique index), optionally at a campus; one
   currency per session (the school's). **Cash** the cashier records while it is open belongs to it (`manual_payments.cash_session_id`,
   set at the insert, never changed). Cheques and slips never do; a session is never required to record cash.
@@ -213,20 +250,26 @@ A cashier's day or shift: opening float, the cash they record, their count, and 
   float + the session's PENDING and VERIFIED payments, and the difference; a difference needs a reason code (`WRONG_CHANGE`,
   `ENTRY_ERROR`, `UNRECORDED_MONEY`, `CASH_PAID_OUT`, `MISSING_CASH`, `OTHER`). Cash credit returns (D47) are not subtracted: cash
   paid out of the drawer shows as a difference and is explained.
-- **Sign off or reject** (`school.fees.verify`): never the cashier, except in `fees.single_person_mode`, flagged in the row
-  (`decision_mode`) and the audit. The request names the count. Sign-off needs no PENDING payment in the session
-  (`fee.cash_session_pending_entries`) and the expected amount unchanged since the count (`fee.cash_session_changed`). A rejected
-  count (`RECOUNT_NEEDED`, `ENTRY_WRONG`, `DIFFERENCE_UNEXPLAINED`, `MONEY_NOT_HANDED_OVER`, `OTHER`) is followed by a new one.
-- **Threshold**: with a threshold above 0, cash **below** it that joins an open session is VERIFIED, allocated and receipted in the
-  recording transaction (`verification_mode = CASH_SESSION`, `requires_second_approval = false`; the database allows that only for
-  cash with a session). At or above it, without a session, or any other method: PENDING. A void is still a second person's.
+- **Close for an absent cashier** (`school.fees.verify`, never the cashier): the same count with a required reason code
+  (`CASHIER_UNAVAILABLE`, `CASHIER_LEFT`, `ACCESS_REMOVED`, `OTHER`), stored as `counted_by` and audited.
+- **Sign off or reject** (`school.fees.verify`): never the cashier or the counter, except in `fees.single_person_mode`, flagged in
+  the row (`decision_mode`) and the audit. The request names the count. Sign-off needs no PENDING payment in the session
+  (`fee.cash_session_pending_entries`) and the expected amount unchanged since the count (`fee.cash_session_changed`). A payment
+  voided after the sign-off shows on the session (`changedSinceCount`). A rejected count (`RECOUNT_NEEDED`, `ENTRY_WRONG`,
+  `DIFFERENCE_UNEXPLAINED`, `MONEY_NOT_HANDED_OVER`, `OTHER`) is followed by a new one.
+- **Counted at once** only when all hold: cash, joining the recorder's open session, **below** the threshold, the session opened on
+  the **school's today**, and the session's at-once total (voided ones included) plus the amount **within** the session limit. Then
+  it is VERIFIED, allocated and receipted in the recording transaction (`verification_mode = CASH_SESSION`,
+  `requires_second_approval = false`; the database allows that only for cash of an open session). Otherwise it stays PENDING;
+  recording is never refused for it. A void is still a second person's.
 - **History is never edited** (triggers): `cash_sessions` changes only its status (OPEN → CLOSED → SIGNED_OFF | REJECTED,
-  REJECTED → CLOSED, each backed by its count); `cash_session_counts` never changes a figure and is decided once.
+  REJECTED → CLOSED, each backed by its count); `cash_session_counts` is written only for an open or sent-back session, never
+  changes a figure and is decided once, while the session is closed.
 - **Locks**: the session row first, then invoices, the credit account, the receipt counter. Recording cash locks the open session
   before writing, so a closing counts it or it joins no session.
-- **Audit** `fees.cash_session.open|close|sign_off|reject`: ids, codes and flags, never an amount or a name. Rate limits: the
+- **Audit** `fees.cash_session.open|close|close_for_cashier|sign_off|reject`: ids, codes and flags, never an amount or a name. Rate limits: the
   `fee-payment-record-user` and `fee-payment-decide-user` buckets.
-- **Not here**: the cash book report (built separately, per recorder and day; follow-up: group it by cash session).
+- **Not here**: the cash book (part 3) is per recorder and day; follow-up: show sessions, differences and sign-offs in it.
 
 ### Endpoints
 
@@ -235,10 +278,11 @@ A cashier's day or shift: opening float, the cash they record, their count, and 
 | `GET .../fees/cash-sessions` (`status`, `mine`), `GET .../cash-sessions/{id}` | `school.fees.read` |
 | `POST .../fees/cash-sessions` (`@Idempotent`) | `school.fees.record` |
 | `POST .../cash-sessions/{id}/close` (`@Idempotent`) | `school.fees.record`, the cashier |
-| `POST .../cash-sessions/{id}/sign-off`, `/reject` | `school.fees.verify`, a second person |
+| `POST .../cash-sessions/{id}/close-for-cashier` (`@Idempotent`) | `school.fees.verify`, not the cashier |
+| `POST .../cash-sessions/{id}/sign-off`, `/reject` | `school.fees.verify`, neither cashier nor counter |
 | `GET .../fees/manual-payments?cashSessionId=` | `school.fees.read` |
 
-Error codes: `fee.cash_session_open`, `fee.cash_session_not_found`, `fee.cash_session_state`, `fee.cash_session_not_yours`,
+Error codes: `fee.cash_session_open`, `fee.cash_session_not_found`, `fee.cash_session_state`, `fee.cash_session_not_yours`, `fee.cash_session_own`,
 `fee.cash_amount_invalid`, `fee.cash_difference_reason_required`, `fee.cash_session_pending_entries`, `fee.cash_session_changed`
 (and `fee.campus_invalid`, `fee.second_person_required`, `fee.rate_limited`).
 

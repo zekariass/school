@@ -21,6 +21,9 @@ export const canVerifyPayments = (permissions: Permissions) => permissions.has(S
 /** Voiding a verified payment and its receipt: `school.fees.void`. The API also refuses the recorder. */
 export const canVoidPayments = (permissions: Permissions) => permissions.has(SP.feesVoid);
 
+/** The fee reports and their CSV files: `school.fees.report`, held at the school or (for its students only) at a campus. */
+export const canSeeFeeReports = (permissions: Permissions) => permissions.has(SP.feesReport);
+
 /** Giving and taking away the bursar and finance-manager roles: the staff permission, as for every role of a school. */
 export const canAssignFeeRoles = (permissions: Permissions) => permissions.has(SP.staff);
 
@@ -30,6 +33,7 @@ export type FeesTabId =
   | "cash"
   | "receipts"
   | "credit"
+  | "reports"
   | "runs"
   | "schedules"
   | "structures"
@@ -46,6 +50,7 @@ export const FEES_TAB_PATH: Record<FeesTabId, string> = {
   cash: "cash",
   receipts: "receipts",
   credit: "credit",
+  reports: "reports",
   runs: "runs",
   schedules: "schedules",
   structures: "structures",
@@ -58,9 +63,10 @@ export const FEES_TAB_PATH: Record<FeesTabId, string> = {
 
 /** The tabs of the fees section for this person, in display order. */
 export function feesTabs(permissions: Permissions): FeesTabId[] {
-  if (!canReadFees(permissions) && !canAssignFeeRoles(permissions)) return [];
   const tabs: FeesTabId[] = [];
-  if (canReadFees(permissions)) tabs.push("invoices", "payments", "cash", "receipts", "credit", "runs", "schedules", "structures", "assignments", "discounts", "items", "plans");
+  if (canReadFees(permissions)) tabs.push("invoices", "payments", "cash", "receipts", "credit");
+  if (canSeeFeeReports(permissions)) tabs.push("reports");
+  if (canReadFees(permissions)) tabs.push("runs", "schedules", "structures", "assignments", "discounts", "items", "plans");
   if (canAssignFeeRoles(permissions)) tabs.push("roles");
   return tabs;
 }

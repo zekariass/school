@@ -2,9 +2,11 @@
 -- cash sessions" block; spec §134.7; decisions D15, D30, D37). Ships off with the `fees` feature.
 --
 -- A cashier opens a session with an opening float; the cash they record while it is open belongs to it; they close it with the
--- amount they counted; the server computes what was expected and the difference, which needs a reason code; a different person
--- signs the count off or sends it back to be counted again. With the school's `fees.cash.approval_threshold_minor` (0 = off,
--- the default) cash below the threshold that joins an open session is verified at once and covered by that sign-off.
+-- amount they counted (an absent cashier's session may be counted by a holder of the verify permission, with a reason code); the
+-- server computes what was expected and the difference, which needs a reason code; a person who neither is the cashier nor
+-- counted signs the count off or sends it back to be counted again. With the school's `fees.cash.approval_threshold_minor` and
+-- `fees.cash.session_at_once_limit_minor` (both 0 = off, the default) small cash that joins a session opened today is verified
+-- at once, up to that total per session, and covered by the sign-off.
 --
 -- Nothing recorded is edited: a session changes only its status (OPEN -> CLOSED -> SIGNED_OFF | REJECTED, REJECTED -> CLOSED),
 -- every closing is a row of its own whose figures never change and whose decision is made once, and manual_payments never
@@ -43,7 +45,9 @@ create table cash_session_counts (                  -- one row per closing of a 
   id                     uuid primary key default uuidv7(),
   school_id              uuid not null references schools,
   session_id             uuid not null,
-  cashier_id             uuid not null,             -- the session's cashier, who counted
+  cashier_id             uuid not null,             -- the session's cashier
+  counted_by             uuid not null references users, -- who counted: the cashier, or somebody else for an absent one
+  absence_reason_code    text check (absence_reason_code in ('CASHIER_UNAVAILABLE', 'CASHIER_LEFT', 'ACCESS_REMOVED', 'OTHER')),
   attempt                int not null check (attempt >= 1),
   expected_minor         bigint not null check (expected_minor >= 0),
   counted_minor          bigint not null check (counted_minor >= 0),
@@ -65,13 +69,17 @@ create table cash_session_counts (                  -- one row per closing of a 
     (decision is null and decided_by is null and decided_at is null and decision_mode is null)
     or (decision is not null and decided_by is not null and decided_at is not null and decision_mode is not null)),
   constraint ck_cash_session_counts_rejection check ((decision is not distinct from 'REJECTED') = (rejection_code is not null)),
-  -- two people: whoever signs off or rejects is not the cashier, unless the school's single-person mode allowed it
-  constraint ck_cash_session_counts_signer check (decided_by is null or decided_by <> cashier_id or decision_mode = 'SINGLE_PERSON')
+  -- a count made for the cashier says why, and only such a count does
+  constraint ck_cash_session_counts_absence check ((counted_by <> cashier_id) = (absence_reason_code is not null)),
+  -- two people: whoever signs off or rejects is neither the cashier nor the counter, unless single-person mode allowed it
+  constraint ck_cash_session_counts_signer check (
+    decided_by is null or (decided_by <> cashier_id and decided_by <> counted_by) or decision_mode = 'SINGLE_PERSON')
 );
 -- at most one closing waits for its decision
 create unique index ux_cash_session_counts_waiting on cash_session_counts (session_id) where decision is null;
 create index ix_cash_session_counts_school on cash_session_counts (school_id);
 create index ix_cash_session_counts_decider on cash_session_counts (decided_by) where decided_by is not null;
+create index ix_cash_session_counts_counter on cash_session_counts (counted_by);
 
 -- A session starts OPEN; only its status moves, and only as far as its closings say.
 create function cash_sessions_guard() returns trigger language plpgsql as $$
@@ -114,12 +122,19 @@ create trigger tr_cash_sessions_guard before insert or update or delete on cash_
 create trigger tr_cash_sessions_no_truncate before truncate on cash_sessions
   for each statement execute function append_only_no_truncate();
 
--- What was counted never changes; the decision is made once.
+-- What was counted never changes; the decision is made once. A count is written only for a session that is open or was sent
+-- back, and decided only while the session is closed (the row lock serialises it with the status moves).
 create function cash_session_counts_guard() returns trigger language plpgsql as $$
+declare
+  session_status text;
 begin
   if tg_op = 'INSERT' then
     if new.decision is not null then
       raise exception 'cash_session_counts is append-only: a closing starts undecided';
+    end if;
+    select status into session_status from cash_sessions where id = new.session_id for update;
+    if session_status is null or session_status not in ('OPEN', 'REJECTED') then
+      raise exception 'cash_session_counts is append-only: only an open or sent-back session is counted';
     end if;
     return new;
   end if;
@@ -130,14 +145,20 @@ begin
     raise exception 'cash_session_counts is append-only';
   end if;
   if (new.id, new.school_id, new.session_id, new.cashier_id, new.attempt, new.expected_minor, new.counted_minor,
-      new.difference_reason_code, new.counted_at)
+      new.difference_reason_code, new.counted_at, new.counted_by, new.absence_reason_code)
      is distinct from
      (old.id, old.school_id, old.session_id, old.cashier_id, old.attempt, old.expected_minor, old.counted_minor,
-      old.difference_reason_code, old.counted_at) then
+      old.difference_reason_code, old.counted_at, old.counted_by, old.absence_reason_code) then
     raise exception 'cash_session_counts is append-only: a count is never edited';
   end if;
   if old.decision is not null then
     raise exception 'cash_session_counts is append-only: a decision is never changed';
+  end if;
+  if new.decision is not null then
+    select status into session_status from cash_sessions where id = new.session_id for update;
+    if session_status is distinct from 'CLOSED' then
+      raise exception 'cash_session_counts is append-only: only a closed session is decided';
+    end if;
   end if;
   return new;
 end;
@@ -198,3 +219,20 @@ end;
 $$;
 create trigger tr_manual_payments_session_fixed before update of cash_session_id on manual_payments
   for each row execute function manual_payments_session_fixed();
+
+-- cash counts without a second person only while its session is still open: afterwards it would be in no count
+create function manual_payments_at_once() returns trigger language plpgsql as $$
+declare
+  session_status text;
+begin
+  if new.verification_mode = 'CASH_SESSION' and old.verification_mode is distinct from new.verification_mode then
+    select status into session_status from cash_sessions where id = new.cash_session_id and school_id = new.school_id for share;
+    if session_status is distinct from 'OPEN' then
+      raise exception 'manual_payments: cash is accepted at once only into an open session';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+create trigger tr_manual_payments_at_once before update of verification_mode on manual_payments
+  for each row execute function manual_payments_at_once();

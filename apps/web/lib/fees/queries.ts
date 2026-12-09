@@ -47,6 +47,8 @@ export type CashCount = S["FeeCashCountView"];
 export type CashSessionStatus = CashSession["status"];
 export type CashDifferenceReason = NonNullable<S["FeeCashSessionCloseRequest"]["differenceReasonCode"]>;
 export type CashRejectionReason = S["FeeCashSessionRejectRequest"]["reasonCode"];
+export type CashAbsenceReason = S["FeeCashSessionCloseForCashierRequest"]["absenceReasonCode"];
+export type CashSessionCloseForCashierRequest = S["FeeCashSessionCloseForCashierRequest"];
 export type CashSessionOpenRequest = S["FeeCashSessionOpenRequest"];
 export type CashSessionCloseRequest = S["FeeCashSessionCloseRequest"];
 export type Receipt = S["FeeReceiptView"];
@@ -81,6 +83,7 @@ export const REJECTION_REASONS: readonly RejectionReason[] = ["NOT_RECEIVED", "W
 export const VOID_REASONS: readonly VoidReason[] = ["ERROR", "DUPLICATE", "WRONG_STUDENT", "BOUNCED", "RETURNED", "OTHER"];
 export const CASH_SESSION_STATUSES: readonly CashSessionStatus[] = ["OPEN", "CLOSED", "REJECTED", "SIGNED_OFF"];
 export const CASH_DIFFERENCE_REASONS: readonly CashDifferenceReason[] = ["WRONG_CHANGE", "ENTRY_ERROR", "UNRECORDED_MONEY", "CASH_PAID_OUT", "MISSING_CASH", "OTHER"];
+export const CASH_ABSENCE_REASONS: readonly CashAbsenceReason[] = ["CASHIER_UNAVAILABLE", "CASHIER_LEFT", "ACCESS_REMOVED", "OTHER"];
 export const CASH_REJECTION_REASONS: readonly CashRejectionReason[] = ["RECOUNT_NEEDED", "ENTRY_WRONG", "DIFFERENCE_UNEXPLAINED", "MONEY_NOT_HANDED_OVER", "OTHER"];
 export const RECEIPT_METHODS: readonly ReceiptMethod[] = ["ONLINE", "CASH", "CHEQUE", "BANK_DEPOSIT_SLIP"];
 export const RECEIPT_STATUSES: readonly ReceiptStatus[] = ["ISSUED", "VOIDED"];
@@ -123,7 +126,10 @@ export const fk = {
   creditApplications: (schoolId: string, filters: object = {}) => ["fees", schoolId, "credit-applications", filters] as const,
   creditApplication: (schoolId: string, applicationId: string) => ["fees", schoolId, "credit-application", applicationId] as const,
   creditReturns: (schoolId: string, filters: object = {}) => ["fees", schoolId, "credit-returns", filters] as const,
+  creditPending: (schoolId: string) => ["fees", schoolId, "credit-pending"] as const,
   creditReturn: (schoolId: string, returnId: string) => ["fees", schoolId, "credit-return", returnId] as const,
+  reportAccess: (schoolId: string) => ["fees", schoolId, "report", "access"] as const,
+  report: (schoolId: string, kind: string, filters: object = {}) => ["fees", schoolId, "report", kind, filters] as const,
   /** The guardian's side, across schools. */
   family: ["fees", "family"] as const,
   familyBalances: ["fees", "family", "balances"] as const,
@@ -285,6 +291,9 @@ export const fetchReceipt = async (schoolId: string, receiptId: string) =>
 
 export const fetchCredit = async (schoolId: string, studentId: string) =>
   unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/students/{studentId}/credit", { params: { path: { schoolId, studentId } } }));
+
+export const fetchCreditPending = async (schoolId: string) =>
+  unwrap(await api().GET("/api/v1/schools/{schoolId}/fees/credit-pending-count", { params: path(schoolId) }));
 
 export const fetchCreditApplications = async (
   schoolId: string,

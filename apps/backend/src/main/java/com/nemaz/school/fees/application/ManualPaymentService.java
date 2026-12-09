@@ -50,8 +50,10 @@ import org.springframework.transaction.annotation.Transactional;
  * audit are flagged ({@code fees.second_approval} does not relax this: it is about schedules and runs). Verifying allocates the
  * money, keeps any rest as a credit, settles the invoices from their totals and issues the receipt, in one transaction.</li>
  * <li><b>Cash sessions</b> ({@link CashSessionService}): cash recorded while the recorder has an open session belongs to it. Only
- * when the school set {@code fees.cash.approval_threshold_minor} is cash below it, inside such a session, VERIFIED at once
- * ({@code verification_mode = CASH_SESSION}) and covered by the session's sign-off; otherwise it waits like everything else.</li>
+ * when the school set both {@code fees.cash.approval_threshold_minor} and {@code fees.cash.session_at_once_limit_minor} is cash
+ * below the threshold, in a session opened on the school's today and within the session's limit, VERIFIED at once
+ * ({@code verification_mode = CASH_SESSION}) and covered by the session's sign-off; otherwise it waits like everything else
+ * (recording is never refused for it).</li>
  * <li><b>Void</b> ({@code school.fees.void}): a VERIFIED payment, by a person other than the recorder (same exception), with a reason
  * code: negative allocation and credit rows, the invoices settled again from the totals, the receipt VOIDED. History stays.</li>
  * </ul>
@@ -115,15 +117,9 @@ public class ManualPaymentService {
 		String currency = this.access.currency(schoolId);
 		// the session row stays locked until the payment is written: a closing running at the same moment either counts this cash or
 		// is finished first, and then the cash joins no session
-		UUID cashSession = (r.method() == ManualPaymentMethod.CASH) ? openSession(schoolId, user.userId(), currency) : null;
-		boolean atOnce = cashSession != null && r.amountMinor() < this.access.settings().cashApprovalThreshold(schoolId);
-		if (atOnce) {
-			// it is allocated in this transaction: nobody else may pay the same invoices in between (only this student's own)
-			this.ledger.lockInvoices(this.ledger.openInvoices(schoolId, r.studentId(), currency)
-				.stream()
-				.filter((invoiceId) -> r.invoiceId() == null || r.invoiceId().equals(invoiceId))
-				.toList());
-		}
+		OpenSession cashSession = (r.method() == ManualPaymentMethod.CASH) ? openSession(schoolId, user.userId(), currency) : null;
+		boolean atOnce = cashSession != null && countsAtOnce(schoolId, today, cashSession, r.amountMinor());
+		UUID sessionId = (cashSession != null) ? cashSession.id() : null;
 		long open;
 		if (r.invoiceId() != null) {
 			InvoiceTarget invoice = this.jdbc.sql("select student_id, currency_code, status from invoices where id = :id and school_id = :s")
@@ -136,12 +132,15 @@ public class ManualPaymentService {
 			if (!InvoiceRows.OPEN.stream().map(Enum::name).toList().contains(invoice.status()) || !invoice.currency().equals(currency)) {
 				throw ApiException.conflict("fee.invoice_not_payable");
 			}
-			open = this.ledger.openOn(r.invoiceId()) - pending(schoolId, r.studentId(), r.invoiceId());
 		}
-		else {
-			open = this.ledger.openInvoices(schoolId, r.studentId(), currency).stream().mapToLong(this.ledger::openOn).sum()
-					- pending(schoolId, r.studentId(), null);
+		// one list, read once: what is locked, checked and (for cash counted at once) allocated is the same set of invoices
+		List<UUID> targets = (r.invoiceId() != null) ? List.of(r.invoiceId())
+				: this.ledger.openInvoices(schoolId, r.studentId(), currency);
+		if (atOnce) {
+			// it is allocated in this transaction: nobody else may pay these invoices in between
+			this.ledger.lockInvoices(targets);
 		}
+		open = targets.stream().mapToLong(this.ledger::openOn).sum() - pending(schoolId, r.studentId(), r.invoiceId());
 		boolean allowCredit = Boolean.TRUE.equals(r.allowCredit());
 		if (r.amountMinor() > Math.max(0, open) && !allowCredit) {
 			throw ApiException.conflict("fee.amount_exceeds_balance");
@@ -163,7 +162,7 @@ public class ManualPaymentService {
 			.param("credit", allowCredit)
 			.param("by", user.userId())
 			.param("at", java.sql.Timestamp.from(this.clock.instant()))
-			.param("session", cashSession)
+			.param("session", sessionId)
 			.param("second", !atOnce)
 			.update();
 		this.audit.record(AuditEntry.of("fees.manual_payment.record", AuditOutcome.SUCCESS)
@@ -173,25 +172,49 @@ public class ManualPaymentService {
 			.metadata("invoiceId", (r.invoiceId() != null) ? r.invoiceId().toString() : null)
 			.metadata("method", r.method().name())
 			.metadata("allowCredit", allowCredit)
-			.metadata("cashSessionId", (cashSession != null) ? cashSession.toString() : null));
+			.metadata("cashSessionId", (sessionId != null) ? sessionId.toString() : null));
 		if (atOnce) {
 			count(user, schoolId, new Locked(id, r.studentId(), r.invoiceId(), r.method(), r.amountMinor(), currency,
-					ManualPaymentStatus.PENDING, user.userId()), VerificationMode.CASH_SESSION);
+					ManualPaymentStatus.PENDING, user.userId()), VerificationMode.CASH_SESSION, targets);
 		}
 		return view(schoolId, id);
 	}
 
+	private record OpenSession(UUID id, Instant openedAt) {
+	}
+
 	/** The recorder's open cash session at the school in this currency, locked until the transaction ends; null when there is none. */
-	private UUID openSession(UUID schoolId, UUID cashierId, String currency) {
+	private OpenSession openSession(UUID schoolId, UUID cashierId, String currency) {
 		return this.jdbc.sql("""
-				select id from cash_sessions where school_id = :s and cashier_id = :u and status = 'OPEN' and currency_code = :c
+				select id, opened_at from cash_sessions
+				where school_id = :s and cashier_id = :u and status = 'OPEN' and currency_code = :c
 				for update""")
 			.param("s", schoolId)
 			.param("u", cashierId)
 			.param("c", currency)
-			.query(UUID.class)
+			.query((rs, i) -> new OpenSession(Rows.uuid(rs, "id"), Rows.instant(rs, "opened_at")))
 			.optional()
 			.orElse(null);
+	}
+
+	/**
+	 * Whether cash of an open session counts without a second person: below the school's threshold, in a session opened on the
+	 * school's today, and the session's total counted at once (voided ones included) stays within the school's limit. Both settings
+	 * are 0 by default. The session row is locked, so two payments cannot both take the last of the limit.
+	 */
+	private boolean countsAtOnce(UUID schoolId, LocalDate today, OpenSession session, long amount) {
+		long limit = this.access.settings().cashSessionAtOnceLimit(schoolId);
+		if (amount >= this.access.settings().cashApprovalThreshold(schoolId) || amount > limit
+				|| !this.access.dateAt(schoolId, session.openedAt()).equals(today)) {
+			return false;
+		}
+		long counted = this.jdbc.sql("""
+				select coalesce(sum(amount_minor), 0) from manual_payments
+				where cash_session_id = :id and not requires_second_approval""")
+			.param("id", session.id())
+			.query(Long.class)
+			.single();
+		return counted + amount <= limit;
 	}
 
 	private record InvoiceTarget(UUID studentId, String currency, String status) {
@@ -229,7 +252,9 @@ public class ManualPaymentService {
 			throw ApiException.conflict("fee.manual_payment_state");
 		}
 		DecisionMode mode = secondPerson(schoolId, row.recordedBy(), user.userId());
-		count(user, schoolId, row, VerificationMode.valueOf(mode.name()));
+		count(user, schoolId, row, VerificationMode.valueOf(mode.name()),
+				(row.invoiceId() != null) ? List.of(row.invoiceId())
+						: this.ledger.openInvoices(schoolId, row.studentId(), row.currency()));
 		return view(schoolId, paymentId);
 	}
 
@@ -237,7 +262,7 @@ public class ManualPaymentService {
 	 * Makes a PENDING payment count: VERIFIED, allocated, any rest kept as a credit, the invoices settled from their totals and the
 	 * receipt issued, in the caller's transaction.
 	 */
-	private void count(CurrentUser user, UUID schoolId, Locked row, VerificationMode mode) {
+	private void count(CurrentUser user, UUID schoolId, Locked row, VerificationMode mode, List<UUID> order) {
 		Instant now = this.clock.instant();
 		this.jdbc.sql("""
 				update manual_payments set status = 'VERIFIED', verified_by = :by, verified_at = :at, verification_mode = :mode,
@@ -248,8 +273,6 @@ public class ManualPaymentService {
 			.param("mode", mode.name())
 			.param("id", row.id())
 			.update();
-		List<UUID> order = (row.invoiceId() != null) ? List.of(row.invoiceId())
-				: this.ledger.openInvoices(schoolId, row.studentId(), row.currency());
 		Applied applied = this.ledger.apply(new Money(schoolId, row.studentId(), null, row.id(), null, ReceiptMethod.valueOf(row.method().name()),
 				row.amount(), row.currency(), user.userId()), order, null);
 		this.audit.record(AuditEntry.of("fees.manual_payment.verify", AuditOutcome.SUCCESS)

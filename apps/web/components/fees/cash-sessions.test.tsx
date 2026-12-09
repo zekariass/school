@@ -49,6 +49,8 @@ const counted = {
   differenceMinor: -1_000,
   differenceReasonCode: "WRONG_CHANGE" as const,
   countedAt: "2026-12-01T17:00:00Z",
+  countedBy: "other",
+  countedByName: "Sara Bursar",
 };
 
 function show(data: CashSession, permissions: string[]) {
@@ -80,6 +82,22 @@ describe("one cash session", () => {
     expect(html).toContain("Wrong change was given");
     expect(html).toContain("Sign off");
     expect(html).toContain("Send back");
+  });
+
+  it("lets a verifier count for an absent cashier, and says who counted and why", () => {
+    const open = show(session({ cashierId: "other" }), ["school.fees.read", "school.fees.verify"]);
+    expect(open).toContain("Close for the cashier");
+    expect(show(session(), ["school.fees.read", "school.fees.verify"])).not.toContain("Close for the cashier");
+    const counts = [{ ...counted, countedByName: "Mimi Manager", absenceReasonCode: "CASHIER_LEFT" as const }];
+    const closed = show(session({ status: "CLOSED", cashierId: "other", counts }), ["school.fees.read"]);
+    expect(closed).toContain("Mimi Manager");
+    expect(closed).toContain("The cashier has left");
+  });
+
+  it("says when a payment changed after the sign-off", () => {
+    const signed = [{ ...counted, decision: "SIGNED_OFF" as const, decidedByName: "Mimi Manager" }];
+    const html = show(session({ status: "SIGNED_OFF", counts: signed, changedSinceCount: true }), ["school.fees.read"]);
+    expect(html).toContain("after the sign-off");
   });
 
   it("says when the session changed since the count, and flags a single person", () => {

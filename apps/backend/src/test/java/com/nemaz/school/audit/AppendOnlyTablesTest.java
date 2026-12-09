@@ -441,8 +441,9 @@ class AppendOnlyTablesTest {
 			assertRefused("cash_sessions", "update cash_sessions set status = 'CLOSED' where id = ?", session);
 			assertRefused("cash_sessions", "delete from cash_sessions where id = ?", session);
 			this.jdbc.update("""
-					insert into cash_session_counts (id, school_id, session_id, cashier_id, attempt, expected_minor, counted_minor, counted_at)
-					values (?, ?, ?, ?, 1, 100, 100, now())""", count, schoolId, session, cashier);
+					insert into cash_session_counts (id, school_id, session_id, cashier_id, counted_by, attempt, expected_minor, counted_minor,
+					                                 counted_at)
+					values (?, ?, ?, ?, ?, 1, 100, 100, now())""", count, schoolId, session, cashier, cashier);
 			this.jdbc.update("update cash_sessions set status = 'CLOSED' where id = ?", session);
 			assertRefused("cash_session_counts", "update cash_session_counts set counted_minor = 1 where id = ?", count);
 			assertRefused("cash_session_counts", "delete from cash_session_counts where id = ?", count);
@@ -453,6 +454,10 @@ class AppendOnlyTablesTest {
 			assertRefused("cash_session_counts", "update cash_session_counts set decided_by = ? where id = ?", cashier, count);
 			this.jdbc.update("update cash_sessions set status = 'SIGNED_OFF' where id = ?", session);
 			assertRefused("cash_sessions", "update cash_sessions set status = 'CLOSED' where id = ?", session);
+			// a decided session takes no further count
+			assertRefused("cash_session_counts", "insert into cash_session_counts (id, school_id, session_id, cashier_id, counted_by, attempt, "
+					+ "expected_minor, counted_minor, counted_at) select uuidv7(), school_id, id, cashier_id, cashier_id, 2, 0, 0, now() "
+					+ "from cash_sessions where id = ?", session);
 			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
 				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
 				this.jdbc.update("update cash_session_counts set counted_minor = 1 where id = ?", count);

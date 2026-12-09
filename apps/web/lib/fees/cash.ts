@@ -1,5 +1,12 @@
 import { parseMoney } from "./money";
-import type { CashDifferenceReason, CashSession, CashSessionCloseRequest, CashSessionOpenRequest } from "./queries";
+import type {
+  CashAbsenceReason,
+  CashDifferenceReason,
+  CashSession,
+  CashSessionCloseForCashierRequest,
+  CashSessionCloseRequest,
+  CashSessionOpenRequest,
+} from "./queries";
 
 /**
  * The pure rules of the cash session screens. Nothing here computes what the drawer should hold or the difference: both are
@@ -26,9 +33,18 @@ export const closeRequest = (countedMinor: number, reason: CashDifferenceReason 
   ...(reason ? { differenceReasonCode: reason } : {}),
 });
 
+/** The count of an absent cashier's session, by somebody else: the same count and the reason they count it. */
+export const closeForCashierRequest = (
+  countedMinor: number,
+  reason: CashDifferenceReason | "",
+  absenceReasonCode: CashAbsenceReason,
+): CashSessionCloseForCashierRequest => ({ ...closeRequest(countedMinor, reason), absenceReasonCode });
+
 export interface CashActions {
   /** Count the drawer: the cashier's own session that is open or was sent back. */
   count: boolean;
+  /** Count somebody else's session that is open or was sent back, when its cashier cannot. */
+  countForCashier: boolean;
   /** Sign off or send back a waiting count. That it must be another person is the API's rule, never derived here. */
   decide: boolean;
 }
@@ -37,8 +53,10 @@ export function cashActions(
   session: Pick<CashSession, "status" | "cashierId">,
   viewer: { userId: string; canRecord: boolean; canVerify: boolean },
 ): CashActions {
+  const countable = session.status === "OPEN" || session.status === "REJECTED";
   return {
-    count: viewer.canRecord && session.cashierId === viewer.userId && (session.status === "OPEN" || session.status === "REJECTED"),
+    count: viewer.canRecord && session.cashierId === viewer.userId && countable,
+    countForCashier: viewer.canVerify && session.cashierId !== viewer.userId && countable,
     decide: viewer.canVerify && session.status === "CLOSED",
   };
 }

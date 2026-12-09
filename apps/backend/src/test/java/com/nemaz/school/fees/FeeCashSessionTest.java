@@ -1,5 +1,6 @@
 package com.nemaz.school.fees;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +34,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 class FeeCashSessionTest extends FeePaymentsTestSupport {
 
 	private static final String THRESHOLD = "fees.cash.approval_threshold_minor";
+
+	private static final String LIMIT = "fees.cash.session_at_once_limit_minor";
 
 	@Test
 	void aSessionIsOpenedCountedAndSignedOffByADifferentPerson() throws Exception {
@@ -172,6 +175,7 @@ class FeeCashSessionTest extends FeePaymentsTestSupport {
 		UUID invoice = invoice(p, abel, 100_000);
 		Persona mother = guardian(abel, "cash-threshold-mother");
 		setting(p.schoolId(), THRESHOLD, 5_000);
+		setting(p.schoolId(), LIMIT, 50_000);
 
 		// no open session: nothing covers it, so it waits
 		assertThat(record(p, p.bursar(), abel, invoice, 1_000, null, 201).get("status").asString()).isEqualTo("PENDING");
@@ -191,6 +195,11 @@ class FeeCashSessionTest extends FeePaymentsTestSupport {
 		assertThat(this.jdbc.queryForObject("select metadata->>'verificationMode' from audit_logs where action = 'fees.manual_payment.verify' "
 				+ "and target_id = ?", String.class, id(small))).isEqualTo("CASH_SESSION");
 
+		// the cash book counts it as verified cash like any other
+		JsonNode book = get(p.api() + "/reports/cash-book", p.manager());
+		assertThat(book.get("totals").get(0).get("receivedMinor").asLong()).isEqualTo(4_999);
+		assertThat(book.get("items").get(0).get("singlePerson").asBoolean()).isFalse();
+
 		// a void of it is still a second person's, and the cashier's own session still has to be signed off by somebody else
 		assertThat(get(p.api() + "/cash-sessions/" + session, p.manager()).get("acceptedAtOnceCount").asInt()).isEqualTo(1);
 		UUID countId = id(close(p, p.bursar(), session, 2_000 + 4_999 + 5_000, null, 200).get("counts").get(0));
@@ -198,6 +207,10 @@ class FeeCashSessionTest extends FeePaymentsTestSupport {
 		assertThat(signOff(p, p.manager(), session, countId, 200).get("status").asString()).isEqualTo("SIGNED_OFF");
 		voidIt(p, p.manager(), id(small), "ERROR", 200);
 		assertThat(allocated(invoice)).isEqualTo(5_000);
+		// a signed-off session whose payment was voided afterwards says so
+		JsonNode after = get(p.api() + "/cash-sessions/" + session, p.manager());
+		assertThat(after.get("status").asString()).isEqualTo("SIGNED_OFF");
+		assertThat(after.get("changedSinceCount").asBoolean()).isTrue();
 
 		// switched off again: as before
 		setting(p.schoolId(), THRESHOLD, 0);
@@ -215,6 +228,114 @@ class FeeCashSessionTest extends FeePaymentsTestSupport {
 				                             recorded_at, cash_session_id)
 				values (?, ?, ?, 'CASH', 5, ?, current_date, ?, now(), ?)""", Ids.newId(), p.schoolId(), abel, p.currency(),
 				p.bursar().userId(), session)).hasMessageContaining("open session");
+	}
+
+	@Test
+	void cashCountsAtOnceOnlyInASessionOfTodayAndWithinItsLimit() throws Exception {
+		Px p = payments("cash-limit");
+		UUID abel = student(p.fx(), "Abel");
+		UUID invoice = invoice(p, abel, 100_000);
+		// a threshold alone counts nothing at once: the limit per session is 0 by default
+		setting(p.schoolId(), THRESHOLD, 5_000);
+		UUID session = id(open(p, p.bursar(), 0, 201));
+		assertThat(record(p, p.bursar(), abel, invoice, 1_000, null, 201).get("status").asString()).isEqualTo("PENDING");
+
+		setting(p.schoolId(), LIMIT, 6_000);
+		assertThat(record(p, p.bursar(), abel, invoice, 4_000, null, 201).get("status").asString()).isEqualTo("VERIFIED");
+		// 4,000 + 2,001 would pass the session's limit: recorded, in the session, waiting
+		JsonNode over = record(p, p.bursar(), abel, invoice, 2_001, null, 201);
+		assertThat(over.get("status").asString()).isEqualTo("PENDING");
+		assertThat(over.get("cashSessionId").asString()).isEqualTo(session.toString());
+		UUID last = id(record(p, p.bursar(), abel, invoice, 2_000, null, 201));
+		assertThat(this.jdbc.queryForObject("select status from manual_payments where id = ?", String.class, last)).isEqualTo("VERIFIED");
+		assertThat(record(p, p.bursar(), abel, invoice, 1, null, 201).get("status").asString()).isEqualTo("PENDING");
+		// a void does not give the room back
+		voidIt(p, p.manager(), last, "ERROR", 200);
+		assertThat(record(p, p.bursar(), abel, invoice, 1, null, 201).get("status").asString()).isEqualTo("PENDING");
+
+		// a session of an earlier day counts nothing at once, however much room it has
+		setting(p.schoolId(), LIMIT, 1_000_000);
+		this.clock.moveTo(this.clock.instant().plus(Duration.ofDays(1)));
+		JsonNode nextDay = record(p, p.bursar(), abel, invoice, 10, null, 201);
+		assertThat(nextDay.get("status").asString()).isEqualTo("PENDING");
+		assertThat(nextDay.get("cashSessionId").asString()).isEqualTo(session.toString());
+		// and the database refuses it once the session is no longer open
+		close(p, p.bursar(), session, 0, "OTHER", 200);
+		UUID waiting = id(nextDay);
+		assertThatThrownBy(() -> this.jdbc.update("""
+				update manual_payments set status = 'VERIFIED', verified_by = recorded_by, verified_at = now(),
+				       verification_mode = 'CASH_SESSION' where id = ?""", waiting)).hasMessageContaining("only into an open session");
+		assertThatThrownBy(() -> this.jdbc.update("""
+				insert into cash_session_counts (id, school_id, session_id, cashier_id, counted_by, attempt, expected_minor, counted_minor,
+				                                 counted_at)
+				select uuidv7(), school_id, id, cashier_id, cashier_id, 2, 0, 0, now() from cash_sessions where id = ?""", session))
+			.hasMessageContaining("only an open or sent-back session is counted");
+	}
+
+	@Test
+	void parallelSmallPaymentsNeverCountMoreThanTheSessionsLimit() throws Exception {
+		Px p = payments("cash-limit-race");
+		UUID abel = student(p.fx(), "Abel");
+		UUID invoice = invoice(p, abel, 1_000_000);
+		setting(p.schoolId(), THRESHOLD, 1_000);
+		setting(p.schoolId(), LIMIT, 1_500);
+		UUID session = id(open(p, p.bursar(), 0, 201));
+		List<Callable<Integer>> tasks = new ArrayList<>();
+		for (int i = 0; i < 6; i++) {
+			tasks.add(() -> statusOf(HttpMethod.POST, p.api() + "/manual-payments", p.bursar(), body("studentId", abel, "invoiceId", invoice,
+					"method", "CASH", "amountMinor", 500, "receivedOn", today(p.fx()).toString())));
+		}
+		assertThat(together(tasks)).containsOnly(201);
+		assertThat(count("select count(*) from manual_payments where cash_session_id = ? and status = 'VERIFIED'", session)).isEqualTo(3);
+		assertThat(count("select count(*) from manual_payments where cash_session_id = ? and status = 'PENDING'", session)).isEqualTo(3);
+	}
+
+	@Test
+	void anAbsentCashiersSessionIsCountedBySomebodyElseAndSignedOffByAThirdPerson() throws Exception {
+		Px p = payments("cash-absent");
+		UUID abel = student(p.fx(), "Abel");
+		UUID invoice = invoice(p, abel, 50_000);
+		Persona dual = dual(p, "cash-absent-dual");
+		UUID session = id(open(p, dual, 100, 201));
+		UUID cash = id(record(p, dual, abel, invoice, 900, null, 201));
+		verify(p, p.manager(), cash, 200);
+		String url = p.api() + "/cash-sessions/" + session;
+
+		// not the cashier, not without a reason, not without the verify permission
+		assertThat(codeOf(HttpMethod.POST, url + "/close-for-cashier", dual,
+				body("countedMinor", 1_000, "absenceReasonCode", "CASHIER_UNAVAILABLE"), 403)).isEqualTo("fee.cash_session_own");
+		assertThat(statusOf(HttpMethod.POST, url + "/close-for-cashier", p.manager(), body("countedMinor", 1_000))).isEqualTo(400);
+		assertThat(statusOf(HttpMethod.POST, url + "/close-for-cashier", p.bursar(),
+				body("countedMinor", 1_000, "absenceReasonCode", "CASHIER_UNAVAILABLE"))).isEqualTo(403);
+		assertThat(codeOf(HttpMethod.POST, url + "/close-for-cashier", p.manager(),
+				body("countedMinor", 999, "absenceReasonCode", "CASHIER_LEFT"), 409)).isEqualTo("fee.cash_difference_reason_required");
+		JsonNode closed = call(HttpMethod.POST, url + "/close-for-cashier", p.manager(),
+				body("countedMinor", 1_000, "absenceReasonCode", "CASHIER_LEFT"), 200);
+		assertThat(closed.get("status").asString()).isEqualTo("CLOSED");
+		JsonNode count = closed.get("counts").get(0);
+		assertThat(count.get("countedBy").asString()).isEqualTo(p.manager().userId().toString());
+		assertThat(count.get("absenceReasonCode").asString()).isEqualTo("CASHIER_LEFT");
+		UUID countId = id(count);
+
+		// neither the counter nor the cashier decides it
+		for (Persona maker : List.of(p.manager(), dual)) {
+			assertThat(signOff(p, maker, session, countId, 403).get("code").asString()).isEqualTo("fee.second_person_required");
+			assertThat(codeOf(HttpMethod.POST, url + "/reject", maker, body("countId", countId, "reasonCode", "OTHER"), 403))
+				.isEqualTo("fee.second_person_required");
+		}
+		assertThatThrownBy(() -> this.jdbc.update("""
+				update cash_session_counts set decision = 'SIGNED_OFF', decided_by = counted_by, decided_at = now(),
+				       decision_mode = 'SECOND_PERSON' where id = ?""", countId)).hasMessageContaining("ck_cash_session_counts_signer");
+		assertThat(signOff(p, p.manager2(), session, countId, 200).get("status").asString()).isEqualTo("SIGNED_OFF");
+		assertThat(this.jdbc.queryForObject("select metadata->>'absenceReasonCode' from audit_logs "
+				+ "where action = 'fees.cash_session.close_for_cashier' and target_id = ?", String.class, session)).isEqualTo("CASHIER_LEFT");
+
+		// in a one-person school the counter may decide, flagged
+		UUID again = id(open(p, dual, 0, 201));
+		setting(p.schoolId(), "fees.single_person_mode", true);
+		UUID second = id(call(HttpMethod.POST, p.api() + "/cash-sessions/" + again + "/close-for-cashier", p.manager(),
+				body("countedMinor", 0, "absenceReasonCode", "CASHIER_UNAVAILABLE"), 200).get("counts").get(0));
+		assertThat(signOff(p, p.manager(), again, second, 200).get("singlePerson").asBoolean()).isTrue();
 	}
 
 	@Test
@@ -260,6 +381,7 @@ class FeeCashSessionTest extends FeePaymentsTestSupport {
 		UUID abel = student(p.fx(), "Abel");
 		UUID invoice = invoice(p, abel, 1_000_000);
 		setting(p.schoolId(), THRESHOLD, 1_000);
+		setting(p.schoolId(), LIMIT, 1_000_000);
 		for (int round = 0; round < 3; round++) {
 			UUID session = id(open(p, p.bursar(), 0, 201));
 			List<Callable<Integer>> tasks = new ArrayList<>();

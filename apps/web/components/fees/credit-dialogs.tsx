@@ -33,6 +33,7 @@ import {
   CREDIT_RETURN_METHODS,
   FEES_GC_MS,
   fetchCredit,
+  fetchInvoice,
   fetchStatement,
   fk,
   type CreditApplicationRequest,
@@ -71,6 +72,14 @@ export function UseCreditDialog({ studentId, invoiceId = "", onClose }: { studen
     (invoice) => invoiceTakesPayment(invoice.status) && free.some((balance) => balance.currencyCode === invoice.currencyCode),
   );
   const chosen = invoices.find((invoice) => invoice.id === form.invoiceId);
+
+  // What a further use may still ask of the chosen invoice, as the API computes it (what waits is already taken off).
+  const detail = useQuery({
+    queryKey: fk.invoice(school.id, chosen?.id ?? ""),
+    queryFn: () => fetchInvoice(school.id, chosen?.id ?? ""),
+    enabled: !!chosen,
+    gcTime: FEES_GC_MS,
+  });
 
   const ask = useSubmit({
     mutationFn: async (body: CreditApplicationRequest, idempotencyKey) =>
@@ -140,6 +149,11 @@ export function UseCreditDialog({ studentId, invoiceId = "", onClose }: { studen
                   label: t("invoiceOption", { number: invoice.number, amount: money(invoice.balanceMinor, invoice.currencyCode), date: format(invoice.dueDate) }),
                 }))}
               />
+              {chosen && detail.data ? (
+                <p role="status" className="text-sm text-muted-foreground">
+                  {t("openAfterPending", { amount: money(detail.data.openAfterPendingMinor, chosen.currencyCode) })}
+                </p>
+              ) : null}
               <FormField
                 label={t("amount", { currency: chosen?.currencyCode ?? free[0]?.currencyCode ?? school.country.currencyCode })}
                 hint={t("amountHint")}
