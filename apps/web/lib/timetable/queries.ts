@@ -1,4 +1,5 @@
 import type { components } from "@school/api-client";
+import type { QueryClient } from "@tanstack/react-query";
 import { getBrowserApi } from "@/lib/api-client";
 import { ensureOk, unwrap } from "@/lib/api-error";
 
@@ -41,6 +42,17 @@ export const TIMETABLE_GC_MS = 5 * 60_000;
 
 const api = () => getBrowserApi();
 
+/**
+ * What a placed, changed, moved or removed lesson makes stale: the lessons, the coverage, the list of timetables and the
+ * timetable itself (its lesson count decides whether it can be published). The clash check of a closing dialog is left alone.
+ */
+export function refreshAfterLessonChange(client: QueryClient, schoolId: string, versionId: string) {
+  return Promise.all([
+    client.invalidateQueries({ queryKey: tk.version(schoolId, versionId), exact: true }),
+    ...[tk.entries(schoolId, versionId), tk.coverage(schoolId, versionId), tk.versions(schoolId)].map((queryKey) => client.invalidateQueries({ queryKey })),
+  ]);
+}
+
 /** Query keys, all under the school's own key. */
 export const tk = {
   all: (schoolId: string) => ["school", schoolId, "timetable"] as const,
@@ -49,6 +61,8 @@ export const tk = {
   rooms: (schoolId: string) => ["school", schoolId, "timetable", "rooms"] as const,
   requirements: (schoolId: string, classId: string) => ["school", schoolId, "timetable", "requirements", classId] as const,
   versions: (schoolId: string) => ["school", schoolId, "timetable", "versions"] as const,
+  /** Every opened timetable with its lessons and coverage (a changed requirement changes their coverage). */
+  allVersionDetails: (schoolId: string) => ["school", schoolId, "timetable", "version"] as const,
   version: (schoolId: string, versionId: string) => ["school", schoolId, "timetable", "version", versionId] as const,
   entries: (schoolId: string, versionId: string) => ["school", schoolId, "timetable", "version", versionId, "entries"] as const,
   coverage: (schoolId: string, versionId: string) => ["school", schoolId, "timetable", "version", versionId, "coverage"] as const,
