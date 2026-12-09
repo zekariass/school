@@ -12,6 +12,8 @@ One stack above the tabs (no new tab), a fixed header title, ids only in routes.
 
 The screen shows, per child and school: **Issued documents** (type, purpose of a transcript, the period and class of a report card, the serial number, the issue date, and the button "Open or share PDF") and **Transcript requests** (purpose, the school's answer as the API sent it, the dates, and "Request a transcript").
 
+**Changed 9 December 2026 (with the receipt PDF of M31b):** the cache handling is shared (`lib/media/share-cache.ts`): on Android only the shared file is removed 30 s after the chooser returns (before, the whole folder), and leftovers are purged at app start, sign-out and session end instead of when the documents screen opens.
+
 ## What each part follows
 
 - **Lists:** exactly `listMyDocuments` and `listMyTranscriptRequests`, in the API's order, nothing filtered, summed or ranked. The only `.filter` calls drop empty text parts of a heading and, as on the results screen, the children whose link does not allow academics (the API's own flag). Statuses and decline reasons are catalog sentences by enum value (`lib/reportcards/model.ts`, a test checks each exists in en and am). A 403 `reportcards.feature_disabled` says "Not available yet"; any other 403 or 404 says "Nothing to show" and drops what was shown (access that ended); no connection says the documents are not kept on the phone.

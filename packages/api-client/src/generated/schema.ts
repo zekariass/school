@@ -411,7 +411,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Checks the token of a printed report card or transcript. PUBLIC: no sign-in and the caller is never looked at. The answer holds only the status (VALID, SUPERSEDED, REVOKED or UNKNOWN), the kind of document, the school's name and the date of issue: nothing about the student. An unknown and a malformed token both answer UNKNOWN. Limited per client address and per token start (429 reportcards.verify_rate_limited) */
+        /** Checks the token of a printed report card, transcript or fee receipt. PUBLIC: no sign-in and the caller is never looked at. The answer holds only the status (VALID, SUPERSEDED, REVOKED, VOIDED or UNKNOWN), the kind of document, the school's name and the date of issue, and for a fee receipt its number and amount: nothing about the student. An unknown and a malformed token both answer UNKNOWN. Limited per client address and per token start (429 reportcards.verify_rate_limited) */
         post: operations["verifyDocument"];
         delete?: never;
         options?: never;
@@ -1015,6 +1015,23 @@ export interface paths {
         };
         /** One receipt of the caller's child. 404 fee.receipt_not_found for anybody who may not read it and for an unknown id alike */
         get: operations["getMyChildReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/fees/receipts/{receiptId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The receipt of the caller's child as a PDF, for exactly those who may read the receipt (404 fee.receipt_not_found for anybody else). A voided one is clearly marked, without a reason */
+        get: operations["printMyChildReceipt"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7358,6 +7375,23 @@ export interface paths {
         };
         /** One receipt (school.fees.read). 404 fee.receipt_not_found */
         get: operations["getFeeReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schools/{schoolId}/fees/receipts/{receiptId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The receipt as a PDF to print or save (school.fees.read), a voided one clearly marked. language is optional (else the request's). 422 fee.receipt_unprintable; 503 fee.receipt_print_unavailable while no verification key is configured */
+        get: operations["printFeeReceipt"];
         put?: never;
         post?: never;
         delete?: never;
@@ -16079,13 +16113,22 @@ export interface components {
             title: string;
         };
         DocumentVerification: {
+            /**
+             * Format: int64
+             * @description A fee receipt's amount in minor units of currencyCode
+             */
+            amountMinor?: number;
+            /** @description A fee receipt's currency */
+            currencyCode?: string;
             /** @enum {string} */
-            documentType?: "REPORT_CARD" | "TRANSCRIPT";
+            documentType?: "REPORT_CARD" | "TRANSCRIPT" | "RECEIPT";
             /** Format: date */
             issuedOn?: string;
+            /** @description A fee receipt's number */
+            receiptNumber?: string;
             schoolName?: string;
             /** @enum {string} */
-            status: "VALID" | "SUPERSEDED" | "REVOKED" | "UNKNOWN";
+            status: "VALID" | "SUPERSEDED" | "REVOKED" | "VOIDED" | "UNKNOWN";
         };
         DocumentVerificationRequest: {
             /** @description The token of the document's QR code */
@@ -27343,6 +27386,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuardianReceiptView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    printMyChildReceipt: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: never;
+            path: {
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -43107,6 +43183,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeeReceiptView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    printFeeReceipt: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
             /** @description Error (RFC 9457 problem details) */

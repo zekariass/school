@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -13,7 +13,6 @@ import { useMe } from '@/lib/auth/use-me';
 import { useMyChildren } from '@/lib/family/queries';
 import { useRefreshReportcards } from '@/lib/reportcards/queries';
 import { chooseChild } from '@/lib/reportcards/model';
-import { purgeSharedFiles } from '@/lib/reportcards/share-device';
 import { useSession } from '@/lib/session/session-provider';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
@@ -35,11 +34,6 @@ export default function Documents() {
   const [pickedSchool, setPickedSchool] = useState<string | null>(null);
   const [pickedChild, setPickedChild] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-
-  // A PDF left in the cache by an app that was closed while the share sheet was open.
-  useEffect(() => {
-    purgeSharedFiles();
-  }, []);
 
   async function refresh() {
     setRefreshing(true);

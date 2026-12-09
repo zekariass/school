@@ -45,6 +45,8 @@ checkable through the public verification when a school stops using the feature;
    `{locale}` the document's language, so every printable language needs a web catalog). The page asks this endpoint from the
    web server (`apps/web/lib/server/verify-document.ts`): the browser receives only the answer, the token goes into no title,
    storage, query key or log, and the page sends `no-referrer` and `noindex` (metadata and `lib/security-headers.ts`).
+   **Fee receipts share this check** (M31b): `ReceiptCodes` (their token, derived from the same keys under its own purpose) and
+   `VerifiableReceipts` (what `fees` lets the check say: number, date, amount, valid or voided, besides the school).
 7. **Rank.** A transcript prints the student's own rank per period and for the year **even when the school hides ranks on screens**
    (owner decision D50). A report card prints rank (`n / size`) only while `grading.rank.visibility` is OWN. No registry or family
    answer carries a rank, a mark or a comment.

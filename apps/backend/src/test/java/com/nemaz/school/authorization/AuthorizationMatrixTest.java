@@ -5240,6 +5240,12 @@ class AuthorizationMatrixTest {
 		}, null, 200, readers, visible));
 		cases.add(school("GET a fee receipt", HttpMethod.GET,
 				(f) -> base.apply(f) + "/receipts/" + feeReceiptOf(f, null, null, userOf(PLATFORM_ADMIN)), null, 200, readers, visible));
+		// the PDF of a receipt is read by exactly those who read the receipt
+		cases.add(school("GET the PDF of a fee receipt", HttpMethod.GET,
+				(f) -> base.apply(f) + "/receipts/" + feeReceiptOf(f, null, null, userOf(PLATFORM_ADMIN)) + "/pdf", null, 200, readers, visible));
+		cases.add(new Case("GET the PDF of one receipt of my child (the receipt's own readers)", HttpMethod.GET,
+				(f) -> "/api/v1/me/fees/receipts/" + feeReceiptOf(f, null, userOf(STUDENT_A1), userOf(PLATFORM_ADMIN)) + "/pdf", null,
+				allow(200, GUARDIAN_A1), 404));
 		cases.add(school("GET the fee credit of a student", HttpMethod.GET, (f) -> {
 			ensureFees(f);
 			return base.apply(f) + "/students/" + userOf(STUDENT_A1) + "/credit";

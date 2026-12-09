@@ -23,7 +23,7 @@ import com.nemaz.school.grading.PublishedResults;
 import com.nemaz.school.grading.PublishedResults.Standing;
 import com.nemaz.school.grading.PublishedResults.StudentPeriod;
 import com.nemaz.school.grading.PublishedResults.SubjectResult;
-import com.nemaz.school.reportcards.infrastructure.DocumentFonts;
+import com.nemaz.school.common.pdf.DocumentFonts;
 import com.nemaz.school.reportcards.infrastructure.DocumentRenderer;
 import com.nemaz.school.reportcards.infrastructure.DocumentSnapshot;
 import com.nemaz.school.reportcards.infrastructure.DocumentSnapshot.Area;

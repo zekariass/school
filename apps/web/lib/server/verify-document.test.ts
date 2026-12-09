@@ -36,6 +36,15 @@ describe("checking a printed document", () => {
     expect(sent.get("cookie")).toBeNull();
   });
 
+  it("takes a fee receipt's number and amount, and nothing that is not one", () => {
+    expect(
+      readAnswer({ status: "VOIDED", documentType: "RECEIPT", receiptNumber: "RCT-2026-000001", amountMinor: 125000, currencyCode: "USD" }),
+    ).toMatchObject({ status: "VOIDED", documentType: "RECEIPT", receiptNumber: "RCT-2026-000001", amountMinor: 125000, currencyCode: "USD" });
+    const odd = readAnswer({ status: "VALID", amountMinor: "125000", currencyCode: "<b>" });
+    expect(odd).toMatchObject({ status: "VALID" });
+    expect(odd.kind === "answer" ? [odd.amountMinor, odd.currencyCode] : null).toEqual([undefined, undefined]);
+  });
+
   it("answers a value that cannot be a token as unknown, without asking", async () => {
     const fetch = answering(Response.json({ status: "VALID" }));
     await expect(verifyDocument("short", from)).resolves.toEqual({ kind: "answer", status: "UNKNOWN" });
