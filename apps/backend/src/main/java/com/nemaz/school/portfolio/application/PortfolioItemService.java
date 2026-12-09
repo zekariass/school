@@ -462,7 +462,7 @@ public class PortfolioItemService {
 
 	/** The class of a student's item: one they are ACTIVE in; when omitted, their only ACTIVE class (else none). */
 	UUID classOf(UUID studentId, UUID schoolId, UUID requested) {
-		List<StudentClass> active = this.access.memberships().activeClassesOf(List.of(studentId)).getOrDefault(studentId, List.of());
+		List<StudentClass> active = this.access.memberships().activeClassesOf(schoolId, List.of(studentId)).getOrDefault(studentId, List.of());
 		if (requested != null) {
 			boolean member = active.stream().anyMatch((c) -> c.classId().equals(requested));
 			boolean inSchool = this.access.classes().find(requested).filter((c) -> c.schoolId().equals(schoolId)).isPresent();

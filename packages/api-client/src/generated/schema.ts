@@ -2543,7 +2543,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the schools the caller can see, newest first, filtered by country, organization, status */
+        /** List the schools the caller can see, newest first, filtered by country, organization, status and a name, short name or slug search (q) */
         get: operations["listSchools"];
         put?: never;
         /** Create a school (ONBOARDING) in an enabled country; unset fields inherit the country's defaults */
@@ -2977,7 +2977,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create an ACTIVE user whose phone or email is marked verified (the administrator vouches for it) */
+        /** Create an ACTIVE user whose phone or email is marked verified (the administrator vouches for it). For an administrator below the platform an existing phone or email answers like a new account (the existing id, the typed name, the typed contact masked) and a contact whose account is not active is 409 user.contact_unavailable */
         post: operations["createUser"];
         delete?: never;
         options?: never;
@@ -2994,7 +2994,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Find a user by an exact phone or email (no listing or search); 404 when there is none. The phone or email travels in the body, never in the URL; never cached (Cache-Control: no-store) */
+        /** Find a user by an exact phone or email (no listing or search); 404 when there is none or, for an administrator below the platform, when the person holds no role or membership inside the administrator's scope. The phone or email travels in the body, never in the URL; never cached (Cache-Control: no-store) */
         post: operations["lookupUser"];
         delete?: never;
         options?: never;
@@ -3026,7 +3026,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A user's display name and masked destination, by id */
+        /** A user's display name and masked destination, by id; 404 for a user outside the caller's scope (platform administrators see everybody) */
         get: operations["getUser"];
         put?: never;
         post?: never;
@@ -31488,6 +31488,7 @@ export interface operations {
                 countryCode?: string;
                 organizationId?: string;
                 status?: "ONBOARDING" | "ACTIVE" | "SUSPENDED" | "ARCHIVED";
+                q?: string;
                 cursor?: string;
                 limit?: number;
             };

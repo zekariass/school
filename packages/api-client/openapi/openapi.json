@@ -8274,6 +8274,15 @@
           }
         }, {
           "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "in" : "query",
           "name" : "cursor",
           "required" : false,
           "schema" : {
@@ -8310,7 +8319,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "List the schools the caller can see, newest first, filtered by country, organization, status",
+        "summary" : "List the schools the caller can see, newest first, filtered by country, organization, status and a name, short name or slug search (q)",
         "tags" : [ "platform-schools" ]
       },
       "post" : {
@@ -9765,7 +9774,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Create an ACTIVE user whose phone or email is marked verified (the administrator vouches for it)",
+        "summary" : "Create an ACTIVE user whose phone or email is marked verified (the administrator vouches for it). For an administrator below the platform an existing phone or email answers like a new account (the existing id, the typed name, the typed contact masked) and a contact whose account is not active is 409 user.contact_unavailable",
         "tags" : [ "platform-users" ]
       }
     },
@@ -9804,7 +9813,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Find a user by an exact phone or email (no listing or search); 404 when there is none. The phone or email travels in the body, never in the URL; never cached (Cache-Control: no-store)",
+        "summary" : "Find a user by an exact phone or email (no listing or search); 404 when there is none or, for an administrator below the platform, when the person holds no role or membership inside the administrator's scope. The phone or email travels in the body, never in the URL; never cached (Cache-Control: no-store)",
         "tags" : [ "platform-users" ]
       }
     },
@@ -9881,7 +9890,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "A user's display name and masked destination, by id",
+        "summary" : "A user's display name and masked destination, by id; 404 for a user outside the caller's scope (platform administrators see everybody)",
         "tags" : [ "platform-users" ]
       }
     },

@@ -133,7 +133,7 @@ class MessagingModeration implements ReportTarget, ModerationTarget {
 				select c.school_id from conversation_members a
 				join conversation_members b on b.conversation_id = a.conversation_id and b.left_at is null and b.user_id = :other
 				join conversations c on c.id = a.conversation_id
-				where a.user_id = :me and a.left_at is null and c.status = 'ACTIVE' limit 1""")
+				where a.user_id = :me and a.left_at is null and c.status = 'ACTIVE' order by c.school_id limit 1""")
 			.param("me", reporterId)
 			.param("other", otherId)
 			.query(UUID.class)

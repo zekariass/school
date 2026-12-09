@@ -351,11 +351,11 @@ public class PortfolioQueries {
 		if (this.gate.can(user, schoolId, Permissions.SCHOOL_PORTFOLIOS_REVIEW)) {
 			return true;
 		}
-		if (this.access.memberships().teachesStudent(user.userId(), studentId)) {
+		if (this.access.memberships().teachesStudent(schoolId, user.userId(), studentId)) {
 			return true;
 		}
 		return this.access.memberships()
-			.activeClassesOf(List.of(studentId))
+			.activeClassesOf(schoolId, List.of(studentId))
 			.getOrDefault(studentId, List.of())
 			.stream()
 			.anyMatch((c) -> this.access.classes().canManage(user, c.classId()));

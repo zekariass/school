@@ -90,7 +90,9 @@ class PeopleMembershipPorts implements SchoolMemberships, AccountMemberships, Ma
 				return true;
 			}
 		}
-		return subject.stream().anyMatch(Membership::student) && this.classes.shareActiveClass(readerUserId, subjectUserId);
+		return subject.stream()
+			.filter(Membership::student)
+			.anyMatch((m) -> this.classes.shareActiveClass(m.schoolId(), readerUserId, subjectUserId));
 	}
 
 	private boolean isActiveStaff(UUID userId, UUID schoolId) {

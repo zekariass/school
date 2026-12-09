@@ -98,10 +98,12 @@ class DefaultClassMemberships implements ClassMemberships {
 
 	@Override
 	@Transactional(readOnly = true)
-	public boolean teachesStudent(UUID teacherId, UUID studentId) {
+	public boolean teachesStudent(UUID schoolId, UUID teacherId, UUID studentId) {
 		return this.jdbc.sql("""
 				select exists (select 1 from class_teachers ct join class_students cs on cs.class_id = ct.class_id
-				where ct.teacher_id = :t and ct.status = 'ACTIVE' and cs.student_id = :st and cs.status = 'ACTIVE')""")
+				where ct.school_id = :s and cs.school_id = :s
+				  and ct.teacher_id = :t and ct.status = 'ACTIVE' and cs.student_id = :st and cs.status = 'ACTIVE')""")
+			.param("s", schoolId)
 			.param("t", teacherId)
 			.param("st", studentId)
 			.query(Boolean.class)
@@ -110,14 +112,15 @@ class DefaultClassMemberships implements ClassMemberships {
 
 	@Override
 	@Transactional(readOnly = true)
-	public boolean shareActiveClass(UUID a, UUID b) {
+	public boolean shareActiveClass(UUID schoolId, UUID a, UUID b) {
 		return this.jdbc.sql("""
 				select exists (
-				  select 1 from (select class_id from class_students where student_id = :a and status = 'ACTIVE'
-				                 union select class_id from class_teachers where teacher_id = :a and status = 'ACTIVE') ma
-				  join (select class_id from class_students where student_id = :b and status = 'ACTIVE'
-				        union select class_id from class_teachers where teacher_id = :b and status = 'ACTIVE') mb
+				  select 1 from (select class_id from class_students where school_id = :s and student_id = :a and status = 'ACTIVE'
+				                 union select class_id from class_teachers where school_id = :s and teacher_id = :a and status = 'ACTIVE') ma
+				  join (select class_id from class_students where school_id = :s and student_id = :b and status = 'ACTIVE'
+				        union select class_id from class_teachers where school_id = :s and teacher_id = :b and status = 'ACTIVE') mb
 				  on mb.class_id = ma.class_id)""")
+			.param("s", schoolId)
 			.param("a", a)
 			.param("b", b)
 			.query(Boolean.class)
@@ -148,10 +151,12 @@ class DefaultClassMemberships implements ClassMemberships {
 
 	@Override
 	@Transactional(readOnly = true)
-	public Set<UUID> activeStudentIdsOfTeacher(UUID teacherId) {
+	public Set<UUID> activeStudentIdsOfTeacher(UUID schoolId, UUID teacherId) {
 		return new LinkedHashSet<>(this.jdbc.sql("""
 				select distinct cs.student_id from class_teachers ct join class_students cs on cs.class_id = ct.class_id
-				where ct.teacher_id = :t and ct.status = 'ACTIVE' and cs.status = 'ACTIVE'""")
+				where ct.school_id = :s and cs.school_id = :s
+				  and ct.teacher_id = :t and ct.status = 'ACTIVE' and cs.status = 'ACTIVE'""")
+			.param("s", schoolId)
 			.param("t", teacherId)
 			.query(UUID.class)
 			.list());
@@ -159,14 +164,16 @@ class DefaultClassMemberships implements ClassMemberships {
 
 	@Override
 	@Transactional(readOnly = true)
-	public Map<UUID, List<StudentClass>> activeClassesOf(Collection<UUID> studentIds) {
+	public Map<UUID, List<StudentClass>> activeClassesOf(UUID schoolId, Collection<UUID> studentIds) {
 		Map<UUID, List<StudentClass>> result = new HashMap<>();
 		if (studentIds.isEmpty()) {
 			return result;
 		}
 		this.jdbc.sql("""
 				select cs.student_id, c.id, c.name, c.grade_level_id from class_students cs join classes c on c.id = cs.class_id
-				where cs.student_id in (:ids) and cs.status = 'ACTIVE' order by c.name, c.id""")
+				where cs.school_id = :s and c.school_id = :s and cs.student_id in (:ids) and cs.status = 'ACTIVE'
+				order by c.name, c.id""")
+			.param("s", schoolId)
 			.param("ids", studentIds)
 			.query((rs, i) -> {
 				result.computeIfAbsent(Rows.uuid(rs, "student_id"), (k) -> new java.util.ArrayList<>())

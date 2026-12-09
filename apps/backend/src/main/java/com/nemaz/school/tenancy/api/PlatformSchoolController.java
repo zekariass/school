@@ -89,12 +89,13 @@ public class PlatformSchoolController {
 	@GetMapping
 	@PreAuthorize("@authz.anywhere(" + READ + ")")
 	@Operation(operationId = "listSchools",
-			summary = "List the schools the caller can see, newest first, filtered by country, organization, status")
+			summary = "List the schools the caller can see, newest first, filtered by country, organization, status and a name, short name or slug search (q)")
 	public CursorPage<SchoolResponse> list(@RequestParam(required = false) String countryCode,
 			@RequestParam(required = false) UUID organizationId, @RequestParam(required = false) SchoolStatus status,
+			@RequestParam(required = false) @Size(max = 100) String q,
 			@RequestParam(required = false) String cursor, @RequestParam(required = false) Integer limit) {
 		return this.schools
-			.list(countryCode, organizationId, status, cursor, limit,
+			.list(countryCode, organizationId, status, q, cursor, limit,
 					this.access.accessible(CurrentUser.require(), Permissions.SCHOOL_READ))
 			.map(SchoolResponse::from);
 	}

@@ -205,7 +205,7 @@ class AttendanceAccess {
 		if (manager(user, schoolId)) {
 			return true;
 		}
-		List<UUID> classIds = this.memberships.activeClassesOf(List.of(studentId))
+		List<UUID> classIds = this.memberships.activeClassesOf(schoolId, List.of(studentId))
 			.getOrDefault(studentId, List.of())
 			.stream()
 			.map(StudentClass::classId)
@@ -249,7 +249,7 @@ class AttendanceAccess {
 			throw ApiException.notFound("student.not_found");
 		}
 		requireFeature(schoolId);
-		if (reader(user, schoolId) || this.memberships.teachesStudent(user.userId(), studentId)) {
+		if (reader(user, schoolId) || this.memberships.teachesStudent(schoolId, user.userId(), studentId)) {
 			return Viewer.STAFF;
 		}
 		if (user.userId().equals(studentId)

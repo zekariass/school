@@ -42,7 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
  * answers the first; 20 reports a day, 10 for students (settings).</li>
  * <li>{@link #ingest} is the idempotent path of the existing hooks ({@code ContentReported}, {@code MessageReported}), called
  * from listeners in the owning modules: the {@code source_key} is unique, so redelivery changes nothing.</li>
- * <li>One open case per target (unique index, serialized by an advisory lock): further reports join it, raise the counters and,
+ * <li>One open case per target and school (unique index, serialized by an advisory lock): further reports join it, raise the counters and,
  * past the threshold, the priority. The priority starts HIGH for a SAFETY_CONCERN, a report by a student about an adult, a message
  * of a safeguarded conversation, and HARASSMENT; HIGH alerts the school's leads at once, with a generic text.</li>
  * <li>A case about a school administrator, moderator or safeguarding lead goes to the PLATFORM queue (S2.3, decision 7).</li>
@@ -120,7 +120,7 @@ public class ReportService implements ReportIntake {
 		if (user.userId().equals(ref.subjectUserId())) {
 			throw ApiException.conflict("moderation.cannot_report_own");
 		}
-		Optional<ReportReceipt> existing = openReport(user.userId(), type, ref.id());
+		Optional<ReportReceipt> existing = openReport(user.userId(), type, ref.id(), ref.schoolId());
 		if (existing.isPresent()) {
 			return new Result(existing.get(), false);
 		}
@@ -147,13 +147,15 @@ public class ReportService implements ReportIntake {
 		return cleaned.isEmpty() ? null : cleaned;
 	}
 
-	private Optional<ReportReceipt> openReport(UUID reporterId, String type, UUID targetId) {
+	private Optional<ReportReceipt> openReport(UUID reporterId, String type, UUID targetId, UUID schoolId) {
 		return this.jdbc.sql("""
 				select id, created_at from content_reports
-				where reporter_id = :u and target_type = :t and target_id = :id and status = 'OPEN' limit 1""")
+				where reporter_id = :u and target_type = :t and target_id = :id and school_id is not distinct from :school
+				  and status = 'OPEN' limit 1""")
 			.param("u", reporterId)
 			.param("t", type)
 			.param("id", targetId)
+			.param("school", schoolId, java.sql.Types.OTHER)
 			.query((rs, i) -> new ReportReceipt(rs.getObject("id", UUID.class), rs.getTimestamp("created_at").toInstant()))
 			.optional();
 	}
@@ -179,7 +181,7 @@ public class ReportService implements ReportIntake {
 			log.info("Report {} ignored: its target is gone", sourceKey);
 			return;
 		}
-		if (openReport(reporterId, targetType, targetId).isPresent()) {
+		if (openReport(reporterId, targetType, targetId, ref.schoolId()).isPresent()) {
 			return; // a person's second report of an open target adds nothing
 		}
 		create(Ids.newId(), reporterId, ref, reason, details, sourceKey);
@@ -193,10 +195,14 @@ public class ReportService implements ReportIntake {
 
 	/** Stores the report in the (new or existing) open case of the target, keeps the counters and priority, alerts and thanks. */
 	private Created create(UUID reportId, UUID reporterId, TargetRef ref, String reason, String details, String sourceKey) {
-		AdvisoryLocks.acquire(this.jdbc, "moderation.case:" + ref.type() + ":" + ref.id());
-		CaseRow existing = this.jdbc.sql("select " + CaseRows.COLUMNS + " from moderation_cases c where c.target_type = :t and c.target_id = :id and c.status in ('OPEN', 'ASSIGNED')")
+		// a case belongs to one school: the lock and the lookup are per (target, school), so a person who is in two schools has
+		// one open case in each and a report only ever joins the case of the school it was filed in
+		AdvisoryLocks.acquire(this.jdbc, "moderation.case:" + ref.type() + ":" + ref.id() + ":" + ((ref.schoolId() == null) ? "platform" : ref.schoolId()));
+		CaseRow existing = this.jdbc.sql("select " + CaseRows.COLUMNS + " from moderation_cases c where c.target_type = :t and c.target_id = :id"
+				+ " and c.school_id is not distinct from :school and c.status in ('OPEN', 'ASSIGNED')")
 			.param("t", ref.type())
 			.param("id", ref.id())
+			.param("school", ref.schoolId(), java.sql.Types.OTHER)
 			.query(CaseRows::caseRow)
 			.optional()
 			.orElse(null);

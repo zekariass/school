@@ -612,9 +612,11 @@ identity,DELETE,/api/v1/me/avatar,main,DELETE my avatar,200,200,200,200,200,200,
 identity,PUT,/api/v1/me/avatar,main,PUT my avatar (unknown media),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,,,,,,,,401
 identity,PUT,/api/v1/me/password,main,PUT /me/password (weak password: refused for every signed-in persona),400,400,400,400,400,400,400,400,401,400,400,400,400,400,400,400,400,400,400,400,400,400,,,,,,,,401
 identity,POST,/api/v1/platform/users,main,POST user,201,201,201,201,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
-identity,POST,/api/v1/platform/users/lookup,main,POST user lookup,200,200,200,200,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
+identity,POST,/api/v1/platform/users/lookup,main,POST user lookup,200,404,404,404,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
+identity,POST,/api/v1/platform/users/lookup,main,POST user lookup (a person of school A),200,200,404,200,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
 identity,POST,/api/v1/platform/users/search,moderation,POST search one account,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,200,200,403,403,403,401
-identity,GET,/api/v1/platform/users/{id},main,GET user by id,200,200,200,200,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
+identity,GET,/api/v1/platform/users/{id},main,GET user by id,200,404,404,404,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
+identity,GET,/api/v1/platform/users/{id},main,GET user by id (a person of school A),200,200,404,200,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
 identity,POST,/api/v1/platform/users/{userId}/lock,moderation,POST lock an account,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,200,403,403,403,403,401
 identity,GET,/api/v1/platform/users/{userId}/lock-history,moderation,GET an account's lock history,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,200,403,403,403,403,401
 identity,POST,/api/v1/platform/users/{userId}/unlock,moderation,POST unlock an account,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,200,403,403,403,403,401

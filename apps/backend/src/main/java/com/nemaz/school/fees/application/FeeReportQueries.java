@@ -271,6 +271,13 @@ class FeeReportQueries {
 	// --- receipts register ----------------------------------------------------------------------------
 
 	List<Integer> receiptYears(Reach reach) {
+		if (!reach.schoolWide()) {
+			// a campus sees the years of its own students' receipts, not the years the school's counter has run
+			return sql("select distinct r.receipt_year from receipts r where r.school_id = :s" + reach.students("r.student_id")
+					+ " order by r.receipt_year desc", reach)
+				.query(Integer.class)
+				.list();
+		}
 		return this.jdbc.sql("select receipt_year from receipt_sequences where school_id = :s order by receipt_year desc")
 			.param("s", reach.schoolId())
 			.query(Integer.class)
@@ -282,11 +289,16 @@ class FeeReportQueries {
 
 	/** How many receipts the year holds and, for the whole school, how far its counter got. */
 	RegisterCount registerCount(Reach reach, int year) {
+		// the school's counter is read only for the whole school: a campus never sees how far the school's sequence got
+		String counterSql = reach.schoolWide()
+				? "(select q.last_no from receipt_sequences q where q.school_id = :s and q.receipt_year = :year)"
+				: "cast(null as bigint)";
 		return sql("""
 				select count(*) as n, count(*) filter (where r.status = 'VOIDED') as voided,
 				       (array_agg(r.receipt_no order by r.receipt_seq))[1] as first_no,
 				       (array_agg(r.receipt_no order by r.receipt_seq desc))[1] as last_no,
-				       (select q.last_no from receipt_sequences q where q.school_id = :s and q.receipt_year = :year) as counter
+				       """ + counterSql + """
+				       as counter
 				from receipts r where r.school_id = :s and r.receipt_year = :year""" + reach.students("r.student_id"), reach)
 			.param("year", year)
 			.query((rs, i) -> {

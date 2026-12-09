@@ -164,6 +164,85 @@ class ReportingTest extends ModerationTestSupport {
 		assertThat(statusOf(HttpMethod.GET, CASES + caseOf("USER", m.lead().userId()), m.lead(), null)).isEqualTo(404);
 	}
 
+	@Test
+	void aPersonInTwoSchoolsHasOneOpenCasePerSchoolAndEachSchoolSeesOnlyItsOwnReports() throws Exception {
+		Msg a = school("rep-two-a");
+		Msg b = school("rep-two-b");
+		// one teacher who works in both schools, in a class of each
+		UUID teacher = a.subject().userId();
+		this.jdbc.update("""
+				insert into school_staff (id, school_id, user_id, staff_type, status, started_on)
+				values (?, ?, ?, 'TEACHER', 'ACTIVE', current_date)""", Ids.newId(), b.schoolId(), teacher);
+		this.personas.addTeacherToClass(b.schoolId(), b.classId(), teacher, "ASSISTANT", null);
+		Persona leadA = safeguardingLead(a, "rep-two-lead-a");
+		Persona leadB = safeguardingLead(b, "rep-two-lead-b");
+
+		report(a.student1(), "USER", teacher, "OTHER", "TEXT-FILED-IN-SCHOOL-A", 201);
+		report(b.student1(), "USER", teacher, "OTHER", "TEXT-FILED-IN-SCHOOL-B", 201);
+
+		assertThat(this.jdbc.queryForObject("select count(*) from moderation_cases where target_type = 'USER' and target_id = ?", Integer.class,
+				teacher)).isEqualTo(2);
+		UUID caseA = this.jdbc.queryForObject("select id from moderation_cases where target_type = 'USER' and target_id = ? and school_id = ?",
+				UUID.class, teacher, a.schoolId());
+		UUID caseB = this.jdbc.queryForObject("select id from moderation_cases where target_type = 'USER' and target_id = ? and school_id = ?",
+				UUID.class, teacher, b.schoolId());
+		assertThat(row(caseA).get("report_count")).isEqualTo(1);
+		assertThat(row(caseB).get("report_count")).isEqualTo(1);
+		assertThat(this.jdbc.queryForObject("select count(*) from content_reports where case_id = ? and school_id = ?", Integer.class, caseA,
+				a.schoolId())).isEqualTo(1);
+		assertThat(this.jdbc.queryForObject("select count(*) from content_reports where case_id = ? and school_id = ?", Integer.class, caseB,
+				b.schoolId())).isEqualTo(1);
+
+		// each school's lead reads only its own report; the other school's case is nothing to them
+		JsonNode seenByA = detail(leadA, caseA, 200);
+		assertThat(seenByA.get("reports")).hasSize(1);
+		assertThat(seenByA.get("reports").get(0).get("details").asString()).isEqualTo("TEXT-FILED-IN-SCHOOL-A");
+		assertThat(seenByA.toString()).doesNotContain("TEXT-FILED-IN-SCHOOL-B").doesNotContain(b.student1().userId().toString());
+		JsonNode seenByB = detail(leadB, caseB, 200);
+		assertThat(seenByB.get("reports")).hasSize(1);
+		assertThat(seenByB.get("reports").get(0).get("details").asString()).isEqualTo("TEXT-FILED-IN-SCHOOL-B");
+		assertThat(seenByB.toString()).doesNotContain("TEXT-FILED-IN-SCHOOL-A").doesNotContain(a.student1().userId().toString());
+		detail(leadA, caseB, 404);
+		detail(leadB, caseA, 404);
+
+		// a further report in school A joins school A's case only
+		report(a.student2(), "USER", teacher, "SPAM", null, 201);
+		assertThat(row(caseA).get("report_count")).isEqualTo(2);
+		assertThat(row(caseB).get("report_count")).isEqualTo(1);
+	}
+
+	@Test
+	void whenAReporterAndAPersonShareContextsInTwoSchoolsTheReportGoesToTheSchoolWithTheLowerId() throws Exception {
+		Msg a = school("rep-both-a");
+		Msg b = school("rep-both-b");
+		UUID teacher = a.subject().userId();
+		UUID reporter = a.lead().userId();
+		// both work in both schools, in a class of each
+		for (UUID person : List.of(teacher, reporter)) {
+			this.jdbc.update("""
+					insert into school_staff (id, school_id, user_id, staff_type, status, started_on)
+					values (?, ?, ?, 'TEACHER', 'ACTIVE', current_date)""", Ids.newId(), b.schoolId(), person);
+			this.personas.addTeacherToClass(b.schoolId(), b.classId(), person, "ASSISTANT", null);
+		}
+		report(a.lead(), "USER", teacher, "OTHER", null, 201);
+		UUID expected = List.of(a.schoolId(), b.schoolId()).stream().min(java.util.Comparator.comparing(UUID::toString)).orElseThrow();
+		assertThat(row(caseOf("USER", teacher))).containsEntry("school_id", expected);
+	}
+
+	@Test
+	void aReportIsStoredOnlyInTheCaseOfItsOwnSchool() throws Exception {
+		Msg a = school("rep-fk-a");
+		Msg b = school("rep-fk-b");
+		UUID post = post(a, a.lead().userId(), "TEACHER", "fk");
+		report(a.g1(), "POST", post, "SPAM");
+		UUID caseId = caseOf("POST", post);
+		// the database refuses a report whose school is not the school of its case
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.jdbc.update("""
+				insert into content_reports (id, case_id, reporter_id, reporter_role, school_id, target_type, target_id, reason_code)
+				values (?, ?, ?, 'OTHER', ?, 'POST', ?, 'SPAM')""", Ids.newId(), caseId, b.g1().userId(), b.schoolId(), post))
+			.hasMessageContaining("fk_content_reports_case_school");
+	}
+
 	// --- S1.4 and S1.5 students and the notices ----------------------------------------------------------------------
 
 	@Test
