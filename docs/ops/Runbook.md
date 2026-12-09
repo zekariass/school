@@ -468,6 +468,10 @@ The weekly checklist of section 7 gains: payments stuck in `PENDING` past their 
 
 ## 17. Open the tutor listing subscription for a country (M27 part B)
 
+0. **The tutor terms and the family notice are DRAFT placeholders.** `R__60_policies.sql` publishes `TUTOR_TERMS` and `TUTOR_FAMILY_NOTICE`
+   (and the contact-details notice of the message bundles) in every environment, marked "DRAFT: requires legal review". Before any price
+   is set or `tutor_directory.enabled` is switched on in production, publish lawyer-approved texts for the country as a new version label
+   (both languages), never by editing a published version.
 1. The country needs an enabled payment provider (section 16) that collects the currency, and `tutor_directory.enabled` on for it.
 2. Set the price as a platform administrator: `POST /api/v1/platform/billing/plans/TUTOR_PRO/prices` (`countryCode`, `currencyCode`, `amountMinor`, `kind` STANDARD, optional `effectiveFrom`). Nothing is seeded: **a country without a price cannot be subscribed**. A change is a new version; a promotion is a `PROMOTION` version with an end; `.../prices/{id}/retire` stops offering a price. Every change is audited; invoices already issued keep their price.
 3. Trial, grace, reminder offsets, invoice validity and the directory search limits are settings (`tutor_listing.*`, `tutor_directory.search_*`), changed through `PUT /api/v1/platform/settings` at platform or country scope (floors and ceilings are in the definitions).

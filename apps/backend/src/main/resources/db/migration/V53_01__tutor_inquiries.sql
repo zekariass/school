@@ -143,6 +143,8 @@ alter table conversation_members add constraint conversation_members_acting_as_c
   check (acting_as in ('TEACHER', 'GUARDIAN', 'STUDENT', 'STAFF', 'TUTOR', 'INQUIRER'));
 alter table conversation_members add constraint ck_member_tutor_inquiry_roles
   check ((acting_as in ('TUTOR', 'INQUIRER')) = (school_id is null));
+-- a tutor conversation has exactly one inquirer and one tutor
+create unique index ux_member_tutor_inquiry_role on conversation_members (conversation_id, acting_as) where school_id is null and left_at is null;
 alter table conversation_members add constraint ck_member_tutor_inquiry_no_child
   check (acting_as not in ('TUTOR', 'INQUIRER') or (on_behalf_of_student_id is null and member_role = 'MEMBER'));
 

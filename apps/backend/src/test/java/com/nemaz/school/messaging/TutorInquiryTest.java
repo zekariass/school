@@ -109,6 +109,12 @@ class TutorInquiryTest extends TutorInquiryTestSupport {
 				insert into conversation_members (id, conversation_id, school_id, user_id, member_role, acting_as)
 				values (?, ?, null, ?, 'MEMBER', 'STUDENT')""", Ids.newId(), conversation, student));
 		assertThat(schoolRole).isNotNull();
+		// nor a second adult or a second tutor: exactly one inquirer and one tutor
+		Persona another = adult("r14-member-another");
+		Throwable second = catchThrowable(() -> this.jdbc.update("""
+				insert into conversation_members (id, conversation_id, school_id, user_id, member_role, acting_as)
+				values (?, ?, null, ?, 'MEMBER', 'INQUIRER')""", Ids.newId(), conversation, another.userId()));
+		assertThat(second).isNotNull();
 		assertThat(this.jdbc.queryForObject("select count(*) from conversation_members where conversation_id = ?", Integer.class, conversation))
 			.isEqualTo(2);
 	}
