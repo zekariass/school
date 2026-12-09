@@ -124,6 +124,8 @@ Nothing here changes a school that creates no plan: M18a's weights path stays as
     DRAFT status it was read with (otherwise the entry is a CONFLICT `grading.result_changed`); `MarklistService.submit` takes the plan's
     assessment locks before it recomputes, so a write in flight finishes first and is part of the submitted results, and a later one finds
     the marklist locked.
+    A marklist take-back returns every non-draft result and line of the group to DRAFT, and a submission that finds the plan's assessments changed
+    once it holds the plan row refuses with `grading.plan_changed`.
 17. **Amendments** (`AmendmentService`, `result_amendment_requests`, append-only `result_amendments`): after PUBLISHED a change is proposed by
     a writer of the subject with a reason code and decided by another person with `school.grading.approve` (never the requester, also a CHECK);
     approval applies the change, recomputes the line and the class's period results, writes the ledger row and publishes `ResultAmended`

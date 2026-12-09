@@ -86,10 +86,13 @@ public class ResultService {
 	private final CurriculumTagging tagging;
 
 	private final PlanQueries plans;
+	private final PeriodResultService periodResults;
 
 	ResultService(JdbcClient jdbc, AuditLog audit, GradingAccess access, AssessmentService assessments, RubricService rubrics,
-			GradingScales scales, ResultQueries queries, ApplicationEventPublisher events, Clock clock, CurriculumTagging tagging, PlanQueries plans) {
+			GradingScales scales, ResultQueries queries, ApplicationEventPublisher events, Clock clock, CurriculumTagging tagging, PlanQueries plans,
+			PeriodResultService periodResults) {
 		this.plans = plans;
+		this.periodResults = periodResults;
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.access = access;
@@ -363,6 +366,9 @@ public class ResultService {
 				.param("subject", row.subjectId())
 				.param("period", row.periodId())
 				.update();
+			if (periodGrades > 0) {
+				this.periodResults.recomputeIfAny(schoolId, classId, row.periodId());
+			}
 		}
 		this.audit.record(AuditEntry.of("grading.assessment.unpublish", AuditOutcome.SUCCESS)
 			.target("assessment", assessmentId)

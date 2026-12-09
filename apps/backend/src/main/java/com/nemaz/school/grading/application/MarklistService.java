@@ -195,13 +195,12 @@ public class MarklistService {
 		requirePeriodResultsOpen(m);
 		// a mark is written under its assessment's lock, which also reads the marklist's status: taking the locks here makes a write that
 		// started earlier finish first (the results below include it) and one that starts later see the submitted marklist and refuse
-		this.jdbc.sql("""
-				select a.id from assessments a join assessment_plan_components c on c.id = a.assessment_plan_component_id and c.school_id = a.school_id
-				where c.plan_id = :plan order by a.id for update of a""")
-			.param("plan", m.planId())
-			.query(UUID.class)
-			.list();
+		List<UUID> locked = planAssessments(m.planId(), true);
 		PlanRow plan = this.queries.plan(classId, m.planId(), true).orElseThrow();
+		if (!planAssessments(m.planId(), false).equals(locked)) {
+			// an assessment joined the plan while the locks were taken: its writer did not wait for this submission, so start again
+			throw ApiException.conflict("grading.plan_changed");
+		}
 		requireComplete(plan);
 		this.periods.recomputePlan(schoolId, classId, plan, null);
 		this.jdbc.sql("""
@@ -382,7 +381,7 @@ public class MarklistService {
 		requirePeriodResultsOpen(m);
 		this.jdbc.sql("""
 				update assessment_results set status = 'DRAFT', updated_at = now(), version = version + 1
-				where status = 'PUBLISHED' and assessment_id in (select a.id from assessments a join assessment_plan_components c on c.id = a.assessment_plan_component_id
+				where status <> 'DRAFT' and assessment_id in (select a.id from assessments a join assessment_plan_components c on c.id = a.assessment_plan_component_id
 				  where c.plan_id = :plan)""")
 			.param("plan", m.planId())
 			.update();
@@ -393,7 +392,7 @@ public class MarklistService {
 			.update();
 		this.jdbc.sql("""
 				update period_grades set status = 'DRAFT', published_at = null, updated_at = now(), version = version + 1
-				where class_id = :class and subject_id = :subject and academic_period_id = :period and status = 'PUBLISHED'""")
+				where class_id = :class and subject_id = :subject and academic_period_id = :period and status <> 'DRAFT'""")
 			.param("class", classId)
 			.param("subject", m.subjectId())
 			.param("period", m.periodId())
@@ -414,6 +413,16 @@ public class MarklistService {
 	}
 
 	// --- internals -----------------------------------------------------------------------------------------
+
+	/** The ids of the plan's assessments in id order, with their rows locked when asked. */
+	private List<UUID> planAssessments(UUID planId, boolean lock) {
+		return this.jdbc.sql("""
+				select a.id from assessments a join assessment_plan_components c on c.id = a.assessment_plan_component_id and c.school_id = a.school_id
+				where c.plan_id = :plan order by a.id""" + (lock ? " for update of a" : ""))
+			.param("plan", planId)
+			.query(UUID.class)
+			.list();
+	}
 
 	PlanQueries.MarklistRow readable(ClassRights rights, UUID marklistId, boolean lock) {
 		PlanQueries.MarklistRow m = this.queries.marklist(rights.ref().id(), marklistId, lock).orElseThrow(() -> ApiException.notFound("grading.marklist_not_found"));

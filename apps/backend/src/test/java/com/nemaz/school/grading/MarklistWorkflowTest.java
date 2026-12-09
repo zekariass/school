@@ -2,6 +2,7 @@ package com.nemaz.school.grading;
 
 import java.sql.Connection;
 import java.sql.Statement;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -11,6 +12,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import com.nemaz.school.IntegrationTest;
+import com.nemaz.school.tenancy.SettingScope;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
@@ -366,6 +368,115 @@ class MarklistWorkflowTest extends MarklistTestSupport {
 		assertThat(saved.get("conflicts").asInt()).isEqualTo(1);
 		assertThat(this.jdbc.queryForObject("select score from assessment_results where assessment_id = ? and student_id = ?", java.math.BigDecimal.class, exam, g.a1()))
 			.isEqualByComparingTo("60");
+	}
+
+	@Test
+	void aTakenBackMarklistReturnsItsBlankRowsAndUnscoredLinesToDraftSoMarksCanBeEnteredAgain() throws Exception {
+		G g = g("ml-blank");
+		Setup s = setup(g);
+		// a student with a row but no mark (feedback only): submitted as FINAL, and not promoted by the publication
+		UUID a3 = newStudentIn(g, g.class1A(), "Chaltu");
+		enter(g, g.class1A(), s.quiz(), g.mathsTeacher(), map("studentId", a3, "feedback", "Left early"));
+		step(g, g.class1A(), s.marklist(), "submit", g.mathsTeacher(), 200);
+		step(g, g.class1A(), s.marklist(), "publish", g.mathsTeacher(), 200);
+		call(HttpMethod.POST, marklists(g, g.class1A()) + "/" + s.marklist() + "/unpublish", g.admin(), map("reasonCode", "ENTERED_IN_ERROR"), 200);
+		assertThat(this.jdbc.queryForList("select distinct status from assessment_results where assessment_id in (?, ?)", String.class, s.quiz(), s.fin()))
+			.containsExactly("DRAFT");
+		assertThat(this.jdbc.queryForList("select distinct status from period_grades where class_id = ? and subject_id = ? and academic_period_id = ?", String.class,
+				g.class1A(), g.maths(), g.period1())).containsExactly("DRAFT");
+		int version = resultOf(g, g.class1A(), s.quiz(), a3, g.mathsTeacher()).get("version").asInt();
+		JsonNode saved = enter(g, g.class1A(), s.quiz(), g.mathsTeacher(), markAt(a3, 7, version));
+		assertThat(codes(saved.get("outcomes"))).containsExactly("");
+		assertThat(saved.get("saved").asInt()).isEqualTo(1);
+	}
+
+	@Test
+	void anAssignmentThatCountsGradesTheBlankRowOfATakenBackMarklistAndAConflictRefusesTheWholeChange() throws Exception {
+		G g = g("ml-assign");
+		this.configuration.setFeatureOverride("assignments", SettingScope.school(g.schoolId()), true, null, this.personas.platformAdmin().userId());
+		Setup s = setup(g);
+		UUID assignment = id(call(HttpMethod.POST, g.base() + "/assignments", g.mathsTeacher(), map("classId", g.class1A(), "subjectId", g.maths(),
+				"academicPeriodId", g.period1(), "assignmentType", "HOMEWORK", "title", "Fractions", "mode", "PUBLISH",
+				"dueAt", this.clock.instant().plus(Duration.ofDays(3)).toString()), 201));
+		String assignmentUrl = g.base() + "/assignments/" + assignment;
+		UUID assessment = id(call(HttpMethod.PUT, assignmentUrl + "/gradebook", g.mathsTeacher(), map("maxScore", 10, "weight", 1), 200).get("assessment"));
+		enter(g, g.class1A(), assessment, g.mathsTeacher(), mark(g.a1(), 8));
+		// a2 has a row with no mark: marked missing and taken back
+		call(HttpMethod.PUT, assignmentUrl + "/students/" + g.a2() + "/mark", g.mathsTeacher(), map("status", "MISSING"), 200);
+		call(HttpMethod.DELETE, assignmentUrl + "/students/" + g.a2() + "/mark", g.mathsTeacher(), null, 204);
+		link(g, g.class1A(), assessment, s.quizComponent(), "SCHOOL_POLICY", g.mathsTeacher(), 200);
+		step(g, g.class1A(), s.marklist(), "submit", g.mathsTeacher(), 200);
+		step(g, g.class1A(), s.marklist(), "publish", g.mathsTeacher(), 200);
+		call(HttpMethod.POST, marklists(g, g.class1A()) + "/" + s.marklist() + "/unpublish", g.admin(), map("reasonCode", "ENTERED_IN_ERROR"), 200);
+		// the grade given through the assignment reaches the gradebook
+		call(HttpMethod.PUT, assignmentUrl + "/students/" + g.a2() + "/mark", g.mathsTeacher(), map("status", "MISSING"), 200);
+		assertThat(resultOf(g, g.class1A(), assessment, g.a2(), g.mathsTeacher()).get("absent").asBoolean()).isTrue();
+		// a result that changed since it was read refuses the whole change instead of being dropped from it
+		this.jdbc.update("update assessment_results set status = 'FINAL' where assessment_id = ? and student_id = ?", assessment, g.a2());
+		assertThat(failure(HttpMethod.PUT, assignmentUrl + "/students/" + g.a2() + "/mark", g.mathsTeacher(), map("status", "EXCUSED"), 409))
+			.isEqualTo("grading.result_changed");
+		assertThat(resultOf(g, g.class1A(), assessment, g.a2(), g.mathsTeacher()).get("excused").asBoolean()).isFalse();
+		assertThat(this.jdbc.queryForObject("select count(*) from assignment_submissions where assignment_id = ? and student_id = ? and status = 'EXCUSED'",
+				Integer.class, assignment, g.a2())).isZero();
+	}
+
+	@Test
+	void anAssessmentJoiningThePlanWhileTheMarklistIsSubmittedMakesTheSubmissionStartAgain() throws Exception {
+		G g = g("ml-join");
+		Setup s = setup(g);
+		UUID extra = assessment(g, g.class1A(), g.maths(), g.period1(), "Late addition", 10, null, g.mathsTeacher());
+		ExecutorService pool = Executors.newSingleThreadExecutor();
+		try (Connection writer = this.jdbc.getDataSource().getConnection()) {
+			writer.setAutoCommit(false);
+			try (Statement st = writer.createStatement()) {
+				st.execute("select id from assessment_plans where id = '" + s.plan() + "' for update");
+			}
+			// the submission has locked the assessments it knows and waits for the plan row
+			Future<String> submit = pool.submit(() -> failure(HttpMethod.POST, marklists(g, g.class1A()) + "/" + s.marklist() + "/submit", g.mathsTeacher(), null, 409));
+			long deadline = System.currentTimeMillis() + 15_000;
+			while (System.currentTimeMillis() < deadline && this.jdbc.queryForObject(
+					"select count(*) from pg_stat_activity where wait_event_type = 'Lock' and query like '%from assessment_plans where id%for update%'", Integer.class) == 0) {
+				Thread.sleep(50);
+			}
+			assertThat(submit.isDone()).isFalse();
+			try (Statement st = writer.createStatement()) {
+				st.execute("update assessments set assessment_plan_component_id = '" + s.quizComponent() + "' where id = '" + extra + "'");
+			}
+			writer.commit();
+			assertThat(submit.get(30, TimeUnit.SECONDS)).isEqualTo("grading.plan_changed");
+		}
+		finally {
+			pool.shutdownNow();
+		}
+		assertThat(sheet(g, g.class1A(), s.marklist(), g.mathsTeacher()).get("marklist").get("status").asString()).isEqualTo("DRAFT");
+		assertThat(this.jdbc.queryForList("select distinct status from assessment_results where assessment_id in (?, ?)", String.class, s.quiz(), s.fin()))
+			.containsExactly("DRAFT");
+	}
+
+	@Test
+	void takingBackAnAssessmentOrPeriodGradesWithoutAPlanRecomputesThePeriodResults() throws Exception {
+		for (String how : List.of("assessment", "period-grades")) {
+			G g = g("ml-results-" + how);
+			UUID exam = assessment(g, g.class1A(), g.maths(), g.period1(), "Test", 100, 100.0, g.mathsTeacher());
+			enter(g, g.class1A(), exam, g.mathsTeacher(), mark(g.a1(), 70), mark(g.a2(), 90));
+			publishAssessment(g, g.class1A(), exam, g.mathsTeacher());
+			call(HttpMethod.POST, g.cls(g.class1A()) + "/period-grades/publish", g.mathsTeacher(), map("subjectId", g.maths(), "academicPeriodId", g.period1()), 200);
+			computeResults(g, g.class1A(), g.period1(), g.lead());
+			assertThat(this.jdbc.queryForObject("select subjects_counted from period_results where class_id = ? and student_id = ?", Integer.class, g.class1A(), g.a1()))
+				.as(how).isEqualTo(1);
+			if (how.equals("assessment")) {
+				call(HttpMethod.POST, g.cls(g.class1A()) + "/assessments/" + exam + "/unpublish", g.admin(), map("reasonCode", "CORRECTION"), 200);
+			}
+			else {
+				call(HttpMethod.POST, g.cls(g.class1A()) + "/period-grades/unpublish", g.admin(),
+						map("subjectId", g.maths(), "academicPeriodId", g.period1(), "reasonCode", "CORRECTION"), 200);
+			}
+			// the results no longer count the subject whose lines were taken back
+			assertThat(this.jdbc.queryForObject("select subjects_counted from period_results where class_id = ? and student_id = ?", Integer.class, g.class1A(), g.a1()))
+				.as(how).isNull();
+			assertThat(this.jdbc.queryForObject("select total_score from period_results where class_id = ? and student_id = ?", java.math.BigDecimal.class, g.class1A(), g.a2()))
+				.as(how).isNull();
+		}
 	}
 
 }
