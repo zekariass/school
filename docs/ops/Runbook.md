@@ -349,12 +349,32 @@ Keep an on-call sheet outside the system (who, how to reach them, where the pass
 | Startup validator, migrate mode, validate-only start, probes, structured logs | unit and integration tests; booted from the Docker image against local Postgres/Redis (see the drill record and the report) |
 | R2 smoke script | run against local SeaweedFS only; **never run against R2** |
 | Backup and restore scripts | exercised against local Postgres 18 and SeaweedFS (drill record above); not against R2 |
-| Deploy kit (`docker-compose.yml`, `deploy.sh`, Caddy) | rendered and exercised on this machine with the backend and web images; **not on a real VM, not behind Cloudflare or a tunnel** |
+| Deploy kit (`docker-compose.yml`, `deploy.sh`, Caddy) | rendered and exercised on this machine with the backend and web images, most recently in the rehearsal of section 14.1; **not on a real VM, not behind Cloudflare or a tunnel** |
 | GitHub workflows | linted with actionlint; **never run on GitHub** (no environments or secrets exist) |
 | Cloudflare, R2 bucket settings, EAS | documentation only |
 | Sentry | compiles, boots, scrubber unit-tested; **no event was ever sent to a Sentry server** |
 | Malware scanner (U-11, section 7.1) | client against a fake clamd and (optional test) a real `clamav/clamav:1.4` with EICAR; pipeline and fail-closed rules in integration tests; the compose service rendered; **not run on a real VM, memory figures unmeasured, freshclam mirrors not reached from the host network** |
 | Security scanning (M15a, section 15) | `.github/workflows/security.yml` and `image-scan.yml` pass actionlint and a YAML parse; the gitleaks configuration was run with the pinned image over the full history (clean) and the working tree; `npm audit` was run once by hand; **the workflows have never run on GitHub**: the Trivy, dependency-review, CodeQL and SARIF steps are unproven until their first run; the repository is private, so dependency review, CodeQL and SARIF uploads are skipped by design |
+
+### 14.1 Rehearsal of 9 December 2026 (one Mac, no real server)
+
+The backend and web images were built from `main` (commit 5417da04) with their Dockerfiles, and the kit's own `deploy.sh` rolled them out under a throwaway project name, with its own volumes, generated secrets, the `staging` profile, ClamAV (the amd64 image, emulated), a local S3 store standing in for R2, and no tunnel. What was checked, and what was not:
+
+| Step | Result |
+|---|---|
+| Empty database | 74 migrations applied by the migrate job in about 12 s (schema version 50.01); with no `DB_*` settings it exits 2, with a wrong password 1 |
+| Older schema | a database left at version 0.02 by a two-week-old image migrated forward to 50.01 (72 migrations). A real upgrade of a populated database was not tried |
+| First deploy | migrate, roll, smoke test and "DEPLOYED" all passed; the first attempt on a machine under heavy load failed because the backend needed 160 s to start (start period widened to 120 s) |
+| Health and hardening | backend and web healthy; both run as non-root, read-only, all capabilities dropped; unknown host names get 404 from the proxy; `/actuator/prometheus`, `/actuator/env` answer 404 on the API host |
+| Sign-in | a one-time code through the web app's own route (BFF) set the `__Host-` session cookies; `GET /me` and the platform console pages answered with them; a wrong code and a wrong `Origin` were refused |
+| Unsafe settings | these unsafe configurations (prod with the console SMS provider, weak database password, `http` CORS origin, localhost Redis, repository development keys, no scanner, sample pepper, short forwarded-address secret, development administrator, `local` profile mixed with `staging`, adapter without credentials, development storage keys, simulated payments) were each refused at start with the full list of problems and no secret value |
+| Failed roll-out | a wrong `--commit` made the smoke test fail and the previous release was started again; a failed first deploy stops the new containers |
+| Origin-certificate proxy | `Caddyfile.origin-tls` serves TLS only; the smoke test of `deploy.sh` now uses its TLS port (before the fix every such deploy would have rolled back) |
+| Upload | an image went ticket, PUT through an https front to the store, complete, READY on the read-only backend container; the ClamAV scanner answered (`school_media_scanner_up 1.0`) |
+| Backup | `backup-postgres.sh` produced an age-encrypted dump (1.4 MB) in the backup bucket; with no recipient it refuses (exit 2); `restore-drill.sh` restored it in 37-85 s and all checks passed |
+| Not rehearsed | a real VM, the Cloudflare tunnel and WAF, R2 and its CORS rule, GHCR pulls, the GitHub workflows, the `prod` profile (it cannot start before a real SMS provider exists), real SMS, email, push, payments, memory figures on production data, a major PostgreSQL upgrade, the phone apps |
+
+Defects found and fixed in this rehearsal: PostgreSQL had been bumped to 19 (it refuses an 18 volume and the backup tool cannot dump it), the proxy's TLS-only mode failed the smoke test, the web image had no way to receive its realtime address (a rebuilt image, deployed and rolled back, then allowed the socket), the scanner tuning variables were not passed through, the key of an origin certificate could not be read by the proxy, a start period shorter than a loaded host needs, an example version in the drill script. Found and recorded only: the metrics endpoint needs a token (section 3).
 
 ## 15. Security scanning
 
