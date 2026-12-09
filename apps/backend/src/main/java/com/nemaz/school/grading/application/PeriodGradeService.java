@@ -79,9 +79,12 @@ public class PeriodGradeService {
 
 	private final PlanQueries plans;
 
+	private final PeriodResultService periodResults;
+
 	PeriodGradeService(JdbcClient jdbc, AuditLog audit, GradingAccess access, AssessmentService assessments, GradingScales scales,
-			SettingsService settings, ApplicationEventPublisher events, Clock clock, PlanQueries plans) {
+			SettingsService settings, ApplicationEventPublisher events, Clock clock, PlanQueries plans, PeriodResultService periodResults) {
 		this.plans = plans;
+		this.periodResults = periodResults;
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.access = access;
@@ -270,6 +273,7 @@ public class PeriodGradeService {
 		if (back == 0) {
 			throw ApiException.conflict("grading.period_not_published");
 		}
+		this.periodResults.recomputeIfAny(schoolId, classId, r.academicPeriodId());
 		this.audit.record(AuditEntry.of("grading.period.unpublish", AuditOutcome.SUCCESS)
 			.target("class", classId)
 			.school(schoolId)
@@ -428,8 +432,9 @@ public class PeriodGradeService {
 	/**
 	 * The period lines of a group that has an ACTIVE or LOCKED assessment plan: the weighted components of the plan, computed from the
 	 * marks (never by deltas) and rounded once by the rule of the plan's scheme (else the school's default). Only the assessments that
-	 * belong to a component and are being graded or published count. {@code onlyStudent} recomputes one line (an amendment) and leaves
-	 * the others alone. Returns the number of assessments that counted.
+	 * belong to a component and are being graded or published count. A line the families already see is never rewritten, except when
+	 * {@code onlyStudent} is given: an approved amendment, which recomputes that one line and leaves the others alone. Returns the
+	 * number of assessments that counted.
 	 */
 	int recomputePlan(UUID schoolId, UUID classId, PlanQueries.PlanRow plan, UUID onlyStudent) {
 		List<UUID> students = (onlyStudent != null) ? List.of(onlyStudent) : activeStudents(classId);
@@ -457,7 +462,8 @@ public class PeriodGradeService {
 					values (:id, :school, :student, :class, :subject, :period, :computed, :label, :at, 'DRAFT', :marklist)
 					on conflict (student_id, subject_id, academic_period_id, class_id) do update
 					  set computed_score = excluded.computed_score, grade_label = excluded.grade_label, computed_at = excluded.computed_at,
-					      marklist_id = excluded.marklist_id, updated_at = now(), version = period_grades.version + 1""")
+					      marklist_id = excluded.marklist_id, updated_at = now(), version = period_grades.version + 1
+					  where period_grades.status <> 'PUBLISHED' or :amendment""")
 				.param("id", Ids.newId())
 				.param("school", schoolId)
 				.param("student", student)
@@ -468,6 +474,7 @@ public class PeriodGradeService {
 				.param("label", label(scale, counts))
 				.param("at", java.sql.Timestamp.from(now))
 				.param("marklist", marklist)
+				.param("amendment", onlyStudent != null)
 				.update();
 		}
 		return countedPlanAssessments(plan.id()).stream().mapToInt((c) -> c.assessments().size()).sum();

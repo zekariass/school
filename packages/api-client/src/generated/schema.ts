@@ -16860,12 +16860,30 @@ export interface components {
             /** Format: uuid */
             recorderId: string;
             recorderName: string;
+            /** @description Set for cash recorded in a cashier session */
+            session?: components["schemas"]["FeeCashBookSession"];
             singlePerson: boolean;
             /** @enum {string} */
             status: "VERIFIED" | "VOIDED";
             /** Format: uuid */
             studentId: string;
             studentName: string;
+        };
+        /** @description The cashier session the cash of an entry belongs to, as it stands now */
+        FeeCashBookSession: {
+            /**
+             * Format: int64
+             * @description Counted less expected of the latest count, for the whole session (all its students). Only in a school-wide report, and only while that count waits or is signed off
+             */
+            differenceMinor?: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            openedAt: string;
+            /** @description A closing of the session was decided in single-person mode */
+            singlePerson: boolean;
+            /** @enum {string} */
+            status: "OPEN" | "CLOSED" | "SIGNED_OFF" | "REJECTED";
         };
         FeeCashBookTotals: {
             currencyCode: string;
@@ -21477,6 +21495,8 @@ export interface components {
             attempts: components["schemas"]["QuizAttemptCounts"];
             /** Format: int32 */
             attemptsAllowed: number;
+            /** @description The caller may run this quiz: change it, give it, close it and mark it (the gradebook column's own canWrite is false while the quiz is being taken) */
+            canWrite: boolean;
             /** Format: uuid */
             classId: string;
             /** @description The window is over (closing time passed or closed by the teacher) */

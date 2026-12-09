@@ -246,7 +246,9 @@ Arrears and ageing, collection summary, cash book, receipts register and a stude
   voided ones appear as voided and are not counted. Every sum is per currency.
 - **Days**: a manual payment's day is `received_on`; an in-app payment's is the school-local day of its receipt.
 - **Fee types** are never apportioned: an invoice that bills several categories shows them together.
-- **Cash book** is per recorder and day (it does not group by cash session); cash given back out of credit is its own column.
+- **Cash book** is per recorder and day; cash given back out of credit is its own column. An entry of cash recorded in a cashier
+  session names the session with its status and single-person flag. The session's difference (latest count, while it waits or is
+  signed off) covers all of the session's students, so only a school-wide report selects or exports it, never a campus one.
   Cash counted at once (`CASH_SESSION`) is verified cash like any other.
 - **Exports**: `CsvCells.safe` on every text cell, audit `fees.report.export` (never a name or an amount), rate limit
   `fee-report-export` (10 per 10 minutes, fails closed), at most 50,000 rows, `no-store`, no name in a file name.
@@ -297,7 +299,7 @@ A cashier's day or shift: opening float, the cash they record, their count, and 
   before writing, so a closing counts it or it joins no session.
 - **Audit** `fees.cash_session.open|close|close_for_cashier|sign_off|reject`: ids, codes and flags, never an amount or a name. Rate limits: the
   `fee-payment-record-user` and `fee-payment-decide-user` buckets.
-- **Not here**: the cash book (part 3) is per recorder and day; follow-up: show sessions, differences and sign-offs in it.
+- **Cash book** (part 3): each entry shows its session; the difference only school-wide.
 
 ### Endpoints
 

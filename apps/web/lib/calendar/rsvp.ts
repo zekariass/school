@@ -18,6 +18,8 @@ export function isRsvpAnswer(value: unknown): value is RsvpAnswer {
  * - `answerable`: the buttons are active (`rsvp.canAnswer`);
  * - `closed`: answers are asked but closed (the event started or was cancelled): the caller's answer is shown, buttons are not;
  * - `observer`: the caller was not asked (a manager or organiser): only totals (and for a meeting's organiser, answers) are shown.
+ * The API sends `mine` only once there is something to say: an ordinary event asks everybody who can see it, and somebody who
+ * has not answered yet has `canAnswer` without `mine`.
  * The API stays the authority: it answers 409 `event.rsvp_closed` and 404 to anybody who may not answer.
  */
 export type RsvpMode = "none" | "recurring" | "answerable" | "closed" | "observer";
@@ -26,9 +28,9 @@ export function rsvpMode(event: Pick<EventView, "recurring" | "rsvpEnabled" | "r
   if (event.recurring) return "recurring";
   const enabled = event.rsvp?.enabled ?? event.rsvpEnabled ?? false;
   if (!enabled) return "none";
-  if (event.rsvp?.mine === undefined) return "observer";
-  if (event.status === "CANCELLED") return "closed";
-  return event.rsvp.canAnswer ? "answerable" : "closed";
+  if (event.status !== "CANCELLED" && event.rsvp?.canAnswer) return "answerable";
+  if (event.rsvp?.mine === undefined && (event.rsvp?.counts || event.rsvp?.participants)) return "observer";
+  return "closed";
 }
 
 /** The caller's own answer when it is a real one (PENDING and "never asked" are null). */

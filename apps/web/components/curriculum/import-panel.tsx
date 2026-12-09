@@ -178,8 +178,8 @@ function Report({ report, summary }: { report: ImportReport; summary: ReturnType
         </p>
       )}
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatTile icon={FileCheck2Icon} tone="meadow" value={summary.created} label={t("created")} testId="curriculum-import-created" />
-        <StatTile icon={FileCheck2Icon} tone="sky" value={summary.updated} label={t("updated")} />
+        <StatTile icon={FileCheck2Icon} tone="meadow" value={summary.created} label={report.dryRun ? t("created") : t("createdDone")} testId="curriculum-import-created" />
+        <StatTile icon={FileCheck2Icon} tone="sky" value={summary.updated} label={report.dryRun ? t("updated") : t("updatedDone")} />
         <StatTile icon={FileCheck2Icon} tone="grape" value={summary.unchanged} label={t("unchanged")} />
       </div>
       <ul className="grid gap-2 text-sm sm:grid-cols-2">

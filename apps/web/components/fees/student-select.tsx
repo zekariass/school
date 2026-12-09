@@ -8,7 +8,7 @@ import { FormField } from "@/components/console/form-field";
 import { useSchool } from "@/components/school/school-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { errorMessage } from "@/lib/console/errors";
+import { errorMessage, hasProblemCode } from "@/lib/console/errors";
 import { fetchStudents, sk, type StudentView } from "@/lib/school/queries";
 import { useDebounced } from "@/lib/school/use-debounced";
 
@@ -19,6 +19,7 @@ export function StudentSelect({
   onChange,
   error,
   anyStatus = false,
+  hideWhenRefused = false,
 }: {
   label: string;
   value: { id: string; name: string } | null;
@@ -26,6 +27,8 @@ export function StudentSelect({
   error?: string | null;
   /** Also finds students who left or graduated (documents are issued to them too). */
   anyStatus?: boolean;
+  /** For a filter: render nothing for a person who may not list students, instead of saying so. */
+  hideWhenRefused?: boolean;
 }) {
   const t = useTranslations("school.fees.studentSelect");
   const { school } = useSchool();
@@ -36,7 +39,10 @@ export function StudentSelect({
     queryFn: () => fetchStudents(school.id, { status: anyStatus ? undefined : "ACTIVE", q }, undefined, 20),
     staleTime: 30_000,
     enabled: value === null,
+    retry: false,
   });
+  // Bursars and finance managers may not list the school's students (they reach one through an invoice).
+  const refused = hasProblemCode(results.error, "student.access_denied");
   const items: StudentView[] = results.data?.items ?? [];
 
   if (value) {
@@ -49,6 +55,23 @@ export function StudentSelect({
             <XIcon className="size-4" aria-hidden />
           </Button>
         </div>
+        {error ? (
+          <p role="alert" className="text-sm font-medium text-destructive">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (refused) {
+    if (hideWhenRefused) return null;
+    return (
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm leading-none font-medium">{label}</span>
+        <p role="status" className="rounded-xl border bg-muted/50 p-3 text-sm text-muted-foreground">
+          {t("refused")}
+        </p>
         {error ? (
           <p role="alert" className="text-sm font-medium text-destructive">
             {error}

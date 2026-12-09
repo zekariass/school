@@ -116,6 +116,7 @@ function Details({ assignment, latest, studentId }: { assignment: Assignment; la
           </p>
           {deadline.extended ? <p className="text-sm font-medium text-primary">{t("work.moreTime")}</p> : null}
           <p className="text-sm text-muted-foreground">
+            {`${t("detail.late")}: `}
             {assignment.allowLate ? (deadline.lateUntil ? t("detail.lateUntil", { when: format(deadline.lateUntil) }) : t("detail.lateAllowed")) : t("detail.lateNot")}
           </p>
         </>

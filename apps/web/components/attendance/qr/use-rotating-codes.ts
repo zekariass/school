@@ -60,6 +60,8 @@ export function useRotatingCodes(schoolId: string, sessionId: string): RotatingC
   const [deviceNow, setDeviceNow] = useState(() => Date.now());
   const lastFetch = useRef(0);
   const inFlight = useRef(false);
+  /** The API said the session is closed: that never changes, so nothing is asked again. */
+  const over = useRef(false);
   const held = useRef<{ windows: CodeWindow[]; offset: number }>({ windows: [], offset: 0 });
 
   useEffect(() => {
@@ -67,7 +69,7 @@ export function useRotatingCodes(schoolId: string, sessionId: string): RotatingC
   }, [windows, offset]);
 
   const load = useCallback(async () => {
-    if (inFlight.current) return;
+    if (inFlight.current || over.current) return;
     inFlight.current = true;
     try {
       const answer = await fetchQrCodes(schoolId, sessionId);
@@ -81,7 +83,10 @@ export function useRotatingCodes(schoolId: string, sessionId: string): RotatingC
       setStatus("ready");
     } catch (error) {
       const kind = qrProblemKind(error);
-      if (kind === "closed") setStatus("closed");
+      if (kind === "closed") {
+        over.current = true;
+        setStatus("closed");
+      }
       else if (kind === "denied" || kind === "notFound") setStatus((s) => (s === "ready" ? s : "denied"));
       else {
         setFailing(true);
@@ -99,6 +104,7 @@ export function useRotatingCodes(schoolId: string, sessionId: string): RotatingC
     return () => {
       clearTimeout(first);
       lastFetch.current = 0;
+      over.current = false;
       setWindows([]);
       setStatus("loading");
     };

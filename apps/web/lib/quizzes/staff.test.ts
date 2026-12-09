@@ -13,7 +13,7 @@ function quiz(over: Partial<QuizDetail> = {}): QuizDetail {
   return {
     id: "q", assessmentId: "a", classId: "c", title: "Fractions", status: "DRAFT", attemptsAllowed: 1, shuffleQuestions: false, shuffleOptions: false,
     scoringPolicy: "BEST", answersRelease: "MANUAL", closed: false, answersReleased: false, assessmentStatus: "DRAFT", timeZone: ZONE, totalPoints: 0,
-    attempts: { total: 0, inProgress: 0, submitted: 0, graded: 0 }, questions: [], version: 1, ...over,
+    attempts: { total: 0, inProgress: 0, submitted: 0, graded: 0 }, questions: [], version: 1, canWrite: true, ...over,
   };
 }
 
@@ -158,12 +158,12 @@ describe("the steps a quiz offers", () => {
   const none = { edit: false, give: false, close: false, releaseAnswers: false, grade: false, transfer: false };
 
   it("follow its state, and nothing without canWrite", () => {
-    expect(quizActions(quiz(), false)).toEqual(none);
-    expect(quizActions(quiz(), true)).toEqual({ ...none, edit: true, give: true });
-    expect(quizActions(quiz({ status: "PUBLISHED", assessmentStatus: "OPEN" }), true)).toEqual({ ...none, close: true, grade: true });
-    expect(quizActions(quiz({ status: "PUBLISHED", closed: true, assessmentStatus: "GRADING" }), true)).toEqual({ ...none, releaseAnswers: true, grade: true, transfer: true });
-    expect(quizActions(quiz({ status: "PUBLISHED", closed: true, answersRelease: "NEVER", assessmentStatus: "PUBLISHED" }), true)).toEqual(none);
-    expect(quizActions(quiz({ status: "PUBLISHED", closed: true, answersReleased: true, assessmentStatus: "PUBLISHED" }), true)).toEqual(none);
+    expect(quizActions(quiz({ canWrite: false }))).toEqual(none);
+    expect(quizActions(quiz())).toEqual({ ...none, edit: true, give: true });
+    expect(quizActions(quiz({ status: "PUBLISHED", assessmentStatus: "OPEN" }))).toEqual({ ...none, close: true, grade: true });
+    expect(quizActions(quiz({ status: "PUBLISHED", closed: true, assessmentStatus: "GRADING" }))).toEqual({ ...none, releaseAnswers: true, grade: true, transfer: true });
+    expect(quizActions(quiz({ status: "PUBLISHED", closed: true, answersRelease: "NEVER", assessmentStatus: "PUBLISHED" }))).toEqual(none);
+    expect(quizActions(quiz({ status: "PUBLISHED", closed: true, answersReleased: true, assessmentStatus: "PUBLISHED" }))).toEqual(none);
   });
 });
 

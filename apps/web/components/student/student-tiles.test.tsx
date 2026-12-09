@@ -1,7 +1,9 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { messages } from "@school/i18n";
 import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { mk } from "@/lib/messaging/keys";
 import { StudentTiles } from "./student-tiles";
 
 vi.mock("@/i18n/navigation", () => ({
@@ -12,10 +14,12 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
-const render = (showPortfolio: boolean, locale: "en" | "am" = "en") =>
+const render = (showPortfolio: boolean, locale: "en" | "am" = "en", client = new QueryClient()) =>
   renderToStaticMarkup(
     <NextIntlClientProvider locale={locale} messages={messages[locale]}>
-      <StudentTiles showPortfolio={showPortfolio} />
+      <QueryClientProvider client={client}>
+        <StudentTiles showPortfolio={showPortfolio} />
+      </QueryClientProvider>
     </NextIntlClientProvider>,
   );
 
@@ -31,6 +35,14 @@ describe("the student's tiles", () => {
     const html = render(false);
     expect([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/messages", "/calendar"]);
     expect(html).not.toContain("student-portfolio-link");
+  });
+
+  it("offers no messages while student messaging is off in the student's school", () => {
+    const client = new QueryClient();
+    client.setQueryData(["me"], { memberships: [{ type: "STUDENT", schoolId: "s1", schoolName: "Sunrise" }], scopes: [] });
+    client.setQueryData(mk.capabilities("s1"), { studentMessagingEnabled: false });
+    const html = render(true, "en", client);
+    expect([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/portfolio", "/calendar"]);
   });
 
   it("is translated and hides its icons from assistive technology", () => {

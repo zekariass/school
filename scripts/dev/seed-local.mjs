@@ -117,7 +117,8 @@ async function main() {
   }
 
   const classes = {};
-  for (const [name, color, icon] of [['5A', '#7c3aed', 'book'], ['5B', '#0ea5e9', 'rocket']]) {
+  // A class icon is an emoji (the web's picker and every class card draw it as text).
+  for (const [name, color, icon] of [['5A', '#7c3aed', '📚'], ['5B', '#0ea5e9', '🚀']]) {
     classes[name] = (await call('POST', `/schools/${sid}/classes`, { name, classType: 'HOMEROOM', academicYearId: academicYear.id, gradeLevelId: grade.id, subjectIds: subjects.map((s) => s.id), color, icon })).body;
   }
   await call('POST', `/schools/${sid}/classes/${classes['5A'].id}/teachers`, { teacherId: staff.lead.userId, role: 'LEAD' });

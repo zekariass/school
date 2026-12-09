@@ -21,8 +21,10 @@ import com.nemaz.school.fees.application.FeeReportModels.AgeBucket;
 import com.nemaz.school.fees.application.FeeReportModels.ArrearsRow;
 import com.nemaz.school.fees.application.FeeReportModels.ArrearsTotals;
 import com.nemaz.school.fees.application.FeeReportModels.CashDay;
+import com.nemaz.school.fees.application.CashSessionModels.CashSessionStatus;
 import com.nemaz.school.fees.application.FeeReportModels.CashEntry;
 import com.nemaz.school.fees.application.FeeReportModels.CashEntryKind;
+import com.nemaz.school.fees.application.FeeReportModels.CashEntrySession;
 import com.nemaz.school.fees.application.FeeReportModels.CashEntryStatus;
 import com.nemaz.school.fees.application.FeeReportModels.CashTotals;
 import com.nemaz.school.fees.application.FeeReportModels.CollectionReturnRow;
@@ -176,13 +178,15 @@ class FeeReportQueries {
 				select c.* from (
 				  select m.id, m.received_on as on_date, 'RECEIVED' as kind, m.status, m.recorded_by as recorder_id, m.student_id,
 				         rc.receipt_no, m.currency_code, m.amount_minor,
-				         (m.verification_mode = 'SINGLE_PERSON' or coalesce(m.void_mode, '') = 'SINGLE_PERSON') as single_person
+				         (m.verification_mode = 'SINGLE_PERSON' or coalesce(m.void_mode, '') = 'SINGLE_PERSON') as single_person,
+				         m.cash_session_id
 				  from manual_payments m left join receipts rc on rc.manual_payment_id = m.id
 				  where m.school_id = :s and m.method = 'CASH' and m.status in ('VERIFIED', 'VOIDED')
 				    and m.received_on between :from and :to
 				  union all
 				  select cr.id, cr.returned_on, 'RETURNED', cr.status, cr.recorded_by, cr.student_id, null, cr.currency_code,
-				         cr.amount_minor, (cr.verification_mode = 'SINGLE_PERSON' or coalesce(cr.void_mode, '') = 'SINGLE_PERSON')
+				         cr.amount_minor, (cr.verification_mode = 'SINGLE_PERSON' or coalesce(cr.void_mode, '') = 'SINGLE_PERSON'),
+				         cast(null as uuid)
 				  from fee_credit_returns cr
 				  where cr.school_id = :s and cr.method = 'CASH' and cr.status in ('VERIFIED', 'VOIDED')
 				    and cr.returned_on between :from and :to
@@ -227,9 +231,21 @@ class FeeReportQueries {
 	List<CashEntry> cashEntries(Reach reach, UUID recorderId, LocalDate from, LocalDate to, LocalDate afterDate, UUID afterId,
 			int limit) {
 		String after = (afterId != null) ? " where (e.on_date, e.id) > (cast(:after_date as date), cast(:after_id as uuid))" : "";
-		JdbcClient.StatementSpec spec = cashSql("select e.*, r.display_name as recorder_name, st.display_name as student_name from ("
-				+ cash(reach, recorderId) + ") e join users r on r.id = e.recorder_id join users st on st.id = e.student_id" + after
-				+ " order by e.on_date, e.id limit :limit", reach, recorderId, from, to)
+		// A session's difference covers all of its students: a campus report does not even select it.
+		String difference = reach.schoolWide() ? "case when cs.status in ('CLOSED', 'SIGNED_OFF') then lc.difference_minor end"
+				: "cast(null as bigint)";
+		String sql = """
+				select e.*, r.display_name as recorder_name, st.display_name as student_name,
+				       cs.opened_at as session_opened_at, cs.status as session_status,
+				       exists (select 1 from cash_session_counts c
+				               where c.session_id = cs.id and c.decision_mode = 'SINGLE_PERSON') as session_single_person,
+				       %s as session_difference
+				from (%s) e join users r on r.id = e.recorder_id join users st on st.id = e.student_id
+				left join cash_sessions cs on cs.id = e.cash_session_id and cs.school_id = :s
+				left join lateral (select c.difference_minor from cash_session_counts c
+				                   where c.session_id = cs.id order by c.attempt desc limit 1) lc on true
+				""".formatted(difference, cash(reach, recorderId));
+		JdbcClient.StatementSpec spec = cashSql(sql + after + " order by e.on_date, e.id limit :limit", reach, recorderId, from, to)
 			.param("limit", limit);
 		if (afterId != null) {
 			spec = spec.param("after_date", Date.valueOf(afterDate)).param("after_id", afterId);
@@ -237,8 +253,19 @@ class FeeReportQueries {
 		return spec.query((rs, i) -> new CashEntry(Rows.uuid(rs, "id"), Rows.date(rs, "on_date"),
 				CashEntryKind.valueOf(rs.getString("kind")), CashEntryStatus.valueOf(rs.getString("status")),
 				Rows.uuid(rs, "recorder_id"), rs.getString("recorder_name"), Rows.uuid(rs, "student_id"), rs.getString("student_name"),
-				rs.getString("receipt_no"), currency(rs), rs.getLong("amount_minor"), rs.getBoolean("single_person")))
+				rs.getString("receipt_no"), currency(rs), rs.getLong("amount_minor"), rs.getBoolean("single_person"), session(rs)))
 			.list();
+	}
+
+	private static CashEntrySession session(ResultSet rs) throws SQLException {
+		UUID id = Rows.uuid(rs, "cash_session_id");
+		if (id == null) {
+			return null;
+		}
+		long difference = rs.getLong("session_difference");
+		Long known = rs.wasNull() ? null : difference;
+		return new CashEntrySession(id, Rows.instant(rs, "session_opened_at"), CashSessionStatus.valueOf(rs.getString("session_status")),
+				rs.getBoolean("session_single_person"), known);
 	}
 
 	// --- receipts register ----------------------------------------------------------------------------

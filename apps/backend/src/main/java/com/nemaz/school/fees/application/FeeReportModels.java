@@ -11,6 +11,8 @@ import com.nemaz.school.fees.application.FeeModels.InvoiceStatus;
 import com.nemaz.school.fees.application.FeePaymentModels.ReceiptMethod;
 import com.nemaz.school.fees.application.FeePaymentModels.ReceiptStatus;
 import com.nemaz.school.fees.application.FeePaymentModels.VoidReason;
+import com.nemaz.school.fees.application.CashSessionModels.CashSessionStatus;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 
@@ -151,11 +153,25 @@ public final class FeeReportModels {
 			@NotNull long returnedMinor) {
 	}
 
+	@Schema(name = "FeeCashBookSession", description = "The cashier session the cash of an entry belongs to, as it stands now")
+	public record CashEntrySession(@NotNull UUID id, @NotNull Instant openedAt, @NotNull CashSessionStatus status,
+			@Schema(description = "A closing of the session was decided in single-person mode") @NotNull boolean singlePerson,
+			@Schema(description = "Counted less expected of the latest count, for the whole session (all its students). "
+					+ "Only in a school-wide report, and only while that count waits or is signed off") Long differenceMinor) {
+
+		@Override
+		public String toString() {
+			return "FeeCashBookSession[id=" + this.id + "]";
+		}
+
+	}
+
 	@Schema(name = "FeeCashBookEntry")
 	public record CashEntry(@NotNull UUID id, @NotNull LocalDate date, @NotNull CashEntryKind kind,
 			@NotNull CashEntryStatus status, @NotNull UUID recorderId, @NotNull String recorderName, @NotNull UUID studentId,
 			@NotNull String studentName, @Schema(description = "Of cash received") String receiptNumber,
-			@NotNull String currencyCode, @NotNull long amountMinor, @NotNull boolean singlePerson) {
+			@NotNull String currencyCode, @NotNull long amountMinor, @NotNull boolean singlePerson,
+			@Schema(description = "Set for cash recorded in a cashier session") CashEntrySession session) {
 
 		@Override
 		public String toString() {

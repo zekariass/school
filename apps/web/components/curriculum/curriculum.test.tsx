@@ -122,6 +122,16 @@ describe("the platform curriculum list", () => {
     expect(html).toContain('data-testid="curriculum-new-system"');
   });
 
+  it("counts one of something in the singular", () => {
+    const html = render(<CurriculumView />, {
+      seed: (client) => {
+        client.setQueryData(ck.systems, infinite([systemDetail]));
+        client.setQueryData(ck.versions({ educationSystemId: "", status: "" }), infinite([platformVersion({ levelCount: 1, subjectCount: 1, objectiveCount: 1 })]));
+      },
+    });
+    expect(html).toContain("1 level, 1 subject, 1 objective");
+  });
+
   it("shows nothing but the unknown-page sentence without the permission", () => {
     const html = render(<CurriculumView />, { seed, permissions: ["platform.tutors.review"] });
     expect(html).toContain('data-testid="nothing-here"');
