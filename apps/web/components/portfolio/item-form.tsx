@@ -431,11 +431,11 @@ function FormBody({
           </Button>
         ) : (
           <>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => send("draft")} data-testid="portfolio-save">
+            <Button type="button" variant="outline" disabled={busy} onClick={() => send("draft")} data-testid="portfolio-save" data-sends-form>
               {busy && save.variables === "draft" ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : null}
               {editing ? t("save") : t("saveDraft")}
             </Button>
-            <Button type="button" disabled={busy} onClick={() => send("submit")} data-testid="portfolio-submit">
+            <Button type="button" disabled={busy} onClick={() => send("submit")} data-testid="portfolio-submit" data-sends-form>
               {busy && save.variables === "submit" ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : null}
               {editing && mode.item.status === "CHANGES_REQUESTED" ? t("sendAgain") : t("submit")}
             </Button>

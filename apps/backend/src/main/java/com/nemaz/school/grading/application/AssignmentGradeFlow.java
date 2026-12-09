@@ -108,6 +108,9 @@ class AssignmentGradeFlow implements AssignmentGradebook {
 		ResultService.Applied applied = this.results.apply(actorId, row, entries,
 				entries.stream().map(ResultEntry::studentId).collect(Collectors.toSet()), true);
 		for (ResultOutcome outcome : applied.outcomes()) {
+			if (outcome.outcome() == WriteOutcome.CONFLICT) {
+				throw ApiException.conflict(outcome.code());
+			}
 			if (outcome.outcome() == WriteOutcome.REJECTED) {
 				throw ApiException.conflict("grading.score_out_of_range".equals(outcome.code()) ? "grading.assignment_mark_above_maximum"
 						: "grading.assignment_not_linkable");

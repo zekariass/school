@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderOpenIcon, GraduationCapIcon, ShieldCheckIcon, ChartNoAxesColumnIcon, ClipboardCheckIcon, HashIcon, ImagesIcon, MegaphoneIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, TrophyIcon, CalendarDaysIcon, NotebookPenIcon, ClipboardListIcon, FileBadgeIcon } from "lucide-react";
+import { BellIcon, FolderOpenIcon, GraduationCapIcon, ShieldCheckIcon, HeartHandshakeIcon, MessageCircleIcon, ReceiptTextIcon, SchoolIcon, UsersIcon, CalendarClockIcon, ChartNoAxesColumnIcon, ClipboardCheckIcon, HashIcon, ImagesIcon, MegaphoneIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, TrophyIcon, CalendarDaysIcon, NotebookPenIcon, ClipboardListIcon, FileBadgeIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -63,6 +63,20 @@ function ModuleIcon({ module, className }: { module: string; className?: string 
       return <NotebookPenIcon aria-hidden className={className} />;
     case ASSIGNMENTS_MODULE:
       return <ClipboardListIcon aria-hidden className={className} />;
+    case "messaging":
+      return <MessageCircleIcon aria-hidden className={className} />;
+    case "guardians":
+      return <HeartHandshakeIcon aria-hidden className={className} />;
+    case "fees":
+      return <ReceiptTextIcon aria-hidden className={className} />;
+    case "classes":
+      return <SchoolIcon aria-hidden className={className} />;
+    case "students":
+      return <UsersIcon aria-hidden className={className} />;
+    case "notifications":
+      return <BellIcon aria-hidden className={className} />;
+    case "timetable":
+      return <CalendarClockIcon aria-hidden className={className} />;
     default:
       return <SlidersHorizontalIcon aria-hidden className={className} />;
   }
@@ -102,8 +116,21 @@ function useSettingTexts() {
   };
 }
 
-/** The name of a module's section: the module's own words where it has them, otherwise the module's identifier. */
+/**
+ * The words for an option of a setting that offers a list of choices (`NONE`, `STAFF`, `OWN`): the catalog's text for that
+ * setting and option, or nothing (the editor then shows the code). The setting's key goes in with its dots as underscores.
+ */
+function useOptionLabel() {
+  const t = useTranslations("school.settings.options");
+  return (settingKey: string) => (option: string) => {
+    const path = `${settingKey.replace(/\./g, "_")}.${option}`;
+    return t.has(path as never) ? t(path as never) : undefined;
+  };
+}
+
+/** The name of a module's section: the module's own words where it has them, then the general list of module names, otherwise the module's identifier. */
 function useModuleLabel() {
+  const tm = useTranslations("school.settings.modules");
   const tp = useTranslations("school.points.settings");
   const ta = useTranslations("school.attendance.settings");
   const tf = useTranslations("school.feed.settings");
@@ -115,7 +142,7 @@ function useModuleLabel() {
   const trc = useTranslations("school.reportcards.settings");
   const tas = useTranslations("school.assignments.settings");
   return (module: string) =>
-    module === REPORTCARDS_MODULE ? trc("module") : module === ASSIGNMENTS_MODULE ? tas("module") : module === LESSON_PLANS_MODULE ? tlp("module") : module === PORTFOLIO_MODULE ? tpf("module") : module === GRADING_MODULE ? tg("module") : module === ENGAGEMENT_MODULE ? tp("module") : module === ATTENDANCE_MODULE ? ta("module") : module === FEED_MODULE ? tf("module") : module === ANNOUNCEMENTS_MODULE ? tn("module") : module === CALENDAR_MODULE ? tcal("module") : module;
+    module === REPORTCARDS_MODULE ? trc("module") : module === ASSIGNMENTS_MODULE ? tas("module") : module === LESSON_PLANS_MODULE ? tlp("module") : module === PORTFOLIO_MODULE ? tpf("module") : module === GRADING_MODULE ? tg("module") : module === ENGAGEMENT_MODULE ? tp("module") : module === ATTENDANCE_MODULE ? ta("module") : module === FEED_MODULE ? tf("module") : module === ANNOUNCEMENTS_MODULE ? tn("module") : module === CALENDAR_MODULE ? tcal("module") : tm.has(module as never) ? tm(module as never) : module;
 }
 
 /**
@@ -248,7 +275,7 @@ function SectionNav({ groups }: { groups: readonly SettingGroup[] }) {
                 className="flex min-h-11 items-center gap-2.5 rounded-full border bg-card px-4 text-sm font-semibold transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:border-transparent lg:bg-transparent"
               >
                 <ModuleIcon module={group.module} className="size-4 text-primary" />
-                <span className={cn("min-w-0 flex-1", !isLocalizedModule(group.module) && "capitalize")}>{label(group.module)}</span>
+                <span className={cn("min-w-0 flex-1", label(group.module) === group.module && "capitalize")}>{label(group.module)}</span>
                 {own > 0 ? (
                   <span className="grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs leading-5 font-bold text-primary-foreground" aria-label={t("ownCount", { count: own })}>
                     {own}
@@ -263,9 +290,6 @@ function SectionNav({ groups }: { groups: readonly SettingGroup[] }) {
   );
 }
 
-const LOCALIZED_MODULES = new Set([ENGAGEMENT_MODULE, ATTENDANCE_MODULE, FEED_MODULE, ANNOUNCEMENTS_MODULE, CALENDAR_MODULE, LESSON_PLANS_MODULE, ASSIGNMENTS_MODULE, REPORTCARDS_MODULE]);
-const isLocalizedModule = (module: string) => LOCALIZED_MODULES.has(module);
-
 function ModuleCard({ group }: { group: SettingGroup }) {
   const t = useTranslations("school.settings");
   const label = useModuleLabel();
@@ -278,7 +302,7 @@ function ModuleCard({ group }: { group: SettingGroup }) {
             <ModuleIcon module={group.module} className="size-5 text-primary" />
           </span>
           <div className="min-w-0">
-            <h2 id={`${moduleAnchor(group.module)}-title`} className={cn("text-lg font-extrabold", !isLocalizedModule(group.module) && "capitalize")}>
+            <h2 id={`${moduleAnchor(group.module)}-title`} className={cn("text-lg font-extrabold", label(group.module) === group.module && "capitalize")}>
               {label(group.module)}
             </h2>
             <p className="text-sm text-muted-foreground">{t("groupCount", { count: group.settings.length, own })}</p>
@@ -298,6 +322,7 @@ function ModuleCard({ group }: { group: SettingGroup }) {
 function SettingRow({ setting }: { setting: SettingGroup["settings"][number] }) {
   const t = useTranslations("school.settings");
   const textsOf = useSettingTexts();
+  const optionLabelOf = useOptionLabel();
   const { title: localizedTitle, description: localizedDescription } = textsOf(setting);
   const { school } = useSchool();
   const kind = editorKindFor(setting.valueSchema);
@@ -363,7 +388,7 @@ function SettingRow({ setting }: { setting: SettingGroup["settings"][number] }) 
               {t("effectiveFrom")}
               <SourceBadge source={setting.source} />
             </span>
-            <Badge variant="outline">{t("default", { value: summarizeValue(setting.defaultValue, 60) })}</Badge>
+            <Badge variant="outline">{t("default", { value: kind.kind === "enum" ? (optionLabelOf(setting.key)(String(setting.defaultValue)) ?? summarizeValue(setting.defaultValue, 60)) : summarizeValue(setting.defaultValue, 60) })}</Badge>
           </p>
         </div>
         <div className={cn("flex min-w-0 flex-col gap-2", kind.kind === "boolean" ? "items-end" : "w-full sm:w-72")}>
@@ -379,6 +404,7 @@ function SettingRow({ setting }: { setting: SettingGroup["settings"][number] }) 
             <ValueEditor
               id={inputId}
               kind={kind}
+              optionLabel={optionLabelOf(setting.key)}
               text={text}
               onText={(next) => {
                 setDraft(next);

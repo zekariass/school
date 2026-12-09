@@ -68,6 +68,23 @@ class ParentCodeTest extends GuardianTestSupport {
 	}
 
 	@Test
+	void anAdultWhoGivesNoNameIsCalledParentInTheLanguageTheyChose() throws Exception {
+		Setup s = setup("Unnamed parent school");
+		this.jdbc.update("update schools set default_language_code = 'am' where id = ?", s.schoolId());
+		String code = issue(s, s.lead());
+
+		String english = newPhone();
+		acceptWithCode(code(code), english, Map.of("preferredLanguage", "en"));
+		String schoolLanguage = newPhone();
+		acceptWithCode(code(code), schoolLanguage, Map.of());
+
+		assertThat(this.jdbc.queryForObject("select display_name from users where id = ?", String.class, userByPhone(english)))
+			.isEqualTo("Parent");
+		assertThat(this.jdbc.queryForObject("select display_name from users where id = ?", String.class,
+				userByPhone(schoolLanguage))).isEqualTo("ወላጅ");
+	}
+
+	@Test
 	void reissuingRevokesThePreviousCodeAndCodesExpire() throws Exception {
 		Setup s = setup("Code expiry school");
 		String first = issue(s, s.lead());

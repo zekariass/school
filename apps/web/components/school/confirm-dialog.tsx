@@ -23,7 +23,7 @@ export function ConfirmDialog({
   error,
   onConfirm,
   onClose,
-  noCancel = false,
+  hideCancel = false,
 }: {
   title: string;
   description: string;
@@ -34,7 +34,7 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onClose: () => void;
   /** A notice that only needs acknowledging (a finished result): one button, no Cancel beside it. */
-  noCancel?: boolean;
+  hideCancel?: boolean;
 }) {
   const t = useTranslations("console");
   return (
@@ -53,7 +53,7 @@ export function ConfirmDialog({
           </p>
         ) : null}
         <DialogFooter>
-          {noCancel ? null : (
+          {hideCancel ? null : (
             <Button variant="outline" onClick={onClose} disabled={pending}>
               {t("cancel")}
             </Button>

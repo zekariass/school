@@ -28,7 +28,7 @@ export function FormDialog({
   error,
   onSubmit,
   onClose,
-  noCancel = false,
+  hideCancel = false,
   className,
   children,
 }: {
@@ -41,8 +41,8 @@ export function FormDialog({
   error?: string | null;
   onSubmit: () => void;
   onClose: () => void;
-  /** A finished result that only needs closing: one button, no Cancel beside it. */
-  noCancel?: boolean;
+  /** Leaves out Cancel where there is nothing to cancel (a dialog that only shows a result and ends with its one button). */
+  hideCancel?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -73,7 +73,7 @@ export function FormDialog({
             </p>
           ) : null}
           <DialogFooter>
-            {noCancel ? null : (
+            {hideCancel ? null : (
               <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
                 {t("cancel")}
               </Button>

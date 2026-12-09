@@ -1,6 +1,6 @@
 "use client";
 
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueries, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { mergePages, nextCursorOf, type PageLike } from "@/lib/feed/pages";
 import { toQuery, type BrowseFilters } from "@/lib/library/filters";
@@ -24,6 +24,19 @@ const base = { gcTime: LIBRARY_GC_MS, retry: false, staleTime: 20_000 } as const
 /** What the person may do in this school's library, and its vocabularies. A 403 `library.feature_disabled` means the school has it off. */
 export function useLibraryCapabilities(schoolId: string) {
   return useQuery({ queryKey: lk.capabilities(schoolId), queryFn: () => fetchLibraryCapabilities(schoolId), ...base, staleTime: 60_000 });
+}
+
+/**
+ * The schools (of the ones asked about) whose library is on for the person: one small read of each school's capabilities
+ * (a school that has the library off answers 403 `library.feature_disabled`, a stranger 404). Used by the student and family
+ * navigation, so a pill is offered only where it leads to a library; while the answers are not in, nothing is named.
+ */
+export function useLibrarySchools(schoolIds: readonly string[]): string[] {
+  const ids = [...new Set(schoolIds)];
+  const results = useQueries({
+    queries: ids.map((schoolId) => ({ queryKey: lk.capabilities(schoolId), queryFn: () => fetchLibraryCapabilities(schoolId), ...base, staleTime: 5 * 60_000 })),
+  });
+  return ids.filter((_, i) => results[i]?.isSuccess);
 }
 
 /** The resources the API lists for the filters, keyset paged, merged with duplicates dropped. */

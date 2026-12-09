@@ -136,6 +136,18 @@ describe("the invoice list", () => {
     const html = render(<InvoicesView />, { seed: (c) => c.setQueryData(fk.invoices(SCHOOL.id, {}), page([])) });
     expect(html).toContain("No invoices yet");
   });
+
+  it("offers the student filter to finance staff through the fee picker, never through the school's student list", () => {
+    const html = render(<InvoicesView />, {
+      seed: (c) => {
+        c.setQueryData(fk.invoices(SCHOOL.id, {}), page([]));
+        c.setQueryData(fk.students(SCHOOL.id, { picker: true, anyStatus: true, q: "" }), [{ id: "s1", name: "Abel Kebede", detail: "5A" }]);
+      },
+    });
+    expect(html).toContain('type="search"');
+    expect(html).toContain("Abel Kebede");
+    expect(html).not.toContain("Your role cannot search students by name.");
+  });
 });
 
 describe("one invoice", () => {

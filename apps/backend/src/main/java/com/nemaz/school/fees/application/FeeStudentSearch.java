@@ -96,9 +96,15 @@ public class FeeStudentSearch {
 			throw ApiException.badRequest("fee.student_search_invalid");
 		}
 		if (!text.isEmpty()) {
-			where.append(" and (u.display_name ilike :q escape '\\' or sp.name_fold ilike :fold escape '\\' or ss.student_number ilike :q escape '\\')");
+			// the folded name key is compared only when the text folds to something: punctuation alone folds to "" and "%%" matches everybody
+			String fold = PersonNames.fold(text);
+			where.append(" and (u.display_name ilike :q escape '\\' or ss.student_number ilike :q escape '\\'");
 			params.put("q", "%" + like(text) + "%");
-			params.put("fold", "%" + like(PersonNames.fold(text)) + "%");
+			if (!fold.isEmpty()) {
+				where.append(" or sp.name_fold ilike :fold escape '\\'");
+				params.put("fold", "%" + like(fold) + "%");
+			}
+			where.append(")");
 		}
 		if (cursor != null && !cursor.isBlank()) {
 			List<String> parts = Cursors.decode(cursor, 2);

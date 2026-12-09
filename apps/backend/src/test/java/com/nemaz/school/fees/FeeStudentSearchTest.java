@@ -41,6 +41,13 @@ class FeeStudentSearchTest extends FeesTestSupport {
 		return this.personas.withRole(label, "SCHOOL_BURSAR", AccessScope.school(f.schoolId()));
 	}
 
+	/** A student whose folded name key is set, as it is for every student made through the API (so punctuation searches are real). */
+	private UUID named(Fx f, String name) {
+		UUID id = student(f, name);
+		this.jdbc.update("update student_profiles set name_fold = ? where user_id = ?", com.nemaz.school.common.text.PersonNames.fold(name), id);
+		return id;
+	}
+
 	private static String url(Fx f, String query) {
 		return f.api() + "/student-search" + query;
 	}
@@ -54,8 +61,8 @@ class FeeStudentSearchTest extends FeesTestSupport {
 	@Test
 	void aBursarAndAFinanceManagerFindStudentsByNameOrNumberAndLearnNothingElse() throws Exception {
 		Fx f = fees("fss-find");
-		UUID abel = student(f, "Abel Kebede");
-		UUID bethlehem = student(f, "Bethlehem Tadesse");
+		UUID abel = named(f, "Abel Kebede");
+		UUID bethlehem = named(f, "Bethlehem Tadesse");
 		// everything else about the children that the picker must never show
 		this.jdbc.update("update users set date_of_birth = '2012-03-04', gender = 'F', username = 'secretname7', phone_e164 = '+15550001234', "
 				+ "email = 'child@example.org', family_name = 'Tadesse', given_name = 'Bethlehem' where id = ?", bethlehem);
@@ -64,7 +71,7 @@ class FeeStudentSearchTest extends FeesTestSupport {
 		this.jdbc.update("update users set display_name = 'Guardian Gebre' where id = ?", guardian);
 		Persona bursar = bursar(f, "fss-find-bursar");
 		Fx other = fees("fss-find-other");
-		student(other, "Abel Foreign");
+		named(other, "Abel Foreign");
 
 		for (Persona reader : List.of(bursar, f.manager(), f.admin())) {
 			assertThat(names(get(url(f, "?q=abel"), reader))).as(reader.toString()).containsExactly("Abel Kebede");
@@ -73,6 +80,10 @@ class FeeStudentSearchTest extends FeesTestSupport {
 		assertThat(names(get(url(f, "?q=STU-902"), bursar))).containsExactly("Bethlehem Tadesse");
 		assertThat(names(get(url(f, "?q=nobody-by-this-name"), bursar))).isEmpty();
 		assertThat(names(get(url(f, "?q=%25"), bursar))).as("a wildcard is text, not a pattern").isEmpty();
+		// text that folds to nothing (punctuation) must not turn into "match every name key"
+		for (String punctuation : List.of("_", "%23", "%28%29", "%25%25")) {
+			assertThat(names(get(url(f, "?q=" + punctuation), bursar))).as(punctuation).isEmpty();
+		}
 
 		JsonNode page = get(url(f, "?q=beth"), bursar);
 		JsonNode item = page.get("items").get(0);
@@ -94,9 +105,9 @@ class FeeStudentSearchTest extends FeesTestSupport {
 		Fx f = fees("fss-page");
 		Persona bursar = bursar(f, "fss-page-bursar");
 		for (String name : List.of("Almaz", "Berhane", "Chaltu", "Dawit")) {
-			student(f, name);
+			named(f, name);
 		}
-		UUID gone = student(f, "Eden Left");
+		UUID gone = named(f, "Eden Left");
 		this.jdbc.update("update school_students set status = 'WITHDRAWN', left_on = current_date where school_id = ? and student_id = ?",
 				f.schoolId(), gone);
 		JsonNode first = get(url(f, "?limit=3"), bursar);
@@ -113,9 +124,9 @@ class FeeStudentSearchTest extends FeesTestSupport {
 	@Test
 	void aCampusGrantSeesOnlyItsCampusAndNothingWithoutOne() throws Exception {
 		Fx f = fees("fss-campus");
-		UUID north = student(f, "Nardos North");
-		UUID south = student(f, "Samuel South");
-		student(f, "Nobody Campus");
+		UUID north = named(f, "Nardos North");
+		UUID south = named(f, "Samuel South");
+		named(f, "Nobody Campus");
 		UUID northCampus = Ids.newId();
 		UUID southCampus = Ids.newId();
 		this.jdbc.update("insert into campuses (id, school_id, name) values (?, ?, 'North'), (?, ?, 'South')", northCampus, f.schoolId(),
@@ -140,7 +151,7 @@ class FeeStudentSearchTest extends FeesTestSupport {
 	@Test
 	void everybodyElseIsRefusedAndTheFeatureMustBeOn() throws Exception {
 		Fx f = fees("fss-deny");
-		UUID studentId = student(f, "Abel");
+		UUID studentId = named(f, "Abel");
 		Persona student = this.personas.personaFor("fss-deny-student", studentId);
 		Persona teacher = this.personas.personaFor("fss-deny-teacher", this.personas.newTeacher(f.schoolId(), "fss-deny-teacher"));
 		Persona guardian = guardian(studentId, "fss-deny-guardian");
@@ -157,7 +168,7 @@ class FeeStudentSearchTest extends FeesTestSupport {
 	@Test
 	void searchesAreRateLimitedPerPersonAndFailClosed() throws Exception {
 		Fx f = fees("fss-rate");
-		student(f, "Abel");
+		named(f, "Abel");
 		Persona bursar = bursar(f, "fss-rate-bursar");
 		Persona second = bursar(f, "fss-rate-second");
 		for (int i = 0; i < 120; i++) {
