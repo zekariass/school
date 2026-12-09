@@ -66,6 +66,8 @@ insert into notification_types (code, category, default_channels, can_be_urgent,
   -- t2 timetable (M37a): generic texts, the school's name only: never a subject, a class, a child, the substitute or why
   -- t1 grading (M18a): generic text, the school's name only: never a subject, a title, a mark or a child
   ('RESULTS_PUBLISHED',       'LEARNING',  '{IN_APP,PUSH}', false, true,  'New results of a class were published (to the students and their guardians; the school''s name only, never a mark or a subject)', false, false),
+  -- t1 quizzes: generic text, the school's name only: never a title, a subject or a child; never for an exam sitting
+  ('QUIZ_GIVEN',              'LEARNING',  '{IN_APP,PUSH}', false, true,  'A quiz was opened to a class (to its students; the school''s name only, never the title)', true, false),
   -- t1 marklists (M40): generic text, the school's name and the subject and date only: never a mark, a rank or a reason
   ('RESULT_AMENDED',          'LEARNING',  '{IN_APP,PUSH}', false, true,  'A published result was changed (to the student and their guardians; the subject and the date, never the old or new mark, a rank or the reason)', false, false),
   ('TIMETABLE_PUBLISHED',     'SCHOOL',    '{IN_APP,PUSH}', false, true,  'A new timetable was published (to the teachers who have lessons in it; the school''s name only)', true, false),

@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import com.nemaz.school.grading.QuizOpened;
 import com.nemaz.school.audit.AuditEntry;
 import com.nemaz.school.audit.AuditLog;
 import com.nemaz.school.audit.AuditOutcome;
@@ -47,6 +48,7 @@ import com.nemaz.school.grading.application.QuizModels.QuizUpdateRequest;
 import com.nemaz.school.grading.application.QuizModels.ScoringPolicy;
 import com.nemaz.school.grading.application.QuizRows.QuizRow;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -83,12 +85,14 @@ public class QuizAuthoringService {
 
 	private final ExamAccess exams;
 
+	private final ApplicationEventPublisher events;
+
 	private final Clock clock;
 
 	private final SecureRandom random = new SecureRandom();
 
 	QuizAuthoringService(JdbcClient jdbc, AuditLog audit, GradingAccess access, AssessmentService assessments, QuizLocator locator, QuizRows rows,
-			QuizKeyedQueries keyed, QuizAttemptFinalizer finalizer, CurriculumTagging tagging, ExamAccess exams, Clock clock) {
+			QuizKeyedQueries keyed, QuizAttemptFinalizer finalizer, CurriculumTagging tagging, ExamAccess exams, ApplicationEventPublisher events, Clock clock) {
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.access = access;
@@ -99,6 +103,7 @@ public class QuizAuthoringService {
 		this.finalizer = finalizer;
 		this.tagging = tagging;
 		this.exams = exams;
+		this.events = events;
 		this.clock = clock;
 	}
 
@@ -350,6 +355,8 @@ public class QuizAuthoringService {
 	public QuizDetail open(CurrentUser user, UUID schoolId, UUID classId, UUID quizId) {
 		Located l = this.locator.write(user, schoolId, classId, quizId);
 		publish(l);
+		// only here, never in publish(): an exam sitting is not announced
+		this.events.publishEvent(new QuizOpened(schoolId, classId, quizId));
 		return detail(this.locator.find(l.rights(), quizId, false));
 	}
 

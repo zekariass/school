@@ -43,6 +43,8 @@ const FEE_RECEIPT = new RegExp(`^/fees/receipts/(${UUID})$`);
 const FEE_CREDIT = new RegExp(`^/fees/credits/(${UUID})$`);
 /** Published results (RESULTS_PUBLISHED, RESULT_AMENDED): the path names nobody; `data.schoolId` names the school. */
 const GRADES = '/grades';
+/** A quiz was opened to a class (QUIZ_GIVEN): the path names nobody; `data.schoolId` names the school. */
+const QUIZZES = '/quizzes';
 /** A report card or transcript was issued (SCHOOL_DOCUMENT_ISSUED): the path names nobody; `data.schoolId` names the school. */
 const DOCUMENTS = '/documents';
 /** An announcement (ANNOUNCEMENT_PUBLISHED, ACK_REQUESTED, _UPDATED, _REMINDER, _WITHDRAWN, _PUBLISH_BLOCKED): `/announcements/{id}`. */
@@ -102,6 +104,11 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
   if (trimmed === GRADES) {
     if (!homeRoute) return null;
     return `/grading/results${queryOf([['schoolId', idFrom(data, 'schoolId')]])}`;
+  }
+  if (trimmed === QUIZZES) {
+    // Only students are told; anybody else (a shared phone, another role) lands on their home.
+    if (!homeRoute?.startsWith('/(student)/')) return homeRoute;
+    return `/quizzes/mine${queryOf([['schoolId', idFrom(data, 'schoolId')]])}`;
   }
   if (trimmed === DOCUMENTS) {
     if (!homeRoute) return null;

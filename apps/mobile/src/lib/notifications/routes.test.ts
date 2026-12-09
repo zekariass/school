@@ -57,6 +57,19 @@ describe('routeForPath', () => {
       expect(routeForPath(`/portfolio/items/${itemId}`, HOME, { schoolId, title: 'My secret drawing', body: 'x' })).toBe(`/portfolio/item/${itemId}?schoolId=${schoolId}`);
     });
   });
+  describe('a quiz that was given', () => {
+    const schoolId = '0198c2f0-1111-7000-8000-000000000001';
+    it("opens a student's quizzes, in the school the notification names", () => {
+      expect(routeForPath('/quizzes', '/(student)/home')).toBe('/quizzes/mine');
+      expect(routeForPath('/quizzes', '/(student)/home', { schoolId })).toBe(`/quizzes/mine?schoolId=${schoolId}`);
+      expect(routeForPath('/quizzes', '/(student)/home', { schoolId: '../x' })).toBe('/quizzes/mine');
+    });
+    it('leaves anybody else at home', () => {
+      expect(routeForPath('/quizzes', '/(guardian)/home', { schoolId })).toBe('/(guardian)/home');
+      expect(routeForPath('/quizzes', null)).toBeNull();
+    });
+  });
+
   describe('the published results', () => {
     const schoolId = '0192f8a0-1111-7000-8000-000000000001';
     it('opens the results screen for a signed-in role, with the school when the push names it', () => {
