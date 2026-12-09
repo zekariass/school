@@ -204,6 +204,11 @@ describe("a student's assignment", () => {
     expect(html).toContain("Your work");
   });
 
+  it("says that the late-work line is about late work, not about this student's work", () => {
+    expect(view(assignment(), [])).toContain("Late work: Accepted, marked late");
+    expect(view(assignment({ allowLate: false }), [])).toContain("Late work: Not accepted");
+  });
+
   it("offers no hand-in when the API does not", () => {
     const html = view(assignment({ capabilities: { canSubmit: false } }), []);
     expect(html).not.toContain('data-testid="assignment-handin"');
