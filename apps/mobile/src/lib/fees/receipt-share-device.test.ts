@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ANDROID_GRACE_MS, deviceReceiptShareDeps, purgeSharedReceipts } from './receipt-share-device';
+import { ANDROID_GRACE_MS } from '@/lib/media/share-cache';
+
+import { deviceReceiptShareDeps, purgeSharedReceipts } from './receipt-share-device';
 
 /** The cache folder as a set of file uris; the native modules are replaced, so only the clean-up rules are under test. */
 const disk = vi.hoisted(() => new Set<string>());

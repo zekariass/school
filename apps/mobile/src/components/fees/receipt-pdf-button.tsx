@@ -1,11 +1,10 @@
 import { useMutation } from '@tanstack/react-query';
-import { useEffect } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ProblemBanner } from '@/components/problem-banner';
 import { shareReceipt } from '@/lib/fees/receipt-share';
-import { deviceReceiptShareDeps, purgeSharedReceipts } from '@/lib/fees/receipt-share-device';
+import { deviceReceiptShareDeps } from '@/lib/fees/receipt-share-device';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Button, Text } from '../ui';
@@ -18,9 +17,6 @@ export function ReceiptPdfButton({ receiptId, number }: { receiptId: string; num
     mutationFn: () => shareReceipt(receiptId, number, deviceReceiptShareDeps(t('mobile.fees.pdf.shareTitle'))),
     gcTime: 0,
   });
-
-  // Leftovers of an app that was closed while the share sheet was open.
-  useEffect(() => purgeSharedReceipts(), []);
 
   return (
     <View style={{ gap: spacing[2] }}>

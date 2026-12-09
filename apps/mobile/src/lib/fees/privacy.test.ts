@@ -34,10 +34,12 @@ describe('fees privacy and money rules', () => {
 
   it('writes a file only for the share sheet: in the cache folder, deleted afterwards', () => {
     const device = code(join(SRC, 'lib', 'fees', 'receipt-share-device.ts'));
-    expect(device).toMatch(/new Directory\(Paths\.cache, FOLDER\)/);
+    expect(device).toMatch(/createShareCache\('receipts-share'\)/);
+    expect(device).toMatch(/cache\.dispose\(uri\)/);
     expect(device).not.toMatch(/Paths\.document|@\/lib\/storage|async-storage|expo-sqlite|expo-secure-store|MediaLibrary/i);
-    expect(device).toMatch(/file\.delete\(\)/);
-    expect(device).toMatch(/directory\.delete\(\)/);
+    const cache = code(join(SRC, 'lib', 'media', 'share-cache.ts'));
+    expect(cache).toMatch(/new Directory\(Paths\.cache, folderName\)/);
+    expect(cache).not.toMatch(/Paths\.document|documentDirectory|Paths\.bundle/);
     const users = files.filter((file) => /deviceReceiptShareDeps\(/.test(code(file)) && rel(file) !== SHARE_DEVICE);
     expect(users.map(rel)).toEqual(['/components/fees/receipt-pdf-button.tsx']);
     // Leftovers go at sign-out and when the session ends (clearFeesMemory), and at app start.

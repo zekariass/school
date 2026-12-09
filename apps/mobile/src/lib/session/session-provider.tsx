@@ -16,6 +16,7 @@ import { clearFeesMemory } from '@/lib/fees/runtime';
 import { clearMessagingMemory } from '@/lib/messaging/runtime';
 import { clearModerationMemory } from '@/lib/moderation/memory';
 import { clearQueryCache } from '@/lib/query/query-client';
+import { purgeSharedFiles } from '@/lib/reportcards/share-device';
 import { kv, saveQuietly } from '@/lib/storage';
 import { wipeOfflineData } from '@/lib/sync/runtime';
 
@@ -178,6 +179,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         clearMessagingMemory();
         clearAssignmentsMemory(queryClient);
         clearFeesMemory(queryClient);
+        purgeSharedFiles();
         clearAttendanceQrMemory();
         clearModerationMemory(queryClient);
         void clearQueryCache();
@@ -243,6 +245,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     clearMessagingMemory();
     clearAssignmentsMemory(queryClient);
     clearFeesMemory(queryClient);
+    purgeSharedFiles();
     clearAttendanceQrMemory();
     clearModerationMemory(queryClient);
     await Promise.allSettled([clearTokens(), clearQueryCache(), wipeOfflineData()]);

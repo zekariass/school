@@ -8,7 +8,7 @@
  * 4. the temporary file is disposed of whatever happened, including a failed download or a failed share.
  *
  * Neither the link nor the file is kept: the link is never put in a query, a state, a log or a route, and the file is gone once
- * the sheet is closed (a leftover of a killed app is removed the next time the documents screen opens).
+ * the sheet is closed (a leftover of a killed app is removed at the next start, at sign-out or when the session ends).
  */
 
 export interface ShareDeps {
