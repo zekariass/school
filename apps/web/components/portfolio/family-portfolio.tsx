@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { lazy, Suspense, useState } from "react";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { errorMessage } from "@/lib/console/errors";
+import { childShortName } from "@/lib/family/names";
 import { familyKeys, fetchMyChildren } from "@/lib/family/queries";
 import { itemPath } from "@/lib/portfolio/paths";
 import { fetchFamilyPortfolio, pfk } from "@/lib/portfolio/queries";
@@ -45,7 +46,7 @@ export function FamilyPortfolio({ initialStudentId }: { initialStudentId?: strin
           </Chip>
           {kids.map((child) => (
             <Chip key={child.studentId} active={selected === child.studentId} onClick={() => setPicked(child.studentId)} testId={`portfolio-filter-${child.studentId}`}>
-              {child.givenName || child.displayName}
+              {childShortName(child, kids)}
             </Chip>
           ))}
         </div>
