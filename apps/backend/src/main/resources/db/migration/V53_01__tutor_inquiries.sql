@@ -222,11 +222,12 @@ create index ix_tutor_inquiry_closed on tutor_inquiries (closed_at) where closed
 create index ix_tutor_inquiry_notice_version on tutor_inquiries (family_notice_version_id);
 create index ix_tutor_inquiry_closed_by on tutor_inquiries (closed_by) where closed_by is not null;
 
-create table tutor_inquiry_notices (             -- a message that looked like contact details or a payment request (kinds only)
+create table tutor_inquiry_notices (             -- a message that looked like contact details, a messenger or a payment request (kinds only)
   message_id    uuid primary key references messages on delete cascade,
   inquiry_id    uuid not null references tutor_inquiries on delete cascade,
   sender_role   text not null check (sender_role in ('TUTOR', 'INQUIRER')),
-  kinds         text[] not null check (cardinality(kinds) between 1 and 4 and kinds <@ array['PHONE', 'EMAIL', 'LINK', 'PAYMENT']::text[]),
+  kinds         text[] not null check (cardinality(kinds) between 1 and 5
+                                       and kinds <@ array['PHONE', 'EMAIL', 'LINK', 'CONTACT', 'PAYMENT']::text[]),
   created_at    timestamptz not null default now()
 );
 create index ix_tutor_inquiry_notices_inquiry on tutor_inquiry_notices (inquiry_id, created_at);
