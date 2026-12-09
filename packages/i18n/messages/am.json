@@ -4711,6 +4711,7 @@
       "cameraUnavailable": "ካሜራው በዚህ መሣሪያ ላይ አይገኝም።"
     },
     "upload": {
+      "wait": "ፋይሉ ተሰቅሎ እስኪያልቅ ይጠብቁ፣ ከዚያ እንደገና ይላኩ።",
       "accept": "{types}፣ እስከ {size} ሜባ።",
       "preparing": "በማዘጋጀት ላይ…",
       "uploading": "በመጫን ላይ… {percent}%",
