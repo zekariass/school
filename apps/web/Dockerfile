@@ -26,6 +26,14 @@ COPY --from=prune /repo/out/package-lock.json ./package-lock.json
 RUN npm ci --no-audit --no-fund
 
 # 2. Copy the pruned sources and build.
+# NEXT_PUBLIC_* values are fixed into the browser code and the Content-Security-Policy at BUILD time: setting them when the
+# container starts changes nothing. images.yml passes them (docs/ops/Runbook.md section 9.1); empty keeps the local defaults.
+#   NEXT_PUBLIC_REALTIME_URL  wss://<api host>/ws  (live notifications and messages; without it the browser tries ws://localhost:8180)
+#   NEXT_PUBLIC_UPLOAD_MODE   direct (default) or proxy
+ARG NEXT_PUBLIC_REALTIME_URL=""
+ARG NEXT_PUBLIC_UPLOAD_MODE=""
+ENV NEXT_PUBLIC_REALTIME_URL=${NEXT_PUBLIC_REALTIME_URL} \
+    NEXT_PUBLIC_UPLOAD_MODE=${NEXT_PUBLIC_UPLOAD_MODE}
 COPY --from=prune /repo/out/full/ ./
 RUN mkdir -p apps/web/public \
     && npx turbo run build --filter=school-web
