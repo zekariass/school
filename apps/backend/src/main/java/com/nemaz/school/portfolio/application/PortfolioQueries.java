@@ -337,6 +337,11 @@ public class PortfolioQueries {
 
 	/** Who may open a student's portfolio: the student, their own guardians, their teachers, class managers, oversight holders. */
 	boolean mayOpenPortfolioOf(CurrentUser user, UUID schoolId, UUID studentId) {
+		// A student of another school is "not found" here for everybody, including a teacher who teaches that student at the other
+		// school and a holder of school.portfolios.review: the answer must not tell a stranger's id from an unknown one.
+		if (!isStudentOfSchool(schoolId, studentId)) {
+			return false;
+		}
 		if (user.userId().equals(studentId)) {
 			return this.access.people().isActiveStudent(schoolId, studentId);
 		}
@@ -354,6 +359,15 @@ public class PortfolioQueries {
 			.getOrDefault(studentId, List.of())
 			.stream()
 			.anyMatch((c) -> this.access.classes().canManage(user, c.classId()));
+	}
+
+	/** The student has (or had) a place in this school, in any status. */
+	private boolean isStudentOfSchool(UUID schoolId, UUID studentId) {
+		return this.jdbc.sql("select exists (select 1 from school_students where school_id = :s and student_id = :st)")
+			.param("s", schoolId)
+			.param("st", studentId)
+			.query(Boolean.class)
+			.single();
 	}
 
 	/** Newest first by id (UUIDv7 ids are creation order), keyset paged. */

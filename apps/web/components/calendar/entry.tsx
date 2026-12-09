@@ -138,16 +138,20 @@ export function EntryButton({
   onOpen,
   compact = false,
   tabIndex,
+  schoolName,
 }: {
   entry: DayEntry;
   viewerZone: string | null;
   onOpen: (item: CalendarItem) => void;
   compact?: boolean;
   tabIndex?: number;
+  /** The school of the item, shown only where one list holds the events of several schools. */
+  schoolName?: string;
 }) {
   const t = useTranslations("family.calendar");
   const text = useEntryText();
-  const label = useEntryLabel();
+  const baseLabel = useEntryLabel();
+  const label = (e: DayEntry) => (schoolName ? `${baseLabel(e)}, ${schoolName}` : baseLabel(e));
   const when = useWhen();
   const { item } = entry;
   const cancelled = isCancelled(item);
@@ -196,6 +200,7 @@ export function EntryButton({
           <ItemIcon item={item} className={cn("shrink-0", compact ? "size-3" : "size-4")} />
           {time ? <span className="shrink-0 font-semibold tabular-nums">{time}</span> : null}
           <span className={cn("min-w-0 flex-1 truncate font-medium", cancelled && "line-through")}>{text(item)}</span>
+          {schoolName && !compact ? <span className="max-w-[40%] shrink-0 truncate text-xs text-muted-foreground" data-testid="entry-school">{schoolName}</span> : null}
           {marks}
           {cancelled && !compact ? <span className="shrink-0 rounded-full bg-destructive/15 px-2 py-0.5 text-xs font-bold text-destructive">{t("cancelled")}</span> : null}
         </>

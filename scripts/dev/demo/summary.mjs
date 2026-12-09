@@ -5,7 +5,8 @@ const pad = (s, n) => String(s).padEnd(n);
 
 export function printSummary(ctx, ms) {
   const { out } = ctx;
-  console.log(`\nDemo school "${SCHOOL.name}" (${ctx.sid}) ${out.created ? 'created' : 'already existed; missing parts were added'} in ${(ms / 1000).toFixed(0)} s.`);
+  if (ctx.sid) console.log(`\nDemo school "${SCHOOL.name}" (${ctx.sid}) ${out.created ? 'created' : 'already existed; missing parts were added'} in ${(ms / 1000).toFixed(0)} s.`);
+  if (ctx.second?.sid) console.log(`Second school "${ctx.second.school.name}" (${ctx.second.sid}): /en/s/${ctx.second.school.slug}.`);
   console.log(`Web: /en/s/${SCHOOL.slug} (school), /en/family (guardians), /en/platform (platform console).`);
   console.log('\nSign-in: enter the phone number; the one-time code is printed in the API log as a "console SMS" line (no SMS is sent).');
   const rows = out.logins.filter((r, i, a) => a.findIndex((x) => x.phone === r.phone) === i);

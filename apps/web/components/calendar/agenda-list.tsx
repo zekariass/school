@@ -23,6 +23,7 @@ export function AgendaList({
   showEmpty = false,
   onAdd,
   headingLevel = 3,
+  schoolNames,
   className,
 }: {
   days: readonly string[];
@@ -35,6 +36,8 @@ export function AgendaList({
   /** When the caller may create events, each day gets an "add" button. */
   onAdd?: (iso: string) => void;
   headingLevel?: 2 | 3;
+  /** School names by id, given only when the list mixes the events of several schools (each entry then says which school). */
+  schoolNames?: ReadonlyMap<string, string>;
   className?: string;
 }) {
   const t = useTranslations("family.calendar");
@@ -73,7 +76,7 @@ export function AgendaList({
                 <ul className="flex flex-col gap-1.5">
                   {entries.map((entry) => (
                     <li key={`${entry.item.id}:${entry.day}`}>
-                      <EntryButton entry={entry} viewerZone={viewerZone} onOpen={onOpenItem} />
+                      <EntryButton entry={entry} viewerZone={viewerZone} onOpen={onOpenItem} schoolName={entry.item.schoolId ? schoolNames?.get(entry.item.schoolId) : undefined} />
                     </li>
                   ))}
                 </ul>

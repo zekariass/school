@@ -27,6 +27,14 @@ export function hasConsoleAccess(me: GrantsLike): boolean {
 /** Membership types that get a web workspace; students use the mobile app. */
 const WORKSPACE_MEMBERSHIPS = new Set(["TEACHER", "STAFF"]);
 
+/**
+ * True for a membership that may open the school workspace (`/s/{slug}`). A guardian or a student of a school has no workspace
+ * there: a person who teaches at one school and is a parent at another gets the second school's family pages, not its workspace.
+ */
+export function isWorkspaceMembership(type: string): boolean {
+  return WORKSPACE_MEMBERSHIPS.has(type);
+}
+
 /** The distinct schools the user holds a SCHOOL or CAMPUS role or a teacher/staff membership at, by name. */
 export function schoolChoices(me: GrantsLike): SchoolChoice[] {
   const bySlug = new Map<string, SchoolChoice>();
@@ -36,7 +44,7 @@ export function schoolChoices(me: GrantsLike): SchoolChoice[] {
     }
   }
   for (const m of me.memberships ?? []) {
-    if (WORKSPACE_MEMBERSHIPS.has(m.type) && m.schoolSlug && !bySlug.has(m.schoolSlug)) {
+    if (isWorkspaceMembership(m.type) && m.schoolSlug && !bySlug.has(m.schoolSlug)) {
       bySlug.set(m.schoolSlug, { slug: m.schoolSlug, name: m.schoolName || m.schoolSlug });
     }
   }
