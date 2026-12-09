@@ -1,11 +1,14 @@
 package com.nemaz.school.grading.application;
 
+import java.sql.Timestamp;
+import java.time.Clock;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
 import com.nemaz.school.grading.GradesPublished;
+import com.nemaz.school.grading.QuizOpened;
 import com.nemaz.school.grading.ResultAmended;
 import com.nemaz.school.notifications.NotificationRequest;
 import com.nemaz.school.notifications.NotificationService;
@@ -17,7 +20,7 @@ import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
 /**
- * The event grading reacts to: results were released. The notification is <b>generic</b>: the school's name only, never a mark,
+ * What grading tells people about. When results are released: The notification is <b>generic</b>: the school's name only, never a mark,
  * a title, a subject or a child. It goes, once per publication ({@code alreadyNotified}: delivery is at least once), to the
  * students who have a published result in it and to their guardians (ACTIVE link, not custody-restricted, allowing notifications
  * and academics), unless the school turned {@code grading.notify_on_publish} off. What is true is re-read when the handler runs.
@@ -31,16 +34,21 @@ class GradingNotifications {
 
 	static final String AMENDED = "RESULT_AMENDED";
 
+	static final String QUIZ_GIVEN = "QUIZ_GIVEN";
+
 	private final NotificationService notifications;
 
 	private final JdbcClient jdbc;
 
 	private final SettingsService settings;
 
-	GradingNotifications(NotificationService notifications, JdbcClient jdbc, SettingsService settings) {
+	private final Clock clock;
+
+	GradingNotifications(NotificationService notifications, JdbcClient jdbc, SettingsService settings, Clock clock) {
 		this.notifications = notifications;
 		this.jdbc = jdbc;
 		this.settings = settings;
+		this.clock = clock;
 	}
 
 	@ApplicationModuleListener
@@ -121,6 +129,44 @@ class GradingNotifications {
 			.path("/grades")
 			.school(event.schoolId())
 			.source("grading_amendment", event.eventId())
+			.build());
+	}
+
+	/**
+	 * A quiz was opened to a class: the students who may take it (ACTIVE in the class and the school) are told, once per quiz, with the
+	 * school's name only. Guardians are not told: they see a quiz only once its marks are published (M18b), which
+	 * {@code RESULTS_PUBLISHED} tells. Never for a quiz that has an exam sitting, and not for one already over.
+	 */
+	@ApplicationModuleListener
+	void on(QuizOpened event) {
+		List<UUID> students = this.jdbc.sql("""
+				select cs.student_id from quizzes q
+				join assessments a on a.quiz_id = q.id and a.school_id = q.school_id
+				join class_students cs on cs.class_id = a.class_id and cs.status = 'ACTIVE'
+				join school_students ss on ss.student_id = cs.student_id and ss.school_id = q.school_id and ss.status = 'ACTIVE'
+				where q.id = :quiz and q.school_id = :school and q.status = 'PUBLISHED' and q.closed_at is null
+				  and (q.closes_at is null or q.closes_at > :now)
+				  and not exists (select 1 from exam_sittings es where es.quiz_id = q.id and es.status = 'SCHEDULED')""")
+			.param("quiz", event.quizId())
+			.param("school", event.schoolId())
+			.param("now", Timestamp.from(this.clock.instant()))
+			.query(UUID.class)
+			.list();
+		Set<UUID> fresh = new LinkedHashSet<>();
+		for (UUID student : students) {
+			if (!this.notifications.alreadyNotified(student, QUIZ_GIVEN, "quiz", event.quizId())) {
+				fresh.add(student);
+			}
+		}
+		if (fresh.isEmpty()) {
+			return;
+		}
+		String school = this.jdbc.sql("select name from schools where id = :id").param("id", event.schoolId()).query(String.class).single();
+		this.notifications.notify(NotificationRequest.to(QUIZ_GIVEN, fresh)
+			.args(school)
+			.path("/quizzes")
+			.school(event.schoolId())
+			.source("quiz", event.quizId())
 			.build());
 	}
 

@@ -14,6 +14,7 @@ describe('saving a running exam with a growing sequence', () => {
     const statuses: SaveStatus[] = [];
     const closed = vi.fn();
     const device = vi.fn();
+    const changed = vi.fn();
     const saved = vi.fn();
     const autosave = new SequencedAutosave({
       lastSequence,
@@ -30,15 +31,30 @@ describe('saving a running exam with a growing sequence', () => {
       onSaved: saved,
       onClosed: closed,
       onDeviceChanged: device,
+      onAttemptChanged: changed,
       read: async (ids) => new Map(ids.map((id) => [id, undefined])),
       onChecked: () => undefined,
     });
     // As on the screen: a question's page was read before anything could be typed.
     autosave.noteRead(['q1', 'q2'], []);
-    return { autosave, sent, statuses, closed, device, saved };
+    return { autosave, sent, statuses, closed, device, changed, saved };
   }
 
   const ok = (request: SequencedRequest): ExamSaved => ({ saved: request.answers.length, replayed: false, lastSequence: request.sequence, serverTime: '2026-03-01T08:00:00Z' });
+
+  it('ends for good when the attempt is no longer the one of this screen: nothing more is sent', async () => {
+    const { autosave, sent, closed, changed } = setup([() => ({ kind: 'changed' })]);
+    autosave.set(entry('q1', 'a'));
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
+    autosave.set(entry('q2', 'b'));
+    expect(await autosave.flush({ now: true })).toBe(false);
+    await vi.advanceTimersByTimeAsync(RETRY_MAX_MS);
+    expect(sent).toHaveLength(1);
+    expect(changed).toHaveBeenCalledOnce();
+    expect(closed).not.toHaveBeenCalled();
+    expect(autosave.isClosed()).toBe(true);
+    expect(autosave.unsaved()).toBe(false);
+  });
 
   it('starts above the sequence the API already applied and counts up with every request', async () => {
     const { autosave, sent } = setup([], 4);
@@ -263,6 +279,7 @@ function phone(send: (request: SequencedRequest) => Promise<ExamSaved>, read: Re
     onSaved: () => undefined,
     onClosed: () => undefined,
     onDeviceChanged: () => undefined,
+    onAttemptChanged: () => undefined,
     read,
     onChecked: checked,
     ...(timeLeftMs ? { timeLeftMs } : {}),
@@ -533,6 +550,7 @@ describe('a retry pending when the time ends', () => {
       onSaved: () => undefined,
       onClosed: () => undefined,
       onDeviceChanged: () => undefined,
+      onAttemptChanged: () => undefined,
       read: async (ids) => server.read(...ids),
       onChecked: () => undefined,
       timeLeftMs: () => Math.max(0, deadline - Date.now()),

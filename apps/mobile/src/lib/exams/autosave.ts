@@ -21,7 +21,8 @@ import type { ExamSaved } from './types';
  *   know it, so a retry is cut to go out a margin before the deadline, and a request without an answer is given up in time for
  *   that;
  * - the attempt being over ends the saving; another device holding the attempt stops it until this device takes it back, and
- *   then only answers the school's side has not changed meanwhile are sent.
+ *   then only answers the school's side has not changed meanwhile are sent; an attempt that is no longer this screen's
+ *   (`exam.attempt_changed`) ends the saving for good.
  */
 export type SaveStatus = 'idle' | 'pending' | 'saving' | 'saved' | 'retrying' | 'failed' | 'closed' | 'device';
 
@@ -30,6 +31,8 @@ export type SaveFailure =
   /** `unavailable`: the exam is no longer there for this student (404), which is not the same as time being over. */
   | { kind: 'closed'; unavailable?: boolean }
   | { kind: 'device' }
+  /** The attempt is no longer this screen's (`exam.attempt_changed`): nothing more is sent. */
+  | { kind: 'changed' }
   | { kind: 'rejected'; message: string };
 
 export interface SequencedRequest {
@@ -44,6 +47,7 @@ export interface AutosaveDeps {
   onSaved: (saved: ExamSaved) => void;
   onClosed: (unavailable: boolean) => void;
   onDeviceChanged: () => void;
+  onAttemptChanged: () => void;
   /** What the school holds now for these questions (and any others read with them); an absent answer is "none". */
   read: (questionIds: string[]) => Promise<ReadonlyMap<string, QuizAnswer | undefined>>;
   /**
@@ -365,7 +369,11 @@ export class SequencedAutosave {
     } catch (error) {
       if (this.closed) return false;
       const failure: SaveFailure = error === TOO_LONG ? { kind: 'retry' } : this.deps.classify(error);
-      if (failure.kind === 'closed') {
+      if (failure.kind === 'changed') {
+        this.discard();
+        this.deps.onStatus('closed');
+        this.deps.onAttemptChanged();
+      } else if (failure.kind === 'closed') {
         this.discard();
         this.deps.onStatus('closed');
         this.deps.onClosed(failure.unavailable === true);

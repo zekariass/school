@@ -51,9 +51,10 @@ export function ExamScreen({ schoolId, sittingId }: { schoolId: string; sittingI
 
   const ended = useCallback(
     (end: ExamEnd) => {
-      // The attempt is over: this phone has no more use for the device key (an exam that is only unavailable to us keeps it).
+      // The attempt is over: this phone has no more use for the device key (an exam that is only unavailable to us, or
+      // whose attempt is not this screen's, keeps it).
       // The paper leaves memory with the phase.
-      if (userId && end.reason !== 'unavailable') void deviceKeys.discard(userId, sittingId).catch(() => undefined);
+      if (userId && end.reason !== 'unavailable' && end.reason !== 'changed') void deviceKeys.discard(userId, sittingId).catch(() => undefined);
       setPhase({ kind: 'ended', end });
       refreshLists();
     },
@@ -94,7 +95,7 @@ export function ExamScreen({ schoolId, sittingId }: { schoolId: string; sittingI
           title={t(text.title)}
           body={card?.title ?? ''}>
           {text.body ? <Text style={{ textAlign: 'center' }}>{t(text.body)}</Text> : null}
-          {phase.end.reason === 'unavailable' ? null : (
+          {phase.end.reason === 'unavailable' || phase.end.reason === 'changed' ? null : (
             <Text tone="muted" style={{ textAlign: 'center' }}>
               {t('family.quizzes.attempt.marksLater')}
             </Text>
