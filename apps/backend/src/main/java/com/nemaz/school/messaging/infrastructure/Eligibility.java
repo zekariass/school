@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.nemaz.school.identity.AdultConfirmation;
 import com.nemaz.school.messaging.infrastructure.MessagingSettings.SchoolPolicy;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -149,10 +150,18 @@ public class Eligibility {
 
 	private final Clock clock;
 
-	Eligibility(JdbcClient jdbc, MessagingSettings settings, Clock clock) {
+	private final AdultConfirmation adults;
+
+	Eligibility(JdbcClient jdbc, MessagingSettings settings, Clock clock, AdultConfirmation adults) {
 		this.jdbc = jdbc;
 		this.settings = settings;
 		this.clock = clock;
+		this.adults = adults;
+	}
+
+	/** The guardian relationships that confirm an adult now (the {@code :el_relationships} parameter of the tutor member rule). */
+	public String[] adultRelationships() {
+		return this.adults.adultRelationships().toArray(String[]::new);
 	}
 
 	/** The member predicate for the member alias {@code alias} (needs {@code c}, {@code sp} and {@code :el_today}). */
@@ -253,7 +262,8 @@ public class Eligibility {
 				             and (%1$s.acting_as <> 'INQUIRER' or (tu.adult_confirmed_at is not null
 				                  and ((tu.phone_verified_at is not null and tu.date_of_birth is not null)
 				                       or exists (select 1 from student_guardians tg where tg.guardian_id = tu.id and tg.status = 'ACTIVE'
-				                                  and not tg.custody_restricted)))))
+				                                  and not tg.custody_restricted
+				                                  and tg.relationship_type = any(cast(:el_relationships as text[])))))))
 				 and (%1$s.acting_as <> 'TUTOR' or exists (select 1 from tutor_profiles tp where tp.user_id = %1$s.user_id)))"""
 			.formatted(alias);
 	}
@@ -267,6 +277,7 @@ public class Eligibility {
 			.param("c", conversationId)
 			.param("u", userId)
 			.param("el_today", LocalDate.ofInstant(this.clock.instant(), ZoneOffset.UTC))
+			.param("el_relationships", adultRelationships())
 			.query(Boolean.class)
 			.single();
 	}
@@ -278,6 +289,7 @@ public class Eligibility {
 				where c.id = :c and c.conversation_type = 'TUTOR_INQUIRY' and %s""".formatted(tutorInquiryMember("m")))
 			.param("c", conversationId)
 			.param("el_today", LocalDate.ofInstant(this.clock.instant(), ZoneOffset.UTC))
+			.param("el_relationships", adultRelationships())
 			.query(UUID.class)
 			.list();
 	}

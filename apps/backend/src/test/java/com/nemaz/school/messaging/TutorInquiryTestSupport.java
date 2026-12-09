@@ -32,7 +32,8 @@ public abstract class TutorInquiryTestSupport extends MessagingTestSupport {
 
 	static final List<String> SETTINGS = List.of("tutor_inquiry.daily_new_per_user", "tutor_inquiry.live_per_tutor_and_user",
 			"tutor_inquiry.weekly_new_people_per_tutor", "tutor_inquiry.first_message_max_chars", "tutor_inquiry.auto_close_days",
-			"tutor_inquiry.flag.minor_first_replies_per_week", "tutor_inquiry.flag.contact_notices_per_week");
+			"tutor_inquiry.flag.minor_first_replies_per_week", "tutor_inquiry.flag.contact_notices_per_week",
+			"tutor_inquiry.adult_relationships");
 
 	@Autowired
 	protected PlatformNotices notices;

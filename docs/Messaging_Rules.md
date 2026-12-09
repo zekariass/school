@@ -362,7 +362,9 @@ tutor directory is not a people search: it lists tutors, never students or famil
 11. **(added by the implementer, M27a)** Where R14 is silent the most restrictive choice was taken:
     a. `users.adult_confirmed_at` is derived by the database and **cleared at once** when its basis goes (a revoked or restricted
        guardian link that was the only basis, a date of birth under 18, a student profile); the check needs the column and the live
-       floor (an ACTIVE plain account that never was a student, no known minor).
+       floor (an ACTIVE plain account that never was a student, no known minor) and the basis read again. A guardian link counts only
+       for a relationship that implies an adult (`tutor_inquiry.adult_relationships`: mother, father, legal guardian by default,
+       grandparent at most; never a sibling, an aunt or uncle, or another relative).
     b. An account with a tutor profile **never starts** an inquiry, not even as a parent with another tutor. A child account meets the
        directory's 404 on every tutor inquiry endpoint.
     c. A family contacts only tutors of its own country (the directory's rule), and only tutors who accepted the tutor terms in force.

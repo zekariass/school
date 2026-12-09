@@ -382,6 +382,10 @@ from (values
   ('tutor_inquiry.flag.minor_first_replies_per_week', 'messaging',
    '{"type": "integer", "minimum": 1, "maximum": 500}', '15',
    'A tutor who sends first replies to this many parents of children within 7 days is flagged to the platform moderation queue (the safety floor allows at most 20)'),
+  ('tutor_inquiry.adult_relationships', 'messaging',
+   '{"type": "array", "minItems": 1, "maxItems": 7, "items": {"type": "string", "enum": ["MOTHER", "FATHER", "GRANDPARENT", "SIBLING", "AUNT_UNCLE", "LEGAL_GUARDIAN", "OTHER"]}}',
+   '["MOTHER", "FATHER", "LEGAL_GUARDIAN"]',
+   'The guardian relationships that confirm an adult for the tutor directory and inquiries (a school verified the link); the safety floor allows only MOTHER, FATHER, LEGAL_GUARDIAN and GRANDPARENT, never a sibling or other relative who may be a minor'),
   ('tutor_inquiry.flag.contact_notices_per_week', 'messaging',
    '{"type": "integer", "minimum": 1, "maximum": 100}', '3',
    'A tutor whose messages to parents of children look like contact details or an off-platform payment request in this many inquiries within 7 days is flagged to the platform moderation queue (the safety floor allows at most 5)')

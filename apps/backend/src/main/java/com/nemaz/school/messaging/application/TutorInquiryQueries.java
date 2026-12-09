@@ -68,10 +68,13 @@ public class TutorInquiryQueries {
 
 	private final MessagingPolicy policy;
 
+	private final Eligibility eligibility;
+
 	private final Clock clock;
 
 	TutorInquiryQueries(JdbcClient jdbc, TutorContacts tutors, PlatformNotices notices, TutorInquirySettings settings, MessageSource messages,
-			MessagingPolicy policy, Clock clock) {
+			MessagingPolicy policy, Eligibility eligibility, Clock clock) {
+		this.eligibility = eligibility;
 		this.jdbc = jdbc;
 		this.tutors = tutors;
 		this.notices = notices;
@@ -186,6 +189,7 @@ public class TutorInquiryQueries {
 			.param("cursor_id", cursorId)
 			.param("n", size + 1)
 			.param("el_today", LocalDate.ofInstant(this.clock.instant(), ZoneOffset.UTC))
+			.param("el_relationships", this.eligibility.adultRelationships())
 			.query((rs, i) -> summaryRow(rs))
 			.list();
 		boolean more = rows.size() > size;

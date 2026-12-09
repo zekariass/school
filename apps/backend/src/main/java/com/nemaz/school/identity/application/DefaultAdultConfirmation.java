@@ -3,11 +3,16 @@ package com.nemaz.school.identity.application;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 
 import com.nemaz.school.identity.AdultConfirmation;
+import com.nemaz.school.tenancy.ConfigurationChanged;
+import com.nemaz.school.tenancy.SettingScope;
+import com.nemaz.school.tenancy.SettingsService;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,11 +25,34 @@ class DefaultAdultConfirmation implements AdultConfirmation {
 
 	private final JdbcClient jdbc;
 
+	private static final List<String> DEFAULT_RELATIONSHIPS = List.of("MOTHER", "FATHER", "LEGAL_GUARDIAN");
+
 	private final Clock clock;
 
-	DefaultAdultConfirmation(JdbcClient jdbc, Clock clock) {
+	private final SettingsService settings;
+
+	DefaultAdultConfirmation(JdbcClient jdbc, Clock clock, SettingsService settings) {
 		this.jdbc = jdbc;
 		this.clock = clock;
+		this.settings = settings;
+	}
+
+	@Override
+	public List<String> adultRelationships() {
+		List<String> allowed = this.settings.getStringList(RELATIONSHIPS_SETTING, SettingScope.platform())
+			.stream()
+			.filter(RELATIONSHIPS_FLOOR::contains)
+			.distinct()
+			.toList();
+		return allowed.isEmpty() ? DEFAULT_RELATIONSHIPS : allowed;
+	}
+
+	/** The relationships changed: the derived column follows at once (the check reads the setting live anyway). */
+	@ApplicationModuleListener
+	void on(ConfigurationChanged event) {
+		if (RELATIONSHIPS_SETTING.equals(event.key())) {
+			this.jdbc.sql("select count(*) from (select refresh_adult_confirmation(user_id) from guardian_profiles) r").query(Long.class).single();
+		}
 	}
 
 	@Override
@@ -41,9 +69,10 @@ class DefaultAdultConfirmation implements AdultConfirmation {
 				                 and (u.date_of_birth is null or u.date_of_birth <= :cutoff)
 				                 and ((u.phone_verified_at is not null and u.date_of_birth is not null)
 				                      or exists (select 1 from student_guardians g where g.guardian_id = u.id and g.status = 'ACTIVE'
-				                                 and not g.custody_restricted)))""")
+				                                 and not g.custody_restricted and g.relationship_type = any(:relationships))))""")
 			.param("id", userId)
 			.param("cutoff", cutoff)
+			.param("relationships", adultRelationships().toArray(String[]::new))
 			.query(Boolean.class)
 			.single();
 	}

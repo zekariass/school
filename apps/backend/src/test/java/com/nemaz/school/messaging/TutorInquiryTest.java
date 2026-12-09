@@ -465,4 +465,35 @@ class TutorInquiryTest extends TutorInquiryTestSupport {
 		sendTo(tutor, inquiry, "Yes", 201);
 	}
 
+	@Test
+	void onlyARelationshipThatImpliesAnAdultConfirmsAGuardian() throws Exception {
+		Persona tutor = listedTutor("r14-rel-tutor");
+		UUID school = this.personas.newSchool("r14-rel");
+		Persona sibling = this.personas.newUser("r14-rel-sibling");
+		UUID siblingLink = this.personas.linkGuardian(this.personas.newStudent(school, "r14-rel-child-1"), sibling.userId(), "ACTIVE", false);
+		this.jdbc.update("update student_guardians set relationship_type = 'SIBLING' where id = ?", siblingLink);
+		assertThat(this.jdbc.queryForObject("select adult_confirmed_at is null from users where id = ?", Boolean.class, sibling.userId())).isTrue();
+		assertThat(code(start(sibling, tutor, "PARENT", "PRIMARY", "Hello", 403))).isEqualTo("messaging.not_allowed");
+		Persona mother = this.personas.newUser("r14-rel-mother");
+		this.personas.linkGuardian(this.personas.newStudent(school, "r14-rel-child-2"), mother.userId(), "ACTIVE", false);
+		UUID inquiry = inquire(mother, tutor, "Hello");
+		// the list is a platform setting: never a relationship that may be a minor
+		for (Object unsafe : List.of(List.of("MOTHER", "SIBLING"), List.of("OTHER"), List.of("AUNT_UNCLE"))) {
+			assertThat(code(call(HttpMethod.PUT, "/api/v1/platform/settings", this.personas.platformAdmin(),
+					body("key", "tutor_inquiry.adult_relationships", "scope", body("type", "PLATFORM"), "value", unsafe), 409)))
+				.isEqualTo("tutor_inquiry.setting_unsafe");
+		}
+		// narrowing it applies at once, also to a conversation that exists
+		call(HttpMethod.PUT, "/api/v1/platform/settings", this.personas.platformAdmin(),
+				body("key", "tutor_inquiry.adult_relationships", "scope", body("type", "PLATFORM"), "value", List.of("FATHER")), 200);
+		try {
+			assertThat(statusOf(HttpMethod.GET, API + "/" + inquiry, mother, null)).isEqualTo(404);
+		}
+		finally {
+			clear("tutor_inquiry.adult_relationships");
+		}
+		await().atMost(java.time.Duration.ofSeconds(30))
+			.untilAsserted(() -> assertThat(statusOf(HttpMethod.GET, API + "/" + inquiry, mother, null)).isEqualTo(200));
+	}
+
 }

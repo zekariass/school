@@ -6,7 +6,9 @@
 --     student_guardians and student_profiles): it is set when the account is a plain (STANDARD), not deleted account that is not
 --     and never was a student profile, is not a known minor, and either has a verified phone with a date of birth showing 18 or
 --     over, or holds an ACTIVE, not custody-restricted guardian link (a school verified it). It is cleared at once when that stops
---     being true (a revoked or restricted link that was the only basis, a student profile, a date of birth under 18). The
+--     being true (a revoked or restricted link that was the only basis, a student profile, a date of birth under 18). A guardian
+--     link counts only for a relationship that implies an adult (tutor_inquiry.adult_relationships, within MOTHER, FATHER,
+--     LEGAL_GUARDIAN, GRANDPARENT; never SIBLING, AUNT_UNCLE or OTHER). The
 --     applications check the column AND the live floor (identity.AdultConfirmation), so a stale value can never let anyone in.
 --   * conversations.school_id is NULL exactly for conversation_type TUTOR_INQUIRY (CHECK). Members and messages of such a
 --     conversation have no school either; a trigger keeps every member's and message's school equal to its conversation's (the
@@ -40,7 +42,13 @@ begin
 	       and (u.date_of_birth is null or u.date_of_birth <= current_date - interval '18 years')
 	       and ((u.phone_verified_at is not null and u.date_of_birth is not null)
 	            or exists (select 1 from student_guardians g where g.guardian_id = u.id and g.status = 'ACTIVE'
-	                       and not g.custody_restricted))
+	                       and not g.custody_restricted
+	                       -- only relationships that imply an adult (platform setting tutor_inquiry.adult_relationships, within the floor)
+	                       and g.relationship_type in ('MOTHER', 'FATHER', 'LEGAL_GUARDIAN', 'GRANDPARENT')
+	                       and g.relationship_type in (select jsonb_array_elements_text(coalesce(
+	                             (select value from settings where key = 'tutor_inquiry.adult_relationships' and scope_type = 'PLATFORM'),
+	                             (select default_value from setting_definitions where key = 'tutor_inquiry.adult_relationships'),
+	                             '["MOTHER", "FATHER", "LEGAL_GUARDIAN"]'::jsonb)))))
 	  into ok
 	  from users u where u.id = p_user;
 	if ok is null then
@@ -74,7 +82,7 @@ end
 $$;
 
 create trigger tr_student_guardians_adult_confirmation
-	after insert or update of status, custody_restricted, guardian_id or delete on student_guardians
+	after insert or update of status, custody_restricted, guardian_id, relationship_type or delete on student_guardians
 	for each row execute function guardian_links_refresh_adult_confirmation();
 
 create function student_profiles_refresh_adult_confirmation() returns trigger language plpgsql as $$
