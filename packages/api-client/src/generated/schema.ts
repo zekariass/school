@@ -2994,7 +2994,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Find a user by an exact phone or email (no listing or search); 404 when there is none. The phone or email travels in the body, never in the URL; never cached (Cache-Control: no-store) */
+        /** Find a user by an exact phone or email (no listing or search); 404 when there is none or, for an administrator below the platform, when the person holds no role or membership inside the administrator's scope. The phone or email travels in the body, never in the URL; never cached (Cache-Control: no-store) */
         post: operations["lookupUser"];
         delete?: never;
         options?: never;
@@ -3026,7 +3026,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A user's display name and masked destination, by id */
+        /** A user's display name and masked destination, by id; 404 for a user outside the caller's scope (platform administrators see everybody) */
         get: operations["getUser"];
         put?: never;
         post?: never;
