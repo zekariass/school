@@ -109,6 +109,10 @@ class DefaultUserAccounts implements UserAccounts {
 
 	@Override
 	public ProvisionedUser findOrCreateVerified(ProvisionRequest p) {
+		if (p.actorId() != null) {
+			// once the refusal limit is reached every add answers the same 429, whatever the contact is
+			this.limits.attachRefusedCheck(p.actorId());
+		}
 		boolean hasPhone = notBlank(p.phone());
 		boolean hasEmail = notBlank(p.email());
 		if (!hasPhone && !hasEmail) {

@@ -68,6 +68,11 @@ public class AuthRateLimits {
 		this.limiter.consume("user-get-actor", actorId.toString(), 300, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
 	}
 
+	/** Refuses (429) once the administrator has used up the attach-refusal limit, before any account is looked up. */
+	void attachRefusedCheck(java.util.UUID actorId) {
+		this.limiter.check("attach-refused-actor", actorId.toString(), 10, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);
+	}
+
 	/** 10 refusals to attach an account that is not active per administrator per 15 minutes. */
 	void attachRefused(java.util.UUID actorId) {
 		this.limiter.consume("attach-refused-actor", actorId.toString(), 10, Duration.ofMinutes(15), CODE, FailureMode.CLOSED);

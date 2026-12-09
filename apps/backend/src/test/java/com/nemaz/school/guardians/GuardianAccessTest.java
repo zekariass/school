@@ -247,10 +247,18 @@ class GuardianAccessTest extends GuardianTestSupport {
 		}
 		assertThat(errorCode(post(url, s.admin(), Map.of("phone", phone, "name", "Typed Two", "relationshipType", "FATHER"), 429)))
 			.isEqualTo("auth.rate_limited");
+		// past the limit an unknown contact and an active account answer the same 429
+		assertThat(errorCode(post(url, s.admin(), Map.of("phone", newPhone(), "name", "Unknown", "relationshipType", "FATHER"), 429)))
+			.isEqualTo("auth.rate_limited");
+		UUID activeUser = this.personas.newUser("active-guardian").userId();
+		String activePhone = this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class, activeUser);
+		assertThat(errorCode(post(url, s.admin(), Map.of("phone", activePhone, "name", "Active", "relationshipType", "FATHER"), 429)))
+			.isEqualTo("auth.rate_limited");
+		assertThat(this.jdbc.queryForObject("select count(*) from student_guardians where guardian_id = ?", Integer.class, activeUser)).isZero();
 		assertThat(this.jdbc.queryForObject("select count(*) from student_guardians where guardian_id = ?", Integer.class, locked)).isZero();
 		assertThat(this.jdbc.queryForObject("select status from users where id = ?", String.class, locked)).isEqualTo("LOCKED");
 		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action = 'user.attach_refused' and school_id = ? and actor_user_id = ?",
-				Integer.class, s.schoolId(), s.admin().userId())).as("every refusal, the one answered with the rate limit too").isEqualTo(11);
+				Integer.class, s.schoolId(), s.admin().userId())).as("one per refusal; the answers past the limit are not refusals").isEqualTo(10);
 	}
 
 	@Test

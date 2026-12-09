@@ -179,6 +179,14 @@ class StaffApiTest extends SchoolApiTestSupport {
 		}
 		assertThat(errorCode(post(staff(), this.admin, Map.of("phone", phone, "givenName", "Typed", "staffType", "TEACHER"), 429)))
 			.isEqualTo("auth.rate_limited");
+		// past the limit an add of an unknown contact and of an active account answers the same 429
+		assertThat(errorCode(post(staff(), this.admin, Map.of("phone", Personas.newPhone(), "givenName", "Unknown", "staffType", "TEACHER"), 429)))
+			.isEqualTo("auth.rate_limited");
+		Persona active = this.personas.newUser("active-contact");
+		String activePhone = this.jdbc.queryForObject("select phone_e164 from users where id = ?", String.class, active.userId());
+		assertThat(errorCode(post(staff(), this.admin, Map.of("phone", activePhone, "givenName", "Active", "staffType", "TEACHER"), 429)))
+			.isEqualTo("auth.rate_limited");
+		assertThat(this.jdbc.queryForObject("select count(*) from school_staff where user_id = ?", Integer.class, active.userId())).isZero();
 	}
 
 	@Test
