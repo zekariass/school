@@ -127,12 +127,19 @@ public class TutorInquiryQueries {
 				Rows.instant(rs, "c_last"), Rows.instant(rs, "c_activity"));
 	}
 
-	private static InquirySummary summary(SummaryRow row) {
+	/**
+	 * The summary as {@code viewer} may see it. The person who was blocked never learns it (R7.1): for them a BLOCKED inquiry is simply
+	 * CLOSED, without a reason.
+	 */
+	private static InquirySummary summary(SummaryRow row, UUID viewer) {
 		InquiryRow inq = row.inquiry();
 		boolean tutorSide = "TUTOR".equals(row.acting());
+		boolean blockedByOther = "BLOCKED".equals(inq.status()) && !viewer.equals(inq.closedBy());
+		String status = blockedByOther ? "CLOSED" : inq.status();
+		String closedReason = blockedByOther ? null : inq.closedReason();
 		Counterpart counterpart = tutorSide ? new Counterpart(inq.inquirerRole(), null, null)
 				: new Counterpart("TUTOR", inq.tutorId(), row.tutorName());
-		return new InquirySummary(inq.id(), inq.conversationId(), tutorSide ? "TUTOR" : "INQUIRER", inq.status(), inq.closedReason(),
+		return new InquirySummary(inq.id(), inq.conversationId(), tutorSide ? "TUTOR" : "INQUIRER", status, closedReason,
 				InquirerRole.valueOf(inq.inquirerRole()), AgeBand.valueOf(inq.ageBand()), inq.subjectName(), counterpart, row.unread(),
 				row.lastMessageAt(), inq.createdAt());
 	}
@@ -185,7 +192,7 @@ public class TutorInquiryQueries {
 		List<SummaryRow> page = more ? rows.subList(0, size) : rows;
 		String next = more ? Cursors.encode(String.valueOf(ChronoUnit.MICROS.between(Instant.EPOCH, page.getLast().activityAt())),
 				page.getLast().inquiry().id().toString()) : null;
-		return new CursorPage<>(page.stream().map(TutorInquiryQueries::summary).toList(), next);
+		return new CursorPage<>(page.stream().map((r) -> summary(r, me)).toList(), next);
 	}
 
 	/** One inquiry as the caller may see it now (the access was checked by the caller). */
@@ -204,7 +211,7 @@ public class TutorInquiryQueries {
 			.optional()
 			.map(String::trim)
 			.orElse(null);
-		return new InquiryView(summary(row), canPost, live, true, familyNotice(user, country), access.inquiry().contactNoticeCount());
+		return new InquiryView(summary(row, user.userId()), canPost, live, true, familyNotice(user, country), access.inquiry().contactNoticeCount());
 	}
 
 	// ---------------------------------------------------------------------------------------------------------------

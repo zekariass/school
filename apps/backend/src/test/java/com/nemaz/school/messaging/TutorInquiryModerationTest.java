@@ -222,4 +222,20 @@ class TutorInquiryModerationTest extends TutorInquiryTestSupport {
 		assertThat(code(call(HttpMethod.POST, "/api/v1/tutors/me/verification/submit", other, null, 403))).isEqualTo("tutor.not_eligible");
 	}
 
+	@Test
+	void thePersonWhoWasBlockedOnlySeesAClosedInquiry() throws Exception {
+		Persona tutor = listedTutor("r14-blocked-tutor");
+		Persona family = adult("r14-blocked-family");
+		UUID inquiry = inquire(family, tutor, "Hello");
+		call(HttpMethod.POST, API + "/" + inquiry + "/block", tutor, null, 201);
+		JsonNode seen = get(API + "/" + inquiry, family).get("summary");
+		assertThat(seen.get("status").asString()).isEqualTo("CLOSED");
+		assertThat(seen.path("closedReason").isMissingNode() || seen.path("closedReason").isNull()).isTrue();
+		assertThat(call(HttpMethod.GET, API + "?role=INQUIRER", family, null, 200).toString()).doesNotContain("BLOCKED");
+		// the blocker sees what they did
+		JsonNode own = get(API + "/" + inquiry, tutor).get("summary");
+		assertThat(own.get("status").asString()).isEqualTo("BLOCKED");
+		assertThat(own.get("closedReason").asString()).isEqualTo("BLOCKED");
+	}
+
 }
