@@ -181,9 +181,12 @@ class SeedDataTest {
 	@Test
 	void plansAndEntitlements() {
 		assertThat(this.jdbc.queryForList("select code from subscription_plans order by code", String.class))
-			.containsExactly("ENTERPRISE", "SCHOOL_BASIC", "SCHOOL_FREE", "SCHOOL_PREMIUM", "SCHOOL_STANDARD");
-		assertThat(this.jdbc.queryForList("select distinct audience from subscription_plans", String.class))
-			.containsExactly("SCHOOL");
+			.containsExactly("ENTERPRISE", "SCHOOL_BASIC", "SCHOOL_FREE", "SCHOOL_PREMIUM", "SCHOOL_STANDARD", "TUTOR_PRO");
+		assertThat(this.jdbc.queryForList("select distinct audience from subscription_plans order by audience", String.class))
+			.containsExactly("SCHOOL", "TUTOR");
+		// the tutor listing plan ships without any price: the platform sets it per country (a country without one cannot be subscribed)
+		assertThat(this.jdbc.queryForObject("select count(*) from plan_prices pp join subscription_plans p on p.id = pp.plan_id where p.code = 'TUTOR_PRO'",
+				Integer.class)).isZero();
 		assertThat(this.jdbc.queryForObject("select count(*) from plan_prices where amount_minor = 0 and country_code = 'ET' and currency_code = 'ETB'",
 				Integer.class))
 			.isEqualTo(5);

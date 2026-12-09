@@ -4997,6 +4997,373 @@
         "tags" : [ "platform-audit" ]
       }
     },
+    "/api/v1/platform/billing/invoices" : {
+      "get" : {
+        "operationId" : "listPlatformInvoices",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subscriberType",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPagePlatformInvoice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The platform's invoices, newest first (keyset), optionally of one status (ISSUED, PAID, OVERDUE, VOID) or subscriber type (TUTOR). Ids, amounts, dates and codes only: no name. 400 invalid_cursor. platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      }
+    },
+    "/api/v1/platform/billing/invoices/{invoiceId}" : {
+      "get" : {
+        "operationId" : "getPlatformInvoice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "invoiceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformInvoice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One invoice. 404 billing.invoice_not_found. platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      }
+    },
+    "/api/v1/platform/billing/invoices/{invoiceId}/void" : {
+      "post" : {
+        "operationId" : "voidPlatformInvoice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "invoiceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VoidPlatformInvoiceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformInvoice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Voids an open invoice, or reverses a paid one: the money is returned outside the system and the subscriber takes back the period the invoice bought (a tutor's listing is shortened or ended). The payment row stays as the provider confirmed it. 404 billing.invoice_not_found, 409 billing.invoice_void. Audited. platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      }
+    },
+    "/api/v1/platform/billing/plans" : {
+      "get" : {
+        "operationId" : "listBillingPlans",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PlanSummary"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Every plan (school and tutor) with its billing period and whether it can be bought. platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      }
+    },
+    "/api/v1/platform/billing/plans/{planCode}" : {
+      "patch" : {
+        "operationId" : "updateBillingPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "planCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlanUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Change a plan's billing period (a tutor plan is MONTHLY or YEARLY: 400 billing.period_not_supported) and whether it can be bought (active=false: no new subscription or invoice, what was issued stays payable). 404 billing.plan_not_found. Audited. platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      }
+    },
+    "/api/v1/platform/billing/plans/{planCode}/prices" : {
+      "get" : {
+        "operationId" : "listPlanPrices",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "planCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "countryCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanPriceList"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Every version of the plan's prices (optionally of one country), the history included, with where each is in time (SCHEDULED, CURRENT, SUPERSEDED, EXPIRED, RETIRED). 404 billing.plan_not_found. platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      },
+      "post" : {
+        "operationId" : "createPlanPrice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "planCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreatePlanPriceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanPrice"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Add a price version for a plan in a country: a STANDARD price (a change of the price; it must start after the country's latest standard price) or a PROMOTION (needs an end, the standard price's currency, an amount not above it, no overlap). It applies from effectiveFrom (default now, never in the past) to new quotes only: invoices already issued keep their price. 400 billing.amount_invalid|country_invalid|currency_invalid|effective_in_past|effective_too_far|window_invalid|promotion_not_lower, 409 billing.price_not_newer|no_standard_price|promotion_currency_mismatch|promotion_overlaps. Audited. platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      }
+    },
+    "/api/v1/platform/billing/plans/{planCode}/prices/{priceId}/retire" : {
+      "post" : {
+        "operationId" : "retirePlanPrice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "planCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "priceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RetirePlanPriceRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanPrice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Stop offering a price version from a date (default now). Retiring the standard price in force means the country cannot be subscribed (renewals included) until a newer standard price is added; an invoice already issued stays payable. 404 billing.price_not_found, 409 billing.price_retired. Audited. platform.billing.manage",
+        "tags" : [ "platform-billing" ]
+      }
+    },
     "/api/v1/platform/curriculum/levels/{levelId}" : {
       "delete" : {
         "operationId" : "deleteCurriculumLevel",
@@ -48117,6 +48484,174 @@
         "tags" : [ "tutors" ]
       }
     },
+    "/api/v1/tutors/me/listing-subscription" : {
+      "get" : {
+        "operationId" : "getMyTutorListingSubscription",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorListingSubscription"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The caller's listing subscription: state (NONE, TRIALING, ACTIVE, GRACE, EXPIRED), the dates, whether the listing shows now, whether a free trial can be started (trialAvailable, trialDays), the price of the next period in the tutor's country (null when the country has none), whether the tutor can subscribe (canSubscribe, else blocked) and the open invoice if there is one. 404 tutor.profile_not_found, 403 tutor.directory_disabled",
+        "tags" : [ "tutors" ]
+      }
+    },
+    "/api/v1/tutors/me/listing-subscription/invoices" : {
+      "get" : {
+        "operationId" : "listMyTutorListingInvoices",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPagePlatformInvoice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The caller's invoices and receipts, newest first (keyset). 400 invalid_cursor",
+        "tags" : [ "tutors" ]
+      },
+      "post" : {
+        "operationId" : "createMyTutorListingInvoice",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformInvoice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The invoice for the next period at the price of today (201), or the invoice that is already open at the price it was issued at (200). Pay it with POST /payments {payableType: PLATFORM_INVOICE, payableId}. One period ahead at most. 409 tutor.subscription_paid_ahead|not_verified|subscription_listing_not_approved, 403 tutor.suspended, 422 tutor.subscription_no_price, 429 tutor.rate_limited",
+        "tags" : [ "tutors" ]
+      }
+    },
+    "/api/v1/tutors/me/listing-subscription/invoices/{invoiceId}" : {
+      "get" : {
+        "operationId" : "getMyTutorListingInvoice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "invoiceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformInvoice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One of the caller's invoices; once paid it is also the receipt (number, period, amount, currency, paid date, provider). 404 billing.invoice_not_found for anybody else's",
+        "tags" : [ "tutors" ]
+      }
+    },
+    "/api/v1/tutors/me/listing-subscription/trial" : {
+      "post" : {
+        "operationId" : "startMyTutorListingTrial",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorListingSubscription"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Starts the free trial (once per tutor, only before any other subscription; its length is a platform setting). Needs a VERIFIED tutor with an approved listing and a price for the tutor's country. 409 tutor.trial_unavailable|trial_used|not_verified|subscription_listing_not_approved, 403 tutor.suspended, 422 tutor.subscription_no_price, 429 tutor.rate_limited",
+        "tags" : [ "tutors" ]
+      }
+    },
     "/api/v1/tutors/me/listing/submit" : {
       "post" : {
         "operationId" : "submitMyTutorListing",
@@ -54382,6 +54917,39 @@
         },
         "required" : [ "endsOn", "name", "periodType", "startsOn" ]
       },
+      "CreatePlanPriceRequest" : {
+        "type" : "object",
+        "description" : "A new price version for a plan in a country. effectiveFrom defaults to now and may not be in the past or more than two years ahead; a STANDARD price must start after the plan's latest standard price of that country and takes effect for quotes from then on (invoices already issued keep their price). A PROMOTION needs effectiveUntil, the same currency as the standard price, an amount not above it and no overlap with another promotion",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "countryCode" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[A-Z]{2}$"
+          },
+          "currencyCode" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[A-Z]{3}$"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "STANDARD", "PROMOTION" ]
+          }
+        },
+        "required" : [ "amountMinor", "countryCode", "currencyCode", "kind" ]
+      },
       "CreatePolicyRequest" : {
         "type" : "object",
         "properties" : {
@@ -56438,6 +57006,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/PlatformDataRequest"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPagePlatformInvoice" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlatformInvoice"
             }
           },
           "nextCursor" : {
@@ -67100,6 +67684,91 @@
         },
         "required" : [ "code", "name" ]
       },
+      "PlanPrice" : {
+        "type" : "object",
+        "description" : "One version of a price. Prices are versioned and never edited: a change is a new version with an effective date",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "STANDARD", "PROMOTION" ]
+          },
+          "planCode" : {
+            "type" : "string"
+          },
+          "retiredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "SCHEDULED: not started yet. CURRENT: in force. SUPERSEDED: a newer standard price started. EXPIRED: a promotion that ended. RETIRED: withdrawn",
+            "enum" : [ "SCHEDULED", "CURRENT", "SUPERSEDED", "EXPIRED", "RETIRED" ]
+          }
+        },
+        "required" : [ "countryCode", "createdAt", "currencyCode", "effectiveFrom", "id", "kind", "planCode", "state" ]
+      },
+      "PlanPriceList" : {
+        "type" : "object",
+        "properties" : {
+          "planCode" : {
+            "type" : "string"
+          },
+          "prices" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanPrice"
+            }
+          }
+        },
+        "required" : [ "planCode", "prices" ]
+      },
+      "PlanSummary" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "audience" : {
+            "type" : "string"
+          },
+          "billingPeriod" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "audience", "code", "name" ]
+      },
       "PlanTotals" : {
         "type" : "object",
         "properties" : {
@@ -67137,6 +67806,19 @@
           }
         },
         "required" : [ "classesToCreate", "classesToReuse", "conflicts", "graduating", "heldBack", "promoted", "skippedStudents", "sourceClasses" ]
+      },
+      "PlanUpdateRequest" : {
+        "type" : "object",
+        "description" : "The billing period (MONTHLY or YEARLY for a tutor plan) and whether the plan can be bought; a field left out stays",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "billingPeriod" : {
+            "type" : "string",
+            "pattern" : "^(MONTHLY|TERMLY|YEARLY)$"
+          }
+        }
       },
       "PlannedClass" : {
         "type" : "object",
@@ -67353,6 +68035,90 @@
           }
         },
         "required" : [ "failedLast7Days" ]
+      },
+      "PlatformInvoice" : {
+        "type" : "object",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "billingPeriod" : {
+            "type" : "string"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "invoiceNo" : {
+            "type" : "string"
+          },
+          "issuedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "paidAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "paymentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodEnd" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "periodStart" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "planCode" : {
+            "type" : "string"
+          },
+          "promotional" : {
+            "type" : "boolean"
+          },
+          "providerCode" : {
+            "type" : "string"
+          },
+          "standardAmountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "subscriberId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "subscriberType" : {
+            "type" : "string"
+          },
+          "subscriptionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "voidReasonCode" : {
+            "type" : "string"
+          },
+          "voidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "billingPeriod", "countryCode", "currencyCode", "dueDate", "id", "invoiceNo", "issuedAt", "periodEnd", "periodStart", "planCode", "status", "subscriberType" ]
       },
       "PlatformJobStatus" : {
         "type" : "object",
@@ -71205,6 +71971,16 @@
             "type" : "string",
             "format" : "date",
             "description" : "The last day the version counts as in force; default today (UTC), never before its start"
+          }
+        }
+      },
+      "RetirePlanPriceRequest" : {
+        "type" : "object",
+        "description" : "When the price stops being offered (default now; not in the past). Nothing already issued changes",
+        "properties" : {
+          "effectiveAt" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -76980,7 +77756,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "DIRECTORY_OFF", "NOT_VERIFIED", "SUSPENDED", "LISTING_NOT_APPROVED", "ACCOUNT_INACTIVE" ]
+              "enum" : [ "DIRECTORY_OFF", "NOT_VERIFIED", "SUSPENDED", "LISTING_NOT_APPROVED", "ACCOUNT_INACTIVE", "NO_SUBSCRIPTION", "SUBSCRIPTION_ENDED" ]
             }
           },
           "profile" : {
@@ -77623,6 +78399,41 @@
         },
         "required" : [ "contentRev", "decision" ]
       },
+      "TutorListingPrice" : {
+        "type" : "object",
+        "description" : "What one period of the listing costs this tutor now (their country's price, a promotion when one is in force). An invoice keeps the price it is issued at",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "billingPeriod" : {
+            "type" : "string"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "periodMonths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "planCode" : {
+            "type" : "string"
+          },
+          "promotionEndsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "promotional" : {
+            "type" : "boolean"
+          },
+          "standardAmountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "billingPeriod", "currencyCode", "planCode" ]
+      },
       "TutorListingReviewItem" : {
         "type" : "object",
         "description" : "A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name",
@@ -77676,6 +78487,61 @@
             "format" : "int32"
           }
         }
+      },
+      "TutorListingSubscription" : {
+        "type" : "object",
+        "description" : "The tutor's own listing subscription: the state, the dates, whether the listing shows now (visible), whether a free trial can be started, the price of the next period and the open invoice if there is one. Paying buys a listing, never rank",
+        "properties" : {
+          "blocked" : {
+            "type" : "string",
+            "enum" : [ "NOT_VERIFIED", "SUSPENDED", "LISTING_NOT_APPROVED", "NO_PRICE", "PAID_AHEAD" ]
+          },
+          "canSubscribe" : {
+            "type" : "boolean"
+          },
+          "graceDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "graceEndsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "openInvoice" : {
+            "$ref" : "#/components/schemas/PlatformInvoice"
+          },
+          "periodEnd" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "periodStart" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "price" : {
+            "$ref" : "#/components/schemas/TutorListingPrice"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "NONE: never subscribed. TRIALING: the free trial runs. ACTIVE: a paid period runs. GRACE: the paid period ended without a payment and the listing still shows until graceEndsAt. EXPIRED: the listing is hidden (the data is kept); paying lists it again",
+            "enum" : [ "NONE", "TRIALING", "ACTIVE", "GRACE", "EXPIRED" ]
+          },
+          "trialAvailable" : {
+            "type" : "boolean"
+          },
+          "trialDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "trialEndsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "visible" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "state" ]
       },
       "TutorLocationRequest" : {
         "type" : "object",
@@ -79275,6 +80141,16 @@
           }
         },
         "required" : [ "content", "documentId", "effectiveFrom", "id", "languageCode", "requiresReconsent", "versionLabel" ]
+      },
+      "VoidPlatformInvoiceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "enum" : [ "REFUNDED", "MISTAKE", "FRAUD", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
       },
       "WithdrawRequest" : {
         "type" : "object",

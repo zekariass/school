@@ -192,12 +192,35 @@ abstract class TutorTestSupport extends MediaTestSupport {
 		return s;
 	}
 
-	/** A tutor who is VERIFIED and whose listing (headline and bio from {@link #tutor}) a reviewer approved: in the directory. */
+	/**
+	 * A tutor who is VERIFIED, whose listing (headline and bio from {@link #tutor}) a reviewer approved and who has a live listing
+	 * subscription (a paid run for ten years, as a payment would have made it): in the directory. Use {@link #approved} for the same
+	 * tutor without a subscription.
+	 */
 	protected Persona listed(String label) throws Exception {
+		Persona tutor = approved(label);
+		subscribe(tutor);
+		return tutor;
+	}
+
+	/** A tutor who is VERIFIED and whose listing a reviewer approved, with no listing subscription: not in the directory (M27). */
+	protected Persona approved(String label) throws Exception {
 		Submitted s = verified(label);
 		call(HttpMethod.POST, TUTORS + "/me/listing/submit", s.tutor(), null, 200);
 		approveListing(s.tutor());
 		return s.tutor();
+	}
+
+	/** A live paid run of the listing subscription for ten years (the row a verified payment makes; the lifecycle tests use the API). */
+	protected void subscribe(Persona tutor) {
+		subscribe(tutor.userId());
+	}
+
+	protected void subscribe(UUID tutorId) {
+		this.jdbc.update("""
+				insert into subscriptions (plan_id, subscriber_type, tutor_id, status, current_period_start, current_period_end, grace_ends_at)
+				select id, 'TUTOR', ?, 'ACTIVE', now() - interval '1 day', now() + interval '10 years', now() + interval '10 years 7 days'
+				  from subscription_plans where code = 'TUTOR_PRO'""", tutorId);
 	}
 
 	/** Approves the revision the tutor's listing is at now (it must be waiting for review). */

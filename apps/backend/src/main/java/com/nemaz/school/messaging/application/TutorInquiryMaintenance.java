@@ -10,7 +10,7 @@ import com.nemaz.school.messaging.infrastructure.TutorInquirySettings;
 import com.nemaz.school.moderation.CaseDecided;
 import com.nemaz.school.moderation.TargetTypes;
 import com.nemaz.school.tutors.TutorContacts;
-import com.nemaz.school.tutors.TutorListingSuspended;
+import com.nemaz.school.tutors.TutorListingChanged;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -24,8 +24,9 @@ import org.springframework.transaction.annotation.Transactional;
  * <ul>
  * <li>{@link #closeInactive}: an inquiry without a message for {@code tutor_inquiry.auto_close_days} (30) closes by itself; both
  * sides are told generically.</li>
- * <li>A tutor who can no longer be contacted for safety reasons ({@link TutorListingSuspended}: a moderation case suspended the
- * listing, or a reviewer suspended the tutor): every open inquiry of theirs closes at once and the families are told generically.</li>
+ * <li>A tutor who can no longer be contacted for safety reasons ({@link TutorListingChanged} SUSPENDED: a moderation case suspended
+ * the listing, or a reviewer suspended the tutor; or ERASED): every open inquiry of theirs closes at once and the families are told
+ * generically. A lapsed subscription only makes them read-only.</li>
  * <li>A moderation case about a tutor's message of a tutor conversation that suspended the tutor's account
  * ({@link CaseDecided} SUSPEND_USER) also suspends the listing (a hidden or removed message already did, through the moderation
  * target).</li>
@@ -82,8 +83,15 @@ public class TutorInquiryMaintenance {
 		return closed;
 	}
 
+	/**
+	 * A tutor suspended (by a reviewer or a moderation case) or erased closes every open inquiry of theirs at once; a lapsed or reversed
+	 * subscription only makes them read-only (every write re-reads {@code TutorListingStatus}), so paying again lets the families continue.
+	 */
 	@ApplicationModuleListener
-	void on(TutorListingSuspended event) {
+	void on(TutorListingChanged event) {
+		if (event.reason() != TutorListingChanged.Reason.SUSPENDED && event.reason() != TutorListingChanged.Reason.ERASED) {
+			return;
+		}
 		record Live(UUID id, UUID inquirerId) {
 		}
 		List<Live> live = this.jdbc.sql("select id, inquirer_id from tutor_inquiries where tutor_id = :t and status in ('OPEN', 'REPLIED')")

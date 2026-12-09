@@ -179,6 +179,14 @@ public final class Permissions {
 	 */
 	public static final String PLATFORM_TUTORS_REVIEW = "platform.tutors.review";
 
+	// m27b billing
+
+	/**
+	 * Set the prices of the platform's plans per country (a tutor's listing, later school plans): new versions with an effective
+	 * date, promotions and retirement, and see and void the platform invoices. Platform administrators only: it is money.
+	 */
+	public static final String PLATFORM_BILLING_MANAGE = "platform.billing.manage";
+
 	// t0 tutor requirements
 
 	/**
@@ -354,6 +362,8 @@ public final class Permissions {
 			SCHOOL_GRADING_APPROVE,
 			// t2 idcards (M35)
 			SCHOOL_IDCARDS_MANAGE,
+			// m27b billing
+			PLATFORM_BILLING_MANAGE,
 			// t0 tutor requirements
 			PLATFORM_TUTOR_REQUIREMENTS_MANAGE,
 			// t2 lesson planning (M39)

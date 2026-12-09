@@ -140,6 +140,9 @@ authorization,GET,/api/v1/platform/role-assignments,main,GET role assignments of
 authorization,POST,/api/v1/platform/role-assignments,main,POST PLATFORM_ADMIN,201,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
 authorization,POST,/api/v1/platform/role-assignments,main,POST SCHOOL_ADMIN of school A,201,201,403,201,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
 authorization,DELETE,/api/v1/platform/role-assignments/{id},main,DELETE a school A role assignment,200,200,403,200,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
+billing,GET,/api/v1/platform/billing/invoices,moderation,GET platform invoices,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,401
+billing,GET,/api/v1/platform/billing/invoices/{invoiceId},moderation,GET a platform invoice,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,401
+billing,POST,/api/v1/platform/billing/invoices/{invoiceId}/void,moderation,POST void a platform invoice,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,401
 calendar,GET,/api/v1/calendar,main,GET calendar,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
 calendar,GET,/api/v1/calendar,main,GET calendar of school A,200,200,404,200,200,404,200,404,401,200,200,200,200,200,200,404,200,404,404,404,200,404,,,,,,,,401
 calendar,DELETE,/api/v1/events/{eventId},main,DELETE cancelled class event,204,204,404,204,204,404,404,404,401,204,403,404,403,404,404,404,403,404,404,404,404,404,,,,,,,,401
@@ -915,6 +918,11 @@ safeguarding,GET,/api/v1/schools/{schoolId}/safeguarding/incidents,moderation,GE
 safeguarding,GET,/api/v1/schools/{schoolId}/safeguarding/leads,moderation,GET safeguarding leads,200,200,404,200,200,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,403,404,404,403,403,404,404,401
 safeguarding,POST,/api/v1/schools/{schoolId}/safeguarding/leads,moderation,POST designate a safeguarding lead,201,201,404,201,201,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,403,404,404,403,403,404,404,401
 safeguarding,DELETE,/api/v1/schools/{schoolId}/safeguarding/leads/{userId},moderation,DELETE a safeguarding lead,204,204,404,204,204,404,403,404,401,403,403,403,403,403,403,404,404,404,404,404,404,404,403,404,404,403,403,404,404,401
+subscriptions,GET,/api/v1/platform/billing/plans,moderation,GET billing plans,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,401
+subscriptions,PATCH,/api/v1/platform/billing/plans/{planCode},moderation,PATCH a billing plan,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,401
+subscriptions,GET,/api/v1/platform/billing/plans/{planCode}/prices,moderation,GET the prices of a plan,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,401
+subscriptions,POST,/api/v1/platform/billing/plans/{planCode}/prices,moderation,POST a price of a plan,201,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,401
+subscriptions,POST,/api/v1/platform/billing/plans/{planCode}/prices/{priceId}/retire,moderation,POST retire a price of a plan,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,401
 sync,POST,/api/v1/sync,main,POST sync,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,,,,,,,,401
 tenancy,GET,/api/v1/platform/definitions,main,GET configuration definitions,200,200,200,200,200,200,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
 tenancy,DELETE,/api/v1/platform/feature-overrides,main,DELETE platform feature override,204,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,,,,,,,,401
@@ -1023,6 +1031,11 @@ tutors,PUT,/api/v1/tutors/me/availability,moderation,PUT my tutor availability,4
 tutors,PATCH,/api/v1/tutors/me/directory,moderation,PATCH my tutor directory settings,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,404,401
 tutors,GET,/api/v1/tutors/me/directory-preview,moderation,GET my tutor directory preview,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,404,401
 tutors,PUT,/api/v1/tutors/me/languages,moderation,PUT my tutor languages,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,404,401
+tutors,GET,/api/v1/tutors/me/listing-subscription,moderation,GET my tutor listing subscription,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,404,401
+tutors,GET,/api/v1/tutors/me/listing-subscription/invoices,moderation,GET my tutor listing invoices,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,404,401
+tutors,POST,/api/v1/tutors/me/listing-subscription/invoices,moderation,POST ask for my tutor listing invoice,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,409,404,401
+tutors,GET,/api/v1/tutors/me/listing-subscription/invoices/{invoiceId},moderation,GET one of my tutor listing invoices,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,404,401
+tutors,POST,/api/v1/tutors/me/listing-subscription/trial,moderation,POST start my tutor listing trial,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,409,404,401
 tutors,POST,/api/v1/tutors/me/listing/submit,moderation,POST submit my tutor listing,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,404,401
 tutors,PUT,/api/v1/tutors/me/locations,moderation,PUT my tutor locations,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,404,401
 tutors,POST,/api/v1/tutors/me/qualifications,moderation,POST my tutor qualification,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,201,404,401

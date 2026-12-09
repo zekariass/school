@@ -36,7 +36,7 @@ public interface TutorContacts {
 	boolean inGoodStanding(UUID tutorId);
 
 	/**
-	 * Whether the tutor's listing is live now ({@link TutorListingStatus}: verified, listed, subscribed or in the grace). An open
+	 * Whether the tutor's listing is live now ({@link TutorListingStatus#isContactable}: verified, listed, subscribed or in the grace). An open
 	 * inquiry is read-only while it is not (a lapsed subscription, a listing back in review); a paused listing
 	 * ({@code accepting_learners} off) only stops new inquiries.
 	 */
@@ -50,7 +50,7 @@ public interface TutorContacts {
 
 	/**
 	 * A moderation case confirmed something against the tutor (a hidden or removed message of theirs, a suspension): the listing is
-	 * SUSPENDED at once and {@link TutorListingSuspended} is published (the open inquiries close). Idempotent.
+	 * SUSPENDED at once and {@link TutorListingChanged} SUSPENDED is published (the open inquiries close). Idempotent.
 	 */
 	void suspendForCase(UUID tutorId, UUID caseId);
 

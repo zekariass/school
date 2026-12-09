@@ -39,6 +39,7 @@ class TutorPhotoViewerRule implements AvatarViewerRule {
 				 where p.user_id = :tutor and p.photo_media_id = :media and\s""" + TutorDirectoryAccess.VISIBLE)
 			.param("tutor", ownerUserId)
 			.param("media", mediaId)
+			.param("listingNow", this.access.now())
 			.query(String.class)
 			.optional()
 			.map(String::trim)

@@ -1,5 +1,6 @@
 package com.nemaz.school.tutors.application;
 
+import java.time.Clock;
 import java.util.UUID;
 
 import com.nemaz.school.common.error.ApiException;
@@ -32,13 +33,17 @@ import org.springframework.stereotype.Component;
 public class TutorDirectoryAccess {
 
 	/**
-	 * What a family may see of a tutor: verified, approved for listing (and, from M27, subscribed: the one place to add it), with an
-	 * ACTIVE, not deleted, plain account. A suspended tutor is not VERIFIED, a suspended listing is not LISTED. Aliases: {@code p}
-	 * for {@code tutor_profiles}, {@code u} for {@code users}.
+	 * What a family may see of a tutor: verified, approved for listing and <b>subscribed</b> (M27: a trial, a paid period or the grace
+	 * after one, read from the run's {@code grace_ends_at} against the clock, so a job that is late never leaves a lapsed tutor
+	 * visible), with an ACTIVE, not deleted, plain account. A suspended tutor is not VERIFIED, a suspended listing is not LISTED, a lapsed
+	 * subscription is not live. Paying buys this and nothing else: no order, no rank. Aliases: {@code p} for {@code tutor_profiles},
+	 * {@code u} for {@code users}; the caller binds {@code :listingNow} (use {@link #now}).
 	 */
 	static final String VISIBLE = """
 			p.verification_status = 'VERIFIED' and p.listing_status = 'LISTED'
-			and u.status = 'ACTIVE' and u.deleted_at is null and u.account_type = 'STANDARD'""";
+			and u.status = 'ACTIVE' and u.deleted_at is null and u.account_type = 'STANDARD'
+			and exists (select 1 from subscriptions ls where ls.subscriber_type = 'TUTOR' and ls.tutor_id = p.user_id
+			            and ls.status in ('TRIALING', 'ACTIVE', 'PAST_DUE') and ls.grace_ends_at > :listingNow)""";
 
 	/** What a signed-in caller is to the directory. */
 	public record Audience(UUID userId, String countryCode) {
@@ -52,11 +57,19 @@ public class TutorDirectoryAccess {
 
 	private final AdultConfirmation adults;
 
-	TutorDirectoryAccess(JdbcClient jdbc, TutorAccess tutors, CountryResolver countries, AdultConfirmation adults) {
+	private final Clock clock;
+
+	TutorDirectoryAccess(JdbcClient jdbc, TutorAccess tutors, CountryResolver countries, AdultConfirmation adults, Clock clock) {
 		this.jdbc = jdbc;
 		this.tutors = tutors;
 		this.countries = countries;
 		this.adults = adults;
+		this.clock = clock;
+	}
+
+	/** The instant {@link #VISIBLE} is evaluated at (the application clock, so tests that move it see the lifecycle). */
+	java.sql.Timestamp now() {
+		return java.sql.Timestamp.from(this.clock.instant());
 	}
 
 	/** The caller's directory country: their home country, else the platform default (never a literal). */

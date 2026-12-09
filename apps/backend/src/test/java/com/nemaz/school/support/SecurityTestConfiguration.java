@@ -70,7 +70,7 @@ public class SecurityTestConfiguration {
 	}
 
 	// t4 tutor inquiries (M27a)
-	/** The tutor's listing state: the real one unless a test lets a subscription lapse (the subscription is built in parallel). */
+	/** The tutor's listing state: the real one unless a test lets a subscription lapse at once. */
 	@Bean
 	@Primary
 	ControllableTutorListingStatus controllableTutorListingStatus(org.springframework.context.ApplicationContext context) {

@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
  * The tutors side of the moderation SPIs (M27a, Messaging_Rules R14.7, Database_Design §4.27): a <b>tutor profile</b> is reportable
  * by an adult who may see it (in the directory of their own country, or because they contacted the tutor), never by a child account.
  * The target has no school, so its case goes to the PLATFORM moderation queue. A confirmed case (HIDE or REMOVE, or a suspension of
- * the tutor's account) suspends the listing at once, which closes every open inquiry of the tutor ({@code TutorListingSuspended});
+ * the tutor's account) suspends the listing at once, which closes every open inquiry of the tutor ({@code TutorListingChanged} SUSPENDED);
  * nothing is deleted. A restore of a hidden profile returns the listing to what it was (a changed text goes back to review). The
  * case-bound read shows the listing text the families saw (headline, bio, photo id).
  */
@@ -81,7 +81,7 @@ class TutorModeration implements ReportTarget, ModerationTarget {
 			.optional()
 			.map((c) -> c.trim().equals(this.directory.countryOf(reporter.userId())))
 			.orElse(false);
-		if (sameCountry && this.directory.mayBrowse(reporter.userId()) && this.listings.isLive(targetId)) {
+		if (sameCountry && this.directory.mayBrowse(reporter.userId()) && this.listings.isContactable(targetId)) {
 			return Optional.of(ref(targetId));
 		}
 		return Optional.empty();

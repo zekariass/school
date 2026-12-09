@@ -1723,6 +1723,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/billing/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The platform's invoices, newest first (keyset), optionally of one status (ISSUED, PAID, OVERDUE, VOID) or subscriber type (TUTOR). Ids, amounts, dates and codes only: no name. 400 invalid_cursor. platform.billing.manage */
+        get: operations["listPlatformInvoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/billing/invoices/{invoiceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One invoice. 404 billing.invoice_not_found. platform.billing.manage */
+        get: operations["getPlatformInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/billing/invoices/{invoiceId}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Voids an open invoice, or reverses a paid one: the money is returned outside the system and the subscriber takes back the period the invoice bought (a tutor's listing is shortened or ended). The payment row stays as the provider confirmed it. 404 billing.invoice_not_found, 409 billing.invoice_void. Audited. platform.billing.manage */
+        post: operations["voidPlatformInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/billing/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every plan (school and tutor) with its billing period and whether it can be bought. platform.billing.manage */
+        get: operations["listBillingPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/billing/plans/{planCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a plan's billing period (a tutor plan is MONTHLY or YEARLY: 400 billing.period_not_supported) and whether it can be bought (active=false: no new subscription or invoice, what was issued stays payable). 404 billing.plan_not_found. Audited. platform.billing.manage */
+        patch: operations["updateBillingPlan"];
+        trace?: never;
+    };
+    "/api/v1/platform/billing/plans/{planCode}/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every version of the plan's prices (optionally of one country), the history included, with where each is in time (SCHEDULED, CURRENT, SUPERSEDED, EXPIRED, RETIRED). 404 billing.plan_not_found. platform.billing.manage */
+        get: operations["listPlanPrices"];
+        put?: never;
+        /** Add a price version for a plan in a country: a STANDARD price (a change of the price; it must start after the country's latest standard price) or a PROMOTION (needs an end, the standard price's currency, an amount not above it, no overlap). It applies from effectiveFrom (default now, never in the past) to new quotes only: invoices already issued keep their price. 400 billing.amount_invalid|country_invalid|currency_invalid|effective_in_past|effective_too_far|window_invalid|promotion_not_lower, 409 billing.price_not_newer|no_standard_price|promotion_currency_mismatch|promotion_overlaps. Audited. platform.billing.manage */
+        post: operations["createPlanPrice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/billing/plans/{planCode}/prices/{priceId}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop offering a price version from a date (default now). Retiring the standard price in force means the country cannot be subscribed (renewals included) until a newer standard price is added; an invoice already issued stays payable. 404 billing.price_not_found, 409 billing.price_retired. Audited. platform.billing.manage */
+        post: operations["retirePlanPrice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/curriculum/levels/{levelId}": {
         parameters: {
             query?: never;
@@ -12768,6 +12888,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutors/me/listing-subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's listing subscription: state (NONE, TRIALING, ACTIVE, GRACE, EXPIRED), the dates, whether the listing shows now, whether a free trial can be started (trialAvailable, trialDays), the price of the next period in the tutor's country (null when the country has none), whether the tutor can subscribe (canSubscribe, else blocked) and the open invoice if there is one. 404 tutor.profile_not_found, 403 tutor.directory_disabled */
+        get: operations["getMyTutorListingSubscription"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/listing-subscription/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's invoices and receipts, newest first (keyset). 400 invalid_cursor */
+        get: operations["listMyTutorListingInvoices"];
+        put?: never;
+        /** The invoice for the next period at the price of today (201), or the invoice that is already open at the price it was issued at (200). Pay it with POST /payments {payableType: PLATFORM_INVOICE, payableId}. One period ahead at most. 409 tutor.subscription_paid_ahead|not_verified|subscription_listing_not_approved, 403 tutor.suspended, 422 tutor.subscription_no_price, 429 tutor.rate_limited */
+        post: operations["createMyTutorListingInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/listing-subscription/invoices/{invoiceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the caller's invoices; once paid it is also the receipt (number, period, amount, currency, paid date, provider). 404 billing.invoice_not_found for anybody else's */
+        get: operations["getMyTutorListingInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/listing-subscription/trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts the free trial (once per tutor, only before any other subscription; its length is a platform setting). Needs a VERIFIED tutor with an approved listing and a price for the tutor's country. 409 tutor.trial_unavailable|trial_used|not_verified|subscription_listing_not_approved, 403 tutor.suspended, 422 tutor.subscription_no_price, 429 tutor.rate_limited */
+        post: operations["startMyTutorListingTrial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutors/me/listing/submit": {
         parameters: {
             query?: never;
@@ -15354,6 +15543,19 @@ export interface components {
             /** Format: date */
             startsOn: string;
         };
+        /** @description A new price version for a plan in a country. effectiveFrom defaults to now and may not be in the past or more than two years ahead; a STANDARD price must start after the plan's latest standard price of that country and takes effect for quotes from then on (invoices already issued keep their price). A PROMOTION needs effectiveUntil, the same currency as the standard price, an amount not above it and no overlap with another promotion */
+        CreatePlanPriceRequest: {
+            /** Format: int64 */
+            amountMinor: number;
+            countryCode: string;
+            currencyCode: string;
+            /** Format: date-time */
+            effectiveFrom?: string;
+            /** Format: date-time */
+            effectiveUntil?: string;
+            /** @enum {string} */
+            kind: "STANDARD" | "PROMOTION";
+        };
         CreatePolicyRequest: {
             /** @enum {string} */
             policyType: "ACCOUNT_PARTICIPATION" | "MEDIA_PUBLICATION" | "TERMS" | "PRIVACY";
@@ -16091,6 +16293,11 @@ export interface components {
         };
         CursorPagePlatformDataRequest: {
             items: components["schemas"]["PlatformDataRequest"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPagePlatformInvoice: {
+            items: components["schemas"]["PlatformInvoice"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -20632,6 +20839,42 @@ export interface components {
             code: string;
             name: string;
         };
+        /** @description One version of a price. Prices are versioned and never edited: a change is a new version with an effective date */
+        PlanPrice: {
+            /** Format: int64 */
+            amountMinor?: number;
+            countryCode: string;
+            /** Format: date-time */
+            createdAt: string;
+            currencyCode: string;
+            /** Format: date-time */
+            effectiveFrom: string;
+            /** Format: date-time */
+            effectiveUntil?: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "STANDARD" | "PROMOTION";
+            planCode: string;
+            /** Format: date-time */
+            retiredAt?: string;
+            /**
+             * @description SCHEDULED: not started yet. CURRENT: in force. SUPERSEDED: a newer standard price started. EXPIRED: a promotion that ended. RETIRED: withdrawn
+             * @enum {string}
+             */
+            state: "SCHEDULED" | "CURRENT" | "SUPERSEDED" | "EXPIRED" | "RETIRED";
+        };
+        PlanPriceList: {
+            planCode: string;
+            prices: components["schemas"]["PlanPrice"][];
+        };
+        PlanSummary: {
+            active?: boolean;
+            audience: string;
+            billingPeriod?: string;
+            code: string;
+            name: string;
+        };
         PlanTotals: {
             /** Format: int32 */
             classesToCreate: number;
@@ -20649,6 +20892,11 @@ export interface components {
             skippedStudents: number;
             /** Format: int32 */
             sourceClasses: number;
+        };
+        /** @description The billing period (MONTHLY or YEARLY for a tutor plan) and whether the plan can be bought; a field left out stays */
+        PlanUpdateRequest: {
+            active?: boolean;
+            billingPeriod?: string;
         };
         PlannedClass: {
             /** Format: uuid */
@@ -20739,6 +20987,42 @@ export interface components {
         PlatformImportFailures: {
             /** Format: int64 */
             failedLast7Days: number;
+        };
+        PlatformInvoice: {
+            /** Format: int64 */
+            amountMinor?: number;
+            billingPeriod: string;
+            countryCode: string;
+            currencyCode: string;
+            /** Format: date */
+            dueDate: string;
+            /** Format: uuid */
+            id: string;
+            invoiceNo: string;
+            /** Format: date-time */
+            issuedAt: string;
+            /** Format: date-time */
+            paidAt?: string;
+            /** Format: uuid */
+            paymentId?: string;
+            /** Format: date */
+            periodEnd: string;
+            /** Format: date */
+            periodStart: string;
+            planCode: string;
+            promotional?: boolean;
+            providerCode?: string;
+            /** Format: int64 */
+            standardAmountMinor?: number;
+            status: string;
+            /** Format: uuid */
+            subscriberId?: string;
+            subscriberType: string;
+            /** Format: uuid */
+            subscriptionId?: string;
+            voidReasonCode?: string;
+            /** Format: date-time */
+            voidedAt?: string;
         };
         /** @description The last recorded run of one scheduled job; lastErrorClass is an exception class name, never a message */
         PlatformJobStatus: {
@@ -22264,6 +22548,11 @@ export interface components {
              * @description The last day the version counts as in force; default today (UTC), never before its start
              */
             effectiveTo?: string;
+        };
+        /** @description When the price stops being offered (default now; not in the past). Nothing already issued changes */
+        RetirePlanPriceRequest: {
+            /** Format: date-time */
+            effectiveAt?: string;
         };
         ReverseRequest: {
             /** Format: uuid */
@@ -24780,7 +25069,7 @@ export interface components {
         };
         /** @description The tutor's own listing as families would see it, and whether (and, if not, why not) it is in the directory */
         TutorDirectoryPreview: {
-            hiddenReasons?: ("DIRECTORY_OFF" | "NOT_VERIFIED" | "SUSPENDED" | "LISTING_NOT_APPROVED" | "ACCOUNT_INACTIVE")[];
+            hiddenReasons?: ("DIRECTORY_OFF" | "NOT_VERIFIED" | "SUSPENDED" | "LISTING_NOT_APPROVED" | "ACCOUNT_INACTIVE" | "NO_SUBSCRIPTION" | "SUBSCRIPTION_ENDED")[];
             profile?: components["schemas"]["TutorDirectoryProfile"];
             visible?: boolean;
         };
@@ -25028,6 +25317,21 @@ export interface components {
             /** @enum {string} */
             reasonCode?: "INCOMPLETE" | "UNREADABLE" | "MISMATCH" | "EXPIRED" | "NOT_ACCEPTED" | "NOT_ELIGIBLE" | "OTHER";
         };
+        /** @description What one period of the listing costs this tutor now (their country's price, a promotion when one is in force). An invoice keeps the price it is issued at */
+        TutorListingPrice: {
+            /** Format: int64 */
+            amountMinor?: number;
+            billingPeriod: string;
+            currencyCode: string;
+            /** Format: int32 */
+            periodMonths?: number;
+            planCode: string;
+            /** Format: date-time */
+            promotionEndsAt?: string;
+            promotional?: boolean;
+            /** Format: int64 */
+            standardAmountMinor?: number;
+        };
         /** @description A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name */
         TutorListingReviewItem: {
             bio?: string;
@@ -25048,6 +25352,33 @@ export interface components {
             verificationStatus?: "UNVERIFIED" | "PENDING_REVIEW" | "VERIFIED" | "SUSPENDED" | "REJECTED";
             /** Format: int32 */
             yearsExperience?: number;
+        };
+        /** @description The tutor's own listing subscription: the state, the dates, whether the listing shows now (visible), whether a free trial can be started, the price of the next period and the open invoice if there is one. Paying buys a listing, never rank */
+        TutorListingSubscription: {
+            /** @enum {string} */
+            blocked?: "NOT_VERIFIED" | "SUSPENDED" | "LISTING_NOT_APPROVED" | "NO_PRICE" | "PAID_AHEAD";
+            canSubscribe?: boolean;
+            /** Format: int32 */
+            graceDays?: number;
+            /** Format: date-time */
+            graceEndsAt?: string;
+            openInvoice?: components["schemas"]["PlatformInvoice"];
+            /** Format: date-time */
+            periodEnd?: string;
+            /** Format: date-time */
+            periodStart?: string;
+            price?: components["schemas"]["TutorListingPrice"];
+            /**
+             * @description NONE: never subscribed. TRIALING: the free trial runs. ACTIVE: a paid period runs. GRACE: the paid period ended without a payment and the listing still shows until graceEndsAt. EXPIRED: the listing is hidden (the data is kept); paying lists it again
+             * @enum {string}
+             */
+            state: "NONE" | "TRIALING" | "ACTIVE" | "GRACE" | "EXPIRED";
+            trialAvailable?: boolean;
+            /** Format: int32 */
+            trialDays?: number;
+            /** Format: date-time */
+            trialEndsAt?: string;
+            visible?: boolean;
         };
         /** @description An area (a city, sub-city or woreda of the tutor's country) and an optional neighbourhood name of at most 80 characters. Never an address */
         TutorLocationRequest: {
@@ -25643,6 +25974,10 @@ export interface components {
             publishedAt?: string;
             requiresReconsent: boolean;
             versionLabel: string;
+        };
+        VoidPlatformInvoiceRequest: {
+            /** @enum {string} */
+            reasonCode: "REFUNDED" | "MISTAKE" | "FRAUD" | "OTHER";
         };
         WithdrawRequest: {
             reason?: string;
@@ -29474,6 +29809,274 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditActionCount"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformInvoices: {
+        parameters: {
+            query?: {
+                status?: string;
+                subscriberType?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPagePlatformInvoice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformInvoice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    voidPlatformInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidPlatformInvoiceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformInvoice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listBillingPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanSummary"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateBillingPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanSummary"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlanPrices: {
+        parameters: {
+            query?: {
+                countryCode?: string;
+            };
+            header?: never;
+            path: {
+                planCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPriceList"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createPlanPrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePlanPriceRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPrice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    retirePlanPrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planCode: string;
+                priceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RetirePlanPriceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPrice"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -57745,6 +58348,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TutorProfileView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMyTutorListingSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorListingSubscription"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listMyTutorListingInvoices: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPagePlatformInvoice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createMyTutorListingInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformInvoice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMyTutorListingInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformInvoice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    startMyTutorListingTrial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorListingSubscription"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

@@ -74,7 +74,7 @@ public abstract class TutorInquiryTestSupport extends MessagingTestSupport {
 		return p;
 	}
 
-	/** A tutor in the directory: VERIFIED, LISTED, accepting learners, subjects Maths and Physics, the terms in force accepted. */
+	/** A tutor in the directory: VERIFIED, LISTED, subscribed, accepting learners, subjects Maths and Physics, the terms in force accepted. */
 	protected Persona listedTutor(String label) {
 		Persona tutor = this.personas.newUser(label);
 		this.jdbc.update("""
@@ -83,6 +83,11 @@ public abstract class TutorInquiryTestSupport extends MessagingTestSupport {
 				values (?, ?, 'Maths and physics', 'Ten years of teaching.', now(), 'VERIFIED', now(), 'LISTED', now(), 1, 1, true)""",
 				tutor.userId(), COUNTRY);
 		this.jdbc.update("insert into tutor_subjects (tutor_id, subject_name) values (?, 'Maths'), (?, 'Physics')", tutor.userId(), tutor.userId());
+		// a live paid run of the listing subscription, as a verified payment makes it (M27 part B)
+		this.jdbc.update("""
+				insert into subscriptions (plan_id, subscriber_type, tutor_id, status, current_period_start, current_period_end, grace_ends_at)
+				select id, 'TUTOR', ?, 'ACTIVE', now() - interval '1 day', now() + interval '10 years', now() + interval '10 years 7 days'
+				  from subscription_plans where code = 'TUTOR_PRO'""", tutor.userId());
 		UUID terms = this.notices.current(Notice.TUTOR_TERMS, COUNTRY, "en").orElseThrow().versionId();
 		this.notices.accept(tutor.userId(), Notice.TUTOR_TERMS, COUNTRY, terms);
 		return tutor;

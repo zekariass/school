@@ -14,9 +14,8 @@ import com.nemaz.school.consent.PlatformNotices.Notice;
 import com.nemaz.school.identity.AdultConfirmation;
 import com.nemaz.school.tutors.TutorContacts;
 import com.nemaz.school.tutors.TutorListingStatus;
-import com.nemaz.school.tutors.TutorListingSuspended;
+import com.nemaz.school.tutors.TutorListingChanged.Reason;
 
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,21 +41,21 @@ class TutorContactService implements TutorContacts {
 
 	private final PlatformNotices notices;
 
-	private final ApplicationEventPublisher events;
+	private final ListingEvents listingEvents;
 
 	private final AuditLog audit;
 
 	private final Clock clock;
 
 	TutorContactService(JdbcClient jdbc, TutorAccess tutors, TutorDirectoryAccess directory, TutorListingStatus listings,
-			AdultConfirmation adults, PlatformNotices notices, ApplicationEventPublisher events, AuditLog audit, Clock clock) {
+			AdultConfirmation adults, PlatformNotices notices, ListingEvents listingEvents, AuditLog audit, Clock clock) {
 		this.jdbc = jdbc;
 		this.tutors = tutors;
 		this.directory = directory;
 		this.listings = listings;
 		this.adults = adults;
 		this.notices = notices;
-		this.events = events;
+		this.listingEvents = listingEvents;
 		this.audit = audit;
 		this.clock = clock;
 	}
@@ -83,7 +82,7 @@ class TutorContactService implements TutorContacts {
 	@Override
 	@Transactional(readOnly = true)
 	public Optional<Contactable> contactable(UUID tutorId, String inquirerCountry) {
-		if (tutorId == null || inquirerCountry == null || !this.listings.isLive(tutorId)) {
+		if (tutorId == null || inquirerCountry == null || !this.listings.isContactable(tutorId)) {
 			return Optional.empty();
 		}
 		record Facts(String country, boolean accepting) {
@@ -123,7 +122,7 @@ class TutorContactService implements TutorContacts {
 	@Override
 	@Transactional(readOnly = true)
 	public boolean listingLive(UUID tutorId) {
-		return tutorId != null && this.listings.isLive(tutorId);
+		return tutorId != null && this.listings.isContactable(tutorId);
 	}
 
 	@Override
@@ -164,7 +163,7 @@ class TutorContactService implements TutorContacts {
 				.target("tutor", tutorId)
 				.metadata("caseId", (caseId != null) ? caseId.toString() : null));
 		}
-		this.events.publishEvent(new TutorListingSuspended(tutorId, caseId));
+		this.listingEvents.changed(tutorId, Reason.SUSPENDED);
 	}
 
 	@Override
@@ -190,6 +189,7 @@ class TutorContactService implements TutorContacts {
 			this.audit.record(AuditEntry.of("tutor.listing.reinstate", AuditOutcome.SUCCESS)
 				.target("tutor", tutorId)
 				.metadata("caseId", caseId.toString()));
+			this.listingEvents.changed(tutorId, Reason.REINSTATED);
 		}
 	}
 

@@ -23,8 +23,8 @@ import com.nemaz.school.media.MediaService;
 import com.nemaz.school.media.MediaSummary;
 import com.nemaz.school.notifications.NotificationRequest;
 import com.nemaz.school.notifications.NotificationService;
+import com.nemaz.school.tutors.TutorListingChanged.Reason;
 import com.nemaz.school.system.RateLimiter;
-import com.nemaz.school.tutors.TutorListingSuspended;
 import com.nemaz.school.tutors.application.TutorAccess.Profile;
 import com.nemaz.school.tutors.application.TutorModels.DocumentStatus;
 import com.nemaz.school.tutors.application.TutorModels.ItemDecision;
@@ -47,7 +47,6 @@ import com.nemaz.school.tutors.application.TutorModels.ReviewQualification;
 import com.nemaz.school.tutors.application.TutorModels.SuspendRequest;
 import com.nemaz.school.tutors.application.TutorModels.VerificationStatus;
 
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -93,10 +92,11 @@ public class TutorReviewService {
 
 	private final Clock clock;
 
-	private final ApplicationEventPublisher events;
+	private final ListingEvents listingEvents;
 
 	TutorReviewService(JdbcClient jdbc, TutorAccess access, MediaService media, NotificationService notifications, RateLimiter limiter, AuditLog audit,
-			Clock clock, ApplicationEventPublisher events) {
+			Clock clock, ListingEvents listingEvents) {
+		this.listingEvents = listingEvents;
 		this.jdbc = jdbc;
 		this.access = access;
 		this.media = media;
@@ -104,7 +104,6 @@ public class TutorReviewService {
 		this.limiter = limiter;
 		this.audit = audit;
 		this.clock = clock;
-		this.events = events;
 	}
 
 	// --- the verification queue --------------------------------------------------------------------
@@ -299,6 +298,7 @@ public class TutorReviewService {
 			case REJECT -> VerificationStatus.REJECTED;
 		};
 		setVerification(l.tutorId(), profile, now);
+		this.listingEvents.changed(l.tutorId(), Reason.VERIFICATION_CHANGED);
 		notify(VERIFICATION_NOTIFICATION, l.tutorId(), "TUTOR_VERIFICATION", requestId);
 		this.audit.record(AuditEntry.of("tutor.verification.decision", AuditOutcome.SUCCESS)
 			.target("tutor_verification_request", requestId)
@@ -369,6 +369,7 @@ public class TutorReviewService {
 			.param("approve", approve)
 			.param("id", tutorId)
 			.update();
+		this.listingEvents.changed(tutorId, approve ? Reason.LISTING_APPROVED : Reason.LISTING_REJECTED);
 		notify(LISTING_NOTIFICATION, tutorId, "TUTOR_LISTING", tutorId);
 		this.audit.record(AuditEntry.of("tutor.listing.decision", AuditOutcome.SUCCESS)
 			.target("tutor", tutorId)
@@ -387,10 +388,9 @@ public class TutorReviewService {
 			throw ApiException.conflict("tutor.already_suspended");
 		}
 		setVerification(tutorId, VerificationStatus.SUSPENDED, this.clock.instant());
+		this.listingEvents.changed(tutorId, Reason.SUSPENDED);
 		notify(VERIFICATION_NOTIFICATION, tutorId, "TUTOR_SUSPENSION", tutorId);
 		this.audit.record(AuditEntry.of("tutor.suspend", AuditOutcome.SUCCESS).target("tutor", tutorId).metadata("reason", r.reasonCode().name()));
-		// M27a: a suspended tutor can no longer be contacted, and their open inquiries close (Messaging_Rules R14.7)
-		this.events.publishEvent(new TutorListingSuspended(tutorId, null));
 	}
 
 	/** Ends a suspension: back to what the last review said (an open submitted request counts as PENDING_REVIEW). */
@@ -420,6 +420,7 @@ public class TutorReviewService {
 			}
 		}
 		setVerification(tutorId, restored, this.clock.instant());
+		this.listingEvents.changed(tutorId, Reason.REINSTATED);
 		notify(VERIFICATION_NOTIFICATION, tutorId, "TUTOR_SUSPENSION", tutorId);
 		this.audit.record(AuditEntry.of("tutor.reinstate", AuditOutcome.SUCCESS).target("tutor", tutorId).metadata("restored", restored.name()));
 	}
