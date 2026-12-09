@@ -52,7 +52,7 @@ services:
       retries: 20
 
   s3:
-    image: chrislusf/seaweedfs:4.55
+    image: chrislusf/seaweedfs:4.56
     command: ["server", "-s3", "-s3.config=/etc/seaweedfs/s3.json", "-dir=/data"]
     ports:
       # Loopback only. A phone on Wi-Fi uploads straight to this port: start the stack with
