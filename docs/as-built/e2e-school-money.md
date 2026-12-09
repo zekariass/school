@@ -35,7 +35,8 @@ name on pickers; bursars and finance managers no longer see a refusal error wher
 student statement says its figures are of open invoices; the attendance hint says what each save button records; a
 student is offered no messages while student messaging is off; a form cannot be sent while its photo or file is still
 uploading; event invitations can be answered; shortened ids show the end of the id (UUIDv7 starts alike); data request
-modules and school role codes are named in words; a closed class or staff code stops asking the API for codes.
+modules and school role codes are named in words; a closed class or staff code stops asking the API for codes; the
+notification of a family connection to check opens the families page (it opened a page that does not exist).
 
 API: an adult who gives no name when accepting an invitation is named in the language they chose; Amharic fee notices and
 errors call an invoice an invoice (they said receipt); tutor document names follow the language of the app.
