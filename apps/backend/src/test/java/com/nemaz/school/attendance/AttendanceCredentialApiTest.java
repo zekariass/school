@@ -121,6 +121,30 @@ class AttendanceCredentialApiTest extends QrTestSupport {
 		issue(s, s.otherTeacher(), s.s1(), 403);
 	}
 
+	/** The student of {@code home} is also enrolled in the class of {@code away}, and the lead of {@code home} also works there. */
+	private void enrolInBothSchools(Setup home, Setup away) {
+		this.jdbc.update("""
+				insert into school_students (id, school_id, student_id, status, admission_on)
+				values (?, ?, ?, 'ACTIVE', current_date)""", com.nemaz.school.common.id.Ids.newId(), away.schoolId(), home.s1());
+		this.personas.addStudentToClass(away.schoolId(), away.classId(), home.s1());
+		this.jdbc.update("""
+				insert into school_staff (id, school_id, user_id, staff_type, status, started_on)
+				values (?, ?, ?, 'TEACHER', 'ACTIVE', current_date)""", com.nemaz.school.common.id.Ids.newId(), away.schoolId(), home.leadId());
+	}
+
+	@Test
+	void theLeadOfAClassInOneSchoolHasNoSayOverTheCardOfTheSameChildInAnother() throws Exception {
+		Setup home = setup("Cred scope home");
+		Setup away = setup("Cred scope away");
+		enrolInBothSchools(home, away);
+		// the lead teaches the child in the home school only
+		issue(away, home.lead(), home.s1(), 403);
+		assertThat(count("select count(*) from attendance_credentials where school_id = ?", away.schoolId())).isZero();
+		issue(home, home.lead(), home.s1(), 201);
+		// the away school's own lead is not the home lead's business either
+		call(HttpMethod.GET, studentCredentials(home, home.s1()), away.lead(), null, 404);
+	}
+
 	@Test
 	void revokeReissueAndOneLiveCredentialPerStudent() throws Exception {
 		Setup s = setup("Cred revoke school");

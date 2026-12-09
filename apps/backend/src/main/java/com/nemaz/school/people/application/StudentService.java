@@ -227,7 +227,7 @@ public class StudentService {
 			if (!teacher) {
 				throw ApiException.forbidden("student.access_denied");
 			}
-			ids = new HashSet<>(this.classes.activeStudentIdsOfTeacher(user.userId()));
+			ids = new HashSet<>(this.classes.activeStudentIdsOfTeacher(schoolId, user.userId()));
 		}
 		if (f.classId() != null) {
 			if (!manager && !this.classAccess.canTeach(user, f.classId())) {
@@ -277,7 +277,7 @@ public class StudentService {
 			.query(this::row)
 			.list();
 		CursorPage<Row> page = CursorPage.fromOverfetch(rows, size, (row) -> Cursors.encode(row.displayName(), row.enrollmentId().toString()));
-		return new CursorPage<>(views(page.items(), (row) -> DataAccessLevel.FULL), page.nextCursor());
+		return new CursorPage<>(views(schoolId, page.items(), (row) -> DataAccessLevel.FULL), page.nextCursor());
 	}
 
 	/**
@@ -455,7 +455,7 @@ public class StudentService {
 		if (level == null) {
 			throw ApiException.notFound("student.not_found");
 		}
-		return views(List.of(find(schoolId, studentId)), (row) -> level).getFirst();
+		return views(schoolId, List.of(find(schoolId, studentId)), (row) -> level).getFirst();
 	}
 
 	private Row find(UUID schoolId, UUID studentId) {
@@ -468,9 +468,9 @@ public class StudentService {
 			.orElseThrow(() -> ApiException.notFound("student.not_found"));
 	}
 
-	private List<StudentView> views(List<Row> rows, java.util.function.Function<Row, DataAccessLevel> level) {
+	private List<StudentView> views(UUID schoolId, List<Row> rows, java.util.function.Function<Row, DataAccessLevel> level) {
 		Map<UUID, MediaSummary> avatars = this.media.summaries(rows.stream().map(Row::avatarMediaId).filter(java.util.Objects::nonNull).toList());
-		Map<UUID, List<StudentClass>> classOf = this.classes.activeClassesOf(rows.stream().map(Row::studentId).toList());
+		Map<UUID, List<StudentClass>> classOf = this.classes.activeClassesOf(schoolId, rows.stream().map(Row::studentId).toList());
 		List<StudentView> views = new ArrayList<>();
 		for (Row row : rows) {
 			MediaSummary avatar = (row.avatarMediaId() != null) ? avatars.get(row.avatarMediaId()) : null;

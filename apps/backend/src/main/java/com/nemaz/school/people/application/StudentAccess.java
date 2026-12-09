@@ -54,7 +54,7 @@ class StudentAccess {
 			return null;
 		}
 		if (this.gate.can(user, schoolId, Permissions.SCHOOL_STUDENTS_MANAGE) || user.userId().equals(studentId)
-				|| this.classes.teachesStudent(user.userId(), studentId)
+				|| this.classes.teachesStudent(schoolId, user.userId(), studentId)
 				|| this.guardians.isActiveGuardian(user.userId(), studentId)) {
 			return DataAccessLevel.FULL;
 		}
@@ -74,7 +74,7 @@ class StudentAccess {
 	/** Managers of students and teachers of the student. */
 	boolean mayAdminister(CurrentUser user, UUID schoolId, UUID studentId) {
 		return this.gate.can(user, schoolId, Permissions.SCHOOL_STUDENTS_MANAGE)
-				|| this.classes.teachesStudent(user.userId(), studentId);
+				|| this.classes.teachesStudent(schoolId, user.userId(), studentId);
 	}
 
 }

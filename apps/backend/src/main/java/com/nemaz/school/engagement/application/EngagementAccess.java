@@ -158,7 +158,7 @@ class EngagementAccess {
 		}
 		if (user.userId().equals(studentId) || this.guardians.isActiveGuardian(user.userId(), studentId)
 				|| this.gate.can(user, schoolId, Permissions.SCHOOL_STUDENTS_MANAGE) || pointsReader(user, schoolId)
-				|| this.memberships.teachesStudent(user.userId(), studentId)) {
+				|| this.memberships.teachesStudent(schoolId, user.userId(), studentId)) {
 			return true;
 		}
 		SqlFragment visible = this.classes.rosterVisibleClasses(user, "c");

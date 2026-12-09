@@ -547,7 +547,7 @@ public class CredentialService {
 	private void requireStudentAccess(CurrentUser user, UUID schoolId, UUID studentId) {
 		this.access.gate().requireVisible(user, schoolId);
 		this.access.requireFeature(schoolId);
-		if (!this.access.gate().can(user, schoolId, Permissions.SCHOOL_ATTENDANCE_CREDENTIALS_MANAGE) && !leadsStudent(user, studentId)) {
+		if (!this.access.gate().can(user, schoolId, Permissions.SCHOOL_ATTENDANCE_CREDENTIALS_MANAGE) && !leadsStudent(user, schoolId, studentId)) {
 			throw ApiException.forbidden("attendance.access_denied");
 		}
 		if (!this.access.knownStudent(schoolId, studentId)) {
@@ -555,8 +555,8 @@ public class CredentialService {
 		}
 	}
 
-	private boolean leadsStudent(CurrentUser user, UUID studentId) {
-		List<StudentClass> classes = this.access.memberships().activeClassesOf(List.of(studentId)).getOrDefault(studentId, List.of());
+	private boolean leadsStudent(CurrentUser user, UUID schoolId, UUID studentId) {
+		List<StudentClass> classes = this.access.memberships().activeClassesOf(schoolId, List.of(studentId)).getOrDefault(studentId, List.of());
 		return classes.stream().anyMatch((c) -> this.access.classes().canLead(user, c.classId()));
 	}
 
