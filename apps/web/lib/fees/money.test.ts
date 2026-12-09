@@ -95,3 +95,15 @@ describe("percent and basis points", () => {
     expect(formatPercent(3333, "en")).toBe("33.33%");
   });
 });
+
+describe("decimals given by the reference data", () => {
+  it("replace the code's own decimals in parsing, input values and display", () => {
+    expect(parseMoney("12.34", TWO, 3)).toBe(12340);
+    expect(parseMoney("12.3456", TWO)).toBeNull();
+    expect(parseMoney("12.345", TWO, 3)).toBe(12345);
+    expect(parseMoney("12.5", TWO, 0)).toBeNull();
+    expect(minorToInput(12345, TWO, 3)).toBe("12.345");
+    expect(formatMoney(12345, TWO, "en", 3)).toBe("$12.345");
+    expect(formatMoney(1250, TWO, "en")).toBe("$12.50");
+  });
+});

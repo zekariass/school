@@ -3552,13 +3552,15 @@
       "groups": {
         "configuration": "Schools and settings",
         "safety": "Safety",
-        "operations": "Operations"
+        "operations": "Operations",
+        "billing": "Billing"
       },
       "badge": "Platform console",
       "releaseGates": "Release gates",
       "tutors": "Tutors",
       "curriculum": "Curriculum",
-      "dataGovernance": "Data governance"
+      "dataGovernance": "Data governance",
+      "billing": "Tutor billing"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -3574,7 +3576,8 @@
       "releaseGates": "Weekly figures that show whether the pilot is ready: adoption, family engagement, classroom use, learning and safety. Counts and rates per school, no personal data.",
       "tutors": "Review tutors who apply to be listed: identity documents, qualifications and listing text. Every opening of a request is recorded.",
       "curriculum": "Education systems, their versions and content, and the CSV import of a syllabus. Drafts are edited; active versions are read-only.",
-      "dataGovernance": "Retention periods, legal holds and the requests of people to see or erase their data."
+      "dataGovernance": "Retention periods, legal holds and the requests of people to see or erase their data.",
+      "billing": "Prices, trial, grace and limits of the tutor listing, and the platform's invoices."
     },
     "filters": {
       "status": "Status",
@@ -4600,6 +4603,200 @@
         "refuse": "Refuse",
         "decided": "The decision was saved.",
         "decideFailed": "We could not save the decision."
+      }
+    },
+    "billing": {
+      "title": "Tutor billing",
+      "subtitle": "The tutor listing's plan and its prices per country, its trial, grace and limits, and the platform's invoices. All of it is data that an administrator sets here.",
+      "tabsLabel": "Tutor billing sections",
+      "tabs": {
+        "prices": "Plans and prices",
+        "settings": "Trial, grace and limits",
+        "invoices": "Invoices"
+      },
+      "loadFailed": "We could not load this. Please try again.",
+      "saveFailed": "We could not save your changes. Please try again.",
+      "saving": "Saving…",
+      "save": "Save",
+      "yes": "Yes",
+      "period": {
+        "MONTHLY": "Monthly",
+        "TERMLY": "Termly",
+        "YEARLY": "Yearly"
+      },
+      "state": {
+        "SCHEDULED": "Scheduled",
+        "CURRENT": "In force",
+        "SUPERSEDED": "Replaced",
+        "EXPIRED": "Ended",
+        "RETIRED": "Retired"
+      },
+      "kind": {
+        "STANDARD": "Standard price",
+        "PROMOTION": "Promotion"
+      },
+      "plans": {
+        "empty": "No tutor plan exists yet.",
+        "active": "On sale",
+        "inactive": "Not on sale",
+        "period": "Billing period",
+        "canBeBought": "Tutors can subscribe to this plan",
+        "activeHint": "Tutors in a country that has a price can subscribe.",
+        "inactiveHint": "No new subscription or invoice can start. Invoices already issued stay payable.",
+        "saved": "The plan was saved."
+      },
+      "prices": {
+        "title": "Prices per country",
+        "intro": "A price is a version. A change starts from a date, and a promotion is a lower price with an end. Nothing is edited or deleted, so the history stays and invoices already issued keep their price.",
+        "none": "No price set: tutors in this country cannot subscribe, and cannot start a trial.",
+        "set": "Set price",
+        "change": "New price",
+        "addPromotion": "Add promotion",
+        "inForce": "In force now",
+        "promotion": "Promotion in force",
+        "standard": "Standard price",
+        "scheduled": "Starting later",
+        "showHistory": "Show history ({count})",
+        "hideHistory": "Hide history",
+        "retire": "Retire",
+        "from": "From {when}",
+        "until": "until {when}",
+        "retiredAt": "retired {when}",
+        "saved": "The price was saved.",
+        "auditLink": "See who changed prices in the audit log"
+      },
+      "form": {
+        "standardTitle": "New price for {country}",
+        "promotionTitle": "New promotion for {country}",
+        "standardDescription": "The standard price tutors pay. It starts on the date you pick and applies to new invoices only.",
+        "promotionDescription": "A temporary lower price in the same currency. It needs an end date.",
+        "kind": "Kind",
+        "amount": "Amount ({currency})",
+        "amountHint": "Type it as you would write it. This currency has {decimals} decimals.",
+        "effectiveFrom": "Starts (leave empty for now)",
+        "effectiveUntil": "Ends",
+        "zoneNote": "Times are in {zone}.",
+        "submit": "Save price",
+        "problems": {
+          "amountInvalid": "Enter an amount with no more decimals than the currency has.",
+          "amountZero": "The amount must be more than zero.",
+          "effectiveInvalid": "Enter a valid date and time.",
+          "effectivePast": "The start cannot be in the past.",
+          "untilRequired": "A promotion needs an end.",
+          "untilInvalid": "Enter a valid date and time.",
+          "untilBeforeStart": "The end must be after the start."
+        },
+        "preview": "It will be saved as {amount}."
+      },
+      "retire": {
+        "title": "Retire this price?",
+        "description": "Stop offering {amount} from the date below (empty: now). An invoice already issued stays payable at its price.",
+        "descriptionScheduled": "Withdraw the price of {amount} before it starts. An invoice already issued stays payable at its price.",
+        "warnStandard": "If this is the standard price in force, tutors in this country cannot subscribe or renew until a new standard price is added.",
+        "at": "From (leave empty for now)",
+        "submit": "Retire price",
+        "atScheduled": "From (leave empty to withdraw it at its start)"
+      },
+      "settings": {
+        "noAccess": "Changing these numbers needs the permission to manage platform settings.",
+        "intro": "The listing and the directory read these numbers when they are used. A country's value wins over the platform's. Each has a floor and a ceiling that the API enforces.",
+        "pickCountry": "Choose a country.",
+        "empty": "No numeric tutor settings are defined for this level.",
+        "auditLink": "See who changed settings in the audit log",
+        "saved": "The setting was saved.",
+        "resetDone": "The setting was reset.",
+        "set": "Set here",
+        "inheritsPlatform": "Inherited from the platform",
+        "inheritsDefault": "Default",
+        "reset": "Reset",
+        "default": "Default: {value}",
+        "none": "none",
+        "range": "Whole number from {min} to {max}",
+        "atMost": "Whole number, at most {max}",
+        "atLeast": "Whole number, at least {min}",
+        "listMax": "Up to {max} values",
+        "listEach": "each from {min} to {max}",
+        "listEachMax": "each at most {max}",
+        "listEachMin": "each at least {min}",
+        "listRange": "{count}, {each}",
+        "listHint": "Type whole numbers separated by commas, for example 7, 1. Leave empty for none.",
+        "names": {
+          "tutor_listing__trial_days": "Free trial (days)",
+          "tutor_listing__grace_days": "Grace after a missed payment (days)",
+          "tutor_listing__renewal_reminder_days": "Renewal reminders (days before the end)",
+          "tutor_listing__grace_reminder_days": "Reminder before the listing is hidden (days before the grace ends)",
+          "tutor_listing__invoice_valid_days": "Days an invoice can be paid",
+          "tutor_directory__search_per_hour": "Searches per person per hour",
+          "tutor_directory__search_per_day": "Searches per person per day",
+          "tutor_directory__profile_reads_per_hour": "Profiles opened per person per hour"
+        },
+        "problems": {
+          "notNumber": "Enter whole numbers only.",
+          "range": "Out of range: {range}.",
+          "count": "Too many or too few values: {range}.",
+          "duplicate": "Each value can appear once."
+        }
+      },
+      "invoices": {
+        "status": "Status",
+        "any": "All",
+        "country": "Country",
+        "anyCountry": "All countries",
+        "tutorId": "Tutor id",
+        "tutorIdHint": "The tutor's id, as shown in the invoice. Names and phone numbers are not searched here.",
+        "tutorIdInvalid": "That is not a valid id.",
+        "apply": "Apply filters",
+        "empty": "No invoices match.",
+        "rowMeta": "{plan} · {country} · {period}",
+        "tutorShort": "tutor …{id}",
+        "due": "Due {date}",
+        "detailTitle": "Invoice",
+        "detailDescription": "As issued. An invoice never changes; only its status moves.",
+        "auditLink": "See who voided invoices in the audit log"
+      },
+      "invoiceStatus": {
+        "ISSUED": "Open",
+        "PAID": "Paid",
+        "OVERDUE": "Overdue",
+        "VOID": "Void"
+      },
+      "detail": {
+        "status": "Status",
+        "amount": "Amount",
+        "listAmount": "List price",
+        "promotional": "Promotional price",
+        "plan": "Plan",
+        "country": "Country",
+        "tutor": "Tutor id",
+        "tutorErased": "Removed (the tutor erased their profile)",
+        "period": "Period",
+        "issued": "Issued",
+        "due": "Last day to pay",
+        "paid": "Paid",
+        "provider": "Collected by",
+        "voided": "Voided",
+        "voidReason": "Void reason"
+      },
+      "voidReason": {
+        "REFUNDED": "Money returned",
+        "MISTAKE": "Issued by mistake",
+        "FRAUD": "Fraud",
+        "OTHER": "Other",
+        "EXPIRED": "Not paid in time"
+      },
+      "void": {
+        "button": "Void invoice",
+        "reverseButton": "Void and reverse",
+        "title": "Void this invoice?",
+        "description": "Invoice {number} for {amount} will be cancelled and can no longer be paid. This is recorded in the audit log.",
+        "submit": "Void invoice",
+        "reverseTitle": "Reverse this paid invoice?",
+        "reverseDescription": "Invoice {number} for {amount} was paid. Voiding it records that the money was returned outside the system. This is recorded in the audit log.",
+        "reverseSubmit": "Void and reverse",
+        "reverseWarning": "The tutor loses the period this invoice bought (the listing is shortened or ends) and is told. Make sure the money was returned first.",
+        "reason": "Reason",
+        "reasonChoose": "Choose a reason",
+        "reasonRequired": "Choose a reason."
       }
     }
   },

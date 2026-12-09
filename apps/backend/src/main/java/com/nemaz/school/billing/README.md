@@ -38,7 +38,7 @@ tutor: the owner plugs in through `PlatformInvoiceSubscriber`. Sources: D35, D46
 
 | Endpoint | Who | Notes |
 |---|---|---|
-| `GET /api/v1/platform/billing/invoices?status&subscriberType&cursor&limit` | `platform.billing.manage` | keyset, newest first, ids and amounts only |
+| `GET /api/v1/platform/billing/invoices?status&subscriberType&countryCode&subscriberId&cursor&limit` | `platform.billing.manage` | keyset, newest first, ids and amounts only; `countryCode` (case-insensitive) and `subscriberId` (the tutor) narrow it (M27c) |
 | `GET /api/v1/platform/billing/invoices/{id}` | `platform.billing.manage` | 404 `billing.invoice_not_found` |
 | `POST /api/v1/platform/billing/invoices/{id}/void` | `platform.billing.manage` | `{reasonCode: REFUNDED|MISTAKE|FRAUD|OTHER}`; 409 `billing.invoice_void`; audited |
 
