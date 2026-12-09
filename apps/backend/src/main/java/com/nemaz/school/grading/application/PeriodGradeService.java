@@ -79,9 +79,12 @@ public class PeriodGradeService {
 
 	private final PlanQueries plans;
 
+	private final PeriodResultService periodResults;
+
 	PeriodGradeService(JdbcClient jdbc, AuditLog audit, GradingAccess access, AssessmentService assessments, GradingScales scales,
-			SettingsService settings, ApplicationEventPublisher events, Clock clock, PlanQueries plans) {
+			SettingsService settings, ApplicationEventPublisher events, Clock clock, PlanQueries plans, PeriodResultService periodResults) {
 		this.plans = plans;
+		this.periodResults = periodResults;
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.access = access;
@@ -270,6 +273,7 @@ public class PeriodGradeService {
 		if (back == 0) {
 			throw ApiException.conflict("grading.period_not_published");
 		}
+		this.periodResults.recomputeIfAny(schoolId, classId, r.academicPeriodId());
 		this.audit.record(AuditEntry.of("grading.period.unpublish", AuditOutcome.SUCCESS)
 			.target("class", classId)
 			.school(schoolId)

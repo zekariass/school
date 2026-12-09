@@ -22,6 +22,7 @@ import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.text.PlainText;
+import com.nemaz.school.common.tx.AdvisoryLocks;
 import com.nemaz.school.curriculum.CurriculumTagging;
 import com.nemaz.school.curriculum.CurriculumTargetType;
 import com.nemaz.school.grading.GradesPublished;
@@ -85,10 +86,13 @@ public class ResultService {
 	private final CurriculumTagging tagging;
 
 	private final PlanQueries plans;
+	private final PeriodResultService periodResults;
 
 	ResultService(JdbcClient jdbc, AuditLog audit, GradingAccess access, AssessmentService assessments, RubricService rubrics,
-			GradingScales scales, ResultQueries queries, ApplicationEventPublisher events, Clock clock, CurriculumTagging tagging, PlanQueries plans) {
+			GradingScales scales, ResultQueries queries, ApplicationEventPublisher events, Clock clock, CurriculumTagging tagging, PlanQueries plans,
+			PeriodResultService periodResults) {
 		this.plans = plans;
+		this.periodResults = periodResults;
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.access = access;
@@ -227,11 +231,12 @@ public class ResultService {
 					.update();
 			}
 			else {
-				this.jdbc.sql("""
+				int updated = this.jdbc.sql("""
 						update assessment_results set score = :score, grade_band_id = :band, grade_label = :label, is_absent = :absent,
 						       is_excused = :excused, feedback = :feedback, graded_by = :by, graded_at = :at, updated_at = now(), version = version + 1
-						where id = :id""")
+						where id = :id and version = :version and status = 'DRAFT'""")
 					.param("id", id)
+					.param("version", old.version())
 					.param("score", ev.score())
 					.param("band", (band != null) ? band.id() : null)
 					.param("label", (band != null) ? band.label() : null)
@@ -241,6 +246,13 @@ public class ResultService {
 					.param("by", actorId)
 					.param("at", java.sql.Timestamp.from(now))
 					.update();
+				if (updated == 0) {
+					// the stored result moved on (or left DRAFT) since it was read: nothing is overwritten, the writer sees the current one
+					outcomes.add(new ResultOutcome(e.studentId(), WriteOutcome.CONFLICT, "grading.result_changed", null));
+					conflicts++;
+					changed.add(e.studentId());
+					continue;
+				}
 			}
 			if (rubric != null) {
 				this.jdbc.sql("delete from assessment_result_rubric_scores where result_id = :id").param("id", id).update();
@@ -343,7 +355,10 @@ public class ResultService {
 			.param("id", assessmentId)
 			.update();
 		int periodGrades = 0;
-		if (row.subjectId() != null && row.periodId() != null) {
+		// a group with a counting plan has its period lines released and taken back only with its marklist (M40): this assessment is not
+		// part of them, so the lines, the marklist and the results stay as they are
+		if (row.subjectId() != null && row.periodId() != null
+				&& !hasCountingPlan(classId, row.subjectId(), row.periodId())) {
 			periodGrades = this.jdbc.sql("""
 					update period_grades set status = 'DRAFT', published_at = null, updated_at = now(), version = version + 1
 					where class_id = :class and subject_id = :subject and academic_period_id = :period and status = 'PUBLISHED'""")
@@ -351,6 +366,9 @@ public class ResultService {
 				.param("subject", row.subjectId())
 				.param("period", row.periodId())
 				.update();
+			if (periodGrades > 0) {
+				this.periodResults.recomputeIfAny(schoolId, classId, row.periodId());
+			}
 		}
 		this.audit.record(AuditEntry.of("grading.assessment.unpublish", AuditOutcome.SUCCESS)
 			.target("assessment", assessmentId)
@@ -362,6 +380,12 @@ public class ResultService {
 	}
 
 	// --- internals ----------------------------------------------------------------------------------------
+
+	/** Whether a plan computes the period grades of the group; taken under the group's lock, as the marklist and period workflows do. */
+	private boolean hasCountingPlan(UUID classId, UUID subjectId, UUID periodId) {
+		AdvisoryLocks.acquire(this.jdbc, "grading.period:" + classId + ":" + subjectId + ":" + periodId);
+		return this.plans.countingPlan(classId, subjectId, periodId).isPresent();
+	}
 
 	/** The first result of an assessment of an ACTIVE plan locks the plan: from now on a change needs a reason (M40). */
 	private void lockPlan(UUID schoolId, UUID assessmentId, Instant now) {
