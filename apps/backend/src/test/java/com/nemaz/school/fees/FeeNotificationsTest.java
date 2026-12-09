@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.nemaz.school.support.RandomIds;
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.support.NotificationFanoutSupport;
 import com.nemaz.school.support.Persona;
@@ -59,7 +60,7 @@ class FeeNotificationsTest extends FeesTestSupport {
 				mother.userId());
 		String text = notice.get("title") + " " + notice.get("body") + " " + notice.get("data");
 		assertThat(text).contains(this.jdbc.queryForObject("select name from schools where id = ?", String.class, f.schoolId()));
-		assertThat(text).doesNotContain("123456").doesNotContain("1,234").doesNotContain("Abelxyz").doesNotContain("Tuition");
+		assertThat(RandomIds.removed(text)).doesNotContain("123456").doesNotContain("1,234").doesNotContain("Abelxyz").doesNotContain("Tuition");
 		// at least once delivery: handling the event again notifies nobody a second time
 		UUID invoice = this.jdbc.queryForObject("select id from invoices where student_id = ?", UUID.class, abel);
 		this.tx.executeWithoutResult((st) -> this.publisher.publishEvent(new InvoiceIssued(invoice, f.schoolId(), abel, null)));
@@ -113,7 +114,7 @@ class FeeNotificationsTest extends FeesTestSupport {
 		assertThat(notices(mother.userId(), "INVOICE_DUE")).isEqualTo(1);
 		String body = this.jdbc.queryForObject("select title || ' ' || body from notifications where user_id = ? and type_code = 'INVOICE_OVERDUE'", String.class,
 				mother.userId());
-		assertThat(body).doesNotContain("50000").doesNotContain("500").doesNotContain("Abel").doesNotContain("fail").doesNotContain("late fee");
+		assertThat(RandomIds.removed(body)).doesNotContain("50000").doesNotContain("500").doesNotContain("Abel").doesNotContain("fail").doesNotContain("late fee");
 		assertThat(get("/api/v1/me/fees/balances", mother).get(0).get("overdueMinor").asLong()).isEqualTo(50_000L);
 		// the child never hears of it
 		assertThat(notices(abel, "INVOICE_OVERDUE")).isZero();

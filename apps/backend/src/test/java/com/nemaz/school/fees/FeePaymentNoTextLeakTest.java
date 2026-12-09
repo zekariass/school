@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.nemaz.school.support.RandomIds;
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.support.NotificationFanoutSupport;
 import com.nemaz.school.support.Persona;
@@ -73,9 +74,9 @@ class FeePaymentNoTextLeakTest extends FeePaymentsTestSupport {
 		// the request records redact themselves
 		Map<String, Object> view = Map.of("view", get(p.api() + "/manual-payments/" + cheque, p.manager()).toString());
 		assertThat(view.toString()).contains(REFERENCE);
-		assertThat(new com.nemaz.school.fees.application.FeePaymentModels.ManualPaymentRequest(child, null,
-				com.nemaz.school.fees.application.FeePaymentModels.ManualPaymentMethod.CHEQUE, 876_543L, today(p.fx()), REFERENCE, null)
-			.toString()).doesNotContain(REFERENCE).doesNotContain("876543");
+		assertThat(RandomIds.removed(new com.nemaz.school.fees.application.FeePaymentModels.ManualPaymentRequest(child, null,
+				com.nemaz.school.fees.application.FeePaymentModels.ManualPaymentMethod.CHEQUE, 876_543L, today(p.fx()), REFERENCE, null)))
+			.doesNotContain(REFERENCE).doesNotContain("876543");
 	}
 
 }

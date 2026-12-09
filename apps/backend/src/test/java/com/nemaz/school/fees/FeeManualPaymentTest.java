@@ -10,6 +10,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+import com.nemaz.school.support.RandomIds;
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.support.Persona;
 import org.junit.jupiter.api.Test;
@@ -78,7 +79,7 @@ class FeeManualPaymentTest extends FeePaymentsTestSupport {
 		Map<String, Object> audit = this.jdbc.queryForMap("select actor_user_id, metadata::text as metadata from audit_logs "
 				+ "where action = 'fees.manual_payment.verify' and target_id = ?", cash);
 		assertThat(audit.get("actor_user_id")).isEqualTo(p.manager().userId());
-		assertThat(audit.get("metadata").toString()).contains("\"flagged\": false").doesNotContain("20000");
+		assertThat(RandomIds.removed(audit.get("metadata"))).contains("\"flagged\": false").doesNotContain("20000");
 	}
 
 	@Test

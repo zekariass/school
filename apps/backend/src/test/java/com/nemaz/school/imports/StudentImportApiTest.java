@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import com.nemaz.school.support.RandomIds;
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.support.ImportTestSupport;
 import com.nemaz.school.support.Persona;
@@ -199,7 +200,7 @@ class StudentImportApiTest extends ImportTestSupport {
 			.hasSize(2);
 		Map<String, Object> audit = this.jdbc.queryForMap(
 				"select metadata::text as m from audit_logs where action = 'import.commit' and school_id = ?", this.schoolId);
-		assertThat((String) audit.get("m")).contains("\"created\": 3").doesNotContain("Abebe").doesNotContain("0911");
+		assertThat(RandomIds.removed(audit.get("m"))).contains("\"created\": 3").doesNotContain("Abebe").doesNotContain("0911");
 		assertThat(this.jdbc.queryForList("select metadata::text from audit_logs where school_id = ? and action like 'import.%'",
 				String.class, this.schoolId)).noneMatch((m) -> m != null && (m.contains("Abebe") || m.contains("አልማዝ")));
 		assertThat(count("select count(*) from notifications where user_id = ? and type_code = 'IMPORT_COMPLETED'",

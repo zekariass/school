@@ -9,6 +9,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import com.nemaz.school.support.RandomIds;
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.support.Persona;
 import com.nemaz.school.tenancy.SettingScope;
@@ -326,9 +327,9 @@ class ReportCardApiTest extends ReportCardTestSupport {
 		await().atMost(java.time.Duration.ofSeconds(30)).untilAsserted(() -> assertThat(this.jdbc.queryForList(sql, String.class, g.gA1().userId())).hasSize(1));
 		assertThat(this.jdbc.queryForList(sql, String.class, g.studentA1().userId())).hasSize(1);
 		String school = this.jdbc.queryForObject("select name from schools where id = ?", String.class, g.schoolId());
-		assertThat(this.jdbc.queryForList(sql, String.class, g.gA1().userId()).getFirst()).contains(school, "/documents")
-			.doesNotContain("Abel", "Maths", "75")
-			.contains("\"studentId\": \"" + g.a1() + "\"");
+		String told = this.jdbc.queryForList(sql, String.class, g.gA1().userId()).getFirst();
+		assertThat(told).contains(school, "/documents").contains("\"studentId\": \"" + g.a1() + "\"");
+		assertThat(RandomIds.removed(told)).doesNotContain("Abel", "Maths", "75");
 		for (Persona nobody : List.of(g.gRestricted(), g.gNoAcademics(), g.gRevoked(), g.gPending(), g.lead(), g.admin())) {
 			assertThat(this.jdbc.queryForList(sql, String.class, nobody.userId())).as(nobody.name()).isEmpty();
 		}

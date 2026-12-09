@@ -11,6 +11,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+import com.nemaz.school.support.RandomIds;
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.payments.PaymentSucceeded;
@@ -83,7 +84,7 @@ class FeeOnlinePaymentTest extends FeePaymentsTestSupport {
 			Map<String, Object> n = this.jdbc.queryForMap("select title, body, data::text as data from notifications where user_id = ? "
 					+ "and type_code like 'FEE_%'", g.userId());
 			String text = n.get("title") + " " + n.get("body") + " " + n.get("data");
-			assertThat(text).contains(school).doesNotContain("45000").doesNotContain("45,000")
+			assertThat(RandomIds.removed(text)).contains(school).doesNotContain("45000").doesNotContain("45,000")
 				.doesNotContain("Abelpayxyz").doesNotContain("RCT-");
 		}
 		assertThat(notices(abel, "FEE_RECEIPT_ISSUED") + notices(abel, "FEE_PAYMENT_RECEIVED")).isZero();
