@@ -3518,6 +3518,7 @@
   "schoolPicker": {
     "title": "Choose a school",
     "subtitle": "You work at more than one school. Pick the one you want to open.",
+    "subtitleOne": "You work at {name}. Open it below.",
     "empty": "You haven't been added to a school yet.",
     "openConsole": "Open the platform console"
   },
