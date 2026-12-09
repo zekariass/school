@@ -9,6 +9,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import com.nemaz.school.support.RandomIds;
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.support.Persona;
 import com.nemaz.school.tenancy.SettingScope;
@@ -328,8 +329,7 @@ class ReportCardApiTest extends ReportCardTestSupport {
 		String school = this.jdbc.queryForObject("select name from schools where id = ?", String.class, g.schoolId());
 		String told = this.jdbc.queryForList(sql, String.class, g.gA1().userId()).getFirst();
 		assertThat(told).contains(school, "/documents").contains("\"studentId\": \"" + g.a1() + "\"");
-		// the id is random hex (it may hold the digits of a mark), so it is taken out before looking for the child's data
-		assertThat(told.replace(g.a1().toString(), "")).doesNotContain("Abel", "Maths", "75");
+		assertThat(RandomIds.removed(told)).doesNotContain("Abel", "Maths", "75");
 		for (Persona nobody : List.of(g.gRestricted(), g.gNoAcademics(), g.gRevoked(), g.gPending(), g.lead(), g.admin())) {
 			assertThat(this.jdbc.queryForList(sql, String.class, nobody.userId())).as(nobody.name()).isEmpty();
 		}

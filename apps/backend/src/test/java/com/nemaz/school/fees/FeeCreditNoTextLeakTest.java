@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+import com.nemaz.school.support.RandomIds;
 import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.fees.application.FeeCreditModels.CreditApplicationRequest;
 import com.nemaz.school.fees.application.FeeCreditModels.CreditReturnMethod;
@@ -96,9 +97,9 @@ class FeeCreditNoTextLeakTest extends FeePaymentsTestSupport {
 		assertThat(hasNumber("{\"amount\": 543219}", 543_219L)).isTrue();
 		assertThat(hasNumber("0190a1b2-5432-7e19-8000-a543219cdef0", 543_219L)).isFalse();
 		// the request records redact themselves
-		assertThat(new CreditReturnRequest(child, CreditReturnMethod.MOBILE_MONEY, 212_213L, today(p.fx()), REFERENCE).toString())
+		assertThat(RandomIds.removed(new CreditReturnRequest(child, CreditReturnMethod.MOBILE_MONEY, 212_213L, today(p.fx()), REFERENCE)))
 			.doesNotContain(REFERENCE).doesNotContain("212213");
-		assertThat(new CreditApplicationRequest(child, later, 543_219L).toString()).doesNotContain("543219");
+		assertThat(RandomIds.removed(new CreditApplicationRequest(child, later, 543_219L))).doesNotContain("543219");
 	}
 
 }
