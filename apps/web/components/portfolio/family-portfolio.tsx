@@ -5,12 +5,12 @@ import { useTranslations } from "next-intl";
 import { lazy, Suspense, useState } from "react";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/console/states";
 import { errorMessage } from "@/lib/console/errors";
+import { childShortName } from "@/lib/family/names";
 import { familyKeys, fetchMyChildren } from "@/lib/family/queries";
 import { itemPath } from "@/lib/portfolio/paths";
 import { fetchFamilyPortfolio, pfk } from "@/lib/portfolio/queries";
 import { cn } from "@/lib/utils";
 import { ItemList } from "./item-list";
-import { childLabel } from "@/lib/family/child-label";
 
 // The children's collections (M20): the part loads on its own and shows nothing for a school without the full portfolio.
 const FamilyCollections = lazy(() => import("./family-collections").then((m) => ({ default: m.FamilyCollections })));
@@ -46,7 +46,7 @@ export function FamilyPortfolio({ initialStudentId }: { initialStudentId?: strin
           </Chip>
           {kids.map((child) => (
             <Chip key={child.studentId} active={selected === child.studentId} onClick={() => setPicked(child.studentId)} testId={`portfolio-filter-${child.studentId}`}>
-              {childLabel(child, kids)}
+              {childShortName(child, kids)}
             </Chip>
           ))}
         </div>

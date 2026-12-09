@@ -91,7 +91,7 @@ export function SchoolAdmins({ school }: { school: School }) {
                       <div className="font-semibold">{user?.displayName ?? "…"}</div>
                       <div className="text-sm text-muted-foreground">{user?.maskedDestination ?? ""}</div>
                     </TableCell>
-                    <TableCell>{a.roleCode === SCHOOL_ADMIN ? t("admins.schoolAdmin") : a.roleCode}</TableCell>
+                    <TableCell>{t.has(`admins.roleNames.${a.roleCode}` as never) ? t(`admins.roleNames.${a.roleCode}` as never) : a.roleCode}</TableCell>
                     <TableCell>{formatInstant(a.grantedAt)}</TableCell>
                     <TableCell>
                       <Button

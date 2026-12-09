@@ -8,7 +8,7 @@ import { useProgressAvailable } from "@/components/curriculum/use-progress-avail
 import { useExamsAvailable } from "@/components/exams/student/use-exams";
 import { useResultsAvailable } from "@/components/grading/use-grading";
 import { useLibrarySchools } from "@/components/library/use-library";
-import { useUnreadCount } from "@/components/messaging/use-messaging";
+import { useStudentMessagingHidden, useUnreadCount } from "@/components/messaging/use-messaging";
 import { useQuizzesAvailable } from "@/components/quizzes/student/use-quizzes-available";
 import { useDocumentsAvailable } from "@/components/reportcards/use-reportcards";
 import { useTimetableAvailable } from "@/components/timetable/use-timetable-available";
@@ -39,12 +39,13 @@ const TABS: readonly { href: string; key: TabKey; icon: LucideIcon }[] = [
  * The student's places as pills: home (points and attendance), portfolio, work (only where a school of theirs has assignments on),
  * the timetable, the library and "Progress" (each only where a school of theirs has that feature on, from its capabilities), quizzes and
  * results (only where a school of theirs has grading on), exams (only where one is listed for them), report cards (only where
- * the API lists them), messages (with the unread number) and calendar.
+ * the API lists them), messages (with the unread number; not while the student's schools have student messaging off) and calendar.
  */
 export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: string; studentId: string }[] }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const unread = useUnreadCount().data?.unread ?? 0;
+  const noMessages = useStudentMessagingHidden();
   const badge = unreadBadge(unread);
   const assignmentsOn = useAssignmentsAvailable(schools);
   // The ID card pill appears once the student has a card (`GET /me/id-cards` is empty while the school has the feature off).
@@ -56,10 +57,10 @@ export function StudentNav({ schools = [] }: { schools?: readonly { schoolId: st
   const timetableOn = useTimetableAvailable(schools.map((s) => s.schoolId));
   const progressOn = useProgressAvailable(schools.map((s) => s.schoolId));
   const libraryOn = useLibrarySchools(schools.map((s) => s.schoolId)).length > 0;
-  const shown: Partial<Record<TabKey, boolean>> = { assignments: assignmentsOn, timetable: timetableOn, grades: gradesOn, progress: progressOn, documents: documentsOn, library: libraryOn, quizzes: quizzesOn, exams: examsOn, idcard: hasCard };
+  const shown: Partial<Record<TabKey, boolean>> = { assignments: assignmentsOn, timetable: timetableOn, grades: gradesOn, progress: progressOn, documents: documentsOn, library: libraryOn, quizzes: quizzesOn, exams: examsOn, idcard: hasCard, messages: !noMessages };
   return (
     <nav aria-label={t("primary")}>
-      <ul className="flex flex-nowrap gap-1 xl:flex-wrap xl:py-1">
+      <ul className="flex flex-nowrap gap-1">
         {TABS.filter((tab) => shown[tab.key] !== false).map((tab) => {
           const active = tab.key === "home" ? pathname === "/student-app" || pathname === "/points" : pathname.startsWith(tab.href);
           return (

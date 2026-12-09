@@ -9,7 +9,7 @@ import { CURRICULUM_GC_MS } from "@/lib/curriculum/queries";
 import { familyKeys, fetchMyChildren } from "@/lib/family/queries";
 import { cn } from "@/lib/utils";
 import { StudentProgress } from "./student-progress";
-import { childLabel } from "@/lib/family/child-label";
+import { childShortName } from "@/lib/family/names";
 
 /**
  * A guardian's view of what their children have reached: for each child they may see the academics of, the level the
@@ -46,7 +46,7 @@ export function FamilyProgress({ initialStudentId }: { initialStudentId?: string
               data-testid={`progress-child-${child.studentId}`}
               className={cn("min-h-11 rounded-full border px-4 text-sm font-medium", selected?.studentId === child.studentId ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
             >
-              {childLabel(child, kids)}
+              {childShortName(child, kids)}
             </button>
           ))}
         </div>
@@ -58,7 +58,7 @@ export function FamilyProgress({ initialStudentId }: { initialStudentId?: string
           selected.schools.map((school) => (
             <div key={school.schoolId} className="flex flex-col gap-2">
               {selected.schools.length > 1 ? <p className="text-sm font-semibold text-muted-foreground">{school.schoolName}</p> : null}
-              <StudentProgress schoolId={school.schoolId} studentId={selected.studentId} studentName={childLabel(selected, kids)} headingLevel={2} />
+              <StudentProgress schoolId={school.schoolId} studentId={selected.studentId} studentName={childShortName(selected, kids)} headingLevel={2} />
             </div>
           ))
         )

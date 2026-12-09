@@ -8,10 +8,10 @@ import { errorMessage } from "@/lib/console/errors";
 import { familyKeys, fetchMyChildren, type MyChild } from "@/lib/family/queries";
 import { withActiveSchools } from "@/lib/family/schools";
 import { familyAssignmentPath, familyWorkPath } from "@/lib/assignments/paths";
+import { childShortName } from "@/lib/family/names";
 import { cn } from "@/lib/utils";
 import { WorkAssignment } from "./work-assignment";
 import { WorkList } from "./work-list";
-import { childLabel } from "@/lib/family/child-label";
 
 /** The children whose academics the guardian may see (the API sends the flag; the screen only follows it). */
 function useChildren() {
@@ -75,7 +75,7 @@ function ChildChips({ kids, selected, onPick, label }: { kids: readonly MyChild[
           data-testid={`work-child-${child.studentId}`}
           className={cn("min-h-10 rounded-full border px-4 text-sm font-medium", selected === child.studentId ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
         >
-          {childLabel(child, kids)}
+          {childShortName(child, kids)}
         </button>
       ))}
     </div>

@@ -69,7 +69,7 @@ export function FamilyNav() {
   const directory = showsDirectoryEntry(useDirectoryCapabilities().data);
   return (
     <nav aria-label={t("nav.primary")}>
-      <ul className="flex flex-nowrap gap-1 xl:flex-wrap xl:py-1">
+      <ul className="flex flex-nowrap gap-1">
         {TABS.filter((tab) => (tab.key !== "assignments" || assignmentsOn) && (tab.key !== "grades" || gradesOn) && (tab.key !== "documents" || documentsOn) && (tab.key !== "library" || libraryOn) && (tab.key !== "fees" || hasFees) && (tab.key !== "tutors" || directory)).map((tab) => {
           const active = tab.href === "/family" ? pathname === tab.href : pathname.startsWith(tab.href);
           return (

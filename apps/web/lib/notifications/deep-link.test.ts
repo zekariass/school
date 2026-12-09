@@ -14,6 +14,11 @@ describe("resolveDeepLink", () => {
     expect(resolveDeepLink({ path: "/children/other" })).toBe("/children/other");
   });
 
+  it("opens the families page for a connection waiting to be checked", () => {
+    expect(resolveDeepLink({ path: "/s/hope/guardian-links" })).toBe("/s/hope/families");
+    expect(resolveDeepLink({ path: "/s/hope/guardian-links/x" })).toBe("/s/hope/guardian-links/x");
+  });
+
   it("opens the child's own page when a points notification names the child", () => {
     const studentId = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f70";
     expect(resolveDeepLink({ path: "/children", studentId })).toBe(`/family/children/${studentId}`);

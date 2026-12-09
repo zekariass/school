@@ -3691,6 +3691,14 @@
       "role": "Role",
       "since": "Since",
       "schoolAdmin": "School administrator",
+      "roleNames": {
+        "SCHOOL_ADMIN": "School administrator",
+        "CAMPUS_ADMIN": "Campus administrator",
+        "SCHOOL_STAFF": "School staff (read-only)",
+        "SCHOOL_BURSAR": "Bursar",
+        "SCHOOL_FINANCE_MANAGER": "Finance manager",
+        "SAFEGUARDING_LEAD": "Safeguarding lead"
+      },
       "revoke": "Remove admin",
       "revokeTitle": "Remove this administrator?",
       "revokeBody": "{name} will no longer administer {school}.",
@@ -4714,6 +4722,7 @@
       "cameraUnavailable": "The camera isn't available on this device."
     },
     "upload": {
+      "wait": "Wait until the file has finished uploading, then send again.",
       "accept": "{types}, up to {size} MB.",
       "preparing": "Preparing…",
       "uploading": "Uploading… {percent}%",
@@ -7081,7 +7090,7 @@
       "roll": {
         "loadFailed": "We couldn't load the roll.",
         "notForYou": "Attendance is for the teachers and managers of this class.",
-        "hint": "Everyone starts as present. Tap a student to change the mark, or use Details to pick one. Then save.",
+        "hint": "Tap each student who is not present (or use Details), then press “Mark all present”: it records your marks and everyone else as present. “Save changes” records only the students you changed.",
         "markAllPresent": "Mark all present",
         "markAllHelp": "Saves everyone who has no mark yet as present (excused where a parent's report was acknowledged). Marks already saved are never touched.",
         "saveChanges": "Save changes",
@@ -10168,7 +10177,8 @@
         "search": "Search by name",
         "loading": "Searching...",
         "failed": "Could not search the students.",
-        "none": "No student found."
+        "none": "No student found.",
+        "refused": "Your role cannot search students by name. Open the student's invoice instead, or ask a school administrator."
       },
       "invoices": {
         "filters": {
@@ -10237,8 +10247,8 @@
         "loadFailed": "Could not load the statement.",
         "empty": "This student has no invoices.",
         "totals": {
-          "total": "Billed",
-          "paid": "Paid",
+          "total": "Billed, still open",
+          "paid": "Paid on open invoices",
           "balance": "Open balance",
           "overdue": "Past due"
         },
@@ -15807,7 +15817,16 @@
       "safeguarding": "Safeguarding",
       "sync": "Offline sync",
       "system": "System records",
-      "timetable": "Timetable"
+      "timetable": "Timetable",
+      "assignments": "Assignments",
+      "fees": "School fees",
+      "grading": "Results and marks",
+      "idcards": "ID cards",
+      "lessonplans": "Lesson plans",
+      "library": "Library",
+      "payments": "Payments",
+      "reportcards": "Report cards",
+      "tutors": "Tutoring"
     },
     "decision": {
       "reasonLabel": "Reason",

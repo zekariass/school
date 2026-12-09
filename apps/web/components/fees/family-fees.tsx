@@ -10,6 +10,7 @@ import { StatTile } from "@/components/school/stat-tile";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { errorMessage } from "@/lib/console/errors";
+import { childShortName } from "@/lib/family/names";
 import { familyKeys, fetchMyChildren } from "@/lib/family/queries";
 import { FEES_GC_MS, fetchFamilyBalances, fetchFamilyInvoice, fetchFamilyInvoices, fk, type ChildBalance, type GuardianInvoice } from "@/lib/fees/queries";
 import { balanceHasOverdue, totalsByCurrency } from "@/lib/fees/view";
@@ -18,7 +19,6 @@ import { useFamilyCredits } from "./family-credit";
 import { InvoiceStatusBadge, ListBody, Money, useFeeList, useMoney } from "./fees-ui";
 import { InvoiceBody } from "./invoice-parts";
 import { PayInvoice } from "./pay-invoice";
-import { childLabel } from "@/lib/family/child-label";
 
 /**
  * A guardian's view of what their children's schools have billed (`GET /me/fees/...`): what is open per child, then the
@@ -100,7 +100,7 @@ export function FamilyFees() {
             </Chip>
             {kids.map((child) => (
               <Chip key={child.studentId} active={selected === child.studentId} onClick={() => setPicked(child.studentId)}>
-                {childLabel(child, kids)}
+                {childShortName(child, kids)}
               </Chip>
             ))}
           </div>
