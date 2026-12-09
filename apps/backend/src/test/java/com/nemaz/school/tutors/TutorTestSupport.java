@@ -135,7 +135,14 @@ abstract class TutorTestSupport extends MediaTestSupport {
 		Persona p = adult(label);
 		call(HttpMethod.POST, TUTORS + "/me", p, map("countryCode", COUNTRY, "adultConfirmed", true, "headline", "Maths for everyone",
 				"bio", "Ten years of teaching maths and physics."), 201);
+		acceptTerms(p);
 		return p;
+	}
+
+	/** M27a: the tutor accepts the tutor terms in force (needed before the listing is submitted). */
+	protected void acceptTerms(Persona tutor) throws Exception {
+		JsonNode terms = call(HttpMethod.GET, TUTORS + "/me/terms", tutor, null, 200);
+		call(HttpMethod.POST, TUTORS + "/me/terms/accept", tutor, map("versionId", terms.get("versionId").asString()), 200);
 	}
 
 	protected Persona reviewer(String label) {

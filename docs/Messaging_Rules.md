@@ -359,12 +359,36 @@ tutor directory is not a people search: it lists tutors, never students or famil
    case** (the case-bound, audited read of the moderation module), because no school owns the conversation and no school
    reviewer may see it.
 10. **No notification text** contains the message, the child's name or the tutor's full name (R9.3 applies).
+11. **(added by the implementer, M27a)** Where R14 is silent the most restrictive choice was taken:
+    a. `users.adult_confirmed_at` is derived by the database and **cleared at once** when its basis goes (a revoked or restricted
+       guardian link that was the only basis, a date of birth under 18, a student profile); the check needs the column and the live
+       floor (an ACTIVE plain account that never was a student, no known minor).
+    b. An account with a tutor profile **never starts** an inquiry, not even as a parent with another tutor. A child account meets the
+       directory's 404 on every tutor inquiry endpoint.
+    c. A family contacts only tutors of its own country (the directory's rule), and only tutors who accepted the tutor terms in force.
+       The subject is one of the tutor's listed subjects; a LEARNER is an adult (age band ADULT) and a PARENT asks for a child.
+    d. While the tutor's listing is not live (a lapsed subscription, a listing back in review) an open inquiry is **read-only for both
+       sides**; a paused listing (`accepting_learners` off) only stops new inquiries; a tutor who is suspended reads none of their
+       inquiries. A suspension by a platform reviewer closes the open inquiries like a confirmed case.
+    e. No edit, delete, reaction, reply-to, scheduling or image in a tutor conversation: what both sides and a moderator read is never
+       rewritten. A link in a later message also triggers the safety notice.
+    f. The case-bound read opens only for an OPEN platform case about a message of that conversation or about the tutor's profile,
+       needs a reason of 10 to 300 characters, is limited to 30 an hour and is audited. A person is reported through the message or the
+       profile, never as a user through a tutor conversation.
+    g. Every limit of R14.5 and the automatic close of R14.8 is a platform setting (`tutor_inquiry.*`) with a safety floor that a
+       platform administrator cannot weaken (409 `tutor_inquiry.setting_unsafe`); a tutor whose first replies reach many parents of
+       children, or whose messages to them repeatedly carry contact details, is flagged to the platform moderation queue.
 
 Tests (a promise, like the rest of this document): `TutorInquiryTest.onlyGuardiansAndAdultLearnersMayStart`,
+`.anAccountWithoutAdultConfirmationOrThatIsOrWasAStudentIsRefused`,
 `.aStudentCanNeverBeAMemberOfATutorConversation`, `.aTutorCanNeverStart`, `.onlyListedVerifiedSubscribedTutorsCanBeContacted`,
 `.theTutorLearnsOnlyAgeBandAndSubject`, `.rateLimitsHold`, `.firstMessageIsPlainTextOnly`, `.contactDetailsTriggerASafetyNoticeAndACount`,
-`.blockAndReportReachPlatformModeratorsOnly`, `.suspendingAListingClosesInquiries`, `.noSchoolStaffCanReadATutorConversation`,
-`.studentsHaveNoTutorDirectory`.
+`.repeatedFirstContactWithManyParentsOfChildrenIsFlaggedToThePlatformQueue`, `.noSchoolStaffCanReadATutorConversation`,
+`.studentsHaveNoTutorDirectory`, `.noPaymentReviewOrBookingEndpointExists`, `.eitherSideClosesAndTheConversationBecomesReadOnly`,
+`.anInquiryWithoutMessagesClosesByItself`; `TutorInquiryModerationTest.blockAndReportReachPlatformModeratorsOnly`,
+`.suspendingAListingClosesInquiries`, `.aConfirmedCaseAboutATutorsMessageSuspendsTheListing`, `.aReviewerSuspensionClosesInquiries`;
+`TutorInquiryNoTextLeakTest.messageTextIsNeverInAuditEventsNotificationsPushesOrLogs`, `.requestObjectsAreRedactedInLogs`;
+`TutorInquiryGovernanceTest` (export, erasure, retention).
 
 ## Settings of this milestone
 
@@ -387,4 +411,6 @@ Existing (DB 4.11): `messaging.parent_teacher.enabled` (true), `messaging.parent
 8. Message retention: nothing is purged yet (deleted originals stay in history). What are the retention periods (M13/M21)?
 9. Emoji reactions are a fixed list of 12; content moderation of free emoji is avoided.
 10. Voice notes and video are not built.
-11. **Tutor inquiries (R14, new).** Is it acceptable that any verified adult (asking for a child or for themself) may message tutors, that a minor never does, and that the platform does not block phone numbers but only warns? Should a guardian also be able to add the other guardian to the conversation? (Not allowed today: two people only.) Platform moderators read a tutor conversation only through a reported case: confirm.
+11. **Tutor inquiries (R14, new).** Is it acceptable that any verified adult (asking for a child or for themself) may message tutors, that a minor never does, and that the platform does not block phone numbers but only warns? Should a guardian also be able to add the other guardian to the conversation? (Not allowed today: two people only.) Platform moderators read a tutor conversation only through a reported case: confirm. Since M27a also confirm the choices of R14.11
+    (read-only while a listing has lapsed, a tutor never starts even as a parent, the flag thresholds of 15 first replies and 3
+    contact-detail inquiries a week).

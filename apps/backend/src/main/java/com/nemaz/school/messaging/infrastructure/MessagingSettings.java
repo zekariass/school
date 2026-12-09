@@ -79,11 +79,13 @@ public class MessagingSettings {
 	}
 
 	public List<SchoolPolicy> policies(Collection<UUID> schoolIds) {
-		return new LinkedHashSet<>(schoolIds).stream().map(this::policy).toList();
+		// a tutor conversation has no school (R14): it never takes part in the school rules
+		return new LinkedHashSet<>(schoolIds).stream().filter(java.util.Objects::nonNull).map(this::policy).toList();
 	}
 
+	/** False for no school: a tutor conversation (R14) is never served by the school messaging paths. */
 	public boolean featureEnabled(UUID schoolId) {
-		return this.features.isEnabled(FEATURE, schoolId);
+		return schoolId != null && this.features.isEnabled(FEATURE, schoolId);
 	}
 
 	/** True when students may also start a teacher-student conversation ({@code initiator = EITHER}). */

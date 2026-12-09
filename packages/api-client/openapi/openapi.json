@@ -9237,6 +9237,54 @@
         "tags" : [ "platform-support" ]
       }
     },
+    "/api/v1/platform/tutor-inquiries/conversations/{conversationId}/case-read" : {
+      "post" : {
+        "operationId" : "caseReadTutorInquiry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "conversationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutorInquiryCaseReadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorInquiryCaseRead"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A platform moderator reads a tutor conversation through an OPEN moderation case they may work whose target is a message of this conversation or the profile of its tutor (the moderation case content answers kind TUTOR_INQUIRY_REVIEW with this conversation). A reason of 10-300 characters is mandatory (400 messaging.review_reason_required); every call writes the audit entry tutor_inquiry.case_read (reviewer, case, conversation, reason, count; never text); 30 an hour (429 messaging.review_rate_limited). 404 tutor_inquiry.not_found for anything else",
+        "tags" : [ "tutor-inquiries" ]
+      }
+    },
     "/api/v1/platform/tutors/listing-reviews" : {
       "get" : {
         "operationId" : "listTutorListingReviews",
@@ -47366,6 +47414,431 @@
         "tags" : [ "tutor-directory" ]
       }
     },
+    "/api/v1/tutor-inquiries" : {
+      "get" : {
+        "operationId" : "listTutorInquiries",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "role",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageTutorInquirySummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The caller's inquiries, most recent activity first, keyset paged: role INQUIRER (the ones they started), TUTOR (the ones addressed to them) or both. A tutor sees the role label, age band and subject only",
+        "tags" : [ "tutor-inquiries" ]
+      },
+      "post" : {
+        "operationId" : "startTutorInquiry",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutorInquiryStartRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorInquiryView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Contact a tutor with a first message (plain text, at most tutor_inquiry.first_message_max_chars characters, no links or attachments). 201 the new inquiry, 200 the same inquiry for a repeated clientRequestId. 403 messaging.not_allowed (not a verified adult, a tutor, a tutor who cannot be contacted, a block, a tutor's weekly limit) / messaging.you_blocked, 404 tutor.directory_not_found (a child account), 400 tutor_inquiry.age_band_invalid / subject_invalid / first_message_too_long / links_not_allowed, messaging.message_empty, 409 tutor_inquiry.notice_required / already_open, 429 tutor_inquiry.daily_limit",
+        "tags" : [ "tutor-inquiries" ]
+      }
+    },
+    "/api/v1/tutor-inquiries/blocks" : {
+      "get" : {
+        "operationId" : "listTutorInquiryBlocks",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TutorInquiryBlock"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The blocks the caller made (the other person by role label only)",
+        "tags" : [ "tutor-inquiries" ]
+      }
+    },
+    "/api/v1/tutor-inquiries/blocks/{blockId}" : {
+      "delete" : {
+        "operationId" : "deleteTutorInquiryBlock",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "blockId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Lift a block the caller made. 404 tutor_inquiry.block_not_found",
+        "tags" : [ "tutor-inquiries" ]
+      }
+    },
+    "/api/v1/tutor-inquiries/capabilities" : {
+      "get" : {
+        "operationId" : "getTutorInquiryCapabilities",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorInquiryCapabilities"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Whether the caller may contact tutors (a verified adult of a country where the directory is on, not a tutor), the family notice to show before the first message (DRAFT pending legal review) and the limits in force. 404 tutor.directory_not_found for a child account",
+        "tags" : [ "tutor-inquiries" ]
+      }
+    },
+    "/api/v1/tutor-inquiries/{inquiryId}" : {
+      "get" : {
+        "operationId" : "getTutorInquiry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "inquiryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorInquiryView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One inquiry with the safety notice for the top of the conversation. 404 tutor_inquiry.not_found",
+        "tags" : [ "tutor-inquiries" ]
+      }
+    },
+    "/api/v1/tutor-inquiries/{inquiryId}/block" : {
+      "post" : {
+        "operationId" : "blockTutorInquiryPerson",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "inquiryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorInquiryBlock"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Block the other side (a tutor blocks a person, a person blocks a tutor): the inquiry closes, no new inquiry or message is possible between the two; the other side is told only that the inquiry was closed",
+        "tags" : [ "tutor-inquiries" ]
+      }
+    },
+    "/api/v1/tutor-inquiries/{inquiryId}/close" : {
+      "post" : {
+        "operationId" : "closeTutorInquiry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "inquiryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorInquiryView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Either side closes the inquiry: read-only for both from now on (the other side gets a generic notice)",
+        "tags" : [ "tutor-inquiries" ]
+      }
+    },
+    "/api/v1/tutor-inquiries/{inquiryId}/messages" : {
+      "get" : {
+        "operationId" : "listTutorInquiryMessages",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "inquiryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorInquiryMessagePage"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The messages, newest first, keyset paged. A message that looked like contact details or a payment request carries safetyNotice (both sides show the notice); a hidden message has no body",
+        "tags" : [ "tutor-inquiries" ]
+      },
+      "post" : {
+        "operationId" : "sendTutorInquiryMessage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "inquiryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutorInquirySendRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorInquirySendResult"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Send a text message (1 to 2,000 characters; no images, voice or files). 201 created, 200 for a repeated clientMessageId. 409 messaging.conversation_closed, 403 messaging.not_allowed / messaging.you_blocked, 429 messaging.rate_limited",
+        "tags" : [ "tutor-inquiries" ]
+      }
+    },
+    "/api/v1/tutor-inquiries/{inquiryId}/read" : {
+      "post" : {
+        "operationId" : "markTutorInquiryRead",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "inquiryId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Marks every message of the inquiry as read for the caller",
+        "tags" : [ "tutor-inquiries" ]
+      }
+    },
     "/api/v1/tutors/capabilities" : {
       "get" : {
         "operationId" : "getTutorCapabilities",
@@ -47669,7 +48142,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Send the listing text and photo for review (verified tutors only, headline and bio filled). 409 tutor.not_verified / tutor.listing_incomplete / tutor.listing_already_submitted / tutor.listing_not_draft",
+        "summary" : "Send the listing text and photo for review (verified tutors only, headline and bio filled, the tutor terms in force accepted). 409 tutor.not_verified / tutor.listing_incomplete / tutor.listing_already_submitted / tutor.listing_not_draft / tutor.terms_not_accepted / tutor.terms_unavailable",
         "tags" : [ "tutors" ]
       }
     },
@@ -47912,6 +48385,74 @@
           }
         },
         "summary" : "Link a listed subject to a curriculum subject and a range of levels offered to the tutor's country (GET /tutor-directory/curriculum). 400 tutor.curriculum_invalid, 404 tutor.subject_not_found",
+        "tags" : [ "tutors" ]
+      }
+    },
+    "/api/v1/tutors/me/terms" : {
+      "get" : {
+        "operationId" : "getMyTutorTerms",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorTermsView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The tutor terms of the tutor's country in force (DRAFT text pending legal review) and whether the tutor accepted them. The platform does not run, supervise, guarantee or take payment for lessons. 404 tutor.profile_not_found, 409 tutor.terms_unavailable",
+        "tags" : [ "tutors" ]
+      }
+    },
+    "/api/v1/tutors/me/terms/accept" : {
+      "post" : {
+        "operationId" : "acceptMyTutorTerms",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AcceptRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorTermsView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Accept the tutor terms in force (the versionId the tutor was shown). Needed before the listing can be submitted and while the tutor is contactable. Idempotent. 409 consent.version_outdated when it is not the version in force, 409 tutor.terms_unavailable",
         "tags" : [ "tutors" ]
       }
     },
@@ -48418,6 +48959,16 @@
           }
         },
         "required" : [ "current", "endsOn", "id", "name", "startsOn", "status" ]
+      },
+      "AcceptRequest" : {
+        "type" : "object",
+        "properties" : {
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "versionId" ]
       },
       "AccountLockHistoryItem" : {
         "type" : "object",
@@ -53176,7 +53727,7 @@
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "DIRECT", "GROUP", "CLASS", "SCHOOL" ]
+            "enum" : [ "DIRECT", "GROUP", "CLASS", "SCHOOL", "TUTOR_INQUIRY" ]
           },
           "unreadCount" : {
             "type" : "integer",
@@ -56351,6 +56902,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/TranscriptRequestItem"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageTutorInquirySummary" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorInquirySummary"
             }
           },
           "nextCursor" : {
@@ -62095,7 +62662,7 @@
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "DIRECT", "GROUP", "CLASS", "SCHOOL" ]
+            "enum" : [ "DIRECT", "GROUP", "CLASS", "SCHOOL", "TUTOR_INQUIRY" ]
           }
         },
         "required" : [ "createdAt", "groupKind", "id", "memberCount", "postingPolicy", "proposedByMe", "status", "type" ]
@@ -70693,7 +71260,7 @@
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "DIRECT", "GROUP", "CLASS", "SCHOOL" ]
+            "enum" : [ "DIRECT", "GROUP", "CLASS", "SCHOOL", "TUTOR_INQUIRY" ]
           }
         },
         "required" : [ "adminVisible", "createdAt", "id", "openReports", "participants", "type" ]
@@ -76582,6 +77149,382 @@
           }
         }
       },
+      "TutorInquiryBlock" : {
+        "type" : "object",
+        "description" : "A block the caller made (the other person by role label only)",
+        "properties" : {
+          "blockedRole" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "inquiryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "blockedRole", "createdAt", "id" ]
+      },
+      "TutorInquiryCapabilities" : {
+        "type" : "object",
+        "description" : "What the caller may do: mayInquire (a verified adult of a country where the directory is on), the family notice to show before the first message, the limits in force (platform settings) and the age bands.",
+        "properties" : {
+          "ageBands" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "PRIMARY", "LOWER_SECONDARY", "UPPER_SECONDARY", "ADULT" ]
+            }
+          },
+          "dailyNewInquiries" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "familyNotice" : {
+            "$ref" : "#/components/schemas/TutorInquiryNotice"
+          },
+          "firstMessageMaxChars" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "isTutor" : {
+            "type" : "boolean"
+          },
+          "mayInquire" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "ageBands", "dailyNewInquiries", "firstMessageMaxChars", "isTutor", "mayInquire" ]
+      },
+      "TutorInquiryCaseRead" : {
+        "type" : "object",
+        "properties" : {
+          "ageBand" : {
+            "type" : "string",
+            "enum" : [ "PRIMARY", "LOWER_SECONDARY", "UPPER_SECONDARY", "ADULT" ]
+          },
+          "inquirerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "inquirerRole" : {
+            "type" : "string",
+            "enum" : [ "PARENT", "LEARNER" ]
+          },
+          "inquiryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorInquiryCaseReadMessage"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "tutorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "ageBand", "inquirerId", "inquirerRole", "inquiryId", "items", "status", "tutorId" ]
+      },
+      "TutorInquiryCaseReadMessage" : {
+        "type" : "object",
+        "description" : "A message as a platform moderator reads it through a case: every status, the text kept",
+        "properties" : {
+          "body" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "noticeKinds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "senderRole" : {
+            "type" : "string"
+          },
+          "senderUserId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sentAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "noticeKinds", "senderRole", "senderUserId", "sentAt", "status" ]
+      },
+      "TutorInquiryCaseReadRequest" : {
+        "type" : "object",
+        "description" : "A platform moderator's case-bound read: the OPEN moderation case it belongs to (a reported message of this conversation, or the tutor's profile) and why (10-300 characters, stored in the audit log: never paste message content into it)",
+        "properties" : {
+          "caseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "cursor" : {
+            "type" : "string"
+          },
+          "limit" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "caseId", "reason" ]
+      },
+      "TutorInquiryCounterpart" : {
+        "type" : "object",
+        "description" : "The other person: to the adult, the tutor (role TUTOR, the tutor's id and public name); to the tutor, only the role PARENT or LEARNER (never a name, an id or contact details)",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "tutorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "role" ]
+      },
+      "TutorInquiryMessage" : {
+        "type" : "object",
+        "description" : "A message: plain text (null when a moderator hid it). safetyNotice is true when it looked like a phone number, an e-mail address, a link or a payment request outside the platform; both sides then show noticeText.",
+        "properties" : {
+          "body" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mine" : {
+            "type" : "boolean"
+          },
+          "noticeKinds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "noticeText" : {
+            "type" : "string"
+          },
+          "safetyNotice" : {
+            "type" : "boolean"
+          },
+          "senderRole" : {
+            "type" : "string"
+          },
+          "sentAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "mine", "noticeKinds", "safetyNotice", "senderRole", "sentAt", "status" ]
+      },
+      "TutorInquiryMessagePage" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorInquiryMessage"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "TutorInquiryNotice" : {
+        "type" : "object",
+        "description" : "A published policy text of the country (DRAFT pending legal review): the family notice",
+        "properties" : {
+          "content" : {
+            "type" : "string"
+          },
+          "languageCode" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "versionLabel" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "content", "languageCode", "title", "versionId", "versionLabel" ]
+      },
+      "TutorInquirySendRequest" : {
+        "type" : "object",
+        "description" : "A text message (plain text, 1 to 2,000 characters); clientMessageId makes a retry return the same message",
+        "properties" : {
+          "body" : {
+            "type" : "string"
+          },
+          "clientMessageId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "body", "clientMessageId" ]
+      },
+      "TutorInquirySendResult" : {
+        "type" : "object",
+        "description" : "The message; created is false for a retry of the same clientMessageId",
+        "properties" : {
+          "created" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "$ref" : "#/components/schemas/TutorInquiryMessage"
+          }
+        },
+        "required" : [ "created", "message" ]
+      },
+      "TutorInquiryStartRequest" : {
+        "type" : "object",
+        "description" : "A first message to a tutor. The adult says whether they ask for a child (PARENT, with the child's age band) or for themself (LEARNER, age band ADULT); the subject, when given, is one of the tutor's listed subjects. The text is plain text without links (tutor_inquiry.first_message_max_chars, at most 1,000). familyNoticeVersionId is the version of the family notice the adult was shown (GET /tutor-inquiries/capabilities); clientRequestId makes a retry return the same inquiry.",
+        "properties" : {
+          "ageBand" : {
+            "type" : "string",
+            "enum" : [ "PRIMARY", "LOWER_SECONDARY", "UPPER_SECONDARY", "ADULT" ]
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "clientRequestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "familyNoticeVersionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "inquirerRole" : {
+            "type" : "string",
+            "enum" : [ "PARENT", "LEARNER" ]
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "tutorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "ageBand", "body", "clientRequestId", "familyNoticeVersionId", "inquirerRole", "tutorId" ]
+      },
+      "TutorInquirySummary" : {
+        "type" : "object",
+        "properties" : {
+          "ageBand" : {
+            "type" : "string",
+            "enum" : [ "PRIMARY", "LOWER_SECONDARY", "UPPER_SECONDARY", "ADULT" ]
+          },
+          "closedReason" : {
+            "type" : "string"
+          },
+          "conversationId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The conversation of the inquiry: the realtime doorbell names it"
+          },
+          "counterpart" : {
+            "$ref" : "#/components/schemas/TutorInquiryCounterpart"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "inquirerRole" : {
+            "type" : "string",
+            "enum" : [ "PARENT", "LEARNER" ]
+          },
+          "lastMessageAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "myRole" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "unread" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "ageBand", "conversationId", "counterpart", "createdAt", "id", "inquirerRole", "myRole", "status", "unread" ]
+      },
+      "TutorInquiryView" : {
+        "type" : "object",
+        "description" : "One inquiry: the summary, what the caller may do now, the family notice shown at the top of the conversation (both sides) and how many messages carried a contact-details notice",
+        "properties" : {
+          "canBlock" : {
+            "type" : "boolean"
+          },
+          "canClose" : {
+            "type" : "boolean"
+          },
+          "canPost" : {
+            "type" : "boolean"
+          },
+          "contactNoticeCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "safetyNotice" : {
+            "$ref" : "#/components/schemas/TutorInquiryNotice"
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/TutorInquirySummary"
+          }
+        },
+        "required" : [ "canBlock", "canClose", "canPost", "contactNoticeCount", "summary" ]
+      },
       "TutorItemDecisionRequest" : {
         "type" : "object",
         "description" : "Accept or reject one document or qualification; a rejection needs a reason code",
@@ -77346,6 +78289,36 @@
           }
         },
         "required" : [ "reasonCode" ]
+      },
+      "TutorTermsView" : {
+        "type" : "object",
+        "description" : "The tutor terms of the tutor's country in force, and whether the tutor accepted them",
+        "properties" : {
+          "accepted" : {
+            "type" : "boolean"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "languageCode" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "versionLabel" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "accepted", "content", "effectiveFrom", "languageCode", "title", "versionId", "versionLabel" ]
       },
       "TutorVerificationDocumentView" : {
         "type" : "object",

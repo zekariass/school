@@ -23,6 +23,14 @@ public record ReviewContent(String kind, UUID reviewConversationId, List<Item> i
 		return new ReviewContent("MESSAGING_REVIEW", conversationId, List.of());
 	}
 
+	/**
+	 * A message of a tutor conversation (no school, Messaging_Rules R14.9): read it through the case-bound, reason-bound and audited
+	 * platform read of {@code reviewConversationId} ({@code POST /platform/tutor-inquiries/conversations/{id}/case-read}), never here.
+	 */
+	public static ReviewContent tutorInquiryPointer(UUID conversationId) {
+		return new ReviewContent("TUTOR_INQUIRY_REVIEW", conversationId, List.of());
+	}
+
 	public static ReviewContent text(List<Item> items) {
 		return new ReviewContent("TEXT", null, items);
 	}

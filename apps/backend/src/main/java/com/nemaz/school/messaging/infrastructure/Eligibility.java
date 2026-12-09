@@ -232,9 +232,55 @@ public class Eligibility {
 		return this.jdbc.sql(cte + sql).params(params);
 	}
 
+	// -------------------------------------------------------------------------------------------------------------------
+	// the tutor branch (Messaging_Rules R14): a TUTOR_INQUIRY conversation has no school, so none of the school predicates above
+	// can match it (every school query joins sp on the conversation's school). Its live rule is this one, plus the tutor's
+	// standing, which the tutors module answers (tutors.TutorContacts.inGoodStanding) and MessagingPolicy asks on every request.
+
+	/**
+	 * A live member of a tutor conversation (alias of {@code conversation_members}): not left; an ACTIVE, plain, not deleted account
+	 * that is not and never was a student profile; acting as the TUTOR (a tutor profile exists) or as the INQUIRER (a verified adult:
+	 * {@code users.adult_confirmed_at} set and no known date of birth under 18 on {@code :el_today}). Never a child.
+	 */
+	public static String tutorInquiryMember(String alias) {
+		return """
+				(%1$s.left_at is null and %1$s.acting_as in ('TUTOR', 'INQUIRER')
+				 and exists (select 1 from users tu where tu.id = %1$s.user_id and tu.status = 'ACTIVE' and tu.deleted_at is null
+				             and tu.account_type = 'STANDARD'
+				             and not exists (select 1 from student_profiles ts where ts.user_id = tu.id)
+				             and (tu.date_of_birth is null or tu.date_of_birth <= cast(:el_today as date) - interval '18 years')
+				             and (%1$s.acting_as <> 'INQUIRER' or tu.adult_confirmed_at is not null))
+				 and (%1$s.acting_as <> 'TUTOR' or exists (select 1 from tutor_profiles tp where tp.user_id = %1$s.user_id)))"""
+			.formatted(alias);
+	}
+
+	/** Whether {@code userId} is a live member of the tutor conversation now (the account side of R14; the tutor's standing is the caller's). */
+	public boolean isTutorInquiryMember(UUID conversationId, UUID userId) {
+		return this.jdbc.sql("""
+				select exists (select 1 from conversations c join conversation_members m on m.conversation_id = c.id
+				               where c.id = :c and c.conversation_type = 'TUTOR_INQUIRY' and c.school_id is null
+				                 and m.user_id = :u and %s)""".formatted(tutorInquiryMember("m")))
+			.param("c", conversationId)
+			.param("u", userId)
+			.param("el_today", LocalDate.ofInstant(this.clock.instant(), ZoneOffset.UTC))
+			.query(Boolean.class)
+			.single();
+	}
+
+	/** The live members of a tutor conversation (for the doorbell: ids only). */
+	public List<UUID> tutorInquiryMembers(UUID conversationId) {
+		return this.jdbc.sql("""
+				select m.user_id from conversations c join conversation_members m on m.conversation_id = c.id
+				where c.id = :c and c.conversation_type = 'TUTOR_INQUIRY' and %s""".formatted(tutorInquiryMember("m")))
+			.param("c", conversationId)
+			.param("el_today", LocalDate.ofInstant(this.clock.instant(), ZoneOffset.UTC))
+			.query(UUID.class)
+			.list();
+	}
+
 	/** The schools of the user's live memberships (to build the settings prefix of an inbox query). */
 	public List<UUID> schoolsOf(UUID userId) {
-		return this.jdbc.sql("select distinct school_id from conversation_members where user_id = :u and left_at is null")
+		return this.jdbc.sql("select distinct school_id from conversation_members where user_id = :u and left_at is null and school_id is not null")
 			.param("u", userId)
 			.query(UUID.class)
 			.list();

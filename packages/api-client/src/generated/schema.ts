@@ -2781,6 +2781,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/tutor-inquiries/conversations/{conversationId}/case-read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A platform moderator reads a tutor conversation through an OPEN moderation case they may work whose target is a message of this conversation or the profile of its tutor (the moderation case content answers kind TUTOR_INQUIRY_REVIEW with this conversation). A reason of 10-300 characters is mandatory (400 messaging.review_reason_required); every call writes the audit entry tutor_inquiry.case_read (reviewer, case, conversation, reason, count; never text); 30 an hour (429 messaging.review_rate_limited). 404 tutor_inquiry.not_found for anything else */
+        post: operations["caseReadTutorInquiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/tutors/listing-reviews": {
         parameters: {
             query?: never;
@@ -12492,6 +12509,161 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutor-inquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's inquiries, most recent activity first, keyset paged: role INQUIRER (the ones they started), TUTOR (the ones addressed to them) or both. A tutor sees the role label, age band and subject only */
+        get: operations["listTutorInquiries"];
+        put?: never;
+        /** Contact a tutor with a first message (plain text, at most tutor_inquiry.first_message_max_chars characters, no links or attachments). 201 the new inquiry, 200 the same inquiry for a repeated clientRequestId. 403 messaging.not_allowed (not a verified adult, a tutor, a tutor who cannot be contacted, a block, a tutor's weekly limit) / messaging.you_blocked, 404 tutor.directory_not_found (a child account), 400 tutor_inquiry.age_band_invalid / subject_invalid / first_message_too_long / links_not_allowed, messaging.message_empty, 409 tutor_inquiry.notice_required / already_open, 429 tutor_inquiry.daily_limit */
+        post: operations["startTutorInquiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor-inquiries/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The blocks the caller made (the other person by role label only) */
+        get: operations["listTutorInquiryBlocks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor-inquiries/blocks/{blockId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Lift a block the caller made. 404 tutor_inquiry.block_not_found */
+        delete: operations["deleteTutorInquiryBlock"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor-inquiries/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the caller may contact tutors (a verified adult of a country where the directory is on, not a tutor), the family notice to show before the first message (DRAFT pending legal review) and the limits in force. 404 tutor.directory_not_found for a child account */
+        get: operations["getTutorInquiryCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor-inquiries/{inquiryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One inquiry with the safety notice for the top of the conversation. 404 tutor_inquiry.not_found */
+        get: operations["getTutorInquiry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor-inquiries/{inquiryId}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Block the other side (a tutor blocks a person, a person blocks a tutor): the inquiry closes, no new inquiry or message is possible between the two; the other side is told only that the inquiry was closed */
+        post: operations["blockTutorInquiryPerson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor-inquiries/{inquiryId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Either side closes the inquiry: read-only for both from now on (the other side gets a generic notice) */
+        post: operations["closeTutorInquiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor-inquiries/{inquiryId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The messages, newest first, keyset paged. A message that looked like contact details or a payment request carries safetyNotice (both sides show the notice); a hidden message has no body */
+        get: operations["listTutorInquiryMessages"];
+        put?: never;
+        /** Send a text message (1 to 2,000 characters; no images, voice or files). 201 created, 200 for a repeated clientMessageId. 409 messaging.conversation_closed, 403 messaging.not_allowed / messaging.you_blocked, 429 messaging.rate_limited */
+        post: operations["sendTutorInquiryMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor-inquiries/{inquiryId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks every message of the inquiry as read for the caller */
+        post: operations["markTutorInquiryRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutors/capabilities": {
         parameters: {
             query?: never;
@@ -12605,7 +12777,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Send the listing text and photo for review (verified tutors only, headline and bio filled). 409 tutor.not_verified / tutor.listing_incomplete / tutor.listing_already_submitted / tutor.listing_not_draft */
+        /** Send the listing text and photo for review (verified tutors only, headline and bio filled, the tutor terms in force accepted). 409 tutor.not_verified / tutor.listing_incomplete / tutor.listing_already_submitted / tutor.listing_not_draft / tutor.terms_not_accepted / tutor.terms_unavailable */
         post: operations["submitMyTutorListing"];
         delete?: never;
         options?: never;
@@ -12697,6 +12869,40 @@ export interface paths {
         head?: never;
         /** Link a listed subject to a curriculum subject and a range of levels offered to the tutor's country (GET /tutor-directory/curriculum). 400 tutor.curriculum_invalid, 404 tutor.subject_not_found */
         patch: operations["updateMyTutorSubjectDetails"];
+        trace?: never;
+    };
+    "/api/v1/tutors/me/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tutor terms of the tutor's country in force (DRAFT text pending legal review) and whether the tutor accepted them. The platform does not run, supervise, guarantee or take payment for lessons. 404 tutor.profile_not_found, 409 tutor.terms_unavailable */
+        get: operations["getMyTutorTerms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/terms/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept the tutor terms in force (the versionId the tutor was shown). Needed before the listing can be submitted and while the tutor is contactable. Idempotent. 409 consent.version_outdated when it is not the version in force, 409 tutor.terms_unavailable */
+        post: operations["acceptMyTutorTerms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/tutors/me/verification": {
@@ -12910,6 +13116,10 @@ export interface components {
             startsOn: string;
             /** @enum {string} */
             status: "PLANNED" | "ACTIVE" | "CLOSED";
+        };
+        AcceptRequest: {
+            /** Format: uuid */
+            versionId: string;
         };
         AccountLockHistoryItem: {
             /** @enum {string} */
@@ -14915,7 +15125,7 @@ export interface components {
             status: string;
             title?: string;
             /** @enum {string} */
-            type: "DIRECT" | "GROUP" | "CLASS" | "SCHOOL";
+            type: "DIRECT" | "GROUP" | "CLASS" | "SCHOOL" | "TUTOR_INQUIRY";
             /** Format: int32 */
             unreadCount: number;
         };
@@ -16026,6 +16236,11 @@ export interface components {
         };
         CursorPageTranscriptRequestItem: {
             items: components["schemas"]["TranscriptRequestItem"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutorInquirySummary: {
+            items: components["schemas"]["TutorInquirySummary"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -18564,7 +18779,7 @@ export interface components {
             status: string;
             title?: string;
             /** @enum {string} */
-            type: "DIRECT" | "GROUP" | "CLASS" | "SCHOOL";
+            type: "DIRECT" | "GROUP" | "CLASS" | "SCHOOL" | "TUTOR_INQUIRY";
         };
         /** @description One movement of the child's credit (no staff, no reference, no reason): invoiceId and invoiceNumber for a use, returnMethod and returnedOn for a return, reversesId for a reversal */
         GuardianFeeCreditEntry: {
@@ -22071,7 +22286,7 @@ export interface components {
             openReports: number;
             participants: components["schemas"]["ParticipantView"][];
             /** @enum {string} */
-            type: "DIRECT" | "GROUP" | "CLASS" | "SCHOOL";
+            type: "DIRECT" | "GROUP" | "CLASS" | "SCHOOL" | "TUTOR_INQUIRY";
         };
         ReviewReadRequest: {
             cursor?: string;
@@ -24621,6 +24836,158 @@ export interface components {
             levelTo?: components["schemas"]["TutorLevelRef"];
             name?: string;
         };
+        /** @description A block the caller made (the other person by role label only) */
+        TutorInquiryBlock: {
+            blockedRole: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            inquiryId?: string;
+        };
+        /** @description What the caller may do: mayInquire (a verified adult of a country where the directory is on), the family notice to show before the first message, the limits in force (platform settings) and the age bands. */
+        TutorInquiryCapabilities: {
+            ageBands: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
+            /** Format: int32 */
+            dailyNewInquiries: number;
+            familyNotice?: components["schemas"]["TutorInquiryNotice"];
+            /** Format: int32 */
+            firstMessageMaxChars: number;
+            isTutor: boolean;
+            mayInquire: boolean;
+        };
+        TutorInquiryCaseRead: {
+            /** @enum {string} */
+            ageBand: "PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT";
+            /** Format: uuid */
+            inquirerId: string;
+            /** @enum {string} */
+            inquirerRole: "PARENT" | "LEARNER";
+            /** Format: uuid */
+            inquiryId: string;
+            items: components["schemas"]["TutorInquiryCaseReadMessage"][];
+            nextCursor?: string;
+            status: string;
+            /** Format: uuid */
+            tutorId: string;
+        };
+        /** @description A message as a platform moderator reads it through a case: every status, the text kept */
+        TutorInquiryCaseReadMessage: {
+            body?: string;
+            /** Format: uuid */
+            id: string;
+            noticeKinds: string[];
+            senderRole: string;
+            /** Format: uuid */
+            senderUserId: string;
+            /** Format: date-time */
+            sentAt: string;
+            status: string;
+        };
+        /** @description A platform moderator's case-bound read: the OPEN moderation case it belongs to (a reported message of this conversation, or the tutor's profile) and why (10-300 characters, stored in the audit log: never paste message content into it) */
+        TutorInquiryCaseReadRequest: {
+            /** Format: uuid */
+            caseId: string;
+            cursor?: string;
+            /** Format: int32 */
+            limit?: number;
+            reason: string;
+        };
+        /** @description The other person: to the adult, the tutor (role TUTOR, the tutor's id and public name); to the tutor, only the role PARENT or LEARNER (never a name, an id or contact details) */
+        TutorInquiryCounterpart: {
+            displayName?: string;
+            role: string;
+            /** Format: uuid */
+            tutorId?: string;
+        };
+        /** @description A message: plain text (null when a moderator hid it). safetyNotice is true when it looked like a phone number, an e-mail address, a link or a payment request outside the platform; both sides then show noticeText. */
+        TutorInquiryMessage: {
+            body?: string;
+            /** Format: uuid */
+            id: string;
+            mine: boolean;
+            noticeKinds: string[];
+            noticeText?: string;
+            safetyNotice: boolean;
+            senderRole: string;
+            /** Format: date-time */
+            sentAt: string;
+            status: string;
+        };
+        TutorInquiryMessagePage: {
+            items: components["schemas"]["TutorInquiryMessage"][];
+            nextCursor?: string;
+        };
+        /** @description A published policy text of the country (DRAFT pending legal review): the family notice */
+        TutorInquiryNotice: {
+            content: string;
+            languageCode: string;
+            title: string;
+            /** Format: uuid */
+            versionId: string;
+            versionLabel: string;
+        };
+        /** @description A text message (plain text, 1 to 2,000 characters); clientMessageId makes a retry return the same message */
+        TutorInquirySendRequest: {
+            body: string;
+            /** Format: uuid */
+            clientMessageId: string;
+        };
+        /** @description The message; created is false for a retry of the same clientMessageId */
+        TutorInquirySendResult: {
+            created: boolean;
+            message: components["schemas"]["TutorInquiryMessage"];
+        };
+        /** @description A first message to a tutor. The adult says whether they ask for a child (PARENT, with the child's age band) or for themself (LEARNER, age band ADULT); the subject, when given, is one of the tutor's listed subjects. The text is plain text without links (tutor_inquiry.first_message_max_chars, at most 1,000). familyNoticeVersionId is the version of the family notice the adult was shown (GET /tutor-inquiries/capabilities); clientRequestId makes a retry return the same inquiry. */
+        TutorInquiryStartRequest: {
+            /** @enum {string} */
+            ageBand: "PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT";
+            body: string;
+            /** Format: uuid */
+            clientRequestId: string;
+            /** Format: uuid */
+            familyNoticeVersionId: string;
+            /** @enum {string} */
+            inquirerRole: "PARENT" | "LEARNER";
+            subjectName?: string;
+            /** Format: uuid */
+            tutorId: string;
+        };
+        TutorInquirySummary: {
+            /** @enum {string} */
+            ageBand: "PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT";
+            closedReason?: string;
+            /**
+             * Format: uuid
+             * @description The conversation of the inquiry: the realtime doorbell names it
+             */
+            conversationId: string;
+            counterpart: components["schemas"]["TutorInquiryCounterpart"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            inquirerRole: "PARENT" | "LEARNER";
+            /** Format: date-time */
+            lastMessageAt?: string;
+            myRole: string;
+            status: string;
+            subjectName?: string;
+            /** Format: int32 */
+            unread: number;
+        };
+        /** @description One inquiry: the summary, what the caller may do now, the family notice shown at the top of the conversation (both sides) and how many messages carried a contact-details notice */
+        TutorInquiryView: {
+            canBlock: boolean;
+            canClose: boolean;
+            canPost: boolean;
+            /** Format: int32 */
+            contactNoticeCount: number;
+            safetyNotice?: components["schemas"]["TutorInquiryNotice"];
+            summary: components["schemas"]["TutorInquirySummary"];
+        };
         /** @description Accept or reject one document or qualification; a rejection needs a reason code */
         TutorItemDecisionRequest: {
             /** @enum {string} */
@@ -24919,6 +25286,18 @@ export interface components {
         TutorSuspendRequest: {
             /** @enum {string} */
             reasonCode: "INCOMPLETE" | "UNREADABLE" | "MISMATCH" | "EXPIRED" | "NOT_ACCEPTED" | "NOT_ELIGIBLE" | "OTHER";
+        };
+        /** @description The tutor terms of the tutor's country in force, and whether the tutor accepted them */
+        TutorTermsView: {
+            accepted: boolean;
+            content: string;
+            /** Format: date-time */
+            effectiveFrom: string;
+            languageCode: string;
+            title: string;
+            /** Format: uuid */
+            versionId: string;
+            versionLabel: string;
         };
         TutorVerificationDocumentView: {
             /** Format: uuid */
@@ -32167,6 +32546,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    caseReadTutorInquiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorInquiryCaseReadRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorInquiryCaseRead"];
+                };
             };
             /** @description Error (RFC 9457 problem details) */
             default: {
@@ -56748,6 +57162,350 @@ export interface operations {
             };
         };
     };
+    listTutorInquiries: {
+        parameters: {
+            query?: {
+                role?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutorInquirySummary"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    startTutorInquiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorInquiryStartRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorInquiryView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTutorInquiryBlocks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorInquiryBlock"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteTutorInquiryBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                blockId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutorInquiryCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorInquiryCapabilities"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutorInquiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorInquiryView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    blockTutorInquiryPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorInquiryBlock"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    closeTutorInquiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorInquiryView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTutorInquiryMessages: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorInquiryMessagePage"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    sendTutorInquiryMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorInquirySendRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorInquirySendResult"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    markTutorInquiryRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inquiryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getTutorCapabilities: {
         parameters: {
             query?: never;
@@ -57214,6 +57972,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TutorProfileView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getMyTutorTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorTermsView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    acceptMyTutorTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorTermsView"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

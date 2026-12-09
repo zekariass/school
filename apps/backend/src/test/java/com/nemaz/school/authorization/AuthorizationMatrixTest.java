@@ -2993,6 +2993,7 @@ class AuthorizationMatrixTest {
 		UUID directoryAdult = this.personas.createUser("matrix-directory-adult", "ACTIVE");
 		this.personas.setDateOfBirth(directoryAdult, java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusYears(40));
 		personas.put("DIRECTORY_ADULT", this.personas.personaFor("matrix-directory-adult", directoryAdult));
+		this.m27Adult = directoryAdult;
 		return personas;
 	}
 
@@ -3276,6 +3277,152 @@ class AuthorizationMatrixTest {
 		return this.m25Request;
 	}
 
+	// ---- t4 tutor inquiries (M27a, Messaging_Rules R14) -------------------------------------------------------------
+
+	@Autowired
+	com.nemaz.school.consent.PlatformNotices platformNotices;
+
+	/** The matrix's verified adult (DIRECTORY_ADULT): the inquirer of the inquiries the member cases read. */
+	private UUID m27Adult;
+
+	/** The case-bound read needs the case of the conversation its URL names: the URL lambda sets it, the body lambda reads it. */
+	private UUID m27Case;
+
+	private static final String TUTOR_INQUIRIES = "/api/v1/tutor-inquiries";
+
+	private UUID m27Version(com.nemaz.school.consent.PlatformNotices.Notice notice) {
+		return this.platformNotices.current(notice, "ET", "en").orElseThrow().versionId();
+	}
+
+	private void m27AcceptTerms(UUID tutor) {
+		this.platformNotices.accept(tutor, com.nemaz.school.consent.PlatformNotices.Notice.TUTOR_TERMS, "ET",
+				m27Version(com.nemaz.school.consent.PlatformNotices.Notice.TUTOR_TERMS));
+	}
+
+	/** A fresh tutor in the directory (verified, listed, the terms accepted) who is no persona. */
+	private UUID m27ListedTutor() {
+		tutorsOn();
+		UUID tutor = this.personas.createUser("m27-listed", "ACTIVE");
+		m25Profile(tutor, "VERIFIED", "LISTED");
+		m27AcceptTerms(tutor);
+		return tutor;
+	}
+
+	/**
+	 * A fresh, open inquiry between the matrix's tutor (VERIFIED, so in good standing) and DIRECTORY_ADULT, with one message; the
+	 * pair's earlier inquiries are closed and their blocks lifted first. Returns the inquiry id.
+	 */
+	private UUID m27Inquiry() {
+		m25Reset("verified");
+		UUID tutor = this.m25Tutor;
+		UUID adult = this.m27Adult;
+		// a live listing: an inquiry is writable only while the tutor's listing is live
+		this.jdbc.update("update tutor_profiles set listing_status = 'LISTED', listing_approved_rev = listing_content_rev where user_id = ?", tutor);
+		this.jdbc.update("delete from tutor_inquiry_blocks where blocker_id in (?, ?)", tutor, adult);
+		this.jdbc.update("""
+				update tutor_inquiries set status = 'CLOSED', closed_reason = 'INQUIRER', closed_at = now()
+				 where tutor_id = ? and inquirer_id = ? and status in ('OPEN', 'REPLIED')""", tutor, adult);
+		UUID conversation = Ids.newId();
+		this.jdbc.update("""
+				insert into conversations (id, conversation_type, school_id, created_by, status, last_message_at, activity_at)
+				values (?, 'TUTOR_INQUIRY', null, ?, 'ACTIVE', now(), now())""", conversation, adult);
+		UUID adultMember = Ids.newId();
+		this.jdbc.update("insert into conversation_members (id, conversation_id, school_id, user_id, member_role, acting_as) values (?, ?, null, ?, 'MEMBER', 'INQUIRER')",
+				adultMember, conversation, adult);
+		this.jdbc.update("insert into conversation_members (id, conversation_id, school_id, user_id, member_role, acting_as) values (?, ?, null, ?, 'MEMBER', 'TUTOR')",
+				Ids.newId(), conversation, tutor);
+		UUID inquiry = Ids.newId();
+		this.jdbc.update("""
+				insert into tutor_inquiries (id, tutor_id, inquirer_id, inquirer_role, learner_age_band, conversation_id, family_notice_version_id,
+				                             client_request_id)
+				values (?, ?, ?, 'PARENT', 'PRIMARY', ?, ?, ?)""", inquiry, tutor, adult, conversation,
+				m27Version(com.nemaz.school.consent.PlatformNotices.Notice.TUTOR_FAMILY_NOTICE), Ids.newId());
+		this.jdbc.update("""
+				insert into messages (id, conversation_id, school_id, sender_id, sender_member_id, message_type, body, client_message_id, status, seq, sent_at,
+				                      notified_at)
+				values (?, ?, null, ?, ?, 'TEXT', 'A matrix question', ?, 'SENT', nextval('message_seq'), now(), now())""", Ids.newId(), conversation,
+				adult, adultMember, Ids.newId());
+		return inquiry;
+	}
+
+	private String m27Url(String suffix) {
+		return TUTOR_INQUIRIES + "/" + m27Inquiry() + suffix;
+	}
+
+	/** An open PLATFORM case about the message of a fresh inquiry, reported by somebody who is no persona; returns the conversation. */
+	private UUID m27ReportedConversation() {
+		UUID inquiry = m27Inquiry();
+		UUID conversation = this.jdbc.queryForObject("select conversation_id from tutor_inquiries where id = ?", UUID.class, inquiry);
+		UUID message = this.jdbc.queryForObject("select id from messages where conversation_id = ? limit 1", UUID.class, conversation);
+		UUID caseId = Ids.newId();
+		this.jdbc.update("""
+				insert into moderation_cases (id, school_id, queue, target_type, target_id, subject_user_id, priority, status, report_count, reporter_count)
+				values (?, null, 'PLATFORM', 'MESSAGE', ?, ?, 'NORMAL', 'OPEN', 1, 1)""", caseId, message, this.m27Adult);
+		this.jdbc.update("""
+				insert into content_reports (id, case_id, reporter_id, reporter_role, school_id, target_type, target_id, reason_code, status)
+				values (?, ?, ?, 'OTHER', null, 'MESSAGE', ?, 'OTHER', 'OPEN')""", Ids.newId(), caseId, this.personas.createUser("m27-reporter", "ACTIVE"),
+				message);
+		this.m27Case = caseId;
+		return conversation;
+	}
+
+	List<M13Case> tutorInquiryCases() {
+		List<M13Case> cases = new ArrayList<>();
+		Map<String, Integer> students = m13(404, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
+		Map<String, Integer> members = m13(200, "TUTOR", "DIRECTORY_ADULT");
+		// what every adult may ask; a child account has no tutor inquiry at all (404)
+		cases.add(new M13Case("GET tutor inquiry capabilities", HttpMethod.GET, (f) -> {
+			tutorsOn();
+			return TUTOR_INQUIRIES + "/capabilities";
+		}, null, students, 200));
+		cases.add(new M13Case("GET my tutor inquiries", HttpMethod.GET, (f) -> {
+			tutorsOn();
+			return TUTOR_INQUIRIES;
+		}, null, students, 200));
+		cases.add(new M13Case("GET my tutor inquiry blocks", HttpMethod.GET, (f) -> {
+			tutorsOn();
+			return TUTOR_INQUIRIES + "/blocks";
+		}, null, students, 200));
+		// starting: verified adults only (a guardian with an ACTIVE link, an adult with a date of birth); a tutor never starts (403);
+		// everybody else is refused (403), students meet 404
+		cases.add(new M13Case("POST start a tutor inquiry", HttpMethod.POST, (f) -> {
+			tutorsOn();
+			return TUTOR_INQUIRIES;
+		}, (f) -> Map.of("tutorId", m27ListedTutor(), "inquirerRole", "PARENT", "ageBand", "PRIMARY", "body", "A matrix question",
+				"clientRequestId", Ids.newId(), "familyNoticeVersionId", m27Version(com.nemaz.school.consent.PlatformNotices.Notice.TUTOR_FAMILY_NOTICE)),
+				m13(m13(201, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT"), students), 403));
+		// one inquiry: its two members only; everybody else (school staff, reviewers and platform staff included) meets 404
+		cases.add(new M13Case("GET a tutor inquiry", HttpMethod.GET, (f) -> m27Url(""), null, members, 404));
+		cases.add(new M13Case("GET tutor inquiry messages", HttpMethod.GET, (f) -> m27Url("/messages"), null, members, 404));
+		cases.add(new M13Case("POST a tutor inquiry message", HttpMethod.POST, (f) -> m27Url("/messages"),
+				(f) -> Map.of("body", "A matrix reply", "clientMessageId", Ids.newId()), m13(201, "TUTOR", "DIRECTORY_ADULT"), 404));
+		cases.add(new M13Case("POST mark a tutor inquiry read", HttpMethod.POST, (f) -> m27Url("/read"), null, m13(204, "TUTOR", "DIRECTORY_ADULT"), 404));
+		cases.add(new M13Case("POST close a tutor inquiry", HttpMethod.POST, (f) -> m27Url("/close"), null, members, 404));
+		cases.add(new M13Case("POST block in a tutor inquiry", HttpMethod.POST, (f) -> m27Url("/block"), null, m13(201, "TUTOR", "DIRECTORY_ADULT"), 404));
+		cases.add(new M13Case("DELETE a tutor inquiry block", HttpMethod.DELETE, (f) -> {
+			tutorsOn();
+			UUID id = Ids.newId();
+			this.jdbc.update("insert into tutor_inquiry_blocks (id, blocker_id, blocked_id) values (?, ?, ?)", id, this.m27Adult,
+					this.personas.createUser("m27-blocked", "ACTIVE"));
+			return TUTOR_INQUIRIES + "/blocks/" + id;
+		}, null, m13(204, "DIRECTORY_ADULT"), 404));
+		// the case-bound read: platform moderators through an open case of the conversation; nobody else, whatever their role
+		cases.add(new M13Case("POST case-read a tutor conversation", HttpMethod.POST,
+				(f) -> "/api/v1/platform/tutor-inquiries/conversations/" + m27ReportedConversation() + "/case-read",
+				(f) -> Map.of("caseId", this.m27Case, "reason", "A matrix read of a reported conversation"),
+				m13(200, "PLATFORM_ADMIN", "PLATFORM_MODERATOR", "PLATFORM_LEAD"), 403));
+		// the tutor terms: the tutor's own, everybody else has no profile (404)
+		cases.add(new M13Case("GET my tutor terms", HttpMethod.GET, (f) -> {
+			m25Reset("fresh");
+			return TUTORS + "/me/terms";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST accept my tutor terms", HttpMethod.POST, (f) -> {
+			m25Reset("fresh");
+			return TUTORS + "/me/terms/accept";
+		}, (f) -> Map.of("versionId", m27Version(com.nemaz.school.consent.PlatformNotices.Notice.TUTOR_TERMS)), m13(200, "TUTOR"), 404));
+		return cases;
+	}
+
 	List<M13Case> tutorCases() {
 		List<M13Case> cases = new ArrayList<>();
 		String me = TUTORS + "/me";
@@ -3326,6 +3473,7 @@ class AuthorizationMatrixTest {
 		}, null, m13(200, "TUTOR"), 404));
 		cases.add(new M13Case("POST submit my tutor listing", HttpMethod.POST, (f) -> {
 			m25Reset("verified");
+			m27AcceptTerms(this.m25Tutor);
 			return me + "/listing/submit";
 		}, null, m13(200, "TUTOR"), 404));
 		// --- the platform's review: platform administrators and moderators only; nobody else, whatever their role
@@ -3416,6 +3564,8 @@ class AuthorizationMatrixTest {
 			tutorsOn();
 			return TUTOR_DIRECTORY + "/curriculum";
 		}, null, m13(m13(200, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT", "TUTOR"), students), 403));
+		// --- t4 tutor inquiries (M27a)
+		cases.addAll(tutorInquiryCases());
 		// --- last, because every adult who calls it gets a profile: students are refused, the matrix's tutor already has one
 		Map<String, Integer> notAdults = m13(403, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
 		Map<String, Integer> adults = new HashMap<>();

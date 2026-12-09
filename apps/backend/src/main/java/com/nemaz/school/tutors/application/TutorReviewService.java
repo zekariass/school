@@ -24,6 +24,7 @@ import com.nemaz.school.media.MediaSummary;
 import com.nemaz.school.notifications.NotificationRequest;
 import com.nemaz.school.notifications.NotificationService;
 import com.nemaz.school.system.RateLimiter;
+import com.nemaz.school.tutors.TutorListingSuspended;
 import com.nemaz.school.tutors.application.TutorAccess.Profile;
 import com.nemaz.school.tutors.application.TutorModels.DocumentStatus;
 import com.nemaz.school.tutors.application.TutorModels.ItemDecision;
@@ -46,6 +47,7 @@ import com.nemaz.school.tutors.application.TutorModels.ReviewQualification;
 import com.nemaz.school.tutors.application.TutorModels.SuspendRequest;
 import com.nemaz.school.tutors.application.TutorModels.VerificationStatus;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -91,8 +93,10 @@ public class TutorReviewService {
 
 	private final Clock clock;
 
+	private final ApplicationEventPublisher events;
+
 	TutorReviewService(JdbcClient jdbc, TutorAccess access, MediaService media, NotificationService notifications, RateLimiter limiter, AuditLog audit,
-			Clock clock) {
+			Clock clock, ApplicationEventPublisher events) {
 		this.jdbc = jdbc;
 		this.access = access;
 		this.media = media;
@@ -100,6 +104,7 @@ public class TutorReviewService {
 		this.limiter = limiter;
 		this.audit = audit;
 		this.clock = clock;
+		this.events = events;
 	}
 
 	// --- the verification queue --------------------------------------------------------------------
@@ -384,6 +389,8 @@ public class TutorReviewService {
 		setVerification(tutorId, VerificationStatus.SUSPENDED, this.clock.instant());
 		notify(VERIFICATION_NOTIFICATION, tutorId, "TUTOR_SUSPENSION", tutorId);
 		this.audit.record(AuditEntry.of("tutor.suspend", AuditOutcome.SUCCESS).target("tutor", tutorId).metadata("reason", r.reasonCode().name()));
+		// M27a: a suspended tutor can no longer be contacted, and their open inquiries close (Messaging_Rules R14.7)
+		this.events.publishEvent(new TutorListingSuspended(tutorId, null));
 	}
 
 	/** Ends a suspension: back to what the last review said (an open submitted request counts as PENDING_REVIEW). */

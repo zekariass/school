@@ -69,8 +69,8 @@ what families read (`/tutor-directory/capabilities|search|tutors/{id}|areas|curr
    Only a **verified adult** may search or read a profile (Messaging_Rules R14): a plain, ACTIVE, not deleted account that never was a student and
    either (a) has a verified phone and a date of birth showing 18 or over, or (b) holds an ACTIVE, not custody-restricted guardian link (a school
    vouched for the adult), and never has a known date of birth under 18. Anything else is 403 `tutor.directory_not_available`; anonymous callers 401;
-   the directory off in the visitor's country 403 `tutor.directory_disabled`. `TutorDirectoryAccess.verifiedAdult` computes what R14 calls
-   `users.adult_confirmed_at`, live, until M27 stores that column; M27 replaces that one method. The reference lists (areas, curriculum) are also open
+   the directory off in the visitor's country 403 `tutor.directory_disabled`. Since M27a `TutorDirectoryAccess.verifiedAdult` is
+   `identity.AdultConfirmation` (`users.adult_confirmed_at`, derived by the database, plus the live floor). The reference lists (areas, curriculum) are also open
    to a tutor.
 2. **Which tutors** (`TutorDirectoryAccess.VISIBLE`, the one SQL definition, also used by the photo rule): `verification_status = VERIFIED` and
    `listing_status = LISTED` (so a suspended tutor, a suspended, paused or expired listing, an unreviewed change and a draft are all out) with an ACTIVE,
@@ -97,10 +97,34 @@ what families read (`/tutor-directory/capabilities|search|tutors/{id}|areas|curr
 8. A new text field a tutor can type that families read needs `ListingRevision.textChanged` and a marker in `TutorNoTextLeakTest`; a new endpoint needs
    cases in `AuthorizationMatrixTest.tutorCases()`.
 
+## Contacting a tutor (M27a)
+
+The tutor inquiry itself (the conversation, its limits, notices and reads) lives in the **messaging** module (Messaging_Rules R14,
+`docs/as-built/M27a.md`); this module answers its questions through ports and owns the tutor's side of the safety rules:
+
+1. **`TutorListingStatus.isLive`** is the one answer to "may this tutor be contacted": the directory's `VISIBLE` fragment (verified, listed,
+   and, once the listing subscription lands, subscribed), read live. The provisional bean `DirectoryListingStatus` evaluates `VISIBLE`; the
+   subscription work adds the subscription there (or replaces the bean). While it is false an open inquiry is read-only.
+2. **`TutorContacts`** (`TutorContactService`): who may inquire (`identity.AdultConfirmation`, the directory on in the adult's country,
+   never a child account), whether a tutor is contactable (live listing, same country, accepting learners, the tutor terms in force
+   accepted), whether a tutor is in good standing (VERIFIED, not suspended by a case, account ACTIVE), and the suspension by a moderation
+   case (`suspendForCase` / `liftCaseSuspension`: `listing_status = SUSPENDED`, the earlier status kept in
+   `listing_status_before_moderation`, `TutorListingSuspended` published). A reviewer's suspension (`TutorReviewService.suspend`) publishes
+   the same event; the messaging module closes every open inquiry of the tutor on it.
+3. **`TUTOR_PROFILE` report target** (`TutorModeration`, `ReportTarget` + `ModerationTarget`): reportable by an adult who contacted the
+   tutor or may see the profile in the directory (never a child account); no school, so the PLATFORM queue; HIDE or REMOVE suspends the
+   listing, a restore returns it (LISTED only when the approved revision is still the content revision); SUSPEND_USER on the profile also
+   suspends the listing; the case-bound read shows the listing text the families saw.
+4. **Tutor terms** (`TutorTermsService`, `GET|POST /tutors/me/terms[/accept]`): a `TUTOR_TERMS` policy document of the tutor's country
+   (`consent.PlatformNotices`, DRAFT pending legal review), accepted before the listing is submitted (409 `tutor.terms_not_accepted`), and
+   required in force to be contactable.
+5. **The verified adult** of the directory is `identity.AdultConfirmation` (`users.adult_confirmed_at`, derived by the database and cleared
+   when its basis goes, plus the live floor); `TutorDirectoryAccess.verifiedAdult` delegates to it.
+
 ## Not here (and where it goes)
 
-Inquiries, the `TUTOR_PROFILE` report target, `users.adult_confirmed_at` and the listing subscription (M27, which also adds the subscription to
-`VISIBLE`), and every web and phone screen.
+The listing subscription (M27 item 2, which adds the subscription to `VISIBLE` or answers `TutorListingStatus`), and every web and phone
+screen.
 
 ## Data governance (M21a rules)
 

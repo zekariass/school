@@ -81,7 +81,7 @@ public class ParticipantViews {
 					GuardianLabel label = switch (viewer.actingAs()) {
 						case TEACHER, STAFF -> new GuardianLabel(type, studentGiven);
 						case STUDENT -> new GuardianLabel(type, null);
-						case GUARDIAN -> new GuardianLabel(null, null);
+						case GUARDIAN, TUTOR, INQUIRER -> new GuardianLabel(null, null);
 					};
 					views.put(memberId, new ParticipantView(memberId, acting, role, false, null, label));
 				}
