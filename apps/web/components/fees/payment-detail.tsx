@@ -101,15 +101,22 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
             <Fact label={t("recordedBy")}>
               {data.recordedByName} · {formatInstant(data.recordedAt)}
             </Fact>
-            {data.verifiedAt ? <Fact label={t("verifiedAt")}>{formatInstant(data.verifiedAt)}</Fact> : null}
+            {data.verifiedAt ? (
+              <Fact label={t("verifiedAt")}>
+                {data.verifiedByName ? `${data.verifiedByName} · ` : ""}
+                {formatInstant(data.verifiedAt)}
+              </Fact>
+            ) : null}
             {data.rejectedAt ? (
               <Fact label={t("rejectedAt")}>
+                {data.rejectedByName ? `${data.rejectedByName} · ` : ""}
                 {formatInstant(data.rejectedAt)}
                 {data.rejectionCode ? ` · ${t(`rejectionReasons.${data.rejectionCode}`)}` : ""}
               </Fact>
             ) : null}
             {data.voidedAt ? (
               <Fact label={t("voidedAt")}>
+                {data.voidedByName ? `${data.voidedByName} · ` : ""}
                 {formatInstant(data.voidedAt)}
                 {data.voidReasonCode ? ` · ${t(`voidReasons.${data.voidReasonCode}`)}` : ""}
               </Fact>

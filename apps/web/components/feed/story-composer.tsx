@@ -118,6 +118,7 @@ export function StoryComposer({ schoolId, classId, onClose }: { schoolId: string
         ) : (
           <StudentTags
             students={roster.data ?? []}
+            loading={roster.isPending}
             value={studentIds}
             onChange={(ids) => {
               setStudentIds(ids);

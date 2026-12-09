@@ -30,6 +30,10 @@ import static org.awaitility.Awaitility.await;
 @IntegrationTest
 class FeeManualPaymentTest extends FeePaymentsTestSupport {
 
+	private String displayName(UUID user) {
+		return this.jdbc.queryForObject("select display_name from users where id = ?", String.class, user);
+	}
+
 	@Test
 	void cashCountsOnlyAfterASecondPersonVerifiesItAndTheRecorderCanNeverVerifyItself() throws Exception {
 		Px p = payments("fee-cash");
@@ -62,6 +66,10 @@ class FeeManualPaymentTest extends FeePaymentsTestSupport {
 		assertThat(verified.get("status").asString()).isEqualTo("VERIFIED");
 		assertThat(verified.get("verificationMode").asString()).isEqualTo("SECOND_PERSON");
 		assertThat(verified.get("singlePerson").asBoolean()).isFalse();
+		// the detail names who verified it, as it names who recorded it (staff see names; nothing else is added)
+		assertThat(verified.get("verifiedByName").asString()).isEqualTo(displayName(p.manager().userId()));
+		assertThat(verified.get("recordedByName").asString()).isEqualTo(displayName(p.bursar().userId()));
+		assertThat(verified.has("voidedByName")).isFalse();
 		assertThat(allocated(invoice)).isEqualTo(20_000L);
 		assertThat(paid(invoice)).isEqualTo(20_000L);
 		assertThat(invoiceStatus(invoice)).isEqualTo("PARTIALLY_PAID");
@@ -127,6 +135,8 @@ class FeeManualPaymentTest extends FeePaymentsTestSupport {
 		JsonNode voided = voidIt(p, p.manager2(), cash, "BOUNCED", 200);
 		assertThat(voided.get("status").asString()).isEqualTo("VOIDED");
 		assertThat(voided.get("voidReasonCode").asString()).isEqualTo("BOUNCED");
+		assertThat(voided.get("voidedByName").asString()).isEqualTo(displayName(p.manager2().userId()));
+		assertThat(voided.get("verifiedByName").asString()).isEqualTo(displayName(p.manager().userId()));
 		assertThat(invoiceStatus(invoice)).isEqualTo("ISSUED");
 		assertThat(paid(invoice)).isZero();
 		List<Long> rows = this.jdbc.queryForList("select amount_minor from payment_allocations where manual_payment_id = ? order by allocated_at, amount_minor desc",

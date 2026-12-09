@@ -325,6 +325,7 @@ function AssignManyDialog({ onClose }: { onClose: () => void }) {
         description={t("bulkDone", { assigned: result.assigned, already: result.alreadyAssigned, considered: result.considered })}
         confirmLabel={t("done")}
         destructive={false}
+        noCancel
         onConfirm={onClose}
         onClose={onClose}
       />

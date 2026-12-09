@@ -22,6 +22,7 @@ export function StudentTags({
   label,
   hint,
   disabled,
+  loading = false,
 }: {
   students: readonly TaggableStudent[];
   value: readonly string[];
@@ -30,6 +31,8 @@ export function StudentTags({
   label: string;
   hint?: string;
   disabled?: boolean;
+  /** The roster is still being fetched: say so instead of "no students". */
+  loading?: boolean;
 }) {
   const t = useTranslations("school.feed.composer");
   const selected = new Set(value);
@@ -43,7 +46,11 @@ export function StudentTags({
     <fieldset className="flex flex-col gap-2" disabled={disabled}>
       <legend className="text-sm leading-none font-medium">{label}</legend>
       {hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}
-      {students.length === 0 ? (
+      {loading && students.length === 0 ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t("loading")}
+        </p>
+      ) : students.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("noStudents")}</p>
       ) : (
         <ul className="max-h-48 overflow-y-auto rounded-xl border">

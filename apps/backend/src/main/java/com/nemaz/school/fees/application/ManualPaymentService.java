@@ -70,8 +70,12 @@ public class ManualPaymentService {
 
 	private static final String SELECT = """
 			select m.*, u.display_name as student_name, r.display_name as recorder_name, i.invoice_number,
+			       vu.display_name as verifier_name, ru.display_name as rejecter_name, xu.display_name as voider_name,
 			       (select rc.id from receipts rc where rc.manual_payment_id = m.id) as receipt_id
 			from manual_payments m join users u on u.id = m.student_id join users r on r.id = m.recorded_by
+			left join users vu on vu.id = m.verified_by
+			left join users ru on ru.id = m.rejected_by
+			left join users xu on xu.id = m.voided_by
 			left join invoices i on i.id = m.invoice_id""";
 
 	private final FeeAccess access;
@@ -448,9 +452,10 @@ public class ManualPaymentService {
 				rs.getLong("amount_minor"), rs.getString("currency_code").trim(), Rows.date(rs, "received_on"), rs.getString("reference"),
 				rs.getBoolean("allow_credit"), ManualPaymentStatus.valueOf(rs.getString("status")), Rows.uuid(rs, "recorded_by"),
 				rs.getString("recorder_name"), Rows.instant(rs, "recorded_at"), Rows.uuid(rs, "verified_by"),
-				Rows.instant(rs, "verified_at"), verification, Rows.uuid(rs, "rejected_by"), Rows.instant(rs, "rejected_at"),
+				rs.getString("verifier_name"), Rows.instant(rs, "verified_at"), verification, Rows.uuid(rs, "rejected_by"),
+				rs.getString("rejecter_name"), Rows.instant(rs, "rejected_at"),
 				(rejectionCode != null) ? RejectionReason.valueOf(rejectionCode) : null, Rows.uuid(rs, "voided_by"),
-				Rows.instant(rs, "voided_at"), (voidCode != null) ? VoidReason.valueOf(voidCode) : null, voidMode,
+				rs.getString("voider_name"), Rows.instant(rs, "voided_at"), (voidCode != null) ? VoidReason.valueOf(voidCode) : null, voidMode,
 				Rows.uuid(rs, "receipt_id"), single, Rows.uuid(rs, "cash_session_id"));
 	}
 

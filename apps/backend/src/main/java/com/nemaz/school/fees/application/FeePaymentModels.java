@@ -136,8 +136,12 @@ public final class FeePaymentModels {
 			String invoiceNumber, @NotNull ManualPaymentMethod method, @NotNull long amountMinor, @NotNull String currencyCode,
 			@NotNull LocalDate receivedOn, String reference, @NotNull boolean allowCredit, @NotNull ManualPaymentStatus status,
 			@NotNull UUID recordedBy, @NotNull String recordedByName, @NotNull Instant recordedAt, UUID verifiedBy,
-			Instant verifiedAt, VerificationMode verificationMode, UUID rejectedBy, Instant rejectedAt, RejectionReason rejectionCode,
-			UUID voidedBy, Instant voidedAt, VoidReason voidReasonCode, DecisionMode voidMode, UUID receiptId,
+			@Schema(description = "Display name of the member of staff who verified it (like recordedByName; staff only)") String verifiedByName,
+			Instant verifiedAt, VerificationMode verificationMode, UUID rejectedBy,
+			@Schema(description = "Display name of the member of staff who rejected it") String rejectedByName, Instant rejectedAt,
+			RejectionReason rejectionCode, UUID voidedBy,
+			@Schema(description = "Display name of the member of staff who voided it") String voidedByName, Instant voidedAt,
+			VoidReason voidReasonCode, DecisionMode voidMode, UUID receiptId,
 			@NotNull boolean singlePerson, @Schema(description = "The cash session this cash belongs to") UUID cashSessionId) {
 
 		@Override

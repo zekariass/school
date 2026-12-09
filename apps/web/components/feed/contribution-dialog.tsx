@@ -71,7 +71,7 @@ export function ContributionDialog({
 
   if (done) {
     return (
-      <FormDialog title={done === "waiting" ? t("waitingTitle") : t("sharedTitle")} description={done === "waiting" ? t("waitingBody") : t("sharedBody")} submitLabel={t("close")} onSubmit={onClose} onClose={onClose}>
+      <FormDialog title={done === "waiting" ? t("waitingTitle") : t("sharedTitle")} description={done === "waiting" ? t("waitingBody") : t("sharedBody")} submitLabel={t("close")} noCancel onSubmit={onClose} onClose={onClose}>
         <span />
       </FormDialog>
     );

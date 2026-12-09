@@ -28,6 +28,7 @@ export function FormDialog({
   error,
   onSubmit,
   onClose,
+  noCancel = false,
   className,
   children,
 }: {
@@ -40,6 +41,8 @@ export function FormDialog({
   error?: string | null;
   onSubmit: () => void;
   onClose: () => void;
+  /** A finished result that only needs closing: one button, no Cancel beside it. */
+  noCancel?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -70,9 +73,11 @@ export function FormDialog({
             </p>
           ) : null}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
-              {t("cancel")}
-            </Button>
+            {noCancel ? null : (
+              <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
+                {t("cancel")}
+              </Button>
+            )}
             <Button type="submit" disabled={pending}>
               {pending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : null}
               {pending ? t("saving") : (submitLabel ?? t("save"))}
