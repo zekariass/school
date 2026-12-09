@@ -3690,6 +3690,14 @@
       "role": "Role",
       "since": "Since",
       "schoolAdmin": "School administrator",
+      "roleNames": {
+        "SCHOOL_ADMIN": "School administrator",
+        "CAMPUS_ADMIN": "Campus administrator",
+        "SCHOOL_STAFF": "School staff (read-only)",
+        "SCHOOL_BURSAR": "Bursar",
+        "SCHOOL_FINANCE_MANAGER": "Finance manager",
+        "SAFEGUARDING_LEAD": "Safeguarding lead"
+      },
       "revoke": "Remove admin",
       "revokeTitle": "Remove this administrator?",
       "revokeBody": "{name} will no longer administer {school}.",

@@ -3690,6 +3690,14 @@
       "role": "ሚና",
       "since": "ከ",
       "schoolAdmin": "የትምህርት ቤት አስተዳዳሪ",
+      "roleNames": {
+        "SCHOOL_ADMIN": "የትምህርት ቤት አስተዳዳሪ",
+        "CAMPUS_ADMIN": "የግቢ አስተዳዳሪ",
+        "SCHOOL_STAFF": "የትምህርት ቤት ሠራተኛ (ማንበብ ብቻ)",
+        "SCHOOL_BURSAR": "ገንዘብ ያዥ",
+        "SCHOOL_FINANCE_MANAGER": "የፋይናንስ ሥራ አስኪያጅ",
+        "SAFEGUARDING_LEAD": "የሕፃናት ደህንነት ኃላፊ"
+      },
       "revoke": "አስተዳዳሪውን አስወግድ",
       "revokeTitle": "ይህ አስተዳዳሪ ይወገድ?",
       "revokeBody": "{name} ከዚህ በኋላ {school}ን አያስተዳድርም።",
