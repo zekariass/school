@@ -12,6 +12,7 @@ import { getBrowserApi } from "@/lib/api-client";
 import { unwrap } from "@/lib/api-error";
 import { currencyDigits, parseMoney } from "@/lib/fees/money";
 import { localToInstant } from "@/lib/feed/schedule";
+import { knownOr } from "@/lib/tutors/view";
 
 type S = components["schemas"];
 
@@ -32,6 +33,16 @@ export const TUTOR_AUDIENCE = "TUTOR";
 export const BILLING_PERIODS = ["MONTHLY", "YEARLY"] as const;
 export const INVOICE_STATUSES = ["ISSUED", "PAID", "OVERDUE", "VOID"] as const;
 export const VOID_REASONS = ["REFUNDED", "MISTAKE", "FRAUD", "OTHER"] as const satisfies readonly VoidReason[];
+/** Every billing period a plan can have (the API's own list), for the words of an invoice. */
+export const PERIOD_CODES = ["MONTHLY", "TERMLY", "YEARLY"] as const;
+/** Why an invoice is void: an administrator's reason, or the system's `EXPIRED` (nobody paid in time). */
+export const VOID_REASON_CODES = [...VOID_REASONS, "EXPIRED"] as const;
+
+/** An invoice status the catalog has words for (the API's closed list; anything else reads as open). */
+export const invoiceStatusCode = (status: string) => knownOr(status, INVOICE_STATUSES, "ISSUED");
+export const periodCode = (period: string) => knownOr(period, PERIOD_CODES, "MONTHLY");
+/** The void reason with words, or null for a code this app does not know (its own code is shown instead). */
+export const voidReasonCode = (code: string) => knownOr<(typeof VOID_REASON_CODES)[number] | "">(code, VOID_REASON_CODES, "") || null;
 
 export interface InvoiceFilters {
   status?: (typeof INVOICE_STATUSES)[number];

@@ -24,9 +24,12 @@ import {
   digitsFor,
   fetchInvoice,
   fetchInvoices,
+  invoiceStatusCode,
   invoiceTone,
   isReversal,
   parseTutorId,
+  periodCode,
+  voidReasonCode,
   voidInvoice,
   type CurrencyDigits,
   type InvoiceFilters,
@@ -167,7 +170,7 @@ export function InvoiceRow({ invoice, digits, onOpen }: { invoice: PlatformInvoi
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2">
             <span className="font-semibold">{invoice.invoiceNo}</span>
-            <ToneBadge tone={invoiceTone(invoice.status)}>{t(`invoiceStatus.${invoice.status}`)}</ToneBadge>
+            <ToneBadge tone={invoiceTone(invoice.status)}>{t(`invoiceStatus.${invoiceStatusCode(invoice.status)}`)}</ToneBadge>
           </p>
           <p className="text-sm text-muted-foreground">
             {t("invoices.rowMeta", { plan: invoice.planCode, country: invoice.countryCode, period: formatDate(invoice.periodStart) + " – " + formatDate(invoice.periodEnd) })}
@@ -212,7 +215,7 @@ function InvoiceDialog({ invoiceId, digits, onClose }: { invoiceId: string; digi
             <>
               <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 text-sm" data-testid="billing-invoice-detail">
                 <Field label={t("detail.status")}>
-                  <ToneBadge tone={invoiceTone(invoice.status)}>{t(`invoiceStatus.${invoice.status}`)}</ToneBadge>
+                  <ToneBadge tone={invoiceTone(invoice.status)}>{t(`invoiceStatus.${invoiceStatusCode(invoice.status)}`)}</ToneBadge>
                 </Field>
                 <Field label={t("detail.amount")}>
                   <span className="font-extrabold" data-testid="billing-detail-amount">
@@ -224,7 +227,7 @@ function InvoiceDialog({ invoiceId, digits, onClose }: { invoiceId: string; digi
                 ) : null}
                 {invoice.promotional ? <Field label={t("detail.promotional")}>{t("yes")}</Field> : null}
                 <Field label={t("detail.plan")}>
-                  {invoice.planCode} · {t(`period.${invoice.billingPeriod}`)}
+                  {invoice.planCode} · {t(`period.${periodCode(invoice.billingPeriod)}`)}
                 </Field>
                 <Field label={t("detail.country")}>{invoice.countryCode}</Field>
                 <Field label={t("detail.tutor")}>{invoice.subscriberId ? <span className="font-mono">{invoice.subscriberId}</span> : t("detail.tutorErased")}</Field>
@@ -237,7 +240,7 @@ function InvoiceDialog({ invoiceId, digits, onClose }: { invoiceId: string; digi
                 {invoice.providerCode ? <Field label={t("detail.provider")}>{invoice.providerCode}</Field> : null}
                 {invoice.voidedAt ? <Field label={t("detail.voided")}>{formatInstant(invoice.voidedAt)}</Field> : null}
                 {invoice.voidReasonCode ? (
-                  <Field label={t("detail.voidReason")}>{(VOID_REASONS as readonly string[]).includes(invoice.voidReasonCode) || invoice.voidReasonCode === "EXPIRED" ? t(`voidReason.${invoice.voidReasonCode}`) : invoice.voidReasonCode}</Field>
+                  <Field label={t("detail.voidReason")}>{voidReasonCode(invoice.voidReasonCode) ? t(`voidReason.${voidReasonCode(invoice.voidReasonCode)!}`) : invoice.voidReasonCode}</Field>
                 ) : null}
               </dl>
               {canVoid(invoice) ? (

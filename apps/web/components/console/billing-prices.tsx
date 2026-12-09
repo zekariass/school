@@ -188,7 +188,7 @@ function CountryCard({ planCode, group, countries, digits }: { planCode: string;
   const country = countries.find((c) => c.code === group.countryCode);
   const [dialog, setDialog] = useState<{ kind: PriceKind } | { retire: PlanPrice } | null>(null);
   const [showHistory, setShowHistory] = useState(false);
-  const money = (price: PlanPrice) => formatMoney(price.amountMinor, price.currencyCode, locale, digitsFor(digits, price.currencyCode));
+  const money = (price: PlanPrice) => formatMoney(price.amountMinor ?? 0, price.currencyCode, locale, digitsFor(digits, price.currencyCode));
   const name = countryName(country, group.countryCode);
 
   return (
@@ -324,7 +324,7 @@ function PriceRow({
   );
 }
 
-const PROBLEM_KEYS: Record<PriceFormProblem, string> = {
+const PROBLEM_KEYS = {
   amountInvalid: "form.problems.amountInvalid",
   amountZero: "form.problems.amountZero",
   effectiveInvalid: "form.problems.effectiveInvalid",
@@ -332,7 +332,7 @@ const PROBLEM_KEYS: Record<PriceFormProblem, string> = {
   untilRequired: "form.problems.untilRequired",
   untilInvalid: "form.problems.untilInvalid",
   untilBeforeStart: "form.problems.untilBeforeStart",
-};
+} as const satisfies Record<PriceFormProblem, string>;
 
 /**
  * A new price version: a standard price (a change of the price, from a date) or a promotion (lower, with an end). The amount is typed in

@@ -23,16 +23,16 @@ import { useSubmit } from "./use-submit";
 type Definition = Definitions["settings"][number];
 
 /** The setting keys that have words of their own (the rest show the definition's key and the API's description). */
-const NAMED = new Set([
-  "tutor_listing.trial_days",
-  "tutor_listing.grace_days",
-  "tutor_listing.renewal_reminder_days",
-  "tutor_listing.grace_reminder_days",
-  "tutor_listing.invoice_valid_days",
-  "tutor_directory.search_per_hour",
-  "tutor_directory.search_per_day",
-  "tutor_directory.profile_reads_per_hour",
-]);
+const NAME_KEYS = {
+  "tutor_listing.trial_days": "settings.names.tutor_listing__trial_days",
+  "tutor_listing.grace_days": "settings.names.tutor_listing__grace_days",
+  "tutor_listing.renewal_reminder_days": "settings.names.tutor_listing__renewal_reminder_days",
+  "tutor_listing.grace_reminder_days": "settings.names.tutor_listing__grace_reminder_days",
+  "tutor_listing.invoice_valid_days": "settings.names.tutor_listing__invoice_valid_days",
+  "tutor_directory.search_per_hour": "settings.names.tutor_directory__search_per_hour",
+  "tutor_directory.search_per_day": "settings.names.tutor_directory__search_per_day",
+  "tutor_directory.profile_reads_per_hour": "settings.names.tutor_directory__profile_reads_per_hour",
+} as const;
 
 /**
  * The trial, the grace, the reminders, the invoice's validity and the search limits of the tutor directory: the numeric
@@ -154,7 +154,7 @@ function SettingCard({
   const [problem, setProblem] = useState<string | null>(null);
   const text = draft ?? stored;
   const dirty = draft !== null && isChanged(spec, draft, value);
-  const named = NAMED.has(definition.key);
+  const nameKey = definition.key in NAME_KEYS ? NAME_KEYS[definition.key as keyof typeof NAME_KEYS] : null;
   const inputId = `billing-setting-${definition.key}`;
   const hintId = `${inputId}-hint`;
 
@@ -199,7 +199,7 @@ function SettingCard({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <label htmlFor={inputId} className="text-base font-extrabold">
-            {named ? t(`settings.names.${definition.key.replace(".", "__")}`) : definition.key}
+            {nameKey ? t(nameKey) : definition.key}
           </label>
           <p className="font-mono text-xs break-all text-muted-foreground">{definition.key}</p>
           {definition.description ? <p className="mt-1 text-sm text-muted-foreground">{definition.description}</p> : null}

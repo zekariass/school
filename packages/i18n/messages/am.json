@@ -15983,7 +15983,9 @@
         "NOT_VERIFIED": "ማንነትዎ አልተረጋገጠም።",
         "SUSPENDED": "መገለጫዎ ታግዷል።",
         "LISTING_NOT_APPROVED": "ዝርዝርዎ አልጸደቀም።",
-        "ACCOUNT_INACTIVE": "መለያዎ ንቁ አይደለም።"
+        "ACCOUNT_INACTIVE": "መለያዎ ንቁ አይደለም።",
+        "NO_SUBSCRIPTION": "እስካሁን የዝርዝር ምዝገባ የለዎትም።",
+        "SUBSCRIPTION_ENDED": "የዝርዝር ምዝገባዎ አብቅቷል።"
       }
     }
   },
