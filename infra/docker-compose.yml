@@ -20,7 +20,9 @@ name: school
 
 services:
   postgres:
-    image: postgres:19
+    # Stay on major 18: CI tests, the backup client (pg_dump) and the data volume layout are all 18. A new major cannot
+    # open the old volume; it is a planned upgrade (dump, new volume, restore; docs/ops/Runbook.md section 8), never a bump.
+    image: postgres:18
     environment:
       POSTGRES_DB: school
       POSTGRES_USER: school

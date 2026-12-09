@@ -7,6 +7,7 @@ engagement, learning, and tutoring). npm workspaces + [Turborepo](https://turbo.
 
 | Doc | What it is |
 |---|---|
+| [docs/Handover.md](docs/Handover.md) | Owner's guide: what is built, how to switch features on, run, deploy, back up, change safely, what is left |
 | [docs/Education_Platform.md](docs/Education_Platform.md) | Product specification |
 | [docs/Spec_Review.md](docs/Spec_Review.md) | Spec inconsistencies, resolutions, confirmed decisions D1–D7 |
 | [docs/Database_Design.md](docs/Database_Design.md) | Full PostgreSQL schema (tables, fields, relationships, phases) |

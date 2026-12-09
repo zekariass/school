@@ -18,7 +18,7 @@
 #                    DRILL_KEY=<exact object key> (default: the newest backup of that database)
 #   Decryption:      RESTORE_AGE_IDENTITY_FILE=/path/to/identity.txt   or   gpg (private key in the keyring)
 #   Checks:          DRILL_MIN_USERS=0 (users must be at least this many)  DRILL_EXPECT_MIGRATION=<version> (optional;
-#                    fail when the restored schema is not at this Flyway version, e.g. 6.1)
+#                    fail when the restored schema is not at this Flyway version, written exactly as in flyway_schema_history: 50.01, not 50.1)
 #   Tooling:         PG_CLIENT_IMAGE=postgres:18 [PG_CLIENT_NETWORK=host]  run pg_restore/psql from Docker
 #   Keep:            DRILL_KEEP=1 leaves the scratch database in place (for debugging)
 #

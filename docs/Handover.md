@@ -1,0 +1,430 @@
+# Owner's handover guide
+
+This guide is for the owner of the platform, and for a developer the owner may hire. It uses plain English.
+
+Written on 9 December 2026 from the code at that date. Where this guide and the code disagree, the code is right.
+
+**How sure is each part?**
+
+| Part | How it was checked |
+|---|---|
+| Building the two production images and starting the production stack | Rehearsed on one Mac, with made-up secrets (section 6.8) |
+| Backup and restore | Rehearsed on the same Mac (section 7) |
+| Feature list and switches | Read from the code and from `docs/as-built/`. Screens were **not** clicked through |
+| Running on your computer | Taken from `README.md`. **Not** run again for this guide |
+| A real server, Cloudflare, R2, SMS, payments, app stores | **Never tried.** No account existed |
+
+---
+
+## 1. What the product is
+
+A platform for schools and families. One installation serves many schools. Each school only sees its own data.
+
+There are four parts:
+
+| Part | Folder | What it is |
+|---|---|---|
+| API (the server) | `apps/backend` | Java 25, Spring Boot. All rules and permissions live here |
+| Web app | `apps/web` | Next.js. For staff, families and the platform team |
+| Phone app | `apps/mobile` | Expo / React Native. iOS and Android |
+| Shared code | `packages/*` | Translations (English and Amharic), calendar (Ethiopian and Gregorian), colours |
+
+The database is PostgreSQL 18. Redis holds short-lived data. Files (photos, PDFs) go to an S3-compatible store; the plan is Cloudflare R2.
+
+The first country is Ethiopia. Countries, time zones, calendars and languages are data, not code.
+
+## 2. What is built
+
+"Yes" means the screens or endpoints exist in the code. It does not mean someone has tried them in a browser or on a phone. **No screen of the phone app has been tested on a real device.**
+
+### 2.1 On by default (every new school gets these)
+
+| Feature | Web | Phone | Plan needed |
+|---|---|---|---|
+| Attendance: daily, per period, staff, QR check-in | yes | yes | any |
+| Points and badges | yes | yes | any |
+| Class and school feed (stories) | yes | yes | any |
+| Messaging | yes | yes | any |
+| Announcements | yes | yes | any |
+| Calendar and events | yes | yes | any |
+| Reports, moderation, safeguarding | yes | reporting only | any |
+| Student portfolios (basic) | yes | yes | Basic or higher |
+
+These have no switch at all: schools, classes, staff, students, roster import, parents and consent, the platform console, usage figures.
+
+Some parts inside these features are still off by default. The main examples are anything that lets **students** write to others. See section 3.4.
+
+### 2.2 Off by default (you must switch them on)
+
+| Feature | Switch (key) | Web | Phone | Plan needed |
+|---|---|---|---|---|
+| Full portfolio (collections, feedback, showcases) | `portfolio` + setting `portfolio.full.enabled` | yes | students and families | Basic or higher |
+| Digital library | `library` | staff only | read only | Basic or higher |
+| National curriculum | `curriculum` | yes | no | Basic or higher |
+| Assignments and hand-ins | `assignments` | yes | hand in and review | Basic or higher |
+| Gradebook, quizzes, marklists, results, ranking | `grading` | yes | results, mark entry, quizzes | Basic or higher |
+| Question banks and online exams | `exams` (and `grading`) | yes | students only | Basic or higher |
+| Report cards and transcripts | `reportcards` | yes | view documents | Basic or higher |
+| Timetable | `timetable` | yes | view | Basic or higher |
+| Lesson planning | `lesson_planning` | yes | no | Basic or higher |
+| Student numbers and ID cards | `idcards` | yes | no | Basic or higher |
+| School fees, invoices, cash, receipts, fee reports | `fees` | yes | guardians | Premium or Enterprise |
+| Paying online | `payments` (and `fees`) | yes | guardians | Premium or Enterprise |
+| Tutor directory | setting `tutor_directory.enabled` | yes | browsing only | none |
+| Data requests and automatic deletion | settings `governance.*` | yes | no | none |
+
+The annual academic plan is part of the timetable feature. It has an API but **no screen**.
+
+## 3. How to switch a feature on
+
+A feature works for a school only when **all** of these are true:
+
+1. The school's **plan** includes it.
+2. The **feature flag** is on.
+3. Any extra **setting** is on.
+4. Any extra **requirement** is met (a safeguarding lead, secret keys, loaded data).
+
+### 3.1 First: the school must be Active
+
+A new school starts as **Onboarding**. Some things (student sign-in, QR check-in) work only when the school is **Active**.
+
+Platform console > Schools > choose the school > Overview > change the status.
+
+### 3.2 Give the school a plan
+
+Platform console > Schools > the school > **Subscription** > Assign plan.
+
+The plans are Free, Basic, Standard, Premium and Enterprise. A school with no plan counts as Free. All prices in the database are 0 today. Nobody is charged: billing of schools is not built.
+
+### 3.3 Turn the feature flag on
+
+For one school: Platform console > Schools > the school > **Configuration** > Features > set the override to On.
+
+For many schools: Platform console > **Feature flags**. Choose the level (platform, country, organization or school). The most specific level wins: school, then organization, then country, then platform, then the default.
+
+Only a platform administrator can do this. A school sees its features (School > Features) but cannot change them.
+
+### 3.4 Change settings
+
+A school administrator: School workspace > **Settings**.
+
+The platform team: Platform console > **Settings** (platform and country values).
+
+Settings you are most likely to change:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `messaging.student.enabled` | off | Students may use messaging. Needs a safeguarding lead |
+| `messaging.student.teacher_direct.enabled` | off | One teacher and one student. Needs a lead |
+| `messaging.student.student_direct.enabled` | off | Student to student. Needs a lead |
+| `messaging.student.media_enabled` | off | Students may send pictures. Needs a lead |
+| `feed.student_contributions.enabled` | off | Students may post to the feed. Needs a lead |
+| `feed.parent_contributions.enabled` | off | Parents may post to the feed (with approval) |
+| `announcements.students_enabled` | off | Students receive announcements |
+| `portfolio.student_create.enabled` | off | Students add their own work |
+| `portfolio.full.enabled` | off | The full portfolio |
+| `attendance.methods.enabled` | manual only | Add the QR methods |
+| `attendance.staff.enabled` | off | Staff attendance |
+| `announcements.channel.sms.enabled` | off | Urgent announcements by SMS (needs a provider) |
+| `fees.second_approval` | on | A second person approves billing |
+| `engagement.leaderboard.enabled` | off | Points leaderboard |
+
+The full list, with defaults and meanings, is in `apps/backend/src/main/resources/db/migration/R__20_definitions.sql`.
+
+### 3.5 Name a safeguarding lead (there is no screen)
+
+A safeguarding lead is a staff member who handles child-protection cases. The system refuses to switch on student messaging or student posting until a school has one.
+
+**There is no screen for this yet.** A developer does it through the API. Sign in as the school administrator or a platform administrator:
+
+```bash
+API=https://<your api host>
+# 1. ask for a sign-in code, then trade it for a token (the token lasts a few minutes)
+curl -s $API/api/v1/auth/otp/request -H 'Content-Type: application/json' -d '{"phone":"<your phone>"}'
+curl -s $API/api/v1/auth/otp/verify  -H 'Content-Type: application/json' -d '{"phone":"<your phone>","code":"<code>"}'
+TOKEN=<accessToken from the answer>
+# 2. find the staff member and copy their userId
+curl -s $API/api/v1/schools/<schoolId>/staff -H "Authorization: Bearer $TOKEN"
+# 3. make them a lead
+curl -s $API/api/v1/schools/<schoolId>/safeguarding/leads -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"userId":"<userId>"}'
+```
+
+Then switch the student settings on, school by school. Building this screen is a small, high-value task.
+
+### 3.6 Extra requirements per feature
+
+| Feature | Also needed |
+|---|---|
+| Student sign-in | School Active |
+| QR check-in | School Active, `attendance.methods.enabled`, the attendance secret keys |
+| Report cards and receipt PDFs | The `SCHOOL_DOCUMENTS_SECRETS_*` keys on the server. Back them up: printed documents are checked with them |
+| Report card content | Published results, so `grading` too |
+| Document uploads (PDFs and similar) | The malware scanner must be running |
+| Curriculum | The platform team first creates and publishes a curriculum, then the school adopts it. No curriculum content is included |
+| ID cards | The school sets up its number format first |
+| Fees | The school gives people the Bursar and Finance manager roles (School > Fees > Roles). Nobody can give a role to themselves |
+| Paying online | A signed payment provider, its keys, and a database row per country (`docs/ops/Runbook.md` section 16). There is no screen for that row |
+| Tutor directory | `tutor_directory.enabled` (platform or country). Parents cannot contact a tutor yet: that part is not built |
+| Data requests and deletion | A lawyer's review of the process and the time limits first |
+| Announcements by SMS | A real SMS provider (section 6.3) |
+
+### 3.7 Other things with no screen
+
+A developer uses the API or SQL for these:
+
+- Platform and country roles (moderator, support, country or organization administrator): `/api/v1/platform/role-assignments`.
+- Year-end rollover (move students to the next year): `/api/v1/schools/{id}/rollovers`. **Plan this before the first school year ends.**
+- Annual academic plan, lesson-plan templates and reviewers, platform question banks.
+- Enabling a new country, emergency contact texts, plan prices, areas below region level, payment methods: database rows.
+
+## 4. Where the documents are
+
+| Question | Read |
+|---|---|
+| What should the product do? | `docs/Education_Platform.md` |
+| Which decisions changed the specification? | `docs/Spec_Review.md` (these win) |
+| What was built, step by step? | `docs/Implementation_Plan.md` and `docs/as-built/`. The status table in the plan is **out of date** for work after 27 November; the `as-built` notes are newer |
+| How is the database shaped? | `docs/Database_Design.md` |
+| How do I run the server? | `docs/ops/Runbook.md` |
+| Where should I host it, and what does it cost? | `docs/ops/Hosting_Options.md` |
+| Safety rules | `docs/Safeguarding_Rules.md`, `docs/Messaging_Rules.md`, `docs/Portfolio_Rules.md` |
+| Rules for people (and tools) writing code | `CLAUDE.md` |
+
+## 5. Run it on your own computer
+
+You need: Node.js 26 (22.18 or newer works), Docker Desktop, JDK 25. For the phone app also Xcode or Android Studio. `README.md` shows how to register JDK 25 with Maven.
+
+```bash
+npm install                                   # once
+npm run infra:up                              # database, cache, file store, test mailbox
+npm run dev -- --filter=school-backend        # API on http://localhost:8180
+npm run dev -- --filter=school-web            # web on http://localhost:3100
+npm run seed:local                            # optional: one demo school
+```
+
+Open `http://localhost:3100/en/sign-in`. Sign in as the test administrator `0900000001`. The code appears in the API's log. No SMS is sent.
+
+Phone app: read `apps/mobile/README.md`.
+
+Stop the services with `npm run infra:down`. Your data stays.
+
+If the database container does not start, your local data volume may come from another PostgreSQL major version. Local data is only test data: remove that one volume (`docker volume rm school_pgdata`), start again and seed again. **Never do this on a server.**
+
+## 6. Put it on a server
+
+The details are in `docs/ops/Runbook.md`. This is the short version, in order.
+
+### 6.1 Decide with a lawyer first
+
+- Where may children's data be stored? Ethiopian data-protection law may require storage in Ethiopia. This is **not decided** (`docs/ops/Hosting_Options.md` section 2). It affects which server and which file store you can buy.
+- The terms and privacy texts in the system are drafts. A lawyer must write the real ones.
+- Agreements with each school about the data.
+
+### 6.2 What to buy or arrange
+
+| Item | Needed for | Notes |
+|---|---|---|
+| A Linux server (x86-64, 8 GB memory) | everything | The malware scanner needs about 2 GB and runs only on x86-64. Prices in `Hosting_Options.md` (check them again) |
+| A domain name | everything | Two names per environment, for example `app.` and `api.` |
+| Cloudflare account | DNS, TLS, tunnel | Free plan is the starting point |
+| Cloudflare R2 (or other S3 store) | photos and files | One private bucket for files, another for backups, each with its own key |
+| **An SMS provider** | sign-in codes | **Production will not start without it.** Developer work is needed (6.3) |
+| An email (SMTP) service | email codes and notices | Optional |
+| Expo account | phone builds and push | |
+| Apple Developer account, Google Play account | app stores | Yearly and one-time fees |
+| Payment provider (Chapa or ArifPay) | paying fees online | Only when you want online payment. Also decide how money reaches each school |
+| Error tracking (Sentry or similar) | finding crashes | Optional |
+| An uptime monitor | knowing it is down | Strongly advised |
+| A password manager | all secrets | Plus one sealed offline copy of the keys |
+| A designer | logo, illustrations | |
+| Amharic reviewers | the translations | About a thousand or more texts (`docs/i18n/REVIEWING.md`) |
+
+### 6.3 The SMS provider is code, not only a contract
+
+Only a "console" sender exists. It writes codes into the log. Production refuses it.
+
+A developer must:
+
+1. Write a sender for sign-in codes (`system/SmsSender`, chosen in `system/messaging/MessagingConfig`).
+2. Pass its keys through `infra/deploy/docker-compose.yml` and check them in `DeploymentConfigValidator`.
+3. Later, write an announcement adapter (`docs/ops/sms-provider-adapter.md`).
+
+Until then you can only run a **staging** site with fake data and test phone numbers.
+
+### 6.4 Secrets and settings (names only)
+
+They live in one file on the server, `/opt/school/.env`, readable only by the deploy user. `infra/deploy/.env.example` explains each one. **Never commit this file.**
+
+Secrets (generate them; never reuse a development value):
+
+| Name | For |
+|---|---|
+| `SCHOOL_AUTH_JWT_KEYS` | signing sign-in tokens (`npm run -s jwk:generate -w school-backend`) |
+| `SCHOOL_AUTH_OTP_PEPPER` | one-time codes and student codes |
+| `SCHOOL_SAFEGUARDING_ENCRYPTION_ACTIVE_KEY_ID`, `SCHOOL_SAFEGUARDING_ENCRYPTION_KEYS_K1` | safeguarding records. **Lose the key, lose the records** |
+| `SCHOOL_ATTENDANCE_SECRETS_ACTIVE_KEY_ID`, `SCHOOL_ATTENDANCE_SECRETS_KEYS_K1`, `SCHOOL_ATTENDANCE_SECRETS_QR_KEY` | attendance cards and codes |
+| `SCHOOL_DOCUMENTS_SECRETS_ACTIVE_KEY_ID`, `SCHOOL_DOCUMENTS_SECRETS_KEYS_K1` | report cards and receipts (only if used) |
+| `SCHOOL_WEB_FORWARDED_IP_SECRET` | shared between web and API |
+| `DB_PASSWORD`, `REDIS_PASSWORD` (and `REDIS_URL`, which contains it) | database and cache |
+| `SCHOOL_STORAGE_ACCESS_KEY`, `SCHOOL_STORAGE_SECRET_KEY` | file store |
+| `TUNNEL_TOKEN` | Cloudflare tunnel |
+| `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | email |
+| `EXPO_ACCESS_TOKEN` | push notifications |
+| `SCHOOL_PAYMENTS_CHAPA_SECRET_KEY`, `SCHOOL_PAYMENTS_CHAPA_WEBHOOK_SECRET` | Chapa |
+| `SCHOOL_PAYMENTS_ARIFPAY_API_KEY`, `SCHOOL_PAYMENTS_ARIFPAY_WEBHOOK_SECRET` | ArifPay |
+| `SENTRY_DSN` | error tracking |
+| `GHCR_USER`, `GHCR_TOKEN` | only if the container images are private |
+
+Settings that are not secret but are required: `SCHOOL_PROFILE`, `COMPOSE_PROFILES`, `APP_HOST`, `API_HOST`, `APP_ORIGIN`, `CORS_ALLOWED_ORIGINS`, `SCHOOL_GUARDIANS_INVITE_BASE_URL`, `DB_URL`, `DB_USERNAME`, `SCHOOL_SMS_PROVIDER`, `SCHOOL_PUSH_PROVIDER`, `SCHOOL_STORAGE_ENDPOINT`, `SCHOOL_STORAGE_BUCKET`, `SCHOOL_BOOTSTRAP_ADMIN_PHONE` (the first administrator).
+
+Kept in GitHub (Settings > Environments), not on the server: `DEPLOY_SSH_HOST`, `DEPLOY_SSH_USER`, `DEPLOY_SSH_PRIVATE_KEY`, `DEPLOY_SSH_KNOWN_HOSTS`, and the `BACKUP_*` secrets if GitHub runs the backups.
+
+Kept **off** the server: the private backup key.
+
+### 6.5 Public GitHub values
+
+Variables per environment: `PUBLIC_API_URL`, `PUBLIC_WEB_URL`. Repository variables that switch things on: `DEPLOY_STAGING_ENABLED`, `DEPLOY_PROD_ENABLED`, `BACKUP_WORKFLOW_ENABLED`.
+
+The web app also needs the live-update address **at build time**: repository variables `WEB_REALTIME_URL_STAGING` and `WEB_REALTIME_URL_PRODUCTION`, each `wss://<api host>/ws`. Set them **before** the images are built. Without them the web app still works, but new notifications do not arrive live.
+
+### 6.6 First deployment
+
+1. Prepare the server: Docker with Compose, a `deploy` user, a firewall that allows only SSH.
+2. Create `/opt/school`, copy `infra/deploy/` into it.
+3. `cp .env.example .env`, `chmod 600 .env`, fill it in. Start with `SCHOOL_PROFILE=staging`.
+4. Create the R2 bucket, its key and its CORS rule (Runbook section 10).
+5. Create the Cloudflare tunnel (Runbook section 9). Both host names point to `http://proxy:80`.
+6. Run: `./deploy.sh --backend ghcr.io/<owner>/school-backend:sha-<short> --web ghcr.io/<owner>/school-web:sha-<short> --commit <full commit id>`.
+7. The script runs the database changes, starts everything and tests it. If a test fails it goes back to the previous version.
+8. Sign in as the first administrator. In staging the code is in the log: `docker compose logs backend | grep "console SMS"`.
+
+If the API does not start, read its log. It lists **every** wrong or missing setting in one message, without printing secret values. Do not work around it: fix the setting.
+
+### 6.7 Later deployments
+
+- Staging: every merge to `main` deploys by itself (once switched on).
+- Production: create a tag such as `v1.0.0` on `main`. A reviewer approves it in GitHub.
+- Go back: `./deploy.sh --rollback`. What is running: `./deploy.sh --status`.
+- Deploy outside school hours. There is a short interruption.
+
+### 6.8 What the rehearsal did and did not prove
+
+On 9 December 2026 the deployment was rehearsed on one Mac. No real server, domain or account was used. The details are in `docs/ops/Runbook.md` section 14.1.
+
+**It worked:**
+
+- Both production images (API and web) built from `main`. On a busy laptop the web build took more than an hour. Expect much less on a CI runner, but do not be alarmed by a long build.
+- The database was built from nothing: 74 changes in about 12 seconds. An older database moved forward too.
+- The kit's `./deploy.sh` ran the whole sequence: migrate, start, smoke test, "deployed". A failed smoke test put the old version back. `--rollback` and `--status` worked.
+- The API refused to start with each unsafe setting we tried: a weak password, an `http` address, development keys, no malware scanner, the console SMS sender in production, and more. It named every problem at once and never printed a secret.
+- The web app reached the API. A sign-in with a one-time code worked through the web app. The secure cookies were set. A wrong code and a wrong origin were refused.
+- An image upload went through the store and the malware scanner and ended "ready".
+- The encrypted backup and the restore test both passed.
+
+**Problems found and fixed during the rehearsal** (each is its own commit, listed in the pull request):
+
+- The database image had been moved to PostgreSQL 19. That version cannot open a version 18 data folder, and the backup tool cannot copy it. It is back on 18.
+- The web image could not be told the address for live notifications. It now can (section 6.5).
+- With the "origin certificate" proxy option, every deploy would have failed its own smoke test and rolled back.
+- A few settings and notes in the kit did not match the runbook.
+
+**Not proven (could not be tried here):**
+
+- A real server, the Cloudflare tunnel and firewall rules, the object store and its browser rules, pulling images from GitHub, and the GitHub deploy and backup workflows. These have never run.
+- Starting with the `prod` profile. It cannot start until an SMS sender exists (6.3). Only the `staging` profile was run.
+- Real SMS, email, push messages and payments.
+- Memory and speed with real data.
+- The phone apps.
+- Upgrading a database that holds real data. Only an empty one and a nearly empty old one were tried.
+- Sending metrics to a monitor. The metrics page needs a sign-in token and there is no scrape credential yet (Runbook section 3), so the alerts in the runbook cannot be fed by a standard scraper. A developer must add one.
+
+## 7. Back up and restore
+
+**What to back up:**
+
+1. The database. This is the most important.
+2. The secrets in `.env`, in the password manager. Keep them **apart** from the database backups.
+3. The files in the file store. **The backup script does not copy them.** Decide how to protect them.
+
+**Make the backup key once** (on a safe computer, not the server): `age-keygen -o backup.key`. The server gets only the public line (`age1...`). Without the private key no backup can be opened.
+
+**Nightly backup:** `scripts/ops/backup-postgres.sh`. It encrypts while it dumps, uploads to the backup bucket and removes old copies (older than 14 days, always keeping 7). Copy the `scripts/` folder to the server once: deployments do not update it. The cron line and the `backup.env` file are in Runbook section 8.
+
+**Restore test:** `scripts/ops/restore-drill.sh`. It restores the newest backup into a temporary database, checks it and deletes it. It never touches the live database. Run it before launch, then every three months. Write down the result in Runbook section 8.
+
+**Real disaster:** new server, same application version as the backup, restore into an empty database with `pg_restore`, run `deploy.sh`, check, then point the tunnel at the new server. With nightly backups you can lose up to 24 hours of work.
+
+## 8. Make a change safely
+
+1. Start from an up-to-date `main`. Make a new branch. Never work on `main`.
+2. Make one change at a time. Read the module's `README` and `CLAUDE.md` first.
+3. Run the checks:
+
+   ```bash
+   npm run lint typecheck test        # Docker must be running for the server tests
+   npm run build
+   npm run codegen                    # only if the API or the colours changed; commit the result
+   ```
+
+4. Open a pull request. Wait for the `js`, `backend` and `migrations` checks to pass. Then merge.
+5. Check in GitHub (Settings > Branches or Rules) that `main` really **requires** a pull request and those checks. Do not rely on habit.
+
+Rules that must not be broken:
+
+- **Never edit a database migration that is already merged.** Add a new one.
+- A database change must also work with the previous version of the app. Add first, remove one release later. This is what makes going back possible.
+- Permissions are checked on the server. Never hide data only on the screen.
+- Every new endpoint needs permission tests (`AuthorizationMatrixTest`).
+- Every new text goes in both `en.json` and `am.json`.
+- New features ship switched **off**.
+- Never commit secrets or real personal data. **The repository is public.**
+- Do not upgrade PostgreSQL to a new major version by changing a number. It needs a planned dump and restore.
+
+When you hire a developer, ask for: Java and Spring, TypeScript (Next.js and React Native), PostgreSQL, Docker. Ask them to start with section 5, then `CLAUDE.md`.
+
+Weekly: look at the security checks in GitHub Actions and the Dependabot pull requests (Runbook section 15). To report a security problem, see `SECURITY.md`.
+
+## 9. What is left, in order
+
+### 9.1 Before any real school (do not skip)
+
+1. Lawyer: data location, terms, privacy notice, agreements, how long data is kept.
+2. Choose hosting and the domain.
+3. Choose the SMS provider and have the sender written (6.3). Nothing goes live without it.
+4. Deploy staging. Check uploads, email, push, backups and a restore on the real services.
+5. Test every screen on real phones and in browsers. This has hardly been done.
+6. Native Amharic review.
+7. Security work: have your developer go through the pre-pilot items in `docs/Implementation_Plan.md` part C2 and `docs/security/`, then pay for an external penetration test.
+8. Load test on staging (`docs/ops/Load_Testing.md`).
+9. Make the phone apps and put them in the stores (Runbook section 11). The app addresses in `apps/mobile/eas.json` are still examples.
+10. Make invitation links open the phone app (universal-link files are not served yet).
+11. A pilot with a few schools for 4 to 6 weeks. Fix what they find before building more.
+
+### 9.2 Soon after
+
+- Year-end rollover screen (before the first school year ends).
+- Safeguarding lead screen.
+- Real emergency contact texts (the seeded ones are placeholders).
+- Answer the open questions in the three safety rule documents.
+
+### 9.3 Features still to build
+
+- Parents contacting tutors, tutor listing fees (needs a legal view first).
+- Reconciliation of payments, payouts to schools, billing schools for their plan.
+- Checking payments made outside the app (needs the provider's terms).
+- Annual academic plan screens.
+- Phone screens for lesson plans, curriculum, marklists, ID cards.
+- A web library for students and parents.
+- Data export and deletion for the newer modules.
+- Message search and automatic translation (no translation service is connected).
+
+### 9.4 Decisions only you can make
+
+- Hosting, storage region, SMS provider, payment provider and how schools are paid.
+- Plan prices.
+- Official formats from the Ministry or Bureau of Education for lesson plans and report cards, and the pass and promotion rules.
+- The curriculum source and its licence.
+- Whether a tutor directory for children is acceptable.
+
+Do **not** build the items that were removed from the plan (booking and tutoring sessions, live video and others). See `docs/Spec_Review.md` decisions D32 to D40.
