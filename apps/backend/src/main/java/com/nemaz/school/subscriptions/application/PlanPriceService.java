@@ -124,14 +124,14 @@ public class PlanPriceService {
 	@Transactional(readOnly = true)
 	public PlanPriceList prices(String planCode, String countryCode) {
 		Plan plan = plan(planCode, false);
-		Instant now = this.clock.instant();
+		Instant now = now();
 		List<Row> rows = rows(plan.id(), countryCode);
 		return new PlanPriceList(plan.code(), rows.stream().map((r) -> view(plan.code(), r, rows, now)).toList());
 	}
 
 	public PlanPriceView create(CurrentUser user, String planCode, CreatePlanPriceRequest r) {
 		Plan plan = lockPlan(planCode);
-		Instant now = this.clock.instant();
+		Instant now = now();
 		long amount = r.amountMinor();
 		long floor = "TUTOR".equals(plan.audience()) ? 1 : 0;
 		if (amount < floor || amount > MAX_AMOUNT_MINOR) {
@@ -148,14 +148,14 @@ public class PlanPriceService {
 		if (amount > 0 && collectable != null && !collectable.collectable(r.countryCode(), r.currencyCode())) {
 			throw ApiException.unprocessable("billing.currency_not_collectable");
 		}
-		Instant from = (r.effectiveFrom() != null) ? r.effectiveFrom() : now;
+		Instant from = (r.effectiveFrom() != null) ? micros(r.effectiveFrom()) : now;
 		if (from.isBefore(now.minus(SKEW))) {
 			throw ApiException.badRequest("billing.effective_in_past");
 		}
 		if (from.isAfter(now.plus(MAX_AHEAD))) {
 			throw ApiException.badRequest("billing.effective_too_far");
 		}
-		Instant until = r.effectiveUntil();
+		Instant until = (r.effectiveUntil() != null) ? micros(r.effectiveUntil()) : null;
 		Row standardAtStart = rows(plan.id(), r.countryCode()).stream()
 			.filter((x) -> x.kind() == PriceKind.STANDARD && !x.from().isAfter(from) && java.util.Objects.equals(x.period(), plan.period()))
 			.findFirst()
@@ -230,13 +230,13 @@ public class PlanPriceService {
 
 	public PlanPriceView retire(CurrentUser user, String planCode, UUID priceId, RetirePlanPriceRequest r) {
 		Plan plan = lockPlan(planCode);
-		Instant now = this.clock.instant();
+		Instant now = now();
 		Row row = rows(plan.id(), null).stream().filter((x) -> x.id().equals(priceId)).findFirst()
 			.orElseThrow(() -> ApiException.notFound("billing.price_not_found"));
 		if (row.retiredAt() != null) {
 			throw ApiException.conflict("billing.price_retired");
 		}
-		Instant at = (r != null && r.effectiveAt() != null) ? r.effectiveAt() : now;
+		Instant at = (r != null && r.effectiveAt() != null) ? micros(r.effectiveAt()) : now;
 		if (at.isBefore(now.minus(SKEW)) || at.isBefore(row.from())) {
 			throw ApiException.badRequest("billing.effective_in_past");
 		}
@@ -258,6 +258,18 @@ public class PlanPriceService {
 	}
 
 	// --- helpers -----------------------------------------------------------------------------------
+
+	/**
+	 * The clock at the precision the database keeps (microseconds): a price that starts "now" is stored rounded, and with the
+	 * nanoseconds of a Linux clock it would otherwise read as one instant in the future (SCHEDULED) right after it was created.
+	 */
+	private Instant now() {
+		return micros(this.clock.instant());
+	}
+
+	private static Instant micros(Instant instant) {
+		return instant.truncatedTo(java.time.temporal.ChronoUnit.MICROS);
+	}
 
 	private record Row(UUID id, String country, String currency, long amount, PriceKind kind, Instant from, Instant until, Instant retiredAt,
 			Instant createdAt, String period) {
