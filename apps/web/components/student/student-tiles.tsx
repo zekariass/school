@@ -1,5 +1,8 @@
+"use client";
+
 import { CalendarDaysIcon, MessageCircleIcon, PaletteIcon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useStudentMessagingHidden } from "@/components/messaging/use-messaging";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -10,13 +13,14 @@ const TILES: { href: string; key: "portfolio" | "messages" | "calendar"; icon: L
 ];
 
 /**
- * Big, friendly doors on the student's home: the portfolio (only for a student who belongs to a school), messages and the
- * calendar. Links only: the API decides what each page may show.
+ * Big, friendly doors on the student's home: the portfolio (only for a student who belongs to a school), messages (not while
+ * every school of the student has student messaging off) and the calendar. Links only: the API decides what each page may show.
  */
 export function StudentTiles({ showPortfolio }: { showPortfolio: boolean }) {
   const t = useTranslations("school.studentApp.tiles");
   const tNav = useTranslations("nav");
-  const tiles = TILES.filter((tile) => tile.key !== "portfolio" || showPortfolio);
+  const noMessages = useStudentMessagingHidden();
+  const tiles = TILES.filter((tile) => (tile.key !== "portfolio" || showPortfolio) && (tile.key !== "messages" || !noMessages));
   return (
     <ul className={cn("grid gap-3", tiles.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
       {tiles.map(({ href, key, icon: Icon, tone, testId }) => (
