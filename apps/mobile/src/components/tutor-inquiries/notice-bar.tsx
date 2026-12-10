@@ -37,7 +37,7 @@ export function NoticeBar({ notice }: { notice: InquiryNotice }) {
         }}>
         <SymbolView name={{ ios: 'shield.fill', android: 'shield', web: 'shield' }} size={20} tintColor={colors.primary} />
         <View style={{ flex: 1 }}>
-          <Text variant="label" numberOfLines={2}>
+          <Text variant="label" numberOfLines={2} accessibilityLanguage={notice.languageCode}>
             {notice.title}
           </Text>
           <Text variant="caption" tone="primary">
@@ -47,7 +47,7 @@ export function NoticeBar({ notice }: { notice: InquiryNotice }) {
       </Pressable>
       {open ? (
         <Sheet visible title={notice.title} onClose={() => setOpen(false)}>
-          <Text>{notice.content}</Text>
+          <Text accessibilityLanguage={notice.languageCode}>{notice.content}</Text>
         </Sheet>
       ) : null}
     </>

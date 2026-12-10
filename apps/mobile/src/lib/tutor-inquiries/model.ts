@@ -30,11 +30,11 @@ export interface StartDraft {
   /** One of the tutor's own listed subjects, or empty for "not sure yet". Never free text. */
   subject: string;
   body: string;
-  /** The adult said they read the notice the API showed. */
-  noticeRead: boolean;
+  /** The version of the notice the adult ticked that they read; the tick counts only for the version in force (a new one must be read again). */
+  noticeReadVersion: string | null;
 }
 
-export const EMPTY_DRAFT: StartDraft = { role: null, ageBand: null, subject: '', body: '', noticeRead: false };
+export const EMPTY_DRAFT: StartDraft = { role: null, ageBand: null, subject: '', body: '', noticeReadVersion: null };
 
 /**
  * The age bands the API listed that fit the answer: an adult learner is `ADULT` and a child is never (the API's own sentence for
@@ -58,13 +58,13 @@ export type StartInvalid = 'roleRequired' | 'ageRequired' | 'bodyRequired' | 'bo
 export const cleanBody = cleanDetails;
 
 /** The first thing wrong with the draft, or null. `max` is `capabilities.firstMessageMaxChars`. */
-export function validateStart(draft: StartDraft, capabilities: Pick<InquiryCapabilities, 'ageBands' | 'firstMessageMaxChars'>): StartInvalid | null {
+export function validateStart(draft: StartDraft, capabilities: Pick<InquiryCapabilities, 'ageBands' | 'firstMessageMaxChars'>, notice: Pick<InquiryNotice, 'versionId'>): StartInvalid | null {
   if (draft.role === null) return 'roleRequired';
   if (draft.ageBand === null || !ageBandsFor(draft.role, capabilities).includes(draft.ageBand)) return 'ageRequired';
   const body = cleanBody(draft.body);
   if (body.length === 0) return 'bodyRequired';
   if (body.length > capabilities.firstMessageMaxChars) return 'bodyTooLong';
-  if (!draft.noticeRead) return 'noticeRequired';
+  if (draft.noticeReadVersion !== notice.versionId) return 'noticeRequired';
   return null;
 }
 
@@ -76,7 +76,7 @@ export function buildStartRequest(
   notice: Pick<InquiryNotice, 'versionId'>,
   clientRequestId: string,
 ): StartRequest | null {
-  if (validateStart(draft, capabilities) !== null || draft.role === null || draft.ageBand === null) return null;
+  if (validateStart(draft, capabilities, notice) !== null || draft.role === null || draft.ageBand === null) return null;
   return {
     tutorId,
     inquirerRole: draft.role,

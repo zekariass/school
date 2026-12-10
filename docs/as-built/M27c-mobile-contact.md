@@ -20,6 +20,9 @@ A tutor-only account has no membership, so it gets the guardian shell (an accoun
 - **Report:** the one `<ReportSheet>`: a profile (`TUTOR_PROFILE`, id = the tutor's user id, from the profile screen and the conversation menu) and a message (`MESSAGE`, the other side's message while it still has its words). `TUTOR_PROFILE` is a new `ReportableType` with its intro text (`mobile.moderation.intro.tutorProfile`); the sheet's failure handling is unchanged (a 404 is the generic "not found").
 - **Block list:** `GET /tutor-inquiries/blocks` by role label only; "Lift block" (`DELETE .../blocks/{id}`).
 
+- **Notice tick bound to its version:** the tick is stored as the `versionId` the person read (`noticeReadVersion`); it counts only for the notice version in force, so a new version (a `409 tutor_inquiry.notice_required`, or a re-read of the capabilities) must be read and ticked again. Notice texts carry `accessibilityLanguage` = the notice's `languageCode` (the phone's counterpart of `lang`, so a screen reader reads an Amharic notice in an English UI correctly).
+- **Not on the phone:** the tutor terms acceptance (the phone has no tutor-own screens, `/tutors/me/*` is web), the platform moderators' case-bound read and the case content kind `TUTOR_INQUIRY_REVIEW` (open nothing on the phone; `routes.ts` already ignores moderator paths).
+
 ## Privacy and wiring
 
 - Memory only: private query root `tutorInquiries` (`lib/tutor-inquiries/keys.ts`), `gcTime` three minutes, at most 6 list pages and 20 message pages, `networkMode: 'online'`; `isPersistableTutorInquiryQuery` is wired into `lib/query/persistence.ts` (test `keys.test.ts` drives the real predicate). Nothing in a route but an inquiry id or a tutor id; nothing in storage, titles, toasts or logs (`privacy.test.ts` scans the three source folders, also for links, photo pickers and non-id route params).
@@ -27,6 +30,8 @@ A tutor-only account has no membership, so it gets the guardian shell (an accoun
 - Realtime: the messaging doorbell (`/user/queue/messages`, ids only, names the **conversation**) also refreshes a cached inquiry (`handleInquiryDoorbell`, `catchUpInquiriesAfterReconnect`); a phone that never opened the inquiries does nothing. A push for the open inquiry shows no banner (`isForOpenConversation` also reads `/tutor-inquiries/{id}`).
 - Text: `mobile.tutorInquiries.*` in `en.json` and `am.json` (plural-free, checked by `catalog.test.ts`: same keys and placeholders, no dead key, no safety promise written by the app) and `mobile.moderation.intro.tutorProfile`. **The Amharic is a draft for a native speaker.** All safety, family and contact-details wording is the API's.
 - Accessibility (M14c): every control has a role and a name, targets at least 44 pt, radio and checkbox states, errors in `accessibilityRole="alert"` live regions (`TextField` also announces), the input uses the themed font and the font-scale cap.
+
+- **Typed message keys:** a helper with a parameter typed `ReturnType<typeof useTranslations>` makes `tsc` expand the whole catalog's key type and run out of memory ("Map maximum size exceeded"); the start form picks its failure sentence inline with the component's own `t` (the same rule `lib/attendance-qr/text.ts` documents).
 
 ## API gaps (reported, not built)
 

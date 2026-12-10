@@ -51,7 +51,7 @@ describe('who is offered the form', () => {
 });
 
 describe('the start form', () => {
-  const ready: StartDraft = { role: 'PARENT', ageBand: 'PRIMARY', subject: 'Maths', body: '  Hello\u0007 there  ', noticeRead: true };
+  const ready: StartDraft = { role: 'PARENT', ageBand: 'PRIMARY', subject: 'Maths', body: '  Hello\u0007 there  ', noticeReadVersion: 'v1' };
 
   it('offers the API\'s bands that fit the answer', () => {
     expect(ageBandsFor('PARENT', CAPS)).toEqual(['PRIMARY', 'LOWER_SECONDARY', 'UPPER_SECONDARY']);
@@ -64,14 +64,14 @@ describe('the start form', () => {
     expect(withRole({ ...EMPTY_DRAFT, role: 'PARENT', ageBand: 'PRIMARY' }, 'PARENT', CAPS).ageBand).toBe('PRIMARY');
   });
   it('names the first thing wrong', () => {
-    expect(validateStart(EMPTY_DRAFT, CAPS)).toBe('roleRequired');
-    expect(validateStart({ ...ready, ageBand: null }, CAPS)).toBe('ageRequired');
-    expect(validateStart({ ...ready, ageBand: 'ADULT' }, CAPS)).toBe('ageRequired');
-    expect(validateStart({ ...ready, body: ' \n ' }, CAPS)).toBe('bodyRequired');
-    expect(validateStart({ ...ready, body: 'x'.repeat(101) }, CAPS)).toBe('bodyTooLong');
-    expect(validateStart({ ...ready, noticeRead: false }, CAPS)).toBe('noticeRequired');
-    expect(validateStart(ready, CAPS)).toBeNull();
-    expect(validateStart({ ...ready, body: 'x'.repeat(100) }, CAPS)).toBeNull();
+    expect(validateStart(EMPTY_DRAFT, CAPS, NOTICE)).toBe('roleRequired');
+    expect(validateStart({ ...ready, ageBand: null }, CAPS, NOTICE)).toBe('ageRequired');
+    expect(validateStart({ ...ready, ageBand: 'ADULT' }, CAPS, NOTICE)).toBe('ageRequired');
+    expect(validateStart({ ...ready, body: ' \n ' }, CAPS, NOTICE)).toBe('bodyRequired');
+    expect(validateStart({ ...ready, body: 'x'.repeat(101) }, CAPS, NOTICE)).toBe('bodyTooLong');
+    expect(validateStart({ ...ready, noticeReadVersion: 'old' }, CAPS, NOTICE)).toBe('noticeRequired'); // a tick for an older notice does not count
+    expect(validateStart(ready, CAPS, NOTICE)).toBeNull();
+    expect(validateStart({ ...ready, body: 'x'.repeat(100) }, CAPS, NOTICE)).toBeNull();
   });
   it('builds exactly what the API takes: ids, a band, the listed subject, the cleaned words and the notice version', () => {
     const request = buildStartRequest('t1', ready, CAPS, NOTICE, 'c1');
@@ -88,7 +88,7 @@ describe('the start form', () => {
   });
   it('leaves the subject out when none was chosen and refuses an invalid draft', () => {
     expect(buildStartRequest('t1', { ...ready, subject: '' }, CAPS, NOTICE, 'c1')).not.toHaveProperty('subjectName');
-    expect(buildStartRequest('t1', { ...ready, noticeRead: false }, CAPS, NOTICE, 'c1')).toBeNull();
+    expect(buildStartRequest('t1', { ...ready, noticeReadVersion: null }, CAPS, NOTICE, 'c1')).toBeNull();
   });
   it('keeps the ids of an unchanged retry and renews them after any change', () => {
     let n = 0;

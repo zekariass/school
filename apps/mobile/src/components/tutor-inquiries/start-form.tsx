@@ -18,11 +18,11 @@ import {
   classifyStartFailure,
   cleanBody,
   startAttemptFor,
+  type StartFailure,
   validateStart,
   withRole,
   type StartAttempt,
   type StartDraft,
-  type StartFailure,
   type StartInvalid,
 } from '@/lib/tutor-inquiries/model';
 import { startInquiry } from '@/lib/tutor-inquiries/requests';
@@ -61,6 +61,7 @@ export function StartForm({
   const [done, setDone] = useState(false);
   const attempt = useRef<StartAttempt | null>(null);
 
+  const noticeRead = draft.noticeReadVersion === notice.versionId;
   const bands = ageBandsFor(draft.role, capabilities);
   const max = capabilities.firstMessageMaxChars;
   const length = cleanBody(draft.body).length;
@@ -86,7 +87,7 @@ export function StartForm({
 
   async function send() {
     if (sending) return;
-    const problem = validateStart(draft, capabilities);
+    const problem = validateStart(draft, capabilities, notice);
     setShown(problem);
     if (problem) return;
     setFailure(null);
@@ -113,7 +114,7 @@ export function StartForm({
       const classified = classifyStartFailure(error);
       if (classified.kind === 'noticeChanged') {
         // The notice in force changed while the form was open: read again, shown again, and read again by the person.
-        setDraft((current) => ({ ...current, noticeRead: false }));
+        setDraft((current) => ({ ...current, noticeReadVersion: null }));
         void client.invalidateQueries({ queryKey: capabilitiesKey });
       }
       setFailure(classified);
@@ -121,7 +122,14 @@ export function StartForm({
     }
   }
 
-  const failureText = failure ? describeFailure(failure, t) : null;
+  // The API's own sentence; only "offline" and a missing sentence are the app's (the key is chosen here, not through a helper that takes `t`:
+  // a parameter typed `ReturnType<typeof useTranslations>` makes `tsc` expand the whole catalog's key type and run out of memory).
+  const wait = failure?.kind === 'rateLimited' && failure.retryAfterSeconds ? retryAfterParts(failure.retryAfterSeconds) : null;
+  const failureText = !failure
+    ? null
+    : failure.kind === 'offline'
+      ? t('mobile.tutorInquiries.start.offline')
+      : `${failure.detail ?? t('mobile.tutorInquiries.start.failed')}${wait ? ` ${t(RETRY_LABEL[wait.unit], { value: wait.value })}` : ''}`;
   const problemText = shown ? t(START_PROBLEM_LABEL[shown], { max }) : null;
 
   return (
@@ -130,16 +138,16 @@ export function StartForm({
       <Text tone="muted">{t('mobile.tutorInquiries.start.intro')}</Text>
 
       <Card>
-        <Text variant="heading" accessibilityRole="header">
+        <Text variant="heading" accessibilityRole="header" accessibilityLanguage={notice.languageCode}>
           {notice.title}
         </Text>
-        <Text>{notice.content}</Text>
+        <Text accessibilityLanguage={notice.languageCode}>{notice.content}</Text>
         <Pressable
           accessibilityRole="checkbox"
-          accessibilityState={{ checked: draft.noticeRead, disabled: sending }}
+          accessibilityState={{ checked: noticeRead, disabled: sending }}
           accessibilityLabel={t('mobile.tutorInquiries.start.noticeRead')}
           disabled={sending}
-          onPress={() => change({ noticeRead: !draft.noticeRead })}
+          onPress={() => change({ noticeReadVersion: noticeRead ? null : notice.versionId })}
           style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: minTouchTarget }}>
           <View
             style={{
@@ -148,11 +156,11 @@ export function StartForm({
               borderRadius: 6,
               borderWidth: 2,
               borderColor: colors.primary,
-              backgroundColor: draft.noticeRead ? colors.primary : 'transparent',
+              backgroundColor: noticeRead ? colors.primary : 'transparent',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            {draft.noticeRead ? <Text tone="onPrimary" dense style={{ fontWeight: '700' }}>{'✓'}</Text> : null}
+            {noticeRead ? <Text tone="onPrimary" dense style={{ fontWeight: '700' }}>{'✓'}</Text> : null}
           </View>
           <Text style={{ flex: 1 }}>{t('mobile.tutorInquiries.start.noticeRead')}</Text>
         </Pressable>
@@ -217,16 +225,6 @@ export function StartForm({
       <Button label={t('mobile.tutorInquiries.start.send')} loading={sending} onPress={() => void send()} />
     </View>
   );
-}
-
-function describeFailure(failure: StartFailure, t: ReturnType<typeof useTranslations>): string {
-  if (failure.kind === 'offline') return t('mobile.tutorInquiries.start.offline');
-  const base = failure.detail ?? t('mobile.tutorInquiries.start.failed');
-  if (failure.kind === 'rateLimited' && failure.retryAfterSeconds) {
-    const { unit, value } = retryAfterParts(failure.retryAfterSeconds);
-    return `${base} ${t(RETRY_LABEL[unit], { value })}`;
-  }
-  return base;
 }
 
 function Radio({ label, selected, disabled, onPress }: { label: string; selected: boolean; disabled: boolean; onPress: () => void }) {

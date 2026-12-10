@@ -18,9 +18,8 @@ import { useClock } from '@/lib/feed/use-clock';
 import { openConversation } from '@/lib/messaging/live-status';
 import type { ReportTarget } from '@/lib/moderation/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
-import { CLOSED_LABEL, ROLE_LABEL, STATE_LABEL } from '@/lib/tutor-inquiries/labels';
+import { AGE_LABEL, CLOSED_LABEL, ROLE_LABEL, STATE_LABEL } from '@/lib/tutor-inquiries/labels';
 import { INQUIRY_PREFIX, LIST_PREFIX, inquiryKey } from '@/lib/tutor-inquiries/keys';
-import { AGE_LABEL } from '@/lib/tutor-inquiries/labels';
 import { canReportMessage, closedNote, counterpartOf, inquiryState, reportableTutorId } from '@/lib/tutor-inquiries/model';
 import { buildTimeline, incomingFromOthers, type TimelineItem } from '@/lib/tutor-inquiries/pages';
 import { useInquiry, useInquiryMessages, useInquiryPolling } from '@/lib/tutor-inquiries/queries';
@@ -34,7 +33,6 @@ import type { InquiryMessage, InquiryView } from '@/lib/tutor-inquiries/types';
  * person who was blocked is told nothing beyond "closed". Every action is checked again by the server.
  */
 export default function InquiryScreen() {
-  const t = useTranslations();
   const { colors, spacing } = useAppTheme();
   const { inquiryId } = useLocalSearchParams<{ inquiryId: string }>();
   const inquiry = useInquiry(inquiryId);
