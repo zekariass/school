@@ -82,6 +82,20 @@ class DefaultLessonOffers implements LessonOffers {
 
 	@Override
 	@Transactional(readOnly = true)
+	public boolean openToChildren(UUID serviceId) {
+		if (serviceId == null) {
+			return false;
+		}
+		return this.jdbc.sql("""
+				select exists (select 1 from tutor_services where id = :s
+				                and (age_groups is null or exists (select 1 from unnest(age_groups) g where g <> 'ADULT')))""")
+			.param("s", serviceId)
+			.query(Boolean.class)
+			.single();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public boolean offersStart(UUID tutorId, UUID serviceId, int durationMinutes, Instant startsAt) {
 		Row row = row(tutorId, serviceId, durationMinutes).orElse(null);
 		if (row == null || startsAt == null) {

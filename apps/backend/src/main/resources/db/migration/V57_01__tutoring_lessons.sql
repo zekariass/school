@@ -197,7 +197,18 @@ create trigger tr_tutor_wallet_entries_append_only before update or delete on tu
 create trigger tr_tutor_wallet_entries_no_truncate before truncate on tutor_wallet_entries
   for each statement execute function tutor_wallet_entries_append_only();
 
--- --- 6. the typed column of the payment core ----------------------------------------------------------------------------------
+-- --- 6. the family notice before the first online lesson (docs 7.2 rule 8; texts in R__60, DRAFT: legal review) ------------
+
+alter table policy_documents drop constraint policy_documents_policy_type_check;
+alter table policy_documents add constraint policy_documents_policy_type_check
+  check (policy_type in ('TERMS', 'PRIVACY', 'ACCOUNT_PARTICIPATION', 'MEDIA_PUBLICATION', 'AI_PROCESSING',
+                         'RESEARCH_ANALYTICS', 'TUTOR_TERMS', 'TUTOR_FAMILY_NOTICE', 'TUTORING_FAMILY_NOTICE'));
+alter table consent_records drop constraint consent_records_consent_type_check;
+alter table consent_records add constraint consent_records_consent_type_check
+  check (consent_type in ('TERMS', 'PRIVACY', 'ACCOUNT_PARTICIPATION', 'MEDIA_PUBLICATION', 'AI_PROCESSING',
+                          'RESEARCH_ANALYTICS', 'TUTOR_TERMS', 'TUTOR_FAMILY_NOTICE', 'TUTORING_FAMILY_NOTICE'));
+
+-- --- 7. the typed column of the payment core ----------------------------------------------------------------------------------
 
 alter table payments add column tutoring_booking_id uuid references tutoring_bookings (id);
 alter table payments add constraint ck_payments_tutoring_booking_type

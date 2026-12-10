@@ -732,6 +732,8 @@ insert into setting_definitions (key, module, value_schema, default_value, allow
 values
   ('tutoring.settlement_wait_hours', 'tutoring', '{"type": "integer", "minimum": 1, "maximum": 168}', '26', array['PLATFORM'],
    'Hours after a lesson''s end after which it is settled from the presence the platform has, even when the classroom''s nightly reconciliation with the provider has not covered it (a refused provider notice is not sent again)'),
+  ('tutoring.min_tutor_presence_pct', 'tutoring', '{"type": "integer", "minimum": 1, "maximum": 100}', '50', array['PLATFORM'],
+   'The tutor counts as present (and is paid) only when their verified presence in the classroom reaches this share of the lesson''s scheduled minutes; otherwise the family is refunded'),
   ('tutoring.holds_per_hour', 'tutoring', '{"type": "integer", "minimum": 1, "maximum": 100}', '10', array['PLATFORM'],
    'How many lesson holds one adult may start in an hour'),
   ('tutoring.max_live_holds', 'tutoring', '{"type": "integer", "minimum": 1, "maximum": 10}', '3', array['PLATFORM'],

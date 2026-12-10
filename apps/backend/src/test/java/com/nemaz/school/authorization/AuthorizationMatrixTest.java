@@ -3575,6 +3575,24 @@ class AuthorizationMatrixTest {
 		this.jdbc.update("""
 				insert into country_payment_providers (country_code, provider_code, is_enabled, sort_order) values ('ET', 'SIMULATED', true, 0)
 				on conflict (country_code, provider_code) do update set is_enabled = true""");
+		// the verified adults of the matrix accepted the family notice of online lessons (a hold needs it)
+		for (UUID adult : new UUID[] { this.m27Adult, userOf(GUARDIAN_A1), userOf(GUARDIAN_OF_A2) }) {
+			this.jdbc.update("""
+					insert into consent_records (id, policy_version_id, consent_type, subject_user_id, granted_by_user_id, decision, method, created_at)
+					select uuidv7(), v.id, 'TUTORING_FAMILY_NOTICE', ?, ?, 'GRANTED', 'IN_APP', now()
+					  from policy_versions v join policy_documents d on d.id = v.policy_document_id
+					 where d.policy_type = 'TUTORING_FAMILY_NOTICE' and d.country_code = 'ET' and d.school_id is null and v.published_at is not null
+					   and not exists (select 1 from consent_records c where c.subject_user_id = ? and c.consent_type = 'TUTORING_FAMILY_NOTICE')
+					 order by v.effective_from desc limit 1""", adult, adult, adult);
+		}
+	}
+
+	/** The current version of the family notice of online lessons of the tutor country. */
+	private UUID m46NoticeVersion() {
+		return this.jdbc.queryForObject("""
+				select v.id from policy_versions v join policy_documents d on d.id = v.policy_document_id
+				 where d.policy_type = 'TUTORING_FAMILY_NOTICE' and d.country_code = 'ET' and d.school_id is null and v.published_at is not null
+				 order by v.effective_from desc, v.language_code limit 1""", UUID.class);
 	}
 
 	/** Distinct start hours for the holds of the matrix's verified adult (a learner is never in two lessons at once). */
@@ -3590,6 +3608,14 @@ class AuthorizationMatrixTest {
 		}
 		this.m46Listed = listed;
 		return listed;
+	}
+
+	/** A fresh adult learner (OWN, born 1990) of the matrix's verified adult: no minors rule in the way of the join case. */
+	private UUID m46AdultLearner() {
+		UUID id = Ids.newId();
+		this.jdbc.update("insert into tutoring_learners (id, owner_user_id, kind, first_name, birth_year, birth_month) values (?, ?, 'OWN', ?, 1990, 3)", id,
+				this.m27Adult, "Adult " + id.toString().substring(24));
+		return id;
 	}
 
 	/** The SELF learner of the matrix's verified adult (made once). */
@@ -3671,16 +3697,31 @@ class AuthorizationMatrixTest {
 			m46On();
 			return bookings + "/" + m46Booking(this.m25Tutor, null, "CONFIRMED", later.get());
 		}, null, m13(200, "DIRECTORY_ADULT"), 404));
-		// both sides of a paid lesson may cancel it (the family inside the free window, the tutor always); nobody else sees it
+		// the family cancels its booking (inside the free window), the tutor cancels the lesson (always); nobody else sees either
 		cases.add(new M13Case("POST cancel a tutoring booking", HttpMethod.POST, (f) -> {
 			m46On();
 			return bookings + "/" + m46Booking(this.m25Tutor, null, "CONFIRMED", later.get()) + "/cancel";
-		}, (f) -> Map.of("reasonCode", "OTHER"), m13(200, "DIRECTORY_ADULT", "TUTOR"), 404));
+		}, (f) -> Map.of("reasonCode", "OTHER"), m13(200, "DIRECTORY_ADULT"), 404));
+		cases.add(new M13Case("POST cancel a tutoring lesson (the tutor)", HttpMethod.POST, (f) -> {
+			m46On();
+			m25Reset("fresh");
+			return "/api/v1/tutoring/lessons/" + m46Booking(this.m25Tutor, null, "CONFIRMED", later.get()) + "/cancel";
+		}, (f) -> Map.of("reasonCode", "OTHER"), m13(200, "TUTOR"), 404));
+		// the family notice of online lessons: verified adults read and accept it; a student 404, everybody else 403
+		Map<String, Integer> adults200 = m13(m13(200, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT"), students);
+		cases.add(new M13Case("GET the tutoring family notice", HttpMethod.GET, (f) -> {
+			m46On();
+			return "/api/v1/tutoring/family-notice";
+		}, null, adults200, 403));
+		cases.add(new M13Case("POST accept the tutoring family notice", HttpMethod.POST, (f) -> {
+			m46On();
+			return "/api/v1/tutoring/family-notice/accept";
+		}, (f) -> Map.of("versionId", m46NoticeVersion()), adults200, 403));
 		// joining: the booking adult takes the learner's seat; the matrix's tutor is not this lesson's (a tutor in good standing is)
 		cases.add(new M13Case("POST join a tutoring booking", HttpMethod.POST, (f) -> {
 			m46On();
 			UUID tutor = m46BookableTutor()[0];
-			return bookings + "/" + m46Booking(tutor, m44Learner(), "CONFIRMED", java.time.Instant.now().plusSeconds(300)) + "/join";
+			return bookings + "/" + m46Booking(tutor, m46AdultLearner(), "CONFIRMED", java.time.Instant.now().plusSeconds(300)) + "/join";
 		}, (f) -> Map.of("observe", false), m13(200, "DIRECTORY_ADULT"), 404));
 		cases.add(new M13Case("POST dispute a tutoring booking", HttpMethod.POST, (f) -> {
 			m46On();

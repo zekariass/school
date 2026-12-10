@@ -50,6 +50,14 @@ public final class LessonMoney {
 		return startsAt.minus(Duration.ofHours(freeHours));
 	}
 
+	/**
+	 * Whether a tutor's verified presence counts as having taught: at least {@code minPct} percent of the scheduled minutes (integer
+	 * arithmetic; the boundary itself counts).
+	 */
+	public static boolean tutorTaught(long presentSeconds, int durationMinutes, int minPct) {
+		return Math.multiplyExact(presentSeconds, 100L) >= Math.multiplyExact(60L * durationMinutes, (long) minPct);
+	}
+
 	/** The moves of docs section 5, plus the two of a late payment (EXPIRED to CONFIRMED or to REFUNDED). The database trigger is the same table. */
 	private static final Map<BookingStatus, Set<BookingStatus>> MOVES = Map.of(
 			BookingStatus.HELD, EnumSet.of(BookingStatus.CONFIRMED, BookingStatus.EXPIRED),

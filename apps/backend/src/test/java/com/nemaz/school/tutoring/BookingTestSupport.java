@@ -48,7 +48,7 @@ abstract class BookingTestSupport extends TutoringTestSupport {
 	/** The keys a test may change (platform scope and the tutor country). */
 	static final List<String> KEYS = List.of("tutoring.payments_enabled", "tutor_directory.enabled", "tutoring.commission_enabled", "tutoring.commission_bps",
 			"tutoring.cancel_free_hours", "tutoring.hold_minutes", "tutoring.earnings_hold_days", "tutoring.settlement_wait_hours", "tutoring.holds_per_hour",
-			"tutoring.max_live_holds", "tutoring.refund_second_approval_minor", "classroom.join_opens_minutes");
+			"tutoring.max_live_holds", "tutoring.refund_second_approval_minor", "classroom.join_opens_minutes", "tutoring.min_tutor_presence_pct");
 
 	@Autowired
 	protected SimulatedPaymentProvider provider;
@@ -192,6 +192,33 @@ abstract class BookingTestSupport extends TutoringTestSupport {
 			this.jdbc.update("insert into tutor_verification_documents (request_id, requirement_id, media_id, status) values (?, ?, ?, 'ACCEPTED')", request,
 					requirement, media);
 		}
+	}
+
+	// --- families ------------------------------------------------------------------------------------
+
+	static final String FAMILY_NOTICE = "/api/v1/tutoring/family-notice";
+
+	/** A verified adult who accepted the family notice of online lessons (as every booking family must first). */
+	@Override
+	protected Persona adult(String label) {
+		Persona p = unnoticedAdult(label);
+		try {
+			acceptNotice(p);
+		}
+		catch (Exception ex) {
+			throw new IllegalStateException(ex);
+		}
+		return p;
+	}
+
+	/** A verified adult who has not accepted the family notice yet. */
+	protected Persona unnoticedAdult(String label) {
+		return super.adult(label);
+	}
+
+	protected void acceptNotice(Persona p) throws Exception {
+		JsonNode notice = call(HttpMethod.GET, FAMILY_NOTICE, p, null, 200);
+		call(HttpMethod.POST, FAMILY_NOTICE + "/accept", p, map("versionId", notice.get("versionId").asString()), 200);
 	}
 
 	// --- times ---------------------------------------------------------------------------------------

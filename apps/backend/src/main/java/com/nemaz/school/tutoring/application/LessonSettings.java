@@ -47,6 +47,11 @@ public class LessonSettings {
 		return this.settings.getInt("tutoring.settlement_wait_hours", SettingScope.platform()).orElse(26);
 	}
 
+	/** The share of the scheduled minutes the tutor must be present for to count as present (1 to 100). */
+	int minTutorPresencePct() {
+		return this.settings.getInt("tutoring.min_tutor_presence_pct", SettingScope.platform()).orElse(50);
+	}
+
 	int holdsPerHour() {
 		return this.settings.getInt("tutoring.holds_per_hour", SettingScope.platform()).orElse(10);
 	}

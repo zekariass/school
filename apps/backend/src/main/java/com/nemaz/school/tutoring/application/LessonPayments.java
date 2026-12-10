@@ -16,7 +16,7 @@ import com.nemaz.school.payments.PaymentFailed;
 import com.nemaz.school.payments.PaymentSucceeded;
 import com.nemaz.school.tutoring.application.BookingModels.BookingStatus;
 import com.nemaz.school.tutoring.application.BookingStore.Booking;
-import com.nemaz.school.tutors.TutorContacts;
+import com.nemaz.school.tutors.LessonOffers;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <li><b>Settling</b> ({@link PaymentSucceeded}, idempotent by payment id: the booking's own payment or a refund record of the payment
  * means it was settled): HELD becomes CONFIRMED with the commission rate in force (copied, never read again). A success after the hold
  * ran out confirms the booking again when its slot is still free (the block is reactivated under a savepoint: the exclusion
- * constraints decide) and the start is still ahead; otherwise the booking becomes REFUNDED with a refund record for finance. A second
+ * constraints decide), the start is still ahead and still offered by the service (ACTIVE, inside the tutor's windows); otherwise the booking becomes REFUNDED with a refund record for finance. A second
  * success for a booking that is already paid is refunded on its own. <b>Never two lessons in one slot, never money lost.</b></li>
  * <li>{@link PaymentFailed} changes nothing (the hold runs out on its own; a late success may still follow); the family is told once.</li>
  * </ul>
@@ -61,16 +61,16 @@ public class LessonPayments implements PayableSource {
 
 	private final AuditLog audit;
 
-	private final TutorContacts tutors;
+	private final LessonBasis basis;
 
-	private final LearnerService learners;
+	private final LessonOffers offers;
 
 	private final Clock clock;
 
 	LessonPayments(JdbcClient jdbc, BookingStore store, LessonLifecycle lifecycle, LessonSettings settings, LessonNotices notices, AuditLog audit,
-			TutorContacts tutors, LearnerService learners, Clock clock) {
-		this.tutors = tutors;
-		this.learners = learners;
+			LessonBasis basis, LessonOffers offers, Clock clock) {
+		this.basis = basis;
+		this.offers = offers;
 		this.jdbc = jdbc;
 		this.store = store;
 		this.lifecycle = lifecycle;
@@ -145,8 +145,9 @@ public class LessonPayments implements PayableSource {
 			refundOnly(b, paymentId, amountMinor, currencyCode, "AMOUNT_MISMATCH", now);
 			return;
 		}
-		if ((b.status() == BookingStatus.HELD || b.status() == BookingStatus.EXPIRED) && !basisHolds(b)) {
-			// the tutor was suspended or the adult may no longer act for the learner while the money was on its way: it goes back
+		if ((b.status() == BookingStatus.HELD || b.status() == BookingStatus.EXPIRED) && !this.basis.holds(b)) {
+			// the tutor was suspended, the adult may no longer act for the learner, or the minors rule no longer holds while the money
+			// was on its way: it goes back
 			if (b.status() == BookingStatus.HELD) {
 				this.store.move(b, BookingStatus.EXPIRED, now, null);
 				this.store.releaseBlock(b.id(), now);
@@ -162,11 +163,6 @@ public class LessonPayments implements PayableSource {
 		}
 	}
 
-	/** The lesson can still happen: the tutor is in good standing and the adult may still use the learner (a live link for a linked child). */
-	private boolean basisHolds(Booking b) {
-		return this.tutors.inGoodStanding(b.tutorId()) && b.bookedBy() != null && this.learners.usable(b.bookedBy(), b.learnerId()).isPresent();
-	}
-
 	private void refundExpired(Booking b, UUID paymentId, String reason, Instant now) {
 		this.store.move(b, BookingStatus.REFUNDED, now, "payment_id = :p", "p", paymentId);
 		this.store.insertRefund(b.id(), paymentId, b.priceMinor(), b.currencyCode(), reason, null, now);
@@ -179,6 +175,11 @@ public class LessonPayments implements PayableSource {
 	 * ahead; otherwise the booking is REFUNDED and finance returns the money.
 	 */
 	private void lateSuccess(Booking b, UUID paymentId, Instant now) {
+		// the tutor may have paused the service or taken the time off meanwhile: never a lesson the tutor no longer offers
+		if (!this.offers.offersStart(b.tutorId(), b.serviceId(), b.durationMinutes(), b.startsAt())) {
+			refundExpired(b, paymentId, "LATE_PAYMENT_NOT_OFFERED", now);
+			return;
+		}
 		if (b.startsAt().isAfter(now)) {
 			this.jdbc.sql("savepoint tutoring_late_payment").update();
 			try {

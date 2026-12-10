@@ -120,11 +120,13 @@ class TutoringLessonGovernanceTest extends BookingTestSupport {
 		String tutorExport = this.json.writeValueAsString(taught);
 		assertThat(tutorExport).contains(past.toString(), "EARNING_PENDING").doesNotContain("Erased", "A note of the family", family.userId().toString());
 		// the erasure: the future lesson is cancelled and refunded (quietly), the note and the links go, the money rows stay
-		ErasureResult result = hook().erase(new ErasureContext(Ids.newId(), family.userId(), family.userId(), Set.of()));
+		// in a transaction, as governance runs it: the hook cancels quietly and publishes the ids; the listener tells the tutor after the commit
+		ErasureResult result = this.tx.execute((s) -> hook().erase(new ErasureContext(Ids.newId(), family.userId(), family.userId(), Set.of())));
 		assertThat(result.outcome()).isEqualTo(ErasureResult.Outcome.ERASED);
 		assertThat(status(future)).isEqualTo("CANCELLED");
 		assertThat(this.jdbc.queryForObject("select cancel_reason from tutoring_bookings where id = ?", String.class, future)).isEqualTo("ACCOUNT_ERASED");
-		assertThat(notices(tutor.id(), "TUTORING_LESSON_CANCELLED")).isZero();
+		await().atMost(Duration.ofSeconds(15)).until(() -> notices(tutor.id(), "TUTORING_LESSON_CANCELLED") == 1);
+		assertThat(notices(family.userId(), "TUTORING_LESSON_CANCELLED")).isZero();
 		assertThat(count("select count(*) from tutoring_bookings where booked_by = ?", family.userId())).isZero();
 		assertThat(count("select count(*) from tutoring_bookings where id in (?, ?)", past, future)).isEqualTo(2);
 		assertThat(this.jdbc.queryForObject("select note from tutoring_disputes where booking_id = ?", String.class, past)).isNull();

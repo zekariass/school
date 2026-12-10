@@ -49298,7 +49298,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Hold a lesson for one of the caller's learners while they pay (tutoring.hold_minutes). Verified adults only (403 tutoring.not_available, \\\ntutoring.disabled); 404 tutoring.learner_not_found / tutor.service_not_found; 409 tutoring.payments_disabled, tutoring.slot_taken (the \\\ntutor's time is held or booked), tutoring.learner_busy (the learner has a lesson then), tutoring.too_many_holds; 422 \\\ntutoring.slot_not_offered (not a start the service's slots offer), tutoring.learner_not_eligible (the minors rule or the service's \\\nage groups), tutoring.service_not_bookable; 429 tutoring.rate_limited. Then pay with POST /payments {payableType: TUTORING_BOOKING, \\\npayableId}. Idempotent by Idempotency-Key (the answer carries ids, times and the price only)",
+        "summary" : "Hold a lesson for one of the caller's learners while they pay (tutoring.hold_minutes). Verified adults only (403 tutoring.not_available, \\\ntutoring.disabled); 409 tutoring.family_notice_required (with familyNoticeVersionId: accept it with POST \\\n/tutoring/family-notice/accept first); 404 tutoring.learner_not_found / tutor.service_not_found; 409 tutoring.payments_disabled, tutoring.slot_taken (the \\\ntutor's time is held or booked), tutoring.learner_busy (the learner has a lesson then), tutoring.too_many_holds; 422 \\\ntutoring.slot_not_offered (not a start the service's slots offer), tutoring.learner_not_eligible (the minors rule or the service's \\\nage groups), tutoring.service_not_bookable; 429 tutoring.rate_limited. Then pay with POST /payments {payableType: TUTORING_BOOKING, \\\npayableId}. Idempotent by Idempotency-Key (the answer carries ids, times and the price only)",
         "tags" : [ "tutoring" ]
       }
     },
@@ -49384,7 +49384,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Cancel a paid lesson with a reason code (a full refund, returned by platform finance). The booking adult until \\\ntutoring.cancel_free_hours before the start (409 tutoring.cancel_window_passed later); the tutor at any time (counted on the tutor). \\\n409 tutoring.invalid_state for a lesson that is not paid or is over",
+        "summary" : "The booking adult cancels a paid lesson until tutoring.cancel_free_hours before the start, with a family's reason code: a full \\\nrefund, returned by platform finance. 409 tutoring.cancel_window_passed later, tutoring.invalid_state for a lesson that is not paid \\\nor is over; 400 tutoring.cancel_reason_invalid for a code that is not a family's",
         "tags" : [ "tutoring" ]
       }
     },
@@ -49480,6 +49480,74 @@
           }
         },
         "summary" : "A seat in the lesson's online classroom: the tutor as host, the booking adult as the learner's seat (named with the learner's first \\\nname) or, with observe=true, as an observer. From classroom.join_opens_minutes before the start to the end (409 classroom.join_not_open \\\n/ classroom.join_closed); 409 tutoring.not_joinable, tutoring.learner_unavailable; 503 classroom.unavailable. The token is a credential: \\\nanswered with Cache-Control: no-store, never stored. Not idempotent",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/family-notice" : {
+      "get" : {
+        "operationId" : "getTutoringFamilyNotice",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringFamilyNotice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The notice a booking adult accepts before an online lesson is held (the lesson's audio and video pass through a third-party provider): the current version of the caller's country in their language, and whether they accepted a version in force. 404 tutoring.family_notice_missing when the country has none",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/family-notice/accept" : {
+      "post" : {
+        "operationId" : "acceptTutoringFamilyNotice",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringFamilyNoticeAcceptRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringFamilyNotice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Accept the current version of the family notice (409 consent.version_outdated for any other version). Idempotent per version",
         "tags" : [ "tutoring" ]
       }
     },
@@ -49751,6 +49819,54 @@
           }
         },
         "summary" : "One of the tutor's paid lessons. 404 tutoring.booking_not_found for anybody else's",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/lessons/{bookingId}/cancel" : {
+      "post" : {
+        "operationId" : "cancelTutoringLesson",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bookingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringCancelRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringLesson"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The tutor cancels a paid lesson, running or not, at any time, with a tutor's reason code: a full refund to the family, counted on \\\nthe tutor. Answers the tutor's view. 409 tutoring.invalid_state; 400 tutoring.cancel_reason_invalid",
         "tags" : [ "tutoring" ]
       }
     },
@@ -82788,8 +82904,8 @@
         "properties" : {
           "reasonCode" : {
             "type" : "string",
-            "description" : "Why a lesson was cancelled (a closed list; no text)",
-            "enum" : [ "SCHEDULE_CHANGE", "NO_LONGER_NEEDED", "TUTOR_UNAVAILABLE", "LEARNER_UNWELL", "TECHNICAL_PROBLEM", "TUTOR_SUSPENDED", "SAFETY", "LEARNER_LINK_ENDED", "ACCOUNT_ERASED", "PLATFORM_ERROR", "OTHER" ]
+            "description" : "Why a lesson was cancelled (a closed list; no text). A family may give SCHEDULE_CHANGE, NO_LONGER_NEEDED, LEARNER_UNWELL, \\\nTECHNICAL_PROBLEM, OTHER; a tutor TUTOR_UNAVAILABLE, TECHNICAL_PROBLEM, OTHER; platform operations SAFETY, TUTOR_SUSPENDED, \\\nPLATFORM_ERROR, TECHNICAL_PROBLEM, OTHER. LEARNER_LINK_ENDED and ACCOUNT_ERASED are the platform's own (never given by a person)",
+            "enum" : [ "SCHEDULE_CHANGE", "NO_LONGER_NEEDED", "LEARNER_UNWELL", "TUTOR_UNAVAILABLE", "TECHNICAL_PROBLEM", "OTHER", "SAFETY", "TUTOR_SUSPENDED", "PLATFORM_ERROR", "LEARNER_LINK_ENDED", "ACCOUNT_ERASED" ]
           }
         },
         "required" : [ "reasonCode" ]
@@ -82867,6 +82983,42 @@
             "type" : "string"
           }
         }
+      },
+      "TutoringFamilyNotice" : {
+        "type" : "object",
+        "description" : "The notice an adult accepts before an online lesson is held (the lesson's audio and video pass through a third-party provider): \\\nthe current version of the country in the reader's language, and whether the adult accepted a version still in force",
+        "properties" : {
+          "accepted" : {
+            "type" : "boolean"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "languageCode" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "versionLabel" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TutoringFamilyNoticeAcceptRequest" : {
+        "type" : "object",
+        "description" : "The version of the family notice the adult read (it must be the current one)",
+        "properties" : {
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "versionId" ]
       },
       "TutoringJoinRequest" : {
         "type" : "object",

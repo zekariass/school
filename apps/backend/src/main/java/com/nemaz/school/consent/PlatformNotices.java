@@ -19,7 +19,13 @@ public interface PlatformNotices {
 		TUTOR_TERMS,
 
 		/** Shown to an adult before the first message to a tutor, and at the top of every tutor conversation. */
-		TUTOR_FAMILY_NOTICE
+		TUTOR_FAMILY_NOTICE,
+
+		/**
+		 * M46: accepted by the booking adult before an online lesson is held (the lesson's audio and video pass through a third-party
+		 * provider; docs/Tutor_Marketplace.md 7.2 rule 8), and again after a version that requires it.
+		 */
+		TUTORING_FAMILY_NOTICE
 
 	}
 

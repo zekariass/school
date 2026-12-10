@@ -164,7 +164,16 @@ class TutoringBookingPaymentTest extends BookingTestSupport {
 		UUID second = booked(family, learner, tutor, at(4, 10));
 		this.clock.moveTo(at(4, 9));
 		assertThat(code(call(HttpMethod.POST, BOOKINGS + "/" + second + "/cancel", family, map("reasonCode", "OTHER"), 409))).isEqualTo("tutoring.cancel_window_passed");
-		call(HttpMethod.POST, BOOKINGS + "/" + second + "/cancel", tutor.persona(), map("reasonCode", "TUTOR_UNAVAILABLE"), 200);
+		JsonNode tutorView = call(HttpMethod.POST, LESSONS + "/" + second + "/cancel", tutor.persona(), map("reasonCode", "TUTOR_UNAVAILABLE"), 200);
+		// the tutor gets the tutor's view: no payment, refund, dispute or booking adult
+		assertThat(tutorView.get("status").asString()).isEqualTo("CANCELLED");
+		assertThat(tutorView.has("paymentId") || tutorView.has("refund") || tutorView.has("dispute")).isFalse();
+		assertThat(tutorView.toString()).doesNotContain(family.userId().toString());
+		// the tutor gives no family's code, a family no tutor's, nobody the system's
+		assertThat(code(call(HttpMethod.POST, LESSONS + "/" + second + "/cancel", tutor.persona(), map("reasonCode", "SCHEDULE_CHANGE"), 400))).isEqualTo("tutoring.cancel_reason_invalid");
+		assertThat(code(call(HttpMethod.POST, BOOKINGS + "/" + second + "/cancel", family, map("reasonCode", "ACCOUNT_ERASED"), 400))).isEqualTo("tutoring.cancel_reason_invalid");
+		// the tutor cancels through the lesson, not the family's booking
+		call(HttpMethod.POST, BOOKINGS + "/" + second + "/cancel", tutor.persona(), map("reasonCode", "OTHER"), 404);
 		assertThat(status(second)).isEqualTo("CANCELLED");
 		assertThat(notices(family.userId(), "TUTORING_LESSON_CANCELLED")).isEqualTo(1);
 		JsonNode ops = call(HttpMethod.GET, PLATFORM + "/bookings/" + second, admin("cancel-ops"), null, 200);
@@ -196,7 +205,10 @@ class TutoringBookingPaymentTest extends BookingTestSupport {
 		// above the threshold the approver does not record it
 		assertThat(code(call(HttpMethod.POST, PLATFORM + "/refunds/" + refund + "/record", first, map("returnReference", "TRX-1"), 409)))
 			.isEqualTo("tutoring.refund_second_person");
-		JsonNode recorded = call(HttpMethod.POST, PLATFORM + "/refunds/" + refund + "/record", second, map("returnReference", "TRX-1"), 200);
+		// a reference of blanks is no reference
+		assertThat(code(call(HttpMethod.POST, PLATFORM + "/refunds/" + refund + "/record", second, map("returnReference", "   "), 400)))
+			.isEqualTo("tutoring.refund_reference_invalid");
+		JsonNode recorded = call(HttpMethod.POST, PLATFORM + "/refunds/" + refund + "/record", second, map("returnReference", "  TRX-1 "), 200);
 		assertThat(recorded.get("status").asString()).isEqualTo("RECORDED");
 		assertThat(recorded.get("returnReference").asString()).isEqualTo("TRX-1");
 		assertThat(status(booking)).isEqualTo("REFUNDED");
@@ -207,8 +219,9 @@ class TutoringBookingPaymentTest extends BookingTestSupport {
 		set("tutoring.refund_second_approval_minor", 1_000_000);
 		Persona financeFamily = admin("refund-own-family");
 		this.personas.setDateOfBirth(financeFamily.userId(), java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusYears(40));
+		acceptNotice(financeFamily);
 		UUID other = booked(financeFamily, learner(financeFamily, "Again"), tutor, at(4, 10));
-		call(HttpMethod.POST, BOOKINGS + "/" + other + "/cancel", tutor.persona(), map("reasonCode", "OTHER"), 200);
+		call(HttpMethod.POST, LESSONS + "/" + other + "/cancel", tutor.persona(), map("reasonCode", "OTHER"), 200);
 		UUID small = this.jdbc.queryForObject("select id from tutoring_refunds where booking_id = ?", UUID.class, other);
 		assertThat(code(call(HttpMethod.POST, PLATFORM + "/refunds/" + small + "/approve", financeFamily, null, 409))).isEqualTo("tutoring.refund_own");
 		call(HttpMethod.POST, PLATFORM + "/refunds/" + small + "/approve", first, null, 200);

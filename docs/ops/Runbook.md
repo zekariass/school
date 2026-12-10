@@ -628,7 +628,8 @@ Money for an online lesson is collected by the platform's merchant account (the 
 refund (D30, D60): **a refund is a record** that finance approves, pays back outside the system and records with its reference.
 
 1. **Who.** Platform administrators hold both `platform.tutoring.finance` (refunds) and `platform.tutoring.manage` (bookings, cancellations,
-   disputes). Nobody approves or records a refund of a lesson they booked, paid for or taught.
+   disputes). Nobody approves or records a refund, cancels, refunds or decides a dispute of a lesson they booked, paid for or taught: ask a
+   colleague.
 2. **Where refunds come from** (`GET /api/v1/platform/tutoring/refunds?status=REQUESTED`, oldest first): a family cancelled in time
    (`CANCELLED_BY_FAMILY`), the tutor or the platform cancelled (`CANCELLED_BY_TUTOR`, `CANCELLED_BY_PLATFORM`: also a suspended tutor, an ended
    guardian link, an erased account), the tutor did not come (`TUTOR_ABSENT`), a dispute was decided for the family (`DISPUTE_UPHELD`), the

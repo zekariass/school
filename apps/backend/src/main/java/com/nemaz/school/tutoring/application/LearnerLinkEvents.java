@@ -46,10 +46,13 @@ public class LearnerLinkEvents {
 
 	private final LessonCancellations cancellations;
 
-	LearnerLinkEvents(JdbcClient jdbc, Clock clock, LessonCancellations cancellations) {
+	private final LearnerService learners;
+
+	LearnerLinkEvents(JdbcClient jdbc, Clock clock, LessonCancellations cancellations, LearnerService learners) {
 		this.jdbc = jdbc;
 		this.clock = clock;
 		this.cancellations = cancellations;
+		this.learners = learners;
 	}
 
 	/**
@@ -75,6 +78,25 @@ public class LearnerLinkEvents {
 			deleteLearners("where l.kind = 'LINKED' and l.owner_user_id = :g and l.student_id = :s",
 					java.util.Map.of("g", event.guardianId(), "s", event.studentId()));
 		}
+		else if (event.change() == Change.UPDATED) {
+			linkNarrowed(event.guardianId(), event.studentId());
+		}
+	}
+
+	/**
+	 * M46: a link that no longer allows booking (custody-restricted, the booking flag switched off) keeps its learner row (it can be
+	 * restored) but the lessons to come are cancelled with a full refund: the adult may no longer take the child's seat. Idempotent.
+	 */
+	void linkNarrowed(UUID guardianId, UUID studentId) {
+		java.util.List<UUID> unusable = this.jdbc.sql("select id from tutoring_learners where kind = 'LINKED' and owner_user_id = :g and student_id = :s")
+			.param("g", guardianId)
+			.param("s", studentId)
+			.query(UUID.class)
+			.list()
+			.stream()
+			.filter((id) -> this.learners.usable(guardianId, id).isEmpty())
+			.toList();
+		this.cancellations.forLearners(unusable, BookingModels.CancelReason.LEARNER_LINK_ENDED, true);
 	}
 
 	@ApplicationModuleListener

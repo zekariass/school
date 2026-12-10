@@ -149,7 +149,11 @@ public class PlatformLessons {
 
 	/** Platform operations cancel a CONFIRMED or running lesson (a suspension, a safety reason, an error): a full refund. */
 	public PlatformBookingView cancel(CurrentUser user, UUID bookingId, CancelReason reason) {
+		if (!reason.allowedFor("PLATFORM")) {
+			throw ApiException.badRequest("tutoring.cancel_reason_invalid");
+		}
 		Booking b = this.store.find(bookingId, true).orElseThrow(() -> ApiException.notFound("tutoring.booking_not_found"));
+		requireNotOwnLesson(user, b);
 		if (b.status() != BookingStatus.CONFIRMED && b.status() != BookingStatus.IN_PROGRESS) {
 			throw ApiException.conflict("tutoring.invalid_state");
 		}
@@ -160,6 +164,7 @@ public class PlatformLessons {
 	/** Platform operations refund a COMPLETED lesson (after a case, for example): the earning is reversed, from what was released if it was. */
 	public PlatformBookingView refundCompleted(CurrentUser user, UUID bookingId, String reasonCode) {
 		Booking b = this.store.find(bookingId, true).orElseThrow(() -> ApiException.notFound("tutoring.booking_not_found"));
+		requireNotOwnLesson(user, b);
 		if (b.status() != BookingStatus.COMPLETED) {
 			throw ApiException.conflict("tutoring.invalid_state");
 		}
@@ -173,6 +178,7 @@ public class PlatformLessons {
 			throw ApiException.badRequest("tutoring.dispute_outcome_invalid");
 		}
 		Booking b = this.store.find(bookingId, true).orElseThrow(() -> ApiException.notFound("tutoring.booking_not_found"));
+		requireNotOwnLesson(user, b);
 		if (b.status() != BookingStatus.DISPUTED) {
 			throw ApiException.conflict("tutoring.invalid_state");
 		}
@@ -197,6 +203,19 @@ public class PlatformLessons {
 			.metadata("outcome", outcome.name())
 			.metadata("reason", reasonCode));
 		return view(this.store.find(bookingId, false).orElseThrow(), false);
+	}
+
+	/**
+	 * Nobody decides about a lesson of their own: the tutor, the booking adult and the payer of the booking's payment are refused (409
+	 * {@code tutoring.own_lesson}), whatever their permissions.
+	 */
+	private void requireNotOwnLesson(CurrentUser user, Booking b) {
+		UUID me = user.userId();
+		UUID payer = (b.paymentId() == null) ? null
+				: this.jdbc.sql("select payer_id from payments where id = :p").param("p", b.paymentId()).query(UUID.class).optional().orElse(null);
+		if (me.equals(b.tutorId()) || me.equals(b.bookedBy()) || me.equals(payer)) {
+			throw ApiException.conflict("tutoring.own_lesson");
+		}
 	}
 
 	// --- refunds (finance) ---------------------------------------------------------------------------
@@ -288,6 +307,10 @@ public class PlatformLessons {
 	}
 
 	public PlatformRefundView record(CurrentUser user, UUID refundId, String reference) {
+		String cleaned = (reference == null) ? "" : reference.strip();
+		if (cleaned.isEmpty() || !cleaned.matches("^[A-Za-z0-9 ._/#:-]{1,100}$")) {
+			throw ApiException.badRequest("tutoring.refund_reference_invalid");
+		}
 		RefundRow r = lockRefund(refundId);
 		requireNotOwn(user, r);
 		if (r.status() != RefundStatus.APPROVED) {
@@ -302,7 +325,7 @@ public class PlatformLessons {
 				 where id = :id""")
 			.param("by", user.userId())
 			.param("now", BookingStore.ts(now))
-			.param("ref", reference.strip())
+			.param("ref", cleaned)
 			.param("id", refundId)
 			.update();
 		Booking b = this.store.find(r.bookingId(), true).orElseThrow();

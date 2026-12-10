@@ -134,9 +134,16 @@ public class BookingService {
 
 	private final Clock clock;
 
+	private final LessonBasis basis;
+
+	private final FamilyNotice familyNotice;
+
 	BookingService(JdbcClient jdbc, BookingStore store, LessonLifecycle lifecycle, LessonSettings settings, LearnerService learners, AdultConfirmation adults,
 			UserDirectory users, CountryResolver countries, LessonOffers offers, TutorListingStatus listings, TutorSafeguardingChecks safeguarding,
-			TutorContacts tutors, Classroom classroom, RateLimiter limiter, AuditLog audit, MessageSource messages, TransactionTemplate tx, Clock clock) {
+			TutorContacts tutors, Classroom classroom, RateLimiter limiter, AuditLog audit, MessageSource messages, TransactionTemplate tx, Clock clock,
+			LessonBasis basis, FamilyNotice familyNotice) {
+		this.basis = basis;
+		this.familyNotice = familyNotice;
 		this.jdbc = jdbc;
 		this.store = store;
 		this.lifecycle = lifecycle;
@@ -192,10 +199,27 @@ public class BookingService {
 		this.limiter.consume("tutoring-booking-read", user.userId().toString(), READS_PER_HOUR, Duration.ofHours(1), RATE_CODE, RateLimiter.FailureMode.CLOSED);
 	}
 
-	/** A booking the caller is part of (as the booking adult or the tutor); anything else is 404. */
+	/**
+	 * A booking the caller is part of: as the booking adult, or as the tutor of a <b>paid</b> lesson (an unpaid hold is nothing to the
+	 * tutor); anything else is 404.
+	 */
 	private Booking part(CurrentUser user, UUID bookingId, boolean lock) {
 		return this.store.find(bookingId, lock)
-			.filter((b) -> user.userId().equals(b.bookedBy()) || user.userId().equals(b.tutorId()))
+			.filter((b) -> user.userId().equals(b.bookedBy()) || (user.userId().equals(b.tutorId()) && b.confirmedAt() != null))
+			.orElseThrow(() -> ApiException.notFound("tutoring.booking_not_found"));
+	}
+
+	/** A booking of which the caller is the booking adult; anything else is 404. */
+	private Booking booked(CurrentUser user, UUID bookingId, boolean lock) {
+		return this.store.find(bookingId, lock)
+			.filter((b) -> user.userId().equals(b.bookedBy()))
+			.orElseThrow(() -> ApiException.notFound("tutoring.booking_not_found"));
+	}
+
+	/** A paid lesson of which the caller is the tutor; anything else is 404. */
+	private Booking taught(CurrentUser user, UUID bookingId, boolean lock) {
+		return this.store.find(bookingId, lock)
+			.filter((b) -> user.userId().equals(b.tutorId()) && b.confirmedAt() != null)
 			.orElseThrow(() -> ApiException.notFound("tutoring.booking_not_found"));
 	}
 
@@ -203,6 +227,9 @@ public class BookingService {
 
 	public BookingHeldView hold(CurrentUser user, BookingCreateRequest r) {
 		String country = requireBookingAdult(user);
+		// the family notice of the video provider (docs 7.2 rule 8), accepted for the version in force in the country (the tutor's: a
+		// family books only tutors of its own country)
+		this.familyNotice.requireAccepted(user.userId(), country);
 		UUID owner = user.userId();
 		this.limiter.consume("tutoring-hold-user", owner.toString(), this.settings.holdsPerHour(), Duration.ofHours(1), RATE_CODE,
 				RateLimiter.FailureMode.CLOSED);
@@ -236,7 +263,7 @@ public class BookingService {
 		}
 		Instant now = this.clock.instant();
 		// one adult's holds change one at a time, so the limit on live holds cannot be passed by two calls together
-		this.jdbc.sql("select id from users where id = :id for update").param("id", owner).query(UUID.class).optional();
+		this.jdbc.sql("select id from users where id = :id for no key update").param("id", owner).query(UUID.class).optional();
 		long live = this.jdbc.sql("select count(*) from tutoring_bookings where booked_by = :o and status = 'HELD' and hold_expires_at > :now")
 			.param("o", owner)
 			.param("now", BookingStore.ts(now))
@@ -284,32 +311,46 @@ public class BookingService {
 
 	/**
 	 * The booking adult cancels a CONFIRMED lesson up to {@code tutoring.cancel_free_hours} before it (409
-	 * {@code tutoring.cancel_window_passed} later); the tutor cancels a CONFIRMED or running lesson at any time. Both are a full refund.
+	 * {@code tutoring.cancel_window_passed} later): a full refund. A family's reason codes only (400 {@code tutoring.cancel_reason_invalid}).
 	 */
 	public FamilyBookingView cancel(CurrentUser user, UUID bookingId, CancelReason reason) {
 		requireNotChild(user);
+		if (!reason.allowedFor("FAMILY")) {
+			throw ApiException.badRequest("tutoring.cancel_reason_invalid");
+		}
 		limitWrites(user);
-		Booking b = part(user, bookingId, true);
+		Booking b = booked(user, bookingId, true);
 		Instant now = this.clock.instant();
-		if (user.userId().equals(b.tutorId())) {
-			if (b.status() != BookingStatus.CONFIRMED && b.status() != BookingStatus.IN_PROGRESS) {
-				throw ApiException.conflict("tutoring.invalid_state");
-			}
-			this.lifecycle.cancel(b, "TUTOR", user.userId(), reason, now);
+		if (b.status() == BookingStatus.IN_PROGRESS) {
+			throw ApiException.conflict("tutoring.cancel_window_passed");
 		}
-		else {
-			if (b.status() == BookingStatus.IN_PROGRESS) {
-				throw ApiException.conflict("tutoring.cancel_window_passed");
-			}
-			if (b.status() != BookingStatus.CONFIRMED) {
-				throw ApiException.conflict("tutoring.invalid_state");
-			}
-			if (!LessonMoney.familyMayCancel(now, b.startsAt(), this.settings.cancelFreeHours(b.countryCode()))) {
-				throw ApiException.conflict("tutoring.cancel_window_passed");
-			}
-			this.lifecycle.cancel(b, "FAMILY", user.userId(), reason, now);
+		if (b.status() != BookingStatus.CONFIRMED) {
+			throw ApiException.conflict("tutoring.invalid_state");
 		}
+		if (!LessonMoney.familyMayCancel(now, b.startsAt(), this.settings.cancelFreeHours(b.countryCode()))) {
+			throw ApiException.conflict("tutoring.cancel_window_passed");
+		}
+		this.lifecycle.cancel(b, "FAMILY", user.userId(), reason, now);
 		return familyView(this.store.find(bookingId, false).orElseThrow(), now);
+	}
+
+	/**
+	 * The tutor cancels a paid lesson, running or not, at any time: a full refund to the family, counted on the tutor. A tutor's reason
+	 * codes only. Answers the tutor's view.
+	 */
+	public TutorLessonView cancelAsTutor(CurrentUser user, UUID bookingId, CancelReason reason) {
+		requireNotChild(user);
+		if (!reason.allowedFor("TUTOR")) {
+			throw ApiException.badRequest("tutoring.cancel_reason_invalid");
+		}
+		limitWrites(user);
+		Booking b = taught(user, bookingId, true);
+		Instant now = this.clock.instant();
+		if (b.status() != BookingStatus.CONFIRMED && b.status() != BookingStatus.IN_PROGRESS) {
+			throw ApiException.conflict("tutoring.invalid_state");
+		}
+		this.lifecycle.cancel(b, "TUTOR", user.userId(), reason, now);
+		return tutorView(this.store.find(bookingId, false).orElseThrow(), now);
 	}
 
 	// --- joining -------------------------------------------------------------------------------------
@@ -325,6 +366,11 @@ public class BookingService {
 		if (b.status() != BookingStatus.CONFIRMED && b.status() != BookingStatus.IN_PROGRESS) {
 			throw ApiException.conflict("tutoring.not_joinable");
 		}
+		// whoever joins: the learner may still take part (usable, and for a child the minors rule); the classroom's policy asks again
+		LearnerView learnerNow = this.basis.learner(b).orElseThrow(() -> ApiException.conflict("tutoring.learner_unavailable"));
+		if (!this.basis.minorsRule(b, learnerNow)) {
+			throw ApiException.conflict("tutoring.not_joinable");
+		}
 		SeatRole role;
 		String name;
 		if (user.userId().equals(b.tutorId())) {
@@ -337,8 +383,7 @@ public class BookingService {
 		}
 		else {
 			role = SeatRole.LEARNER;
-			LearnerView learner = this.learners.usable(b.bookedBy(), b.learnerId()).orElseThrow(() -> ApiException.conflict("tutoring.learner_unavailable"));
-			name = displayName(learner.firstName(), "tutoring.classroom.learner_name", user.userId());
+			name = displayName(learnerNow.firstName(), "tutoring.classroom.learner_name", user.userId());
 		}
 		JoinTicket ticket = this.classroom.join(LessonLifecycle.OWNER_TYPE, b.id(),
 				new com.nemaz.school.classroom.JoinRequest(role, user.userId(), name, MediaFormat.valueOf(b.mediaFormat()), b.startsAt(), b.endsAt()));
@@ -369,10 +414,7 @@ public class BookingService {
 	public FamilyBookingView dispute(CurrentUser user, UUID bookingId, DisputeRequest r) {
 		requireNotChild(user);
 		limitWrites(user);
-		Booking b = part(user, bookingId, true);
-		if (!user.userId().equals(b.bookedBy())) {
-			throw ApiException.notFound("tutoring.booking_not_found");
-		}
+		Booking b = booked(user, bookingId, true);
 		Instant now = this.clock.instant();
 		if (b.status() != BookingStatus.COMPLETED) {
 			throw ApiException.conflict("tutoring.not_disputable");
@@ -553,7 +595,7 @@ public class BookingService {
 		return tutorView(b, this.clock.instant());
 	}
 
-	private TutorLessonView tutorView(Booking b, Instant now) {
+	TutorLessonView tutorView(Booking b, Instant now) {
 		LessonLearner learner = this.learners.usable(b.bookedBy(), b.learnerId())
 			.map((l) -> new LessonLearner(l.firstName(), BookingModels.AgeBand.of(l.ageYears(), l.minor()), l.grade(), l.gradeLabel()))
 			.orElse(null);

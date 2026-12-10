@@ -77,7 +77,7 @@ class TutoringLessonSettlementTest extends BookingTestSupport {
 		this.jdbc.update("update tutor_profiles set listing_status = 'SUSPENDED' where user_id = ?", tutor.id());
 		assertThat(policy().mayJoin(booking, tutor.id(), SeatRole.HOST, now)).isFalse();
 		this.jdbc.update("update tutor_profiles set listing_status = 'LISTED' where user_id = ?", tutor.id());
-		call(HttpMethod.POST, BOOKINGS + "/" + booking + "/cancel", tutor.persona(), map("reasonCode", "TUTOR_UNAVAILABLE"), 200);
+		call(HttpMethod.POST, LESSONS + "/" + booking + "/cancel", tutor.persona(), map("reasonCode", "TUTOR_UNAVAILABLE"), 200);
 		assertThat(policy().mayJoin(booking, family.userId(), SeatRole.LEARNER, now)).isFalse();
 		assertThat(code(call(HttpMethod.POST, BOOKINGS + "/" + booking + "/join", family, map("observe", false), 409))).isEqualTo("tutoring.not_joinable");
 		// the classroom is revoked (after the commit, at least once)

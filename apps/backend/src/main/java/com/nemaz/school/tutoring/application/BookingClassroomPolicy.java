@@ -16,9 +16,10 @@ import org.springframework.stereotype.Component;
 
 /**
  * Who may hold a seat in the classroom of an individual lesson ({@code TUTORING_BOOKING}), asked by the classroom again at every join and
- * read live: the booking is CONFIRMED or IN_PROGRESS; a HOST is its tutor, still in good standing (an ACTIVE, VERIFIED account whose
- * listing no case suspended); a LEARNER or OBSERVER is its booking adult, still a verified adult, whose learner may still be used (a
- * linked child through a live link that allows booking). Anything else, an unknown id included, is no. No side effects; never throws.
+ * read live: the booking is CONFIRMED or IN_PROGRESS; the learner may still take part ({@link LessonBasis}: usable by the booking adult
+ * and, for a learner under 18, the tutor passes the checks for minors and the service admits children) <b>whoever joins</b>; a HOST is
+ * its tutor, still in good standing (an ACTIVE, VERIFIED account whose listing no case suspended); a LEARNER or OBSERVER is its booking
+ * adult, still a verified adult. Anything else, an unknown id included, is no. No side effects; never throws.
  */
 @Component
 class BookingClassroomPolicy implements ClassroomOwnerPolicy {
@@ -27,15 +28,15 @@ class BookingClassroomPolicy implements ClassroomOwnerPolicy {
 
 	private final BookingStore store;
 
-	private final LearnerService learners;
+	private final LessonBasis basis;
 
 	private final TutorContacts tutors;
 
 	private final AdultConfirmation adults;
 
-	BookingClassroomPolicy(BookingStore store, LearnerService learners, TutorContacts tutors, AdultConfirmation adults) {
+	BookingClassroomPolicy(BookingStore store, LessonBasis basis, TutorContacts tutors, AdultConfirmation adults) {
 		this.store = store;
-		this.learners = learners;
+		this.basis = basis;
 		this.tutors = tutors;
 		this.adults = adults;
 	}
@@ -55,11 +56,11 @@ class BookingClassroomPolicy implements ClassroomOwnerPolicy {
 			if (b == null || (b.status() != BookingStatus.CONFIRMED && b.status() != BookingStatus.IN_PROGRESS)) {
 				return false;
 			}
-			return switch (role) {
+			boolean person = switch (role) {
 				case HOST -> userId.equals(b.tutorId()) && this.tutors.inGoodStanding(b.tutorId());
-				case LEARNER, OBSERVER -> userId.equals(b.bookedBy()) && this.adults.isVerifiedAdult(userId)
-						&& this.learners.usable(b.bookedBy(), b.learnerId()).isPresent();
+				case LEARNER, OBSERVER -> userId.equals(b.bookedBy()) && this.adults.isVerifiedAdult(userId);
 			};
+			return person && this.basis.learnerMayTakePart(b);
 		}
 		catch (RuntimeException ex) {
 			log.warn("Tutoring: the classroom policy could not decide for booking {} ({})", ownerId, ex.getClass().getSimpleName());

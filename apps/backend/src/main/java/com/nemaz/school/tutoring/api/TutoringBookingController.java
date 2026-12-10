@@ -15,7 +15,10 @@ import com.nemaz.school.tutoring.application.BookingModels.JoinTicketView;
 import com.nemaz.school.tutoring.application.BookingModels.TutorLessonView;
 import com.nemaz.school.tutoring.application.BookingModels.WalletEntryView;
 import com.nemaz.school.tutoring.application.BookingModels.WalletView;
+import com.nemaz.school.tutoring.application.BookingModels.FamilyNoticeAcceptRequest;
+import com.nemaz.school.tutoring.application.BookingModels.FamilyNoticeView;
 import com.nemaz.school.tutoring.application.BookingService;
+import com.nemaz.school.tutoring.application.FamilyNotice;
 import com.nemaz.school.tutoring.application.TutorWallet;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -47,9 +50,30 @@ public class TutoringBookingController {
 
 	private final TutorWallet wallet;
 
-	TutoringBookingController(BookingService bookings, TutorWallet wallet) {
+	private final FamilyNotice notice;
+
+	TutoringBookingController(BookingService bookings, TutorWallet wallet, FamilyNotice notice) {
 		this.bookings = bookings;
 		this.wallet = wallet;
+		this.notice = notice;
+	}
+
+	// --- the family notice of online lessons ---------------------------------------------------------
+
+	@GetMapping("/family-notice")
+	@Operation(operationId = "getTutoringFamilyNotice", summary = """
+			The notice a booking adult accepts before an online lesson is held (the lesson's audio and video pass through a third-party \
+			provider): the current version of the caller's country in their language, and whether they accepted a version in force. 404 \
+			tutoring.family_notice_missing when the country has none""")
+	public FamilyNoticeView familyNotice() {
+		return this.notice.get(CurrentUser.require());
+	}
+
+	@PostMapping("/family-notice/accept")
+	@Operation(operationId = "acceptTutoringFamilyNotice", summary = """
+			Accept the current version of the family notice (409 consent.version_outdated for any other version). Idempotent per version""")
+	public FamilyNoticeView acceptFamilyNotice(@Valid @RequestBody FamilyNoticeAcceptRequest request) {
+		return this.notice.accept(CurrentUser.require(), request.versionId());
 	}
 
 	// --- the family ----------------------------------------------------------------------------------
@@ -59,7 +83,8 @@ public class TutoringBookingController {
 	@ResponseStatus(HttpStatus.CREATED)
 	@Operation(operationId = "createTutoringBooking", summary = """
 			Hold a lesson for one of the caller's learners while they pay (tutoring.hold_minutes). Verified adults only (403 tutoring.not_available, \\
-			tutoring.disabled); 404 tutoring.learner_not_found / tutor.service_not_found; 409 tutoring.payments_disabled, tutoring.slot_taken (the \\
+			tutoring.disabled); 409 tutoring.family_notice_required (with familyNoticeVersionId: accept it with POST \\
+			/tutoring/family-notice/accept first); 404 tutoring.learner_not_found / tutor.service_not_found; 409 tutoring.payments_disabled, tutoring.slot_taken (the \\
 			tutor's time is held or booked), tutoring.learner_busy (the learner has a lesson then), tutoring.too_many_holds; 422 \\
 			tutoring.slot_not_offered (not a start the service's slots offer), tutoring.learner_not_eligible (the minors rule or the service's \\
 			age groups), tutoring.service_not_bookable; 429 tutoring.rate_limited. Then pay with POST /payments {payableType: TUTORING_BOOKING, \\
@@ -85,9 +110,9 @@ public class TutoringBookingController {
 
 	@PostMapping("/bookings/{bookingId}/cancel")
 	@Operation(operationId = "cancelTutoringBooking", summary = """
-			Cancel a paid lesson with a reason code (a full refund, returned by platform finance). The booking adult until \\
-			tutoring.cancel_free_hours before the start (409 tutoring.cancel_window_passed later); the tutor at any time (counted on the tutor). \\
-			409 tutoring.invalid_state for a lesson that is not paid or is over""")
+			The booking adult cancels a paid lesson until tutoring.cancel_free_hours before the start, with a family's reason code: a full \\
+			refund, returned by platform finance. 409 tutoring.cancel_window_passed later, tutoring.invalid_state for a lesson that is not paid \\
+			or is over; 400 tutoring.cancel_reason_invalid for a code that is not a family's""")
 	public FamilyBookingView cancel(@PathVariable UUID bookingId, @Valid @RequestBody CancelRequest request) {
 		return this.bookings.cancel(CurrentUser.require(), bookingId, request.reasonCode());
 	}
@@ -122,6 +147,14 @@ public class TutoringBookingController {
 	public CursorPage<TutorLessonView> lessons(@RequestParam(defaultValue = "UPCOMING") Scope scope, @RequestParam(required = false) String cursor,
 			@RequestParam(required = false) Integer limit) {
 		return this.bookings.tutorList(CurrentUser.require(), scope == Scope.UPCOMING, cursor, limit);
+	}
+
+	@PostMapping("/lessons/{bookingId}/cancel")
+	@Operation(operationId = "cancelTutoringLesson", summary = """
+			The tutor cancels a paid lesson, running or not, at any time, with a tutor's reason code: a full refund to the family, counted on \\
+			the tutor. Answers the tutor's view. 409 tutoring.invalid_state; 400 tutoring.cancel_reason_invalid""")
+	public TutorLessonView cancelLesson(@PathVariable UUID bookingId, @Valid @RequestBody CancelRequest request) {
+		return this.bookings.cancelAsTutor(CurrentUser.require(), bookingId, request.reasonCode());
 	}
 
 	@GetMapping("/lessons/{bookingId}")

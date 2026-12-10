@@ -1027,9 +1027,11 @@ tutoring,POST,/api/v1/platform/tutoring/refunds/{refundId}/record,moderation,POS
 tutoring,GET,/api/v1/tutoring/bookings,moderation,GET tutoring bookings,200,200,200,200,200,200,200,200,401,200,200,200,404,404,404,404,200,200,200,200,200,200,200,200,200,200,200,200,200,401
 tutoring,POST,/api/v1/tutoring/bookings,moderation,POST a tutoring booking (hold),403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,404,403,403,403,404,403,403,403,403,403,403,403,201,401
 tutoring,GET,/api/v1/tutoring/bookings/{bookingId},moderation,GET a tutoring booking,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,401
-tutoring,POST,/api/v1/tutoring/bookings/{bookingId}/cancel,moderation,POST cancel a tutoring booking,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,200,401
+tutoring,POST,/api/v1/tutoring/bookings/{bookingId}/cancel,moderation,POST cancel a tutoring booking,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,401
 tutoring,POST,/api/v1/tutoring/bookings/{bookingId}/dispute,moderation,POST dispute a tutoring booking,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,401
 tutoring,POST,/api/v1/tutoring/bookings/{bookingId}/join,moderation,POST join a tutoring booking,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,401
+tutoring,GET,/api/v1/tutoring/family-notice,moderation,GET the tutoring family notice,403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,200,403,403,403,200,403,403,403,403,403,403,403,200,401
+tutoring,POST,/api/v1/tutoring/family-notice/accept,moderation,POST accept the tutoring family notice,403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,200,403,403,403,200,403,403,403,403,403,403,403,200,401
 tutoring,GET,/api/v1/tutoring/learners,moderation,GET tutoring learners,403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,200,403,403,403,200,403,403,403,403,403,403,403,200,401
 tutoring,POST,/api/v1/tutoring/learners,moderation,POST a tutoring learner,403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,201,403,403,403,201,403,403,403,403,403,403,403,201,401
 tutoring,DELETE,/api/v1/tutoring/learners/{learnerId},moderation,DELETE a tutoring learner,403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,404,403,403,403,404,403,403,403,403,403,403,403,204,401
@@ -1037,6 +1039,7 @@ tutoring,GET,/api/v1/tutoring/learners/{learnerId},moderation,GET a tutoring lea
 tutoring,PATCH,/api/v1/tutoring/learners/{learnerId},moderation,PATCH a tutoring learner,403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,404,403,403,403,404,403,403,403,403,403,403,403,200,401
 tutoring,GET,/api/v1/tutoring/lessons,moderation,GET my tutoring lessons,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,404,401
 tutoring,GET,/api/v1/tutoring/lessons/{bookingId},moderation,GET one of my tutoring lessons,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,404,401
+tutoring,POST,/api/v1/tutoring/lessons/{bookingId}/cancel,moderation,POST cancel a tutoring lesson (the tutor),404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,404,401
 tutoring,GET,/api/v1/tutoring/wallet,moderation,GET my tutor wallet,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,404,401
 tutoring,GET,/api/v1/tutoring/wallet/entries,moderation,GET my tutor wallet entries,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,404,401
 tutors,GET,/api/v1/platform/tutors/ban-markers,moderation,GET the tutor ban markers of a case,200,403,403,403,403,403,403,403,401,403,403,403,403,403,403,403,403,403,403,403,403,403,403,403,200,403,200,403,403,401

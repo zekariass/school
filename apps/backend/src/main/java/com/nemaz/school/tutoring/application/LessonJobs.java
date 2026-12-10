@@ -30,7 +30,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  * {@code tutoring.settlement_wait_hours} (26) have passed since the end, or it has no room at all (nobody ever joined: no notice can
  * come). The wait exists because a provider notice we refused (a 5xx) is retried by the provider but one we answered is not, so the
  * session report is the last word on presence. <b>The tutor's presence decides</b>: present (whatever the learner did) is COMPLETED and
- * the tutor is paid; absent (whatever the learner did, both absent included) is REFUNDED to the family. Then the earnings of COMPLETED
+ * the tutor is paid; absent (whatever the learner did, both absent included) is REFUNDED to the family. Present means verified presence
+ * of at least {@code tutoring.min_tutor_presence_pct} (50) percent of the scheduled minutes; a tutor who could not join (the minors rule,
+ * a suspension) is absent. Due lessons are paged by keyset, so lessons still waiting never hold back those that are ready. Then the
+ * earnings of COMPLETED
  * lessons are released after {@code tutoring.earnings_hold_days} unless disputed (the ledger's unique key makes it once).</li>
  * <li>{@code tutoring.lesson-reminders} (every five minutes): a reminder 24 hours before (only when the lesson was booked earlier than
  * that) and 15 minutes before, to both sides, once each.</li>
@@ -111,14 +114,34 @@ public class LessonJobs {
 	public Integer settle() {
 		Instant now = this.clock.instant();
 		int settled = 0;
-		List<Booking> due = this.store.list("""
-				where b.status in ('CONFIRMED', 'IN_PROGRESS') and b.ends_at <= :due order by b.ends_at, b.id limit :n""",
-				Map.of("due", BookingStore.ts(now.minus(END_GRACE)), "n", BATCH));
 		int waitHours = this.settings.settlementWaitHours();
-		for (Booking b : due) {
-			if (settleOne(b.id(), waitHours)) {
-				settled++;
+		int minPct = this.settings.minTutorPresencePct();
+		// every due lesson, page by page (keyset on the end and the id): lessons still waiting for the reconciliation never hold back
+		// those that are ready
+		java.sql.Timestamp due = BookingStore.ts(now.minus(END_GRACE));
+		java.sql.Timestamp afterEnd = null;
+		UUID afterId = null;
+		while (true) {
+			java.util.Map<String, Object> params = new java.util.HashMap<>();
+			params.put("due", due);
+			params.put("n", BATCH);
+			params.put("aEnd", afterEnd);
+			params.put("aId", afterId);
+			List<Booking> page = this.store.list("""
+					where b.status in ('CONFIRMED', 'IN_PROGRESS') and b.ends_at <= :due
+					  and (cast(:aEnd as timestamptz) is null or (b.ends_at, b.id) > (cast(:aEnd as timestamptz), cast(:aId as uuid)))
+					order by b.ends_at, b.id limit :n""", params);
+			for (Booking b : page) {
+				if (settleOne(b.id(), waitHours, minPct)) {
+					settled++;
+				}
 			}
+			if (page.size() < BATCH) {
+				break;
+			}
+			Booking last = page.get(page.size() - 1);
+			afterEnd = BookingStore.ts(last.endsAt());
+			afterId = last.id();
 		}
 		int released = 0;
 		List<Booking> completed = this.store.list("""
@@ -136,8 +159,11 @@ public class LessonJobs {
 		return settled + released;
 	}
 
-	/** Decides one lesson from the classroom's presence; false when it is not due yet or was decided meanwhile. */
-	boolean settleOne(UUID bookingId, int waitHours) {
+	/**
+	 * Decides one lesson from the classroom's presence; false when it is not due yet or was decided meanwhile. The tutor counts as
+	 * present only with verified presence of at least {@code minPct} percent of the scheduled minutes.
+	 */
+	boolean settleOne(UUID bookingId, int waitHours, int minPct) {
 		// read the presence outside the money transaction (the classroom has its own reads)
 		Booking peek = this.store.find(bookingId, false).orElse(null);
 		if (peek == null || (peek.status() != BookingStatus.CONFIRMED && peek.status() != BookingStatus.IN_PROGRESS)) {
@@ -149,7 +175,8 @@ public class LessonJobs {
 		if (!seats.isEmpty() && !waited && !this.classroom.reconciled(LessonLifecycle.OWNER_TYPE, bookingId)) {
 			return false;
 		}
-		boolean tutorPresent = seats.stream().anyMatch((s) -> s.role() == SeatRole.HOST && s.present());
+		long hostSeconds = seats.stream().filter((s) -> s.role() == SeatRole.HOST && s.present()).mapToLong(SeatAttendance::seconds).sum();
+		boolean tutorPresent = LessonMoney.tutorTaught(hostSeconds, peek.durationMinutes(), minPct);
 		Boolean done = this.tx.execute((status) -> {
 			Booking b = this.store.find(bookingId, true).orElse(null);
 			if (b == null || (b.status() != BookingStatus.CONFIRMED && b.status() != BookingStatus.IN_PROGRESS)) {
@@ -199,17 +226,24 @@ public class LessonJobs {
 				order by b.starts_at, b.id limit :n""",
 				Map.of("soon", BookingStore.ts(now.plus(Duration.ofHours(1))), "day", BookingStore.ts(now.plus(Duration.ofHours(24))), "n", BATCH));
 		for (Booking b : day) {
-			Integer n = this.tx.execute((s) -> this.notices.reminder(b, "24H"));
-			sent += (n != null) ? n : 0;
+			sent += remindOne(b.id(), "24H", java.util.EnumSet.of(BookingStatus.CONFIRMED));
 		}
 		List<Booking> soon = this.store.list("""
 				where b.status in ('CONFIRMED', 'IN_PROGRESS') and b.starts_at > :now and b.starts_at <= :soon order by b.starts_at, b.id limit :n""",
 				Map.of("now", BookingStore.ts(now), "soon", BookingStore.ts(now.plus(Duration.ofMinutes(15))), "n", BATCH));
 		for (Booking b : soon) {
-			Integer n = this.tx.execute((s) -> this.notices.reminder(b, "15M"));
-			sent += (n != null) ? n : 0;
+			sent += remindOne(b.id(), "15M", java.util.EnumSet.of(BookingStatus.CONFIRMED, BookingStatus.IN_PROGRESS));
 		}
 		return sent;
+	}
+
+	/** One reminder, the booking re-read under its row lock: a lesson cancelled since it was listed gets none. */
+	private int remindOne(UUID bookingId, String kind, java.util.Set<BookingStatus> statuses) {
+		Integer n = this.tx.execute((s) -> this.store.find(bookingId, true)
+			.filter((b) -> statuses.contains(b.status()))
+			.map((b) -> this.notices.reminder(b, kind))
+			.orElse(0));
+		return (n != null) ? n : 0;
 	}
 
 }

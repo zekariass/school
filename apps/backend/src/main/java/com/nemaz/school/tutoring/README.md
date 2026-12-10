@@ -106,6 +106,18 @@ Rules every change must keep:
     `TutoringLessonGovernanceTest` (a learner's first name and a dispute note over logs, audit, events, notifications and the idempotency store).
 15. Jobs: `tutoring.hold-expiry` (every minute), `tutoring.lesson-settlement`, `tutoring.lesson-reminders` (every five minutes), `tutoring.retention` (daily); ShedLock,
     `Integer`. A new endpoint needs its case in `AuthorizationMatrixTest.lessonCases()`.
+16. **Since the review** (these refine the rules above; `docs/as-built/M46.md`, "Review fixes"):
+    - **The minors rule is re-checked whenever a lesson must still be able to happen** (`LessonBasis`: every join, whoever joins, the
+      classroom policy, a late payment): a learner under 18 needs the tutor's checks for minors and a service that still admits children.
+      A tutor who cannot join is settled as absent. **The tutor counts as present** only with verified presence of at least
+      `tutoring.min_tutor_presence_pct` (50) percent of the scheduled minutes. The settlement pages through every due lesson by keyset.
+    - **The family notice** `TUTORING_FAMILY_NOTICE` (the video provider) is accepted before a hold (409 `tutoring.family_notice_required` with
+      `familyNoticeVersionId`; `GET /tutoring/family-notice`, `POST /tutoring/family-notice/accept`).
+    - **The tutor cancels through `POST /tutoring/lessons/{id}/cancel`** (the tutor's view back); the booking's cancel is the family's. A tutor
+      never sees an unpaid hold. Reason codes are per role (`CancelReason.allowedFor`); the system's codes are nobody's.
+    - **Nobody decides about their own lesson** (operations' cancel, refund and dispute decision: 409 `tutoring.own_lesson`; finance:
+      `tutoring.refund_own`). A narrowed guardian link cancels the learner's lessons to come and keeps the row. A late payment for a start the
+      service no longer offers is refunded. An erasure cancels quietly and its event (`TutoringLessonsErased`, ids) tells the remaining person.
 
 ## Not here
 

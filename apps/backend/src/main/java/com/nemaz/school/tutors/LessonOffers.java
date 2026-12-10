@@ -37,4 +37,10 @@ public interface LessonOffers {
 	 */
 	boolean offersStart(UUID tutorId, UUID serviceId, int durationMinutes, Instant startsAt);
 
+	/**
+	 * Whether the service (whatever its status: a paused service keeps its lessons) admits a learner under 18 now: its age groups are
+	 * not limited to ADULT. False for an unknown or deleted service.
+	 */
+	boolean openToChildren(UUID serviceId);
+
 }

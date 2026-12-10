@@ -35,11 +35,26 @@ public final class BookingModels {
 
 	}
 
-	@Schema(name = "TutoringCancelReason", description = "Why a lesson was cancelled (a closed list; no text)")
+	@Schema(name = "TutoringCancelReason", description = """
+			Why a lesson was cancelled (a closed list; no text). A family may give SCHEDULE_CHANGE, NO_LONGER_NEEDED, LEARNER_UNWELL, \\
+			TECHNICAL_PROBLEM, OTHER; a tutor TUTOR_UNAVAILABLE, TECHNICAL_PROBLEM, OTHER; platform operations SAFETY, TUTOR_SUSPENDED, \\
+			PLATFORM_ERROR, TECHNICAL_PROBLEM, OTHER. LEARNER_LINK_ENDED and ACCOUNT_ERASED are the platform's own (never given by a person)""")
 	public enum CancelReason {
 
-		SCHEDULE_CHANGE, NO_LONGER_NEEDED, TUTOR_UNAVAILABLE, LEARNER_UNWELL, TECHNICAL_PROBLEM, TUTOR_SUSPENDED, SAFETY, LEARNER_LINK_ENDED,
-		ACCOUNT_ERASED, PLATFORM_ERROR, OTHER
+		SCHEDULE_CHANGE("FAMILY"), NO_LONGER_NEEDED("FAMILY"), LEARNER_UNWELL("FAMILY"), TUTOR_UNAVAILABLE("TUTOR"),
+		TECHNICAL_PROBLEM("FAMILY", "TUTOR", "PLATFORM"), OTHER("FAMILY", "TUTOR", "PLATFORM"), SAFETY("PLATFORM"), TUTOR_SUSPENDED("PLATFORM"),
+		PLATFORM_ERROR("PLATFORM"), LEARNER_LINK_ENDED(), ACCOUNT_ERASED();
+
+		private final java.util.Set<String> roles;
+
+		CancelReason(String... roles) {
+			this.roles = java.util.Set.of(roles);
+		}
+
+		/** Whether a person of the role (FAMILY, TUTOR, PLATFORM) may give this reason; the system-only codes are nobody's. */
+		public boolean allowedFor(String role) {
+			return this.roles.contains(role);
+		}
 
 	}
 
@@ -130,6 +145,16 @@ public final class BookingModels {
 	@Schema(name = "TutoringRefundRecordRequest", description = "The reference of the return made outside the system (bank or wallet transfer), 1 to 100 characters")
 	public record RefundRecordRequest(@NotNull(message = "validation.required") @Size(min = 1, max = 100, message = "validation.tooLong")
 			@jakarta.validation.constraints.Pattern(regexp = "^[A-Za-z0-9 ._/#:-]{1,100}$", message = "validation.invalid") String returnReference) {
+	}
+
+	@Schema(name = "TutoringFamilyNoticeAcceptRequest", description = "The version of the family notice the adult read (it must be the current one)")
+	public record FamilyNoticeAcceptRequest(@NotNull(message = "validation.required") UUID versionId) {
+	}
+
+	@Schema(name = "TutoringFamilyNotice", description = """
+			The notice an adult accepts before an online lesson is held (the lesson's audio and video pass through a third-party provider): \\
+			the current version of the country in the reader's language, and whether the adult accepted a version still in force""")
+	public record FamilyNoticeView(UUID versionId, String versionLabel, String languageCode, String title, String content, boolean accepted) {
 	}
 
 	// --- views -------------------------------------------------------------------------------------

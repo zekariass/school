@@ -19,6 +19,7 @@ import com.nemaz.school.governance.PersonalDataHook;
 import com.nemaz.school.governance.RetainedReason;
 import com.nemaz.school.tutoring.application.BookingModels.CancelReason;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -45,10 +46,13 @@ class TutoringDataSubject implements PersonalDataHook {
 
 	private final Clock clock;
 
-	TutoringDataSubject(JdbcClient jdbc, LessonCancellations cancellations, Clock clock) {
+	private final ApplicationEventPublisher events;
+
+	TutoringDataSubject(JdbcClient jdbc, LessonCancellations cancellations, Clock clock, ApplicationEventPublisher events) {
 		this.jdbc = jdbc;
 		this.cancellations = cancellations;
 		this.clock = clock;
+		this.events = events;
 	}
 
 	@Override
@@ -165,9 +169,15 @@ class TutoringDataSubject implements PersonalDataHook {
 		UUID id = context.subjectUserId();
 		// 1. lessons that cannot happen any more: the person booked them, teaches them, or their learner (or the person as a linked child) goes
 		List<UUID> learners = this.jdbc.sql("select id from tutoring_learners where owner_user_id = :id or student_id = :id").param("id", id).query(UUID.class).list();
-		int cancelled = this.cancellations.forBookingAdult(id, CancelReason.ACCOUNT_ERASED, false);
-		cancelled += this.cancellations.forTutor(id, CancelReason.ACCOUNT_ERASED, false);
-		cancelled += this.cancellations.forLearners(learners, CancelReason.ACCOUNT_ERASED, false);
+		// quietly: a hook sends no notification; the event (ids only) lets this module's listener tell the remaining person after the commit
+		java.util.Set<UUID> cancelledIds = new java.util.LinkedHashSet<>();
+		cancelledIds.addAll(this.cancellations.forBookingAdult(id, CancelReason.ACCOUNT_ERASED, false));
+		cancelledIds.addAll(this.cancellations.forTutor(id, CancelReason.ACCOUNT_ERASED, false));
+		cancelledIds.addAll(this.cancellations.forLearners(learners, CancelReason.ACCOUNT_ERASED, false));
+		int cancelled = cancelledIds.size();
+		if (!cancelledIds.isEmpty()) {
+			this.events.publishEvent(new LessonCancellations.TutoringLessonsErased(List.copyOf(cancelledIds), id));
+		}
 		// 2. the person's own words and links
 		int notes = this.jdbc.sql("""
 				update tutoring_disputes set note = null, note_erased_at = coalesce(note_erased_at, :now), opened_by = null where opened_by = :id""")

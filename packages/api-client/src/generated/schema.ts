@@ -13155,7 +13155,8 @@ export interface paths {
         put?: never;
         /**
          * Hold a lesson for one of the caller's learners while they pay (tutoring.hold_minutes). Verified adults only (403 tutoring.not_available, \
-         *     tutoring.disabled); 404 tutoring.learner_not_found / tutor.service_not_found; 409 tutoring.payments_disabled, tutoring.slot_taken (the \
+         *     tutoring.disabled); 409 tutoring.family_notice_required (with familyNoticeVersionId: accept it with POST \
+         *     /tutoring/family-notice/accept first); 404 tutoring.learner_not_found / tutor.service_not_found; 409 tutoring.payments_disabled, tutoring.slot_taken (the \
          *     tutor's time is held or booked), tutoring.learner_busy (the learner has a lesson then), tutoring.too_many_holds; 422 \
          *     tutoring.slot_not_offered (not a start the service's slots offer), tutoring.learner_not_eligible (the minors rule or the service's \
          *     age groups), tutoring.service_not_bookable; 429 tutoring.rate_limited. Then pay with POST /payments {payableType: TUTORING_BOOKING, \
@@ -13195,9 +13196,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Cancel a paid lesson with a reason code (a full refund, returned by platform finance). The booking adult until \
-         *     tutoring.cancel_free_hours before the start (409 tutoring.cancel_window_passed later); the tutor at any time (counted on the tutor). \
-         *     409 tutoring.invalid_state for a lesson that is not paid or is over
+         * The booking adult cancels a paid lesson until tutoring.cancel_free_hours before the start, with a family's reason code: a full \
+         *     refund, returned by platform finance. 409 tutoring.cancel_window_passed later, tutoring.invalid_state for a lesson that is not paid \
+         *     or is over; 400 tutoring.cancel_reason_invalid for a code that is not a family's
          */
         post: operations["cancelTutoringBooking"];
         delete?: never;
@@ -13243,6 +13244,40 @@ export interface paths {
          *     answered with Cache-Control: no-store, never stored. Not idempotent
          */
         post: operations["joinTutoringBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/family-notice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The notice a booking adult accepts before an online lesson is held (the lesson's audio and video pass through a third-party provider): the current version of the caller's country in their language, and whether they accepted a version in force. 404 tutoring.family_notice_missing when the country has none */
+        get: operations["getTutoringFamilyNotice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/family-notice/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept the current version of the family notice (409 consent.version_outdated for any other version). Idempotent per version */
+        post: operations["acceptTutoringFamilyNotice"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13324,6 +13359,26 @@ export interface paths {
         get: operations["getTutoringLesson"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/lessons/{bookingId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The tutor cancels a paid lesson, running or not, at any time, with a tutor's reason code: a full refund to the family, counted on \
+         *     the tutor. Answers the tutor's view. 409 tutoring.invalid_state; 400 tutoring.cancel_reason_invalid
+         */
+        post: operations["cancelTutoringLesson"];
         delete?: never;
         options?: never;
         head?: never;
@@ -26973,10 +27028,12 @@ export interface components {
         /** @description A reason code; no text */
         TutoringCancelRequest: {
             /**
-             * @description Why a lesson was cancelled (a closed list; no text)
+             * @description Why a lesson was cancelled (a closed list; no text). A family may give SCHEDULE_CHANGE, NO_LONGER_NEEDED, LEARNER_UNWELL, \
+             *     TECHNICAL_PROBLEM, OTHER; a tutor TUTOR_UNAVAILABLE, TECHNICAL_PROBLEM, OTHER; platform operations SAFETY, TUTOR_SUSPENDED, \
+             *     PLATFORM_ERROR, TECHNICAL_PROBLEM, OTHER. LEARNER_LINK_ENDED and ACCOUNT_ERASED are the platform's own (never given by a person)
              * @enum {string}
              */
-            reasonCode: "SCHEDULE_CHANGE" | "NO_LONGER_NEEDED" | "TUTOR_UNAVAILABLE" | "LEARNER_UNWELL" | "TECHNICAL_PROBLEM" | "TUTOR_SUSPENDED" | "SAFETY" | "LEARNER_LINK_ENDED" | "ACCOUNT_ERASED" | "PLATFORM_ERROR" | "OTHER";
+            reasonCode: "SCHEDULE_CHANGE" | "NO_LONGER_NEEDED" | "LEARNER_UNWELL" | "TUTOR_UNAVAILABLE" | "TECHNICAL_PROBLEM" | "OTHER" | "SAFETY" | "TUTOR_SUSPENDED" | "PLATFORM_ERROR" | "LEARNER_LINK_ENDED" | "ACCOUNT_ERASED";
         };
         /** @description Who cancelled (FAMILY, TUTOR, PLATFORM), why and when */
         TutoringCancellationView: {
@@ -27018,6 +27075,24 @@ export interface components {
              */
             reasonCode?: "TUTOR_ABSENT" | "LESSON_CUT_SHORT" | "TECHNICAL_PROBLEM" | "NOT_AS_DESCRIBED" | "CONDUCT" | "OTHER";
             status?: string;
+        };
+        /**
+         * @description The notice an adult accepts before an online lesson is held (the lesson's audio and video pass through a third-party provider): \
+         *     the current version of the country in the reader's language, and whether the adult accepted a version still in force
+         */
+        TutoringFamilyNotice: {
+            accepted?: boolean;
+            content?: string;
+            languageCode?: string;
+            title?: string;
+            /** Format: uuid */
+            versionId?: string;
+            versionLabel?: string;
+        };
+        /** @description The version of the family notice the adult read (it must be the current one) */
+        TutoringFamilyNoticeAcceptRequest: {
+            /** Format: uuid */
+            versionId: string;
         };
         /** @description observe=true: the booking adult watches as an observer instead of taking the learner's seat */
         TutoringJoinRequest: {
@@ -60625,6 +60700,68 @@ export interface operations {
             };
         };
     };
+    getTutoringFamilyNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringFamilyNotice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    acceptTutoringFamilyNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringFamilyNoticeAcceptRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringFamilyNotice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listTutoringLearners: {
         parameters: {
             query?: never;
@@ -60825,6 +60962,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringLesson"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelTutoringLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringCancelRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
