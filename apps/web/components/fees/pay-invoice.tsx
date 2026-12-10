@@ -42,7 +42,7 @@ export function PayInvoice({ invoice }: { invoice: GuardianInvoiceDetail }) {
   const remembered = parseRemembered(useSyncExternalStore(subscribeNever, readRememberedRaw, () => null));
   const open = invoiceTakesPayment(invoice.status) && invoice.balanceMinor > 0;
   if (!open) return null;
-  const startedHere = remembered?.invoiceId === invoice.id;
+  const startedHere = remembered?.kind === "fees" && remembered.invoiceId === invoice.id;
   if (!invoice.canPay && !startedHere) return null;
   // One instalment at a time is offered only where there is a choice to make.
   const instalments = invoice.installments.length > 1 ? invoice.installments.filter((i) => i.paidMinor < i.amountMinor) : [];

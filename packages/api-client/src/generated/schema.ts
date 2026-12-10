@@ -1730,7 +1730,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The platform's invoices, newest first (keyset), optionally of one status (ISSUED, PAID, OVERDUE, VOID) or subscriber type (TUTOR). Ids, amounts, dates and codes only: no name. 400 invalid_cursor. platform.billing.manage */
+        /** The platform's invoices, newest first (keyset), optionally of one status (ISSUED, PAID, OVERDUE, VOID), subscriber type (TUTOR), country or subscriber (the tutor's id). Ids, amounts, dates and codes only: no name. 400 invalid_cursor. platform.billing.manage */
         get: operations["listPlatformInvoices"];
         put?: never;
         post?: never;
@@ -29828,6 +29828,8 @@ export interface operations {
             query?: {
                 status?: string;
                 subscriberType?: string;
+                countryCode?: string;
+                subscriberId?: string;
                 cursor?: string;
                 limit?: number;
             };
