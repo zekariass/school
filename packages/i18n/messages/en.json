@@ -16784,7 +16784,9 @@
         "priceInvalid": "Enter an amount, for example 250.",
         "priceOrder": "The lowest price is above the highest price.",
         "timeBoth": "Choose both times, or neither.",
-        "timeOrder": "The end time must be after the start time."
+        "timeOrder": "The end time must be after the start time.",
+        "rateInvalid": "Enter an amount, for example 250.",
+        "rateOrder": "The lowest rate is above the highest rate."
       },
       "toggle": "Filters",
       "delivery": "How lessons happen",
@@ -16813,7 +16815,11 @@
       "when": "Day and time",
       "timeFrom": "From",
       "timeTo": "Until",
-      "whenHint": "Times are the tutor's own time."
+      "whenHint": "Times are the tutor's own time.",
+      "mode": "How lessons happen",
+      "minRate": "Lowest rate ({currency})",
+      "maxRate": "Highest rate ({currency})",
+      "rateUnit": "Rate is per"
     },
     "area": {
       "area": "Area",
