@@ -16,6 +16,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DirectoryEntryCard } from "@/components/tutor-directory/entry-card";
+import { InquiriesEntryCard } from "@/components/tutor-inquiries/entry-card";
 import { TutorEntryCard } from "@/components/tutors/tutor-entry-card";
 import { Link } from "@/i18n/navigation";
 import { getBrowserApi } from "@/lib/api-client";
@@ -114,6 +115,7 @@ export function AccountView({ initial }: { initial: Me }) {
       </Card>
 
       <DirectoryEntryCard />
+      <InquiriesEntryCard />
 
       <TutorEntryCard />
 

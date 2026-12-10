@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ErrorNotice, EmptyNotice, LoadingRows } from "@/components/console/states";
 import { NothingHere } from "@/components/moderation/nothing-here";
 import { PageHeader } from "@/components/school/page-header";
+import { InquiriesLink } from "@/components/tutor-inquiries/entry-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { errorMessage } from "@/lib/console/errors";
 import { TUTOR_GC_MS, fetchCapabilities, fetchProfile, tk } from "@/lib/tutors/queries";
@@ -62,7 +63,12 @@ function ProfileArea({ userId }: { userId: string }) {
         icon={GraduationCapIcon}
         title={t("title")}
         description={t("subtitle")}
-        actions={<ToneBadge tone={verificationTone(data.verificationStatus)}>{t(`status.verification.${data.verificationStatus ?? "UNVERIFIED"}`)}</ToneBadge>}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <InquiriesLink />
+            <ToneBadge tone={verificationTone(data.verificationStatus)}>{t(`status.verification.${data.verificationStatus ?? "UNVERIFIED"}`)}</ToneBadge>
+          </div>
+        }
       />
       {data.returnedToReview ? (
         <p role="status" className="rounded-xl border border-warning/50 bg-warning/10 p-3 text-sm font-medium" data-testid="tutor-returned">

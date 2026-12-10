@@ -97,7 +97,7 @@ export function ReportFields({
 }
 
 /** The thank-you. It says only that the report arrived: never what happens next, to whom, or when. */
-export function ReportSent({ emergency, onClose }: { emergency?: React.ReactNode; onClose: () => void }) {
+export function ReportSent({ emergency, onClose, platform = false }: { emergency?: React.ReactNode; onClose: () => void; platform?: boolean }) {
   const t = useTranslations("moderation.report");
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -107,7 +107,7 @@ export function ReportSent({ emergency, onClose }: { emergency?: React.ReactNode
             <CheckCircle2Icon className="size-5 text-primary" aria-hidden />
             {t("sentTitle")}
           </DialogTitle>
-          <DialogDescription data-testid="report-sent">{t("sentBody")}</DialogDescription>
+          <DialogDescription data-testid="report-sent">{t(platform ? "sentBodyPlatform" : "sentBody")}</DialogDescription>
         </DialogHeader>
         {emergency}
         <p className="text-sm">
@@ -146,7 +146,16 @@ export function useEmergency(wanted: boolean): React.ReactNode {
  * "Report" on a post, comment, story, message or person: a reason, optional details, then the generic thank-you.
  * The draft lives in this component's memory only. The same `Idempotency-Key` is kept while the submit is retried.
  */
-export function ReportDialog({ target, onClose }: { target: ReportTargetRef; onClose: () => void }) {
+export function ReportDialog({
+  target,
+  onClose,
+  platform = false,
+}: {
+  target: ReportTargetRef;
+  onClose: () => void;
+  /** The report goes to the platform's reviewers, not to a school (a tutor and a tutor conversation have no school). */
+  platform?: boolean;
+}) {
   const t = useTranslations("moderation.report");
   const [draft, setDraft] = useState<ReportDraft>({ reason: null, details: "" });
   const [problem, setProblem] = useState<"reasonMissing" | "detailsLong" | null>(null);
@@ -167,7 +176,7 @@ export function ReportDialog({ target, onClose }: { target: ReportTargetRef; onC
     gcTime: 0,
   });
 
-  if (sent) return <ReportSent emergency={emergency} onClose={onClose} />;
+  if (sent) return <ReportSent emergency={emergency} onClose={onClose} platform={platform || target.type === "TUTOR_PROFILE"} />;
 
   return (
     <FormDialog
