@@ -186,7 +186,8 @@ class SmsAdminApiTest extends AuthTestSupport {
 		assertThat(answer).doesNotContain("School test message").contains("****");
 		assertThat(this.server.received().get(0).body()).contains("School test message");
 		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action = 'sms.test_send'", Integer.class)).isEqualTo(1);
-		assertThat(this.jdbc.queryForObject("select purpose from sms_delivery_attempts", String.class)).isEqualTo("TEST");
+		// other classes' late announcement sends may add ledger rows: look only at this test message
+		assertThat(this.jdbc.queryForObject("select count(*) from sms_delivery_attempts where purpose = 'TEST' and event_type = 'SEND'", Integer.class)).isEqualTo(1);
 		this.mvc.perform(post(BASE + "/test-send").with(admin().bearer())).andExpect(status().isOk());
 		this.mvc.perform(post(BASE + "/test-send").with(admin().bearer())).andExpect(status().isOk());
 		this.mvc.perform(post(BASE + "/test-send").with(admin().bearer())).andExpect(status().isTooManyRequests());
