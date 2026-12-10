@@ -20,6 +20,7 @@ import com.nemaz.school.common.security.Permissions;
 import com.nemaz.school.common.text.PlainText;
 import com.nemaz.school.identity.AccountLocks;
 import com.nemaz.school.moderation.CaseDecided;
+import com.nemaz.school.moderation.CaseSuspensionLifted;
 import com.nemaz.school.moderation.ModerationTarget;
 import com.nemaz.school.moderation.ReasonCodes;
 import com.nemaz.school.moderation.ReviewContent;
@@ -462,6 +463,7 @@ public class CaseService {
 		}
 		record(caseId, user.userId(), action, level, reason);
 		touch(caseId);
+		this.events.publishEvent(new CaseSuspensionLifted(caseId, row.schoolId(), row.targetType(), row.targetId(), level));
 		this.audit.record(AuditEntry.of("moderation.case.lift_suspension", AuditOutcome.SUCCESS)
 			.target("moderation_case", caseId)
 			.school(row.schoolId())

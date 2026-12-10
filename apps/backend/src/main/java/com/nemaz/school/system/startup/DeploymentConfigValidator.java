@@ -153,6 +153,8 @@ public final class DeploymentConfigValidator {
 				attendanceSecrets();
 				// t1 report cards (M41)
 				documentSecrets();
+				// t4 tutors (M27a)
+				tutorBanMarkerKeys();
 				providers();
 				invitations();
 				storage();
@@ -458,6 +460,38 @@ public final class DeploymentConfigValidator {
 		String base = text("school.documents.verify-base-url");
 		if (base == null || !base.startsWith("https://") || hasLoopbackHost(List.of(nullToEmpty(hostOf(base))))) {
 			problem("SCHOOL_DOCUMENTS_VERIFY_BASE_URL", "must be the public https:// address of the web application");
+		}
+	}
+
+	// t4 tutors (M27a)
+	/** The development and test keys of the tutor ban markers (they are in the repository): never deployed. */
+	private static final Set<String> KNOWN_TUTOR_BAN_KEYS = Set.of("9iTsYeIHtVb1T1yQe2nX7kFq3m4xPzRw8cLdA5uJb0s=",
+			"Qm9uZGVkLXR1dG9yLWJhbi1tYXJrZXItdGVzdC1rZXk=", "dHV0b3ItYmFuLW1hcmtlci1vbGQtdGVzdC1rZXktMDA=");
+
+	/**
+	 * The keys of the tutor ban markers (M27a). The directory ships switched off, so none is required (without one no tutor profile can
+	 * be created); a configured key must be random, 32 bytes and not one from the repository, and the active one among them.
+	 */
+	private void tutorBanMarkerKeys() {
+		String active = text("school.tutors.ban-markers.active-key-id");
+		Map<String, String> keys = keyMap("school.tutors.ban-markers.keys");
+		if (active == null && keys.isEmpty()) {
+			return;
+		}
+		if (active == null || !keys.containsKey(active)) {
+			problem("SCHOOL_TUTORS_BAN_MARKERS_ACTIVE_KEY_ID", "must name one of the configured SCHOOL_TUTORS_BAN_MARKERS_KEYS_*");
+		}
+		for (Map.Entry<String, String> entry : keys.entrySet()) {
+			String name = "SCHOOL_TUTORS_BAN_MARKERS_KEYS_" + entry.getKey().toUpperCase(Locale.ROOT);
+			if (!SAFEGUARDING_KEY_ID.matcher(entry.getKey()).matches()) {
+				problem("SCHOOL_TUTORS_BAN_MARKERS_KEYS", "has a key id that is not valid (letters, digits, _ and -)");
+			}
+			else if (KNOWN_TUTOR_BAN_KEYS.contains(entry.getValue())) {
+				problem(name, "is a development or test key that ships in the repository; generate a random one");
+			}
+			else {
+				randomKey(name, entry.getValue());
+			}
 		}
 	}
 

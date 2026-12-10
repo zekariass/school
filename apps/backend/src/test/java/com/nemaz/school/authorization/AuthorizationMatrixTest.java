@@ -3464,6 +3464,17 @@ class AuthorizationMatrixTest {
 				(f) -> "/api/v1/platform/tutor-inquiries/conversations/" + m27ReportedConversation() + "/case-read",
 				(f) -> Map.of("caseId", this.m27Case, "reason", "A matrix read of a reported conversation"),
 				m13(200, "PLATFORM_ADMIN", "PLATFORM_MODERATOR", "PLATFORM_LEAD"), 403));
+		// the ban markers of a case: platform moderators only (kinds and dates, never a value), clearing one with a reason
+		Map<String, Integer> platformModerators = m13(200, "PLATFORM_ADMIN", "PLATFORM_MODERATOR", "PLATFORM_LEAD");
+		cases.add(new M13Case("GET the tutor ban markers of a case", HttpMethod.GET, (f) -> "/api/v1/platform/tutors/ban-markers?caseId=" + Ids.newId(), null,
+				platformModerators, 403));
+		cases.add(new M13Case("POST clear a tutor ban marker", HttpMethod.POST, (f) -> {
+			UUID id = Ids.newId();
+			this.jdbc.update("insert into tutor_ban_markers (id, kind, key_id, marker_hash, case_id) values (?, 'PHONE', 't1', ?, ?)", id,
+					String.format("%064x", new java.math.BigInteger(1, java.nio.ByteBuffer.allocate(16).putLong(id.getMostSignificantBits())
+						.putLong(id.getLeastSignificantBits()).array())), Ids.newId());
+			return "/api/v1/platform/tutors/ban-markers/" + id + "/clear";
+		}, (f) -> Map.of("reason", "A matrix check of the clear path"), m13(204, "PLATFORM_ADMIN", "PLATFORM_MODERATOR", "PLATFORM_LEAD"), 403));
 		// the tutor terms: the tutor's own, everybody else has no profile (404)
 		cases.add(new M13Case("GET my tutor terms", HttpMethod.GET, (f) -> {
 			m25Reset("fresh");

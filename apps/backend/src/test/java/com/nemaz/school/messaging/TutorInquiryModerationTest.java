@@ -203,7 +203,8 @@ class TutorInquiryModerationTest extends TutorInquiryTestSupport {
 		inquire(family, tutor, "Hello");
 		UUID caseId = report(family, "TUTOR_PROFILE", tutor.userId(), 201);
 		decide(this.personas.platformModerator("r14-ban-moderator"), caseId, "REMOVE");
-		assertThat(this.jdbc.queryForObject("select count(*) from tutor_ban_markers where case_id = ?", Integer.class, caseId)).isEqualTo(2);
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_ban_markers where case_id = ? and key_id = 't1'", Integer.class, caseId))
+			.isEqualTo(2);
 		// keyed hashes only: never the value
 		assertThat(this.jdbc.queryForObject("select count(*) from tutor_ban_markers where marker_hash = ?", Integer.class, checksum)).isZero();
 		// the old account is erased (the phone is free again) and somebody comes back with it: refused like any ineligible account
@@ -265,6 +266,41 @@ class TutorInquiryModerationTest extends TutorInquiryTestSupport {
 		// a moderator who is no safeguarding lead does not
 		assertThat(statusOf(HttpMethod.POST, caseRead, this.personas.platformModerator("r14-esc-moderator"),
 				body("caseId", caseId, "reason", "Reading an escalated case here"))).isEqualTo(404);
+	}
+
+	@Test
+	void liftingASuspensionForgetsTheMarkersAndModeratorsManageThem() throws Exception {
+		Persona tutor = listedTutor("r14-lift-tutor");
+		Persona family = adult("r14-lift-family");
+		inquire(family, tutor, "Hello");
+		UUID caseId = report(family, "TUTOR_PROFILE", tutor.userId(), 201);
+		Persona admin = this.personas.platformAdmin();
+		// the account lock of the case suspends the listing and stores the markers
+		call(HttpMethod.POST, "/api/v1/moderation/cases/" + caseId + "/decision", admin,
+				body("decision", "SUSPEND_USER", "reason", "Confirmed after reading the reports", "level", "PLATFORM"), 200);
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(this.jdbc.queryForObject(
+				"select listing_status from tutor_profiles where user_id = ?", String.class, tutor.userId())).isEqualTo("SUSPENDED"));
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_ban_markers where case_id = ?", Integer.class, caseId)).isEqualTo(1);
+		// a platform moderator sees the markers of the case (kinds only) and may clear one with a reason
+		Persona moderator = this.personas.platformModerator("r14-lift-moderator");
+		JsonNode markers = call(HttpMethod.GET, "/api/v1/platform/tutors/ban-markers?caseId=" + caseId, moderator, null, 200);
+		assertThat(markers.get(0).get("kind").asString()).isEqualTo("PHONE");
+		assertThat(markers.toString()).doesNotContain("marker_hash").doesNotContain("markerHash");
+		assertThat(statusOf(HttpMethod.GET, "/api/v1/platform/tutors/ban-markers?caseId=" + caseId, family, null)).isEqualTo(403);
+		String marker = markers.get(0).get("id").asString();
+		assertThat(code(call(HttpMethod.POST, "/api/v1/platform/tutors/ban-markers/" + marker + "/clear", moderator, body("reason", "short"), 400)))
+			.isEqualTo("tutor.reason_required");
+		call(HttpMethod.POST, "/api/v1/platform/tutors/ban-markers/" + marker + "/clear", moderator, body("reason", "Identity confirmed to be a different person"),
+				204);
+		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action = 'tutor.ban_marker.clear' and target_id = ?::uuid", Integer.class,
+				marker)).isEqualTo(1);
+		// a new marker for the same case, then the lock is lifted: the listing returns and the case's markers go
+		this.jdbc.update("insert into tutor_ban_markers (kind, key_id, marker_hash, case_id) values ('PHONE', 't1', ?, ?)", "cd".repeat(32), caseId);
+		call(HttpMethod.POST, "/api/v1/moderation/cases/" + caseId + "/lift-suspension", admin, body("reason", "The suspension was lifted after review"), 200);
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> {
+			assertThat(this.jdbc.queryForObject("select count(*) from tutor_ban_markers where case_id = ?", Integer.class, caseId)).isZero();
+			assertThat(this.jdbc.queryForObject("select listing_status from tutor_profiles where user_id = ?", String.class, tutor.userId())).isEqualTo("LISTED");
+		});
 	}
 
 }

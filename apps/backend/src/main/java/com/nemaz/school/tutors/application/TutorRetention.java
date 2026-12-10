@@ -51,14 +51,17 @@ public class TutorRetention implements RetentionPurge {
 
 	private final Clock clock;
 
-	/** M27a: the ban markers of tutors removed by a confirmed moderation case (keyed hashes only). */
-	static final String BAN_CATEGORY = "TUTOR_BAN_MARKERS";
+	/** M27a: how long the ban markers of tutors removed by a confirmed moderation case are kept (a platform setting). */
+	static final String BAN_RETENTION_SETTING = "tutor_listing.ban_marker_retention_days";
 
 	private final TutorBanMarkers bans;
 
+	private final com.nemaz.school.tenancy.SettingsService settings;
+
 	TutorRetention(JdbcClient jdbc, RetentionPolicies policies, LegalHolds holds, MediaService media, TransactionTemplate tx, Clock clock,
-			TutorBanMarkers bans) {
+			TutorBanMarkers bans, com.nemaz.school.tenancy.SettingsService settings) {
 		this.bans = bans;
+		this.settings = settings;
 		this.jdbc = jdbc;
 		this.policies = policies;
 		this.holds = holds;
@@ -74,7 +77,7 @@ public class TutorRetention implements RetentionPurge {
 
 	@Override
 	public Map<String, RetentionAction> categories() {
-		return Map.of(CATEGORY, RetentionAction.DELETE, BAN_CATEGORY, RetentionAction.DELETE);
+		return Map.of(CATEGORY, RetentionAction.DELETE);
 	}
 
 	@Scheduled(cron = "0 15 5 * * *", zone = "UTC")
@@ -89,7 +92,9 @@ public class TutorRetention implements RetentionPurge {
 			return 0;
 		}
 		Instant now = this.clock.instant();
-		int markers = this.policies.rule(BAN_CATEGORY, null).map((r) -> this.tx.execute((status) -> this.bans.purgeBefore(r.cutoff(now)))).orElse(0);
+		int days = this.settings.getInt(BAN_RETENTION_SETTING, com.nemaz.school.tenancy.SettingScope.platform()).orElse(3650);
+		Integer purged = this.tx.execute((status) -> this.bans.purgeBefore(now.minus(java.time.Duration.ofDays(Math.max(365, days)))));
+		int markers = (purged != null) ? purged : 0;
 		if (markers > 0) {
 			log.info("Retention: {} tutor ban marker(s) removed", markers);
 		}
