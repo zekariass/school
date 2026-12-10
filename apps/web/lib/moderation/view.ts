@@ -2,7 +2,7 @@ import type { ReasonCode } from "./types";
 import { REPORT_REASONS } from "./types";
 
 /** Role labels a case carries instead of names. The API sends a code (`STUDENT`), or a phrase ("a student") in old answers. */
-export const ROLE_KEYS = ["STUDENT", "TEACHER", "STAFF", "GUARDIAN", "OTHER"] as const;
+export const ROLE_KEYS = ["STUDENT", "TEACHER", "STAFF", "GUARDIAN", "TUTOR", "OTHER"] as const;
 export type RoleKey = (typeof ROLE_KEYS)[number];
 
 /** Maps what the API sent to a role key; anything unknown is OTHER ("a person"): never a guess about who it was. */
@@ -12,7 +12,7 @@ export function roleKey(role: string | null | undefined): RoleKey {
 }
 
 /** The kinds of content a reviewed item can be. */
-export const ITEM_TYPE_KEYS = ["POST", "COMMENT", "STORY", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "LIBRARY_RESOURCE"] as const;
+export const ITEM_TYPE_KEYS = ["POST", "COMMENT", "STORY", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "LIBRARY_RESOURCE", "TUTOR_PROFILE"] as const;
 export type ItemTypeKey = (typeof ITEM_TYPE_KEYS)[number];
 
 export function itemTypeKey(type: string | null | undefined): ItemTypeKey {

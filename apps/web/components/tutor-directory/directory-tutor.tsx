@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ErrorNotice, LoadingRows } from "@/components/console/states";
 import { NothingHere } from "@/components/moderation/nothing-here";
 import { useProblemText } from "@/components/tutors/shared";
+import { ProfileActions } from "@/components/tutor-inquiries/contact-tutor";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { ApiRequestError } from "@/lib/api-error";
@@ -37,7 +38,14 @@ function Profile({ tutorId }: { tutorId: string }) {
         </Button>
       </div>
       {profile.isError ? <ErrorNotice message={problemText(profile.error, t("loadFailed"))} onRetry={() => void profile.refetch()} /> : null}
-      {profile.data ? <ProfileView profile={profile.data} /> : profile.isError ? null : <LoadingRows rows={4} />}
+      {profile.data ? (
+        <>
+          <ProfileView profile={profile.data} />
+          <ProfileActions tutorId={tutorId} profile={profile.data} />
+        </>
+      ) : profile.isError ? null : (
+        <LoadingRows rows={4} />
+      )}
     </div>
   );
 }

@@ -71,9 +71,10 @@ describe("the listing subscription screens", () => {
     }
   });
 
-  it("keep the marked extension point for the tutor terms around the buttons", () => {
-    expect(readFileSync(join(WEB, "components", "tutors", "terms-gate.tsx"), "utf8")).toMatch(/EXTENSION POINT/);
+  it("keep the tutor terms gate around the buttons that start the trial, ask for an invoice or submit the listing", () => {
+    expect(read("components", "tutors", "terms-gate.tsx")).toMatch(/acceptTutorTerms\(terms\.versionId\)/);
     expect(read("components", "tutors", "subscription-card.tsx")).toMatch(/<TermsGate>/);
+    expect(read("components", "tutors", "listing-tab.tsx")).toMatch(/<TermsGate>/);
   });
 
   it("show an invoice only by the id in its address, checked as a UUID", () => {

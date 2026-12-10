@@ -5346,7 +5346,8 @@
         "USER": "Report this person",
         "PORTFOLIO_ITEM": "Report this portfolio item",
         "ANNOUNCEMENT": "Report this announcement",
-        "LIBRARY_RESOURCE": "Report this resource"
+        "LIBRARY_RESOURCE": "Report this resource",
+        "TUTOR_PROFILE": "Report this tutor"
       },
       "description": "Tell us what is wrong. The person you report is not told that you did.",
       "reasonLabel": "What is the problem?",
@@ -5369,7 +5370,8 @@
       "sentTitle": "Thank you",
       "sentBody": "Your report was received and the school will look at it.",
       "done": "Done",
-      "safetyLink": "Where to get help if someone is in danger"
+      "safetyLink": "Where to get help if someone is in danger",
+      "sentBodyPlatform": "Your report was received and will be looked at."
     },
     "emergency": {
       "title": "If someone is in danger"
@@ -5385,7 +5387,8 @@
       "TEACHER": "a teacher",
       "STAFF": "a staff member",
       "GUARDIAN": "a guardian",
-      "OTHER": "a person"
+      "OTHER": "a person",
+      "TUTOR": "a tutor"
     },
     "queue": {
       "title": "Moderation",
@@ -5418,7 +5421,8 @@
         "USER": "A person",
         "PORTFOLIO_ITEM": "A portfolio item",
         "ANNOUNCEMENT": "An announcement",
-        "LIBRARY_RESOURCE": "A library resource"
+        "LIBRARY_RESOURCE": "A library resource",
+        "TUTOR_PROFILE": "A tutor profile"
       },
       "reason": {
         "INAPPROPRIATE": "Not appropriate",
@@ -5448,7 +5452,8 @@
         "USER": "A reported person",
         "PORTFOLIO_ITEM": "A reported portfolio item",
         "ANNOUNCEMENT": "A reported announcement",
-        "LIBRARY_RESOURCE": "A reported library resource"
+        "LIBRARY_RESOURCE": "A reported library resource",
+        "TUTOR_PROFILE": "A reported tutor profile"
       },
       "platformQueue": "Platform queue",
       "assignedToYou": "Assigned to you",
@@ -5525,7 +5530,8 @@
         "STORY": "Story",
         "PORTFOLIO_ITEM": "Portfolio item",
         "ANNOUNCEMENT": "Announcement",
-        "LIBRARY_RESOURCE": "Library resource"
+        "LIBRARY_RESOURCE": "Library resource",
+        "TUTOR_PROFILE": "Tutor profile"
       },
       "status": {
         "PUBLISHED": "Published",
@@ -5541,7 +5547,9 @@
         "ARCHIVED": "Archived",
         "WITHDRAWN": "Withdrawn",
         "PENDING_REVIEW": "Waiting for review",
-        "TAKEN_DOWN": "Taken down"
+        "TAKEN_DOWN": "Taken down",
+        "LISTED": "Listed",
+        "SUSPENDED": "Suspended"
       },
       "reported": "Reported",
       "photos": "Photos",
@@ -5632,6 +5640,42 @@
         "submit": "Hand up"
       },
       "failed": "That didn't work. Please try again."
+    },
+    "tutorRead": {
+      "intro": "This message belongs to a private conversation between a family and a tutor. You can read the conversation only for this case. Every read is recorded with your reason and your name.",
+      "reasonLabel": "Why do you need to read it?",
+      "reasonHint": "{min} to {max} characters. Do not copy any message into the reason.",
+      "reasonLong": "At most {max} characters.",
+      "read": "Read the conversation",
+      "failed": "We couldn't open the conversation. Please try again.",
+      "gone": "Nothing is here any more.",
+      "retryAfter": "Try again in {seconds} s.",
+      "older": "Read older messages",
+      "olderHint": "This is recorded as another read.",
+      "messages": "Messages of the conversation",
+      "none": "There are no messages.",
+      "inquiryStatus": {
+        "OPEN": "Open",
+        "REPLIED": "Open, answered",
+        "CLOSED": "Closed",
+        "BLOCKED": "Closed by a block",
+        "OTHER": "Other"
+      },
+      "messageStatus": {
+        "SENT": "Sent",
+        "EDITED": "Edited",
+        "HIDDEN": "Hidden",
+        "DELETED": "Deleted",
+        "OTHER": "Other"
+      },
+      "notice": {
+        "PHONE": "Looks like a phone number",
+        "EMAIL": "Looks like an e-mail address",
+        "LINK": "Contains a link",
+        "CONTACT": "Names another contact service",
+        "PAYMENT": "Asks for a payment outside the platform"
+      },
+      "reportedMessage": "The reported message"
     }
   },
   "safeguarding": {
@@ -16385,6 +16429,15 @@
         },
         "loadFailed": "We couldn't check the payment right now."
       }
+    },
+    "terms": {
+      "title": "Tutor terms",
+      "needed": "Read and accept the tutor terms before you submit your listing.",
+      "read": "I have read and accept these terms.",
+      "accept": "Accept the terms",
+      "acceptFailed": "We couldn't save your acceptance. Please try again.",
+      "loadFailed": "We couldn't load the tutor terms. Please try again.",
+      "accepted": "You accepted the tutor terms. Read them again."
     }
   },
   "governance": {
@@ -16690,5 +16743,135 @@
     "again": "Try again",
     "receiptNumber": "Receipt number",
     "amount": "Amount"
+  },
+  "tutorInquiries": {
+    "title": "Tutor inquiries",
+    "subtitle": "Your conversations with tutors and with families.",
+    "notAvailable": "Only verified adults and tutors can use tutor inquiries.",
+    "loadFailed": "We couldn't load your inquiries. Please try again.",
+    "messagesFailed": "We couldn't load the messages. Please try again.",
+    "actionFailed": "That didn't work. Please try again.",
+    "back": "Back to inquiries",
+    "findTutor": "Find a tutor",
+    "sides": {
+      "INQUIRER": "Tutors you contacted",
+      "TUTOR": "Families who contacted you"
+    },
+    "empty": {
+      "INQUIRER": "You have not contacted a tutor yet.",
+      "TUTOR": "Nobody has contacted you yet."
+    },
+    "unread": "Unread: {count}",
+    "role": {
+      "PARENT": "Parent",
+      "LEARNER": "Learner",
+      "TUTOR": "Tutor"
+    },
+    "ageBand": {
+      "PRIMARY": "Primary school",
+      "LOWER_SECONDARY": "Lower secondary school",
+      "UPPER_SECONDARY": "Upper secondary school",
+      "ADULT": "Adult learner"
+    },
+    "status": {
+      "open": "Open",
+      "waitingForYou": "Waiting for your reply",
+      "waitingForReply": "Waiting for a reply",
+      "readOnly": "Read only",
+      "closed": "Closed"
+    },
+    "entry": {
+      "title": "Tutor inquiries",
+      "hint": "Read and answer your conversations with tutors and families.",
+      "open": "My inquiries"
+    },
+    "profile": {
+      "actions": "Contact or report this tutor",
+      "contact": "Contact this tutor",
+      "myInquiries": "My inquiries",
+      "report": "Report this tutor",
+      "paused": "This tutor is not taking new inquiries at the moment."
+    },
+    "notice": {
+      "draft": "Draft"
+    },
+    "start": {
+      "title": "Contact this tutor",
+      "description": "Read the notice, then write your first message.",
+      "submit": "Send message",
+      "failed": "We couldn't send your message. Please try again.",
+      "noticeSeen": "I have read this notice.",
+      "roleLabel": "Who is the lesson for?",
+      "role": {
+        "PARENT": "For my child",
+        "LEARNER": "For myself"
+      },
+      "roleHint": "No name is asked for here.",
+      "ageBandLabel": "Age band",
+      "ageBandHint": "The school stage of the child.",
+      "ageBandNone": "Choose an age band",
+      "ageBand": {
+        "PRIMARY": "Primary school",
+        "LOWER_SECONDARY": "Lower secondary school",
+        "UPPER_SECONDARY": "Upper secondary school",
+        "ADULT": "Adult learner"
+      },
+      "subjectLabel": "Subject (optional)",
+      "subjectHint": "From the subjects this tutor lists.",
+      "subjectNone": "Not sure yet",
+      "messageLabel": "Your message",
+      "messageHint": "Plain text only.",
+      "counter": "Characters left: {count} of {max}",
+      "problems": {
+        "noticeUnseen": "Please confirm that you have read the notice.",
+        "noNotice": "The notice could not be loaded. Close this window and try again.",
+        "ageBand": "Please choose an age band.",
+        "empty": "Please write a message.",
+        "tooLong": "Your message is longer than {max} characters."
+      }
+    },
+    "conversation": {
+      "more": "More actions",
+      "close": "Close conversation",
+      "closeTitle": "Close this conversation?",
+      "closeBody": "Nobody can write in it after it is closed. You can still read it.",
+      "reportTutor": "Report this tutor",
+      "block": "Block",
+      "blockTitle": "Block this person?",
+      "blockBody": "The conversation is closed and this person cannot write to you. You can lift the block later from your inquiries page.",
+      "readOnly": "You can read this conversation, but you cannot write in it right now.",
+      "closedByYou": "You closed this conversation.",
+      "blockedByYou": "You blocked this person. You can lift the block from your inquiries page.",
+      "closedInactive": "This conversation was closed after a long time without messages.",
+      "closed": "This conversation is closed."
+    },
+    "messages": {
+      "label": "Messages",
+      "you": "You",
+      "hidden": "A moderator hid this message.",
+      "report": "Report this message"
+    },
+    "composer": {
+      "label": "Write a message",
+      "textLabel": "Your message",
+      "placeholder": "Write a message",
+      "hint": "Enter sends. Shift and Enter start a new line.",
+      "counter": "Characters: {count} of {max}",
+      "send": "Send",
+      "failed": "We couldn't send your message. Please try again.",
+      "draftWarning": "You have a message that is not sent. Leave without sending it?"
+    },
+    "blocks": {
+      "title": "People you blocked",
+      "hint": "Lift a block to let this person write to you again.",
+      "role": {
+        "PARENT": "A parent",
+        "LEARNER": "A learner",
+        "TUTOR": "A tutor"
+      },
+      "lift": "Lift block",
+      "liftFailed": "We couldn't lift the block. Please try again.",
+      "loadFailed": "We couldn't load the blocks. Please try again."
+    }
   }
 }
