@@ -54,7 +54,9 @@ public class TutoringLearnerController {
 	@Operation(operationId = "createTutoringLearner", summary = """
 			Add a learner: SELF, LINKED (studentId of a child the caller holds an active link to) or OWN (first name of at most 40 characters, \\
 			month and year of birth, optional grade level offered in the caller's country). At most 10. 400 tutoring.learner_invalid, 404 \\
-			tutoring.learner_not_found, 409 tutoring.learner_exists / tutoring.learner_limit""")
+			tutoring.learner_not_found, 409 tutoring.learner_exists (also the same first name and month of birth again) / tutoring.learner_limit. Idempotent by Idempotency-Key. \
+			**A LINKED learner is answered with ids only** (id, kind, studentId, minor: no name, grade or age, because the answer is kept for 24 hours \
+			by the idempotency store); read it with GET for the rest""")
 	public LearnerView create(@Valid @RequestBody LearnerCreateRequest request) {
 		return this.learners.create(CurrentUser.require(), request);
 	}

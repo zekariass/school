@@ -13,9 +13,9 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 1009 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 1010 |
 | Endpoints with at least one matrix case | 997 |
-| Endpoints outside the matrix on the justified allow-list | 12 |
+| Endpoints outside the matrix on the justified allow-list | 13 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 31 |
 | Matrix cases | 1079 (941 in the main suite, 138 in the moderation and safeguarding suite) |
 | Personas | 29 (22 fixture personas, 7 more in the moderation suite) plus the anonymous caller |
@@ -1395,8 +1395,8 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `GET /api/v1/tutor-directory/search` | GET tutor directory search | **200**: `GUARDIAN_A1`, `GUARDIAN_OF_A2`, `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/tutor-directory/tutors/{tutorId}` | GET a tutor directory profile | **200**: `GUARDIAN_A1`, `GUARDIAN_OF_A2`, `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/tutor-directory/tutors/{tutorId}/services/{serviceId}/slots` | GET bookable slots of a tutor service | **200**: `GUARDIAN_A1`, `GUARDIAN_OF_A2`, `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**403**: all others<br>anonymous **401** |
-| `GET /api/v1/tutoring/saved-tutors` | GET saved tutors | **200**: `GUARDIAN_A1`, `GUARDIAN_OF_A2`, `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**403**: all others<br>anonymous **401** |
-| `DELETE /api/v1/tutoring/saved-tutors/{tutorId}` | DELETE unsave a tutor | **204**: `GUARDIAN_A1`, `GUARDIAN_OF_A2`, `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/tutoring/saved-tutors` | GET saved tutors | **401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**200**: all others<br>anonymous **401** |
+| `DELETE /api/v1/tutoring/saved-tutors/{tutorId}` | DELETE unsave a tutor | **401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**204**: all others<br>anonymous **401** |
 | `PUT /api/v1/tutoring/saved-tutors/{tutorId}` | PUT save a tutor | **204**: `GUARDIAN_A1`, `GUARDIAN_OF_A2`, `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/tutors/capabilities` | GET tutor capabilities | **401**: `SUSPENDED_USER`<br>**200**: all others<br>anonymous **401** |
 | `GET /api/v1/tutors/me` | GET my tutor profile | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
@@ -1448,6 +1448,7 @@ Allow-listed in `MatrixAllowList` with the reason; the coverage guard fails for 
 | `POST /api/v1/auth/otp/verify` | public by design (SecurityConfig.PUBLIC_AUTH_ENDPOINTS): it is how a person gets a token, so there is no persona to deny; refused input, lockout and rate limits are tested in OtpSignInTest |
 | `POST /api/v1/auth/password` | public by design (SecurityConfig.PUBLIC_AUTH_ENDPOINTS): it is how a person gets a token, so there is no persona to deny; refused input, lockout and rate limits are tested in PasswordSignInTest |
 | `POST /api/v1/auth/refresh` | public by design (SecurityConfig.PUBLIC_AUTH_ENDPOINTS): it is how a person gets a token, so there is no persona to deny; refused input, lockout and rate limits are tested in TokenLifecycleTest (the refresh token is the credential, not a bearer token) |
+| `POST /api/v1/classroom/webhooks/realtimekit` | public by design (SecurityConfig.PUBLIC_WEBHOOK_ENDPOINTS): the video provider calls it server to server and its RSA signature over the raw body is the credential (bearer headers are ignored), so there is no persona to allow or deny; forged, tampered, re-serialized, unsigned, replayed, oversized and unknown-meeting notices and the fail-closed rate limit are tested in ClassroomWebhookTest, leaks in ClassroomNoSecretLeakTest |
 | `POST /api/v1/invitations/accept` | public by design (SecurityConfig): accepts an invitation with its token and a one-time code; tested in GuardianInvitationFlowTest and InvitationAccountSafetyTest |
 | `POST /api/v1/invitations/otp` | public by design (SecurityConfig): a guardian invited by a school proves a phone or e-mail before having an account; the invitation token is the credential; tested in GuardianInvitationFlowTest and InvitationAccountSafetyTest |
 | `POST /api/v1/payments/webhooks/{provider}` | public by design (SecurityConfig.PUBLIC_WEBHOOK_ENDPOINTS): a payment provider calls it server to server and its signature is the credential (bearer headers are ignored), so there is no persona to allow or deny; forged, replayed, stale, oversized and unknown-provider webhooks, the rate limit and a provider outage are tested in PaymentWebhookTest, leaks in PaymentNoSecretLeakTest |

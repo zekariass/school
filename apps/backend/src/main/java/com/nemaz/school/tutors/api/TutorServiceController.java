@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.web.Idempotent;
+import com.nemaz.school.tutors.application.TutorServiceModels.PriceBelowFloorProblem;
 import com.nemaz.school.tutors.application.TutorServiceModels.ServiceCreateRequest;
 import com.nemaz.school.tutors.application.TutorServiceModels.ServiceUpdateRequest;
 import com.nemaz.school.tutors.application.TutorServiceModels.ServiceView;
@@ -13,6 +14,9 @@ import com.nemaz.school.tutors.application.TutorServiceModels.TimeOffRequest;
 import com.nemaz.school.tutors.application.TutorServiceModels.TimeOffView;
 import com.nemaz.school.tutors.application.TutorServices;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
@@ -53,6 +57,8 @@ public class TutorServiceController {
 		return this.services.list(CurrentUser.require());
 	}
 
+	@ApiResponse(responseCode = "422", description = "tutoring.price_below_floor (with floorMinor, durationMinutes and currencyCode) or tutoring.fx_rate_missing",
+			content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = PriceBelowFloorProblem.class)))
 	@PostMapping("/services")
 	@Idempotent
 	@ResponseStatus(HttpStatus.CREATED)
@@ -65,6 +71,8 @@ public class TutorServiceController {
 		return this.services.create(CurrentUser.require(), request);
 	}
 
+	@ApiResponse(responseCode = "422", description = "tutoring.price_below_floor (with floorMinor, durationMinutes and currencyCode) or tutoring.fx_rate_missing",
+			content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = PriceBelowFloorProblem.class)))
 	@PatchMapping("/services/{serviceId}")
 	@Operation(operationId = "updateMyTutorService", summary = """
 			Change a service; absent fields stay (lists replace the whole list). A change of the words of an active service sends a listed \
@@ -79,6 +87,8 @@ public class TutorServiceController {
 		return this.services.pause(CurrentUser.require(), serviceId);
 	}
 
+	@ApiResponse(responseCode = "422", description = "tutoring.price_below_floor (with floorMinor, durationMinutes and currencyCode) or tutoring.fx_rate_missing",
+			content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = PriceBelowFloorProblem.class)))
 	@PostMapping("/services/{serviceId}/resume")
 	@Operation(operationId = "resumeMyTutorService", summary = """
 			Resume a paused service (idempotent). It needs its subjects, places (home) and prices, and an online price still at or above the \

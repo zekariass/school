@@ -323,10 +323,10 @@ public class TutorReviewService {
 				                  where l.tutor_id = p.user_id and l.neighbourhood is not null), '') as neighbourhoods,
 				       coalesce((select string_agg(t.text, chr(31) order by t.delivery_mode, t.kind)
 				                   from (select sv.delivery_mode, 1 as kind, sv.description as text from tutor_services sv
-				                          where sv.tutor_id = p.user_id and sv.status = 'ACTIVE' and sv.description is not null
+				                          where sv.tutor_id = p.user_id and sv.description is not null
 				                         union all
 				                         select sv.delivery_mode, 2, sv.travel_note from tutor_services sv
-				                          where sv.tutor_id = p.user_id and sv.status = 'ACTIVE' and sv.travel_note is not null) t), '') as service_texts
+				                          where sv.tutor_id = p.user_id and sv.travel_note is not null) t), '') as service_texts
 				  from tutor_profiles p join users u on u.id = p.user_id
 				 where p.listing_status = 'PENDING_REVIEW'""" + ((position != null)
 						? " and (p.listing_submitted_at, p.user_id) > (cast(:at as timestamptz), cast(:id as uuid))" : "")
@@ -377,6 +377,10 @@ public class TutorReviewService {
 			.param("approve", approve)
 			.param("id", tutorId)
 			.update();
+		if (approve) {
+			// the reviewer has read the words of every service (the queue shows them whatever the status): none is unreviewed now
+			this.jdbc.sql("update tutor_services set unreviewed_text = false where tutor_id = :id and unreviewed_text").param("id", tutorId).update();
+		}
 		this.listingEvents.changed(tutorId, approve ? Reason.LISTING_APPROVED : Reason.LISTING_REJECTED);
 		notify(LISTING_NOTIFICATION, tutorId, "TUTOR_LISTING", tutorId);
 		this.audit.record(AuditEntry.of("tutor.listing.decision", AuditOutcome.SUCCESS)

@@ -131,10 +131,17 @@ public class TutorServices {
 				unavailable = true;
 			}
 			else {
-				for (ServiceMedia media : ServiceMedia.values()) {
-					for (int minutes : this.settings.durations(country)) {
-						floors.add(new FloorView(media, minutes, floorMinor(country, currency, media, minutes)));
+				try {
+					for (ServiceMedia media : ServiceMedia.values()) {
+						for (int minutes : this.settings.durations(country)) {
+							floors.add(new FloorView(media, minutes, floorMinor(country, currency, media, minutes)));
+						}
 					}
+				}
+				catch (ApiException ex) {
+					// a floor that does not fit a number cannot be shown: online prices are refused until the rates are sane
+					floors.clear();
+					unavailable = true;
 				}
 			}
 		}
@@ -245,13 +252,13 @@ public class TutorServices {
 		checkFloors(country, r.mediaFormat(), prices);
 		String description = text(r.description(), 1000);
 		String travel = text(r.travelDescription(), 200);
-		List<String> ages = (r.ageGroups() == null) ? List.of() : r.ageGroups().stream().map(AgeGroup::name).distinct().sorted().toList();
+		List<String> ages = ageNames(r.ageGroups());
 		UUID id = Ids.newId();
 		this.jdbc.sql("""
 				insert into tutor_services (id, tutor_id, delivery_mode, media_format, description, status, age_groups, min_notice_hours, booking_horizon_days,
-				                            buffer_minutes, travel_note)
+				                            buffer_minutes, travel_note, unreviewed_text)
 				values (:id, :t, :mode, :media, :description, 'ACTIVE', case when cast(:ages as text) = '' then null else string_to_array(cast(:ages as text), ',') end,
-				        :notice, :horizon, :buffer, :travel)""")
+				        :notice, :horizon, :buffer, :travel, :unreviewed)""")
 			.param("id", id)
 			.param("t", p.userId())
 			.param("mode", r.deliveryMode().name())
@@ -262,6 +269,7 @@ public class TutorServices {
 			.param("horizon", (r.bookingHorizonDays() != null) ? r.bookingHorizonDays() : 30)
 			.param("buffer", (r.bufferMinutes() != null) ? r.bufferMinutes() : 0)
 			.param("travel", travel)
+			.param("unreviewed", description != null || travel != null)
 			.update();
 		writeSubjects(id, subjects);
 		writeLocations(id, places);
@@ -323,7 +331,7 @@ public class TutorServices {
 			ages = List.of();
 		}
 		else if (r.ageGroups() != null) {
-			ages = r.ageGroups().stream().map(AgeGroup::name).distinct().sorted().toList();
+			ages = ageNames(r.ageGroups());
 		}
 		if (!new TreeSet<>(ages).equals(new TreeSet<>(row.ageGroups().stream().map(AgeGroup::name).toList()))) {
 			changed.add("ageGroups");
@@ -360,7 +368,7 @@ public class TutorServices {
 				update tutor_services set description = :description, travel_note = :travel,
 				       age_groups = case when cast(:ages as text) = '' then null else string_to_array(cast(:ages as text), ',') end,
 				       min_notice_hours = :notice, booking_horizon_days = :horizon, buffer_minutes = :buffer,
-				       unreviewed_text = unreviewed_text or (:text and not :active), updated_at = :now, version = version + 1
+				       unreviewed_text = unreviewed_text or :text, updated_at = :now, version = version + 1
 				 where id = :id""")
 			.param("description", description)
 			.param("travel", travel)
@@ -369,7 +377,6 @@ public class TutorServices {
 			.param("horizon", horizon)
 			.param("buffer", buffer)
 			.param("text", textChanged)
-			.param("active", active)
 			.param("now", java.sql.Timestamp.from(this.clock.instant()))
 			.param("id", serviceId)
 			.update();
@@ -433,7 +440,7 @@ public class TutorServices {
 			checkFloors(country, row.media(), prices);
 			setStatus(serviceId, "ACTIVE");
 			if (row.unreviewed()) {
-				this.jdbc.sql("update tutor_services set unreviewed_text = false where id = :id").param("id", serviceId).update();
+				// words nobody approved yet (the flag is cleared by a reviewer's approval of the listing, never here)
 				this.revisions.textChanged(p.userId(), this.clock.instant());
 			}
 			else {
@@ -478,18 +485,39 @@ public class TutorServices {
 	 * then: both delivery flags false and no rate, until the tutor sets a service up or states their delivery again).
 	 */
 	private void recompute(UUID tutorId, boolean afterDelete) {
+		String country = this.jdbc.sql("select country_code from tutor_profiles where user_id = :t").param("t", tutorId).query(String.class).optional().map(String::trim)
+			.orElse(null);
+		if (country != null) {
+			recompute(tutorId, country, afterDelete);
+		}
+	}
+
+	/** The summary of every tutor of the country that has services (the platform switched home tutorials on or off there). */
+	void recomputeCountry(String country) {
+		recompute(null, country, false);
+	}
+
+	/**
+	 * The one definition of the summary. A HOME service counts only while {@code tutoring.home_enabled} is on in the tutor's country
+	 * (the tutor can have one before the switch is on, or after it was turned off): neither the in-person flag nor the starting rate
+	 * comes from it then.
+	 */
+	private void recompute(UUID tutorId, String country, boolean afterDelete) {
 		this.jdbc.sql("""
 				update tutor_profiles p set
 				       teaches_online = exists (select 1 from tutor_services s where s.tutor_id = p.user_id and s.status = 'ACTIVE' and s.delivery_mode = 'ONLINE'),
-				       teaches_in_person = exists (select 1 from tutor_services s where s.tutor_id = p.user_id and s.status = 'ACTIVE' and s.delivery_mode = 'HOME'),
+				       teaches_in_person = :home and exists (select 1 from tutor_services s where s.tutor_id = p.user_id and s.status = 'ACTIVE' and s.delivery_mode = 'HOME'),
 				       rate_from_minor = (select min(pr.price_minor) from tutor_service_prices pr join tutor_services s on s.id = pr.service_id
-				                           where s.tutor_id = p.user_id and s.status = 'ACTIVE'),
+				                           where s.tutor_id = p.user_id and s.status = 'ACTIVE' and (s.delivery_mode <> 'HOME' or :home)),
 				       rate_unit = case when exists (select 1 from tutor_service_prices pr join tutor_services s on s.id = pr.service_id
-				                                      where s.tutor_id = p.user_id and s.status = 'ACTIVE') then 'SESSION' end,
+				                                      where s.tutor_id = p.user_id and s.status = 'ACTIVE' and (s.delivery_mode <> 'HOME' or :home)) then 'SESSION' end,
 				       currency_code = (select max(pr.currency_code) from tutor_service_prices pr join tutor_services s on s.id = pr.service_id
-				                         where s.tutor_id = p.user_id and s.status = 'ACTIVE')
-				 where p.user_id = :t and (:afterDelete or exists (select 1 from tutor_services s where s.tutor_id = p.user_id))""")
+				                         where s.tutor_id = p.user_id and s.status = 'ACTIVE' and (s.delivery_mode <> 'HOME' or :home))
+				 where p.country_code = :country and (cast(:t as uuid) is null or p.user_id = :t)
+				   and (:afterDelete or exists (select 1 from tutor_services s where s.tutor_id = p.user_id))""")
 			.param("t", tutorId)
+			.param("country", country)
+			.param("home", this.settings.homeEnabled(country))
 			.param("afterDelete", afterDelete)
 			.update();
 	}
@@ -645,9 +673,15 @@ public class TutorServices {
 		}
 	}
 
+	/** The floor of one length; a configuration whose floor does not fit a number (an absurd rate) is 422 {@code tutoring.price_floor_unreachable}. */
 	private long floorMinor(String country, String currency, ServiceMedia media, int minutes) {
-		return PriceFloor.minimumMinor(new PriceFloor.Inputs(this.settings.ratePerMinuteMicro(media), minutes, 1, this.settings.safetyFactorPct(),
-				this.settings.commissionBps(country), this.settings.exchangeRate(currency).orElseThrow(), minorUnits(currency)));
+		try {
+			return PriceFloor.minimumMinor(new PriceFloor.Inputs(this.settings.ratePerMinuteMicro(media), minutes, 1, this.settings.safetyFactorPct(),
+					this.settings.commissionBps(country), this.settings.exchangeRate(currency).orElseThrow(), minorUnits(currency)));
+		}
+		catch (ArithmeticException ex) {
+			throw ApiException.unprocessable("tutoring.price_floor_unreachable");
+		}
 	}
 
 	/** The floor as the family of the tutor reads it: major units with the currency code ("120.00 ETB"). */
@@ -700,6 +734,17 @@ public class TutorServices {
 		}
 		changed.add(field);
 		return requested;
+	}
+
+	/** The age groups by name, each once, sorted; a null entry is a mistake of the caller (400), not a server error. */
+	private static List<String> ageNames(List<AgeGroup> groups) {
+		if (groups == null) {
+			return List.of();
+		}
+		if (groups.stream().anyMatch(java.util.Objects::isNull)) {
+			throw ApiException.badRequest("tutoring.service_invalid");
+		}
+		return groups.stream().map(AgeGroup::name).distinct().sorted().toList();
 	}
 
 	/** Plain text of at most {@code max} characters, or null when empty. */

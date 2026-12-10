@@ -149,6 +149,9 @@ public class TutorListingService {
 			ages = List.of();
 		}
 		else if (r.ageGroups() != null) {
+			if (r.ageGroups().stream().anyMatch(java.util.Objects::isNull)) {
+				throw ApiException.badRequest("tutor.age_groups_invalid");
+			}
 			ages = r.ageGroups().stream().map(AgeGroup::name).distinct().sorted().toList();
 		}
 		if (!new TreeSet<>(ages).equals(new TreeSet<>(now.ages()))) {

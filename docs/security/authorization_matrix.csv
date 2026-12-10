@@ -1040,8 +1040,8 @@ tutors,GET,/api/v1/tutor-directory/curriculum,moderation,GET tutor directory cur
 tutors,GET,/api/v1/tutor-directory/search,moderation,GET tutor directory search,403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,200,403,403,403,200,403,403,403,403,403,403,403,200,401
 tutors,GET,/api/v1/tutor-directory/tutors/{tutorId},moderation,GET a tutor directory profile,403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,200,403,403,403,200,403,403,403,403,403,403,403,200,401
 tutors,GET,/api/v1/tutor-directory/tutors/{tutorId}/services/{serviceId}/slots,moderation,GET bookable slots of a tutor service,403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,200,403,403,403,200,403,403,403,403,403,403,403,200,401
-tutors,GET,/api/v1/tutoring/saved-tutors,moderation,GET saved tutors,403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,200,403,403,403,200,403,403,403,403,403,403,403,200,401
-tutors,DELETE,/api/v1/tutoring/saved-tutors/{tutorId},moderation,DELETE unsave a tutor,403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,204,403,403,403,204,403,403,403,403,403,403,403,204,401
+tutors,GET,/api/v1/tutoring/saved-tutors,moderation,GET saved tutors,200,200,200,200,200,200,200,200,401,200,200,200,404,404,404,404,200,200,200,200,200,200,200,200,200,200,200,200,200,401
+tutors,DELETE,/api/v1/tutoring/saved-tutors/{tutorId},moderation,DELETE unsave a tutor,204,204,204,204,204,204,204,204,401,204,204,204,404,404,404,404,204,204,204,204,204,204,204,204,204,204,204,204,204,401
 tutors,PUT,/api/v1/tutoring/saved-tutors/{tutorId},moderation,PUT save a tutor,403,403,403,403,403,403,403,403,401,403,403,403,404,404,404,404,204,403,403,403,204,403,403,403,403,403,403,403,204,401
 tutors,GET,/api/v1/tutors/capabilities,moderation,GET tutor capabilities,200,200,200,200,200,200,200,200,401,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,401
 tutors,GET,/api/v1/tutors/me,moderation,GET my tutor profile,404,404,404,404,404,404,404,404,401,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,404,200,404,401

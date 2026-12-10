@@ -94,6 +94,13 @@ public final class TutorServiceModels {
 			LocalTime startTime, LocalTime endTime, @Size(max = 64, message = "validation.tooLong") String timeZone) {
 	}
 
+	@Schema(name = "TutoringPriceBelowFloorProblem", description = """
+			The 422 problem details of tutoring.price_below_floor: the usual members plus the floor that was missed (floorMinor, in minor units of \
+			currencyCode, for the length durationMinutes). Sent when an online price is below the platform's price floor""")
+	public record PriceBelowFloorProblem(String type, String title, int status, String detail, String instance, String code, String requestId, long floorMinor,
+			int durationMinutes, String currencyCode) {
+	}
+
 	// --- views of the tutor's own services -------------------------------------------------------
 
 	@Schema(name = "TutorServicePriceView")

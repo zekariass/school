@@ -310,6 +310,102 @@ class TutorServicesTest extends TutorServicesTestSupport {
 		assertThat(absent(call(HttpMethod.GET, SERVICES, tutor, null, 200).get("services").get(0), "description")).isTrue();
 	}
 
+	@Test
+	void wordsChangedAtAnyTimeStayUnreviewedUntilAReviewerApprovesWhateverTheStatus() throws Exception {
+		noCommission();
+		Persona tutor = listedTutor("svc-pause-tutor", "Maths");
+		Persona reviewer = reviewer("svc-pause-reviewer");
+		UUID id = id(createService(tutor, online(subjectIds(tutor), "VIDEO", price(60, 1000)), 201), "id");
+		// the words are edited and the service is paused while the listing waits for review: the reviewer still sees them
+		call(HttpMethod.PATCH, SERVICES + "/" + id, tutor, map("description", "Words typed just before pausing."), 200);
+		call(HttpMethod.POST, SERVICES + "/" + id + "/pause", tutor, null, 200);
+		assertThat(profileColumn(tutor, "listing_status")).isEqualTo("PENDING_REVIEW");
+		JsonNode item = call(HttpMethod.GET, REVIEW + "/listing-reviews", reviewer, null, 200).get("items").valueStream()
+			.filter((i) -> i.get("tutorId").asString().equals(tutor.userId().toString()))
+			.findFirst()
+			.orElseThrow();
+		assertThat(item.get("serviceTexts").valueStream().map(JsonNode::asString).toList()).containsExactly("Words typed just before pausing.");
+		assertThat(this.jdbc.queryForObject("select unreviewed_text from tutor_services where id = ?", Boolean.class, id)).isTrue();
+		// approving the listing is what clears the flag; resuming afterwards needs no second review
+		approveListing(tutor);
+		assertThat(this.jdbc.queryForObject("select unreviewed_text from tutor_services where id = ?", Boolean.class, id)).isFalse();
+		call(HttpMethod.POST, SERVICES + "/" + id + "/resume", tutor, null, 200);
+		assertThat(profileColumn(tutor, "listing_status")).isEqualTo("LISTED");
+		// the other order: paused first, words changed meanwhile: the listing is not touched, the flag is set, resuming sends it to review and the queue shows the text
+		call(HttpMethod.POST, SERVICES + "/" + id + "/pause", tutor, null, 200);
+		call(HttpMethod.PATCH, SERVICES + "/" + id, tutor, map("description", "Written while paused."), 200);
+		assertThat(profileColumn(tutor, "listing_status")).isEqualTo("LISTED");
+		assertThat(this.jdbc.queryForObject("select unreviewed_text from tutor_services where id = ?", Boolean.class, id)).isTrue();
+		call(HttpMethod.POST, SERVICES + "/" + id + "/resume", tutor, null, 200);
+		assertThat(profileColumn(tutor, "listing_status")).isEqualTo("PENDING_REVIEW");
+		// and a service the system paused (it lost its subject) keeps the flag too: no way round the review
+		call(HttpMethod.PUT, ME + "/subjects", tutor, map("subjects", List.of("Chemistry")), 200);
+		assertThat(this.jdbc.queryForObject("select status from tutor_services where id = ?", String.class, id)).isEqualTo("PAUSED");
+		assertThat(this.jdbc.queryForObject("select unreviewed_text from tutor_services where id = ?", Boolean.class, id)).isTrue();
+		JsonNode queue = call(HttpMethod.GET, REVIEW + "/listing-reviews", reviewer, null, 200).get("items").valueStream()
+			.filter((i) -> i.get("tutorId").asString().equals(tutor.userId().toString()))
+			.findFirst()
+			.orElseThrow();
+		assertThat(queue.get("serviceTexts").valueStream().map(JsonNode::asString).toList()).containsExactly("Written while paused.");
+	}
+
+	@Test
+	void aNullAgeGroupIsAMistakeNotAServerError() throws Exception {
+		noCommission();
+		Persona tutor = tutor("svc-null-tutor");
+		call(HttpMethod.PUT, ME + "/subjects", tutor, map("subjects", List.of("Maths")), 200);
+		java.util.List<Object> withNull = new java.util.ArrayList<>();
+		withNull.add("ADULT");
+		withNull.add(null);
+		assertThat(code(createService(tutor, map("deliveryMode", "ONLINE", "mediaFormat", "VIDEO", "subjectIds", subjectIds(tutor), "ageGroups", withNull, "prices",
+				List.of(price(60, 1000))), 400))).isEqualTo("tutoring.service_invalid");
+		UUID id = id(createService(tutor, online(subjectIds(tutor), "VIDEO", price(60, 1000)), 201), "id");
+		assertThat(code(call(HttpMethod.PATCH, SERVICES + "/" + id, tutor, map("ageGroups", withNull), 400))).isEqualTo("tutoring.service_invalid");
+		assertThat(code(call(HttpMethod.PATCH, ME + "/directory", tutor, map("ageGroups", withNull), 400))).isEqualTo("tutor.age_groups_invalid");
+	}
+
+	@Test
+	void aFloorThatDoesNotFitANumberIs422AndTheViewSaysFloorsAreUnavailable() throws Exception {
+		Persona tutor = tutor("svc-huge-tutor");
+		call(HttpMethod.PUT, ME + "/subjects", tutor, map("subjects", List.of("Maths")), 200);
+		set("classroom.cost.fx.ETB", 1_000_000_000);
+		set("classroom.cost.video_per_minute_micro_usd", 1_000_000);
+		set("classroom.cost.safety_factor_pct", 1000);
+		set("tutoring.commission_bps", 1);
+		set("tutoring.durations", List.of(480));
+		assertThat(code(createService(tutor, online(subjectIds(tutor), "VIDEO", price(480, 1_000_000_000_000L)), 422))).isEqualTo("tutoring.price_floor_unreachable");
+		JsonNode view = call(HttpMethod.GET, SERVICES, tutor, null, 200);
+		assertThat(view.get("floorsUnavailable").asBoolean()).isTrue();
+		assertThat(view.get("floors")).isEmpty();
+	}
+
+	@Test
+	void aHomeServiceDoesNotMakeATutorInPersonOrSetTheRateWhileHomeTutorialsAreOff() throws Exception {
+		noCommission();
+		homeOn();
+		Persona tutor = tutor("svc-homeoff-tutor");
+		call(HttpMethod.PUT, ME + "/subjects", tutor, map("subjects", List.of("Maths")), 200);
+		List<UUID> subjects = subjectIds(tutor);
+		createService(tutor, online(subjects, "VIDEO", price(60, 9_000)), 201);
+		createService(tutor, home(subjects, places(tutor, area("Home off area")), price(60, 3_000)), 201);
+		JsonNode on = call(HttpMethod.GET, ME, tutor, null, 200).get("settings");
+		assertThat(on.get("teachesInPerson").asBoolean()).isTrue();
+		assertThat(on.get("rate").get("fromMinor").asLong()).isEqualTo(3_000);
+		// the switch goes off: the summary follows (a listener recomputes) and the old in-person filter agrees at once
+		set("tutoring.home_enabled", false);
+		org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(20)).until(() -> !profileColumn(tutor, "teaches_in_person").equals("true"));
+		JsonNode off = call(HttpMethod.GET, ME, tutor, null, 200).get("settings");
+		assertThat(off.get("teachesInPerson").asBoolean()).isFalse();
+		assertThat(off.get("rate").get("fromMinor").asLong()).isEqualTo(9_000);
+		Persona family = family("svc-homeoff-family");
+		assertThat(call(HttpMethod.GET, DIR + "/search?mode=IN_PERSON&acceptingOnly=false", family, null, 200).get("items").valueStream()
+			.noneMatch((c) -> c.get("tutorId").asString().equals(tutor.userId().toString()))).isTrue();
+		// and back on
+		homeOn();
+		org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(20)).until(() -> profileColumn(tutor, "teaches_in_person").equals("true"));
+		// a home service made while the switch is off cannot exist (403), so the only way here is a switch turned off later
+	}
+
 	// --- what a service points at ------------------------------------------------------------------------------------
 
 	@Test

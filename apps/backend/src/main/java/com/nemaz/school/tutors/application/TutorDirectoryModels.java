@@ -163,6 +163,17 @@ public final class TutorDirectoryModels {
 	public record DirectoryQualification(QualificationType type, String title, String institution, Integer yearAwarded) {
 	}
 
+	/** Why a service cannot be booked now: a closed list of codes (nothing about the tutor's documents beyond the code). */
+	@Schema(name = "TutorBookingUnavailableReason", description = """
+			MARKETPLACE_OFF: the marketplace is not open for booking in the visitor's country. MINORS_REQUIREMENTS_MISSING: the service is open \
+			to children and the tutor has not met what the country requires before teaching them. SERVICE_PAUSED and PAYMENTS_OFF are part of the \
+			list for later milestones (a paused service is not on the profile; payments are not part of canBook yet) and are not returned now""")
+	public enum BookingUnavailableReason {
+
+		MARKETPLACE_OFF, MINORS_REQUIREMENTS_MISSING, SERVICE_PAUSED, PAYMENTS_OFF
+
+	}
+
 	@Schema(name = "TutorDirectoryService", description = """
 			An individual service of the tutor as families read it: delivery mode, media format (online), the reviewed description, the \
 			subjects and age groups it covers, the notice and the booking horizon, the areas and travel description (home), and a price per \
@@ -170,17 +181,17 @@ public final class TutorDirectoryModels {
 			says nothing about free times (see the slots endpoint)""")
 	public record DirectoryService(UUID id, TeachingType teachingType, ServiceDelivery deliveryMode, ServiceMedia mediaFormat, String description,
 			List<String> subjects, List<AgeGroup> ageGroups, int minNoticeHours, int bookingHorizonDays, List<LocationView> areas, String travelDescription,
-			List<PriceView> prices, boolean canBook) {
+			List<PriceView> prices, boolean canBook, BookingUnavailableReason bookingUnavailableReason) {
 	}
 
 	@Schema(name = "TutorDirectoryProfile", description = """
-			The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with \
+			saved says whether the caller saved the tutor. The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with \
 			GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, \
 			the active services with their prices and the verified qualifications (type, title, institution, year). There is no rating. \
 			Never a phone number, e-mail address, address, document or note""")
 	public record DirectoryProfile(UUID tutorId, String displayName, UUID photoMediaId, boolean verified, String headline, String bio,
 			Integer yearsExperience, List<DirectorySubject> subjects, List<LanguageView> languages, List<LocationView> locations, SettingsView settings,
-			List<AvailabilityView> availability, List<DirectoryService> services, List<DirectoryQualification> qualifications) {
+			List<AvailabilityView> availability, List<DirectoryService> services, List<DirectoryQualification> qualifications, boolean saved) {
 	}
 
 	@Schema(name = "TutorDirectoryCardService", description = "A kind of lesson the tutor offers now: teaching type, delivery mode and media format (online)")
@@ -189,11 +200,13 @@ public final class TutorDirectoryModels {
 
 	@Schema(name = "TutorDirectoryCard", description = """
 			One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing \
-			change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services""")
+			change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services. \
+			subjectLevels are the subjects with the curriculum subject and the level range the tutor linked (as on the profile); availableDays are the ISO \
+			days (1 = Monday) that have an active weekly window; saved says whether the caller saved the tutor""")
 	public record DirectoryCard(UUID tutorId, String displayName, UUID photoMediaId, boolean verified, String headline, Integer yearsExperience,
 			List<String> subjects, List<String> languages, List<AreaRef> areas, boolean teachesOnline, boolean teachesInPerson, RateView rate,
 			boolean acceptingLearners, int relevance, LocalDate activeWeek, List<CardService> services, PriceView startingPrice,
-			List<ServiceMedia> mediaFormats) {
+			List<ServiceMedia> mediaFormats, List<DirectorySubject> subjectLevels, List<Integer> availableDays, boolean saved) {
 	}
 
 	@Schema(name = "TutorSearchOrdering", description = "How the results are ordered, shown with every page. paidPlacement is always false")
@@ -211,8 +224,10 @@ public final class TutorDirectoryModels {
 
 	@Schema(name = "TutorDirectoryCapabilities", description = """
 			Whether the caller may use the directory. enabled=false: show nothing. mayUse=false with a reason: the directory is open but the \
-			account is not a verified adult. A student's account gets 404 instead: there is no directory for students""")
-	public record DirectoryCapabilities(boolean enabled, String countryCode, boolean mayUse, String reason, SearchOrdering ordering, int maxPageSize) {
+			account is not a verified adult. lessonDurations are the lesson lengths in minutes the platform allows (setting tutoring.durations, the \
+			country's value wins). A student's account gets 404 instead: there is no directory for students""")
+	public record DirectoryCapabilities(boolean enabled, String countryCode, boolean mayUse, String reason, SearchOrdering ordering, int maxPageSize,
+			List<Integer> lessonDurations) {
 	}
 
 	@Schema(name = "TutorListingMode", description = "PAID: a live listing subscription is needed to be in the directory; FREE: it is not (no trial or invoice can be started)")

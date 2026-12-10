@@ -93,7 +93,8 @@ class SavedTutorsTest extends TutorServicesTestSupport {
 		assertThat(code(call(HttpMethod.DELETE, SAVED + "/" + tutor.userId(), student, null, 404))).isEqualTo("tutor.directory_not_found");
 		Persona unverified = adult("saved-unverified");
 		call(HttpMethod.PUT, SAVED + "/" + tutor.userId(), unverified, null, 403);
-		call(HttpMethod.GET, SAVED, unverified, null, 403);
+		// reading and removing one's own rows needs no verification: nothing saved, nothing shown
+		assertThat(call(HttpMethod.GET, SAVED, unverified, null, 200).get("items")).isEmpty();
 		call(HttpMethod.GET, SAVED, null, null, 401);
 		Persona family = family("saved-who-family");
 		assertThat(code(call(HttpMethod.PUT, SAVED + "/" + UUID.randomUUID(), family, null, 404))).isEqualTo("tutor.directory_not_found");
@@ -104,6 +105,19 @@ class SavedTutorsTest extends TutorServicesTestSupport {
 		// the directory off in the country is the directory's own refusal
 		setDirectory(false);
 		assertThat(code(call(HttpMethod.GET, SAVED, family, null, 403))).isEqualTo("tutor.directory_disabled");
+	}
+
+	@Test
+	void aPersonWhoLostVerificationStillSeesAndRemovesWhatTheySaved() throws Exception {
+		Persona family = family("saved-lost-family");
+		Persona tutor = listedTutor("saved-lost-tutor", "Maths");
+		call(HttpMethod.PUT, SAVED + "/" + tutor.userId(), family, null, 204);
+		// the date of birth now shows a minor: no longer a verified adult
+		this.jdbc.update("update users set date_of_birth = ? where id = ?", java.sql.Date.valueOf(java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusYears(10)), family.userId());
+		call(HttpMethod.PUT, SAVED + "/" + UUID.randomUUID(), family, null, 403);
+		assertThat(saved(family)).containsExactly(tutor.userId());
+		call(HttpMethod.DELETE, SAVED + "/" + tutor.userId(), family, null, 204);
+		assertThat(rows(family)).isZero();
 	}
 
 	@Test
