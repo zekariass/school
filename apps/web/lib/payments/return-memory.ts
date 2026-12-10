@@ -3,7 +3,8 @@
  * address (`SCHOOL_PAYMENTS_RETURN_URL`), and nothing in that address is read or trusted, so the tab remembers the payment
  * it started before leaving.
  *
- * Exactly two random ids (the payment and its invoice) in `sessionStorage`: this tab only, gone when the tab closes and at
+ * Exactly two random ids (the payment and its invoice), plus the word `tutor` when the invoice is a tutor's listing
+ * subscription (M27c: the return page then leads back to the tutor's area, not to the family fees), in `sessionStorage`: this tab only, gone when the tab closes and at
  * sign-out. Never an amount, a name, a reference or a checkout link. Losing it is harmless: the server settles the payment
  * by itself and the invoice shows the result.
  *
@@ -11,25 +12,30 @@
  */
 export const RETURN_MEMORY_KEY = "school.payment.return";
 
+/** Whose invoice it was: a school's fee invoice (a guardian pays) or the platform's invoice for a tutor's listing (M27c). */
+export type ReturnKind = "fees" | "tutor";
+
 export interface RememberedPayment {
   paymentId: string;
   invoiceId: string;
+  kind: ReturnKind;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** The stored text as two ids, or null for anything else. */
+/** The stored text as two ids (and the word `tutor` for a tutor's invoice), or null for anything else. */
 export function parseRemembered(raw: string | null): RememberedPayment | null {
   if (!raw) return null;
-  const [paymentId, invoiceId, ...rest] = raw.split("|");
+  const [paymentId, invoiceId, kind, ...rest] = raw.split("|");
   if (!paymentId || !invoiceId || rest.length > 0 || !UUID.test(paymentId) || !UUID.test(invoiceId)) return null;
-  return { paymentId, invoiceId };
+  if (kind !== undefined && kind !== "tutor") return null;
+  return { paymentId, invoiceId, kind: kind === "tutor" ? "tutor" : "fees" };
 }
 
-export function rememberPayment({ paymentId, invoiceId }: RememberedPayment): void {
+export function rememberPayment({ paymentId, invoiceId, kind = "fees" }: Omit<RememberedPayment, "kind"> & { kind?: ReturnKind }): void {
   if (!UUID.test(paymentId) || !UUID.test(invoiceId)) return;
   try {
-    window.sessionStorage.setItem(RETURN_MEMORY_KEY, `${paymentId}|${invoiceId}`);
+    window.sessionStorage.setItem(RETURN_MEMORY_KEY, kind === "tutor" ? `${paymentId}|${invoiceId}|tutor` : `${paymentId}|${invoiceId}`);
   } catch {
     // Storage unavailable (private mode): the return page then points to the invoices.
   }
