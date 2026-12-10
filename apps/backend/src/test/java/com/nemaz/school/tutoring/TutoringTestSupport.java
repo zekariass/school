@@ -111,7 +111,20 @@ abstract class TutoringTestSupport extends AuthTestSupport {
 		UUID child = this.personas.newStudent(school, givenName);
 		this.personas.setDateOfBirth(child, LocalDate.now(ZoneOffset.UTC).minusYears(10).minusMonths(3));
 		this.personas.linkGuardian(child, adult.userId(), "ACTIVE", false);
+		// the school that verified the link is the school whose grade is read
+		this.jdbc.update("update student_guardians set verified_by_school_id = ? where student_id = ? and guardian_id = ?", school, child, adult.userId());
 		return child;
+	}
+
+	/**
+	 * Adds a linked child as a learner and answers the full view read with GET: the create answer itself carries ids only (it is kept by the
+	 * idempotency store), which is checked here every time.
+	 */
+	protected JsonNode linkedLearner(Persona guardian, UUID child) throws Exception {
+		JsonNode created = call(HttpMethod.POST, LEARNERS, guardian, map("kind", "LINKED", "studentId", child), 201);
+		assertThat(created.propertyNames()).doesNotContain("firstName", "gradeLabel", "ageYears", "birthYear", "birthMonth", "grade");
+		assertThat(created.get("studentId").asString()).isEqualTo(child.toString());
+		return call(HttpMethod.GET, LEARNERS + "/" + id(created), guardian, null, 200);
 	}
 
 	/** Puts the child into a class of the school whose grade level is named {@code grade}. */

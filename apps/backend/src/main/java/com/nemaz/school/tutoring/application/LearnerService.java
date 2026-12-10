@@ -173,7 +173,7 @@ public class LearnerService {
 
 	/** The view of a learner, read through the live sources; empty for a linked child whose link is not active now. */
 	private Optional<LearnerView> view(UUID owner, Row row) {
-		YearMonth today = YearMonth.from(LocalDate.ofInstant(this.clock.instant(), ZoneOffset.UTC));
+		LocalDate today = LocalDate.ofInstant(this.clock.instant(), ZoneOffset.UTC);
 		switch (row.kind()) {
 			case SELF: {
 				String name = Optional.ofNullable(this.users.profiles(List.of(owner)).get(owner)).map(UserDirectory.UserProfileView::givenName).orElse("");
@@ -181,15 +181,12 @@ public class LearnerService {
 			}
 			case LINKED: {
 				Optional<ChildBasics> basics = this.children.basics(owner, row.studentId());
-				return basics.map((b) -> {
-					Integer age = (b.birth() == null) ? null : ageYears(b.birth(), today);
-					// no known birth: treated as a child (the safe answer for anything that depends on it)
-					return new LearnerView(row.id(), LearnerKind.LINKED, b.givenName(), age, age == null || age < 18, null, null, null, b.gradeName(), b.studentId());
-				});
+				// the age and the minor flag are computed by the guardians module from the full date of birth (no known birth: a child)
+				return basics.map((b) -> new LearnerView(row.id(), LearnerKind.LINKED, b.givenName(), b.ageYears(), b.minor(), null, null, null, b.gradeName(),
+						b.studentId()));
 			}
 			default: {
-				YearMonth birth = YearMonth.of(row.birthYear(), row.birthMonth());
-				int age = ageYears(birth, today);
+				int age = ageYears(YearMonth.of(row.birthYear(), row.birthMonth()), today);
 				LevelRef level = null;
 				if (row.gradeLevelId() != null) {
 					CurriculumCatalog.LevelOption l = this.catalog.levels(List.of(row.gradeLevelId())).get(row.gradeLevelId());
@@ -200,9 +197,12 @@ public class LearnerService {
 		}
 	}
 
-	/** Completed years between a month of birth and this month. */
-	static int ageYears(YearMonth birth, YearMonth now) {
-		return Math.max(0, Period.between(birth.atDay(1), now.atDay(1)).getYears());
+	/**
+	 * Completed years of a child known by month of birth only: the birthday counts as reached only once the birth month is over (the day
+	 * is unknown, so the child is taken to be the younger one, which keeps a child a child for the whole month of the 18th birthday).
+	 */
+	static int ageYears(YearMonth birth, LocalDate today) {
+		return Math.max(0, Period.between(birth.plusMonths(1).atDay(1), today).getYears());
 	}
 
 	// --- creating ----------------------------------------------------------------------------------
@@ -243,11 +243,34 @@ public class LearnerService {
 				String name = name(r.firstName());
 				YearMonth birth = birth(r.birthYear(), r.birthMonth());
 				UUID level = (r.gradeLevelId() == null) ? null : offeredLevel(r.gradeLevelId(), country);
+				requireNoTwin(owner, name, birth, null);
 				insert(id, owner, "OWN", null, name, birth.getYear(), birth.getMonthValue(), level);
 			}
 		}
 		this.audit.record(AuditEntry.of("tutoring.learner.create", AuditOutcome.SUCCESS).target("tutoring_learner", id).metadata("kind", r.kind().name()));
-		return view(owner, own(owner, id, false)).orElseThrow();
+		LearnerView created = view(owner, own(owner, id, false)).orElseThrow();
+		if (r.kind() == LearnerKind.LINKED) {
+			// the answer is stored by the idempotency store for 24 hours: a linked child's name, grade and age are not (GET reads them live)
+			return new LearnerView(created.id(), LearnerKind.LINKED, null, null, created.minor(), null, null, null, null, created.studentId());
+		}
+		return created;
+	}
+
+	/** The same first name and month of birth twice for one adult is the same learner added again (a retry): 409. */
+	private void requireNoTwin(UUID owner, String name, YearMonth birth, UUID except) {
+		boolean twin = this.jdbc.sql("""
+				select exists (select 1 from tutoring_learners where owner_user_id = :o and kind = 'OWN' and lower(first_name) = lower(:n)
+				                and birth_year = :y and birth_month = :m and (cast(:except as uuid) is null or id <> :except))""")
+			.param("o", owner)
+			.param("n", name)
+			.param("y", birth.getYear())
+			.param("m", birth.getMonthValue())
+			.param("except", except)
+			.query(Boolean.class)
+			.single();
+		if (twin) {
+			throw ApiException.conflict("tutoring.learner_exists");
+		}
 	}
 
 	private void requireNone(String sql, UUID owner, UUID student) {
@@ -287,6 +310,7 @@ public class LearnerService {
 		int year = (r.birthYear() != null) ? r.birthYear() : row.birthYear();
 		int month = (r.birthMonth() != null) ? r.birthMonth() : row.birthMonth();
 		YearMonth birth = birth(year, month);
+		requireNoTwin(user.userId(), name, birth, learnerId);
 		UUID level = row.gradeLevelId();
 		if (Boolean.TRUE.equals(r.clearGradeLevel())) {
 			if (r.gradeLevelId() != null) {

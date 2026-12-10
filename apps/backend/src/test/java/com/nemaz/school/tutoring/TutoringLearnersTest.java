@@ -92,7 +92,8 @@ class TutoringLearnersTest extends TutoringTestSupport {
 		JsonNode child = own(family, "  Sara​ ", today.getYear() - 9, today.getMonthValue());
 		assertThat(child.get("kind").asString()).isEqualTo("OWN");
 		assertThat(child.get("firstName").asString()).isEqualTo("Sara"); // the platform's plain-text cleaner: no invisible characters, trimmed
-		assertThat(child.get("ageYears").asInt()).isEqualTo(9);
+		// born this month nine years ago: the day is unknown, so the ninth birthday counts only once the month is over
+		assertThat(child.get("ageYears").asInt()).isEqualTo(8);
 		assertThat(child.get("minor").asBoolean()).isTrue();
 		assertThat(child.get("birthYear").asInt()).isEqualTo(today.getYear() - 9);
 		assertThat(child.propertyNames()).doesNotContain("surname", "familyName", "photo", "school", "phone", "address", "studentId");
@@ -159,7 +160,7 @@ class TutoringLearnersTest extends TutoringTestSupport {
 		assertThat(code(call(HttpMethod.POST, LEARNERS, guardian, map("kind", "LINKED", "studentId", UUID.randomUUID()), 404))).isEqualTo("tutoring.learner_not_found");
 		assertThat(code(call(HttpMethod.POST, LEARNERS, guardian, map("kind", "LINKED"), 400))).isEqualTo("tutoring.learner_invalid");
 		assertThat(code(call(HttpMethod.POST, LEARNERS, guardian, map("kind", "LINKED", "studentId", child, "firstName", "Hanna"), 400))).isEqualTo("tutoring.learner_invalid");
-		JsonNode linked = call(HttpMethod.POST, LEARNERS, guardian, map("kind", "LINKED", "studentId", child), 201);
+		JsonNode linked = linkedLearner(guardian, child);
 		UUID id = id(linked);
 		assertThat(linked.get("firstName").asString()).isEqualTo("Hana");
 		assertThat(linked.get("gradeLabel").asString()).isEqualTo("Grade 4");

@@ -13004,7 +13004,7 @@ export interface paths {
         /**
          * Add a learner: SELF, LINKED (studentId of a child the caller holds an active link to) or OWN (first name of at most 40 characters, \
          *     month and year of birth, optional grade level offered in the caller's country). At most 10. 400 tutoring.learner_invalid, 404 \
-         *     tutoring.learner_not_found, 409 tutoring.learner_exists / tutoring.learner_limit
+         *     tutoring.learner_not_found, 409 tutoring.learner_exists (also the same first name and month of birth again) / tutoring.learner_limit. Idempotent by Idempotency-Key. **A LINKED learner is answered with ids only** (id, kind, studentId, minor: no name, grade or age, because the answer is kept for 24 hours by the idempotency store); read it with GET for the rest
          */
         post: operations["createTutoringLearner"];
         delete?: never;
@@ -13039,7 +13039,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The caller's saved tutors that are in the directory now, most recently saved first, as directory cards (a tutor who stops being visible drops out and comes back when visible again). Keyset paging, at most 20 a page, no total */
+        /** The caller's saved tutors that are in the directory now, most recently saved first, as directory cards (a tutor who stops being visible drops out and comes back when visible again). Works for the owner after they lose verification (the rows are theirs; a student has none: 404). Keyset paging, at most 20 a page, no total */
         get: operations["listSavedTutors"];
         put?: never;
         post?: never;
@@ -13060,7 +13060,7 @@ export interface paths {
         /** Save a tutor who is in the directory (idempotent). 404 tutor.directory_not_found, 409 tutoring.saved_limit (at most 200) */
         put: operations["saveTutor"];
         post?: never;
-        /** Remove a saved tutor (idempotent; works for a tutor who is no longer in the directory) */
+        /** Remove a saved tutor (idempotent; works for a tutor who is no longer in the directory and for a person who lost verification) */
         delete: operations["unsaveTutor"];
         options?: never;
         head?: never;
@@ -25614,22 +25614,24 @@ export interface components {
                 [key: string]: string;
             };
         };
-        /** @description Whether the caller may use the directory. enabled=false: show nothing. mayUse=false with a reason: the directory is open but the account is not a verified adult. A student's account gets 404 instead: there is no directory for students */
+        /** @description Whether the caller may use the directory. enabled=false: show nothing. mayUse=false with a reason: the directory is open but the account is not a verified adult. lessonDurations are the lesson lengths in minutes the platform allows (setting tutoring.durations, the country's value wins). A student's account gets 404 instead: there is no directory for students */
         TutorDirectoryCapabilities: {
             countryCode?: string;
             enabled?: boolean;
+            lessonDurations?: number[];
             /** Format: int32 */
             maxPageSize?: number;
             mayUse?: boolean;
             ordering?: components["schemas"]["TutorSearchOrdering"];
             reason?: string;
         };
-        /** @description One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services */
+        /** @description One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services. subjectLevels are the subjects with the curriculum subject and the level range the tutor linked (as on the profile); availableDays are the ISO days (1 = Monday) that have an active weekly window; saved says whether the caller saved the tutor */
         TutorDirectoryCard: {
             acceptingLearners?: boolean;
             /** Format: date */
             activeWeek?: string;
             areas?: components["schemas"]["TutorAreaRef"][];
+            availableDays?: number[];
             displayName?: string;
             headline?: string;
             languages?: string[];
@@ -25639,8 +25641,10 @@ export interface components {
             rate?: components["schemas"]["TutorRateView"];
             /** Format: int32 */
             relevance?: number;
+            saved?: boolean;
             services?: components["schemas"]["TutorDirectoryCardService"][];
             startingPrice?: components["schemas"]["TutorServicePriceView"];
+            subjectLevels?: components["schemas"]["TutorDirectorySubject"][];
             subjects?: string[];
             teachesInPerson?: boolean;
             teachesOnline?: boolean;
@@ -25679,7 +25683,7 @@ export interface components {
             profile?: components["schemas"]["TutorDirectoryProfile"];
             visible?: boolean;
         };
-        /** @description The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, the active services with their prices and the verified qualifications (type, title, institution, year). There is no rating. Never a phone number, e-mail address, address, document or note */
+        /** @description saved says whether the caller saved the tutor. The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, the active services with their prices and the verified qualifications (type, title, institution, year). There is no rating. Never a phone number, e-mail address, address, document or note */
         TutorDirectoryProfile: {
             availability?: components["schemas"]["TutorAvailabilityView"][];
             bio?: string;
@@ -25690,6 +25694,7 @@ export interface components {
             /** Format: uuid */
             photoMediaId?: string;
             qualifications?: components["schemas"]["TutorDirectoryQualification"][];
+            saved?: boolean;
             services?: components["schemas"]["TutorDirectoryService"][];
             settings?: components["schemas"]["TutorDirectorySettingsView"];
             subjects?: components["schemas"]["TutorDirectorySubject"][];
@@ -25714,6 +25719,11 @@ export interface components {
             areas?: components["schemas"]["TutorLocationView"][];
             /** Format: int32 */
             bookingHorizonDays?: number;
+            /**
+             * @description MARKETPLACE_OFF: the marketplace is not open for booking in the visitor's country. MINORS_REQUIREMENTS_MISSING: the service is open to children and the tutor has not met what the country requires before teaching them. SERVICE_PAUSED and PAYMENTS_OFF are part of the list for later milestones (a paused service is not on the profile; payments are not part of canBook yet) and are not returned now
+             * @enum {string}
+             */
+            bookingUnavailableReason?: "MARKETPLACE_OFF" | "MINORS_REQUIREMENTS_MISSING" | "SERVICE_PAUSED" | "PAYMENTS_OFF";
             canBook?: boolean;
             /**
              * @description ONLINE (the platform's classroom) or HOME (at the learner's home: no money passes through the platform)
@@ -25980,7 +25990,7 @@ export interface components {
             /** Format: int64 */
             standardAmountMinor?: number;
         };
-        /** @description A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are the descriptions and travel descriptions of the tutor's active services (M44), read by families like the bio */
+        /** @description A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are the descriptions and travel descriptions of all the tutor's services, paused ones included (M44), read by families like the bio */
         TutorListingReviewItem: {
             bio?: string;
             /** Format: int32 */
@@ -26524,6 +26534,22 @@ export interface components {
             firstName?: string;
             /** Format: uuid */
             gradeLevelId?: string;
+        };
+        /** @description The 422 problem details of tutoring.price_below_floor: the usual members plus the floor that was missed (floorMinor, in minor units of currencyCode, for the length durationMinutes). Sent when an online price is below the platform's price floor */
+        TutoringPriceBelowFloorProblem: {
+            code?: string;
+            currencyCode?: string;
+            detail?: string;
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: int64 */
+            floorMinor?: number;
+            instance?: string;
+            requestId?: string;
+            /** Format: int32 */
+            status?: number;
+            title?: string;
+            type?: string;
         };
         TypeView: {
             canBeUrgent: boolean;
@@ -60323,6 +60349,15 @@ export interface operations {
                     "application/json": components["schemas"]["TutorServiceView"];
                 };
             };
+            /** @description tutoring.price_below_floor (with floorMinor, durationMinutes and currencyCode) or tutoring.fx_rate_missing */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["TutoringPriceBelowFloorProblem"];
+                };
+            };
             /** @description Error (RFC 9457 problem details) */
             default: {
                 headers: {
@@ -60378,13 +60413,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description tutoring.price_below_floor (with floorMinor, durationMinutes and currencyCode) or tutoring.fx_rate_missing */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TutorServiceView"];
+                    "application/problem+json": components["schemas"]["TutoringPriceBelowFloorProblem"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -60440,13 +60475,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description OK */
-            200: {
+            /** @description tutoring.price_below_floor (with floorMinor, durationMinutes and currencyCode) or tutoring.fx_rate_missing */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TutorServiceView"];
+                    "application/problem+json": components["schemas"]["TutoringPriceBelowFloorProblem"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

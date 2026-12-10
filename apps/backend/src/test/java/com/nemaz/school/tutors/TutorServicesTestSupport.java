@@ -30,7 +30,8 @@ abstract class TutorServicesTestSupport extends TutorTestSupport {
 	static final List<String> KEYS = List.of("tutoring.enabled", "tutoring.home_enabled", "tutoring.commission_enabled", "tutoring.commission_bps",
 			"tutoring.durations", "tutoring.group_classes_enabled", "tutor_listing.mode", "tutor_listing.trial_days", "tutor_listing.grace_days",
 			"classroom.cost.fx.ETB", "classroom.cost.currency", "classroom.cost.safety_factor_pct", "classroom.cost.video_per_minute_micro_usd",
-			"classroom.cost.audio_per_minute_micro_usd");
+			"classroom.cost.audio_per_minute_micro_usd",
+			"tutoring.payments_enabled", "tutoring.cancel_free_hours", "tutoring.reviews_enabled");
 
 	@Autowired
 	protected ControllableBusyTimes busy;

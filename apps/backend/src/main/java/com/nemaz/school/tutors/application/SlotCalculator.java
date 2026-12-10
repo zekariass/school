@@ -26,8 +26,10 @@ import com.nemaz.school.tutors.BusyTimes.Busy;
  * <li><b>Granularity.</b> Start times fall on a grid of {@link #STEP} anchored at the start of the window (9:00 and 9:30 in a window that
  * opens at 9:00), as long as the lesson ends inside the window. A lesson of any length can therefore start at any half hour of a
  * window, and a booking in the middle of a window leaves the half hours around it (and the buffer) available again.</li>
- * <li><b>Overlap is strict:</b> lessons that touch (one ends when the next starts) do not overlap; the buffer is added on both sides of
- * the candidate.</li>
+ * <li><b>Overlap is strict:</b> intervals that touch (one ends when the next starts) do not overlap. The candidate is widened by its own
+ * service's buffer on both sides and must not overlap any busy interval, which the {@link com.nemaz.school.tutors.BusyTimes} port
+ * returns <em>already widened by its own buffer</em> (tutor-wide, every service and group session): the same test as the exclusion
+ * constraint of the bookings. Days and hours off are not widened.</li>
  * </ul>
  */
 public final class SlotCalculator {
@@ -60,7 +62,7 @@ public final class SlotCalculator {
 	/**
 	 * @param windows the weekly pattern (active windows only)
 	 * @param timeOff days and hours off
-	 * @param busy other commitments of the tutor (lesson intervals as booked, no buffer)
+	 * @param busy other commitments of the tutor, each already widened by the buffer of its own service (the {@code BusyTimes} contract)
 	 * @param durationMinutes the lesson length
 	 * @param bufferMinutes kept free before and after a lesson
 	 * @param minNoticeHours a lesson cannot start sooner than this after {@code now}

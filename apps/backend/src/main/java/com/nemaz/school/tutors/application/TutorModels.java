@@ -229,7 +229,7 @@ public final class TutorModels {
 
 	@Schema(name = "TutorListingReviewItem", description = """
 			A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are \
-			the descriptions and travel descriptions of the tutor's active services (M44), read by families like the bio""")
+			the descriptions and travel descriptions of all the tutor's services, paused ones included (M44), read by families like the bio""")
 	public record ListingReviewItem(UUID tutorId, String displayName, String countryCode, String headline, String bio, Integer yearsExperience,
 			UUID photoMediaId, List<String> subjects, List<String> neighbourhoods, List<String> serviceTexts, Instant submittedAt, int contentRev,
 			VerificationStatus verificationStatus) {

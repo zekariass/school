@@ -31,7 +31,8 @@ class TutorDirectorySchemaTest {
 			+ "|longitude|adult|contentrev|listing|suspend).*";
 
 	/** Fields that are allowed although their name contains a forbidden word ({@code verified} is the public badge, not a state). */
-	private static final Set<String> ALLOWED = Set.of("qualifications");
+	// "bookingUnavailableReason" (M44) is a closed code list (MARKETPLACE_OFF, MINORS_REQUIREMENTS_MISSING, ...): the word "reason" is its name, never a text
+	private static final Set<String> ALLOWED = Set.of("qualifications", "bookingUnavailableReason");
 
 	private static void walk(Type type, String path, List<String> names, Set<Class<?>> seen) {
 		if (type instanceof ParameterizedType parameterized) {

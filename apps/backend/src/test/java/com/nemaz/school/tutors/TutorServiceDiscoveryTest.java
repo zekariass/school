@@ -31,7 +31,8 @@ class TutorServiceDiscoveryTest extends TutorServicesTestSupport {
 
 	@AfterEach
 	void requirementBack() throws Exception {
-		call(HttpMethod.PATCH, PLAIN_REQUIREMENT, this.personas.platformAdmin(), map("requiredForMinors", false), 200);
+		// the seed of the owner's decision (D58): the police clearance is required before teaching children
+		call(HttpMethod.PATCH, PLAIN_REQUIREMENT, this.personas.platformAdmin(), map("requiredForMinors", true), 200);
 	}
 
 	private String tag;
@@ -50,6 +51,8 @@ class TutorServiceDiscoveryTest extends TutorServicesTestSupport {
 
 	/** a: online video (30 for 200.00, 60 for 350.00); b: online audio (60 for 150.00); c: at home (60 for 200.00); d: listed without services. */
 	private void world() throws Exception {
+		// most of these tests are not about the clearance: it is off for them (the tests of the gate switch it on)
+		call(HttpMethod.PATCH, PLAIN_REQUIREMENT, this.personas.platformAdmin(), map("requiredForMinors", false), 200);
 		noCommission();
 		homeOn();
 		this.tag = "dsc" + Long.toHexString(System.nanoTime());
@@ -263,8 +266,10 @@ class TutorServiceDiscoveryTest extends TutorServicesTestSupport {
 			this.jdbc.update("update verification_requirements set requires_document = true where country_code = 'ET' and code = 'POLICE_CLEARANCE'");
 		}
 		call(HttpMethod.PATCH, PLAIN_REQUIREMENT, reviewer("minors-reviewer"), map("requiredForMinors", true), 403);
-		assertThat(call(HttpMethod.GET, "/api/v1/platform/tutors/requirements/ET", this.personas.platformAdmin(), null, 200).valueStream()
-			.allMatch((r) -> !r.get("requiredForMinors").asBoolean())).isTrue();
+		// the seed: the police clearance is required for minors (owner decision of 10 December 2026), the identity document is not
+		JsonNode seeded = call(HttpMethod.GET, "/api/v1/platform/tutors/requirements/ET", this.personas.platformAdmin(), null, 200);
+		assertThat(seeded.valueStream().filter((r) -> r.get("requiredForMinors").asBoolean()).map((r) -> r.get("code").asString()).toList())
+			.containsExactly("POLICE_CLEARANCE");
 	}
 
 	@Test

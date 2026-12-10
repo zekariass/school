@@ -149,7 +149,8 @@ public class TutorDirectoryService {
 		String country = this.access.countryOf(user.userId());
 		boolean enabled = this.tutors.enabled(country);
 		boolean mayUse = enabled && this.access.verifiedAdult(user.userId());
-		return new DirectoryCapabilities(enabled, country, mayUse, (enabled && !mayUse) ? "NOT_VERIFIED_ADULT" : null, ORDERING, MAX_PAGE);
+		return new DirectoryCapabilities(enabled, country, mayUse, (enabled && !mayUse) ? "NOT_VERIFIED_ADULT" : null, ORDERING, MAX_PAGE,
+				this.marketplace.durations(country));
 	}
 
 	// --- search ------------------------------------------------------------------------------------
@@ -242,7 +243,8 @@ public class TutorDirectoryService {
 			where.append(" and p.teaches_online");
 		}
 		else if (q.mode() == DeliveryMode.IN_PERSON) {
-			where.append(" and p.teaches_in_person");
+			// a tutor with services is in person only through a HOME service, which counts while home tutorials are on
+			where.append(" and p.teaches_in_person and (:homeOn or not exists (select 1 from tutor_services hs where hs.tutor_id = p.user_id))");
 		}
 		if (q.language() != null) {
 			where.append(" and exists (select 1 from tutor_languages l where l.tutor_id = p.user_id and l.language_code = :lang)");
@@ -353,7 +355,7 @@ public class TutorDirectoryService {
 		List<CardRow> rows = this.jdbc.sql(sql).params(params).query(TutorDirectoryService::cardRow).list();
 		boolean more = rows.size() > size;
 		List<CardRow> page = more ? rows.subList(0, size) : rows;
-		List<DirectoryCard> cards = cards(page, audience.countryCode());
+		List<DirectoryCard> cards = cards(page, audience.countryCode(), user.userId());
 		String next = null;
 		if (more) {
 			CardRow last = page.getLast();
@@ -378,7 +380,7 @@ public class TutorDirectoryService {
 	}
 
 	/** The cards of rows already chosen as visible: subjects, languages, areas, services and the starting price are read for the whole page at once. */
-	List<DirectoryCard> cards(List<CardRow> page, String country) {
+	List<DirectoryCard> cards(List<CardRow> page, String country, UUID viewer) {
 		List<UUID> ids = page.stream().map(CardRow::id).toList();
 		Map<UUID, List<String>> subjects = new LinkedHashMap<>();
 		Map<UUID, List<String>> languages = new LinkedHashMap<>();
@@ -401,13 +403,21 @@ public class TutorDirectoryService {
 		Map<UUID, List<AreaRef>> areas = this.data.areasOf(ids);
 		Map<UUID, List<CardService>> offered = this.serviceReads.cardServices(ids, country);
 		Map<UUID, PriceView> startingPrices = this.serviceReads.startingPrices(ids, country);
+		Map<UUID, List<TutorDirectoryModels.DirectorySubject>> levels = this.data.directorySubjectsOf(ids);
+		Map<UUID, List<Integer>> days = this.data.availableDays(ids);
+		// one query for the whole page: which of these tutors the caller saved
+		java.util.Set<UUID> saved = new java.util.HashSet<>();
+		if (viewer != null && !ids.isEmpty()) {
+			saved.addAll(this.jdbc.sql("select tutor_id from tutor_saves where user_id = :u and tutor_id in (:ids)").param("u", viewer).param("ids", ids).query(UUID.class).list());
+		}
 		List<DirectoryCard> cards = new ArrayList<>();
 		for (CardRow row : page) {
 			List<CardService> services = offered.getOrDefault(row.id(), List.of());
 			cards.add(new DirectoryCard(row.id(), row.name(), row.photo(), true, row.headline(), row.years(), subjects.getOrDefault(row.id(), List.of()),
 					languages.getOrDefault(row.id(), List.of()), areas.getOrDefault(row.id(), List.of()), row.online(), row.inPerson(), row.rate(),
 					row.accepting(), row.relevance(), LocalDate.ofEpochDay(row.act() * 7), services, startingPrices.get(row.id()),
-					services.stream().map(CardService::mediaFormat).filter(java.util.Objects::nonNull).distinct().sorted().toList()));
+					services.stream().map(CardService::mediaFormat).filter(java.util.Objects::nonNull).distinct().sorted().toList(),
+					levels.getOrDefault(row.id(), List.of()), days.getOrDefault(row.id(), List.of()), saved.contains(row.id())));
 		}
 		return cards;
 	}
@@ -430,11 +440,11 @@ public class TutorDirectoryService {
 		if (!listed) {
 			throw ApiException.notFound("tutor.directory_not_found");
 		}
-		return build(tutorId, audience.countryCode());
+		return build(tutorId, audience.countryCode(), user.userId());
 	}
 
 	/** The profile of a tutor as families read it, whatever its state (the callers decide whether it may be seen). */
-	private DirectoryProfile build(UUID tutorId, String country) {
+	private DirectoryProfile build(UUID tutorId, String country, UUID viewer) {
 		record Head(String name, String headline, String bio, Integer years, UUID photo) {
 		}
 		Head head = this.jdbc.sql("""
@@ -450,7 +460,8 @@ public class TutorDirectoryService {
 			.list();
 		return new DirectoryProfile(tutorId, head.name(), head.photo(), true, head.headline(), head.bio(), head.years(), this.data.directorySubjects(tutorId),
 				languages, this.data.locations(tutorId), this.data.settings(tutorId), this.data.availability(tutorId, true),
-				this.serviceReads.services(tutorId, country), this.serviceReads.qualifications(tutorId));
+				this.serviceReads.services(tutorId, country), this.serviceReads.qualifications(tutorId),
+				this.jdbc.sql("select exists (select 1 from tutor_saves where user_id = :u and tutor_id = :t)").param("u", viewer).param("t", tutorId).query(Boolean.class).single());
 	}
 
 	private String countryCurrency(String country) {
@@ -490,7 +501,7 @@ public class TutorDirectoryService {
 			reasons.add(HiddenReason.SUBSCRIPTION_ENDED);
 		}
 		return new DirectoryPreview(reasons.isEmpty(), reasons.stream().distinct().toList(), free ? ListingMode.FREE : ListingMode.PAID,
-				build(user.userId(), p.countryCode()));
+				build(user.userId(), p.countryCode(), user.userId()));
 	}
 
 	// --- reference lists ---------------------------------------------------------------------------

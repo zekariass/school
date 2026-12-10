@@ -201,6 +201,19 @@ school:
         notify-url: ${SCHOOL_PAYMENTS_ARIFPAY_NOTIFY_URL:}           # https://<api host>/api/v1/payments/webhooks/ARIFPAY
         currencies: ${SCHOOL_PAYMENTS_ARIFPAY_CURRENCIES:}
         sandbox: ${SCHOOL_PAYMENTS_ARIFPAY_SANDBOX:false}            # developer-portal sandbox routes; refused in production
+  # M45 online classroom (module classroom): live lessons through a video provider, ships off (no owner module joins yet). The
+  # provider, presets and join window are platform settings (classroom.* in R__20_definitions.sql); the simulated provider exists
+  # only in local and test (every other profile refuses it); RealtimeKit's API token is named, never written here
+  # (docs/ops/Runbook.md, "Online classroom").
+  classroom:
+    simulated:
+      enabled: false
+    realtimekit:
+      enabled: ${SCHOOL_CLASSROOM_REALTIMEKIT_ENABLED:false}
+      account-id: ${SCHOOL_CLASSROOM_REALTIMEKIT_ACCOUNT_ID:}
+      app-id: ${SCHOOL_CLASSROOM_REALTIMEKIT_APP_ID:}
+      api-token-ref: ${SCHOOL_CLASSROOM_REALTIMEKIT_API_TOKEN_REF:}           # the NAME of the variable holding the token
+      webhook-public-key: ${SCHOOL_CLASSROOM_REALTIMEKIT_WEBHOOK_PUBLIC_KEY:}  # optional pinned PEM; else fetched from the provider
   security:
     public-api-docs: false
     public-metrics: false

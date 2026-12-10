@@ -38,7 +38,7 @@ public class SavedTutorController {
 	@GetMapping
 	@Operation(operationId = "listSavedTutors", summary = """
 			The caller's saved tutors that are in the directory now, most recently saved first, as directory cards (a tutor who stops being \
-			visible drops out and comes back when visible again). Keyset paging, at most 20 a page, no total""")
+			visible drops out and comes back when visible again). Works for the owner after they lose verification (the rows are theirs; a student has none: 404). Keyset paging, at most 20 a page, no total""")
 	public CursorPage<DirectoryCard> list(@RequestParam(required = false) String cursor, @RequestParam(required = false) Integer limit) {
 		return this.saved.list(CurrentUser.require(), cursor, limit);
 	}
@@ -52,7 +52,7 @@ public class SavedTutorController {
 
 	@DeleteMapping("/{tutorId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	@Operation(operationId = "unsaveTutor", summary = "Remove a saved tutor (idempotent; works for a tutor who is no longer in the directory)")
+	@Operation(operationId = "unsaveTutor", summary = "Remove a saved tutor (idempotent; works for a tutor who is no longer in the directory and for a person who lost verification)")
 	public void unsave(@PathVariable UUID tutorId) {
 		this.saved.unsave(CurrentUser.require(), tutorId);
 	}

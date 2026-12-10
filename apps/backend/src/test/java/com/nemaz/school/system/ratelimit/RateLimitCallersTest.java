@@ -71,7 +71,9 @@ class RateLimitCallersTest {
 			// sms production delivery: the SMS code request's address cap and resend cooldown, the administrator's test message and
 			// the public delivery-receipt endpoint (the caps, rates and budgets of SmsGate are closed too: SmsDeliveryTest)
 			"sms-request-ip", "sms-request-ip48", "invite-key-sms-day", "sms-resend-cooldown", "sms-test-send-actor", "sms-receipt-address",
-			"document-verify-address", "document-verify-failures", "document-verify-prefix", "reportcards-issue", "reportcards-render");
+			"document-verify-address", "document-verify-failures", "document-verify-prefix", "reportcards-issue", "reportcards-render",
+			// M45 online classroom: the public webhook of the video provider, and every join (it mints a token at the provider)
+			"classroom-webhook-ip", "classroom-join-user");
 
 	private static final Pattern CALL = Pattern.compile("\\.(consume|check|consumeStrict)\\(");
 
