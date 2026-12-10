@@ -14,7 +14,7 @@ import { Card, Text } from '../ui';
 
 import { TutorPhoto, VerifiedMark, useRateText } from './parts';
 
-/** One public profile as the API sent it. Plain text only; there is no contact detail and no way to contact anybody. */
+/** One public profile as the API sent it. Plain text only; there is no contact detail (contacting the tutor is `components/tutor-inquiries/contact-section.tsx`, below the profile). */
 export function ProfileView({ profile }: { profile: DirectoryProfile }) {
   const t = useTranslations();
   const { locale } = usePreferences();

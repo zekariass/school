@@ -151,6 +151,8 @@ function RootNavigator() {
           <Stack.Screen name="announcements" />
           {/* Messaging (M9): one conversation, its people, starting a conversation or a group, scheduled messages, blocked people. */}
           <Stack.Screen name="messages" />
+          {/* Contacting a tutor (M27c): signed in, not guardian-only: a push opens a conversation from any role shell; the API answers who may. */}
+          <Stack.Screen name="tutor-inquiries" />
           {/* The calendar (M11): the calendar for roles without a tab, one event (a notification opens it), the create/edit form. */}
           <Stack.Screen name="events" />
           {/* The timetable (M37a): "my lessons" and one class's week, read-only; shown only for schools that switched it on. */}

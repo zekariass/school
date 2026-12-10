@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { ContactSection } from '@/components/tutor-inquiries/contact-section';
 import { DirectoryGate } from '@/components/tutor-directory/gate';
 import { ProfileView } from '@/components/tutor-directory/profile-view';
 import { Failure, NeedsConnection, NothingHere } from '@/components/tutor-directory/states';
@@ -28,7 +29,14 @@ function Profile({ tutorId }: { tutorId: string }) {
   const retry = () => void query.refetch();
   // A tutor who left the directory replaces the page, even over an answer still in memory.
   if (query.isError && isGone(query.error)) return <NothingHere />;
-  if (query.data) return <ProfileView profile={query.data} />;
+  if (query.data) {
+    return (
+      <>
+        <ProfileView profile={query.data} />
+        <ContactSection tutorId={tutorId} acceptingLearners={query.data.settings?.acceptingLearners} />
+      </>
+    );
+  }
   if (query.isError) return <Failure error={query.error} fallback={t('tutorDirectory.loadFailed')} onRetry={retry} />;
   return query.fetchStatus === 'paused' ? <NeedsConnection onRetry={retry} /> : <ActivityIndicator color={colors.primary} />;
 }

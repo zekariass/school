@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 
 import { handInOutbox } from '@/lib/assignments/runtime';
 import { outbox } from '@/lib/messaging/runtime';
+import { outbox as tutorInquiryOutbox } from '@/lib/tutor-inquiries/runtime';
 import { useRealtime } from '@/lib/notifications/use-realtime';
 import { usePushRuntime } from '@/lib/notifications/use-push';
 import { useSession } from '@/lib/session/session-provider';
@@ -25,12 +26,14 @@ export function NotificationsRuntime() {
       if (state === 'active') {
         outbox.kick();
         handInOutbox.kick();
+        tutorInquiryOutbox.kick();
       }
     });
     const online = onlineManager.subscribe((isOnline) => {
       if (isOnline) {
         outbox.kick();
         handInOutbox.kick();
+        tutorInquiryOutbox.kick();
       }
     });
     return () => {

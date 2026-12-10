@@ -13,6 +13,8 @@ export interface SheetProps {
   onClose: () => void;
   /** Heading of the sheet (also its accessible name). */
   title?: string;
+  /** Language of the title when it is not the app's (a published text of the API): read in that language by a screen reader. */
+  titleLanguage?: string;
   /** The sheet holds text fields near its bottom: on iOS it moves above the keyboard. */
   avoidKeyboard?: boolean;
   children: ReactNode;
@@ -22,7 +24,7 @@ export interface SheetProps {
  * A bottom sheet: dims the screen, slides up (or fades with "reduce motion"), closes with the backdrop, the
  * system back gesture or the close button. Content scrolls when it is taller than 85% of the screen.
  */
-export function Sheet({ visible, onClose, title, avoidKeyboard = false, children }: SheetProps) {
+export function Sheet({ visible, onClose, title, titleLanguage, avoidKeyboard = false, children }: SheetProps) {
   const t = useTranslations();
   const { colors, radii, spacing } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -62,7 +64,11 @@ export function Sheet({ visible, onClose, title, avoidKeyboard = false, children
           <ScrollView
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ paddingHorizontal: spacing[5], paddingBottom: spacing[3], gap: spacing[4] }}>
-            {title ? <Text variant="heading">{title}</Text> : null}
+            {title ? (
+              <Text variant="heading" {...(titleLanguage ? { accessibilityLanguage: titleLanguage } : {})}>
+                {title}
+              </Text>
+            ) : null}
             {children}
           </ScrollView>
         </View>

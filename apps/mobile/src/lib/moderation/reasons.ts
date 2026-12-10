@@ -38,6 +38,7 @@ export const INTRO_LABEL = {
   PORTFOLIO_ITEM: 'mobile.moderation.intro.portfolioItem',
   ANNOUNCEMENT: 'mobile.moderation.intro.announcement',
   LIBRARY_RESOURCE: 'mobile.moderation.intro.libraryResource',
+  TUTOR_PROFILE: 'mobile.moderation.intro.tutorProfile',
 } as const;
 
 export function isOfferedReason(value: unknown, type?: ReportableType): value is OfferedReason {
