@@ -36,6 +36,8 @@ const PAYMENT = "9c3f2e74-3333-4444-8555-666677778888";
 
 function render(node: React.ReactNode, seed?: (client: QueryClient) => void, locale: "en" | "am" = "en") {
   const client = new QueryClient({ defaultOptions: { queries: { retryOnMount: false } } });
+  // The tutor terms are accepted here: the gate itself is tested with the inquiry screens.
+  client.setQueryData(["tutors", "terms"], { accepted: true, content: "Terms", effectiveFrom: "2026-01-01T00:00:00Z", languageCode: "en", title: "Terms for tutors", versionId: "8d413f85-4444-4555-8666-777788889999", versionLabel: "2026-12" });
   seed?.(client);
   return renderToStaticMarkup(
     <NextIntlClientProvider locale={locale} messages={locale === "en" ? en : am}>

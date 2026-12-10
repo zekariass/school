@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { findCountry } from "@school/validation/country";
 import { EmptyNotice, ErrorNotice, LoadMore, LoadingRows } from "@/components/console/states";
+import { InquiriesLink } from "@/components/tutor-inquiries/entry-card";
 import { PageHeader } from "@/components/school/page-header";
 import { useProblemText } from "@/components/tutors/shared";
 import { metaQuery } from "@/lib/meta-query";
@@ -41,7 +42,7 @@ function SearchArea({ capabilities }: { capabilities: DirectoryCapabilities }) {
 
   return (
     <div className="flex flex-col gap-6" data-testid="directory-search">
-      <PageHeader icon={SearchIcon} title={t("title")} description={t("subtitle")} />
+      <PageHeader icon={SearchIcon} title={t("title")} description={t("subtitle")} actions={<InquiriesLink />} />
       <SearchFilters
         currency={currency}
         onSearch={(next) => {
