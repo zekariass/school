@@ -635,6 +635,49 @@ class DeploymentConfigValidatorTest {
 		assertThat(problems(local)).isEmpty();
 	}
 
+	// ------------------------------------------------ home tutorial address keys (M48)
+
+	@Test
+	void theHomeTutorialAddressKeysAreOptionalButWhenSetMustBeRandomAndNotTheRepositorysAndNeverPrinted() {
+		String valid = java.util.Base64.getEncoder().encodeToString("N4y#hB8$qC2&vM6*wZ1^eK9@tR5%uL3!".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		for (String profile : new String[] { "staging", "prod" }) {
+			// nothing configured: home tutorials ship switched off, so no key is demanded
+			assertThat(problems(profile, (env) -> { })).isEmpty();
+			// a valid key with its active id passes
+			assertThat(problems(profile, (env) -> {
+				env.setProperty("school.tutoring.encryption.active-key-id", "k1");
+				env.setProperty("school.tutoring.encryption.keys.k1", valid);
+			})).isEmpty();
+			// a key without an active id, and an active id that names nothing, are refused
+			assertSingleProblem(problems(profile, (env) -> env.setProperty("school.tutoring.encryption.keys.k1", valid)), "SCHOOL_TUTORING_ENCRYPTION_ACTIVE_KEY_ID");
+			assertSingleProblem(problems(profile, (env) -> {
+				env.setProperty("school.tutoring.encryption.active-key-id", "k9");
+				env.setProperty("school.tutoring.encryption.keys.k1", valid);
+			}), "SCHOOL_TUTORING_ENCRYPTION_ACTIVE_KEY_ID must name one of");
+		}
+		for (String key : new String[] { "ZBXqL25LK7uOfKma/GUCohTUa0MXgTIU4bvQ8aGcgmU=", "urQai1TcwjLmK0x6UAUTTZ4n0gN46Fbx9usZewqzBAk=",
+				"qM3g+rWGIc6NvJ/gXTwzcnbjZKioMjAVkH/HU1Voh7o=" }) {
+			List<String> problems = problems("prod", (env) -> {
+				env.setProperty("school.tutoring.encryption.active-key-id", "k1");
+				env.setProperty("school.tutoring.encryption.keys.k1", key);
+			});
+			assertSingleProblem(problems, "SCHOOL_TUTORING_ENCRYPTION_KEYS_K1 is a development or test key");
+			assertThat(problems.getFirst()).doesNotContain(key);
+		}
+		assertSingleProblem(problems("staging", (env) -> {
+			env.setProperty("school.tutoring.encryption.active-key-id", "k1");
+			env.setProperty("school.tutoring.encryption.keys.k1", "not base64!");
+		}), "SCHOOL_TUTORING_ENCRYPTION_KEYS_K1 is not valid base64");
+		assertSingleProblem(problems("staging", (env) -> {
+			env.setProperty("school.tutoring.encryption.active-key-id", "k1");
+			env.setProperty("school.tutoring.encryption.keys.k1", java.util.Base64.getEncoder().encodeToString(new byte[16]));
+		}), "SCHOOL_TUTORING_ENCRYPTION_KEYS_K1 must be 32 bytes");
+		assertSingleProblem(problems("staging", (env) -> {
+			env.setProperty("school.tutoring.encryption.active-key-id", "k1");
+			env.setProperty("school.tutoring.encryption.keys.k1", java.util.Base64.getEncoder().encodeToString(new byte[32]));
+		}), "SCHOOL_TUTORING_ENCRYPTION_KEYS_K1 has too little variety");
+	}
+
 	@Test
 	void exceptionMessageListsEveryProblem() {
 		DeploymentConfigurationException ex = new DeploymentConfigurationException("staging", List.of("A is bad", "B is bad"));

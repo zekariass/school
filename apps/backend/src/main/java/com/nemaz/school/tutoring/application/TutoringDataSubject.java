@@ -24,6 +24,8 @@ import org.springframework.stereotype.Component;
  * <li><b>Erasure:</b> the learners the person holds are deleted; so are learners that <em>point at</em> the person as a linked child
  * (a child erased from the platform leaves no marketplace trace). Idempotent. Later milestones (bookings and their money records) add
  * what must be kept and say so in the result.</li>
+ * <li><b>Home tutorials (M48):</b> see {@link HomeRequestData}: the requesting adult's own requests and address, a tutor's received requests as
+ * ids and times only; erasure deletes both sides' requests.</li>
  * </ul>
  */
 @Component
@@ -31,8 +33,11 @@ class TutoringDataSubject implements PersonalDataHook {
 
 	private final JdbcClient jdbc;
 
-	TutoringDataSubject(JdbcClient jdbc) {
+	private final HomeRequestData homeRequests;
+
+	TutoringDataSubject(JdbcClient jdbc, HomeRequestData homeRequests) {
 		this.jdbc = jdbc;
+		this.homeRequests = homeRequests;
 	}
 
 	@Override
@@ -59,13 +64,28 @@ class TutoringDataSubject implements PersonalDataHook {
 				return row;
 			})
 			.list();
-		return learners.isEmpty() ? ExportSection.empty(module()) : new ExportSection(module(), Map.of("learners", learners));
+		// home tutorials (M48): as the family, the whole request and (while it can still be read) the address they gave; as a tutor, ids, state and times only
+		Map<String, Object> data = new LinkedHashMap<>();
+		if (!learners.isEmpty()) {
+			data.put("learners", learners);
+		}
+		List<Map<String, Object>> asFamily = this.homeRequests.exportAsFamily(subject.userId());
+		if (!asFamily.isEmpty()) {
+			data.put("homeRequests", asFamily);
+		}
+		List<Map<String, Object>> asTutor = this.homeRequests.exportAsTutor(subject.userId());
+		if (!asTutor.isEmpty()) {
+			data.put("homeRequestsReceived", asTutor);
+		}
+		return data.isEmpty() ? ExportSection.empty(module()) : new ExportSection(module(), data);
 	}
 
 	@Override
 	public ErasureResult erase(ErasureContext context) {
 		UUID id = context.subjectUserId();
-		int removed = this.jdbc.sql("delete from tutoring_learners where owner_user_id = :id or student_id = :id").param("id", id).update();
+		// the home requests of the person (and, through the learner's key, those for a learner that goes) first, with their sealed addresses
+		int removed = this.homeRequests.erase(id);
+		removed += this.jdbc.sql("delete from tutoring_learners where owner_user_id = :id or student_id = :id").param("id", id).update();
 		return ErasureResult.of(removed > 0, java.util.Set.of());
 	}
 

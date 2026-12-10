@@ -40,6 +40,49 @@ Rules every change must keep:
    an erased child. Later milestones that keep records (bookings, money) say what they retain in their result.
 8. A new endpoint needs cases in `AuthorizationMatrixTest.tutoringCases()` (personas: the owner, other verified adults, a student, everybody else).
 
+## Home tutorials (M48)
+
+A family asks a tutor to come to the learner's home (`docs/Tutor_Marketplace.md` 1 row 13, 4.3, 5; `docs/as-built/M48.md`). Ships switched off: both `tutoring.enabled` **and**
+`tutoring.home_enabled` must be on in the caller's country (403 `tutoring.disabled` / `tutoring.home_disabled`; cancelling, declining and completing still work with home off, so people can
+wind down, and nothing reads an address). **No money, no commission, no payment**: no price, amount or currency column exists (`HomeRequestsTest` walks the columns). Endpoints: the family's
+`/api/v1/tutoring/home-requests` (create, list, one, `accept-proposal`, `decline`, `cancel`, `PUT|GET .../address`) and the tutor's `/api/v1/tutors/me/home-requests` (list, one, `accept`,
+`decline`, `propose`, `complete`, `cancel`, `GET .../address`). Rules every change must keep:
+
+1. **Who asks** (`HomeRequestService.create`): a verified adult (a student or managed account is 404 `tutoring.not_found`, an adult who is not verified 403) for their **own** learner (another's is
+   404 `tutoring.learner_not_found`; a LINKED child needs a live link that allows booking and paying, through `LearnerService.live` and `guardians.LinkedChildren`) of a tutor who is
+   contactable now (`tutors.TutorContacts.contactable`) with an ACTIVE HOME service (`tutors.HomeServiceOffers`) that covers the family's area (the area itself or one inside it). A learner under 18
+   needs `tutors.TutorSafeguardingChecks.mayTeachMinors` and a service open to children; an adult learner a service open to adults (422 `tutoring.home_age_not_offered`). Any "no" about the tutor,
+   the service or the minors rule is the same 404 `tutoring.home_tutor_not_found`: a family is never told why. The marketplace's price, commission and payment settings are not read.
+2. **One to five distinct times** (whole minutes, a length from `tutoring.durations`, not before the service's notice and not after its horizon). **One live request per adult and tutor** (partial
+   unique index; 409 `tutoring.home_request_exists`), **five new requests per adult a day**, counted only for a request that is made (`tutoring-home-request-day`), and the write and read limits of
+   every person (`tutoring-home-write` 60, `tutoring-home-read` 600 an hour). All limits fail closed. `POST` honours `Idempotency-Key` and answers ids and state only (the answer is kept for 24 hours).
+3. **States** (the database refuses any other move): REQUESTED to ACCEPTED, DECLINED, PROPOSED or CANCELLED; PROPOSED to ACCEPTED, DECLINED or CANCELLED; ACCEPTED to COMPLETED or CANCELLED. The tutor
+   accepts (all preferred times or an exact subset), declines with a reason code, proposes other times (once, from REQUESTED) and cancels a PROPOSED or ACCEPTED request; the family accepts the proposal
+   (all or an exact subset), declines it and cancels; the tutor completes only once the first agreed lesson has begun. A request not answered within `tutoring.home_request_expiry_hours` (also after a
+   proposal) is CANCELLED by `HomeRequestMaintenance.expire` (`reasonCode` EXPIRED, `closedBy` SYSTEM) and both sides get one notice; every answer is refused from the moment of the expiry (409
+   `tutoring.home_request_expired`) whether or not the job has run. Accepting needs, read live: the tutor in good standing, the service still ACTIVE, the learner still valid, the minors rule
+   again, no agreed time in the past and **no clash with the tutor's other commitments** (`tutors.BusyTimes`, each widened by its buffer, under a per-tutor lock; 409 `tutoring.home_times_busy`).
+4. **What the tutor sees** (`TutorHomeRequest`): the learner's first name, an **age band** (never a birthday or a year), the grade, the family's area, the times and the requirements text; never who the
+   family is, the learner's id or an address in a list. A request that ended without an acceptance shows the tutor neither the learner nor the text, and a completed one no text. A linked child whose
+   link no longer holds disappears from the tutor's view.
+5. **The address** (`PUT|GET .../address`): given only in ACCEPTED, 5 to 300 characters of plain text, **sealed before it is stored** with `HomeAddressCipher` (AES-256-GCM, a fresh nonce, the key id in
+   the envelope, bound to `home-request:<id>:address`; keys `school.tutoring.encryption.*`, the twin of the safeguarding cipher because another module's class cannot be used; without an active key
+   503 `tutoring.encryption_unavailable` and nothing is stored). Read by **exactly two people**: the requesting adult and the accepted tutor (in good standing, a linked child's link valid), while the
+   request is ACCEPTED and now is not after the last agreed lesson plus `tutoring.home_address_retention_days`; everybody else is 404. `Cache-Control: no-store`; every read is audited
+   (`tutoring.home_address.read`, ids and the role only) in the same transaction and limited (`tutoring-home-address-read` 60 an hour, `tutoring-home-address-write` 20; fail closed). It is **never** in
+   a list or a request view (only `addressGiven` / `addressShared`), a log, an audit row, an event, a notification, an idempotency record, an error or anybody's export but the requester's.
+   It is erased in the transaction that declines, cancels or completes the request, and by `tutoring.home-address-retention` (hourly, ShedLock, `Integer`) for an arrangement nobody ended (the
+   job completes it, `closedBy` SYSTEM); the same job erases the requirements text of a request that ended longer ago than the retention period.
+6. **Busy times.** The lessons agreed in an ACCEPTED request are reported through the `tutors.BusyTimes` port (`HomeRequestBusyTimes`, widened by the buffer kept on the request), so the bookable slots
+   of the tutor's services never offer them. M46's exclusion constraint works on its own table (`tutor_time_blocks`), which this milestone does not write: when M46 and M48 are merged the agreement
+   should write its lessons there too (see `docs/as-built/M48.md`).
+7. **Learners.** A learner with a live home request cannot be deleted (409 `tutoring.learner_has_bookings`); a learner that goes by any other way takes its requests with it (cascade), which erases
+   their sealed addresses. `TutoringDataSubject` exports the requester's own requests and address (while readable) and a tutor's received requests as ids, state and times only; erasure deletes both
+   sides' requests.
+8. **Text and logs.** Requirements text, address and a child's first name stay in their own columns; audit rows carry ids, codes, counts and the key id; notifications are the fixed sentences of
+   `HOME_REQUEST_*` / `HOME_ADDRESS_SHARED` with the request id in the path (the canary is `HomeRequestsNoTextLeakTest`). Request and address records redact `toString`.
+9. A new endpoint needs cases in `AuthorizationMatrixTest.tutoringCases()` (the family, other adults, the tutor, other tutors, a student, a school administrator and a platform administrator).
+
 ## Not here
 
 Saved tutors, the services of a tutor, the price floor, the slots and discovery are in `tutors` (the list returns directory cards, so it lives with the directory); see its
