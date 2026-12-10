@@ -2793,7 +2793,8 @@
         "person": "You are reporting this person.",
         "portfolioItem": "You are reporting this portfolio item.",
         "announcement": "You are reporting this announcement.",
-        "libraryResource": "You are reporting this library resource."
+        "libraryResource": "You are reporting this library resource.",
+        "tutorProfile": "You are reporting this tutor's profile."
       },
       "reasonLabel": "What is the problem?",
       "reason": {
@@ -3513,6 +3514,150 @@
       },
       "tryAgain": "Please try again.",
       "more": "Show more"
+    },
+    "tutorInquiries": {
+      "title": "Tutor conversations",
+      "tutorFallback": "The tutor",
+      "loadFailed": "We couldn't load this",
+      "tryAgain": "Please try again.",
+      "nothing": {
+        "title": "Not available",
+        "body": "There is nothing here."
+      },
+      "offline": {
+        "title": "You need a connection",
+        "body": "Tutor conversations are read online and nothing of them is kept on the phone."
+      },
+      "entry": {
+        "title": "Tutor conversations",
+        "body": "Your messages with tutors",
+        "bodyTutor": "Read and reply to the families who wrote to you"
+      },
+      "inbox": {
+        "intro": "Your conversations with tutors, newest first.",
+        "introTutor": "The families who wrote to you. You can reply, close a conversation or block a person.",
+        "blocked": "People you blocked",
+        "emptyTitle": "No conversations yet",
+        "emptyBody": "When you contact a tutor from the tutor directory, the conversation is here.",
+        "emptyTutorBody": "When a family writes to you, the conversation is here.",
+        "find": "Find a tutor",
+        "nextPageFailed": "We couldn't load more.",
+        "unread": "{count} unread"
+      },
+      "role": {
+        "PARENT": "Parent",
+        "LEARNER": "Learner"
+      },
+      "state": {
+        "open": "Open",
+        "readOnly": "Read only",
+        "closed": "Closed"
+      },
+      "closedNote": {
+        "blockedByMe": "You blocked this person. The conversation is closed.",
+        "closedByMe": "You closed this conversation. No more messages can be sent.",
+        "closed": "This conversation is closed. No more messages can be sent."
+      },
+      "contact": {
+        "title": "Contact this tutor",
+        "body": "Send a first message. The tutor sees only whether you ask for a child or for yourself, the age group and the subject.",
+        "paused": "This tutor is not taking new learners right now.",
+        "button": "Contact this tutor",
+        "report": "Report this profile"
+      },
+      "start": {
+        "title": "Contact a tutor",
+        "heading": "Message to {name}",
+        "intro": "The tutor will see who this is for, the age group, the subject and your message, and nothing else about you. Please do not write a child's name, school or phone number in your message.",
+        "noticeRead": "I have read this notice",
+        "roleLabel": "Who is it for?",
+        "roleParent": "For my child",
+        "roleLearner": "For myself (an adult learner)",
+        "ageLabel": "Your child's age group",
+        "ageLabelSelf": "Age group",
+        "subjectLabel": "Subject (optional)",
+        "subjectNone": "Not sure yet",
+        "bodyLabel": "Your message",
+        "bodyHint": "Plain text only. Links and attachments can't be sent.",
+        "send": "Send message",
+        "offline": "There is no connection. Nothing was sent. Try again when you are online.",
+        "failed": "We couldn't send your message. Please try again.",
+        "leaveTitle": "Leave without sending?",
+        "leaveBody": "Your message has not been sent and will be lost.",
+        "leaveStay": "Keep writing",
+        "leave": "Leave",
+        "problem": {
+          "roleRequired": "Say who the message is for.",
+          "ageRequired": "Choose an age group.",
+          "bodyRequired": "Write your message.",
+          "bodyTooLong": "Your message can be at most {max} characters.",
+          "noticeRequired": "Please read the notice and tick the box."
+        }
+      },
+      "conversation": {
+        "title": "Conversation with a tutor",
+        "empty": "No messages yet.",
+        "readOnly": "This conversation is read only for now.",
+        "olderFailed": "We couldn't load older messages. Tap to try again."
+      },
+      "notice": {
+        "read": "Read the notice"
+      },
+      "composer": {
+        "placeholder": "Write a message",
+        "send": "Send",
+        "count": "{count} / {max}"
+      },
+      "message": {
+        "you": "You",
+        "hidden": "This message was hidden.",
+        "optionsHint": "Opens the options for this message",
+        "optionsTitle": "Message options",
+        "report": "Report this message"
+      },
+      "pending": {
+        "sending": "Sending…",
+        "failed": "Not sent. Tap to try again.",
+        "retrying": "Not sent yet. Trying again…",
+        "retry": "Try again",
+        "retryA11y": "Try to send this message again",
+        "discard": "Delete",
+        "discardA11y": "Delete this unsent message"
+      },
+      "unsent": {
+        "title": "Unsent messages",
+        "body": "Messages that were not sent will be lost if you leave.",
+        "stay": "Stay",
+        "leave": "Leave"
+      },
+      "actions": {
+        "open": "Conversation options",
+        "title": "Conversation",
+        "reportProfile": "Report this tutor's profile",
+        "close": "Close conversation",
+        "closeTitle": "Close this conversation?",
+        "closeBody": "Nobody can send more messages in it.",
+        "block": "Block",
+        "blockTitle": "Block this person?",
+        "blockBody": "The conversation will close, and no new one can be started between you two until you lift the block. They are only told that it was closed.",
+        "blockList": "People you blocked",
+        "failed": "That did not work. Please try again."
+      },
+      "blocks": {
+        "title": "People you blocked",
+        "intro": "People you blocked in tutor conversations, shown by role only.",
+        "emptyTitle": "Nobody blocked",
+        "emptyBody": "People you block in a tutor conversation are listed here.",
+        "since": "Blocked {date}",
+        "lift": "Lift block",
+        "liftA11y": "Lift the block on {who}",
+        "liftFailed": "We couldn't lift the block. Please try again.",
+        "roleTutor": "Tutor",
+        "rolePerson": "Person"
+      },
+      "a11y": {
+        "newMessage": "New message from {name}"
+      }
     }
   },
   "schoolPicker": {

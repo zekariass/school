@@ -35,12 +35,9 @@ export const START_PROBLEM_LABEL = {
 } as const;
 
 /** The role label of a block of the list: the API says TUTOR, PARENT, LEARNER or PERSON. */
-export function blockedRoleLabel(role: string): string {
-  return role === 'TUTOR'
-    ? 'mobile.tutorInquiries.blocks.roleTutor'
-    : role === 'PARENT'
-      ? ROLE_LABEL.PARENT
-      : role === 'LEARNER'
-        ? ROLE_LABEL.LEARNER
-        : 'mobile.tutorInquiries.blocks.rolePerson';
+export function blockedRoleLabel(role: string) {
+  if (role === 'TUTOR') return 'mobile.tutorInquiries.blocks.roleTutor' as const;
+  if (role === 'PARENT') return ROLE_LABEL.PARENT;
+  if (role === 'LEARNER') return ROLE_LABEL.LEARNER;
+  return 'mobile.tutorInquiries.blocks.rolePerson' as const;
 }

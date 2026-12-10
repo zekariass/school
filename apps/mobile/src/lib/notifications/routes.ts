@@ -1,5 +1,6 @@
 import { GROUPS_PATH, conversationIdFromPath } from '@/lib/messaging/notifications';
 import { isModerationPath } from '@/lib/moderation/notifications';
+import { inquiryIdFromPath } from '@/lib/tutor-inquiries/notifications';
 import { timetableRoute } from '@/lib/timetable/notifications';
 
 /**
@@ -125,6 +126,10 @@ export function routeForPath(path: unknown, homeRoute: string | null, data?: unk
   }
   const messaging = messagingRoute(trimmed, homeRoute, data);
   if (messaging !== undefined) return messaging;
+  // A tutor conversation (TUTOR_INQUIRY_RECEIVED, _REPLY, _CLOSED): `/tutor-inquiries/{inquiryId}`. The push carries the id only; the
+  // screen asks the API, which answers 404 to anybody who may not read it, so no id is trusted here and nothing else is put in the route.
+  const inquiryId = inquiryIdFromPath(trimmed);
+  if (inquiryId) return homeRoute ? `/tutor-inquiries/${inquiryId}` : null;
   const event = CALENDAR_EVENT.exec(trimmed);
   if (event) {
     if (!homeRoute) return null;

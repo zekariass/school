@@ -94,6 +94,12 @@ export function clearUnread(
   return touched ? { ...data, pages } : data;
 }
 
+/** The messages that are new in `next` and written by the other side (for the screen reader's "new message" announcement). */
+export function incomingFromOthers(previous: readonly Pick<InquiryMessage, 'id'>[], next: readonly InquiryMessage[]): InquiryMessage[] {
+  const known = new Set(previous.map((message) => message.id));
+  return next.filter((message) => !known.has(message.id) && !message.mine);
+}
+
 export type TimelineItem = { kind: 'message'; key: string; message: InquiryMessage } | { kind: 'pending'; key: string; entry: OutboxEntry };
 
 /**
