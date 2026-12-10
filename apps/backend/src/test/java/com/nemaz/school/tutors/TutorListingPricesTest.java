@@ -23,6 +23,18 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @IntegrationTest
 class TutorListingPricesTest extends TutorListingTestSupport {
 
+	/** A country whose SIMULATED provider this test added (removed again after the test: the table is shared by every test class). */
+	private String providerAddedFor;
+
+	@org.junit.jupiter.api.AfterEach
+	void removeTheProviderThisTestAdded() {
+		if (this.providerAddedFor != null) {
+			this.jdbc.update("delete from country_payment_providers where country_code = ? and provider_code = 'SIMULATED'", this.providerAddedFor);
+			this.providerAddedFor = null;
+		}
+	}
+
+
 	private static final String PRICES = BILLING + "/plans/" + PLAN + "/prices";
 
 	private JsonNode create(Object amount, String kind, String from, String until, int status) throws Exception {
@@ -185,9 +197,15 @@ class TutorListingPricesTest extends TutorListingTestSupport {
 		// a price for another country does not make this one cheaper or dearer, and the list can be narrowed to one country
 		String other = this.jdbc.queryForObject("select code from countries where code <> ? order by code limit 1", String.class, COUNTRY).trim();
 		String currency = this.jdbc.queryForObject("select default_currency_code from countries where code = ?", String.class, other).trim();
+		boolean hadProvider = Boolean.TRUE.equals(this.jdbc.queryForObject(
+				"select exists (select 1 from country_payment_providers where country_code = ? and provider_code = 'SIMULATED')", Boolean.class, other));
 		this.jdbc.update("""
 				insert into country_payment_providers (country_code, provider_code, is_enabled, sort_order) values (?, 'SIMULATED', true, 0)
 				on conflict (country_code, provider_code) do update set is_enabled = true""", other);
+		if (!hadProvider) {
+			// other test classes expect this country to have no provider: this test removes what it added
+			this.providerAddedFor = other;
+		}
 		call(HttpMethod.POST, PRICES, admin(), map("countryCode", other, "currencyCode", currency, "amountMinor", 5_000, "kind", "STANDARD"), 201);
 		assertThat(versions()).hasSize(1);
 		assertThat(call(HttpMethod.GET, PRICES, admin(), null, 200).get("prices")).hasSize(2);

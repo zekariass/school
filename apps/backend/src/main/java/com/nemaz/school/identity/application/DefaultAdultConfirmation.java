@@ -31,10 +31,16 @@ class DefaultAdultConfirmation implements AdultConfirmation {
 
 	private final SettingsService settings;
 
-	DefaultAdultConfirmation(JdbcClient jdbc, Clock clock, SettingsService settings) {
+	/** Each batch commits on its own (REQUIRES_NEW), whatever transaction the caller runs in. */
+	private final org.springframework.transaction.support.TransactionTemplate tx;
+
+	DefaultAdultConfirmation(JdbcClient jdbc, Clock clock, SettingsService settings,
+			org.springframework.transaction.PlatformTransactionManager transactions) {
 		this.jdbc = jdbc;
 		this.clock = clock;
 		this.settings = settings;
+		this.tx = new org.springframework.transaction.support.TransactionTemplate(transactions);
+		this.tx.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 	}
 
 	@Override
@@ -47,11 +53,44 @@ class DefaultAdultConfirmation implements AdultConfirmation {
 		return allowed.isEmpty() ? DEFAULT_RELATIONSHIPS : allowed;
 	}
 
-	/** The relationships changed: the derived column follows at once (the check reads the setting live anyway). */
+	static final int REFRESH_BATCH = 200;
+
+	/**
+	 * The relationships changed: the derived column follows (the check reads the setting live anyway). The guardians are refreshed in
+	 * batches of {@value #REFRESH_BATCH}, each in its own short transaction, so no long transaction holds many users rows. Lock order:
+	 * the refresh locks only the person's {@code users} row (it reads {@code student_guardians} without locking); a link change holds
+	 * its {@code student_guardians} row and then takes the person's {@code users} row in the trigger. No code path locks a person's
+	 * {@code users} row and then waits for one of their {@code student_guardians} rows.
+	 */
 	@ApplicationModuleListener
 	void on(ConfigurationChanged event) {
 		if (RELATIONSHIPS_SETTING.equals(event.key())) {
-			this.jdbc.sql("select count(*) from (select refresh_adult_confirmation(user_id) from guardian_profiles) r").query(Long.class).single();
+			refreshAllGuardians();
+		}
+	}
+
+	/** Refreshes every guardian's confirmation in batches; returns how many were refreshed. */
+	int refreshAllGuardians() {
+		UUID after = new UUID(0, 0);
+		int total = 0;
+		while (true) {
+			UUID from = after;
+			List<UUID> batch = this.tx.execute((status) -> this.jdbc.sql("""
+					select user_id from guardian_profiles where user_id > :after order by user_id limit :n""")
+				.param("after", from)
+				.param("n", REFRESH_BATCH)
+				.query(UUID.class)
+				.list());
+			if (batch == null || batch.isEmpty()) {
+				return total;
+			}
+			this.tx.executeWithoutResult((status) -> this.jdbc
+				.sql("select count(*) from (select refresh_adult_confirmation(u) from unnest(cast(:ids as uuid[])) u) r")
+				.param("ids", batch.toArray(UUID[]::new))
+				.query(Long.class)
+				.single());
+			total += batch.size();
+			after = batch.getLast();
 		}
 	}
 

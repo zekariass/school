@@ -158,8 +158,11 @@ class TutorInquiryDataSubject implements PersonalDataHook, RetentionPurge {
 			.list();
 		Set<RetainedReason> kept = EnumSet.noneOf(RetainedReason.class);
 		List<UUID> removable = new ArrayList<>();
+		boolean meHeld = this.tutors.evidenceHeld(me);
 		for (UUID inquiry : inquiries) {
-			if (heldAsEvidence(inquiry)) {
+			// a family keeps only the conversations bound to a case; a tutor under a case keeps all of theirs
+			boolean asTutor = me.equals(this.jdbc.sql("select tutor_id from tutor_inquiries where id = :i").param("i", inquiry).query(UUID.class).single());
+			if (heldAsEvidence(inquiry) || (asTutor && meHeld)) {
 				kept.add(RetainedReason.MODERATION_EVIDENCE);
 			}
 			else {
@@ -169,7 +172,7 @@ class TutorInquiryDataSubject implements PersonalDataHook, RetentionPurge {
 		delete(removable);
 		int blocks = this.jdbc.sql("delete from tutor_inquiry_blocks where blocker_id = :me or blocked_id = :me").param("me", me).update();
 		int flags = 0;
-		if (this.tutors.evidenceHeld(me)) {
+		if (meHeld) {
 			// the automated flags of a tutor under a case are part of its evidence
 			kept.add(RetainedReason.MODERATION_EVIDENCE);
 		}
@@ -180,21 +183,47 @@ class TutorInquiryDataSubject implements PersonalDataHook, RetentionPurge {
 	}
 
 	/**
-	 * Evidence of a moderation case: a message of the inquiry's conversation is the evidence of a case that still exists, or evidence of
-	 * a case concerns the inquiry's tutor (the tutors module's answer: a suspension by a case, a case still held or standing).
+	 * The inquiry itself is evidence: a case about one of its messages is standing, a message of it is hidden by a case that still
+	 * exists (a takedown that was not restored), or a case about its tutor's profile is standing. A case resolved without action holds
+	 * nothing.
 	 */
 	private boolean heldAsEvidence(UUID inquiryId) {
-		UUID tutor = this.jdbc.sql("select tutor_id from tutor_inquiries where id = :i").param("i", inquiryId).query(UUID.class).optional().orElse(null);
-		if (tutor != null && this.tutors.evidenceHeld(tutor)) {
+		record Facts(UUID tutorId, UUID conversationId) {
+		}
+		Facts facts = this.jdbc.sql("select tutor_id, conversation_id from tutor_inquiries where id = :i")
+			.param("i", inquiryId)
+			.query((rs, i) -> new Facts(rs.getObject("tutor_id", UUID.class), rs.getObject("conversation_id", UUID.class)))
+			.optional()
+			.orElse(null);
+		if (facts == null) {
+			return false;
+		}
+		if (this.tutors.profileCaseStanding(facts.tutorId())) {
 			return true;
 		}
-		List<UUID> cases = this.jdbc.sql("""
-				select distinct m.moderation_case_id from messages m join tutor_inquiries ti on ti.conversation_id = m.conversation_id
-				 where ti.id = :i and m.moderation_case_id is not null""")
-			.param("i", inquiryId)
+		List<UUID> cases = this.jdbc.sql("select distinct moderation_case_id from messages where conversation_id = :c and moderation_case_id is not null")
+			.param("c", facts.conversationId())
 			.query(UUID.class)
 			.list();
-		return !cases.isEmpty() && !this.evidence.stillHeld(cases).isEmpty();
+		if (cases.isEmpty()) {
+			return false;
+		}
+		if (!this.evidence.standing(cases).isEmpty()) {
+			return true;
+		}
+		List<UUID> hiddenBy = this.jdbc.sql("""
+				select distinct moderation_case_id from messages where conversation_id = :c and moderation_case_id is not null
+				   and status = 'HIDDEN' and moderation_hidden_at is not null""")
+			.param("c", facts.conversationId())
+			.query(UUID.class)
+			.list();
+		return !hiddenBy.isEmpty() && !this.evidence.stillHeld(hiddenBy).isEmpty();
+	}
+
+	/** The tutor of the inquiry is under a case (the tutor's own erasure and the retention wait for it). */
+	private boolean tutorHeld(UUID inquiryId) {
+		UUID tutor = this.jdbc.sql("select tutor_id from tutor_inquiries where id = :i").param("i", inquiryId).query(UUID.class).optional().orElse(null);
+		return tutor != null && this.tutors.evidenceHeld(tutor);
 	}
 
 	/** Deletes the inquiries with their conversations, members, messages (with their edits and reads) and notices. */
@@ -255,7 +284,7 @@ class TutorInquiryDataSubject implements PersonalDataHook, RetentionPurge {
 					.param("n", BATCH)
 					.query(UUID.class)
 					.list();
-				List<UUID> removable = due.stream().filter((id) -> !heldAsEvidence(id)).toList();
+				List<UUID> removable = due.stream().filter((id) -> !heldAsEvidence(id) && !tutorHeld(id)).toList();
 				delete(removable);
 				return new Pass(due.size(), removable.size());
 			});

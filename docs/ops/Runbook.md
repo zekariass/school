@@ -468,6 +468,9 @@ The weekly checklist of section 7 gains: payments stuck in `PENDING` past their 
 
 ## 17. Open the tutor listing subscription for a country (M27 part B)
 
+0. **The ban marker key.** Set `SCHOOL_TUTORS_BAN_MARKERS_KEYS_K1` (base64 of 32 random bytes) and `SCHOOL_TUTORS_BAN_MARKERS_ACTIVE_KEY_ID=k1` before
+   any tutor can sign up (without them profile creation answers 503). To rotate, add `..._K2`, switch the active id, and keep the old key
+   listed for as long as markers made with it may exist (the retention setting `tutor_listing.ban_marker_retention_days`).
 0. **The tutor terms and the family notice are DRAFT placeholders.** `R__60_policies.sql` publishes `TUTOR_TERMS` and `TUTOR_FAMILY_NOTICE`
    (and the contact-details notice of the message bundles) in every environment, marked "DRAFT: requires legal review". Before any price
    is set or `tutor_directory.enabled` is switched on in production, publish lawyer-approved texts for the country as a new version label

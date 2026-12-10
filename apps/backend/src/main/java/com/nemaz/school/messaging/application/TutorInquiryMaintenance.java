@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import com.nemaz.school.messaging.infrastructure.TutorInquirySettings;
 import com.nemaz.school.moderation.CaseDecided;
+import com.nemaz.school.moderation.CaseSuspensionLifted;
 import com.nemaz.school.moderation.TargetTypes;
 import com.nemaz.school.tutors.TutorContacts;
 import com.nemaz.school.tutors.TutorListingChanged;
@@ -101,6 +102,21 @@ public class TutorInquiryMaintenance {
 		for (Live l : live) {
 			this.closing.close(l.id(), "LISTING_SUSPENDED", null, List.of(l.inquirerId()));
 		}
+	}
+
+	/** The account suspension a case about a tutor's message decided was lifted: the listing suspension of that case is lifted too. */
+	@ApplicationModuleListener
+	void on(CaseSuspensionLifted event) {
+		if (!TargetTypes.MESSAGE.equals(event.targetType())) {
+			return;
+		}
+		this.jdbc.sql("""
+				select m.sender_id from messages m join conversation_members cm on cm.id = m.sender_member_id
+				 where m.id = :m and m.school_id is null and cm.acting_as = 'TUTOR'""")
+			.param("m", event.targetId())
+			.query(UUID.class)
+			.optional()
+			.ifPresent((tutor) -> this.tutors.liftCaseSuspension(tutor, event.caseId()));
 	}
 
 	@ApplicationModuleListener
