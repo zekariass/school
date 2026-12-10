@@ -4341,7 +4341,8 @@
         "approveTitle": "Approve this listing?",
         "approveBody": "This approves the text and photo of this revision only.",
         "approveConfirm": "Approve",
-        "changed": "The tutor changed the listing meanwhile. The list was refreshed; read the new text first."
+        "changed": "The tutor changed the listing meanwhile. The list was refreshed; read the new text first.",
+        "serviceTexts": "Lesson descriptions and travel notes (paused services included)"
       }
     },
     "curriculum": {
@@ -16126,7 +16127,8 @@
       "qualifications": "Qualifications",
       "verification": "Verification",
       "listing": "Listing",
-      "teaching": "Teaching"
+      "teaching": "Teaching",
+      "services": "Services"
     },
     "returnedToReview": "You changed something that has to be checked again, so your profile went back to review.",
     "create": {
@@ -16339,7 +16341,8 @@
           "radiusInvalid": "Enter a whole number from 1 to 200.",
           "rateInvalid": "Enter an amount, for example 250.",
           "rateUnitMissing": "Choose what the rate is for."
-        }
+        },
+        "followsServices": "How you teach and your rate now follow your services. Change them under Services."
       },
       "places": {
         "title": "Where you teach",
@@ -16408,11 +16411,13 @@
         "ACCOUNT_INACTIVE": "Your account is not active.",
         "NO_SUBSCRIPTION": "You do not have a listing subscription yet.",
         "SUBSCRIPTION_ENDED": "Your listing subscription has ended."
-      }
+      },
+      "listingFree": "Being listed is free in your country: you don't need a subscription to be in the directory."
     },
     "subscription": {
       "title": "Listing and subscription",
       "hint": "Families find you in the directory only while you have a free trial or a paid period. Paying keeps your listing visible. It never moves you up.",
+      "hintFree": "Being listed is free in your country, so there is nothing to subscribe to. Families find you once you are verified and your listing is approved.",
       "loadFailed": "We couldn't load your subscription.",
       "actionFailed": "That didn't work.",
       "state": {
@@ -16437,7 +16442,8 @@
         "TRIALING": "Your free trial runs until {date}. To stay listed after that, pay for the next period.",
         "ACTIVE": "Your subscription is active until {date}. Pay for the next period before then to stay listed without a break.",
         "GRACE": "Your last period has ended and the payment is overdue. You are still listed until {date}. Pay now to keep your listing.",
-        "EXPIRED": "Your subscription has ended, so you are hidden from the directory. Your profile and approval are kept. Pay to be listed again. A reviewer only needs to look again if you changed your listing text meanwhile."
+        "EXPIRED": "Your subscription has ended, so you are hidden from the directory. Your profile and approval are kept. Pay to be listed again. A reviewer only needs to look again if you changed your listing text meanwhile.",
+        "NONE_LISTING_FREE": "Being listed is free in your country. You don't need a trial or a subscription: once you are verified and your listing is approved, families can find you."
       },
       "extra": {
         "NOT_VERIFIED": "Your identity is not verified, so you can't pay for a new period now.",
@@ -16452,7 +16458,8 @@
         "label": "Price of the next period",
         "period": {
           "MONTHLY": "per month",
-          "YEARLY": "per year"
+          "YEARLY": "per year",
+          "HALF_YEARLY": "every six months"
         },
         "promotion": "Promotional price until {date}. The usual price is {standard}."
       },
@@ -16760,7 +16767,6 @@
       "words": "Search words",
       "wordsHint": "A subject, a tutor's name or words of a headline (at least 2 characters).",
       "subject": "Subject",
-      "mode": "How lessons happen",
       "any": "Any",
       "areaHint": "Includes the places inside the area you choose.",
       "more": "More filters",
@@ -16769,18 +16775,51 @@
       "language": "Teaching language",
       "age": "Learner",
       "day": "Day of the week",
-      "minRate": "Lowest rate ({currency})",
-      "maxRate": "Highest rate ({currency})",
-      "rateUnit": "Rate is per",
       "acceptingOnly": "Only tutors accepting new learners",
       "search": "Search",
       "reset": "Clear filters",
       "problem": {
         "queryShort": "Type at least 2 characters, or leave it empty.",
         "queryLong": "The search words are too long.",
+        "priceInvalid": "Enter an amount, for example 250.",
+        "priceOrder": "The lowest price is above the highest price.",
+        "timeBoth": "Choose both times, or neither.",
+        "timeOrder": "The end time must be after the start time.",
         "rateInvalid": "Enter an amount, for example 250.",
         "rateOrder": "The lowest rate is above the highest rate."
-      }
+      },
+      "toggle": "Filters",
+      "delivery": "How lessons happen",
+      "deliveryOption": {
+        "ONLINE": "Online",
+        "HOME": "At home"
+      },
+      "media": "Classroom",
+      "mediaOption": {
+        "VIDEO": "Video",
+        "AUDIO": "Audio only"
+      },
+      "teaching": "Kind of lesson",
+      "teachingOption": {
+        "INDIVIDUAL": "One to one",
+        "GROUP": "Group"
+      },
+      "groupHint": "Group classes arrive soon, so this finds nobody yet.",
+      "length": "Lesson length",
+      "lengthOption": "{minutes} min",
+      "price": "Price of a lesson ({currency})",
+      "minPrice": "Lowest",
+      "maxPrice": "Highest",
+      "priceHint": "For a lesson of 60 minutes.",
+      "priceHintLength": "For a lesson of {minutes} minutes.",
+      "when": "Day and time",
+      "timeFrom": "From",
+      "timeTo": "Until",
+      "whenHint": "Times are the tutor's own time.",
+      "mode": "How lessons happen",
+      "minRate": "Lowest rate ({currency})",
+      "maxRate": "Highest rate ({currency})",
+      "rateUnit": "Rate is per"
     },
     "area": {
       "area": "Area",
@@ -16845,7 +16884,25 @@
       "availability": "Usual weekly times",
       "noAvailability": "No times listed.",
       "zone": "Times are in the time zone {zone}.",
-      "availabilityNote": "These are usual times, not bookings."
+      "availabilityNote": "These are usual times, not bookings.",
+      "services": "Lessons",
+      "subjectsAndGrades": "Subjects and grades",
+      "education": "Education and certifications",
+      "educationGroup": "Education",
+      "certificationsGroup": "Certifications",
+      "experienceGroup": "Experience",
+      "lengthsAndPrices": "Lesson lengths and prices",
+      "minutes": "{minutes} min",
+      "notice": "Book at least {hours} hours ahead.",
+      "servicePlaces": "Teaches at: {places}",
+      "booking": "Booking"
+    },
+    "resultsHeading": "Your search results",
+    "card": {
+      "services": "Lessons offered",
+      "choose": "Choose tutor",
+      "availableDays": "Available on {days}",
+      "availableEveryDay": "Available 7 days a week"
     }
   },
   "verifyDocument": {
@@ -16937,7 +16994,8 @@
       "contact": "Contact this tutor",
       "myInquiries": "My inquiries",
       "report": "Report this tutor",
-      "paused": "This tutor is not taking new inquiries at the moment."
+      "paused": "This tutor is not taking new inquiries at the moment.",
+      "message": "Message tutor"
     },
     "notice": {
       "draft": "Draft"
@@ -17019,6 +17077,254 @@
       "lift": "Lift block",
       "liftFailed": "We couldn't lift the block. Please try again.",
       "loadFailed": "We couldn't load the blocks. Please try again."
+    }
+  },
+  "tutoring": {
+    "nav": "Tutors",
+    "tabs": {
+      "label": "Tutors",
+      "find": "Find a tutor",
+      "groups": "Group classes",
+      "saved": "Saved",
+      "children": "My children"
+    },
+    "save": {
+      "save": "Save {name}",
+      "remove": "Remove {name} from saved",
+      "saveShort": "Save",
+      "saved": "Saved",
+      "failed": "We couldn't change your saved tutors. Please try again."
+    },
+    "share": {
+      "label": "Share",
+      "copied": "Link copied.",
+      "failed": "We couldn't copy the link."
+    },
+    "service": {
+      "kind": {
+        "ONLINE_VIDEO": "Online, video",
+        "ONLINE_AUDIO": "Online, audio only",
+        "HOME": "At the learner's home"
+      }
+    },
+    "price": {
+      "from": "From {amount} · {minutes} min"
+    },
+    "panel": {
+      "title": "Book a lesson",
+      "minutes": "{minutes} min",
+      "service": "Kind of lesson",
+      "length": "Lesson length",
+      "lengthOption": "{minutes} min · {amount}",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "dayLabel": "{weekday} {day}",
+      "loading": "Looking for times…",
+      "loadFailed": "We couldn't load the times. Please try again.",
+      "times": "Available times",
+      "noSlots": "No times are free this week. Try another week.",
+      "yourZone": "Times are in your time zone: {zone}.",
+      "tutorZone": "The tutor's time zone is {zone}.",
+      "continue": "Continue",
+      "cannotBook": "This lesson can't be booked yet.",
+      "bookingSoon": "Booking opens soon. For now you can message the tutor.",
+      "pickATime": "Choose a day and a time to continue.",
+      "from": "From {amount} per lesson ({minutes} min)",
+      "unavailable": {
+        "MARKETPLACE_OFF": "Lessons can't be booked yet.",
+        "MINORS_REQUIREMENTS_MISSING": "This tutor hasn't finished the checks needed to teach children yet.",
+        "SERVICE_PAUSED": "The tutor has paused this kind of lesson.",
+        "PAYMENTS_OFF": "Paying for lessons isn't open yet."
+      }
+    },
+    "saved": {
+      "title": "Saved tutors",
+      "subtitle": "Tutors you saved. A tutor who is not listed at the moment is left out until they are listed again.",
+      "loadFailed": "We couldn't load your saved tutors. Please try again.",
+      "empty": "You haven't saved any tutor yet. Use the heart on a tutor to keep them here.",
+      "find": "Find a tutor"
+    },
+    "learners": {
+      "title": "My children",
+      "subtitle": "The children you book lessons for. We keep only a first name, the month and year of birth and the school grade.",
+      "loadFailed": "We couldn't load your children. Please try again.",
+      "empty": "You haven't added a child yet. Add one to book a lesson for them.",
+      "add": "Add a child",
+      "limit": "You can add up to {max} children.",
+      "linked": "From your school",
+      "linkedHint": "Children linked to you through their school. They are read only here.",
+      "own": "Added by you",
+      "self": "You",
+      "fromSchool": "From your school",
+      "age": "Age {years}",
+      "edit": "Edit",
+      "editNamed": "Edit {name}",
+      "delete": "Remove",
+      "deleteNamed": "Remove {name}",
+      "deleteTitle": "Remove {name}?",
+      "deleteHint": "This takes the child off your list. It can't be done while a lesson is still ahead.",
+      "deleteFailed": "We couldn't remove this child. Please try again.",
+      "addTitle": "Add a child",
+      "editTitle": "Edit child",
+      "formHint": "Only a first name, the month and year of birth and, if you like, the school grade.",
+      "saveChanges": "Save changes",
+      "saveFailed": "We couldn't save this child. Please try again.",
+      "firstName": "First name",
+      "firstNameHint": "At most {max} characters. No surname.",
+      "birthMonth": "Month of birth",
+      "birthYear": "Year of birth",
+      "choose": "Choose",
+      "grade": "School grade",
+      "gradeHint": "Optional. It helps tutors pitch the lesson.",
+      "notSet": "Not set",
+      "problem": {
+        "nameRequired": "Enter a first name.",
+        "nameLong": "A first name can have at most {max} characters.",
+        "monthInvalid": "Choose the month of birth.",
+        "yearInvalid": "Enter a four-digit year of birth.",
+        "future": "That month has not happened yet."
+      }
+    },
+    "groups": {
+      "title": "Group classes",
+      "subtitle": "Small online classes that meet every week.",
+      "filters": "Filter group classes",
+      "search": "Search group classes",
+      "filtersOff": "Search and filters turn on when group classes open.",
+      "results": "Group classes",
+      "subjects": "Subjects",
+      "all": "All",
+      "coming": "Group classes are coming. When tutors open their first classes you will find them here.",
+      "card": {
+        "imageAlt": "Picture of the class {title}",
+        "perSession": "{amount} per class",
+        "minutes": "{minutes} min",
+        "pickATime": "Pick a weekly time:"
+      }
+    }
+  },
+  "tutorServices": {
+    "title": "Lessons you offer",
+    "hint": "Choose how you teach one to one. Each service has its own subjects, lengths and prices.",
+    "loadFailed": "We couldn't load your services. Please try again.",
+    "notOpen": "Families can't book lessons yet. Your services are kept and shown on your profile.",
+    "switch": {
+      "label": {
+        "INDIVIDUAL_ONLINE": "One-to-one, online",
+        "INDIVIDUAL_HOME": "One-to-one, at the learner's home",
+        "GROUP_ONLINE": "Group classes, online",
+        "GROUP_HOME": "Group classes, at a home or venue"
+      },
+      "groupSoon": "This arrives with group classes.",
+      "homeClosed": "Home lessons are not open yet.",
+      "noPlaces": "Add a place where you teach under Teaching first.",
+      "paused": "Paused: families don't see this service."
+    },
+    "card": {
+      "pausedBadge": "Paused",
+      "activeBadge": "Offered",
+      "subjects": "Subjects",
+      "ages": "Learners",
+      "prices": "Lengths and prices",
+      "minutes": "{minutes} min",
+      "rules": "Booking rules",
+      "rulesValue": "At least {notice} hours ahead, up to {horizon} days ahead, {buffer} minutes between lessons",
+      "places": "Places",
+      "travel": "Travel note",
+      "noCurrency": "Your country has no currency set, so prices can't be shown.",
+      "toggleFailed": "We couldn't change this service. Please try again.",
+      "edit": "Edit",
+      "pause": "Pause",
+      "resume": "Resume",
+      "delete": "Delete",
+      "pausedNote": "While paused, families don't see this service. Words you changed while it was paused are reviewed when you resume."
+    },
+    "delete": {
+      "title": "Delete this service?",
+      "hint": "The service and its prices are removed. Families will no longer find you for this kind of lesson.",
+      "confirm": "Delete service",
+      "failed": "We couldn't delete this service. Please try again."
+    },
+    "form": {
+      "addTitle": {
+        "ONLINE": "Offer online lessons",
+        "HOME": "Offer lessons at home"
+      },
+      "editTitle": {
+        "ONLINE": "Edit online lessons",
+        "HOME": "Edit lessons at home"
+      },
+      "hint": "One service for each way of teaching. What you write here is read by families and reviewed with your listing.",
+      "add": "Offer this service",
+      "saveChanges": "Save changes",
+      "saveFailed": "We couldn't save this service. Please try again.",
+      "media": "Classroom",
+      "mediaHint": "Video lessons use sound and picture. Audio lessons use sound only.",
+      "mediaFixed": "The classroom of a service can't change. Offer another service instead.",
+      "mediaOption": {
+        "VIDEO": "Video and audio",
+        "AUDIO": "Audio only"
+      },
+      "description": "About these lessons",
+      "descriptionHint": "Optional, at most {max} characters. Plain text.",
+      "subjects": "Subjects you teach in these lessons",
+      "noSubjects": "Add subjects to your profile first.",
+      "ages": "Who you teach",
+      "agesHint": "Leave all unticked to teach every age.",
+      "prices": "Price of one lesson ({currency})",
+      "pricesNoCurrency": "Price of one lesson",
+      "noLengths": "No lesson lengths are set up yet.",
+      "priceFor": "{minutes} minutes",
+      "floor": "At least {amount}",
+      "floorsUnavailable": "The lowest price for online lessons can't be worked out right now. Please try again later.",
+      "notice": "Notice (hours)",
+      "noticeHint": "How long before a lesson it can be booked.",
+      "horizon": "Booking window (days)",
+      "horizonHint": "How far ahead it can be booked.",
+      "buffer": "Gap between lessons (minutes)",
+      "bufferHint": "Time you keep free before and after.",
+      "places": "Places where you teach at home",
+      "noPlaces": "Add a place under Teaching first.",
+      "travel": "How you travel",
+      "travelHint": "Optional, at most {max} characters. For example how far you travel.",
+      "reviewNote": "Changing the words of a service sends your listing back to review.",
+      "problem": {
+        "subjectsRequired": "Choose at least one subject.",
+        "subjectsMany": "Too many subjects.",
+        "placesRequired": "Choose at least one place.",
+        "placesMany": "Choose at most {max} places.",
+        "pricesRequired": "Set a price for at least one lesson length.",
+        "descriptionLong": "The description can have at most {max} characters.",
+        "travelLong": "The travel note can have at most {max} characters.",
+        "noticeInvalid": "Enter a whole number of hours from 0 to {max}.",
+        "horizonInvalid": "Enter a whole number of days from 1 to {max}.",
+        "bufferInvalid": "Enter a whole number of minutes from 0 to {max}.",
+        "priceInvalid": "Enter an amount, for example 25.",
+        "belowFloor": "This is below the lowest price for an online lesson of this length: {amount}."
+      }
+    },
+    "timeOff": {
+      "title": "Time off",
+      "hint": "Days or hours when you are not available. Families see no times on them.",
+      "loadFailed": "We couldn't load your time off.",
+      "empty": "You have no time off planned.",
+      "range": "{from} to {to}",
+      "remove": "Remove time off {range}",
+      "from": "From",
+      "to": "To",
+      "startTime": "From (time)",
+      "endTime": "Until (time)",
+      "windowHint": "Optional. Fill both times to be off for part of one day only.",
+      "add": "Add time off",
+      "problem": {
+        "datesRequired": "Choose the first and the last day.",
+        "endBeforeStart": "The last day is before the first.",
+        "pastDate": "That day has passed.",
+        "tooLong": "Time off can be at most a year.",
+        "windowOneDay": "Hours can only be set for one day.",
+        "windowBoth": "Enter both times, or neither.",
+        "windowOrder": "The end time must be after the start time."
+      }
     }
   }
 }

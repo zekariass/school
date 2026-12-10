@@ -211,6 +211,18 @@ export function ListingCard({ item }: { item: TutorListingReviewItem }) {
               {t("listing.subjects")}: {(item.subjects ?? []).join(", ")}
             </p>
           ) : null}
+          {(item.serviceTexts ?? []).length > 0 ? (
+            <div className="mt-2 flex flex-col gap-1" data-testid="tutor-listing-service-texts">
+              <p className="text-sm font-semibold">{t("listing.serviceTexts")}</p>
+              <ul className="flex list-disc flex-col gap-1 ps-5 text-sm">
+                {(item.serviceTexts ?? []).map((text, index) => (
+                  <li key={index} className="break-words whitespace-pre-wrap">
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       </div>
       {changed ? (
