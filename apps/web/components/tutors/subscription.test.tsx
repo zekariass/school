@@ -104,6 +104,15 @@ describe("the listing and subscription card", () => {
     expect(html).not.toContain("tutor-subscription-subscribe");
   });
 
+  it("says the listing is free where the platform runs it free, with nothing to subscribe to", () => {
+    const html = render(<SubscriptionBody subscription={sub({ visible: true, canSubscribe: false, trialAvailable: false, blocked: "LISTING_FREE", price: undefined })} />);
+    expect(headline(html)).toBe("NONE_LISTING_FREE");
+    expect(html).toContain(esc(en.tutors.subscription.headline.NONE_LISTING_FREE));
+    expect(html).not.toContain("tutor-subscription-subscribe");
+    expect(html).not.toContain("tutor-subscription-trial");
+    expect(html).not.toContain('data-testid="tutor-subscription-price"');
+  });
+
   it("says a listing in review has to be approved first", () => {
     const html = render(<SubscriptionBody subscription={sub({ canSubscribe: false, trialAvailable: false, blocked: "LISTING_NOT_APPROVED" })} />);
     expect(headline(html)).toBe("NONE_LISTING_NOT_APPROVED");

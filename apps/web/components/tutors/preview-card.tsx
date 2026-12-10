@@ -42,6 +42,11 @@ export function DirectoryPreviewCard({ initiallyOpen = false }: { initiallyOpen?
           <>
             <div role="status" className="flex flex-col gap-1 text-sm font-medium" data-testid="tutor-directory-visibility">
               <p>{data.visible ? t("visible") : t("hidden")}</p>
+              {data.listingMode === "FREE" ? (
+                <p className="font-normal text-muted-foreground" data-testid="tutor-listing-free">
+                  {t("listingFree")}
+                </p>
+              ) : null}
               {reasons.length > 0 ? (
                 <ul className="list-disc ps-5 font-normal text-muted-foreground">
                   {reasons.map((reason) => (

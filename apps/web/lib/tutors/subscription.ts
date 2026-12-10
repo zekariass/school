@@ -20,9 +20,9 @@ export type SubscriptionState = ListingSubscription["state"];
 export type BlockedReason = NonNullable<ListingSubscription["blocked"]>;
 
 export const SUBSCRIPTION_STATES: readonly SubscriptionState[] = ["NONE", "TRIALING", "ACTIVE", "GRACE", "EXPIRED"];
-export const BLOCKED_REASONS: readonly BlockedReason[] = ["NOT_VERIFIED", "SUSPENDED", "LISTING_NOT_APPROVED", "NO_PRICE", "PAID_AHEAD"];
+export const BLOCKED_REASONS: readonly BlockedReason[] = ["NOT_VERIFIED", "SUSPENDED", "LISTING_NOT_APPROVED", "NO_PRICE", "PAID_AHEAD", "LISTING_FREE"];
 /** The billing periods the API names; any other code is shown without a unit rather than guessed. */
-export const BILLING_PERIODS = ["MONTHLY", "YEARLY"] as const;
+export const BILLING_PERIODS = ["MONTHLY", "HALF_YEARLY", "YEARLY"] as const;
 export type BillingPeriod = (typeof BILLING_PERIODS)[number];
 
 /** How long the tutor's subscription and invoices stay in memory after the screen is left (as the rest of the tutor area). */
@@ -79,6 +79,8 @@ export type Headline =
   | "NONE_LISTING_NOT_APPROVED"
   | "NONE_IN_REVIEW"
   | "NONE_NO_PRICE"
+  /** The listing is free in this country (`tutor_listing.mode` FREE): there is nothing to subscribe to. */
+  | "NONE_LISTING_FREE"
   | "TRIALING"
   | "ACTIVE"
   | "GRACE"
@@ -92,7 +94,7 @@ export function headlineOf(subscription: ListingSubscription, listingStatus?: st
   if (state !== "NONE") return state;
   const blocked = blockedOf(subscription);
   if (blocked === "LISTING_NOT_APPROVED" && listingStatus === IN_REVIEW) return "NONE_IN_REVIEW";
-  if (blocked === "NOT_VERIFIED" || blocked === "SUSPENDED" || blocked === "LISTING_NOT_APPROVED" || blocked === "NO_PRICE") return `NONE_${blocked}`;
+  if (blocked === "NOT_VERIFIED" || blocked === "SUSPENDED" || blocked === "LISTING_NOT_APPROVED" || blocked === "NO_PRICE" || blocked === "LISTING_FREE") return `NONE_${blocked}`;
   return subscription.trialAvailable ? "NONE_TRIAL" : "NONE_PAY";
 }
 

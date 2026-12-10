@@ -5,7 +5,8 @@
 import { ApiRequestError } from "@/lib/api-error";
 import { parseMoney } from "@/lib/fees/money";
 import { isUuid } from "@/lib/feed/ids";
-import type { AgeGroup, DeliveryMode, DirectoryCapabilities, LevelOption, OrderingFactor, RateUnit, SearchOrdering } from "./types";
+import type { DeliveryChoice, MediaFormat, TeachingType } from "@/lib/tutoring/types";
+import type { AgeGroup, DirectoryCapabilities, LevelOption, OrderingFactor, SearchOrdering } from "./types";
 import { ORDERING_FACTORS } from "./types";
 
 export type DirectoryGate = "loading" | "hidden" | "not-verified" | "open" | "error";
@@ -59,6 +60,9 @@ export function dayName(day: number, locale: string): string {
 export const QUERY_MIN = 2;
 export const QUERY_MAX = 80;
 
+/** The half-hour marks of a day, "00:00" to "23:30", for the time window. */
+export const TIME_MARKS: readonly string[] = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 === 0 ? "00" : "30"}`);
+
 /** The form as typed. An empty string means "any". */
 export interface FilterDraft {
   q: string;
@@ -66,12 +70,16 @@ export interface FilterDraft {
   levelId: string;
   language: string;
   areaId: string;
-  mode: DeliveryMode | "";
+  deliveryMode: DeliveryChoice | "";
+  teachingType: TeachingType | "";
+  mediaFormat: MediaFormat | "";
+  duration: string;
   ageGroup: AgeGroup | "";
-  minRate: string;
-  maxRate: string;
-  rateUnit: RateUnit | "";
+  minPrice: string;
+  maxPrice: string;
   day: string;
+  timeFrom: string;
+  timeTo: string;
   acceptingOnly: boolean;
 }
 
@@ -81,12 +89,16 @@ export const EMPTY_FILTERS: FilterDraft = {
   levelId: "",
   language: "",
   areaId: "",
-  mode: "",
+  deliveryMode: "",
+  teachingType: "",
+  mediaFormat: "",
+  duration: "",
   ageGroup: "",
-  minRate: "",
-  maxRate: "",
-  rateUnit: "",
+  minPrice: "",
+  maxPrice: "",
   day: "",
+  timeFrom: "",
+  timeTo: "",
   acceptingOnly: false,
 };
 
@@ -97,19 +109,24 @@ export interface SearchParams {
   levelId?: string;
   language?: string;
   areaId?: string;
-  mode?: DeliveryMode;
+  deliveryMode?: DeliveryChoice;
+  teachingType?: TeachingType;
+  mediaFormat?: MediaFormat;
+  duration?: number;
   ageGroup?: AgeGroup;
-  minRate?: number;
-  maxRate?: number;
+  minPrice?: number;
+  maxPrice?: number;
   currencyCode?: string;
-  rateUnit?: RateUnit;
   day?: number;
+  timeFrom?: string;
+  timeTo?: string;
   acceptingOnly?: boolean;
 }
 
 export interface FilterProblems {
   q?: "queryShort" | "queryLong";
-  rate?: "rateInvalid" | "rateOrder";
+  price?: "priceInvalid" | "priceOrder";
+  time?: "timeBoth" | "timeOrder";
 }
 
 export function filterProblems(draft: FilterDraft, currency: string | undefined): FilterProblems {
@@ -118,17 +135,26 @@ export function filterProblems(draft: FilterDraft, currency: string | undefined)
   if (length > 0 && length < QUERY_MIN) problems.q = "queryShort";
   else if (length > QUERY_MAX) problems.q = "queryLong";
   if (currency) {
-    const min = draft.minRate.trim() ? parseMoney(draft.minRate, currency) : undefined;
-    const max = draft.maxRate.trim() ? parseMoney(draft.maxRate, currency) : undefined;
-    if (min === null || max === null) problems.rate = "rateInvalid";
-    else if (min !== undefined && max !== undefined && min > max) problems.rate = "rateOrder";
+    const min = draft.minPrice.trim() ? parseMoney(draft.minPrice, currency) : undefined;
+    const max = draft.maxPrice.trim() ? parseMoney(draft.maxPrice, currency) : undefined;
+    if (min === null || max === null) problems.price = "priceInvalid";
+    else if (min !== undefined && max !== undefined && min > max) problems.price = "priceOrder";
   }
+  // The API takes the two times together, as a window of the tutor's day.
+  if ((draft.timeFrom === "") !== (draft.timeTo === "")) problems.time = "timeBoth";
+  else if (draft.timeFrom && draft.timeTo <= draft.timeFrom) problems.time = "timeOrder";
   return problems;
 }
 
+/** Whether any filter other than the search words is set (the "clear" button and the count of active filters). */
+export function activeFilterCount(draft: FilterDraft): number {
+  return Object.entries(draft).filter(([key, value]) => key !== "q" && value !== "" && value !== false).length;
+}
+
 /**
- * What is sent: only what was chosen. The currency (the visitor's country's, from the API) goes with a rate filter;
- * without a known currency the amounts are not sent, because their minor units would be unknown.
+ * What is sent: only what was chosen. The currency (the visitor's country's, from the API) goes with a price filter;
+ * without a known currency the amounts are not sent, because their minor units would be unknown. The area counts only for
+ * home lessons (the API looks it up in the places of the home services).
  */
 export function toSearchParams(draft: FilterDraft, currency: string | undefined): SearchParams {
   const params: SearchParams = {};
@@ -137,18 +163,24 @@ export function toSearchParams(draft: FilterDraft, currency: string | undefined)
   if (isUuid(draft.subjectId)) params.subjectId = draft.subjectId;
   if (isUuid(draft.levelId)) params.levelId = draft.levelId;
   if (draft.language) params.language = draft.language;
-  if (isUuid(draft.areaId)) params.areaId = draft.areaId;
-  if (draft.mode) params.mode = draft.mode;
+  if (isUuid(draft.areaId) && draft.deliveryMode === "HOME") params.areaId = draft.areaId;
+  if (draft.deliveryMode) params.deliveryMode = draft.deliveryMode;
+  if (draft.teachingType) params.teachingType = draft.teachingType;
+  if (draft.mediaFormat && draft.deliveryMode !== "HOME") params.mediaFormat = draft.mediaFormat;
+  if (/^\d+$/.test(draft.duration)) params.duration = Number(draft.duration);
   if (draft.ageGroup) params.ageGroup = draft.ageGroup;
   if (currency) {
-    const min = draft.minRate.trim() ? parseMoney(draft.minRate, currency) : null;
-    const max = draft.maxRate.trim() ? parseMoney(draft.maxRate, currency) : null;
-    if (min !== null) params.minRate = min;
-    if (max !== null) params.maxRate = max;
+    const min = draft.minPrice.trim() ? parseMoney(draft.minPrice, currency) : null;
+    const max = draft.maxPrice.trim() ? parseMoney(draft.maxPrice, currency) : null;
+    if (min !== null) params.minPrice = min;
+    if (max !== null) params.maxPrice = max;
+    if (params.minPrice !== undefined || params.maxPrice !== undefined) params.currencyCode = currency;
   }
-  if (draft.rateUnit) params.rateUnit = draft.rateUnit;
-  if (currency && (params.minRate !== undefined || params.maxRate !== undefined || params.rateUnit)) params.currencyCode = currency;
   if (draft.day) params.day = Number(draft.day);
+  if (draft.timeFrom && draft.timeTo) {
+    params.timeFrom = draft.timeFrom;
+    params.timeTo = draft.timeTo;
+  }
   if (draft.acceptingOnly) params.acceptingOnly = true;
   return params;
 }
