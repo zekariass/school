@@ -28,6 +28,16 @@ const TUTOR_SIDE = [
   ["components", "tutors", "settings-card.tsx"],
   ["components", "tutors", "teaching-tab.tsx"],
   ["app", "[locale]", "(app)", "tutor", "page.tsx"],
+  // M27c: the listing subscription, its invoices and receipts, and the payment of an invoice (more in subscription-privacy.test.ts).
+  ["components", "tutors", "subscription-card.tsx"],
+  ["components", "tutors", "pay-invoice-dialog.tsx"],
+  ["components", "tutors", "invoices-view.tsx"],
+  ["components", "tutors", "invoice-detail.tsx"],
+  ["components", "tutors", "invoice-parts.tsx"],
+  ["components", "tutors", "terms-gate.tsx"],
+  ["components", "tutors", "tutor-shell.tsx"],
+  ["app", "[locale]", "(app)", "tutor", "invoices", "page.tsx"],
+  ["app", "[locale]", "(app)", "tutor", "invoices", "[invoiceId]", "page.tsx"],
 ].map((parts) => join(WEB, ...parts));
 
 const REVIEW_SIDE = [
@@ -44,6 +54,7 @@ const LIB = [
   ["lib", "tutors", "view.ts"],
   ["lib", "tutors", "types.ts"],
   ["lib", "tutors", "teaching.ts"],
+  ["lib", "tutors", "subscription.ts"],
 ].map((parts) => join(WEB, ...parts));
 
 const SCREENS = [...TUTOR_SIDE, ...REVIEW_SIDE, ...LIB];
@@ -138,7 +149,7 @@ describe("what is read here is not kept", () => {
     for (const call of calls(lists, "useInfiniteQuery")) expect(call).toMatch(/gcTime: REVIEW_LIST_GC_MS/);
     for (const path of TUTOR_SIDE.filter((p) => p.endsWith(".tsx"))) {
       const source = read(path);
-      for (const call of [...calls(source, "useQuery"), ...calls(source, "useInfiniteQuery")]) expect(call, name(path)).toMatch(/gcTime: (TUTOR|DIRECTORY)_GC_MS|staleTime/);
+      for (const call of [...calls(source, "useQuery"), ...calls(source, "useInfiniteQuery")]) expect(call, name(path)).toMatch(/gcTime: (TUTOR|DIRECTORY|SUBSCRIPTION)_GC_MS|staleTime/);
     }
   });
 

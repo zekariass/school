@@ -9,6 +9,7 @@ import { submitListing } from "@/lib/tutors/queries";
 import type { TutorProfile } from "@/lib/tutors/types";
 import { listingStep } from "@/lib/tutors/view";
 import { DirectoryPreviewCard } from "./preview-card";
+import { SubscriptionCard } from "./subscription-card";
 import { InlineProblem, ReasonLine, ToneBadge, useApplyProfile, useTutorMutation } from "./shared";
 
 /**
@@ -73,6 +74,7 @@ export function ListingTab({ profile }: { profile: TutorProfile }) {
           ) : null}
         </CardContent>
       </Card>
+      <SubscriptionCard listingStatus={profile.listingStatus} />
       <DirectoryPreviewCard />
     </div>
   );

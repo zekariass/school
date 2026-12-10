@@ -15864,7 +15864,7 @@
       "rejected": "Your last listing was not approved. Change it and send it again.",
       "submit": "Send listing for review",
       "submitted": "Your listing was sent for review.",
-      "listedNote": "Approved means a reviewer accepted this text. Being found by families also needs you to be verified and, later, a subscription."
+      "listedNote": "Approved means a reviewer accepted this text. Being found by families also needs you to be verified and to have a trial or a paid period (see below)."
     },
     "status": {
       "verification": {
@@ -15986,6 +15986,172 @@
         "ACCOUNT_INACTIVE": "Your account is not active.",
         "NO_SUBSCRIPTION": "You do not have a listing subscription yet.",
         "SUBSCRIPTION_ENDED": "Your listing subscription has ended."
+      }
+    },
+    "subscription": {
+      "title": "Listing and subscription",
+      "hint": "Families find you in the directory only while you have a free trial or a paid period. Paying keeps your listing visible. It never moves you up.",
+      "loadFailed": "We couldn't load your subscription.",
+      "actionFailed": "That didn't work.",
+      "state": {
+        "NONE": "Not subscribed",
+        "TRIALING": "Free trial",
+        "ACTIVE": "Active",
+        "GRACE": "Payment overdue",
+        "EXPIRED": "Ended"
+      },
+      "visible": {
+        "yes": "Families can find you in the directory right now.",
+        "no": "Families can't find you in the directory right now."
+      },
+      "headline": {
+        "NONE_TRIAL": "You have not subscribed yet. {days, plural, =0 {You can start a free trial now.} one {You can start a free trial of # day now.} other {You can start a free trial of # days now.}} To stay listed after the trial, you pay for a period.",
+        "NONE_PAY": "You have not subscribed yet. Subscribe to be listed in the directory for the period you pay for.",
+        "NONE_NOT_VERIFIED": "You can subscribe once your identity is verified. Finish the Verification tab first.",
+        "NONE_SUSPENDED": "Your profile is suspended, so you can't subscribe now.",
+        "NONE_LISTING_NOT_APPROVED": "Your listing has not been approved yet. Send it for review under Listing, and you can start your trial or subscribe once a reviewer approves it.",
+        "NONE_IN_REVIEW": "Your listing is with a reviewer. You can start your trial or subscribe once it is approved.",
+        "NONE_NO_PRICE": "Subscriptions are not available in your country yet, because no price has been set. You can subscribe once it is.",
+        "TRIALING": "Your free trial runs until {date}. To stay listed after that, pay for the next period.",
+        "ACTIVE": "Your subscription is active until {date}. Pay for the next period before then to stay listed without a break.",
+        "GRACE": "Your last period has ended and the payment is overdue. You are still listed until {date}. Pay now to keep your listing.",
+        "EXPIRED": "Your subscription has ended, so you are hidden from the directory. Your profile and approval are kept. Pay to be listed again. A reviewer only needs to look again if you changed your listing text meanwhile."
+      },
+      "extra": {
+        "NOT_VERIFIED": "Your identity is not verified, so you can't pay for a new period now.",
+        "SUSPENDED": "Your profile is suspended, so you can't pay for a new period now.",
+        "LISTING_NOT_APPROVED": "Your listing is not approved right now, so you can't pay for a new period yet.",
+        "NO_PRICE": "No price is set for your country at the moment, so you can't pay for a new period.",
+        "IN_REVIEW": "Your changed listing is with a reviewer, so you can't pay for a new period until it is approved.",
+        "PAID_AHEAD": "You have already paid for the next period."
+      },
+      "price": {
+        "label": "Price of the next period",
+        "period": {
+          "MONTHLY": "per month",
+          "YEARLY": "per year"
+        },
+        "promotion": "Promotional price until {date}. The usual price is {standard}."
+      },
+      "open": {
+        "label": "Invoice waiting for payment",
+        "title": "Invoice {number} is waiting for payment",
+        "line": "{amount} for {from} to {to}. Pay by {due}."
+      },
+      "action": {
+        "trial": "Start free trial",
+        "pay": "Pay the invoice",
+        "subscribe": {
+          "NONE": "Subscribe",
+          "TRIALING": "Pay for the next period",
+          "ACTIVE": "Pay for the next period",
+          "GRACE": "Pay and keep my listing",
+          "EXPIRED": "Pay to be listed again"
+        }
+      },
+      "invoicesLink": "Invoices and receipts",
+      "neverRank": "Paying keeps your listing visible. It does not move you up in search results.",
+      "backToListing": "Back to your listing",
+      "pay": {
+        "confirmTitle": "Go to the payment page?",
+        "confirmBody": "You are paying invoice {number}: {amount}. You leave this site for the payment service's own page, which shows the exact amount. You then come back here, and we check the payment with the service.",
+        "continue": "Continue",
+        "opening": "Opening the payment page",
+        "failed": "We couldn't start the payment. Trying again is safe: you are not charged twice.",
+        "notAvailableHelp": "This invoice can't be paid right now. Open your invoices to see where it stands.",
+        "unsafeLink": "The payment page could not be opened safely. Nothing was charged. Please try again later.",
+        "cannotOpen": "There is no payment page to open for this payment right now.",
+        "checkStarted": "Check its status"
+      },
+      "invoices": {
+        "title": "Invoices and receipts",
+        "detailTitle": "Invoice",
+        "hint": "What the platform has invoiced you for your listing. An invoice you have paid is your receipt.",
+        "loadFailed": "We couldn't load your invoices.",
+        "empty": "You have no invoices yet. One appears when you subscribe.",
+        "number": "Invoice {number}",
+        "period": "Listing period {from} to {to}",
+        "openReceipt": "Open the receipt",
+        "openInvoice": "Open the invoice"
+      },
+      "invoice": {
+        "title": "Invoice {number}",
+        "receiptTitle": "Receipt for invoice {number}",
+        "receiptHint": "This invoice is paid. Keep it as your receipt.",
+        "print": "Print the receipt",
+        "back": "All invoices and receipts",
+        "service": "Listing in the tutor directory",
+        "periodValue": "{from} to {to}",
+        "promotionValue": "Promotional price. The usual price is {standard}.",
+        "fields": {
+          "number": "Invoice number",
+          "service": "For",
+          "period": "Listing period",
+          "amount": "Amount",
+          "amountPaid": "Amount paid",
+          "promotion": "Price",
+          "issued": "Issued",
+          "due": "Pay by",
+          "paid": "Paid on",
+          "provider": "Paid through",
+          "voided": "Closed on",
+          "reason": "Why it was closed"
+        },
+        "reason": {
+          "REFUNDED": "Refunded",
+          "MISTAKE": "Issued by mistake",
+          "FRAUD": "Closed by the platform",
+          "OTHER": "Closed by the platform"
+        },
+        "status": {
+          "open": "Waiting for payment",
+          "paid": "Paid",
+          "expired": "Not paid in time",
+          "void": "Closed",
+          "voidReason": {
+            "REFUNDED": "Refunded",
+            "MISTAKE": "Closed",
+            "FRAUD": "Closed",
+            "OTHER": "Closed"
+          }
+        }
+      },
+      "return": {
+        "checking": "Checking with the payment service",
+        "amountOfPayment": "Amount of this payment:",
+        "checkAgain": "Check again",
+        "toInvoice": "Back to the invoice",
+        "toListing": "Back to your listing",
+        "toInvoices": "Invoices and receipts",
+        "succeeded": {
+          "title": "Payment confirmed",
+          "body": "The payment service confirmed it. Your invoice is now your receipt, and your listing shows your new period."
+        },
+        "pending": {
+          "title": "Not confirmed yet",
+          "body": "We are still waiting for the payment service. We keep checking, so you can leave this page. If you did not finish paying, you can continue from the invoice. If you did pay, do not pay again."
+        },
+        "review": {
+          "title": "This payment is being checked",
+          "body": "What the payment service reported does not match, so a person has to look at it. Do not pay again. Your listing is not changed until it is checked."
+        },
+        "cancelled": {
+          "title": "The payment was not completed",
+          "body": "It was cancelled or ran out of time. You can try again from the invoice. If money left your account, do not pay again: it is recorded once the payment service confirms it."
+        },
+        "failed": {
+          "title": "The payment did not go through",
+          "body": "If money left your account anyway, it is recorded once the payment service confirms it. Check your invoices in a few minutes."
+        },
+        "reversed": {
+          "title": "This payment was reversed",
+          "body": "Your invoices show where things stand."
+        },
+        "unknown": {
+          "title": "We can't tell which payment this was",
+          "body": "Your invoices show what has been confirmed, and every paid invoice is a receipt. If you paid and it does not appear, wait a few minutes, and do not pay again."
+        },
+        "loadFailed": "We couldn't check the payment right now."
       }
     }
   },
