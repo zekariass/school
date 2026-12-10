@@ -180,12 +180,14 @@ class SmsAdminApiTest extends AuthTestSupport {
 	void theTestMessageGoesToTheAdministratorsOwnNumberThroughTheFullPathAndIsRateLimited() throws Exception {
 		this.harness.gatewayProvider("gw", this.server, true);
 		this.harness.routeCountry(null, "gw");
+		// audit rows are append-only and shared with other classes: compare with the count before
+		int auditedBefore = this.jdbc.queryForObject("select count(*) from audit_logs where action = 'sms.test_send'", Integer.class);
 		String answer = this.mvc.perform(post(BASE + "/test-send").with(admin().bearer())).andExpect(status().isOk())
 			.andExpect(jsonPath("$.status").value("SENT")).andExpect(jsonPath("$.providerId").value("gw")).andReturn().getResponse()
 			.getContentAsString();
 		assertThat(answer).doesNotContain("School test message").contains("****");
 		assertThat(this.server.received().get(0).body()).contains("School test message");
-		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action = 'sms.test_send'", Integer.class)).isEqualTo(1);
+		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action = 'sms.test_send'", Integer.class)).isEqualTo(auditedBefore + 1);
 		// other classes' late announcement sends may add ledger rows: look only at this test message
 		assertThat(this.jdbc.queryForObject("select count(*) from sms_delivery_attempts where purpose = 'TEST' and event_type = 'SEND'", Integer.class)).isEqualTo(1);
 		this.mvc.perform(post(BASE + "/test-send").with(admin().bearer())).andExpect(status().isOk());
