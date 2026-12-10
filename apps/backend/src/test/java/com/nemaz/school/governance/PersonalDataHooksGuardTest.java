@@ -39,6 +39,8 @@ class PersonalDataHooksGuardTest {
 					+ "the tutor id, which the tutors hook exports and, on erasure, sets to null (paid invoices stay as accounting records)",
 			"subscriptions", "plans, prices and the subscription runs of schools, organizations and tutors (ids, dates, statuses; a tutor's runs are exported and "
 					+ "ended by the tutors hook)",
+			"sms", "delivery ledger: provider, country, status and error codes, a masked number (country and last digits only, never the full number, code or text: SmsHardeningTest) "
+					+ "and no user id; rows are purged by sms.retention",
 			"tenancy", "organizations, schools, campuses, holidays and settings (actor ids only, no personal values)");
 
 	/**
