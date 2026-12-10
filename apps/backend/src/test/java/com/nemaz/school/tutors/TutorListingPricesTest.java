@@ -104,6 +104,18 @@ class TutorListingPricesTest extends TutorListingTestSupport {
 	}
 
 	@Test
+	void aPriceThatStartsNowIsCurrentWhateverTheClocksPrecisionAndTheTimeOfDay() throws Exception {
+		// a Linux clock has nanoseconds and the database keeps microseconds (rounding up): the price must still be in force the moment it exists
+		Instant almost = this.clock.instant().minusSeconds(60).truncatedTo(java.time.temporal.ChronoUnit.SECONDS).plusNanos(999_999_999L);
+		JsonNode created = create(100_000, "STANDARD", almost.toString(), null, 201);
+		assertThat(created.get("state").asString()).isEqualTo("CURRENT");
+		assertThat(Instant.parse(created.get("effectiveFrom").asString())).isEqualTo(almost.truncatedTo(java.time.temporal.ChronoUnit.MICROS));
+		assertThat(this.jdbc.queryForObject("select effective_from from plan_prices where id = ?", java.sql.Timestamp.class,
+				java.util.UUID.fromString(created.get("id").asString())).toInstant()).isEqualTo(almost.truncatedTo(java.time.temporal.ChronoUnit.MICROS));
+		assertThat(quoted(approved("micro-tutor"))).isEqualTo(100_000);
+	}
+
+	@Test
 	void aChangeWithAnEffectiveDateAppliesFromThenOnAndTheHistoryShowsEveryVersion() throws Exception {
 		JsonNode first = create(100_000, "STANDARD", null, null, 201);
 		Persona tutor = approved("versions-tutor");

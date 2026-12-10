@@ -60,6 +60,14 @@ describe("visibleSections", () => {
     expect(P.curriculumManage).toBe("platform.curriculum.manage");
   });
 
+  it("opens tutor billing with platform.billing.manage only, under its own group", () => {
+    expect(ids([P.billingManage])).toEqual(["billing"]);
+    // Settings, audit and review permissions do not open the plans, prices and invoices.
+    expect(ids([P.settingsManage, P.auditRead, P.tutorsReview, P.subscriptionsManage])).not.toContain("billing");
+    expect(P.billingManage).toBe("platform.billing.manage");
+    expect(visibleGroups(new Set([P.billingManage])).map((g) => [g.id, g.sections.map((s) => s.id)])).toEqual([["billing", ["billing"]]]);
+  });
+
   it("groups the visible sections and leaves out empty groups", () => {
     const groups = (permissions: string[]) => visibleGroups(new Set(permissions)).map((g) => [g.id, g.sections.map((s) => s.id)]);
     expect(groups([])).toEqual([]);
@@ -69,6 +77,7 @@ describe("visibleSections", () => {
       ["configuration", ["schools", "organizations", "featureFlags", "settings", "curriculum"]],
       ["safety", ["moderation", "safeguarding", "users", "tutors", "dataGovernance"]],
       ["operations", ["audit", "support", "health", "releaseGates"]],
+      ["billing", ["billing"]],
     ]);
   });
 
@@ -88,6 +97,7 @@ describe("visibleSections", () => {
       "support",
       "health",
       "releaseGates",
+      "billing",
     ]);
   });
 });

@@ -37,11 +37,12 @@ public class PlatformInvoiceController {
 
 	@GetMapping
 	@Operation(operationId = "listPlatformInvoices", summary = """
-			The platform's invoices, newest first (keyset), optionally of one status (ISSUED, PAID, OVERDUE, VOID) or subscriber type (TUTOR). \
+			The platform's invoices, newest first (keyset), optionally of one status (ISSUED, PAID, OVERDUE, VOID), subscriber type (TUTOR), country or subscriber (the tutor's id). \
 			Ids, amounts, dates and codes only: no name. 400 invalid_cursor. platform.billing.manage""")
 	public CursorPage<PlatformInvoice> list(@RequestParam(required = false) String status, @RequestParam(required = false) String subscriberType,
+			@RequestParam(required = false) String countryCode, @RequestParam(required = false) UUID subscriberId,
 			@RequestParam(required = false) String cursor, @RequestParam(required = false) Integer limit) {
-		return this.invoices.list(status, subscriberType, cursor, limit);
+		return this.invoices.list(status, subscriberType, countryCode, subscriberId, cursor, limit);
 	}
 
 	@GetMapping("/{invoiceId}")
