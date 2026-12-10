@@ -491,6 +491,14 @@ class TutorInquiryTest extends TutorInquiryTestSupport {
 					body("key", "tutor_inquiry.adult_relationships", "scope", body("type", "PLATFORM"), "value", unsafe), 409)))
 				.isEqualTo("tutor_inquiry.setting_unsafe");
 		}
+		// the derived column follows a change of the setting, guardian by guardian in small transactions
+		call(HttpMethod.PUT, "/api/v1/platform/settings", this.personas.platformAdmin(),
+				body("key", "tutor_inquiry.adult_relationships", "scope", body("type", "PLATFORM"), "value", List.of("FATHER", "LEGAL_GUARDIAN")), 200);
+		await().atMost(java.time.Duration.ofSeconds(30)).untilAsserted(() -> assertThat(this.jdbc.queryForObject(
+				"select adult_confirmed_at is null from users where id = ?", Boolean.class, mother.userId())).isTrue());
+		clear("tutor_inquiry.adult_relationships");
+		await().atMost(java.time.Duration.ofSeconds(30)).untilAsserted(() -> assertThat(this.jdbc.queryForObject(
+				"select adult_confirmed_at is not null from users where id = ?", Boolean.class, mother.userId())).isTrue());
 		// narrowing it applies at once, also to a conversation that exists
 		call(HttpMethod.PUT, "/api/v1/platform/settings", this.personas.platformAdmin(),
 				body("key", "tutor_inquiry.adult_relationships", "scope", body("type", "PLATFORM"), "value", List.of("FATHER")), 200);

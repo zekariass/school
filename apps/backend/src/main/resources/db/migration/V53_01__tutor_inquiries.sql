@@ -35,7 +35,9 @@ create function refresh_adult_confirmation(p_user uuid) returns void language pl
 declare
 	ok boolean;
 begin
-	-- one refresh of a person at a time: two concurrent changes (two links revoked at once) cannot both read a stale basis
+	-- one refresh of a person at a time: two concurrent changes (two links revoked at once) cannot both read a stale basis.
+	-- Lock order: this takes only the person's users row and reads student_guardians without locking. A link change already holds
+	-- its student_guardians row when its trigger gets here; no path holds a users row and then waits for a student_guardians row.
 	perform 1 from users where id = p_user for update;
 	select u.account_type = 'STANDARD' and u.deleted_at is null
 	       and not exists (select 1 from student_profiles s where s.user_id = u.id)
