@@ -46,7 +46,7 @@ export function SubscriptionCard({ listingStatus }: { listingStatus?: string }) 
     <Card data-testid="tutor-subscription">
       <CardHeader>
         <CardTitle>{t("title")}</CardTitle>
-        <CardDescription>{t("hint")}</CardDescription>
+        <CardDescription>{query.data?.blocked === "LISTING_FREE" ? t("hintFree") : t("hint")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {query.isError ? <ErrorNotice message={errorMessage(query.error, t("loadFailed"))} onRetry={() => void query.refetch()} /> : null}

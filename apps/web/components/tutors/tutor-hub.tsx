@@ -14,6 +14,7 @@ import { tutorGate, verificationTone } from "@/lib/tutors/view";
 import { CreateProfile } from "./create-profile";
 import { ListingTab } from "./listing-tab";
 import { ProfileTab } from "./profile-tab";
+import { ServicesTab } from "./services-tab";
 import { QualificationsTab } from "./qualifications-tab";
 import { ToneBadge } from "./shared";
 import { TeachingTab } from "./teaching-tab";
@@ -77,7 +78,7 @@ function ProfileArea({ userId }: { userId: string }) {
       ) : null}
       <Tabs defaultValue="profile">
         <TabsList aria-label={t("tabs.label")} className="w-full flex-wrap justify-start gap-1 group-data-[orientation=horizontal]/tabs:h-auto">
-          {(["profile", "teaching", "qualifications", "verification", "listing"] as const).map((tab) => (
+          {(["profile", "teaching", "services", "qualifications", "verification", "listing"] as const).map((tab) => (
             <TabsTrigger key={tab} value={tab} className="h-11 flex-none px-4">
               {t(`tabs.${tab}`)}
             </TabsTrigger>
@@ -88,6 +89,9 @@ function ProfileArea({ userId }: { userId: string }) {
         </TabsContent>
         <TabsContent value="teaching">
           <TeachingTab profile={data} />
+        </TabsContent>
+        <TabsContent value="services">
+          <ServicesTab profile={data} />
         </TabsContent>
         <TabsContent value="qualifications">
           <QualificationsTab profile={data} userId={userId} />

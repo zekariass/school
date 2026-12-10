@@ -8,19 +8,20 @@ import { findCountry } from "@school/validation/country";
 import { EmptyNotice, ErrorNotice, LoadMore, LoadingRows } from "@/components/console/states";
 import { InquiriesLink } from "@/components/tutor-inquiries/entry-card";
 import { PageHeader } from "@/components/school/page-header";
+import { TutoringArea } from "@/components/tutoring/tutoring-area";
+import { LoadAllSaved } from "@/components/tutoring/use-saved";
 import { useProblemText } from "@/components/tutors/shared";
 import { metaQuery } from "@/lib/meta-query";
 import { COUNTED_READ, dk, searchTutors } from "@/lib/tutor-directory/queries";
 import type { DirectoryCapabilities } from "@/lib/tutor-directory/types";
 import type { SearchParams } from "@/lib/tutor-directory/view";
-import { DirectoryGate } from "./gate";
 import { OrderingNote } from "./ordering-note";
 import { SearchFilters } from "./search-filters";
 import { TutorCard } from "./tutor-card";
 
-/** "Find a tutor": the search of the verified, listed tutors the API lets this person see. */
+/** "Find a tutor": the filters on the left, the verified, listed tutors the API lets this person see on the right. */
 export function DirectorySearch() {
-  return <DirectoryGate>{(capabilities) => <SearchArea capabilities={capabilities} />}</DirectoryGate>;
+  return <TutoringArea>{(capabilities) => <SearchArea capabilities={capabilities} />}</TutoringArea>;
 }
 
 function SearchArea({ capabilities }: { capabilities: DirectoryCapabilities }) {
@@ -42,32 +43,38 @@ function SearchArea({ capabilities }: { capabilities: DirectoryCapabilities }) {
 
   return (
     <div className="flex flex-col gap-6" data-testid="directory-search">
+      <LoadAllSaved />
       <PageHeader icon={SearchIcon} title={t("title")} description={t("subtitle")} actions={<InquiriesLink />} />
-      <SearchFilters
-        currency={currency}
-        onSearch={(next) => {
-          // The same search again asks again only when the last try failed: searches are counted.
-          if (JSON.stringify(next) === JSON.stringify(params)) {
-            if (results.isError) void results.refetch();
-          } else setParams(next);
-        }}
-      />
-      <OrderingNote ordering={pages[0]?.ordering ?? capabilities.ordering} />
-      <section aria-label={t("results")} className="flex flex-col gap-3">
-        {results.isPending && !results.isError ? <LoadingRows rows={4} /> : null}
-        {results.isError ? <ErrorNotice message={problemText(results.error, t("searchFailed"))} onRetry={() => void results.refetch()} /> : null}
-        {results.data && cards.length === 0 ? <EmptyNotice icon={SearchIcon}>{t("empty")}</EmptyNotice> : null}
-        {cards.length > 0 ? (
-          <ul className="flex flex-col gap-3">
-            {cards.map((card) => (
-              <li key={card.tutorId}>
-                <TutorCard card={card} />
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <LoadMore hasMore={results.hasNextPage} loading={results.isFetchingNextPage} onClick={() => void results.fetchNextPage()} />
-      </section>
+      <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <SearchFilters
+          currency={currency}
+          onSearch={(next) => {
+            // The same search again asks again only when the last try failed: searches are counted.
+            if (JSON.stringify(next) === JSON.stringify(params)) {
+              if (results.isError) void results.refetch();
+            } else setParams(next);
+          }}
+        />
+        <div className="flex min-w-0 flex-col gap-4">
+          <OrderingNote ordering={pages[0]?.ordering ?? capabilities.ordering} />
+          <section aria-label={t("results")} className="flex flex-col gap-3">
+            <h2 className="text-lg font-semibold">{t("resultsHeading")}</h2>
+            {results.isPending && !results.isError ? <LoadingRows rows={4} /> : null}
+            {results.isError ? <ErrorNotice message={problemText(results.error, t("searchFailed"))} onRetry={() => void results.refetch()} /> : null}
+            {results.data && cards.length === 0 ? <EmptyNotice icon={SearchIcon}>{t("empty")}</EmptyNotice> : null}
+            {cards.length > 0 ? (
+              <ul className="flex flex-col gap-3">
+                {cards.map((card) => (
+                  <li key={card.tutorId}>
+                    <TutorCard card={card} />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <LoadMore hasMore={results.hasNextPage} loading={results.isFetchingNextPage} onClick={() => void results.fetchNextPage()} />
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

@@ -71,7 +71,8 @@ export function FamilyNav() {
     <nav aria-label={t("nav.primary")}>
       <ul className="flex flex-nowrap gap-1">
         {TABS.filter((tab) => (tab.key !== "assignments" || assignmentsOn) && (tab.key !== "grades" || gradesOn) && (tab.key !== "documents" || documentsOn) && (tab.key !== "library" || libraryOn) && (tab.key !== "fees" || hasFees) && (tab.key !== "tutors" || directory)).map((tab) => {
-          const active = tab.href === "/family" ? pathname === tab.href : pathname.startsWith(tab.href);
+          // The tutors pill stays lit on every page of the tutors area (search, group classes, saved, my children).
+          const active = tab.href === "/family" ? pathname === tab.href : tab.key === "tutors" ? pathname.startsWith("/tutor-directory") || pathname.startsWith("/tutoring") : pathname.startsWith(tab.href);
           return (
             <li key={tab.href} className="shrink-0">
               <Link
@@ -83,7 +84,7 @@ export function FamilyNav() {
                 )}
               >
                 <tab.icon className={cn("size-5", active && "text-primary")} aria-hidden />
-                {tab.key === "family" ? t("nav.family") : tab.key === "portfolio" ? t("nav.portfolio") : tab.key === "assignments" ? t("nav.assignments") : tab.key === "grades" ? t("nav.grades") : tab.key === "fees" ? t("nav.fees") : tab.key === "documents" ? t("nav.reportCards") : tab.key === "library" ? t("nav.library") : tab.key === "announcements" ? t("nav.announcements") : tab.key === "messages" ? t("nav.messaging") : tab.key === "calendar" ? t("nav.calendar") : tab.key === "tutors" ? t("tutorDirectory.title") : t("consent.title")}
+                {tab.key === "family" ? t("nav.family") : tab.key === "portfolio" ? t("nav.portfolio") : tab.key === "assignments" ? t("nav.assignments") : tab.key === "grades" ? t("nav.grades") : tab.key === "fees" ? t("nav.fees") : tab.key === "documents" ? t("nav.reportCards") : tab.key === "library" ? t("nav.library") : tab.key === "announcements" ? t("nav.announcements") : tab.key === "messages" ? t("nav.messaging") : tab.key === "calendar" ? t("nav.calendar") : tab.key === "tutors" ? t("tutoring.nav") : t("consent.title")}
                 {tab.key === "announcements" && unread > 0 ? (
                   <span className="grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-xs leading-5 font-bold text-white" data-testid="family-announcements-badge">
                     {badgeText(unread)}

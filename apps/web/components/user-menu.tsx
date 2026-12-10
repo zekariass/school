@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClockIcon, ChevronDownIcon, LifeBuoyIcon, LogOutIcon, UserRoundPenIcon } from "lucide-react";
+import { CalendarClockIcon, ChevronDownIcon, GraduationCapIcon, LifeBuoyIcon, LogOutIcon, UserRoundPenIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,8 +13,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PreferenceMenu } from "@/components/preference-menu";
+import { useDirectoryCapabilities } from "@/components/tutor-directory/gate";
 import { Link } from "@/i18n/navigation";
 import { useSignOut } from "@/components/use-sign-out";
+import { showsDirectoryEntry } from "@/lib/tutor-directory/view";
 
 /** The first letter of a name, for the round avatar (works for any script; an empty name gives a neutral dot). */
 function initialOf(name: string): string {
@@ -58,6 +60,7 @@ export function UserMenu({ name, detail }: { name: string; detail?: string }) {
               {tNav("calendar")}
             </Link>
           </DropdownMenuItem>
+          <TutorsMenuItem />
           <DropdownMenuItem asChild className="min-h-10 gap-2 rounded-lg">
             <Link href="/account">
               <UserRoundPenIcon className="size-4" aria-hidden />
@@ -88,5 +91,25 @@ export function UserMenu({ name, detail }: { name: string; detail?: string }) {
       </DropdownMenu>
       {dialog}
     </>
+  );
+}
+
+/**
+ * "Tutors" in the account menu: the way into the tutors area (find a tutor, group classes, saved, my children) for a verified
+ * adult. It is drawn only when `GET /tutor-directory/capabilities` says the directory is on and this person may use it: a
+ * student's or an unverified account, and a country where it is off, see nothing. The menu's content exists only while open, so
+ * the capabilities are asked for when somebody opens it (and kept for a few minutes).
+ */
+function TutorsMenuItem() {
+  const t = useTranslations("tutoring");
+  const capabilities = useDirectoryCapabilities();
+  if (!showsDirectoryEntry(capabilities.data)) return null;
+  return (
+    <DropdownMenuItem asChild className="min-h-10 gap-2 rounded-lg">
+      <Link href="/tutor-directory" data-testid="tutors-link">
+        <GraduationCapIcon className="size-4" aria-hidden />
+        {t("nav")}
+      </Link>
+    </DropdownMenuItem>
   );
 }

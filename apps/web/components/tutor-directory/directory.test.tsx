@@ -19,6 +19,7 @@ vi.mock("@/i18n/navigation", () => ({
       {children}
     </a>
   ),
+  usePathname: () => "/tutor-directory",
 }));
 vi.mock("@/components/media/media-image", () => ({
   MediaImage: ({ mediaId, alt, variant, fallback }: { mediaId?: string; alt: string; variant: string; fallback?: React.ReactNode }) =>
@@ -150,8 +151,10 @@ describe("one tutor", () => {
     // The tutor's text is text: no markup, no link.
     expect(html).toContain("&lt;b&gt;now&lt;/b&gt;");
     expect(html).not.toContain('href="https://example.test');
-    expect(html).toContain("Mathematics");
-    expect(html).toContain("Grade 7 to Grade 9");
+    // Subjects sit under each level they are taught at (the two ends while the curriculum's levels are not known).
+    expect(html).toContain("Maths");
+    expect(html).toContain("Grade 7");
+    expect(html).toContain("Grade 9");
     expect(html).toContain("Old market, North Ward, Capital");
     expect(html).toContain("Monday");
     expect(html).toContain("09:00 – 11:00");
