@@ -49,7 +49,7 @@ export function ProfileActions({ tutorId, profile }: { tutorId: string; profile:
         </Button>
       </div>
       {dialog === "start" && capabilities.data ? <StartInquiryDialog tutorId={tutorId} profile={profile} capabilities={capabilities.data} onClose={() => setDialog(null)} /> : null}
-      {dialog === "report" ? <ReportDialog target={{ type: "TUTOR_PROFILE", id: tutorId }} onClose={() => setDialog(null)} /> : null}
+      {dialog === "report" ? <ReportDialog target={{ type: "TUTOR_PROFILE", id: tutorId }} platform onClose={() => setDialog(null)} /> : null}
     </section>
   );
 }

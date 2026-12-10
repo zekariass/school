@@ -178,7 +178,7 @@ function Body({ view, messagesQuery, inquiryId }: { view: InquiryView; messagesQ
           onConfirm={() => block.mutate(undefined, { onSuccess: () => setDialog(null) })}
         />
       ) : null}
-      {dialog?.kind === "report" ? <ReportDialog target={dialog.target} onClose={() => setDialog(null)} /> : null}
+      {dialog?.kind === "report" ? <ReportDialog target={dialog.target} platform onClose={() => setDialog(null)} /> : null}
     </div>
   );
 }

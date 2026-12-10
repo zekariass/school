@@ -5138,7 +5138,8 @@
       "sentTitle": "Thank you",
       "sentBody": "Your report was received and the school will look at it.",
       "done": "Done",
-      "safetyLink": "Where to get help if someone is in danger"
+      "safetyLink": "Where to get help if someone is in danger",
+      "sentBodyPlatform": "Your report was received and will be looked at."
     },
     "emergency": {
       "title": "If someone is in danger"
