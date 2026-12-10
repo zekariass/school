@@ -2918,6 +2918,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/tutors/ban-markers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The ban markers a moderation case holds (kind PHONE or DOCUMENT, the key id, when): never a value or a hash. Audited, 60 an hour */
+        get: operations["listTutorBanMarkers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutors/ban-markers/{markerId}/clear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clear one ban marker with a reason of 10-300 characters (stored in the audit log): the phone or document can start a tutor profile or a verification again. 404 tutor.ban_marker_not_found, 400 tutor.reason_required / tutor.reason_too_long */
+        post: operations["clearTutorBanMarker"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/tutors/listing-reviews": {
         parameters: {
             query?: never;
@@ -24992,6 +25026,21 @@ export interface components {
             startTime?: string;
             timeZone?: string;
         };
+        /** @description A ban marker of a case: its kind and dates only, never a value or a hash */
+        TutorBanMarker: {
+            /** Format: uuid */
+            caseId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            keyId: string;
+            kind: string;
+        };
+        /** @description Why the marker is cleared (10-300 characters, stored in the audit log) */
+        TutorBanMarkerClearRequest: {
+            reason: string;
+        };
         /** @description What the caller's clients may offer. enabled=false means the directory is off for the caller's country: show nothing */
         TutorCapabilities: {
             countryCode?: string;
@@ -33187,6 +33236,70 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TutorInquiryCaseRead"];
                 };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTutorBanMarkers: {
+        parameters: {
+            query: {
+                caseId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorBanMarker"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    clearTutorBanMarker: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                markerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorBanMarkerClearRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error (RFC 9457 problem details) */
             default: {

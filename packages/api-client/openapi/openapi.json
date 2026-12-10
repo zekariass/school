@@ -9667,6 +9667,88 @@
         "tags" : [ "tutor-inquiries" ]
       }
     },
+    "/api/v1/platform/tutors/ban-markers" : {
+      "get" : {
+        "operationId" : "listTutorBanMarkers",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "caseId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TutorBanMarker"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The ban markers a moderation case holds (kind PHONE or DOCUMENT, the key id, when): never a value or a hash. Audited, 60 an hour",
+        "tags" : [ "tutors" ]
+      }
+    },
+    "/api/v1/platform/tutors/ban-markers/{markerId}/clear" : {
+      "post" : {
+        "operationId" : "clearTutorBanMarker",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "markerId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutorBanMarkerClearRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Clear one ban marker with a reason of 10-300 characters (stored in the audit log): the phone or document can start a tutor profile or a verification again. 404 tutor.ban_marker_not_found, 400 tutor.reason_required / tutor.reason_too_long",
+        "tags" : [ "tutors" ]
+      }
+    },
     "/api/v1/platform/tutors/listing-reviews" : {
       "get" : {
         "operationId" : "listTutorListingReviews",
@@ -77570,6 +77652,41 @@
             "type" : "string"
           }
         }
+      },
+      "TutorBanMarker" : {
+        "type" : "object",
+        "description" : "A ban marker of a case: its kind and dates only, never a value or a hash",
+        "properties" : {
+          "caseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "keyId" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "caseId", "createdAt", "id", "keyId", "kind" ]
+      },
+      "TutorBanMarkerClearRequest" : {
+        "type" : "object",
+        "description" : "Why the marker is cleared (10-300 characters, stored in the audit log)",
+        "properties" : {
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ]
       },
       "TutorCapabilities" : {
         "type" : "object",

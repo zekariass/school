@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 979 |
-| Endpoints with at least one matrix case | 968 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 981 |
+| Endpoints with at least one matrix case | 970 |
 | Endpoints outside the matrix on the justified allow-list | 11 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 30 |
-| Matrix cases | 1050 (941 in the main suite, 109 in the moderation and safeguarding suite) |
+| Matrix cases | 1052 (941 in the main suite, 111 in the moderation and safeguarding suite) |
 | Personas | 29 (22 fixture personas, 7 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -1344,10 +1344,12 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### tutors
 
-42 of 42 endpoints have a matrix case; 42 cases.
+44 of 44 endpoints have a matrix case; 44 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
+| `GET /api/v1/platform/tutors/ban-markers` | GET the tutor ban markers of a case | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`, `PLATFORM_LEAD`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutors/ban-markers/{markerId}/clear` | POST clear a tutor ban marker | **204**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`, `PLATFORM_LEAD`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/tutors/listing-reviews` | GET tutor listing reviews | **200**: `PLATFORM_ADMIN`, `PLATFORM_MODERATOR`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/tutors/requirements/{countryCode}` | GET a country's tutor requirements | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `PATCH /api/v1/platform/tutors/requirements/{countryCode}/{requirementCode}` | PATCH a country's tutor requirement | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
