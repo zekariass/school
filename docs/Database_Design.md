@@ -4117,7 +4117,7 @@ alter table announcement_recipients add column sms_first_attempt_at timestamptz;
 
 ### 4.40 Online classroom (tutor marketplace, M45, D56, D57, D62)
 
-Module `classroom` (migration `V56_01__classroom.sql`, provisional number). Live lessons through a video provider (Cloudflare RealtimeKit
+Module `classroom` (migration `V55_01__classroom.sql`). Live lessons through a video provider (Cloudflare RealtimeKit
 deployed, a simulated provider in local and test). Rooms and seats are created by the backend only, lazily at the first join; an owner
 module (M46 individual lessons, M47 group sessions) names the room by (`owner_type`, `owner_id`) and decides who may join through its
 `ClassroomOwnerPolicy`. **No token is ever stored**: a token is returned once to the owner's caller. Settings: `classroom.*` (platform

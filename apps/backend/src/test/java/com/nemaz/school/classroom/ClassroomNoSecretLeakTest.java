@@ -104,15 +104,15 @@ class ClassroomNoSecretLeakTest extends ClassroomTestSupport {
 
 	@Test
 	void recordsThatHoldSecretsRedactThemselves() {
-		String secret = "SECRETsecretSECRET4491";
-		assertThat(new JoinRequest(SeatRole.LEARNER, UUID.randomUUID(), secret, MediaFormat.VIDEO, Instant.now(), Instant.now()).toString())
-			.doesNotContain(secret);
-		assertThat(new JoinTicket(secret, Instant.now(), "room", "SIMULATED").toString()).doesNotContain(secret);
-		assertThat(new ParticipantSpec("ref", "preset", secret, Instant.now(), Instant.now()).toString()).doesNotContain(secret);
-		assertThat(new IssuedParticipant("id", secret, Instant.now()).toString()).doesNotContain(secret);
-		assertThat(new RealtimeKitProperties(true, java.net.URI.create("https://api.cloudflare.com/client/v4"), secret, secret,
-				"SCHOOL_CLASSROOM_SECRET_" + secret.toUpperCase(), java.net.URI.create("https://api.realtime.cloudflare.com/x"), secret,
-				Duration.ofMinutes(1), Duration.ofSeconds(1), Duration.ofSeconds(1), false).toString()).doesNotContain(secret);
+		String canary = "redact-me-canary-4491";
+		assertThat(new JoinRequest(SeatRole.LEARNER, UUID.randomUUID(), canary, MediaFormat.VIDEO, Instant.now(), Instant.now()).toString())
+			.doesNotContain(canary);
+		assertThat(new JoinTicket(canary, Instant.now(), "room", "SIMULATED").toString()).doesNotContain(canary);
+		assertThat(new ParticipantSpec("ref", "preset", canary, Instant.now(), Instant.now()).toString()).doesNotContain(canary);
+		assertThat(new IssuedParticipant("id", canary, Instant.now()).toString()).doesNotContain(canary);
+		assertThat(new RealtimeKitProperties(true, java.net.URI.create("https://api.cloudflare.com/client/v4"), canary, canary,
+				"SCHOOL_CLASSROOM_SECRET_" + canary.toUpperCase(), java.net.URI.create("https://api.realtime.cloudflare.com/x"), canary,
+				Duration.ofMinutes(1), Duration.ofSeconds(1), Duration.ofSeconds(1), false).toString()).doesNotContain(canary);
 		VideoProviderException ex = new VideoProviderException(VideoProviderException.Kind.UNAVAILABLE, "realtimekit_timeout");
 		assertThat(ex.getMessage()).isEqualTo("realtimekit_timeout");
 		assertThat(ex.getStackTrace()).isEmpty();
