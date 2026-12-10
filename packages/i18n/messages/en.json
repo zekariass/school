@@ -4875,7 +4875,9 @@
         "provider_unknown": "Provider {provider} does not exist.",
         "unknown": "Something in the configuration is not valid.",
         "header_credential_invalid": "A header with a credential must be a secret reference of the form Bearer {secret:SCHOOL_SMS_SECRET_NAME}, never the value.",
-        "sandbox_not_allowed": "The sandbox sends nothing to a phone and is not allowed in a deployed environment."
+        "sandbox_not_allowed": "The sandbox sends nothing to a phone and is not allowed in a deployed environment.",
+        "credential_in_request_invalid": "A key, token, secret or password in the URL or the body cannot be a literal value; a credential goes in a header as a secret reference.",
+        "unknown_key": "The configuration has a key that the provider kind does not know."
       },
       "limits": {
         "bound": "Allowed from {min} to {max}; standard {standard}.",

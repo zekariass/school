@@ -77,8 +77,11 @@ or the text.
   `X-Api-Version` may carry a short literal). The console never shows a header value that is not a reference. A placeholder that is
   not in this list is refused when the provider is saved.
 - `bodyFormat` is `JSON`, `FORM` (`to={to}&msg={text}`) or `NONE` (a `GET` with the values in the URL).
-- Success is the status code plus, when `successJsonPath` is set, one of `successJsonValues` at that path. A **transient** status is
-  retried and then handed to the next provider. A clear rejection (a 4xx, or a 2xx whose path says no) is not retried and not handed on.
+- Success is the status code plus, when `successJsonPath` is set, one of `successJsonValues` at that path. **Only 425, 429 and 503**
+  ("not now", nothing was queued) are retried at the same provider and then handed to the next one. Any other 5xx (500, 502, 504, 501...)
+  and a 408 can come from a front end that already queued the text: they are ambiguous (never retried at that provider, at most one other
+  provider is tried), so one person does not get three or four billed copies. `transientStatuses` lists failure statuses (408, 425, 429,
+  5xx) and may not overlap `successStatuses`; whatever it lists, only 425, 429 and 503 are retried. A clear rejection (a 4xx, or a 2xx whose path says no) is not retried and not handed on.
   401 and 403 are `auth_failed`: a failure of the account, so the next provider is tried without a retry. A 2xx whose body cannot be
   read is never retried (the message may have been sent): `unparseable_response`. A **timeout or a broken connection after the request
   was written** is ambiguous (`SmsResult.ambiguousFailure`): it is never retried at that provider and at most one other provider is
@@ -87,6 +90,9 @@ or the text.
 - The error code and the message id of an answer are reduced: a provider's error token is mapped through a closed vocabulary
   (anything else is `provider_error`), a message id must be a short plain token and is dropped when it contains a credential the
   request carried, and a cost must look like a currency and an amount.
+- A configuration with a key the kind does not know is refused, and a key named like a credential (`key`, `token`, `secret`, `password`,
+  `auth`, `signature`) in the URL query or the body must be a placeholder, never a literal. An enabled provider whose stored
+  configuration no longer validates (a hand-written row) is not used at all.
 - The URL must be `https` and its host must be listed in `SCHOOL_SMS_GATEWAY_ALLOWED_HOSTS`; an address that is loopback, private,
   link-local or unique-local is refused when the provider is saved and again at every send.
 
@@ -100,7 +106,8 @@ or the text.
 checked like any provider URL), `apiKey` header, form body `username`, `to`, `message` and `from` (the country's sender id, optional).
 Recipient `statusCode` 100/101/102 is accepted (message id and cost kept); 401 risk hold, 403 invalid number, 404 unsupported number,
 406 blacklisted and 502 rejected by gateway are clear rejections; 402 invalid sender id and 405 insufficient balance are failures of
-the account (next provider); 407, 500, 501 and HTTP 5xx or 429 are transient; HTTP 401 is `auth_failed`. Delivery reports are
+the account (next provider); 407, 500 and 501 inside a parsed answer are transient (the answer says nothing was taken); HTTP 429 and 503
+are transient; any other HTTP 5xx and 408 are ambiguous; HTTP 401 is `auth_failed`. Delivery reports are
 form posts (`id`, `status`, `failureReason`): `Success` is DELIVERED, `Failed`, `Rejected` and `Expired` are UNDELIVERED. The provider
 does not sign them, so receipts for it use the shared-token mode behind a proxy that adds the header (below), or stay off.
 

@@ -178,6 +178,8 @@ export const KNOWN_PROBLEMS = [
   "header_invalid",
   "header_placeholder_invalid",
   "header_credential_invalid",
+  "credential_in_request_invalid",
+  "unknown_key",
   "sandbox_not_allowed",
   "to_format_invalid",
   "successStatuses_invalid",

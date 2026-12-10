@@ -41,10 +41,14 @@ class RoutedSmsAdapter implements SmsAdapter {
 		if (outcome.sent()) {
 			return SmsResult.accepted(outcome.providerRef());
 		}
-		if (outcome.throttled()) {
-			// held back by the announcement share of the country's rate or budget: the announcement channel offers it again later
-			// instead of failing it for good
+		if (outcome.countryThrottled()) {
+			// held back by the announcement share of the country's rate or budget: the announcement channel offers it (and the rest of
+			// its chunk) again later instead of failing it for good
 			return SmsResult.transientFailure("throttled");
+		}
+		if (outcome.recipientThrottled()) {
+			// this one number is at its own limit: only this text waits
+			return SmsResult.transientFailure("throttled_recipient");
 		}
 		return SmsResult.failed((outcome.code() != null) ? outcome.code() : "not_sent");
 	}

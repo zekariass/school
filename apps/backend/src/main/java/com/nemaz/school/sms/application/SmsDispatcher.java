@@ -64,13 +64,25 @@ public class SmsDispatcher {
 
 		/** True when the message was held back by a limit or a budget (it may be offered again later). */
 		public boolean throttled() {
-			return this.status == Status.REFUSED && this.code != null && THROTTLES.contains(this.code);
+			return countryThrottled() || recipientThrottled();
+		}
+
+		/** Held back by the country's rate or budgets (or because the limits could not be checked): every other text of the country waits too. */
+		public boolean countryThrottled() {
+			return this.status == Status.REFUSED && this.code != null && COUNTRY_THROTTLES.contains(this.code);
+		}
+
+		/** Held back by this one number's or prefix's limit: only this text waits. */
+		public boolean recipientThrottled() {
+			return this.status == Status.REFUSED && this.code != null && RECIPIENT_THROTTLES.contains(this.code);
 		}
 
 	}
 
-	private static final java.util.Set<String> THROTTLES = java.util.Set.of("phone_limit", "phone_code_limit", "prefix_limit",
-			"country_rate_limit", "budget_hourly", "budget_daily", "limiter_unavailable");
+	private static final java.util.Set<String> COUNTRY_THROTTLES = java.util.Set.of("country_rate_limit", "budget_hourly",
+			"budget_daily", "limiter_unavailable");
+
+	private static final java.util.Set<String> RECIPIENT_THROTTLES = java.util.Set.of("phone_limit", "phone_code_limit", "prefix_limit");
 
 	private final SmsConfigStore config;
 
@@ -165,20 +177,20 @@ public class SmsDispatcher {
 					break;
 				}
 				acquired = false;
-				if (calls > 0) {
-					// a retry or the next provider is another call that can be billed: it counts against the budgets
-					SmsGate.Decision more = this.gate.chargeCall(country, purpose);
-					if (more != null && !more.allowed()) {
-						this.breaker.release(providerId);
-						safeRecord(null, new DeliveryLedger.Send(country, providerId, purpose.name(), masked, prefix, more.status(), null,
-								more.code(), null, attempt));
-						return new Outcome(Status.FAILED, more.code(), providerId, null, null);
-					}
-				}
-				calls++;
 				UUID attemptId = Ids.newId();
 				boolean settled = false;
 				try {
+					if (calls > 0) {
+						// a retry or the next provider is another call that can be billed: it counts against the budgets. Inside the try,
+						// so that whatever this reads or throws, a half-open probe is given back.
+						SmsGate.Decision more = this.gate.chargeCall(country, purpose);
+						if (more != null && !more.allowed()) {
+							safeRecord(null, new DeliveryLedger.Send(country, providerId, purpose.name(), masked, prefix, more.status(), null,
+									more.code(), null, attempt));
+							return new Outcome(Status.FAILED, more.code(), providerId, null, null);
+						}
+					}
+					calls++;
 					SmsResult result = call(adapter.get(), new SmsMessage(phoneE164, text, languageCode, sender, messageRef));
 					if (result.accepted()) {
 						this.breaker.success(providerId);
@@ -202,7 +214,11 @@ public class SmsDispatcher {
 						break;
 					}
 					if (result.retryable()) {
-						boolean opened = this.breaker.failure(providerId, breakerFailures, breakerOpen);
+						// "busy": our own worker pool was full and nothing was sent: not the provider's failure, so the breaker does not count it
+						boolean opened = !"busy".equals(code) && this.breaker.failure(providerId, breakerFailures, breakerOpen);
+						if ("busy".equals(code)) {
+							this.breaker.release(providerId);
+						}
 						settled = true;
 						safeRecord(attemptId, new DeliveryLedger.Send(country, providerId, purpose.name(), masked, prefix,
 								"FAILED_TRANSIENT", null, code, null, attempt));

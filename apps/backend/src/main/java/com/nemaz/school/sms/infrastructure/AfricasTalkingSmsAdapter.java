@@ -84,6 +84,11 @@ public final class AfricasTalkingSmsAdapter implements SmsAdapter, AutoCloseable
 		if (config == null || !config.isObject()) {
 			return List.of("config_invalid");
 		}
+		for (String key : config.propertyNames()) {
+			if (!Set.of("username", "apiKeySecretRef", "sandbox", "baseUrl", "connectTimeoutMs", "readTimeoutMs").contains(key)) {
+				problems.add("unknown_key");
+			}
+		}
 		String username = config.path("username").asString("");
 		if (!username.matches("^[A-Za-z0-9_.-]{1,64}$")) {
 			problems.add("username_invalid");
@@ -159,7 +164,10 @@ public final class AfricasTalkingSmsAdapter implements SmsAdapter, AutoCloseable
 			return SmsResult.failed("auth_failed");
 		}
 		if (status == 408 || status == 425 || status == 429 || status >= 500) {
-			return SmsResult.transientFailure("http_" + status);
+			// 425, 429 and 503 are "not now": safe to try again. Any other 5xx or a 408 may come from a front end that already queued the
+			// text: ambiguous, never retried at this provider.
+			return GatewaySmsAdapter.SAFE_STATUSES.contains(status) ? SmsResult.transientFailure("http_" + status)
+					: SmsResult.ambiguousFailure("http_" + status);
 		}
 		JsonNode body;
 		try {

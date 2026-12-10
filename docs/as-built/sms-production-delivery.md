@@ -108,3 +108,25 @@ Each item has a named test (`finding<n>_...` in `SmsHardeningTest`, `SmsHardenin
 10. **Smaller.** The provider-save audit row lists the names of the fields that changed (never a value); an Africa's Talking form-encoded receipt is
    covered by a test through the whole filter chain; an unknown, unconfigured and invalid provider id answer the same 404; the resend cooldown is
    per flow.
+
+## Second review (round 2)
+
+Named tests: `round2_finding<n>_...` in `SmsAdaptersTest`, `HttpCallsTest`, `SmsHardeningTest`, `SmsHardeningUnitTest`, `AnnouncementChannelsTest`.
+
+1. **5xx.** Only 425, 429 and 503 are retried at the same provider; every other 5xx and a 408 are ambiguous in both adapters (a parsed Africa's
+   Talking answer with 407/500/501 stays transient). `transientStatuses` is validated (failure statuses only, no overlap with success).
+2. **Worker pool.** 32 core threads (dropped when idle) and 32 queued; a task that never started within its deadline is a safe `busy`
+   (retried, not a breaker failure and the half-open probe is given back) instead of an ambiguous timeout.
+3. **Gate order.** The recipient's limits are only looked at first, the country's rate and budgets are counted, and the recipient's counters
+   are counted last, so a held-back announcement text cannot use up a person's sign-in allowance. The announcement channel holds the rest of
+   the chunk only for a country-level throttle (`throttled`); a number at its own limit (`throttled_recipient`) holds only its own row.
+4. **Withdrawn or hidden.** `claim()` joins the announcement and leaves rows of a withdrawn or hidden one alone; a result "held back" that
+   arrives after a withdrawal or a moderation hide writes SKIPPED `WITHDRAWN` / `MODERATION`, not PENDING.
+5. **Probe.** The charge of the next call is inside the try that gives the half-open probe back.
+6. **Validity.** `ProviderRegistry.adapter()` returns nothing for an enabled row that does not validate; both validators refuse unknown
+   top-level keys; a key named like a credential in the URL query or the body must be a placeholder.
+7. **Default country.** `SmsDefaultCountryGuard` (with the routed sender) refuses a `platform.default_country` without a ready SMS
+   configuration (`sms.default_country_not_ready`).
+8. **Eviction.** Saving a provider evicts and closes only that provider's client.
+9. **Docs and window.** `docs/Database_Design.md` section 4.39 documents the four tables and the new column; the six-hour give-up window of a
+   held-back announcement text starts at the first attempt (`announcement_recipients.sms_first_attempt_at`).

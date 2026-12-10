@@ -72,6 +72,75 @@ class SmsHardeningUnitTest {
 	@Autowired
 	SmsProperties props;
 
+	@Autowired
+	org.springframework.context.ApplicationContext context;
+
+	/** Review round 2, finding 5: the charge of the next call is inside the try, so a throw there cannot leave the probe claimed. */
+	@Test
+	void round2_finding5_aHalfOpenProbeIsGivenBackWhenTheChargeOfTheNextCallThrows() {
+		SmsTestHarness harness = new SmsTestHarness(this.admin, this.registry, this.breaker, this.secrets, this.jdbc, this.tx, this.redis,
+				this.json);
+		harness.reset();
+		try (MockSmsGateway slow = new MockSmsGateway(); MockSmsGateway fine = new MockSmsGateway()) {
+			slow.respondWith((r) -> new MockSmsGateway.Answer(200, "{}", 2500));
+			fine.respondWith(200, "{\"status\": \"queued\", \"id\": \"b-1\"}");
+			harness.gatewayProvider("probe-a", slow, true);
+			harness.gatewayProvider("probe-b", fine, true);
+			harness.routeCountry(null, "probe-a", "probe-b");
+			// the circuit of the second provider is open and its time is up: the next call is the one half-open probe
+			this.breaker.failure("probe-b", 1, Duration.ZERO);
+			SmsGate broken = Mockito.spy(this.gate);
+			Mockito.doThrow(new IllegalStateException("settings are down")).when(broken).chargeCall(Mockito.any(), Mockito.any());
+			SmsDispatcher local = new SmsDispatcher(this.store, this.registry, broken, this.settings,
+					this.context.getBean(DeliveryLedger.class), this.alerts, this.breaker, this.reference, this.limiter, this.props);
+			org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+					() -> local.dispatch(harness.phone(), "x", Purpose.SIGN_IN_CODE, "en", null));
+			assertThat(this.breaker.tryAcquire("probe-b")).as("given back, not claimed forever").isTrue();
+		}
+		finally {
+			harness.reset();
+		}
+	}
+
+	/** Review round 2, finding 7: the default country can only become one that has a ready SMS configuration. */
+	@Test
+	void round2_finding7_theDefaultCountryMustHaveAReadySmsConfigurationFirst() {
+		SmsTestHarness harness = new SmsTestHarness(this.admin, this.registry, this.breaker, this.secrets, this.jdbc, this.tx, this.redis,
+				this.json);
+		harness.reset();
+		try (MockSmsGateway server = new MockSmsGateway()) {
+			harness.gatewayProvider("guard-gw", server, true);
+			harness.routeCountry(null, "guard-gw");
+			org.springframework.mock.env.MockEnvironment routed = new org.springframework.mock.env.MockEnvironment();
+			routed.setProperty("school.sms.provider", "routed");
+			SmsDefaultCountryGuard guard = new SmsDefaultCountryGuard(routed, this.store, this.registry);
+			com.nemaz.school.tenancy.SettingScope platform = com.nemaz.school.tenancy.SettingScope.platform();
+			String ready = harness.country();
+			// a country that is configured and ready is accepted
+			guard.check(new com.nemaz.school.tenancy.SettingChangeGuard.Change(com.nemaz.school.tenancy.CountryResolver.PLATFORM_DEFAULT_KEY,
+					platform, null, this.json.valueToTree(ready), null));
+			// one that nobody configured is refused
+			org.junit.jupiter.api.Assertions.assertThrows(com.nemaz.school.common.error.ApiException.class,
+					() -> guard.check(new com.nemaz.school.tenancy.SettingChangeGuard.Change(
+							com.nemaz.school.tenancy.CountryResolver.PLATFORM_DEFAULT_KEY, platform, null, this.json.valueToTree("KE"), null)));
+			// so is one whose only provider is switched off, or has lost its credential
+			this.jdbc.update("update sms_providers set enabled = false");
+			this.registry.evict();
+			org.junit.jupiter.api.Assertions.assertThrows(com.nemaz.school.common.error.ApiException.class,
+					() -> guard.check(new com.nemaz.school.tenancy.SettingChangeGuard.Change(
+							com.nemaz.school.tenancy.CountryResolver.PLATFORM_DEFAULT_KEY, platform, null, this.json.valueToTree(ready), null)));
+			// the console sender (development) is not asked
+			org.springframework.mock.env.MockEnvironment console = new org.springframework.mock.env.MockEnvironment();
+			console.setProperty("school.sms.provider", "console");
+			new SmsDefaultCountryGuard(console, this.store, this.registry).check(
+					new com.nemaz.school.tenancy.SettingChangeGuard.Change(com.nemaz.school.tenancy.CountryResolver.PLATFORM_DEFAULT_KEY,
+							platform, null, this.json.valueToTree("KE"), null));
+		}
+		finally {
+			harness.reset();
+		}
+	}
+
 	@Test
 	void finding9_carrierGradeNatNat64AndTheOtherInternalRangesAreRefused() throws Exception {
 		for (String internal : new String[] { "100.64.0.1", "100.127.255.254", "198.18.0.1", "198.19.255.1", "192.0.0.5", "0.1.2.3",

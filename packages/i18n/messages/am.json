@@ -4875,7 +4875,9 @@
         "provider_unknown": "አቅራቢ {provider} የለም።",
         "unknown": "በውቅሩ ውስጥ ያለ አንድ ነገር ትክክል አይደለም።",
         "header_credential_invalid": "ምስክር ወረቀት የያዘ ራስጌ እንደ Bearer {secret:SCHOOL_SMS_SECRET_NAME} ያለ የሚስጥር ማጣቀሻ መሆን አለበት፤ እሴቱ በጭራሽ አይደለም።",
-        "sandbox_not_allowed": "የሙከራ አካባቢው ወደ ስልክ ምንም አይልክም፤ በተሰማራ አካባቢ አይፈቀድም።"
+        "sandbox_not_allowed": "የሙከራ አካባቢው ወደ ስልክ ምንም አይልክም፤ በተሰማራ አካባቢ አይፈቀድም።",
+        "credential_in_request_invalid": "በዩአርኤሉ ወይም በአካሉ ውስጥ ያለ ቁልፍ፣ ቶከን፣ ሚስጥር ወይም የይለፍ ቃል ቀጥተኛ እሴት ሊሆን አይችልም፤ ምስክር ወረቀት በራስጌ ውስጥ እንደ ሚስጥር ማጣቀሻ ይገባል።",
+        "unknown_key": "ውቅሩ የአቅራቢው ዓይነት የማያውቀው ቁልፍ አለው።"
       },
       "limits": {
         "bound": "ከ{min} እስከ {max} ይፈቀዳል፤ መደበኛው {standard}።",

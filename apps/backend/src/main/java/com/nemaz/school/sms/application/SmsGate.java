@@ -114,27 +114,25 @@ public class SmsGate {
 			return Decision.skipped("prefix_denied");
 		}
 		Share share = Share.of(purpose);
-		Decision d = consume("sms-phone-hour", phoneE164, this.settings.limit(SmsLimitKeys.ANY_PER_PHONE_PER_HOUR, null),
-				Duration.ofHours(1), "phone_limit");
+		int phoneAny = this.settings.limit(SmsLimitKeys.ANY_PER_PHONE_PER_HOUR, null);
+		int phoneCodes = this.settings.limit(SmsLimitKeys.CODES_PER_PHONE_PER_HOUR, null);
+		int perPrefix = this.settings.limit(SmsLimitKeys.PER_PREFIX_PER_HOUR, countryCode);
+		boolean codes = purpose == Purpose.SIGN_IN_CODE || purpose == Purpose.INVITE_CODE;
+		// 1. Look at the limits of this recipient WITHOUT counting: a text that the country's rate or budget holds back must not use up
+		// a person's own allowance (an announcement that waits would otherwise exhaust the sign-in codes of its first recipient).
+		Decision d = peek("sms-phone-hour", phoneE164, phoneAny, Duration.ofHours(1), "phone_limit");
+		if (d == null && codes) {
+			d = peek("sms-phone-codes-hour", phoneE164, phoneCodes, Duration.ofHours(1), "phone_code_limit");
+		}
+		if (d == null && share != Share.NOTICE) {
+			// an announcement goes to the guardians of one school, which share number ranges: its limits are its share and the
+			// school caps of the announcement channel
+			d = peek("sms-prefix-hour", prefix, perPrefix, Duration.ofHours(1), "prefix_limit");
+		}
 		if (d != null) {
 			return d;
 		}
-		if (purpose == Purpose.SIGN_IN_CODE || purpose == Purpose.INVITE_CODE) {
-			d = consume("sms-phone-codes-hour", phoneE164, this.settings.limit(SmsLimitKeys.CODES_PER_PHONE_PER_HOUR, null),
-					Duration.ofHours(1), "phone_code_limit");
-			if (d != null) {
-				return d;
-			}
-		}
-		if (share != Share.NOTICE) {
-			// an announcement goes to the guardians of one school, which share number ranges: its limits are its share and the
-			// school caps of the announcement channel
-			d = consume("sms-prefix-hour", prefix, this.settings.limit(SmsLimitKeys.PER_PREFIX_PER_HOUR, countryCode),
-					Duration.ofHours(1), "prefix_limit");
-			if (d != null) {
-				return d;
-			}
-		}
+		// 2. The country's rate and budgets (these count)
 		int rate = this.settings.limit(SmsLimitKeys.PER_COUNTRY_PER_MINUTE, countryCode);
 		int minuteWindow = (int) (this.clock.instant().getEpochSecond() / 60);
 		d = consume("sms-country-minute-class", countryCode + ":" + share + ":" + minuteWindow, shared(rate, share),
@@ -146,8 +144,19 @@ public class SmsGate {
 		if (d != null) {
 			return d;
 		}
-		Decision budget = budget(countryCode, share);
-		return (budget != null) ? budget : Decision.allow();
+		d = budget(countryCode, share);
+		if (d != null) {
+			return d;
+		}
+		// 3. Now the text is going out: count it against the recipient
+		d = consume("sms-phone-hour", phoneE164, phoneAny, Duration.ofHours(1), "phone_limit");
+		if (d == null && codes) {
+			d = consume("sms-phone-codes-hour", phoneE164, phoneCodes, Duration.ofHours(1), "phone_code_limit");
+		}
+		if (d == null && share != Share.NOTICE) {
+			d = consume("sms-prefix-hour", prefix, perPrefix, Duration.ofHours(1), "prefix_limit");
+		}
+		return (d != null) ? d : Decision.allow();
 	}
 
 	/**
@@ -212,6 +221,20 @@ public class SmsGate {
 		catch (RuntimeException ex) {
 			// cannot count: stop (fail closed)
 			return true;
+		}
+	}
+
+	/** Looks at a counter without counting: null while another hit would still be within the limit, else the decision that stops the send. */
+	private Decision peek(String bucket, String key, int limit, Duration window, String code) {
+		try {
+			this.limiter.check(bucket, key, limit, window, CODE, FailureMode.CLOSED);
+			return null;
+		}
+		catch (ApiException ex) {
+			return (ex.status() == HttpStatus.TOO_MANY_REQUESTS) ? Decision.throttled(code) : unavailable();
+		}
+		catch (RuntimeException ex) {
+			return unavailable();
 		}
 	}
 

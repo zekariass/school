@@ -248,7 +248,7 @@ public class SmsAdminService {
 		this.store.saveProvider(new SmsProviderConfig(id, kind, displayName.trim(), enabled, config, mode,
 				(mode == WebhookMode.NONE) ? null : webhookHeader, (mode == WebhookMode.NONE) ? null : webhookSecretRef,
 				this.clock.instant()), actorId);
-		this.providers.evict();
+		this.providers.evict(id);
 		// which fields changed, by name only: never a value, a URL or a header
 		List<String> changed = new ArrayList<>();
 		if (existing == null || !existing.displayName().equals(displayName.trim())) {

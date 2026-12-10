@@ -59,6 +59,9 @@ public final class GatewaySmsAdapter implements SmsAdapter, AutoCloseable {
 
 	private static final List<Integer> DEFAULT_TRANSIENT = List.of(408, 425, 429, 500, 502, 503, 504);
 
+	/** The statuses after which nothing can have been queued: the only ones retried at the same provider. */
+	static final Set<Integer> SAFE_STATUSES = Set.of(425, 429, 503);
+
 	private final String id;
 
 	private final JsonNode config;
@@ -99,6 +102,37 @@ public final class GatewaySmsAdapter implements SmsAdapter, AutoCloseable {
 		return Set.of("*");
 	}
 
+	private static final Set<String> TOP_LEVEL_KEYS = Set.of("url", "method", "headers", "bodyFormat", "bodyTemplate", "toFormat",
+			"successStatuses", "successJsonPath", "successJsonValues", "messageIdJsonPath", "errorCodeJsonPath", "transientStatuses",
+			"connectTimeoutMs", "readTimeoutMs", "receipt");
+
+	/** A query or body key that names a credential. */
+	private static final Pattern CREDENTIAL_NAME = Pattern.compile("(?i)(key|token|secret|passw|auth|credential|signature)");
+
+	/** {@code name=value} pairs of a URL query or a form body, and {@code "name": "value"} pairs of a JSON body. */
+	private static final Pattern PAIR = Pattern.compile("(?:[?&]|^)([A-Za-z0-9_.-]+)=([^&#]*)");
+
+	private static final Pattern JSON_PAIR = Pattern.compile("\"([A-Za-z0-9_.-]+)\"\\s*:\\s*\"([^\"]*)\"");
+
+	/** True when a key named like a credential has a literal (not a placeholder) value in the URL query or the body. */
+	static boolean literalCredential(String url, String body) {
+		int q = url.indexOf('?');
+		if (q >= 0 && literalPair(PAIR.matcher(url.substring(q)))) {
+			return true;
+		}
+		return literalPair(PAIR.matcher(body)) || literalPair(JSON_PAIR.matcher(body));
+	}
+
+	private static boolean literalPair(Matcher m) {
+		while (m.find()) {
+			String value = m.group(2);
+			if (CREDENTIAL_NAME.matcher(m.group(1)).find() && !value.isBlank() && !TOKEN.matcher(value).find()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** True when a header value is a secret reference (with an optional scheme word), or a short literal of a harmless header. */
 	static boolean safeHeaderValue(String name, String value) {
 		if (HEADER_SECRET.matcher(value).matches()) {
@@ -128,6 +162,11 @@ public final class GatewaySmsAdapter implements SmsAdapter, AutoCloseable {
 		List<String> problems = new ArrayList<>();
 		if (config == null || !config.isObject()) {
 			return List.of("config_invalid");
+		}
+		for (String key : config.propertyNames()) {
+			if (!TOP_LEVEL_KEYS.contains(key)) {
+				problems.add("unknown_key");
+			}
 		}
 		String url = config.path("url").asString("");
 		if (url.isBlank() || url.length() > 500) {
@@ -186,6 +225,21 @@ public final class GatewaySmsAdapter implements SmsAdapter, AutoCloseable {
 		if (!Set.of("E164", "DIGITS").contains(config.path("toFormat").asString("E164"))) {
 			problems.add("to_format_invalid");
 		}
+		JsonNode successList = config.path("successStatuses");
+		JsonNode transientList = config.path("transientStatuses");
+		if (transientList.isArray()) {
+			for (JsonNode n : transientList) {
+				int code = n.asInt();
+				boolean failureStatus = code == 408 || code == 425 || code == 429 || (code >= 500 && code <= 599);
+				boolean overlaps = false;
+				for (JsonNode ok : (successList.isArray() ? successList : tools.jackson.databind.node.JsonNodeFactory.instance.arrayNode().add(200).add(201).add(202))) {
+					overlaps |= ok.asInt() == code;
+				}
+				if (!failureStatus || overlaps) {
+					problems.add("transientStatuses_invalid");
+				}
+			}
+		}
 		for (String field : List.of("successStatuses", "transientStatuses")) {
 			JsonNode list = config.path(field);
 			if (!list.isMissingNode() && (!list.isArray() || list.size() > 20 || !allStatuses(list))) {
@@ -206,6 +260,10 @@ public final class GatewaySmsAdapter implements SmsAdapter, AutoCloseable {
 			problems.add("successJsonValues_invalid");
 		}
 		problems.addAll(timeoutProblems(config));
+		if (literalCredential(url, config.path("bodyTemplate").asString(""))) {
+			// the only place for a credential is a header, as a reference
+			problems.add("credential_in_request_invalid");
+		}
 		JsonNode receipt = config.path("receipt");
 		if (!receipt.isMissingNode()) {
 			if (!receipt.isObject() || !JsonPaths.valid(receipt.path("messageIdJsonPath").asString(""))
@@ -349,8 +407,11 @@ public final class GatewaySmsAdapter implements SmsAdapter, AutoCloseable {
 
 	private SmsResult interpret(HttpCalls.Response response) {
 		int status = response.status();
-		if (intList("transientStatuses", DEFAULT_TRANSIENT).contains(status)) {
-			return SmsResult.transientFailure("http_" + status);
+		if (intList("transientStatuses", DEFAULT_TRANSIENT).contains(status) || status == 408 || status >= 500) {
+			// 425, 429 and 503 say "not now" before anything was queued: safe to try again. Any other 5xx or a 408 can come from a front
+			// end that already queued the text, so it is ambiguous: never retried at this provider, at most one other provider.
+			return SAFE_STATUSES.contains(status) ? SmsResult.transientFailure("http_" + status)
+					: SmsResult.ambiguousFailure("http_" + status);
 		}
 		JsonNode body = parse(response.body());
 		if (intList("successStatuses", DEFAULT_SUCCESS).contains(status)) {

@@ -18,6 +18,7 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.net.ssl.SSLHandshakeException;
@@ -42,9 +43,18 @@ final class HttpCalls {
 		return thread;
 	};
 
-	/** At most 32 exchanges at once and 64 waiting; more is refused at once (a safe failure) instead of piling up. */
-	private static final ThreadPoolExecutor POOL = new ThreadPoolExecutor(4, 32, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<>(64),
-			FACTORY, new ThreadPoolExecutor.AbortPolicy());
+	/**
+	 * Up to 32 exchanges at once (all 32 workers are core threads, created on demand and dropped when idle) and 32 waiting; more is
+	 * refused at once (a safe failure) instead of piling up.
+	 */
+	private static final ThreadPoolExecutor POOL = createPool();
+
+	private static ThreadPoolExecutor createPool() {
+		ThreadPoolExecutor pool = new ThreadPoolExecutor(32, 32, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<>(32), FACTORY,
+				new ThreadPoolExecutor.AbortPolicy());
+		pool.allowCoreThreadTimeOut(true);
+		return pool;
+	}
 
 	private HttpCalls() {
 	}
@@ -79,9 +89,11 @@ final class HttpCalls {
 
 	static Response send(HttpClient client, HttpRequest request, Duration total) throws CallFailed {
 		AtomicReference<InputStream> stream = new AtomicReference<>();
+		AtomicBoolean started = new AtomicBoolean();
 		Future<Response> future;
 		try {
 			future = POOL.submit(() -> {
+				started.set(true);
 				HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
 				try (InputStream in = response.body()) {
 					stream.set(in);
@@ -97,7 +109,8 @@ final class HttpCalls {
 		}
 		catch (TimeoutException ex) {
 			abandon(future, stream);
-			throw new CallFailed("timeout", false);
+			// a task that waited in the queue for the whole deadline never started: nothing was sent, so it is busy, not a timeout
+			throw started.get() ? new CallFailed("timeout", false) : new CallFailed("busy", true);
 		}
 		catch (InterruptedException ex) {
 			abandon(future, stream);

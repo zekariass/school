@@ -214,6 +214,73 @@ class SmsAdaptersTest {
 		assertThat(GatewaySmsAdapter.parseReceipt(config, this.json.readTree("{\"id\": \"m1\", \"state\": \"ENROUTE\"}"))).isEmpty();
 	}
 
+	/**
+	 * Review round 2, finding 1: only 425, 429 and 503 ("not now", nothing queued) are retried at the same provider; any other 5xx or a
+	 * 408 may come from a front end that already queued the text, so it is ambiguous (never retried there, at most one other provider).
+	 */
+	@Test
+	void round2_finding1_onlyStatusesThatQueuedNothingAreRetriedAtTheSameProvider() {
+		for (int status : new int[] { 425, 429, 503 }) {
+			this.gateway.respondWith(status, "");
+			SmsResult result = gateway("").send(message("x"));
+			assertThat(result.retryable()).as("status %s", status).isTrue();
+			assertThat(result.ambiguous()).as("status %s", status).isFalse();
+		}
+		for (int status : new int[] { 408, 500, 502, 504, 501, 599 }) {
+			this.gateway.respondWith(status, "");
+			SmsResult result = gateway("").send(message("x"));
+			assertThat(result.retryable()).as("status %s", status).isFalse();
+			assertThat(result.ambiguous()).as("status %s", status).isTrue();
+			assertThat(result.error()).isEqualTo("http_" + status);
+		}
+		for (int status : new int[] { 425, 429, 503 }) {
+			this.gateway.respondWith(status, "");
+			SmsResult result = at().send(message("x"));
+			assertThat(result.retryable()).as("AT status %s", status).isTrue();
+		}
+		for (int status : new int[] { 408, 500, 502, 504 }) {
+			this.gateway.respondWith(status, "");
+			assertThat(at().send(message("x")).ambiguous()).as("AT status %s", status).isTrue();
+		}
+		// per-recipient codes inside a parsed answer may stay transient
+		this.gateway.respondWith(201, recipient(500, ""));
+		assertThat(at().send(message("x")).retryable()).isTrue();
+	}
+
+	@Test
+	void round2_finding1_aConfiguredTransientListMustBeFailureStatusesThatDoNotOverlapSuccess() {
+		assertThat(GatewaySmsAdapter.validate(gatewayConfig(", \"transientStatuses\": [429, 503]"), this.relaxed)).isEmpty();
+		assertThat(GatewaySmsAdapter.validate(gatewayConfig(", \"transientStatuses\": [200]"), this.relaxed))
+			.contains("transientStatuses_invalid");
+		assertThat(GatewaySmsAdapter.validate(gatewayConfig(", \"transientStatuses\": [202, 503]"), this.relaxed))
+			.contains("transientStatuses_invalid");
+		assertThat(GatewaySmsAdapter.validate(gatewayConfig(", \"transientStatuses\": [400]"), this.relaxed))
+			.contains("transientStatuses_invalid");
+		assertThat(GatewaySmsAdapter.validate(gatewayConfig(", \"transientStatuses\": [404, 503]"), this.relaxed))
+			.contains("transientStatuses_invalid");
+	}
+
+	/** Review round 2, finding 6: unknown keys and literal credentials in a URL query or a body are refused. */
+	@Test
+	void round2_finding6_unknownKeysAndLiteralCredentialsInTheRequestAreRefused() {
+		assertThat(GatewaySmsAdapter.validate(gatewayConfig(", \"extra\": 1"), this.relaxed)).contains("unknown_key");
+		assertThat(AfricasTalkingSmsAdapter.validate(this.json.readTree("{\"username\": \"u\", \"apiKeySecretRef\": \"" + SECRET_NAME
+				+ "\", \"apiKey\": \"literal\"}"), this.relaxed)).contains("unknown_key");
+		JsonNode inUrl = this.json.readTree("""
+				{"url": "https://gw.example.org/send?api_key=abc123&to={to}", "bodyTemplate": "{\\"to\\": \\"{to}\\"}"}""");
+		assertThat(GatewaySmsAdapter.validate(inUrl, this.relaxed)).contains("credential_in_request_invalid");
+		JsonNode inBody = this.json.readTree("""
+				{"url": "https://gw.example.org/send", "bodyTemplate": "{\\"to\\": \\"{to}\\", \\"password\\": \\"hunter2\\"}"}""");
+		assertThat(GatewaySmsAdapter.validate(inBody, this.relaxed)).contains("credential_in_request_invalid");
+		JsonNode inForm = this.json.readTree("""
+				{"url": "https://gw.example.org/send", "bodyFormat": "FORM", "bodyTemplate": "to={to}&token=abc"}""");
+		assertThat(GatewaySmsAdapter.validate(inForm, this.relaxed)).contains("credential_in_request_invalid");
+		// a placeholder or a harmless key is fine
+		JsonNode fine = this.json.readTree("""
+				{"url": "https://gw.example.org/send?to={to}&lang=en", "bodyTemplate": "{\\"to\\": \\"{to}\\", \\"from\\": \\"{sender}\\"}"}""");
+		assertThat(GatewaySmsAdapter.validate(fine, this.relaxed)).isEmpty();
+	}
+
 	// ------------------------------------------------------------------ Africa's Talking
 
 	private AfricasTalkingSmsAdapter at() {
@@ -261,6 +328,11 @@ class SmsAdaptersTest {
 		this.gateway.respondWith(401, "The supplied authentication is invalid");
 		assertThat(at().send(message("x")).error()).isEqualTo("auth_failed");
 		this.gateway.respondWith(500, "");
+		SmsResult serverError = at().send(message("x"));
+		// a 500 may come from a front end that already queued the text: never retried at this provider
+		assertThat(serverError.retryable()).isFalse();
+		assertThat(serverError.ambiguous()).isTrue();
+		this.gateway.respondWith(503, "");
 		assertThat(at().send(message("x")).retryable()).isTrue();
 		this.gateway.respondWith(201, "not json");
 		SmsResult malformed = at().send(message("x"));

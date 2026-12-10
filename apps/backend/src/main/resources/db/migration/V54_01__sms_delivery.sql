@@ -92,3 +92,7 @@ create table sms_alerts (
 create unique index ux_sms_alerts_open on sms_alerts (kind, coalesce(country_code, ''), coalesce(provider_id, ''),
   coalesce(window_start, 'epoch'::timestamptz)) where acknowledged_at is null;
 create index ix_sms_alerts_time on sms_alerts (last_seen_at);
+
+-- The announcement channel offers a text that a country's limits held back again later (and gives it up after six hours): the six
+-- hours count from its first attempt, which is kept here (a text held until the end of quiet hours must still get its retries).
+alter table announcement_recipients add column sms_first_attempt_at timestamptz;

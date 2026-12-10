@@ -66,6 +66,8 @@ class SmsHardeningTest extends AuthTestSupport {
 	@Autowired
 	SettingsService settings;
 
+
+
 	SmsTestHarness harness;
 
 	MockSmsGateway a;
@@ -96,6 +98,14 @@ class SmsHardeningTest extends AuthTestSupport {
 		return this.dispatcher.dispatch(this.harness.phone(), "Your code is 482913", purpose, "en", null);
 	}
 
+	/** The per-minute counters restart at every minute: a test that counts within a minute must not straddle one. */
+	private static void withinOneMinute() throws InterruptedException {
+		long second = java.time.Instant.now().getEpochSecond() % 60;
+		if (second > 48) {
+			Thread.sleep((61 - second) * 1000);
+		}
+	}
+
 	private void limit(String key, int value) {
 		this.settings.set(key, SettingScope.platform(), this.json.valueToTree(value), null);
 	}
@@ -107,7 +117,8 @@ class SmsHardeningTest extends AuthTestSupport {
 	// ------------------------------------------------------------------ 1: shares
 
 	@Test
-	void finding1_invitationCodesCannotUseThePartOfTheCountryRateKeptForSignInCodes() {
+	void finding1_invitationCodesCannotUseThePartOfTheCountryRateKeptForSignInCodes() throws Exception {
+		withinOneMinute();
 		limit("sms.per_country_per_minute", 10);
 		int invite = 0;
 		for (int i = 0; i < 8; i++) {
@@ -158,7 +169,8 @@ class SmsHardeningTest extends AuthTestSupport {
 	// ------------------------------------------------------------------ 2: announcements
 
 	@Test
-	void finding2_announcementTextsAreHeldBackAtTheirShareAndAreReportedAsThrottledNotAsFailed() {
+	void finding2_announcementTextsAreHeldBackAtTheirShareAndAreReportedAsThrottledNotAsFailed() throws Exception {
+		withinOneMinute();
 		limit("sms.per_country_per_minute", 10);
 		int sent = 0;
 		Outcome last = null;
@@ -348,6 +360,62 @@ class SmsHardeningTest extends AuthTestSupport {
 		assertThat(seconds).as("the stalled body did not hold the call for its 8 seconds").isLessThan(6);
 		assertThat(this.jdbc.queryForList("select error_code from sms_delivery_attempts where status = 'FAILED_TRANSIENT'", String.class))
 			.containsExactly("timeout");
+	}
+
+	// ------------------------------------------------------------------ review round 2
+
+	@Test
+	void round2_finding3_aTextHeldBackByTheCountryDoesNotUseUpThePersonsOwnAllowance() throws Exception {
+		withinOneMinute();
+		limit("sms.per_country_per_minute", 10);
+		// the announcement share of the country (3 a minute) is used up by others
+		for (int i = 0; i < 3; i++) {
+			assertThat(send(Purpose.NOTICE).sent()).isTrue();
+		}
+		String person = this.harness.phone();
+		for (int i = 0; i < 6; i++) {
+			Outcome held = this.dispatcher.dispatch(person, "x", Purpose.NOTICE, "en", null);
+			assertThat(held.code()).isEqualTo("country_rate_limit");
+		}
+		// none of the six held-back texts counted against this person: all five sign-in codes an hour are still theirs
+		int codes = 0;
+		for (int i = 0; i < 6; i++) {
+			if (this.dispatcher.dispatch(person, "x", Purpose.SIGN_IN_CODE, "en", null).sent()) {
+				codes++;
+			}
+		}
+		assertThat(codes).isEqualTo(5);
+	}
+
+	@Test
+	void round2_finding3_aNumberAtItsOwnLimitIsARecipientThrottleNotACountryOne() {
+		String person = this.harness.phone();
+		for (int i = 0; i < 5; i++) {
+			assertThat(this.dispatcher.dispatch(person, "x", Purpose.SIGN_IN_CODE, "en", null).sent()).isTrue();
+		}
+		Outcome over = this.dispatcher.dispatch(person, "x", Purpose.SIGN_IN_CODE, "en", null);
+		assertThat(over.recipientThrottled()).isTrue();
+		assertThat(over.countryThrottled()).isFalse();
+	}
+
+	@Test
+	void round2_finding6_anEnabledProviderWhoseConfigurationIsNoLongerValidNeverSends() {
+		this.jdbc.update("""
+				update sms_providers set config = jsonb_set(config, '{headers}', '{"Authorization": "Bearer literal-key-123"}') where id = 'prov-a'""");
+		this.registry.evict();
+		assertThat(this.registry.adapter("prov-a")).isEmpty();
+		Outcome outcome = send(Purpose.SIGN_IN_CODE);
+		assertThat(outcome.providerId()).isEqualTo("prov-b");
+		assertThat(this.a.calls()).isZero();
+	}
+
+	@Test
+	void round2_finding8_savingOneProviderDoesNotTouchTheClientsOfTheOthers() throws Exception {
+		var before = this.registry.adapter("prov-b").orElseThrow();
+		var config = this.registry.config("prov-a").orElseThrow();
+		this.admin.saveProvider("prov-a", Kind.HTTP_GATEWAY, "Changed name", true, config.config(), WebhookMode.NONE, null, null, null);
+		assertThat(this.registry.adapter("prov-b").orElseThrow()).as("the other provider keeps its client").isSameAs(before);
+		assertThat(this.registry.config("prov-a").orElseThrow().displayName()).isEqualTo("Changed name");
 	}
 
 	// ------------------------------------------------------------------ the canary over the new paths

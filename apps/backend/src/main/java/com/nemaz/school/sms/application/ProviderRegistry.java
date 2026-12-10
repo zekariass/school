@@ -28,7 +28,7 @@ public class ProviderRegistry {
 
 	private static final Duration TTL = Duration.ofSeconds(10);
 
-	private record Entry(Instant loadedAt, Instant updatedAt, SmsProviderConfig config, SmsAdapter adapter) {
+	private record Entry(Instant loadedAt, Instant updatedAt, SmsProviderConfig config, SmsAdapter adapter, boolean valid) {
 	}
 
 	private final SmsConfigStore store;
@@ -58,10 +58,20 @@ public class ProviderRegistry {
 
 	/** The adapter of an ENABLED provider, empty when it does not exist or is switched off. */
 	public Optional<SmsAdapter> adapter(String id) {
-		return entry(id).filter((e) -> e.config().enabled()).map(Entry::adapter);
+		// a row that is enabled but no longer valid (a sandbox, a literal credential, an unknown key: written by hand or before a rule
+		// existed) never sends
+		return entry(id).filter((e) -> e.config().enabled() && e.valid()).map(Entry::adapter);
 	}
 
-	/** Forgets what was loaded (after the console saved a provider). */
+	/** Forgets one provider (after the console saved it): the others, and the requests in flight to them, are not touched. */
+	public void evict(String id) {
+		Entry gone = this.cache.remove(id);
+		if (gone != null) {
+			closeQuietly(gone.adapter());
+		}
+	}
+
+	/** Forgets everything that was loaded (tests; a change of the whole configuration). */
 	public void evict() {
 		// the replaced adapters stop taking new requests (the ones in flight finish) and release their connection resources
 		this.cache.values().forEach((e) -> closeQuietly(e.adapter()));
@@ -95,11 +105,11 @@ public class ProviderRegistry {
 		}
 		SmsProviderConfig config = row.get();
 		if (cached != null && cached.updatedAt().equals(config.updatedAt())) {
-			Entry refreshed = new Entry(now, cached.updatedAt(), config, cached.adapter());
+			Entry refreshed = new Entry(now, cached.updatedAt(), config, cached.adapter(), cached.valid());
 			this.cache.put(id, refreshed);
 			return Optional.of(refreshed);
 		}
-		Entry fresh = new Entry(now, config.updatedAt(), config, build(config));
+		Entry fresh = new Entry(now, config.updatedAt(), config, build(config), validate(config.kind(), config.config()).isEmpty());
 		Entry replaced = this.cache.put(id, fresh);
 		if (replaced != null) {
 			closeQuietly(replaced.adapter());
