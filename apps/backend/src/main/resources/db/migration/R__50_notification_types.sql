@@ -179,3 +179,23 @@ on conflict (code) do update
       description = excluded.description,
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
+-- M46 tutor marketplace, individual online lessons: GENERIC texts, the booking id in the path only: never a child's name, a price, a
+-- tutor's name, a time or anything typed. Each is sent once per source (alreadyNotified).
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('TUTORING_BOOKING_CONFIRMED', 'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A lesson the adult booked was paid and confirmed (to the booking adult; generic text)', true, false),
+  ('TUTORING_LESSON_BOOKED',     'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A family booked and paid a lesson with the tutor (to the tutor; generic text: never the learner or the price)', true, false),
+  ('TUTORING_PAYMENT_FAILED',    'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A payment for a held lesson did not go through (to the booking adult; generic text)', false, false),
+  ('TUTORING_LESSON_CANCELLED',  'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A lesson was cancelled (to the side that did not cancel it, both when the platform did; generic text: never who or why)', false, false),
+  ('TUTORING_REFUND_RECORDED',   'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'Platform finance returned the money of a lesson (to the payer; generic text: never the amount)', true, false),
+  ('TUTORING_LESSON_REMINDER',   'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A lesson starts within a day or within 15 minutes (to the booking adult and the tutor; generic text: never the time or a name)', false, false),
+  ('TUTORING_EARNINGS_RELEASED', 'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'The earnings of a completed lesson are available after the dispute window (to the tutor; generic text: never the amount)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;

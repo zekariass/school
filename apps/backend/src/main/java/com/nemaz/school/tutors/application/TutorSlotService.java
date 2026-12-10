@@ -99,6 +99,19 @@ public class TutorSlotService {
 			.optional()
 			.orElseThrow(() -> ApiException.notFound("tutor.service_not_found"));
 		ZoneId zone = this.data.zoneOf(tutorId, audience.countryCode());
+		List<BookableSlot> slots = compute(tutorId, zone, service.notice(), service.horizon(), service.buffer(), duration, from, to, true)
+			.stream()
+			.map((s) -> new BookableSlot(s.startsAt(), s.endsAt()))
+			.toList();
+		return new BookableSlots(tutorId, serviceId, duration, zone.getId(), from, to, service.price(), slots);
+	}
+
+	/**
+	 * The starts of one service and length in {@code [from, to)}: the weekly windows minus days off, notice and horizon and, when
+	 * {@code withBusy}, minus the tutor's commitments ({@link BusyTimes}). The booking module asks without the commitments
+	 * ({@link DefaultLessonOffers}): whether a time is still free is the exclusion constraint's answer there.
+	 */
+	List<SlotCalculator.Slot> compute(UUID tutorId, ZoneId zone, int notice, int horizon, int buffer, int duration, Instant from, Instant to, boolean withBusy) {
 		List<SlotCalculator.Window> windows = this.jdbc.sql("select day_of_week, start_time, end_time, timezone from tutor_availability where tutor_id = :t and is_active")
 			.param("t", tutorId)
 			.query((rs, i) -> new SlotCalculator.Window(DayOfWeek.of(rs.getInt("day_of_week")), rs.getObject("start_time", LocalTime.class),
@@ -116,18 +129,14 @@ public class TutorSlotService {
 					rs.getObject("start_time", LocalTime.class), rs.getObject("end_time", LocalTime.class), ZoneId.of(rs.getString("time_zone"))))
 			.list();
 		// the tutor's other commitments (a buffer's width either side of the range, so a lesson just outside it still blocks the edge)
-		Duration reach = Duration.ofMinutes((long) service.buffer() + duration);
 		List<Busy> busyTimes = new ArrayList<>();
-		for (BusyTimes source : this.busy) {
-			busyTimes.addAll(source.busy(tutorId, from.minus(reach), to.plus(reach)));
+		if (withBusy) {
+			Duration reach = Duration.ofMinutes((long) buffer + duration);
+			for (BusyTimes source : this.busy) {
+				busyTimes.addAll(source.busy(tutorId, from.minus(reach), to.plus(reach)));
+			}
 		}
-		List<BookableSlot> slots = SlotCalculator
-			.compute(new SlotCalculator.Params(windows, timeOff, busyTimes, duration, service.buffer(), service.notice(), service.horizon(), this.clock.instant(),
-					from, to))
-			.stream()
-			.map((s) -> new BookableSlot(s.startsAt(), s.endsAt()))
-			.toList();
-		return new BookableSlots(tutorId, serviceId, duration, zone.getId(), from, to, service.price(), slots);
+		return SlotCalculator.compute(new SlotCalculator.Params(windows, timeOff, busyTimes, duration, buffer, notice, horizon, this.clock.instant(), from, to));
 	}
 
 }

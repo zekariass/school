@@ -289,6 +289,12 @@ public class ClassroomService implements Classroom {
 		return List.copyOf(result);
 	}
 
+	@Override
+	public boolean reconciled(String ownerType, UUID ownerId) {
+		requireOwner(ownerType, ownerId);
+		return this.store.room(ownerType, ownerId, false).map((room) -> room.reconciledAt() != null).orElse(false);
+	}
+
 	// -------------------------------------------------------------------------------------------------------------- helpers
 
 	private static void requireOwner(String ownerType, UUID ownerId) {

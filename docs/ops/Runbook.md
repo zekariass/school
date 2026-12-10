@@ -621,3 +621,30 @@ repeated `realtimekit_unauthorized` or `realtimekit_http_4xx` errors (token or p
 (a burst means someone is probing the endpoint; a steady stream after a rotation means the key could not be fetched); and the job
 `classroom.usage-reconcile` in the health overview. To rotate the API token: create the new token, put it in
 `SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN`, restart the backend, then delete the old token at Cloudflare.
+
+## 20. Tutor marketplace: lesson refunds and disputes (finance and operations, M46)
+
+Money for an online lesson is collected by the platform's merchant account (the payment core). The platform never asks a provider for a
+refund (D30, D60): **a refund is a record** that finance approves, pays back outside the system and records with its reference.
+
+1. **Who.** Platform administrators hold both `platform.tutoring.finance` (refunds) and `platform.tutoring.manage` (bookings, cancellations,
+   disputes). Nobody approves or records a refund of a lesson they booked, paid for or taught.
+2. **Where refunds come from** (`GET /api/v1/platform/tutoring/refunds?status=REQUESTED`, oldest first): a family cancelled in time
+   (`CANCELLED_BY_FAMILY`), the tutor or the platform cancelled (`CANCELLED_BY_TUTOR`, `CANCELLED_BY_PLATFORM`: also a suspended tutor, an ended
+   guardian link, an erased account), the tutor did not come (`TUTOR_ABSENT`), a dispute was decided for the family (`DISPUTE_UPHELD`), the
+   platform refunded a completed lesson (its own reason code), a payment arrived after the slot was taken (`LATE_PAYMENT_SLOT_GONE`), the tutor
+   or the learner was gone when it arrived (`BASIS_GONE`), a second payment of a paid lesson (`DUPLICATE_PAYMENT`) or an unexpected amount
+   (`AMOUNT_MISMATCH`). Each row names the payment, the payer's id and the provider; the amount is the whole price (partial refunds do not
+   exist).
+3. **Approve** (`POST .../refunds/{id}/approve`), **return the money** through the provider's dashboard or a bank transfer to the payer, then
+   **record** it (`POST .../refunds/{id}/record` with the transfer's reference, 1 to 100 characters). Above
+   `tutoring.refund_second_approval_minor` (per country) a second finance person records it. Recording tells the payer (a generic notice) and
+   turns a cancelled booking into REFUNDED. Never record before the money left.
+4. **Disputes.** A family may dispute a completed lesson until its earnings are released (`tutoring.earnings_hold_days`). Operations read the
+   booking (`GET /api/v1/platform/tutoring/bookings/{id}`: the note is the family's words, the read is audited) and decide
+   (`POST .../dispute-decision`: `COMPLETED` pays the tutor after the hold, `REFUNDED` reverses the earning and opens a refund). Ask the tutor
+   through the inquiry conversation if needed; never copy the note elsewhere.
+5. **A refund after the earning was released** writes a `REVERSAL` from the tutor's available balance; the balance may go below zero, which
+   blocks payouts until it is earned back (M49).
+6. **Settlement waits** for the classroom's nightly reconciliation (04:10 UTC) or `tutoring.settlement_wait_hours` (26) after a lesson's end. A
+   lesson stuck in IN_PROGRESS a day later means the job `tutoring.lesson-settlement` is failing: check it in the health overview.

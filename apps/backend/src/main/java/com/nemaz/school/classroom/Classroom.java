@@ -35,4 +35,11 @@ public interface Classroom {
 	/** Per seat: present or not and for how long (from verified provider notices and the session report). Empty without a room. */
 	List<SeatAttendance> attendance(String ownerType, UUID ownerId);
 
+	/**
+	 * Whether the room's presence was reconciled with the provider's session report by the nightly job (M46: an owner that decides money
+	 * from {@link #attendance} waits for it, or for its own longer wait, because a provider notice we refused is not sent again). False
+	 * without a room.
+	 */
+	boolean reconciled(String ownerType, UUID ownerId);
+
 }

@@ -142,6 +142,18 @@ class AuthorizationMatrixTest {
 			this.jdbc.update("delete from subscriptions where subscriber_type = 'TUTOR'");
 			this.jdbc.update("delete from plan_prices where plan_id = (select id from subscription_plans where code = 'TUTOR_PRO')");
 			this.jdbc.update("update subscription_plans set billing_period = 'MONTHLY', is_active = true where code = 'TUTOR_PRO'");
+			// t4 tutor marketplace (M46): the lessons of the booking cases and what hangs off them
+			this.jdbc.update("delete from tutor_wallet_entries");
+			this.jdbc.update("delete from tutoring_refunds");
+			this.jdbc.update("delete from tutoring_disputes");
+			this.jdbc.update("delete from payments where payable_type = 'TUTORING_BOOKING'");
+			this.jdbc.update("delete from tutor_time_blocks");
+			this.jdbc.update("delete from tutoring_bookings");
+			String rooms = "select id from classroom_rooms where owner_type = 'TUTORING_BOOKING'";
+			this.jdbc.update("delete from classroom_presence where seat_id in (select id from classroom_seats where room_id in (" + rooms + "))");
+			this.jdbc.update("delete from classroom_usage where room_id in (" + rooms + ")");
+			this.jdbc.update("delete from classroom_seats where room_id in (" + rooms + ")");
+			this.jdbc.update("delete from classroom_rooms where owner_type = 'TUTORING_BOOKING'");
 		});
 		this.caches.getCache("school-configuration").clear();
 	}
@@ -3554,6 +3566,168 @@ class AuthorizationMatrixTest {
 		return id;
 	}
 
+	// ---- t4 tutor marketplace: individual online lessons (M46) -------------------------------------------------------------
+
+	/** The marketplace, its payments and the simulated payment provider of the tutor country are on. */
+	private void m46On() {
+		m44On();
+		this.settingsService.set("tutoring.payments_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+		this.jdbc.update("""
+				insert into country_payment_providers (country_code, provider_code, is_enabled, sort_order) values ('ET', 'SIMULATED', true, 0)
+				on conflict (country_code, provider_code) do update set is_enabled = true""");
+	}
+
+	/** Distinct start hours for the holds of the matrix's verified adult (a learner is never in two lessons at once). */
+	private int m46Slot;
+
+	private UUID[] m46Listed;
+
+	/** A tutor in the directory with one service and weekly windows open all day (UTC): the tutor and the service. */
+	private UUID[] m46BookableTutor() {
+		UUID[] listed = m44Listed();
+		for (int day = 1; day <= 7; day++) {
+			this.jdbc.update("insert into tutor_availability (tutor_id, day_of_week, start_time, end_time, timezone) values (?, ?, '00:00', '23:30', 'UTC')", listed[0], day);
+		}
+		this.m46Listed = listed;
+		return listed;
+	}
+
+	/** The SELF learner of the matrix's verified adult (made once). */
+	private UUID m46SelfLearner() {
+		this.jdbc.update("insert into tutoring_learners (owner_user_id, kind) values (?, 'SELF') on conflict do nothing", this.m27Adult);
+		return this.jdbc.queryForObject("select id from tutoring_learners where owner_user_id = ? and kind = 'SELF'", UUID.class, this.m27Adult);
+	}
+
+	/**
+	 * A booking of the matrix's verified adult with {@code tutor} in the given status (a succeeded payment when it is paid), starting at
+	 * {@code start}; {@code learner} may be null.
+	 */
+	private UUID m46Booking(UUID tutor, UUID learner, String status, java.time.Instant start) {
+		UUID id = Ids.newId();
+		boolean paid = !"HELD".equals(status) && !"EXPIRED".equals(status);
+		this.jdbc.update("""
+				insert into tutoring_bookings (id, learner_id, booked_by, tutor_id, media_format, starts_at, ends_at, time_zone, buffer_minutes, duration_minutes,
+				                               price_minor, currency_code, country_code, status, hold_expires_at, created_at)
+				values (?, ?, ?, ?, 'VIDEO', ?, ?, 'UTC', 0, 60, 10000, 'ETB', 'ET', 'HELD', ?, now())""", id, learner, this.m27Adult, tutor,
+				java.sql.Timestamp.from(start), java.sql.Timestamp.from(start.plusSeconds(3600)), java.sql.Timestamp.from(start.minusSeconds(3600)));
+		if (paid) {
+			UUID payment = Ids.newId();
+			this.jdbc.update("""
+					insert into payments (id, payable_type, payable_id, country_code, payer_id, provider_code, amount_minor, currency_code, status,
+					                      verification_status, merchant_reference, idempotency_key, initiated_at, expires_at, completed_at)
+					values (?, 'TUTORING_BOOKING', ?, 'ET', ?, 'SIMULATED', 10000, 'ETB', 'SUCCEEDED', 'VERIFIED', ?, ?, now(), now() + interval '1 hour', now())""",
+					payment, id, this.m27Adult, "m46ref" + payment.toString().replace("-", ""), "m46-" + payment);
+			this.jdbc.update("""
+					update tutoring_bookings set status = 'CONFIRMED', payment_id = ?, commission_bps = 1500, confirmed_at = now() where id = ?""", payment, id);
+			if (!"CONFIRMED".equals(status)) {
+				this.jdbc.update("""
+						update tutoring_bookings set status = 'COMPLETED', completed_at = now(), settlement = 'TUTOR_PRESENT' where id = ?""", id);
+				if ("DISPUTED".equals(status)) {
+					this.jdbc.update("update tutoring_bookings set status = 'DISPUTED' where id = ?", id);
+					this.jdbc.update("insert into tutoring_disputes (booking_id, opened_by, reason_code, opened_at) values (?, ?, 'OTHER', now())", id, this.m27Adult);
+				}
+			}
+		}
+		return id;
+	}
+
+	/** A refund of a cancelled booking of the matrix's adult, in the given state (APPROVED by somebody who is no persona). */
+	private UUID m46Refund(String status) {
+		UUID booking = m46Booking(this.personas.createUser("m46-refund-tutor", "ACTIVE"), null, "CONFIRMED", java.time.Instant.now().plusSeconds(5 * 86_400L));
+		this.jdbc.update("""
+				update tutoring_bookings set status = 'CANCELLED', cancelled_at = now(), cancelled_by_role = 'FAMILY', cancel_reason = 'OTHER' where id = ?""", booking);
+		UUID refund = Ids.newId();
+		UUID approver = "APPROVED".equals(status) ? this.personas.createUser("m46-approver", "ACTIVE") : null;
+		this.jdbc.update("""
+				insert into tutoring_refunds (id, booking_id, payment_id, amount_minor, currency_code, reason_code, status, requested_at, approved_by, approved_at)
+				select ?, b.id, b.payment_id, 10000, 'ETB', 'CANCELLED_BY_FAMILY', ?, now(), ?, case when ? then now() end
+				  from tutoring_bookings b where b.id = ?""", refund, status, approver, approver != null, booking);
+		return refund;
+	}
+
+	List<M13Case> lessonCases() {
+		List<M13Case> cases = new ArrayList<>();
+		String bookings = "/api/v1/tutoring/bookings";
+		String platform = "/api/v1/platform/tutoring";
+		java.util.function.Supplier<java.time.Instant> later = () -> java.time.Instant.now().plusSeconds(5 * 86_400L);
+		Map<String, Integer> students = m13(404, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
+		// --- families: a hold is a verified adult's; the other verified adults meet 404 for a learner that is not theirs, a student 404
+		cases.add(new M13Case("POST a tutoring booking (hold)", HttpMethod.POST, (f) -> {
+			m46On();
+			m46BookableTutor();
+			return bookings;
+		}, (f) -> {
+			int n = this.m46Slot++;
+			java.time.Instant start = java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.DAYS).plusSeconds(86_400L * (2 + n / 20) + 3_600L * (n % 20));
+			return Map.of("learnerId", m46SelfLearner(), "tutorId", this.m46Listed[0], "serviceId", this.m46Listed[1], "durationMinutes", 60, "startsAt",
+					start.toString());
+		}, m13(m13(201, "DIRECTORY_ADULT"), m13(m13(404, "GUARDIAN_A1", "GUARDIAN_OF_A2"), students)), 403));
+		// reading one's own bookings needs no verification: every adult gets their own (empty) list, a student 404
+		cases.add(new M13Case("GET tutoring bookings", HttpMethod.GET, (f) -> {
+			m46On();
+			return bookings;
+		}, null, students, 200));
+		cases.add(new M13Case("GET a tutoring booking", HttpMethod.GET, (f) -> {
+			m46On();
+			return bookings + "/" + m46Booking(this.m25Tutor, null, "CONFIRMED", later.get());
+		}, null, m13(200, "DIRECTORY_ADULT"), 404));
+		// both sides of a paid lesson may cancel it (the family inside the free window, the tutor always); nobody else sees it
+		cases.add(new M13Case("POST cancel a tutoring booking", HttpMethod.POST, (f) -> {
+			m46On();
+			return bookings + "/" + m46Booking(this.m25Tutor, null, "CONFIRMED", later.get()) + "/cancel";
+		}, (f) -> Map.of("reasonCode", "OTHER"), m13(200, "DIRECTORY_ADULT", "TUTOR"), 404));
+		// joining: the booking adult takes the learner's seat; the matrix's tutor is not this lesson's (a tutor in good standing is)
+		cases.add(new M13Case("POST join a tutoring booking", HttpMethod.POST, (f) -> {
+			m46On();
+			UUID tutor = m46BookableTutor()[0];
+			return bookings + "/" + m46Booking(tutor, m44Learner(), "CONFIRMED", java.time.Instant.now().plusSeconds(300)) + "/join";
+		}, (f) -> Map.of("observe", false), m13(200, "DIRECTORY_ADULT"), 404));
+		cases.add(new M13Case("POST dispute a tutoring booking", HttpMethod.POST, (f) -> {
+			m46On();
+			return bookings + "/" + m46Booking(this.m25Tutor, null, "COMPLETED", java.time.Instant.now().minusSeconds(7_200)) + "/dispute";
+		}, (f) -> Map.of("reasonCode", "OTHER"), m13(200, "DIRECTORY_ADULT"), 404));
+		// --- the tutor's lessons and wallet: the tutor only (no profile: 404)
+		cases.add(new M13Case("GET my tutoring lessons", HttpMethod.GET, (f) -> {
+			m46On();
+			m25Reset("fresh");
+			return "/api/v1/tutoring/lessons";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("GET one of my tutoring lessons", HttpMethod.GET, (f) -> {
+			m46On();
+			m25Reset("fresh");
+			return "/api/v1/tutoring/lessons/" + m46Booking(this.m25Tutor, null, "CONFIRMED", later.get());
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("GET my tutor wallet", HttpMethod.GET, (f) -> {
+			m25Reset("fresh");
+			return "/api/v1/tutoring/wallet";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("GET my tutor wallet entries", HttpMethod.GET, (f) -> {
+			m25Reset("fresh");
+			return "/api/v1/tutoring/wallet/entries";
+		}, null, m13(200, "TUTOR"), 404));
+		// --- the platform: operations and finance are platform administrators only
+		Map<String, Integer> admins = m13(200, "PLATFORM_ADMIN");
+		cases.add(new M13Case("GET platform tutoring bookings", HttpMethod.GET, (f) -> platform + "/bookings", null, admins, 403));
+		cases.add(new M13Case("GET a platform tutoring booking", HttpMethod.GET,
+				(f) -> platform + "/bookings/" + m46Booking(this.personas.createUser("m46-get-tutor", "ACTIVE"), null, "CONFIRMED", later.get()), null, admins, 403));
+		cases.add(new M13Case("POST cancel a platform tutoring booking", HttpMethod.POST,
+				(f) -> platform + "/bookings/" + m46Booking(this.personas.createUser("m46-cancel-tutor", "ACTIVE"), null, "CONFIRMED", later.get()) + "/cancel",
+				(f) -> Map.of("reasonCode", "SAFETY"), admins, 403));
+		cases.add(new M13Case("POST refund a platform tutoring booking", HttpMethod.POST,
+				(f) -> platform + "/bookings/" + m46Booking(this.personas.createUser("m46-refund-tutor", "ACTIVE"), null, "COMPLETED",
+						java.time.Instant.now().minusSeconds(7_200)) + "/refund",
+				(f) -> Map.of("reasonCode", "SAFETY_CASE"), admins, 403));
+		cases.add(new M13Case("POST decide a tutoring dispute", HttpMethod.POST,
+				(f) -> platform + "/bookings/" + m46Booking(this.personas.createUser("m46-dispute-tutor", "ACTIVE"), null, "DISPUTED",
+						java.time.Instant.now().minusSeconds(7_200)) + "/dispute-decision",
+				(f) -> Map.of("outcome", "COMPLETED", "reasonCode", "TAUGHT"), admins, 403));
+		cases.add(new M13Case("GET platform tutoring refunds", HttpMethod.GET, (f) -> platform + "/refunds", null, admins, 403));
+		cases.add(new M13Case("POST approve a tutoring refund", HttpMethod.POST, (f) -> platform + "/refunds/" + m46Refund("REQUESTED") + "/approve", null, admins, 403));
+		cases.add(new M13Case("POST record a tutoring refund", HttpMethod.POST, (f) -> platform + "/refunds/" + m46Refund("APPROVED") + "/record",
+				(f) -> Map.of("returnReference", "MATRIX-1"), admins, 403));
+		return cases;
+	}
+
 	List<M13Case> tutoringCases() {
 		List<M13Case> cases = new ArrayList<>();
 		String me = TUTORS + "/me";
@@ -3657,6 +3831,8 @@ class AuthorizationMatrixTest {
 			m44On();
 			return learners + "/" + m44Learner();
 		}, null, m13(m13(204, "DIRECTORY_ADULT"), m13(notOwners, students)), 403));
+		// --- individual online lessons (M46)
+		cases.addAll(lessonCases());
 		return cases;
 	}
 

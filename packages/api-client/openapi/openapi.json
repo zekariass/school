@@ -10014,6 +10014,422 @@
         "tags" : [ "tutor-inquiries" ]
       }
     },
+    "/api/v1/platform/tutoring/bookings" : {
+      "get" : {
+        "operationId" : "listPlatformTutoringBookings",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "HELD (slot held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), IN_PROGRESS (somebody joined), \\\nCOMPLETED (settled: the tutor is paid after the dispute window), DISPUTED, CANCELLED (a refund is due) and REFUNDED (the money is \\\nowed back or was returned: see refund.status)",
+            "enum" : [ "HELD", "EXPIRED", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "DISPUTED", "CANCELLED", "REFUNDED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "tutorId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "bookedBy",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cancelledBy",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "FAMILY", "TUTOR", "PLATFORM" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageTutoringPlatformBooking"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Bookings by status, tutor, booking adult, who cancelled (FAMILY, TUTOR, PLATFORM) and start range; ids, times, money and states \\\nonly (no names); latest start first, keyset paging",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/platform/tutoring/bookings/{bookingId}" : {
+      "get" : {
+        "operationId" : "getPlatformTutoringBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bookingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringPlatformBooking"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One booking with its dispute note (the family's words; audited, rate limited) and the number of lessons the tutor cancelled",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/platform/tutoring/bookings/{bookingId}/cancel" : {
+      "post" : {
+        "operationId" : "cancelPlatformTutoringBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bookingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringCancelRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringPlatformBooking"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Cancel a paid lesson that has not ended, with a reason code: a full refund. 409 tutoring.invalid_state",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/platform/tutoring/bookings/{bookingId}/dispute-decision" : {
+      "post" : {
+        "operationId" : "decidePlatformTutoringDispute",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bookingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringDisputeDecisionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringPlatformBooking"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Decide a dispute: COMPLETED (the tutor is paid after the hold) or REFUNDED (a full refund; the earning is reversed), with a reason \\\ncode. 409 tutoring.invalid_state when the booking is not DISPUTED",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/platform/tutoring/bookings/{bookingId}/refund" : {
+      "post" : {
+        "operationId" : "refundPlatformTutoringBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bookingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringPlatformRefundRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringPlatformBooking"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Refund a COMPLETED lesson with a reason code: the tutor's earning and the commission are reversed (from the available balance when \\\nalready released). 409 tutoring.invalid_state",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/platform/tutoring/refunds" : {
+      "get" : {
+        "operationId" : "listPlatformTutoringRefunds",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "REQUESTED (owed), APPROVED (finance approved the return), RECORDED (returned, with its reference)",
+            "enum" : [ "REQUESTED", "APPROVED", "RECORDED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageTutoringPlatformRefund"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Refunds by status (REQUESTED, APPROVED, RECORDED), oldest first, keyset paging",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/platform/tutoring/refunds/{refundId}/approve" : {
+      "post" : {
+        "operationId" : "approvePlatformTutoringRefund",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "refundId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringPlatformRefund"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Approve a REQUESTED refund. 409 tutoring.refund_invalid_state, tutoring.refund_own (a refund of a lesson the caller booked, paid or \\\ntaught)",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/platform/tutoring/refunds/{refundId}/record" : {
+      "post" : {
+        "operationId" : "recordPlatformTutoringRefund",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "refundId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringRefundRecordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringPlatformRefund"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Record the return of an APPROVED refund made outside the system, with its reference. Above tutoring.refund_second_approval_minor a \\\nfinance person other than the approver records it (409 tutoring.refund_second_person). The family is told; a cancelled booking \\\nbecomes REFUNDED",
+        "tags" : [ "tutoring" ]
+      }
+    },
     "/api/v1/platform/tutors/ban-markers" : {
       "get" : {
         "operationId" : "listTutorBanMarkers",
@@ -48787,6 +49203,286 @@
         "tags" : [ "tutor-inquiries" ]
       }
     },
+    "/api/v1/tutoring/bookings" : {
+      "get" : {
+        "operationId" : "listTutoringBookings",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "scope",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "UPCOMING",
+            "enum" : [ "UPCOMING", "PAST" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "learnerId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageTutoringBooking"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The caller's lessons: scope UPCOMING (held, paid or running; soonest first) or PAST (everything else; latest first), optionally of \\\none learner. Keyset paging",
+        "tags" : [ "tutoring" ]
+      },
+      "post" : {
+        "operationId" : "createTutoringBooking",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringBookingCreateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringBookingHeld"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Hold a lesson for one of the caller's learners while they pay (tutoring.hold_minutes). Verified adults only (403 tutoring.not_available, \\\ntutoring.disabled); 404 tutoring.learner_not_found / tutor.service_not_found; 409 tutoring.payments_disabled, tutoring.slot_taken (the \\\ntutor's time is held or booked), tutoring.learner_busy (the learner has a lesson then), tutoring.too_many_holds; 422 \\\ntutoring.slot_not_offered (not a start the service's slots offer), tutoring.learner_not_eligible (the minors rule or the service's \\\nage groups), tutoring.service_not_bookable; 429 tutoring.rate_limited. Then pay with POST /payments {payableType: TUTORING_BOOKING, \\\npayableId}. Idempotent by Idempotency-Key (the answer carries ids, times and the price only)",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/bookings/{bookingId}" : {
+      "get" : {
+        "operationId" : "getTutoringBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bookingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringBooking"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One of the caller's lessons with what they may do now. 404 tutoring.booking_not_found for anybody else's",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/bookings/{bookingId}/cancel" : {
+      "post" : {
+        "operationId" : "cancelTutoringBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bookingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringCancelRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringBooking"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Cancel a paid lesson with a reason code (a full refund, returned by platform finance). The booking adult until \\\ntutoring.cancel_free_hours before the start (409 tutoring.cancel_window_passed later); the tutor at any time (counted on the tutor). \\\n409 tutoring.invalid_state for a lesson that is not paid or is over",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/bookings/{bookingId}/dispute" : {
+      "post" : {
+        "operationId" : "disputeTutoringBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bookingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringDisputeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringBooking"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The booking adult disputes a completed lesson before its earnings are released (a reason code and an optional note of at most \\\n1,000 characters, read by platform operations only). 409 tutoring.not_disputable, tutoring.already_disputed, \\\ntutoring.dispute_window_passed; 400 tutoring.dispute_invalid. Not idempotent (a repeat is 409)",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/bookings/{bookingId}/join" : {
+      "post" : {
+        "operationId" : "joinTutoringBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bookingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TutoringJoinRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringJoinTicket"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "A seat in the lesson's online classroom: the tutor as host, the booking adult as the learner's seat (named with the learner's first \\\nname) or, with observe=true, as an observer. From classroom.join_opens_minutes before the start to the end (409 classroom.join_not_open \\\n/ classroom.join_closed); 409 tutoring.not_joinable, tutoring.learner_unavailable; 503 classroom.unavailable. The token is a credential: \\\nanswered with Cache-Control: no-store, never stored. Not idempotent",
+        "tags" : [ "tutoring" ]
+      }
+    },
     "/api/v1/tutoring/learners" : {
       "get" : {
         "operationId" : "listTutoringLearners",
@@ -48966,6 +49662,98 @@
         "tags" : [ "tutoring" ]
       }
     },
+    "/api/v1/tutoring/lessons" : {
+      "get" : {
+        "operationId" : "listTutoringLessons",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "scope",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "UPCOMING",
+            "enum" : [ "UPCOMING", "PAST" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageTutoringLesson"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The tutor's paid lessons: scope UPCOMING (paid or running) or PAST. The learner by first name, age band and grade only. 404 \\\ntutor.profile_not_found without a tutor profile",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/lessons/{bookingId}" : {
+      "get" : {
+        "operationId" : "getTutoringLesson",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bookingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringLesson"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "One of the tutor's paid lessons. 404 tutoring.booking_not_found for anybody else's",
+        "tags" : [ "tutoring" ]
+      }
+    },
     "/api/v1/tutoring/saved-tutors" : {
       "get" : {
         "operationId" : "listSavedTutors",
@@ -49068,6 +49856,80 @@
           }
         },
         "summary" : "Save a tutor who is in the directory (idempotent). 404 tutor.directory_not_found, 409 tutoring.saved_limit (at most 200)",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/wallet" : {
+      "get" : {
+        "operationId" : "getTutorWallet",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutorWallet"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The tutor's balances per currency, summed from the ledger: pending (inside the dispute window), available, the platform's \\\ncommission and payouts so far. 404 tutor.profile_not_found without a tutor profile",
+        "tags" : [ "tutoring" ]
+      }
+    },
+    "/api/v1/tutoring/wallet/entries" : {
+      "get" : {
+        "operationId" : "listTutorWalletEntries",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageTutorWalletEntry"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "The tutor's ledger, newest first (keyset paging)",
         "tags" : [ "tutoring" ]
       }
     },
@@ -58741,6 +59603,86 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/TutorReviewQueueItem"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageTutorWalletEntry" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorWalletEntry"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageTutoringBooking" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutoringBooking"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageTutoringLesson" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutoringLesson"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageTutoringPlatformBooking" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutoringPlatformBooking"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string",
+            "description" : "Opaque cursor of the next page; absent on the last page"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CursorPageTutoringPlatformRefund" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutoringPlatformRefund"
             }
           },
           "nextCursor" : {
@@ -81570,6 +82512,393 @@
           }
         }
       },
+      "TutorWallet" : {
+        "type" : "object",
+        "description" : "The tutor's balances per currency (empty before the first completed lesson)",
+        "properties" : {
+          "balances" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorWalletBalance"
+            }
+          }
+        }
+      },
+      "TutorWalletBalance" : {
+        "type" : "object",
+        "description" : "One currency of a tutor's wallet, summed from the ledger: pending (completed lessons inside the dispute window), available \\\n(released earnings minus reversals and payouts), the platform's commission and the payouts so far",
+        "properties" : {
+          "availableMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "commissionTotalMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "payoutsTotalMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pendingMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "TutorWalletEntry" : {
+        "type" : "object",
+        "description" : "One ledger row: EARNING_PENDING (net of commission), COMMISSION (the platform's share, for the record), EARNING_RELEASED, REVERSAL \\\n(a refund after completion; fromReleased says whether it came out of the available balance), COMMISSION_REVERSAL. Amounts are positive",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "bookingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "entryType" : {
+            "type" : "string"
+          },
+          "fromReleased" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "TutoringBooking" : {
+        "type" : "object",
+        "description" : "A lesson as the booking adult sees it. Times are instants; timeZone is the tutor's. payableType/payableId are what POST /payments \\\ntakes while the booking is HELD",
+        "properties" : {
+          "cancellation" : {
+            "$ref" : "#/components/schemas/TutoringCancellationView"
+          },
+          "capabilities" : {
+            "$ref" : "#/components/schemas/TutoringBookingCapabilities"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "deliveryMode" : {
+            "type" : "string"
+          },
+          "dispute" : {
+            "$ref" : "#/components/schemas/TutoringDisputeView"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "holdExpiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "learner" : {
+            "$ref" : "#/components/schemas/TutoringLearnerRef"
+          },
+          "mediaFormat" : {
+            "type" : "string"
+          },
+          "payableId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "payableType" : {
+            "type" : "string"
+          },
+          "paymentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "priceMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "refund" : {
+            "$ref" : "#/components/schemas/TutoringRefundView"
+          },
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "HELD (slot held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), IN_PROGRESS (somebody joined), \\\nCOMPLETED (settled: the tutor is paid after the dispute window), DISPUTED, CANCELLED (a refund is due) and REFUNDED (the money is \\\nowed back or was returned: see refund.status)",
+            "enum" : [ "HELD", "EXPIRED", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "DISPUTED", "CANCELLED", "REFUNDED" ]
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "tutor" : {
+            "$ref" : "#/components/schemas/TutoringTutorRef"
+          }
+        }
+      },
+      "TutoringBookingCapabilities" : {
+        "type" : "object",
+        "description" : "What the family may do now: pay (a HELD booking), cancel with a full refund (until cancelFreeUntil), join (from joinOpensAt to \\\nthe end), dispute (a completed lesson until disputeUntil)",
+        "properties" : {
+          "canCancel" : {
+            "type" : "boolean"
+          },
+          "canDispute" : {
+            "type" : "boolean"
+          },
+          "canJoin" : {
+            "type" : "boolean"
+          },
+          "canPay" : {
+            "type" : "boolean"
+          },
+          "cancelFreeUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "disputeUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "joinOpensAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "TutoringBookingCreateRequest" : {
+        "type" : "object",
+        "description" : "Hold a lesson: one of the caller's learners, a tutor in the directory, one of the tutor's ACTIVE online services, a length the \\\nservice is priced at and a start the service's slots offer (GET /tutor-directory/tutors/{id}/services/{serviceId}/slots)",
+        "properties" : {
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 480,
+            "minimum" : 5
+          },
+          "learnerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "tutorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "durationMinutes", "learnerId", "serviceId", "startsAt", "tutorId" ]
+      },
+      "TutoringBookingHeld" : {
+        "type" : "object",
+        "description" : "The answer of a new hold (ids, times and the price only: it is kept by the idempotency store). Pay it with POST /payments \\\n{payableType: TUTORING_BOOKING, payableId: id} before holdExpiresAt",
+        "properties" : {
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "holdExpiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "learnerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mediaFormat" : {
+            "type" : "string"
+          },
+          "payableId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "payableType" : {
+            "type" : "string"
+          },
+          "priceMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "HELD (slot held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), IN_PROGRESS (somebody joined), \\\nCOMPLETED (settled: the tutor is paid after the dispute window), DISPUTED, CANCELLED (a refund is due) and REFUNDED (the money is \\\nowed back or was returned: see refund.status)",
+            "enum" : [ "HELD", "EXPIRED", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "DISPUTED", "CANCELLED", "REFUNDED" ]
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "tutorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "TutoringCancelRequest" : {
+        "type" : "object",
+        "description" : "A reason code; no text",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "Why a lesson was cancelled (a closed list; no text)",
+            "enum" : [ "SCHEDULE_CHANGE", "NO_LONGER_NEEDED", "TUTOR_UNAVAILABLE", "LEARNER_UNWELL", "TECHNICAL_PROBLEM", "TUTOR_SUSPENDED", "SAFETY", "LEARNER_LINK_ENDED", "ACCOUNT_ERASED", "PLATFORM_ERROR", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
+      },
+      "TutoringCancellationView" : {
+        "type" : "object",
+        "description" : "Who cancelled (FAMILY, TUTOR, PLATFORM), why and when",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "byRole" : {
+            "type" : "string"
+          },
+          "reasonCode" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TutoringDisputeDecisionRequest" : {
+        "type" : "object",
+        "description" : "COMPLETED (the tutor is paid) or REFUNDED (the family gets the money back), with a reason code",
+        "properties" : {
+          "outcome" : {
+            "type" : "string",
+            "description" : "HELD (slot held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), IN_PROGRESS (somebody joined), \\\nCOMPLETED (settled: the tutor is paid after the dispute window), DISPUTED, CANCELLED (a refund is due) and REFUNDED (the money is \\\nowed back or was returned: see refund.status)",
+            "enum" : [ "HELD", "EXPIRED", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "DISPUTED", "CANCELLED", "REFUNDED" ]
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "pattern" : "^[A-Z][A-Z0-9_]{1,39}$"
+          }
+        },
+        "required" : [ "outcome", "reasonCode" ]
+      },
+      "TutoringDisputeRequest" : {
+        "type" : "object",
+        "description" : "A reason code and, optionally, a note of at most 1,000 characters (read by platform operations only)",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "Why a family disputes a completed lesson (a closed list)",
+            "enum" : [ "TUTOR_ABSENT", "LESSON_CUT_SHORT", "TECHNICAL_PROBLEM", "NOT_AS_DESCRIBED", "CONDUCT", "OTHER" ]
+          }
+        },
+        "required" : [ "reasonCode" ]
+      },
+      "TutoringDisputeView" : {
+        "type" : "object",
+        "description" : "A dispute of the family: reason code, status and outcome (the note is not returned)",
+        "properties" : {
+          "decidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "openedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "outcome" : {
+            "type" : "string"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "Why a family disputes a completed lesson (a closed list)",
+            "enum" : [ "TUTOR_ABSENT", "LESSON_CUT_SHORT", "TECHNICAL_PROBLEM", "NOT_AS_DESCRIBED", "CONDUCT", "OTHER" ]
+          },
+          "status" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TutoringJoinRequest" : {
+        "type" : "object",
+        "description" : "observe=true: the booking adult watches as an observer instead of taking the learner's seat",
+        "properties" : {
+          "observe" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "TutoringJoinTicket" : {
+        "type" : "object",
+        "description" : "A seat in the lesson's online classroom: the provider's token (a credential: use it once, never store it), when it expires, an \\\nopaque room reference, the provider (which client kit to open) and the seat's role. Answered with Cache-Control: no-store",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "roomRef" : {
+            "type" : "string"
+          },
+          "token" : {
+            "type" : "string"
+          }
+        }
+      },
       "TutoringLearner" : {
         "type" : "object",
         "description" : "A learner: first name, age in completed years (null for the adult themself) and whether they are under 18. grade is the curriculum \\\nlevel of an added child, gradeLabel the school's own name of a linked child's grade (read live, never copied). birthYear and \\\nbirthMonth are returned for a child the adult added only",
@@ -81684,6 +83013,19 @@
           }
         }
       },
+      "TutoringLearnerRef" : {
+        "type" : "object",
+        "description" : "The learner of a booking as the family knows them (first name; absent once the learner is gone)",
+        "properties" : {
+          "firstName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "TutoringLearnerUpdateRequest" : {
         "type" : "object",
         "description" : "Change a learner the adult added (OWN only; absent fields stay, clearGradeLevel removes the grade)",
@@ -81713,6 +83055,286 @@
             "format" : "uuid"
           }
         }
+      },
+      "TutoringLesson" : {
+        "type" : "object",
+        "description" : "A lesson as its tutor sees it (no booking adult, no surname, no school, no payment details)",
+        "properties" : {
+          "cancellation" : {
+            "$ref" : "#/components/schemas/TutoringCancellationView"
+          },
+          "capabilities" : {
+            "$ref" : "#/components/schemas/TutoringLessonCapabilities"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "learner" : {
+            "$ref" : "#/components/schemas/TutoringLessonLearner"
+          },
+          "mediaFormat" : {
+            "type" : "string"
+          },
+          "priceMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "HELD (slot held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), IN_PROGRESS (somebody joined), \\\nCOMPLETED (settled: the tutor is paid after the dispute window), DISPUTED, CANCELLED (a refund is due) and REFUNDED (the money is \\\nowed back or was returned: see refund.status)",
+            "enum" : [ "HELD", "EXPIRED", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "DISPUTED", "CANCELLED", "REFUNDED" ]
+          },
+          "timeZone" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TutoringLessonCapabilities" : {
+        "type" : "object",
+        "description" : "What the tutor may do now: join (from joinOpensAt to the end) and cancel (always, with a full refund to the family)",
+        "properties" : {
+          "canCancel" : {
+            "type" : "boolean"
+          },
+          "canJoin" : {
+            "type" : "boolean"
+          },
+          "joinOpensAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "TutoringLessonLearner" : {
+        "type" : "object",
+        "description" : "The learner as the tutor sees them: first name, age band and grade only",
+        "properties" : {
+          "ageBand" : {
+            "type" : "string",
+            "description" : "A learner's age as a tutor sees it: a band, never a date",
+            "enum" : [ "UNDER_6", "AGE_6_TO_9", "AGE_10_TO_12", "AGE_13_TO_15", "AGE_16_TO_17", "MINOR", "ADULT" ]
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "grade" : {
+            "$ref" : "#/components/schemas/TutoringLearnerLevelRef"
+          },
+          "gradeLabel" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TutoringPlatformBooking" : {
+        "type" : "object",
+        "description" : "A booking for platform operations and finance: ids, times, money and states only (no names). tutorCancellations counts the lessons \\\nthe tutor cancelled; dispute carries the note only in the single read",
+        "properties" : {
+          "bookedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "cancellation" : {
+            "$ref" : "#/components/schemas/TutoringCancellationView"
+          },
+          "commissionBps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "dispute" : {
+            "$ref" : "#/components/schemas/TutoringPlatformDispute"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "learnerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mediaFormat" : {
+            "type" : "string"
+          },
+          "paymentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "priceMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "refund" : {
+            "$ref" : "#/components/schemas/TutoringRefundView"
+          },
+          "settlement" : {
+            "type" : "string"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "HELD (slot held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), IN_PROGRESS (somebody joined), \\\nCOMPLETED (settled: the tutor is paid after the dispute window), DISPUTED, CANCELLED (a refund is due) and REFUNDED (the money is \\\nowed back or was returned: see refund.status)",
+            "enum" : [ "HELD", "EXPIRED", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "DISPUTED", "CANCELLED", "REFUNDED" ]
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "tutorCancellations" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "tutorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "TutoringPlatformDispute" : {
+        "type" : "object",
+        "description" : "A dispute for platform operations; note only in the single read (and gone after its retention)",
+        "properties" : {
+          "decidedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "decisionReason" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "openedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "outcome" : {
+            "type" : "string"
+          },
+          "reasonCode" : {
+            "type" : "string",
+            "description" : "Why a family disputes a completed lesson (a closed list)",
+            "enum" : [ "TUTOR_ABSENT", "LESSON_CUT_SHORT", "TECHNICAL_PROBLEM", "NOT_AS_DESCRIBED", "CONDUCT", "OTHER" ]
+          },
+          "status" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TutoringPlatformRefund" : {
+        "type" : "object",
+        "description" : "A refund for platform finance: the booking, the payment it returns, the amount, the state and its people (ids)",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "approvedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bookingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "payerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "paymentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "providerCode" : {
+            "type" : "string"
+          },
+          "reasonCode" : {
+            "type" : "string"
+          },
+          "recordedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "recordedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "requestedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requestedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "returnReference" : {
+            "type" : "string"
+          },
+          "secondPersonRequired" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "REQUESTED (owed), APPROVED (finance approved the return), RECORDED (returned, with its reference)",
+            "enum" : [ "REQUESTED", "APPROVED", "RECORDED" ]
+          }
+        }
+      },
+      "TutoringPlatformRefundRequest" : {
+        "type" : "object",
+        "description" : "A reason code (upper case)",
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string",
+            "pattern" : "^[A-Z][A-Z0-9_]{1,39}$"
+          }
+        },
+        "required" : [ "reasonCode" ]
       },
       "TutoringPriceBelowFloorProblem" : {
         "type" : "object",
@@ -81750,6 +83372,65 @@
           },
           "type" : {
             "type" : "string"
+          }
+        }
+      },
+      "TutoringRefundRecordRequest" : {
+        "type" : "object",
+        "description" : "The reference of the return made outside the system (bank or wallet transfer), 1 to 100 characters",
+        "properties" : {
+          "returnReference" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 1,
+            "pattern" : "^[A-Za-z0-9 ._/#:-]{1,100}$"
+          }
+        },
+        "required" : [ "returnReference" ]
+      },
+      "TutoringRefundView" : {
+        "type" : "object",
+        "description" : "The refund of a booking: amount, status and when it was recorded (never who decided it)",
+        "properties" : {
+          "amountMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reasonCode" : {
+            "type" : "string"
+          },
+          "recordedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requestedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "REQUESTED (owed), APPROVED (finance approved the return), RECORDED (returned, with its reference)",
+            "enum" : [ "REQUESTED", "APPROVED", "RECORDED" ]
+          }
+        }
+      },
+      "TutoringTutorRef" : {
+        "type" : "object",
+        "description" : "The tutor of a booking: the public name of the directory",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },

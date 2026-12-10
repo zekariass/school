@@ -17,6 +17,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * A LINKED learner (the child's id only) goes when its basis goes, so the marketplace keeps no trace of a child an adult may no longer
@@ -43,18 +44,36 @@ public class LearnerLinkEvents {
 
 	private final Clock clock;
 
-	LearnerLinkEvents(JdbcClient jdbc, Clock clock) {
+	private final LessonCancellations cancellations;
+
+	LearnerLinkEvents(JdbcClient jdbc, Clock clock, LessonCancellations cancellations) {
 		this.jdbc = jdbc;
 		this.clock = clock;
+		this.cancellations = cancellations;
+	}
+
+	/**
+	 * M46: the lessons of learners about to go are cancelled first (a full refund; the adult may no longer act for the child, so the
+	 * lesson cannot happen), then the rows are deleted (past bookings keep their accounting rows, their learner set to null).
+	 */
+	private int deleteLearners(String where, java.util.Map<String, Object> params) {
+		var select = this.jdbc.sql("select l.id from tutoring_learners l " + where);
+		for (var e : params.entrySet()) {
+			select = select.param(e.getKey(), e.getValue());
+		}
+		java.util.List<UUID> ids = select.query(UUID.class).list();
+		if (ids.isEmpty()) {
+			return 0;
+		}
+		this.cancellations.forLearners(ids, BookingModels.CancelReason.LEARNER_LINK_ENDED, true);
+		return this.jdbc.sql("delete from tutoring_learners where id = any(:ids)").param("ids", ids.toArray(UUID[]::new)).update();
 	}
 
 	@ApplicationModuleListener
 	void on(GuardianLinkChanged event) {
 		if (event.change() == Change.REVOKED || event.change() == Change.REJECTED) {
-			this.jdbc.sql("delete from tutoring_learners where kind = 'LINKED' and owner_user_id = :g and student_id = :s")
-				.param("g", event.guardianId())
-				.param("s", event.studentId())
-				.update();
+			deleteLearners("where l.kind = 'LINKED' and l.owner_user_id = :g and l.student_id = :s",
+					java.util.Map.of("g", event.guardianId(), "s", event.studentId()));
 		}
 	}
 
@@ -74,28 +93,28 @@ public class LearnerLinkEvents {
 	}
 
 	private void childLeft(UUID studentId) {
-		this.jdbc.sql("""
-				delete from tutoring_learners l where l.kind = 'LINKED' and l.student_id = :s
-				   and not exists (select 1 from school_students ss where ss.student_id = :s and ss.status in ('PENDING', 'ACTIVE'))""")
-			.param("s", studentId)
-			.update();
+		deleteLearners("""
+				where l.kind = 'LINKED' and l.student_id = :s
+				  and not exists (select 1 from school_students ss where ss.student_id = :s and ss.status in ('PENDING', 'ACTIVE'))""",
+				java.util.Map.of("s", studentId));
 	}
 
 	@Scheduled(cron = "0 40 3 * * *", zone = "UTC")
 	@SchedulerLock(name = "tutoring.learner-link-sweep", lockAtMostFor = "PT30M")
+	@Transactional
 	public Integer dailySweep() {
 		return sweep();
 	}
 
 	/** One pass (also what tests call): how many learners were deleted. */
+	@Transactional
 	public Integer sweep() {
-		return this.jdbc.sql("""
-				delete from tutoring_learners l where l.kind = 'LINKED'
-				   and not exists (select 1 from student_guardians sg where sg.student_id = l.student_id and sg.guardian_id = l.owner_user_id and sg.status = 'ACTIVE')
-				   and coalesce((select max(sg.updated_at) from student_guardians sg where sg.student_id = l.student_id and sg.guardian_id = l.owner_user_id),
-				                l.created_at) < :before""")
-			.param("before", Timestamp.from(this.clock.instant().minus(GRACE)))
-			.update();
+		return deleteLearners("""
+				where l.kind = 'LINKED'
+				  and not exists (select 1 from student_guardians sg where sg.student_id = l.student_id and sg.guardian_id = l.owner_user_id and sg.status = 'ACTIVE')
+				  and coalesce((select max(sg.updated_at) from student_guardians sg where sg.student_id = l.student_id and sg.guardian_id = l.owner_user_id),
+				               l.created_at) < :before""",
+				java.util.Map.of("before", Timestamp.from(this.clock.instant().minus(GRACE))));
 	}
 
 }
