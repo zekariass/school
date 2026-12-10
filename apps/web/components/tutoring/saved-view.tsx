@@ -9,7 +9,7 @@ import { useProblemText } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { TutoringArea } from "./tutoring-area";
-import { LoadAllSaved, useSavedTutors } from "./use-saved";
+import { useSavedTutors } from "./use-saved";
 
 /**
  * "Saved": the tutors this adult saved, newest first, as the same cards as the search (a tutor who is not listed at the
@@ -27,7 +27,6 @@ function SavedList() {
 
   return (
     <div className="flex flex-col gap-6" data-testid="saved-tutors">
-      <LoadAllSaved />
       <PageHeader icon={HeartIcon} title={t("title")} description={t("subtitle")} />
       <section aria-label={t("title")} className="flex flex-col gap-3">
         {saved.isPending && !saved.isError ? <LoadingRows rows={3} /> : null}

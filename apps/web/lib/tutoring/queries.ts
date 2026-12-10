@@ -49,8 +49,8 @@ export async function unsaveTutor(tutorId: string) {
 
 export const fetchLearners = async () => unwrap(await api().GET("/api/v1/tutoring/learners"));
 
-export async function createLearner(body: LearnerCreate) {
-  return unwrap(await api().POST("/api/v1/tutoring/learners", { body }));
+export async function createLearner(body: LearnerCreate, idempotencyKey: string) {
+  return unwrap(await api().POST("/api/v1/tutoring/learners", { body, headers: { "Idempotency-Key": idempotencyKey } }));
 }
 
 export async function updateLearner(learnerId: string, body: LearnerUpdate) {
@@ -75,8 +75,8 @@ export async function fetchSlots(tutorId: string, serviceId: string, query: { du
 
 export const fetchMyServices = async () => unwrap(await api().GET("/api/v1/tutors/me/services"));
 
-export async function createService(body: ServiceCreate) {
-  return unwrap(await api().POST("/api/v1/tutors/me/services", { body }));
+export async function createService(body: ServiceCreate, idempotencyKey: string) {
+  return unwrap(await api().POST("/api/v1/tutors/me/services", { body, headers: { "Idempotency-Key": idempotencyKey } }));
 }
 
 export async function updateService(serviceId: string, body: ServiceUpdate) {
@@ -97,8 +97,8 @@ export async function deleteService(serviceId: string) {
 
 export const fetchMyTimeOff = async () => unwrap(await api().GET("/api/v1/tutors/me/availability/exceptions"));
 
-export async function addTimeOff(body: TimeOffRequest) {
-  return unwrap(await api().POST("/api/v1/tutors/me/availability/exceptions", { body }));
+export async function addTimeOff(body: TimeOffRequest, idempotencyKey: string) {
+  return unwrap(await api().POST("/api/v1/tutors/me/availability/exceptions", { body, headers: { "Idempotency-Key": idempotencyKey } }));
 }
 
 export async function deleteTimeOff(exceptionId: string) {

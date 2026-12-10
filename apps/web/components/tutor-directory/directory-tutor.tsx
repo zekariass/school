@@ -10,7 +10,6 @@ import { ProfileActions } from "@/components/tutor-inquiries/contact-tutor";
 import { BookingPanel } from "@/components/tutoring/booking-panel";
 import { SaveTutorButton } from "@/components/tutoring/save-button";
 import { ShareButton } from "@/components/tutoring/share-button";
-import { LoadAllSaved } from "@/components/tutoring/use-saved";
 import { useProblemText } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -39,7 +38,6 @@ function Profile({ tutorId, today }: { tutorId: string; today?: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <LoadAllSaved />
       <div>
         <Button asChild variant="ghost" className="min-h-11">
           <Link href="/tutor-directory">
@@ -56,7 +54,7 @@ function Profile({ tutorId, today }: { tutorId: string; today?: string }) {
               profile={data}
               actions={
                 <>
-                  <SaveTutorButton tutorId={tutorId} name={data.displayName ?? ""} labelled />
+                  <SaveTutorButton tutorId={tutorId} name={data.displayName ?? ""} saved={data.saved} labelled />
                   <ShareButton />
                 </>
               }

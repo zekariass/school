@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { BriefcaseIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -27,7 +27,7 @@ import {
 } from "@/lib/tutoring/service-form";
 import type { DeliveryChoice, MediaFormat, ServiceView, ServicesView } from "@/lib/tutoring/types";
 import type { TutorProfile } from "@/lib/tutors/types";
-import { useProblemText, useRefreshProfile } from "./shared";
+import { useProblemText, useRefreshProfile, useTutorMutation } from "./shared";
 
 /**
  * Sets up or changes one individual service (online with a media format, or at home with the tutor's own places). The lengths
@@ -49,19 +49,19 @@ export function ServiceDialog({ mode, service, view, profile, onClose }: { mode:
   const set = (patch: Partial<ServiceDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const home = draft.deliveryMode === "HOME";
 
-  const save = useMutation({
-    gcTime: 0,
-    mutationFn: async () => {
+  // A create keeps its `Idempotency-Key` while the same form is retried (the hook renews it after a success).
+  const save = useTutorMutation(
+    async (_vars: void, key) => {
       if (!currency) throw new Error("no currency");
-      if (!service?.id) return createService(createBody(draft, currency));
+      if (!service?.id) return createService(createBody(draft, currency), key);
       const body = updateBody(draft, service, currency);
       return body ? updateService(service.id, body) : service;
     },
-    onSuccess: async () => {
+    async () => {
       await Promise.all([queryClient.invalidateQueries({ queryKey: tgk.services }), refreshProfile()]);
       onClose();
     },
-  });
+  );
   const refusal = priceProblemOf(save.error);
   const refusedFloorMinor = refusal?.code === "tutoring.price_below_floor" ? refusal.floorMinor : undefined;
   const refusedLength = refusal?.durationMinutes;

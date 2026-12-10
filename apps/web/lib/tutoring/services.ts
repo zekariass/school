@@ -92,3 +92,31 @@ export function groupByLevel(
   }
   return { groups: [...groups.values()].sort((a, b) => a.sequence - b.sequence), withoutLevel };
 }
+
+// --- the card's subjects and days ---------------------------------------------------------------------------------------
+
+type CardSubject = Pick<S["TutorDirectorySubject"], "name" | "levelFrom" | "levelTo">;
+
+/** A subject of a card with the grades it is taught at ("Grade 7 to Grade 9", "Grade 7", or none). */
+export function subjectWithLevels(subject: CardSubject, locale: string, range: (from: string, to: string) => string): { name: string; levels: string } {
+  const from = localName(subject.levelFrom?.name, locale);
+  const to = localName(subject.levelTo?.name, locale);
+  const levels = from && to && from !== to ? range(from, to) : from || to;
+  return { name: subject.name ?? "", levels };
+}
+
+/** The ISO days (1 = Monday) a tutor has a weekly window on, as the API sent them: sorted, distinct, only 1 to 7. */
+export function availableDaysOf(days: readonly number[] | undefined): number[] {
+  return [...new Set((days ?? []).filter((day) => Number.isInteger(day) && day >= 1 && day <= 7))].sort((a, b) => a - b);
+}
+
+// --- why a service can't be booked ------------------------------------------------------------------------------------
+
+export const UNAVAILABLE_REASONS = ["MARKETPLACE_OFF", "MINORS_REQUIREMENTS_MISSING", "SERVICE_PAUSED", "PAYMENTS_OFF"] as const;
+export type UnavailableReason = (typeof UNAVAILABLE_REASONS)[number];
+
+/** The reason the API names for a service that can't be booked, only if this app has words for it (never a guess). */
+export function unavailableReasonOf(service: Pick<ProfileService, "bookingUnavailableReason"> | undefined): UnavailableReason | null {
+  const reason = service?.bookingUnavailableReason;
+  return reason && (UNAVAILABLE_REASONS as readonly string[]).includes(reason) ? reason : null;
+}

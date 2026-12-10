@@ -4,6 +4,7 @@
  * checks everything again and its problem is shown as it is); the price floor is shown beforehand from `GET /tutors/me/services`
  * so a tutor is not surprised, but only the API refuses a price. Amounts are whole minor units of the currency the API names.
  */
+import type { components } from "@school/api-client";
 import { ApiRequestError } from "@/lib/api-error";
 import { parseMoney, minorToInput } from "@/lib/fees/money";
 import type { AgeGroup } from "@/lib/tutor-directory/types";
@@ -241,7 +242,8 @@ export interface PriceProblem {
 /** The API's two price refusals with the amounts it announced (extension members of the problem), or null for any other error. */
 export function priceProblemOf(error: unknown): PriceProblem | null {
   if (!(error instanceof ApiRequestError) || !error.problem) return null;
-  const problem = error.problem as unknown as Record<string, unknown>;
+  // The generated type of the refusal carries the extension members the API announces.
+  const problem = error.problem as typeof error.problem & components["schemas"]["TutoringPriceBelowFloorProblem"];
   const code = problem.code;
   if (code !== "tutoring.price_below_floor" && code !== "tutoring.fx_rate_missing") return null;
   const floor = typeof problem.floorMinor === "number" ? problem.floorMinor : undefined;

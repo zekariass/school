@@ -1,13 +1,13 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BabyIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormField } from "@/components/console/form-field";
 import { FormDialog } from "@/components/school/form-dialog";
 import { ChoiceSelect } from "@/components/tutor-directory/choice-select";
-import { useProblemText } from "@/components/tutors/shared";
+import { useProblemText, useTutorMutation } from "@/components/tutors/shared";
 import { Input } from "@/components/ui/input";
 import { DIRECTORY_GC_MS, REFERENCE_STALE_MS, dk, fetchCurriculum } from "@/lib/tutor-directory/queries";
 import { levelsOf, localName } from "@/lib/tutor-directory/view";
@@ -39,18 +39,18 @@ export function LearnerDialog({ learner, now, onClose }: { learner?: Learner; no
   const set = (patch: Partial<LearnerDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const levels = levelsOf(curriculum.data?.levels, undefined).flatMap((l) => (l.id ? [{ value: l.id, label: localName(l.name, locale) || l.code || l.id }] : []));
 
-  const save = useMutation({
-    gcTime: 0,
-    mutationFn: async () => {
-      if (!learner?.id) return createLearner(createBody(draft));
+  // Adding a child keeps its `Idempotency-Key` while the same form is retried (the hook renews it after a success).
+  const save = useTutorMutation(
+    async (_vars: void, key) => {
+      if (!learner?.id) return createLearner(createBody(draft), key);
       const body = updateBody(draft, learner);
       return body ? updateLearner(learner.id, body) : learner;
     },
-    onSuccess: async () => {
+    async () => {
       await queryClient.invalidateQueries({ queryKey: tgk.learners });
       onClose();
     },
-  });
+  );
 
   return (
     <FormDialog

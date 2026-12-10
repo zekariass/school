@@ -11,7 +11,7 @@ import { useProblemText } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SLOTS_STALE_MS, TUTORING_GC_MS, fetchSlots, tgk } from "@/lib/tutoring/queries";
-import { individualServices, lowestPrice, pricesByLength, serviceKind } from "@/lib/tutoring/services";
+import { individualServices, lowestPrice, pricesByLength, serviceKind, unavailableReasonOf } from "@/lib/tutoring/services";
 import type { BookableSlot, ProfileService } from "@/lib/tutoring/types";
 import {
   WEEK_DAYS,
@@ -119,7 +119,9 @@ export function BookingPanel({
   const tutorZone = slotsQuery.data?.timeZone;
   const lowest = lowestPrice(offered);
 
-  const reason = !canBook ? t("cannotBook") : !onContinue ? t("bookingSoon") : !chosenSlot ? t("pickATime") : null;
+  const unavailable = unavailableReasonOf(service);
+  // The API's reason is named, and nothing more; without a reason it is the one general sentence.
+  const reason = !canBook ? (unavailable ? t(`unavailable.${unavailable}`) : t("cannotBook")) : !onContinue ? t("bookingSoon") : !chosenSlot ? t("pickATime") : null;
   const selection: BookingChoice | null = chosenSlot && service.id && duration !== undefined && chosenSlot.startsAt && chosenSlot.endsAt ? { serviceId: service.id, durationMinutes: duration, startsAt: chosenSlot.startsAt, endsAt: chosenSlot.endsAt } : null;
 
   return (

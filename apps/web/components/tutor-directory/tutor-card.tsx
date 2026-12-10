@@ -11,8 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import type { DirectoryCard } from "@/lib/tutor-directory/types";
-import { localName } from "@/lib/tutor-directory/view";
-import { cardKinds } from "@/lib/tutoring/services";
+import { dayName, localName } from "@/lib/tutor-directory/view";
+import { availableDaysOf, cardKinds, subjectWithLevels } from "@/lib/tutoring/services";
 import { TutorPhoto, VerifiedBadge } from "./profile-view";
 import { useRateText } from "./rate-text";
 
@@ -31,6 +31,8 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
   const areas = (card.areas ?? []).map((area) => localName(area.name, locale)).filter(Boolean);
   const languages = (card.languages ?? []).map((code) => languageLabel(code, locale));
   const kinds = cardKinds(card.services);
+  const subjectLines = (card.subjectLevels ?? []).map((subject) => subjectWithLevels(subject, locale, (from, to) => t("profile.levelRange", { from, to }))).filter((line) => line.name);
+  const days = availableDaysOf(card.availableDays);
   const name = card.displayName ?? "";
   // Tutors who have not set up services yet still show what they stated about how they teach.
   const legacy = [card.teachesInPerson ? t("mode.IN_PERSON") : null, card.teachesOnline ? t("mode.ONLINE") : null].filter(Boolean);
@@ -48,8 +50,13 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
             </h2>
             {card.verified ? <VerifiedBadge /> : null}
             {card.headline ? <p className="break-words">{card.headline}</p> : null}
-            {(card.subjects ?? []).length > 0 ? (
-              <p className="flex items-start gap-1.5 text-sm font-medium break-words">
+            {subjectLines.length > 0 ? (
+              <p className="flex items-start gap-1.5 text-sm font-medium break-words" data-testid="card-subjects">
+                <GraduationCapIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                <span>{subjectLines.map((line) => (line.levels ? `${line.name}, ${line.levels}` : line.name)).join(" · ")}</span>
+              </p>
+            ) : (card.subjects ?? []).length > 0 ? (
+              <p className="flex items-start gap-1.5 text-sm font-medium break-words" data-testid="card-subjects">
                 <GraduationCapIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                 <span>{(card.subjects ?? []).join(" · ")}</span>
               </p>
@@ -76,6 +83,7 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
               <CalendarCheckIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
               <span>
                 {card.acceptingLearners ? t("accepting.yes") : t("accepting.no")}
+                {days.length > 0 ? ` · ${days.length === 7 ? t("card.availableEveryDay") : t("card.availableDays", { days: days.map((day) => dayName(day, locale)).join(", ") })}` : ""}
                 {card.activeWeek ? ` · ${t("activeWeek", { date: formatDate(card.activeWeek) })}` : ""}
               </span>
             </p>
@@ -90,7 +98,7 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
               </p>
               {card.yearsExperience !== undefined ? <p className="text-sm text-muted-foreground">{t("years", { years: card.yearsExperience })}</p> : null}
             </div>
-            {card.tutorId ? <SaveTutorButton tutorId={card.tutorId} name={name} /> : null}
+            {card.tutorId ? <SaveTutorButton tutorId={card.tutorId} name={name} saved={card.saved} /> : null}
           </div>
           <div className="flex flex-wrap gap-2 sm:justify-end">
             <Button asChild className="min-h-11">

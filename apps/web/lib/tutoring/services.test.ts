@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookableServices, cardKinds, groupByLevel, individualServices, lowestPrice, pricesByLength, serviceKind } from "./services";
+import { availableDaysOf, bookableServices, cardKinds, groupByLevel, individualServices, lowestPrice, pricesByLength, serviceKind, subjectWithLevels, unavailableReasonOf } from "./services";
 
 describe("kinds of lessons", () => {
   it("names a service by its delivery mode and classroom", () => {
@@ -64,5 +64,28 @@ describe("subjects grouped by the levels they are taught at", () => {
   it("falls back to the two ends when the curriculum's levels are not known", () => {
     const { groups } = groupByLevel([maths], undefined, () => undefined, "en");
     expect(groups.map((g) => g.name)).toEqual(["Grade 7", "Grade 9"]);
+  });
+});
+
+describe("what a card says about subjects, days and why booking is off", () => {
+  const range = (from: string, to: string) => `${from} to ${to}`;
+
+  it("writes a subject with its grades as the API gave them", () => {
+    expect(subjectWithLevels({ name: "Maths", levelFrom: { name: { en: "Grade 7" } }, levelTo: { name: { en: "Grade 9" } } }, "en", range)).toEqual({ name: "Maths", levels: "Grade 7 to Grade 9" });
+    expect(subjectWithLevels({ name: "Art", levelFrom: { name: { en: "Grade 7" } }, levelTo: { name: { en: "Grade 7" } } }, "en", range)).toEqual({ name: "Art", levels: "Grade 7" });
+    expect(subjectWithLevels({ name: "Chess" }, "en", range)).toEqual({ name: "Chess", levels: "" });
+  });
+
+  it("keeps only real ISO days, sorted and distinct", () => {
+    expect(availableDaysOf([5, 1, 1, 9, 0, 3])).toEqual([1, 3, 5]);
+    expect(availableDaysOf(undefined)).toEqual([]);
+  });
+
+  it("names only the reasons this app has words for", () => {
+    expect(unavailableReasonOf({ bookingUnavailableReason: "MARKETPLACE_OFF" })).toBe("MARKETPLACE_OFF");
+    expect(unavailableReasonOf({ bookingUnavailableReason: "MINORS_REQUIREMENTS_MISSING" })).toBe("MINORS_REQUIREMENTS_MISSING");
+    expect(unavailableReasonOf({ bookingUnavailableReason: "NEW_ONE" as never })).toBeNull();
+    expect(unavailableReasonOf({})).toBeNull();
+    expect(unavailableReasonOf(undefined)).toBeNull();
   });
 });

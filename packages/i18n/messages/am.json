@@ -4341,7 +4341,8 @@
         "approveTitle": "ይህን ዝርዝር ያጽድቁ?",
         "approveBody": "ይህ የዚህን ክለሳ ጽሑፍ እና ፎቶ ብቻ ያጸድቃል።",
         "approveConfirm": "አጽድቅ",
-        "changed": "አስተማሪው በዚህ መሃል ዝርዝሩን ቀይሯል። ዝርዝሩ ታድሷል፤ መጀመሪያ አዲሱን ጽሑፍ ያንብቡ።"
+        "changed": "አስተማሪው በዚህ መሃል ዝርዝሩን ቀይሯል። ዝርዝሩ ታድሷል፤ መጀመሪያ አዲሱን ጽሑፍ ያንብቡ።",
+        "serviceTexts": "የትምህርት መግለጫዎችና የጉዞ ማስታወሻዎች (የቆሙ አገልግሎቶችን ጨምሮ)"
       }
     },
     "curriculum": {
@@ -16893,7 +16894,9 @@
     "resultsHeading": "የፍለጋ ውጤቶችዎ",
     "card": {
       "services": "የሚሰጡ ትምህርቶች",
-      "choose": "አስተማሪ ምረጥ"
+      "choose": "አስተማሪ ምረጥ",
+      "availableDays": "የሚገኙበት፦ {days}",
+      "availableEveryDay": "በሳምንት 7 ቀን ይገኛሉ"
     }
   },
   "verifyDocument": {
@@ -17120,7 +17123,13 @@
       "cannotBook": "ይህ ትምህርት እስካሁን ማስያዝ አይቻልም።",
       "bookingSoon": "ማስያዝ በቅርቡ ይከፈታል። ለጊዜው ለአስተማሪው መልእክት መላክ ይችላሉ።",
       "pickATime": "ለመቀጠል ቀን እና ሰዓት ይምረጡ።",
-      "from": "ከ{amount} በአንድ ትምህርት ({minutes} ደቂቃ)"
+      "from": "ከ{amount} በአንድ ትምህርት ({minutes} ደቂቃ)",
+      "unavailable": {
+        "MARKETPLACE_OFF": "ትምህርት እስካሁን ማስያዝ አይቻልም።",
+        "MINORS_REQUIREMENTS_MISSING": "ይህ አስተማሪ ልጆችን ለማስተማር የሚያስፈልጉትን ማረጋገጫዎች እስካሁን አላጠናቀቀም።",
+        "SERVICE_PAUSED": "አስተማሪው ይህን ዓይነት ትምህርት አቁሟል።",
+        "PAYMENTS_OFF": "ለትምህርት መክፈል እስካሁን አልተከፈተም።"
+      }
     },
     "saved": {
       "title": "የተቀመጡ አስተማሪዎች",

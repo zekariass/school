@@ -4341,7 +4341,8 @@
         "approveTitle": "Approve this listing?",
         "approveBody": "This approves the text and photo of this revision only.",
         "approveConfirm": "Approve",
-        "changed": "The tutor changed the listing meanwhile. The list was refreshed; read the new text first."
+        "changed": "The tutor changed the listing meanwhile. The list was refreshed; read the new text first.",
+        "serviceTexts": "Lesson descriptions and travel notes (paused services included)"
       }
     },
     "curriculum": {
@@ -16893,7 +16894,9 @@
     "resultsHeading": "Your search results",
     "card": {
       "services": "Lessons offered",
-      "choose": "Choose tutor"
+      "choose": "Choose tutor",
+      "availableDays": "Available on {days}",
+      "availableEveryDay": "Available 7 days a week"
     }
   },
   "verifyDocument": {
@@ -17120,7 +17123,13 @@
       "cannotBook": "This lesson can't be booked yet.",
       "bookingSoon": "Booking opens soon. For now you can message the tutor.",
       "pickATime": "Choose a day and a time to continue.",
-      "from": "From {amount} per lesson ({minutes} min)"
+      "from": "From {amount} per lesson ({minutes} min)",
+      "unavailable": {
+        "MARKETPLACE_OFF": "Lessons can't be booked yet.",
+        "MINORS_REQUIREMENTS_MISSING": "This tutor hasn't finished the checks needed to teach children yet.",
+        "SERVICE_PAUSED": "The tutor has paused this kind of lesson.",
+        "PAYMENTS_OFF": "Paying for lessons isn't open yet."
+      }
     },
     "saved": {
       "title": "Saved tutors",

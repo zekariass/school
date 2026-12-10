@@ -16,7 +16,7 @@ import { dayIn } from "@/lib/tutoring/week";
 import { TUTOR_GC_MS } from "@/lib/tutors/queries";
 import { clockTime } from "@/lib/tutor-directory/view";
 import type { TutorProfile } from "@/lib/tutors/types";
-import { InlineProblem } from "./shared";
+import { InlineProblem, useTutorMutation } from "./shared";
 
 /**
  * Time off: days (or one day's hours) the tutor is not available, next to the weekly pattern. Families see no slot on them.
@@ -37,15 +37,14 @@ export function TimeOffCard({ profile, today: todayOverride }: { profile: TutorP
   const today = todayOverride ?? (zone ? dayIn(openedAt, zone) : "");
   const problem = submitted ? timeOffProblem(draft, today) : null;
   const set = (patch: Partial<TimeOffDraft>) => setDraft((current) => ({ ...current, ...patch }));
-  const add = useMutation({
-    gcTime: 0,
-    mutationFn: () => addTimeOff(timeOffBody(draft)),
-    onSuccess: async () => {
+  const add = useTutorMutation(
+    async (_vars: void, key) => addTimeOff(timeOffBody(draft), key),
+    async () => {
       setDraft(EMPTY_TIME_OFF);
       setSubmitted(false);
       await queryClient.invalidateQueries({ queryKey: tgk.timeOff });
     },
-  });
+  );
   const remove = useMutation({
     gcTime: 0,
     mutationFn: (id: string) => deleteTimeOff(id),

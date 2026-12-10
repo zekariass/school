@@ -9,7 +9,6 @@ import { EmptyNotice, ErrorNotice, LoadMore, LoadingRows } from "@/components/co
 import { InquiriesLink } from "@/components/tutor-inquiries/entry-card";
 import { PageHeader } from "@/components/school/page-header";
 import { TutoringArea } from "@/components/tutoring/tutoring-area";
-import { LoadAllSaved } from "@/components/tutoring/use-saved";
 import { useProblemText } from "@/components/tutors/shared";
 import { metaQuery } from "@/lib/meta-query";
 import { COUNTED_READ, dk, searchTutors } from "@/lib/tutor-directory/queries";
@@ -43,11 +42,11 @@ function SearchArea({ capabilities }: { capabilities: DirectoryCapabilities }) {
 
   return (
     <div className="flex flex-col gap-6" data-testid="directory-search">
-      <LoadAllSaved />
       <PageHeader icon={SearchIcon} title={t("title")} description={t("subtitle")} actions={<InquiriesLink />} />
       <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <SearchFilters
           currency={currency}
+          durations={capabilities.lessonDurations}
           onSearch={(next) => {
             // The same search again asks again only when the last try failed: searches are counted.
             if (JSON.stringify(next) === JSON.stringify(params)) {

@@ -55,7 +55,7 @@ const PHOTO = "8d40f385-4444-4555-8666-777788889999";
 const ZONE = "Africa/Nairobi";
 const TODAY = "2026-12-10";
 
-const caps = (over: Partial<DirectoryCapabilities> = {}): DirectoryCapabilities => ({ enabled: true, mayUse: true, countryCode: "KE", maxPageSize: 20, ordering: { factors: ["RELEVANCE"], paidPlacement: false }, ...over });
+const caps = (over: Partial<DirectoryCapabilities> = {}): DirectoryCapabilities => ({ enabled: true, mayUse: true, countryCode: "KE", maxPageSize: 20, lessonDurations: [30, 45, 60, 90], ordering: { factors: ["RELEVANCE"], paidPlacement: false }, ...over });
 
 const card: DirectoryCard = {
   tutorId: TUTOR,
@@ -77,6 +77,12 @@ const card: DirectoryCard = {
     { teachingType: "INDIVIDUAL", deliveryMode: "HOME" },
   ],
   startingPrice: { durationMinutes: 45, priceMinor: 120000, currencyCode: "KES" },
+  saved: false,
+  availableDays: [1, 3, 5],
+  subjectLevels: [
+    { name: "Maths", levelFrom: { id: "g7", sequence: 7, name: { en: "Grade 7" } }, levelTo: { id: "g9", sequence: 9, name: { en: "Grade 9" } } },
+    { name: "Physics", levelFrom: { id: "g9", sequence: 9, name: { en: "Grade 9" } } },
+  ],
 };
 
 const service = (over: Partial<ProfileService> = {}): ProfileService => ({
@@ -138,10 +144,18 @@ describe("a tutor card", () => {
 
   it("shows years of experience, subjects and the buttons: Choose tutor, a heart, and no rating", () => {
     expect(html).toContain("Years of experience: 6");
-    expect(html).toContain("Maths · Physics");
+    // Grades per subject and the days the tutor has windows on come from the card itself.
+    expect(html).toContain("Maths, Grade 7 to Grade 9 · Physics, Grade 9");
+    expect(html).toContain("Available on Monday, Wednesday, Friday");
     expect(html).toContain(en.tutorDirectory.card.choose);
     expect(html).toContain('data-testid="save-tutor"');
     expect(html.toLowerCase()).not.toMatch(/rating|stars?\b/);
+  });
+
+  it("says a tutor is available every day, and falls back to the plain subject names without levels", () => {
+    const html = render(<TutorCard card={{ ...card, availableDays: [1, 2, 3, 4, 5, 6, 7], subjectLevels: [] }} />);
+    expect(html).toContain(en.tutorDirectory.card.availableEveryDay);
+    expect(html).toContain("Maths · Physics");
   });
 
   it("falls back to the tutor's stated way of teaching and rate while they have no services", () => {
@@ -156,16 +170,24 @@ describe("a tutor card", () => {
 });
 
 describe("the heart", () => {
-  it("is off by default and pressed for a tutor in the saved list", () => {
-    expect(render(<SaveTutorButton tutorId={TUTOR} name="Amina W." />)).toContain('aria-pressed="false"');
-    const saved = render(<SaveTutorButton tutorId={TUTOR} name="Amina W." />, (c) => c.setQueryData(tgk.saved, { pages: [{ items: [card] }], pageParams: [undefined] }));
+  it("shows the saved flag of the card, and asks the API for nothing to know it", () => {
+    let cache: QueryClient | undefined;
+    expect(render(<SaveTutorButton tutorId={TUTOR} name="Amina W." saved={false} />, (c) => (cache = c))).toContain('aria-pressed="false"');
+    expect(render(<SaveTutorButton tutorId={TUTOR} name="Amina W." saved={undefined} />)).toContain('aria-pressed="false"');
+    const saved = render(<SaveTutorButton tutorId={TUTOR} name="Amina W." saved />);
     expect(saved).toContain('aria-pressed="true"');
     expect(saved).toContain(esc("Remove Amina W. from saved"));
+    expect((cache?.getQueryCache().getAll() ?? []).filter((q) => JSON.stringify(q.queryKey).includes("saved"))).toEqual([]);
+  });
+
+  it("is pressed on the card and on the labelled profile button when the API says saved", () => {
+    expect(render(<TutorCard card={{ ...card, saved: true }} />)).toContain('aria-pressed="true"');
+    expect(render(<SaveTutorButton tutorId={TUTOR} name="Amina W." saved labelled />)).toContain(en.tutoring.save.saved);
   });
 });
 
 describe("the filters column", () => {
-  const html = render(<SearchFilters currency="KES" onSearch={() => undefined} />, (client) =>
+  const html = render(<SearchFilters currency="KES" durations={[30, 45, 60, 90]} onSearch={() => undefined} />, (client) =>
     client.setQueryData(dk.curriculum, {
       subjects: [{ id: "cs", versionId: "v1", name: { en: "Mathematics" } }],
       levels: [{ id: "g7", versionId: "v1", sequence: 7, name: { en: "Grade 7" } }],
@@ -189,7 +211,14 @@ describe("the filters column", () => {
   });
 
   it("offers no price fields while the currency is unknown", () => {
-    expect(render(<SearchFilters currency={undefined} onSearch={() => undefined} />)).not.toContain(en.tutorDirectory.filters.minPrice);
+    expect(render(<SearchFilters currency={undefined} durations={[30]} onSearch={() => undefined} />)).not.toContain(en.tutorDirectory.filters.minPrice);
+  });
+
+  it("offers the lesson lengths the API names, and none while it names none", () => {
+    expect(html).toContain("45 min");
+    const none = render(<SearchFilters currency="KES" durations={[]} onSearch={() => undefined} />);
+    expect(none).not.toContain(esc(en.tutorDirectory.filters.length));
+    expect(render(<SearchFilters currency="KES" durations={[20, 75]} onSearch={() => undefined} />)).toContain("75 min");
   });
 
   it("uses pressed buttons, not radio inputs, for the short choices", () => {
@@ -248,6 +277,17 @@ describe("the booking panel", () => {
     expect(html).toMatch(/data-testid="booking-continue"[^>]*disabled|disabled=""[^>]*data-testid="booking-continue"/);
     // The price and the way to message the tutor stay.
     expect(html).toContain('data-testid="booking-from"');
+  });
+
+  it("names the reason the API gives for a service that can't be booked, and nothing more", () => {
+    for (const reason of ["MARKETPLACE_OFF", "MINORS_REQUIREMENTS_MISSING", "SERVICE_PAUSED", "PAYMENTS_OFF"] as const) {
+      const html = render(<BookingPanel {...panelProps} services={[service({ canBook: false, bookingUnavailableReason: reason })]} />);
+      expect(html).toContain(esc(en.tutoring.panel.unavailable[reason]));
+      expect(html).not.toContain(esc(en.tutoring.panel.cannotBook));
+    }
+    // A reason this app has no words for is not guessed: the general sentence stands.
+    const unknown = render(<BookingPanel {...panelProps} services={[service({ canBook: false, bookingUnavailableReason: "SOMETHING_NEW" as never })]} />);
+    expect(unknown).toContain(esc(en.tutoring.panel.cannotBook));
   });
 
   it("shows the lowest price of the services and no panel for a tutor without an individual service", () => {
@@ -347,7 +387,7 @@ describe("the saved tutors", () => {
   };
 
   it("shows the saved tutors as the same cards, with their hearts pressed", () => {
-    const html = render(<SavedView />, seed([[card, { ...card, tutorId: OTHER, displayName: "Brian K." }]]));
+    const html = render(<SavedView />, seed([[{ ...card, saved: true }, { ...card, saved: true, tutorId: OTHER, displayName: "Brian K." }]]));
     expect(html).toContain("Amina W.");
     expect(html).toContain("Brian K.");
     expect(html).toContain('aria-pressed="true"');

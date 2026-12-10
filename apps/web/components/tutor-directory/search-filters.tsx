@@ -13,7 +13,6 @@ import { DIRECTORY_GC_MS, REFERENCE_STALE_MS, dk, fetchCurriculum } from "@/lib/
 import { AGE_GROUPS, DAYS } from "@/lib/tutor-directory/types";
 import {
   EMPTY_FILTERS,
-  LESSON_LENGTHS,
   TIME_MARKS,
   activeFilterCount,
   dayName,
@@ -34,10 +33,11 @@ import { ChoiceSelect } from "./choice-select";
  * The filters column of "Find a tutor". What is typed or chosen lives in this component's state only: never in the page's
  * address, storage or a title. No field has a `name` and the search words are not remembered by the browser
  * (`autoComplete="off"`). A search is asked for with the button, not on every change: the API counts searches per person.
- * `currency` is the visitor's country's currency from the API; without it the price fields are not offered. On a phone the
+ * `currency` is the visitor's country's currency from the API; without it the price fields are not offered. `durations` are the
+ * lesson lengths the platform allows (capabilities.lessonDurations); without any the length filter is not offered. On a phone the
  * column folds behind a "Filters" button.
  */
-export function SearchFilters({ currency, onSearch }: { currency: string | undefined; onSearch: (params: SearchParams) => void }) {
+export function SearchFilters({ currency, durations, onSearch }: { currency: string | undefined; durations: readonly number[] | undefined; onSearch: (params: SearchParams) => void }) {
   const t = useTranslations("tutorDirectory");
   const tf = useTranslations("tutorDirectory.filters");
   const locale = useLocale();
@@ -133,14 +133,16 @@ export function SearchFilters({ currency, onSearch }: { currency: string | undef
           {draft.teachingType === "GROUP" ? <p className="text-sm text-muted-foreground">{tf("groupHint")}</p> : null}
         </Block>
 
-        <Block title={tf("length")}>
-          <ChoiceChips
-            label={tf("length")}
-            value={draft.duration}
-            options={LESSON_LENGTHS.map((minutes) => ({ value: String(minutes), label: tf("lengthOption", { minutes }) }))}
-            onChange={(duration) => set({ duration })}
-          />
-        </Block>
+        {(durations ?? []).length > 0 ? (
+          <Block title={tf("length")}>
+            <ChoiceChips
+              label={tf("length")}
+              value={draft.duration}
+              options={(durations ?? []).map((minutes) => ({ value: String(minutes), label: tf("lengthOption", { minutes }) }))}
+              onChange={(duration) => set({ duration })}
+            />
+          </Block>
+        ) : null}
 
         {currency ? (
           <Block title={tf("price", { currency })}>
