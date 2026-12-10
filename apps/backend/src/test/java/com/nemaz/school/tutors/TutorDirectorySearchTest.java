@@ -53,6 +53,7 @@ class TutorDirectorySearchTest extends TutorTestSupport {
 		setup.accept(tutor);
 		call(HttpMethod.POST, TUTORS + "/me/listing/submit", tutor, null, 200);
 		approveListing(tutor);
+		subscribe(tutor);
 		return tutor;
 	}
 

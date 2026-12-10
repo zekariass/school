@@ -11,4 +11,10 @@ public interface OnlinePayments {
 
 	boolean offered(UUID schoolId, String currencyCode);
 
+	/**
+	 * Whether a payer in the country could pay a charge of the platform itself (no school) in this currency: an enabled provider of the
+	 * country, configured on this instance, collects it. Read live.
+	 */
+	boolean offeredInCountry(String countryCode, String currencyCode);
+
 }

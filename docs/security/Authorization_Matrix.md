@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 952 |
-| Endpoints with at least one matrix case | 941 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 965 |
+| Endpoints with at least one matrix case | 954 |
 | Endpoints outside the matrix on the justified allow-list | 11 |
-| Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 28 |
-| Matrix cases | 1023 (941 in the main suite, 82 in the moderation and safeguarding suite) |
+| Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 30 |
+| Matrix cases | 1036 (941 in the main suite, 95 in the moderation and safeguarding suite) |
 | Personas | 29 (22 fixture personas, 7 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -250,6 +250,16 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `POST /api/v1/platform/role-assignments` | POST PLATFORM_ADMIN | **201**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | ″ | POST SCHOOL_ADMIN of school A | **201**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `DELETE /api/v1/platform/role-assignments/{id}` | DELETE a school A role assignment | **200**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+
+### billing
+
+3 of 3 endpoints have a matrix case; 3 cases.
+
+| Endpoint | Case | Expected status |
+|---|---|---|
+| `GET /api/v1/platform/billing/invoices` | GET platform invoices | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/billing/invoices/{invoiceId}` | GET a platform invoice | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/billing/invoices/{invoiceId}/void` | POST void a platform invoice | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 
 ### calendar
 
@@ -1203,6 +1213,18 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `POST /api/v1/schools/{schoolId}/safeguarding/leads` | POST designate a safeguarding lead | **201**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `LEAD_A`, `SUPPORT_AGENT`, `PLATFORM_LEAD`<br>**404**: all others<br>anonymous **401** |
 | `DELETE /api/v1/schools/{schoolId}/safeguarding/leads/{userId}` | DELETE a safeguarding lead | **204**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `LEAD_A`, `SUPPORT_AGENT`, `PLATFORM_LEAD`<br>**404**: all others<br>anonymous **401** |
 
+### subscriptions
+
+5 of 5 endpoints have a matrix case; 5 cases.
+
+| Endpoint | Case | Expected status |
+|---|---|---|
+| `GET /api/v1/platform/billing/plans` | GET billing plans | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `PATCH /api/v1/platform/billing/plans/{planCode}` | PATCH a billing plan | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/billing/plans/{planCode}/prices` | GET the prices of a plan | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/billing/plans/{planCode}/prices` | POST a price of a plan | **201**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/billing/plans/{planCode}/prices/{priceId}/retire` | POST retire a price of a plan | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+
 ### sync
 
 1 of 1 endpoints have a matrix case; 1 cases.
@@ -1310,7 +1332,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### tutors
 
-35 of 35 endpoints have a matrix case; 35 cases.
+40 of 40 endpoints have a matrix case; 40 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -1338,6 +1360,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `PATCH /api/v1/tutors/me/directory` | PATCH my tutor directory settings | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/tutors/me/directory-preview` | GET my tutor directory preview | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `PUT /api/v1/tutors/me/languages` | PUT my tutor languages | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/tutors/me/listing-subscription` | GET my tutor listing subscription | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/tutors/me/listing-subscription/invoices` | GET my tutor listing invoices | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/tutors/me/listing-subscription/invoices` | POST ask for my tutor listing invoice | **401**: `SUSPENDED_USER`<br>**409**: `TUTOR`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/tutors/me/listing-subscription/invoices/{invoiceId}` | GET one of my tutor listing invoices | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/tutors/me/listing-subscription/trial` | POST start my tutor listing trial | **401**: `SUSPENDED_USER`<br>**409**: `TUTOR`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/tutors/me/listing/submit` | POST submit my tutor listing | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `PUT /api/v1/tutors/me/locations` | PUT my tutor locations | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/tutors/me/qualifications` | POST my tutor qualification | **201**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
@@ -1398,6 +1425,8 @@ covered, the successful path is not part of the matrix.
 | `POST /api/v1/schools/{schoolId}/students/{studentId}/password` |
 | `POST /api/v1/schools/{schoolId}/students/{studentId}/transcripts` |
 | `POST /api/v1/schools/{schoolId}/timetable/versions/{versionId}/publish` |
+| `POST /api/v1/tutors/me/listing-subscription/invoices` |
+| `POST /api/v1/tutors/me/listing-subscription/trial` |
 | `PUT /api/v1/me/avatar` |
 | `PUT /api/v1/me/password` |
 | `PUT /api/v1/platform/organizations/{id}/logo` |

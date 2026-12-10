@@ -69,7 +69,11 @@ public final class TutorDirectoryModels {
 	@Schema(name = "TutorHiddenReason")
 	public enum HiddenReason {
 
-		DIRECTORY_OFF, NOT_VERIFIED, SUSPENDED, LISTING_NOT_APPROVED, ACCOUNT_INACTIVE
+		DIRECTORY_OFF, NOT_VERIFIED, SUSPENDED, LISTING_NOT_APPROVED, ACCOUNT_INACTIVE,
+		/** The tutor never started a trial or paid (the listing subscription of M27). */
+		NO_SUBSCRIPTION,
+		/** The trial or the paid period and its grace ended: paying lists the tutor again. */
+		SUBSCRIPTION_ENDED
 
 	}
 

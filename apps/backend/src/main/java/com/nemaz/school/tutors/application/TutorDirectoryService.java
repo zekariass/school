@@ -18,6 +18,8 @@ import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.text.PlainText;
 import com.nemaz.school.curriculum.CurriculumCatalog;
+import com.nemaz.school.subscriptions.TutorSubscription;
+import com.nemaz.school.subscriptions.TutorSubscriptions;
 import com.nemaz.school.system.RateLimiter;
 import com.nemaz.school.tutors.application.TutorAccess.Profile;
 import com.nemaz.school.tutors.application.TutorDirectoryAccess.Audience;
@@ -71,12 +73,6 @@ public class TutorDirectoryService {
 	/** Most cards one page returns. */
 	public static final int MAX_PAGE = 20;
 
-	private static final int SEARCHES_PER_HOUR = 60;
-
-	private static final int SEARCHES_PER_DAY = 300;
-
-	private static final int PROFILES_PER_HOUR = 200;
-
 	private static final int REFERENCE_PER_HOUR = 300;
 
 	private static final int MAX_AREAS = 200;
@@ -103,10 +99,16 @@ public class TutorDirectoryService {
 
 	private final RateLimiter limiter;
 
+	private final ListingSettings limits;
+
+	private final TutorSubscriptions subscriptions;
+
 	private final Clock clock;
 
 	TutorDirectoryService(JdbcClient jdbc, TutorDirectoryAccess access, TutorAccess tutors, TutorDirectoryData data, CurriculumCatalog catalog,
-			RateLimiter limiter, Clock clock) {
+			RateLimiter limiter, ListingSettings limits, TutorSubscriptions subscriptions, Clock clock) {
+		this.limits = limits;
+		this.subscriptions = subscriptions;
 		this.jdbc = jdbc;
 		this.access = access;
 		this.tutors = tutors;
@@ -131,8 +133,8 @@ public class TutorDirectoryService {
 
 	public SearchResult search(CurrentUser user, SearchQuery q) {
 		Audience audience = this.access.requireBrowser(user);
-		this.limiter.consume("tutor-directory-search", user.userId().toString(), SEARCHES_PER_HOUR, Duration.ofHours(1), RATE_CODE, RateLimiter.FailureMode.CLOSED);
-		this.limiter.consume("tutor-directory-search-day", user.userId().toString(), SEARCHES_PER_DAY, Duration.ofDays(1), RATE_CODE,
+		this.limiter.consume("tutor-directory-search", user.userId().toString(), this.limits.searchPerHour(audience.countryCode()), Duration.ofHours(1), RATE_CODE, RateLimiter.FailureMode.CLOSED);
+		this.limiter.consume("tutor-directory-search-day", user.userId().toString(), this.limits.searchPerDay(audience.countryCode()), Duration.ofDays(1), RATE_CODE,
 				RateLimiter.FailureMode.CLOSED);
 		int size = (q.limit() == null) ? MAX_PAGE : Math.max(1, Math.min(MAX_PAGE, q.limit()));
 		String text = (q.q() == null) ? null : PlainText.clean(q.q()).toLowerCase(Locale.ROOT);
@@ -255,6 +257,7 @@ public class TutorDirectoryService {
 				.append(" and (r.tie > :cTie or (r.tie = :cTie and r.user_id > :cId))))))");
 		}
 		params.put("seed", seed);
+		params.put("listingNow", this.access.now());
 		params.put("n", size + 1);
 		String sql = with + " select r.* from (select p.user_id, u.display_name, p.headline, p.photo_media_id, p.years_experience, p.teaches_online, "
 				+ "p.teaches_in_person, p.rate_from_minor, p.rate_unit, p.currency_code, p.accepting_learners, " + relevance + " as relevance, "
@@ -309,13 +312,14 @@ public class TutorDirectoryService {
 	/** The public profile of one tutor in the directory; 404 {@code tutor.directory_not_found} for anybody else, however it fails. */
 	public DirectoryProfile profile(CurrentUser user, UUID tutorId) {
 		Audience audience = this.access.requireBrowser(user);
-		this.limiter.consume("tutor-directory-profile", user.userId().toString(), PROFILES_PER_HOUR, Duration.ofHours(1), RATE_CODE,
+		this.limiter.consume("tutor-directory-profile", user.userId().toString(), this.limits.profileReadsPerHour(audience.countryCode()), Duration.ofHours(1), RATE_CODE,
 				RateLimiter.FailureMode.CLOSED);
 		boolean listed = this.jdbc.sql("""
 				select exists (select 1 from tutor_profiles p join users u on u.id = p.user_id
 				                where p.user_id = :id and p.country_code = :country and\s""" + TutorDirectoryAccess.VISIBLE + ")")
 			.param("id", tutorId)
 			.param("country", audience.countryCode())
+			.param("listingNow", this.access.now())
 			.query(Boolean.class)
 			.single();
 		if (!listed) {
@@ -365,6 +369,13 @@ public class TutorDirectoryService {
 		}
 		if (!"ACTIVE".equals(account)) {
 			reasons.add(HiddenReason.ACCOUNT_INACTIVE);
+		}
+		TutorSubscription run = this.subscriptions.current(user.userId()).orElse(null);
+		if (run == null) {
+			reasons.add(HiddenReason.NO_SUBSCRIPTION);
+		}
+		else if (!ListingPeriods.inForce(run, this.clock.instant())) {
+			reasons.add(HiddenReason.SUBSCRIPTION_ENDED);
 		}
 		return new DirectoryPreview(reasons.isEmpty(), reasons.stream().distinct().toList(), build(user.userId()));
 	}
