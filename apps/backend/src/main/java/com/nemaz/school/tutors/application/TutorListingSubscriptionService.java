@@ -212,7 +212,11 @@ public class TutorListingSubscriptionService {
 			if (!open.get().dueDate().isBefore(LocalDate.ofInstant(now, java.time.ZoneOffset.UTC))) {
 				return new IssuedInvoice(open.get(), false);
 			}
-			// past its last valid day and the hourly job has not voided it yet: it cannot be paid, so the tutor gets a new one at today's price
+			// past its last valid day and the hourly job has not voided it yet: it cannot be paid, so the tutor gets a new one at today's price,
+			// unless money for it may still arrive (a checkout open at the provider, or a confirmed payment not settled yet)
+			if (this.invoices.paymentInProgress(open.get().id())) {
+				throw ApiException.conflict("billing.payment_in_progress");
+			}
 			this.invoices.voidOpen(SUBSCRIBER_TYPE, p.userId(), "EXPIRED");
 		}
 		TutorSubscription run = this.subscriptions.current(p.userId()).orElse(null);

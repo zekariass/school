@@ -39,8 +39,8 @@ public final class PlanPriceModels {
 	public record PlanUpdateRequest(@Pattern(regexp = "^(MONTHLY|TERMLY|YEARLY)$") String billingPeriod, Boolean active) {
 	}
 
-	@Schema(name = "PlanPrice", description = "One version of a price. Prices are versioned and never edited: a change is a new version with an effective date")
-	public record PlanPriceView(@NotNull UUID id, @NotNull String planCode, @NotNull String countryCode, @NotNull String currencyCode, long amountMinor,
+	@Schema(name = "PlanPrice", description = "One version of a price for one billing period (the plan's period when it was added). Prices are versioned and never edited: a change is a new version with an effective date; after the plan's period changes the prices of the old period are no longer quoted, so each country needs a new price")
+	public record PlanPriceView(@NotNull UUID id, @NotNull String planCode, String billingPeriod, @NotNull String countryCode, @NotNull String currencyCode, long amountMinor,
 			@NotNull PriceKind kind, @NotNull Instant effectiveFrom, Instant effectiveUntil, Instant retiredAt, @NotNull PriceState state,
 			@NotNull Instant createdAt) {
 	}

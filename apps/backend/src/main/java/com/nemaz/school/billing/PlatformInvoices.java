@@ -33,6 +33,12 @@ public interface PlatformInvoices {
 	Optional<PlatformInvoice> find(UUID invoiceId, String subscriberType, UUID subscriberId);
 
 	/**
+	 * Whether a payment of the invoice is still going on: one initiated or pending at the provider, or one the provider confirmed that
+	 * billing has not settled yet. The invoice must not be voided or replaced while this is true (the money may still arrive).
+	 */
+	boolean paymentInProgress(UUID invoiceId);
+
+	/**
 	 * Voids the subscriber's open invoice (no one can pay it any more); how many (0 or 1). For when the subscriber leaves (a tutor who
 	 * erased their profile); paid invoices are accounting records and are never touched.
 	 */

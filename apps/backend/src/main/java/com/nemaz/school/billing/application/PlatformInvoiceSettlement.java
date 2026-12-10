@@ -30,7 +30,7 @@ import org.springframework.stereotype.Component;
  * possibly long after a {@code PaymentFailed} of the same payment (a late success), so everything here is idempotent by payment id
  * (the primary key of {@code platform_invoice_payments}).
  * <p>
- * In one transaction: the invoice is locked, the payment recorded as APPLIED, the subscriber module extends its subscription
+ * In one transaction: the subscriber and then the invoice are locked (always in that order), the payment recorded as APPLIED, the subscriber module extends its subscription
  * ({@link PlatformInvoiceSubscriber#settled}) and the invoice becomes PAID with the period that was really bought. A payment that
  * is not needed (the invoice was already paid by another payment, or was voided by the platform, or the amount is not the invoice's)
  * is recorded as SURPLUS, audited and applied nowhere: money is never lost and never counted twice; finance returns it outside the
@@ -92,6 +92,9 @@ class PlatformInvoiceSettlement {
 			log.warn("Payment {} is not a verified success of a platform invoice; nothing was settled", paymentId);
 			return null;
 		}
+		// one lock order everywhere: the subscriber first, then the invoice (a platform administrator's void and the subscriber's own
+		// changes lock in the same order, so they cannot wait for each other)
+		this.subscribers.lockSubscriberOf(paid.invoiceId());
 		Invoice inv = this.jdbc.sql("""
 				select i.id, i.invoice_no, i.subscriber_type, i.tutor_id, i.plan_id, p.code as plan_code, i.billing_period, i.country_code, i.currency_code,
 				       i.amount_minor, i.status, i.void_reason_code, i.subscription_id

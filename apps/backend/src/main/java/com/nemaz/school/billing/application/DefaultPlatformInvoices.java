@@ -45,6 +45,17 @@ class DefaultPlatformInvoices implements PlatformInvoices {
 	static final String FROM = " from platform_invoices i join subscription_plans p on p.id = i.plan_id"
 			+ " left join payments pay on pay.id = i.paid_payment_id";
 
+	/**
+	 * SQL condition on an invoice id {@code %s}: a payment is initiated or pending, or succeeded and verified without a row in
+	 * {@code platform_invoice_payments} (not settled yet). The one definition the expiry job, the payable and the replacement of a stale
+	 * invoice share.
+	 */
+	static final String PAYMENT_IN_PROGRESS = """
+			exists (select 1 from payments p where p.platform_invoice_id = %s
+			         and (p.status in ('INITIATED', 'PENDING')
+			              or (p.status = 'SUCCEEDED' and p.verification_status = 'VERIFIED'
+			                  and not exists (select 1 from platform_invoice_payments x where x.payment_id = p.id))))""";
+
 	private final JdbcClient jdbc;
 
 	private final AuditLog audit;
@@ -140,6 +151,15 @@ class DefaultPlatformInvoices implements PlatformInvoices {
 			.param("subscriber", subscriberId)
 			.query(DefaultPlatformInvoices::row)
 			.optional();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public boolean paymentInProgress(UUID invoiceId) {
+		return this.jdbc.sql("select " + PAYMENT_IN_PROGRESS.formatted(":id"))
+			.param("id", invoiceId)
+			.query(Boolean.class)
+			.single();
 	}
 
 	@Override

@@ -124,7 +124,9 @@ public class TutorListingMaintenance {
 			.metadata("from", lapse.from().name())
 			.metadata("to", lapse.to().name()));
 		this.events.changed(tutor, expired ? Reason.SUBSCRIPTION_EXPIRED : Reason.GRACE_STARTED);
-		this.notices.once(expired ? TutorListingNotices.EXPIRED : TutorListingNotices.GRACE, tutor, "TUTOR_LISTING_RUN", due.id());
+		// once per lapse (the same run lapses again after a renewal: a new period end, a new notice)
+		this.notices.once(expired ? TutorListingNotices.EXPIRED : TutorListingNotices.GRACE, tutor, "TUTOR_LISTING_LAPSE",
+				TutorListingNotices.sourceOf(due.id(), due.periodEnd(), "LAPSE", 0));
 		return true;
 	}
 

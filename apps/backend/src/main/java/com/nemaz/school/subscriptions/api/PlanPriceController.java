@@ -55,7 +55,7 @@ public class PlanPriceController {
 	@PatchMapping("/{planCode}")
 	@Operation(operationId = "updateBillingPlan", summary = """
 			Change a plan's billing period (a tutor plan is MONTHLY or YEARLY: 400 billing.period_not_supported) and whether it can be bought \
-			(active=false: no new subscription or invoice, what was issued stays payable). 404 billing.plan_not_found. Audited. platform.billing.manage""")
+			(active=false: no new subscription or invoice, what was issued stays payable). A price is for the billing period the plan had when it was added: after the period changes the old prices are no longer quoted and each country needs a new price. 404 billing.plan_not_found. Audited. platform.billing.manage""")
 	public PlanSummary updatePlan(@PathVariable String planCode, @Valid @RequestBody PlanUpdateRequest request) {
 		return this.prices.updatePlan(CurrentUser.require(), planCode, request);
 	}
@@ -76,7 +76,7 @@ public class PlanPriceController {
 			standard price) or a PROMOTION (needs an end, the standard price's currency, an amount not above it, no overlap). It applies from \
 			effectiveFrom (default now, never in the past) to new quotes only: invoices already issued keep their price. 400 \
 			billing.amount_invalid|country_invalid|currency_invalid|effective_in_past|effective_too_far|window_invalid|promotion_not_lower, \
-			409 billing.price_not_newer|no_standard_price|promotion_currency_mismatch|promotion_overlaps. Audited. platform.billing.manage""")
+			409 billing.price_not_newer|no_standard_price|promotion_currency_mismatch|promotion_overlaps, 422 billing.currency_not_collectable (no enabled payment provider of the country collects the currency). Audited. platform.billing.manage""")
 	public PlanPriceView create(@PathVariable String planCode, @Valid @RequestBody CreatePlanPriceRequest request) {
 		return this.prices.create(CurrentUser.require(), planCode, request);
 	}

@@ -37,7 +37,7 @@ class DefaultPlanPricing implements PlanPricing {
 	private record Plan(UUID id, String code, BillingPeriod period) {
 	}
 
-	private record Price(UUID id, String currency, long amount, Instant until, boolean retired) {
+	private record Price(UUID id, String currency, long amount, Instant until, boolean retired, String period) {
 	}
 
 	@Override
@@ -57,7 +57,7 @@ class DefaultPlanPricing implements PlanPricing {
 		}
 		Timestamp when = Timestamp.from(at);
 		Price standard = this.jdbc.sql("""
-				select id, currency_code, amount_minor, retired_at from plan_prices
+				select id, currency_code, amount_minor, retired_at, billing_period from plan_prices
 				 where plan_id = :plan and country_code = :country and kind = 'STANDARD' and effective_from <= :at
 				 order by effective_from desc limit 1""")
 			.param("plan", plan.id())
@@ -66,24 +66,26 @@ class DefaultPlanPricing implements PlanPricing {
 			.query((rs, i) -> {
 				Instant retired = Rows.instant(rs, "retired_at");
 				return new Price(Rows.uuid(rs, "id"), rs.getString("currency_code").trim(), rs.getLong("amount_minor"), null,
-						retired != null && !retired.isAfter(at));
+						retired != null && !retired.isAfter(at), rs.getString("billing_period"));
 			})
 			.optional()
 			.orElse(null);
-		if (standard == null || standard.retired()) {
+		// a price says what one period of ITS billing period buys: after the plan's period changed, the old prices are not quoted
+		if (standard == null || standard.retired() || !plan.period().name().equals(standard.period())) {
 			return Optional.empty();
 		}
 		Price promotion = this.jdbc.sql("""
 				select id, currency_code, amount_minor, effective_until from plan_prices
-				 where plan_id = :plan and country_code = :country and kind = 'PROMOTION' and currency_code = :currency
+				 where plan_id = :plan and country_code = :country and kind = 'PROMOTION' and currency_code = :currency and billing_period = :period
 				   and effective_from <= :at and effective_until > :at and (retired_at is null or retired_at > :at)
 				 order by amount_minor, effective_from desc limit 1""")
 			.param("plan", plan.id())
 			.param("country", countryCode)
 			.param("currency", standard.currency())
+			.param("period", plan.period().name())
 			.param("at", when)
 			.query((rs, i) -> new Price(Rows.uuid(rs, "id"), rs.getString("currency_code").trim(), rs.getLong("amount_minor"),
-					Rows.instant(rs, "effective_until"), false))
+					Rows.instant(rs, "effective_until"), false, null))
 			.optional()
 			.orElse(null);
 		boolean promoted = promotion != null && promotion.amount() < standard.amount();
