@@ -29,7 +29,8 @@ import { seedConsent, seedPoints, seedFeed } from './demo/schoollife.mjs';
 import { seedMessaging, seedAnnouncements, seedCalendar } from './demo/communication.mjs';
 import { seedPortfolio } from './demo/portfolio.mjs';
 import { seedMoney, seedPayments } from './demo/money.mjs';
-import { seedIdCards, seedTutor, seedGovernance } from './demo/misc.mjs';
+import { seedIdCards, seedGovernance } from './demo/misc.mjs';
+import { seedTutors } from './demo/tutors.mjs';
 import { printSummary } from './demo/summary.mjs';
 import { seedSecondSchool } from './demo/second-school.mjs';
 
@@ -161,7 +162,7 @@ async function main() {
   await seedMoney(ctx);
   await seedPayments(ctx);
   await seedIdCards(ctx);
-  await seedTutor(ctx);
+  await seedTutors(ctx);
   await seedGovernance(ctx);
   if (process.env.SEED_DEMO_SECOND !== 'no') {
     // the second school re-uses the clients and the platform administrator; it keeps its own state in ctx.second

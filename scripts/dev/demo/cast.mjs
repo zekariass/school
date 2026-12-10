@@ -68,7 +68,7 @@ export const GUARDIANS = {
   g6: { n: 26, name: 'Selamawit Tadesse', rel: 'MOTHER', label: 'Guardian (other parent is restricted)', children: ['Kalkidan Tadesse', 'Biruk Tadesse'] },
   g6b: { n: 27, name: 'Tadesse Lemma', rel: 'FATHER', children: ['Kalkidan Tadesse', 'Biruk Tadesse'], restricted: true, label: 'Guardian (custody-restricted link)' },
   g7: { n: 28, name: 'Ahmed Jemal', rel: 'FATHER', children: ['Jemal Ahmed', 'Selamawit Ahmed'] },
-  g8: { n: 29, name: 'Meseret Alemu', rel: 'MOTHER', label: 'Guardian (also a verified, listed tutor)', children: ['Hana Alemu', 'Mekdes Alemu'] },
+  g8: { n: 29, name: 'Meseret Alemu', rel: 'MOTHER', label: 'Guardian (also a tutor: approved, no listing subscription yet)', children: ['Hana Alemu', 'Mekdes Alemu'] },
 };
 
 /** Adults whose invitation is in another state. */
@@ -79,4 +79,3 @@ export const INVITEES = {
   rejected: { n: 34, name: 'Wolde Genet', rel: 'OTHER', child: 'Genet Wolde' },
 };
 
-export const TUTOR = { n: 41, name: 'Dagim Tilahun' };

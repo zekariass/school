@@ -1,6 +1,5 @@
-// Student numbers and ID cards, the tutor directory (a family member who tutors: profile, documents, verification, listing,
-// search), data requests, a report and a safeguarding concern.
-import { makePdf, makePng, uploadMedia } from '../lib/files.mjs';
+// Student numbers and ID cards, data requests, a report and a safeguarding concern (the tutor directory is in tutors.mjs).
+import { makePng, uploadMedia } from '../lib/files.mjs';
 import { STUDENTS } from './cast.mjs';
 
 const list = (r) => (Array.isArray(r) ? r : r?.items ?? []);
@@ -28,56 +27,6 @@ export async function seedIdCards(ctx) {
       const photo = await uploadMedia(c, admin, { purpose: 'ID_PHOTO', contextType: 'SCHOOL', contextId: sid, filename: 'id-photo.png', mimeType: 'image/png', bytes: makePng({ width: 480, height: 600, seed: name.length, sky: '#e9e3ff', hill: '#b39ddb', accent: '#7c3aed' }) });
       await c.ok(admin, 'POST', `/schools/${sid}/students/${st.id}/id-cards`, { templateId: template.id, photoMediaId: photo });
     }
-  });
-}
-
-export async function seedTutor(ctx) {
-  const { c } = ctx;
-  const P = ctx.platformPhone;
-  const tutor = ctx.phone(29); // Meseret Alemu, mother of two pupils, also gives lessons
-  ctx.area('Tutor directory');
-  await ctx.step('a parent builds a tutor profile, uploads documents and is verified; the listing is approved and found by search', async () => {
-    const cap = await c.ok(tutor, 'GET', '/tutors/capabilities');
-    if (cap.hasProfile) {
-      const me = await c.ok(tutor, 'GET', '/tutors/me');
-      if (me.listingStatus === 'LISTED') return;
-    }
-    let me;
-    if (!cap.hasProfile) {
-      me = await c.ok(tutor, 'POST', '/tutors/me', { adultConfirmed: true, countryCode: ctx.country.code, headline: 'Patient mathematics and English tutor for grades 4 to 8', bio: 'Former primary teacher. I help children understand fractions, reading and writing at their own pace. Lessons at home or online.', yearsExperience: 9 });
-    } else me = await c.ok(tutor, 'GET', '/tutors/me');
-    await c.ok(tutor, 'PUT', '/tutors/me/subjects', { subjects: ['Mathematics', 'English'] });
-    await c.ok(tutor, 'PUT', '/tutors/me/languages', { languages: [{ languageCode: 'am', proficiency: 'NATIVE' }, { languageCode: 'en', proficiency: 'FLUENT' }] });
-    const areas = (await c.ok(tutor, 'GET', '/tutor-directory/areas')).areas ?? [];
-    if (areas.length) await c.ok(tutor, 'PUT', '/tutors/me/locations', { locations: [{ areaId: areas[0].id, neighbourhood: 'Near the market', primary: true }] });
-    await c.ok(tutor, 'PUT', '/tutors/me/availability', { slots: [1, 3, 5].map((d) => ({ dayOfWeek: d, startTime: '16:00', endTime: '19:00', active: true })) });
-    await c.ok(tutor, 'PATCH', '/tutors/me/directory', { teachesOnline: true, teachesInPerson: true, serviceRadiusKm: 5, ageGroups: ['PRIMARY', 'LOWER_SECONDARY'], rateFromMinor: 25000, currencyCode: ctx.country.currencyCode, rateUnit: 'HOUR', acceptingLearners: true });
-    const doc = await uploadMedia(c, tutor, { purpose: 'VERIFICATION_DOC', contextType: 'USER', contextId: me.userId ?? (await c.ok(tutor, 'GET', '/me')).id, filename: 'certificate.pdf', mimeType: 'application/pdf', bytes: makePdf('Teaching certificate (invented)', ['Issued to the holder for the demo.']) });
-    await c.ok(tutor, 'POST', '/tutors/me/qualifications', { title: 'Primary teaching diploma', type: 'DIPLOMA', institution: 'Demo Teachers College', yearAwarded: 2014 });
-    const verification = await c.ok(tutor, 'GET', '/tutors/me/verification');
-    let first = true;
-    for (const req of verification.requirements ?? []) {
-      if (!req.requiresDocument) continue;
-      const mediaId = first ? doc : await uploadMedia(c, tutor, { purpose: 'VERIFICATION_DOC', contextType: 'USER', contextId: me.userId ?? (await c.ok(tutor, 'GET', '/me')).id, filename: `${req.code}.pdf`, mimeType: 'application/pdf', bytes: makePdf(`${req.name} (invented)`, ['Demo document.']) });
-      first = false;
-      await c.ok(tutor, 'PUT', `/tutors/me/verification/documents/${req.code}`, { mediaId });
-    }
-    const submitted = await c.ok(tutor, 'POST', '/tutors/me/verification/submit');
-    const requestId = submitted.requestId ?? verification.requestId;
-    const pending = list(await c.ok(P, 'GET', '/platform/tutors/verification-requests'));
-    const req = pending.find((r) => r.requestId === requestId) ?? pending[0];
-    req.id = req.requestId;
-    const detail = await c.ok(P, 'GET', `/platform/tutors/verification-requests/${req.id}`);
-    for (const d of detail.documents ?? []) await c.ok(P, 'PUT', `/platform/tutors/verification-requests/${req.id}/documents/${d.requirementCode}`, { decision: 'ACCEPTED' });
-    for (const q of detail.qualifications ?? []) await c.ok(P, 'PUT', `/platform/tutors/verification-requests/${req.id}/qualifications/${q.id}`, { decision: 'ACCEPTED' });
-    await c.ok(P, 'POST', `/platform/tutors/verification-requests/${req.id}/decision`, { decision: 'VERIFY', note: 'Documents checked (demo).' });
-    await c.ok(tutor, 'POST', '/tutors/me/listing/submit');
-    const reviews = list(await c.ok(P, 'GET', '/platform/tutors/listing-reviews'));
-    const listing = reviews[0];
-    if (!listing) throw new Error('no listing waiting for review');
-    await c.ok(P, 'POST', `/platform/tutors/${listing.tutorId}/listing/decision`, { decision: 'APPROVE', contentRev: listing.contentRev });
-    const found = await c.ok(ctx.phone(21), 'GET', '/tutor-directory/search?q=mathematics');
-    if (!list(found).length && !(found.tutors ?? []).length) ctx.out.notes.push('The tutor directory search found nobody right after approval.');
   });
 }
 
