@@ -463,12 +463,14 @@ class TutorInquiryTest extends TutorInquiryTestSupport {
 		UUID inquiry = inquire(family, tutor, "Hello");
 		clear("tutor_directory.enabled");
 		for (Persona who : List.of(family, tutor)) {
+			assertThat(call(HttpMethod.GET, API, who, null, 200).toString()).doesNotContain(inquiry.toString());
 			assertThat(statusOf(HttpMethod.GET, API + "/" + inquiry, who, null)).isEqualTo(404);
 			assertThat(statusOf(HttpMethod.GET, API + "/" + inquiry + "/messages", who, null)).isEqualTo(404);
 			assertThat(code(sendTo(who, inquiry, "Still there?", 404))).isEqualTo("tutor_inquiry.not_found");
 		}
 		directoryOn();
 		sendTo(tutor, inquiry, "Yes", 201);
+		assertThat(call(HttpMethod.GET, API, family, null, 200).toString()).contains(inquiry.toString());
 	}
 
 	@Test

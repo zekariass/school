@@ -54,6 +54,9 @@ public interface TutorContacts {
 	 */
 	boolean directoryOpenFor(UUID tutorId);
 
+	/** The subset of these countries where the tutor directory is switched on now. */
+	java.util.Set<String> directoryOpenIn(java.util.Collection<String> countryCodes);
+
 	/** Whether the account has a tutor profile (a tutor never starts an inquiry, R14.2). */
 	boolean isTutor(UUID userId);
 

@@ -174,16 +174,26 @@ public class TutorInquiryQueries {
 			}
 		}
 		boolean tutorOk = this.tutors.isTutor(me) && this.tutors.inGoodStanding(me);
+		// the directory kill switch: an inquiry of a tutor whose country has the directory off is not listed (nor opened)
+		List<String> countries = this.jdbc.sql("""
+				select distinct tp.country_code from tutor_inquiries ti join tutor_profiles tp on tp.user_id = ti.tutor_id
+				 where ti.inquirer_id = :me or ti.tutor_id = :me""")
+			.param("me", me)
+			.query(String.class)
+			.list();
+		String[] open = this.tutors.directoryOpenIn(countries).toArray(String[]::new);
 		List<SummaryRow> rows = this.jdbc.sql(SUMMARY_SELECT + """
 
 				 where (ti.inquirer_id = :me or ti.tutor_id = :me) and %s
 				   and (m.acting_as <> 'TUTOR' or :tutor_ok)
+				   and exists (select 1 from tutor_profiles op where op.user_id = ti.tutor_id and trim(op.country_code) = any(cast(:open as text[])))
 				   and (cast(:role as text) is null or m.acting_as = :role)
 				   and (cast(:cursor_at as timestamptz) is null
 				        or (c.activity_at, ti.id) < (cast(:cursor_at as timestamptz), cast(:cursor_id as uuid)))
 				 order by c.activity_at desc, ti.id desc limit :n""".formatted(Eligibility.tutorInquiryMember("m")))
 			.param("me", me)
 			.param("tutor_ok", tutorOk)
+			.param("open", open)
 			.param("role", role)
 			.param("cursor_at", (cursorAt != null) ? Timestamp.from(cursorAt) : null)
 			.param("cursor_id", cursorId)

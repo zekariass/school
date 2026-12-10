@@ -136,6 +136,18 @@ class TutorContactService implements TutorContacts {
 
 	@Override
 	@Transactional(readOnly = true)
+	public java.util.Set<String> directoryOpenIn(java.util.Collection<String> countryCodes) {
+		java.util.Set<String> open = new java.util.HashSet<>();
+		for (String country : countryCodes) {
+			if (country != null && this.tutors.enabled(country.trim())) {
+				open.add(country.trim());
+			}
+		}
+		return open;
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public boolean directoryOpenFor(UUID tutorId) {
 		return tutorId != null && this.jdbc.sql("select country_code from tutor_profiles where user_id = :t")
 			.param("t", tutorId)
