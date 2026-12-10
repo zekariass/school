@@ -43,10 +43,14 @@ public interface TutorContacts {
 	boolean listingLive(UUID tutorId);
 
 	/**
-	 * Whether evidence of a moderation case concerns the tutor (a suspension by a case, a case that still exists, a standing case about
-	 * the profile): erasure and retention keep the tutor's inquiries and profile while it holds.
+	 * Whether evidence of a moderation case concerns the tutor: a standing case (open, assigned or escalated) about the profile or with
+	 * the tutor as its subject, or a takedown that was not restored (an unlifted suspension whose case still exists). The tutor's own
+	 * erasure and the retention of their inquiries wait while it holds; a case resolved without action holds nothing.
 	 */
 	boolean evidenceHeld(UUID tutorId);
+
+	/** Whether a case about the tutor's profile is standing (open, assigned or escalated): every inquiry of the tutor is evidence then. */
+	boolean profileCaseStanding(UUID tutorId);
 
 	/**
 	 * Whether the tutor directory is switched on for the tutor's country now ({@code tutor_directory.enabled}). While it is off nothing

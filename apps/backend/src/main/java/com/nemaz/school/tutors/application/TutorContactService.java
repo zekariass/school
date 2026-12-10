@@ -174,9 +174,8 @@ class TutorContactService implements TutorContacts {
 	}
 
 	/**
-	 * Evidence of a moderation case concerns the tutor: the listing is suspended by a case, a case that suspended it or the evidence hold
-	 * of the profile still exists, or a case about the profile still stands. Then nothing of the tutor's inquiries or profile is erased
-	 * or purged.
+	 * Evidence of a moderation case concerns the tutor: a standing case about the profile or with the tutor as its subject, or a takedown
+	 * that was not restored (an unlifted suspension row whose case still exists). A case resolved without action holds nothing.
 	 */
 	@Override
 	@Transactional(readOnly = true)
@@ -184,25 +183,20 @@ class TutorContactService implements TutorContacts {
 		if (tutorId == null) {
 			return false;
 		}
-		boolean suspended = this.jdbc.sql("""
-				select exists (select 1 from tutor_profiles where user_id = :t and moderation_suspended_at is not null)
-				    or exists (select 1 from tutor_listing_case_suspensions where tutor_id = :t and lifted_at is null)""")
-			.param("t", tutorId)
-			.query(Boolean.class)
-			.single();
-		if (suspended || this.evidence.standingCaseAbout(TargetTypes.TUTOR_PROFILE, tutorId)) {
+		if (profileCaseStanding(tutorId) || this.evidence.standingCaseWithSubject(tutorId)) {
 			return true;
 		}
-		List<UUID> cases = new java.util.ArrayList<>(this.jdbc.sql("select case_id from tutor_listing_case_suspensions where tutor_id = :t")
+		List<UUID> unlifted = this.jdbc.sql("select case_id from tutor_listing_case_suspensions where tutor_id = :t and lifted_at is null")
 			.param("t", tutorId)
 			.query(UUID.class)
-			.list());
-		this.jdbc.sql("select moderation_case_id from tutor_profiles where user_id = :t and moderation_case_id is not null")
-			.param("t", tutorId)
-			.query(UUID.class)
-			.optional()
-			.ifPresent(cases::add);
-		return !cases.isEmpty() && !this.evidence.stillHeld(cases).isEmpty();
+			.list();
+		return !unlifted.isEmpty() && !this.evidence.stillHeld(unlifted).isEmpty();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public boolean profileCaseStanding(UUID tutorId) {
+		return tutorId != null && this.evidence.standingCaseAbout(TargetTypes.TUTOR_PROFILE, tutorId);
 	}
 
 	/**
@@ -259,6 +253,7 @@ class TutorContactService implements TutorContacts {
 			return;
 		}
 		this.bans.forget(caseId);
+		releaseHold(tutorId, caseId);
 		this.audit.record(AuditEntry.of("tutor.listing.case_lifted", AuditOutcome.SUCCESS)
 			.target("tutor", tutorId)
 			.metadata("caseId", caseId.toString()));
@@ -282,6 +277,14 @@ class TutorContactService implements TutorContacts {
 			this.audit.record(AuditEntry.of("tutor.listing.reinstate", AuditOutcome.SUCCESS).target("tutor", tutorId));
 			this.listingEvents.changed(tutorId, Reason.REINSTATED);
 		}
+	}
+
+	/** The profile's evidence hold of this case ends (the case was lifted or resolved without action). */
+	void releaseHold(UUID tutorId, UUID caseId) {
+		this.jdbc.sql("update tutor_profiles set moderation_case_id = null where user_id = :t and moderation_case_id = :c")
+			.param("t", tutorId)
+			.param("c", caseId)
+			.update();
 	}
 
 }

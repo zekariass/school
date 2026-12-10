@@ -42,4 +42,24 @@ class EvidenceCaseLookup implements EvidenceCases {
 			.single();
 	}
 
+	@Override
+	public Set<UUID> standing(Collection<UUID> caseIds) {
+		if (caseIds.isEmpty()) {
+			return Set.of();
+		}
+		return new HashSet<>(this.jdbc.sql("select id from moderation_cases where id = any(:ids) and status in ('OPEN', 'ASSIGNED', 'ESCALATED')")
+			.param("ids", caseIds.toArray(UUID[]::new))
+			.query(UUID.class)
+			.list());
+	}
+
+	@Override
+	public boolean standingCaseWithSubject(UUID userId) {
+		return this.jdbc.sql("""
+				select exists (select 1 from moderation_cases where subject_user_id = :u and status in ('OPEN', 'ASSIGNED', 'ESCALATED'))""")
+			.param("u", userId)
+			.query(Boolean.class)
+			.single();
+	}
+
 }
