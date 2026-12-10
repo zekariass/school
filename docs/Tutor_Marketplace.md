@@ -345,9 +345,9 @@ Everything ships off; the demo seed gets marketplace data in the last step.
 
 1. Counsel: collecting lesson money on behalf of tutors (licence or split settlement), tutor payout terms, tax treatment of
    commission and payouts, refund policy text, the family notice for the video provider (`TUTORING_FAMILY_NOTICE`).
-2. Owner: the default commission rate (seeded 15 %), cancellation window (24 h), earnings hold (3 days), payout minimum.
+2. ✅ **Confirmed (owner, 10 December 2026: "defaults are fine"):** commission 15 %, free cancellation until 24 h before, earnings hold 3 days; the payout minimum is set by finance in the console.
 3. Owner: whether the hosted whiteboard may be switched on at all for children (recommended: no until an own board exists).
-4. Owner: which requirements are "required for minors" per country (recommended: police clearance for any tutor who teaches
-   children online or at home).
+4. ✅ **Confirmed (owner, 10 December 2026):** a police clearance is required for minors (any tutor who teaches children online
+   or at home), set per country by a platform administrator.
 5. Operator: a Cloudflare account, a RealtimeKit app, the presets of section 7.2, the webhook registration, and the API token
    in the secrets store (Runbook section to be written in M45).
