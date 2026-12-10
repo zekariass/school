@@ -5,6 +5,8 @@ import java.time.Duration;
 import com.nemaz.school.common.web.ClientRequests;
 import com.nemaz.school.system.RateLimiter;
 import com.nemaz.school.system.RateLimiter.FailureMode;
+import com.nemaz.school.tenancy.SettingScope;
+import com.nemaz.school.tenancy.SettingsService;
 
 import org.springframework.stereotype.Component;
 
@@ -21,10 +23,73 @@ public class AuthRateLimits {
 
 	static final String CODE = "auth.rate_limited";
 
+	/** The settings of the sms module that bear on a sign-in request (the module's SmsLimitKeys carries the same keys and bounds). */
+	static final String SMS_PER_ADDRESS_KEY = "sms.signin.per_address_per_hour";
+
+	static final String SMS_COOLDOWN_KEY = "sms.signin.resend_cooldown_seconds";
+
+	static final String SMS_INVITE_PER_KEY = "sms.invite.per_key_per_day";
+
 	private final RateLimiter limiter;
 
-	AuthRateLimits(RateLimiter limiter) {
+	private final SettingsService settings;
+
+	AuthRateLimits(RateLimiter limiter, SettingsService settings) {
 		this.limiter = limiter;
+		this.settings = settings;
+	}
+
+	/** Which flow asks: each has its own resend cooldown, so one flow cannot silence the other. */
+	enum SmsFlow {
+
+		SIGN_IN, INVITATION
+
+	}
+
+	/**
+	 * The limits that only an SMS code request has, before any account is looked up (so they cannot tell whether a number has
+	 * one): a cap of requests per client address and hour, counted for the address ({@code /64} for IPv6) and, for IPv6, again for
+	 * the wider {@code /48} that holds 65 536 such networks (4 times the cap), 429 over it, like the other address limits; and a
+	 * cooldown per phone number and flow. Returns false while the number is in its cooldown: the caller answers exactly as usual and
+	 * sends nothing (the earlier code stays valid), so the answer does not depend on it. Fails closed (503) when Redis is unavailable.
+	 */
+	boolean smsRequest(String destination, String address, SmsFlow flow) {
+		String ip = ClientRequests.addressBucket(address);
+		int perAddress = bounded(SMS_PER_ADDRESS_KEY, 12, 1, 30);
+		if (ip != null) {
+			this.limiter.consume("sms-request-ip", ip, perAddress, Duration.ofHours(1), CODE, FailureMode.CLOSED);
+		}
+		String wide = ClientRequests.addressBucket48(address);
+		if (wide != null) {
+			this.limiter.consume("sms-request-ip48", wide, perAddress * 4, Duration.ofHours(1), CODE, FailureMode.CLOSED);
+		}
+		int cooldown = bounded(SMS_COOLDOWN_KEY, 30, 20, 600);
+		try {
+			this.limiter.consume("sms-resend-cooldown", flow.name() + "|" + destination, 1, Duration.ofSeconds(cooldown), CODE,
+					FailureMode.CLOSED);
+			return true;
+		}
+		catch (com.nemaz.school.common.error.ApiException ex) {
+			if (ex.status() == org.springframework.http.HttpStatus.TOO_MANY_REQUESTS) {
+				return false;
+			}
+			throw ex;
+		}
+	}
+
+	/**
+	 * One invitation may cause only so many code requests by SMS per day ({@code sms.invite.per_key_per_day}), whatever the
+	 * destinations: the number may belong to no account, so this is what stops one stolen or shared invitation from being used to
+	 * text strangers. 429 over it, counted only for requests that were not answered by the cooldown. Fails closed.
+	 */
+	void inviteKeySms(java.util.UUID invitationId) {
+		this.limiter.consume("invite-key-sms-day", invitationId.toString(), bounded(SMS_INVITE_PER_KEY, 5, 1, 20), Duration.ofDays(1), CODE,
+				FailureMode.CLOSED);
+	}
+
+	private int bounded(String key, int fallback, int min, int max) {
+		int value = this.settings.getInt(key, SettingScope.platform()).orElse(fallback);
+		return Math.min(max, Math.max(min, value));
 	}
 
 	/** 5 per destination per hour; 30 per client address per hour. */

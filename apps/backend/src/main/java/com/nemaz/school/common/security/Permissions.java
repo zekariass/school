@@ -277,6 +277,17 @@ public final class Permissions {
 	 */
 	public static final String PLATFORM_PAYMENTS_READ = "platform.payments.read";
 
+	// sms production delivery
+	/**
+	 * Configure the delivery of sign-in codes by SMS (providers, per-country routing, sender id, limits and budgets), acknowledge its
+	 * alerts and send a test message to one's own verified number. Platform administrators only; no secret value is ever readable
+	 * (the database holds environment variable names).
+	 */
+	public static final String PLATFORM_SMS_MANAGE = "platform.sms.manage";
+
+	/** Read the SMS delivery configuration, alerts and the delivery summary (counts, masked numbers only, never a code). */
+	public static final String PLATFORM_SMS_READ = "platform.sms.read";
+
 	// --- t3 fees (M31a, Database_Design 4.36) ---
 
 	/** Read the school's fee set-up, invoice runs, invoices and student statements. */
@@ -371,7 +382,9 @@ public final class Permissions {
 			// t1 exams (M42)
 			SCHOOL_EXAMS_MANAGE, PLATFORM_QUESTIONBANK_MANAGE,
 			// t1 report cards (M41)
-			SCHOOL_REPORTCARDS_ISSUE, SCHOOL_REPORTCARDS_SIGN);
+			SCHOOL_REPORTCARDS_ISSUE, SCHOOL_REPORTCARDS_SIGN,
+			// sms production delivery
+			PLATFORM_SMS_MANAGE, PLATFORM_SMS_READ);
 
 	private Permissions() {
 	}

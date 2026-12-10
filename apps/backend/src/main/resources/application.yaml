@@ -87,6 +87,15 @@ school:
     # Only "console" exists so far (log output); refused outside local/test unless allow-console.
     provider: ${SCHOOL_SMS_PROVIDER:}
     allow-console: ${SCHOOL_SMS_ALLOW_CONSOLE:false}
+    # routed (production): providers, countries, limits and budgets are configured in the database by a platform administrator
+    # (console: Platform > SMS). Credentials are environment variables named SCHOOL_SMS_SECRET_* that the configuration refers to.
+    # Local and test only: provider URLs may be plain http on this machine. Deployed profiles refuse it.
+    allow-insecure-urls: ${SCHOOL_SMS_ALLOW_INSECURE_URLS:false}
+    # The hosts a generic gateway provider may call (comma separated). Required for any gateway provider in a deployed profile.
+    gateway-allowed-hosts: ${SCHOOL_SMS_GATEWAY_ALLOWED_HOSTS:}
+    # First start of a new deployment only: start although no country is ready for SMS sign-in yet.
+    defer-config-check: ${SCHOOL_SMS_DEFER_CONFIG_CHECK:false}
+    ledger-retention: ${SCHOOL_SMS_LEDGER_RETENTION:P180D}
   mail:
     from: ${SCHOOL_MAIL_FROM:School <no-reply@school.local>}
   push:

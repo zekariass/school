@@ -326,6 +326,7 @@ describe("system health", () => {
       { channel: "EMAIL", last24Hours: 0, last7Days: 1 },
     ],
     imports: { failedLast7Days: 1 },
+    sms: { last24Hours: [{ providerId: "gw", countryCode: "AA", status: "ACCEPTED", count: 4 }], openAlerts: [{ kind: "BUDGET_HOURLY", count: 1, lastSeenAt: "2026-12-10T06:00:00Z" }] },
     ...over,
   });
 
@@ -353,6 +354,7 @@ describe("system health", () => {
       eventPublications: { incomplete: 0 },
       failedDeliveries: [],
       imports: { failedLast7Days: 0 },
+      sms: { last24Hours: [], openAlerts: [] },
     });
     expect(page(<HealthPanel health={quiet} />)).toContain(en.console.health.allClear);
   });

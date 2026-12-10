@@ -70,6 +70,24 @@ public final class ClientRequests {
 		}
 	}
 
+	/**
+	 * The wider network of an IPv6 client: its /48 ({@code v6n:} and 12 hex digits), the usual size of a site's allocation, which holds
+	 * 65 536 /64 networks a client could rotate through. {@code null} for an IPv4 address, an empty value or anything that is not an
+	 * IPv6 literal (there is no wider bucket to count against).
+	 */
+	public static String addressBucket48(String ip) {
+		if (ip == null || ip.isBlank()) {
+			return null;
+		}
+		try {
+			byte[] raw = java.net.InetAddress.ofLiteral(ip.trim().replace("[", "").replace("]", "")).getAddress();
+			return (raw.length == 16) ? "v6n:" + java.util.HexFormat.of().formatHex(raw, 0, 6) : null;
+		}
+		catch (IllegalArgumentException ex) {
+			return null;
+		}
+	}
+
 	public static String userAgent() {
 		HttpServletRequest request = current();
 		if (request == null) {

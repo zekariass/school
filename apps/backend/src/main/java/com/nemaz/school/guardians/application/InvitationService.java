@@ -474,7 +474,8 @@ public class InvitationService implements InvitationRedeemer {
 	private void send(String phone, String mail, String school, String link, long days, Locale locale) {
 		try {
 			if (phone != null) {
-				this.sms.send(phone, this.messages.getMessage("guardian.invite.sms", new Object[] { school, link, days }, locale));
+				this.sms.send(phone, this.messages.getMessage("guardian.invite.sms", new Object[] { school, link, days }, locale),
+						SmsSender.Purpose.INVITATION);
 			}
 			else {
 				this.email.send(mail, this.messages.getMessage("guardian.invite.email.subject", new Object[] { school }, locale),

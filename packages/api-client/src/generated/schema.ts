@@ -2832,6 +2832,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/sms/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open SMS alerts (or all of the last ones). platform.sms.read */
+        get: operations["listSmsAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/sms/alerts/{id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledges an alert. platform.sms.manage; audited */
+        post: operations["acknowledgeSmsAlert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/sms/countries/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets whether sign-in codes are sent to a country, its providers in order, its sender id and its own limits (budgets, rates). Refused when a listed provider is not ready or a limit is weaker than its safe bound. platform.sms.manage; audited */
+        put: operations["putSmsCountry"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/sms/deny-prefixes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replaces the deny list of number prefixes that never get an SMS. The baseline (premium, shared-cost and satellite ranges) must stay in it. platform.sms.manage; audited */
+        put: operations["putSmsDenyPrefixes"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/sms/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets platform-wide limits (caps per phone and address, resend cooldown, budgets, breaker). A value weaker than its safe bound is refused. platform.sms.manage; audited */
+        put: operations["putSmsLimits"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/sms/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Providers (credential names only, with the names that are not set in this environment), the enabled countries with their routing, readiness and limits, the platform limits with their safe bounds and the deny list. platform.sms.read */
+        get: operations["getSmsOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/sms/providers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Creates or replaces a provider (HTTP_GATEWAY or AFRICASTALKING). The configuration holds names of environment variables (SCHOOL_SMS_SECRET_...) for every credential, never a value. platform.sms.manage; audited */
+        put: operations["putSmsProvider"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/sms/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Counts of delivery attempts and receipts per provider, country and status over the last hours (1 to 168), the most common error codes and the open alerts. Counts and codes only: no number, no code, no text. platform.sms.read */
+        get: operations["getSmsSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/sms/test-send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends a fixed test message to the caller's own verified phone through the full delivery path (limits, budgets, providers). Three per hour. The answer is the outcome and a code, never the text. platform.sms.manage; audited */
+        post: operations["sendSmsTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/support/sessions": {
         parameters: {
             query?: never;
@@ -21018,6 +21171,7 @@ export interface components {
             imports: components["schemas"]["PlatformImportFailures"];
             jobs: components["schemas"]["PlatformJobStatus"][];
             readiness: components["schemas"]["PlatformReadiness"];
+            sms: components["schemas"]["PlatformSmsDelivery"];
         };
         PlatformImportFailures: {
             /** Format: int64 */
@@ -21084,6 +21238,26 @@ export interface components {
             objectStorage: "UP" | "DOWN";
             /** @enum {string} */
             redis: "UP" | "DOWN";
+        };
+        /** @description SMS delivery of the last 24 hours as counts per provider, country and status, and the open alerts by kind: no number, no code, no text */
+        PlatformSmsDelivery: {
+            last24Hours: components["schemas"]["PlatformSmsStatusCount"][];
+            openAlerts: components["schemas"]["PlatformSmsOpenAlerts"][];
+        };
+        /** @description Open alerts of one kind (a budget used up, a provider circuit opened, no provider, a limiter outage, no ready country) */
+        PlatformSmsOpenAlerts: {
+            /** Format: int64 */
+            count: number;
+            kind: string;
+            /** Format: date-time */
+            lastSeenAt: string;
+        };
+        PlatformSmsStatusCount: {
+            /** Format: int64 */
+            count: number;
+            countryCode: string;
+            providerId: string;
+            status: string;
         };
         PlatformUserSearchRequest: {
             country?: string;
@@ -22984,6 +23158,34 @@ export interface components {
             /** @description Also save this mapping as a profile with this name */
             saveAsProfile?: string;
         };
+        SaveSmsCountryRequest: {
+            /** @description Limit key to value; null removes the country's own value */
+            limits?: {
+                [key: string]: number;
+            };
+            providerIds: string[];
+            senderId?: string;
+            signinEnabled: boolean;
+        };
+        SaveSmsDenyPrefixesRequest: {
+            prefixes: string[];
+        };
+        SaveSmsLimitsRequest: {
+            values: {
+                [key: string]: number;
+            };
+        };
+        SaveSmsProviderRequest: {
+            config: components["schemas"]["JsonNode"];
+            displayName: string;
+            enabled: boolean;
+            /** @enum {string} */
+            kind: "HTTP_GATEWAY" | "AFRICASTALKING";
+            webhookHeader?: string;
+            /** @enum {string} */
+            webhookMode?: "NONE" | "HMAC_SHA256" | "TOKEN_HEADER";
+            webhookSecretRef?: string;
+        };
         /** @description Whom a card belongs to, as far as a scanner may know: first name and avatar, nothing else. personId only when the person is on the class roll for the date */
         ScannedPerson: {
             avatar?: components["schemas"]["MediaSummary"];
@@ -23423,6 +23625,105 @@ export interface components {
             reason: string;
             /** Format: uuid */
             studentId: string;
+        };
+        SmsAlertView: {
+            /** Format: date-time */
+            acknowledgedAt?: string;
+            countryCode?: string;
+            /** Format: date-time */
+            firstSeenAt: string;
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            /** Format: date-time */
+            lastSeenAt: string;
+            /** Format: int32 */
+            occurrences: number;
+            providerId?: string;
+            /** Format: date-time */
+            windowStart?: string;
+        };
+        SmsCountryView: {
+            countryCode: string;
+            countryEnabled: boolean;
+            limits: components["schemas"]["SmsLimitView"][];
+            name: string;
+            problems: string[];
+            providerIds: string[];
+            /** @description Sign-in enabled and every provider ready */
+            ready: boolean;
+            senderId?: string;
+            signinEnabled: boolean;
+        };
+        SmsErrorCount: {
+            /** Format: int64 */
+            count: number;
+            countryCode: string;
+            errorCode: string;
+            providerId: string;
+        };
+        SmsLimitView: {
+            /** Format: int32 */
+            defaultValue: number;
+            key: string;
+            /** Format: int32 */
+            max: number;
+            /** Format: int32 */
+            min: number;
+            perCountry: boolean;
+            /** Format: int32 */
+            value: number;
+        };
+        SmsOverview: {
+            baselineDenyPrefixes: string[];
+            countries: components["schemas"]["SmsCountryView"][];
+            denyPrefixes: string[];
+            limits: components["schemas"]["SmsLimitView"][];
+            providers: components["schemas"]["SmsProviderView"][];
+        };
+        SmsProviderView: {
+            config: components["schemas"]["JsonNode"];
+            displayName: string;
+            enabled: boolean;
+            id: string;
+            /** @enum {string} */
+            kind: "HTTP_GATEWAY" | "AFRICASTALKING";
+            /** @description Names of the credentials the provider needs that are not set in this environment */
+            missingSecrets: string[];
+            /** @description Problems with the configuration (stable codes) */
+            problems: string[];
+            /** @description Enabled, valid and every credential set */
+            ready: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+            webhookHeader?: string;
+            /** @enum {string} */
+            webhookMode: "NONE" | "HMAC_SHA256" | "TOKEN_HEADER";
+            webhookSecretRef?: string;
+        };
+        SmsStatusCount: {
+            /** Format: int64 */
+            count: number;
+            countryCode: string;
+            eventType: string;
+            providerId: string;
+            status: string;
+        };
+        SmsSummary: {
+            counts: components["schemas"]["SmsStatusCount"][];
+            errors: components["schemas"]["SmsErrorCount"][];
+            /** Format: int32 */
+            hours: number;
+            openAlerts: components["schemas"]["SmsAlertView"][];
+            /** Format: date-time */
+            since: string;
+        };
+        SmsTestSendResult: {
+            code?: string;
+            maskedNumber: string;
+            providerId?: string;
+            /** @enum {string} */
+            status: "SENT" | "REFUSED" | "FAILED";
         };
         /** @description Exactly one of guardianLinkId or guardianName. Evidence uploads (scanned forms) are not supported yet. */
         StaffConsentRequest: {
@@ -33043,6 +33344,291 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSmsAlerts: {
+        parameters: {
+            query?: {
+                openOnly?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmsAlertView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    acknowledgeSmsAlert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putSmsCountry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSmsCountryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmsCountryView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putSmsDenyPrefixes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSmsDenyPrefixesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putSmsLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSmsLimitsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmsLimitView"][];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSmsOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmsOverview"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    putSmsProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSmsProviderRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmsProviderView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getSmsSummary: {
+        parameters: {
+            query?: {
+                hours?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmsSummary"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    sendSmsTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmsTestSendResult"];
+                };
             };
             /** @description Error (RFC 9457 problem details) */
             default: {

@@ -51,6 +51,9 @@ school:
       webhook-secret: test-simulated-payments-webhook-key-not-a-secret
   sms:
     provider: console
+    # the adapter tests call a mock HTTP server on this machine
+    allow-insecure-urls: true
+    retry-backoff: PT0.01S
   guardians:
     invite-base-url: http://localhost:3100
   push:

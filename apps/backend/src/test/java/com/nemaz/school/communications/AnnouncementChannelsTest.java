@@ -118,6 +118,128 @@ class AnnouncementChannelsTest extends CommunicationsTestSupport {
 		this.jdbc.update("update users set phone_e164 = ? where id = ?", Personas.newPhone(), c.gA1().userId());
 	}
 
+	/**
+	 * sms delivery (hardening, finding 2): a text that the country's limits held back (the adapter answers a retryable
+	 * {@code throttled}) is not failed for good: it waits, is offered again, and is only given up after six hours.
+	 */
+	@Test
+	void aTextHeldBackByTheCountryLimitsIsOfferedAgainAndOnlyGivenUpAfterSixHours() throws Exception {
+		Comms c = comms("chan-sms-throttled");
+		setting(c.schoolId(), "announcements.channel.sms.enabled", true);
+		String kenyan = "+254712345679";
+		this.jdbc.update("update users set phone_e164 = ? where id = ?", kenyan, c.gA1().userId());
+		try {
+			this.kenya.respondWith((m) -> com.nemaz.school.communications.SmsAdapter.SmsResult.transientFailure("throttled"));
+			UUID id = urgentWithSms(c, userAudience(c.gA1().userId()));
+			await().atMost(Duration.ofSeconds(15)).until(() -> this.kenya.sent().size() >= 1);
+			await().atMost(Duration.ofSeconds(15)).until(() -> "PENDING".equals(smsStatus(id, c.gA1())));
+			assertThat(this.jdbc.queryForObject("select channels_not_before is not null from announcement_recipients where announcement_id = ? and user_id = ?",
+					Boolean.class, id, c.gA1().userId())).isTrue();
+			// the pause is over and the country has room again: it goes
+			this.kenya.respondWith((m) -> com.nemaz.school.communications.SmsAdapter.SmsResult.accepted("late-1"));
+			this.jdbc.update("update announcement_recipients set channels_not_before = now() - interval '1 hour' where announcement_id = ?", id);
+			this.maintenance.resumeDeliveries();
+			waitForSms(id, c.gA1(), "SENT");
+			// one that has waited for more than six hours is given up, and says why
+			this.kenya.respondWith((m) -> com.nemaz.school.communications.SmsAdapter.SmsResult.transientFailure("throttled"));
+			UUID late = urgentWithSms(c, userAudience(c.gA1().userId()));
+			await().atMost(Duration.ofSeconds(15)).until(() -> "PENDING".equals(smsStatus(late, c.gA1())));
+			this.jdbc.update("update announcement_recipients set channels_not_before = now() - interval '1 hour', sms_first_attempt_at = now() - interval '7 hours' where announcement_id = ?", late);
+			this.maintenance.resumeDeliveries();
+			waitForSms(late, c.gA1(), "FAILED:throttled");
+		}
+		finally {
+			this.jdbc.update("update users set phone_e164 = ? where id = ?", Personas.newPhone(), c.gA1().userId());
+		}
+	}
+
+	/** Review round 2, finding 3: a number at its own limit holds only its own text; the rest of the chunk is sent. */
+	@Test
+	void round2_finding3_aNumberAtItsOwnLimitOnlyHoldsItsOwnText() throws Exception {
+		Comms c = comms("chan-sms-recipient");
+		setting(c.schoolId(), "announcements.channel.sms.enabled", true);
+		String first = "+254712345601";
+		String second = "+254712345602";
+		this.jdbc.update("update users set phone_e164 = ? where id = ?", first, c.gA1().userId());
+		this.jdbc.update("update users set phone_e164 = ? where id = ?", second, c.gSib().userId());
+		try {
+			this.kenya.respondWith((m) -> m.phoneE164().equals(first)
+					? com.nemaz.school.communications.SmsAdapter.SmsResult.transientFailure("throttled_recipient")
+					: com.nemaz.school.communications.SmsAdapter.SmsResult.accepted("ok-" + m.clientReference()));
+			UUID id = urgentWithSms(c, classAudience(c.class1A()));
+			waitForSms(id, c.gSib(), "SENT");
+			await().atMost(Duration.ofSeconds(15)).until(() -> "PENDING".equals(smsStatus(id, c.gA1())));
+		}
+		finally {
+			this.jdbc.update("update users set phone_e164 = ? where id = ?", Personas.newPhone(), c.gA1().userId());
+			this.jdbc.update("update users set phone_e164 = ? where id = ?", Personas.newPhone(), c.gSib().userId());
+		}
+	}
+
+	/**
+	 * Review round 2, finding 4: a text waiting for another try is never sent once its announcement is withdrawn or hidden by moderation,
+	 * whichever way it gets there (the claim leaves it, and a result that arrives after the withdrawal does not put it back).
+	 */
+	@Test
+	void round2_finding4_aWithdrawnOrHiddenAnnouncementIsNeverTextedAgain() throws Exception {
+		Comms c = comms("chan-sms-withdrawn");
+		setting(c.schoolId(), "announcements.channel.sms.enabled", true);
+		String kenyan = "+254712345603";
+		this.jdbc.update("update users set phone_e164 = ? where id = ?", kenyan, c.gA1().userId());
+		try {
+			this.kenya.respondWith((m) -> com.nemaz.school.communications.SmsAdapter.SmsResult.transientFailure("throttled"));
+			UUID id = urgentWithSms(c, userAudience(c.gA1().userId()));
+			await().atMost(Duration.ofSeconds(15)).until(() -> "PENDING".equals(smsStatus(id, c.gA1())));
+			int sentBefore = this.kenya.sent().size();
+			this.kenya.respondWith((m) -> com.nemaz.school.communications.SmsAdapter.SmsResult.accepted("late"));
+			// withdrawn: the claim leaves the row alone
+			this.jdbc.update("update announcement_recipients set channels_not_before = now() - interval '1 hour' where announcement_id = ?", id);
+			this.jdbc.update("update announcements set status = 'WITHDRAWN', withdrawn_at = now() where id = ?", id);
+			this.maintenance.resumeDeliveries();
+			assertThat(this.kenya.sent()).hasSize(sentBefore);
+			this.jdbc.update("update announcements set status = 'PUBLISHED', withdrawn_at = null where id = ?", id);
+			// hidden by moderation: the same
+			this.jdbc.update("update announcements set moderation_hidden_at = now() where id = ?", id);
+			this.maintenance.resumeDeliveries();
+			assertThat(this.kenya.sent()).hasSize(sentBefore);
+			this.jdbc.update("update announcements set moderation_hidden_at = null where id = ?", id);
+			// withdrawn WHILE the text is being tried: the answer "held back" does not put it back to waiting
+			this.kenya.respondWith((m) -> {
+				this.jdbc.update("update announcements set status = 'WITHDRAWN', withdrawn_at = now() where id = ?", id);
+				return com.nemaz.school.communications.SmsAdapter.SmsResult.transientFailure("throttled");
+			});
+			this.maintenance.resumeDeliveries();
+			waitForSms(id, c.gA1(), "SKIPPED:WITHDRAWN");
+		}
+		finally {
+			this.jdbc.update("update users set phone_e164 = ? where id = ?", Personas.newPhone(), c.gA1().userId());
+		}
+	}
+
+	/** Review round 2, finding 9: the six hours count from the first attempt, so a text reserved long before it was tried still gets its retries. */
+	@Test
+	void round2_finding9_theGiveUpWindowStartsAtTheFirstAttemptNotAtTheReservation() throws Exception {
+		Comms c = comms("chan-sms-first-attempt");
+		setting(c.schoolId(), "announcements.channel.sms.enabled", true);
+		String kenyan = "+254712345604";
+		this.jdbc.update("update users set phone_e164 = ? where id = ?", kenyan, c.gA1().userId());
+		try {
+			this.kenya.respondWith((m) -> com.nemaz.school.communications.SmsAdapter.SmsResult.transientFailure("throttled"));
+			UUID id = urgentWithSms(c, userAudience(c.gA1().userId()));
+			await().atMost(Duration.ofSeconds(15)).until(() -> "PENDING".equals(smsStatus(id, c.gA1())));
+			assertThat(this.jdbc.queryForObject("select sms_first_attempt_at is not null from announcement_recipients where announcement_id = ?",
+					Boolean.class, id)).isTrue();
+			// reserved eight hours ago (held until the end of quiet hours, say), first tried a minute ago: still retried
+			this.jdbc.update("update announcement_recipients set sms_at = now() - interval '8 hours', channels_not_before = now() - interval '1 hour' where announcement_id = ?", id);
+			this.maintenance.resumeDeliveries();
+			await().atMost(Duration.ofSeconds(15)).until(() -> "PENDING".equals(smsStatus(id, c.gA1())));
+			assertThat(smsStatus(id, c.gA1())).isEqualTo("PENDING");
+		}
+		finally {
+			this.jdbc.update("update users set phone_e164 = ? where id = ?", Personas.newPhone(), c.gA1().userId());
+		}
+	}
+
 	@Test
 	void optOutsAlwaysApplyEvenToUrgentAnnouncements() throws Exception {
 		Comms c = comms("chan-sms-optout");

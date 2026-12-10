@@ -76,7 +76,14 @@ public class SecurityConfig {
 	 */
 	public static final String WEBHOOK_PATH_PREFIX = "/api/v1/payments/webhooks/";
 
-	public static final String[] PUBLIC_WEBHOOK_ENDPOINTS = { WEBHOOK_PATH_PREFIX + "*" };
+	/**
+	 * SMS delivery receipts (POST only, module sms): the provider's HMAC signature or shared token is the credential, checked
+	 * first, in constant time, over the raw body; a body size limit and a rate limit per client address apply. Bearer headers are
+	 * ignored on them.
+	 */
+	public static final String SMS_RECEIPT_PATH_PREFIX = "/api/v1/sms/receipts/";
+
+	public static final String[] PUBLIC_WEBHOOK_ENDPOINTS = { WEBHOOK_PATH_PREFIX + "*", SMS_RECEIPT_PATH_PREFIX + "*" };
 
 	@Bean
 	SecurityFilterChain apiSecurity(HttpSecurity http, ProblemSecurityHandlers handlers, SchoolProperties props,
@@ -124,7 +131,8 @@ public class SecurityConfig {
 			if (publicPaths.contains(path) || ("POST".equals(request.getMethod()) && List.of(PUBLIC_LOOKUP_ENDPOINTS).contains(path))
 					|| ("GET".equals(request.getMethod())
 					&& (path.startsWith("/api/v1/policies/") || path.equals("/api/v1/safety/emergency-info")))
-					|| ("POST".equals(request.getMethod()) && path.startsWith(WEBHOOK_PATH_PREFIX))) {
+					|| ("POST".equals(request.getMethod())
+					&& (path.startsWith(WEBHOOK_PATH_PREFIX) || path.startsWith(SMS_RECEIPT_PATH_PREFIX)))) {
 				return null;
 			}
 			return header.resolve(request);

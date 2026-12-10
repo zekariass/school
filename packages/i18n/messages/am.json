@@ -3706,7 +3706,8 @@
       "tutors": "አስተማሪዎች",
       "curriculum": "ሥርዓተ ትምህርት",
       "dataGovernance": "የመረጃ አስተዳደር",
-      "billing": "የአስተማሪ ክፍያዎች"
+      "billing": "የአስተማሪ ክፍያዎች",
+      "sms": "የኤስኤምኤስ አቅርቦት"
     },
     "overview": {
       "schools": "ትምህርት ቤቶችን ይፍጠሩ፣ እቅዳቸውን ይወስኑ እና የሚያስተዳድሯቸውን ይምረጡ።",
@@ -3723,7 +3724,8 @@
       "tutors": "ለመዘረዝ የሚያመለክቱ አስተማሪዎችን ይገምግሙ፦ የመታወቂያ ሰነዶች፣ ብቃቶች እና የዝርዝር ጽሑፍ። እያንዳንዱ የጥያቄ መክፈት ይመዘገባል።",
       "curriculum": "የትምህርት ሥርዓቶች፣ ስሪቶቻቸውና ይዘታቸው፣ እንዲሁም የሥርዓተ ትምህርት ፋይል (CSV) ማስገባት። ረቂቆች ይስተካከላሉ፤ ንቁ ስሪቶች ለንባብ ብቻ ናቸው።",
       "dataGovernance": "የመረጃ ማቆያ ጊዜዎች፣ ሕጋዊ ማገጃዎች እና ሰዎች መረጃቸውን ለማየት ወይም ለማጥፋት የሚያቀርቡት ጥያቄዎች።",
-      "billing": "የአስተማሪ ዝርዝር ዋጋዎች፣ ሙከራ፣ ትዕግሥትና ገደቦች፣ እንዲሁም የመድረኩ ደረሰኞች።"
+      "billing": "የአስተማሪ ዝርዝር ዋጋዎች፣ ሙከራ፣ ትዕግሥትና ገደቦች፣ እንዲሁም የመድረኩ ደረሰኞች።",
+      "sms": "የመግቢያ ኮዶች ሰዎች ጋር እንዴት እንደሚደርሱ፦ በአገር አቅራቢዎች፣ ገደቦችና በጀቶች፣ ማንቂያዎችና የደረሰው። ቆጠራ ብቻ፣ ኮድ ወይም ቁጥር በጭራሽ።"
     },
     "filters": {
       "status": "ሁኔታ",
@@ -4176,7 +4178,17 @@
       "duration": "ቆይታ",
       "exception": "የስህተት ክፍል",
       "runs": "ሩጫዎች",
-      "failures": "ውድቀቶች"
+      "failures": "ውድቀቶች",
+      "sms": {
+        "title": "የኤስኤምኤስ አቅርቦት፣ ያለፉት 24 ሰዓታት",
+        "empty": "ምንም አልተላከም።",
+        "alerts": "ክፍት የኤስኤምኤስ ማንቂያዎች",
+        "manage": "የኤስኤምኤስ አቅርቦትን ክፈት",
+        "status": "ሁኔታ",
+        "provider": "አቅራቢ",
+        "country": "አገር",
+        "count": "ብዛት"
+      }
     },
     "releaseGates": {
       "title": "የመልቀቂያ መስፈርቶች",
@@ -4943,6 +4955,226 @@
         "reason": "ምክንያት",
         "reasonChoose": "ምክንያት ይምረጡ",
         "reasonRequired": "ምክንያት ይምረጡ።"
+      }
+    },
+    "sms": {
+      "title": "የኤስኤምኤስ አቅርቦት",
+      "subtitle": "የመግቢያ ኮዶችና ሌሎች መልእክቶች ሰዎች ጋር እንዴት እንደሚደርሱ፦ የእያንዳንዱ አገር አቅራቢዎች፣ ከማጭበርበርና ከወጪ የሚከላከሉ ገደቦችና በጀቶች፣ እና የደረሰው።",
+      "loadFailed": "የኤስኤምኤስ አቅርቦቱን መጫን አልተቻለም።",
+      "tabsLabel": "የኤስኤምኤስ አቅርቦት ክፍሎች",
+      "tabs": {
+        "countries": "አገሮች",
+        "providers": "አቅራቢዎች",
+        "limits": "ገደቦች",
+        "delivery": "አቅርቦት"
+      },
+      "saved": "ተቀምጧል።",
+      "saveFailed": "ለውጡን ማስቀመጥ አልተቻለም።",
+      "save": "አስቀምጥ",
+      "test": {
+        "button": "የሙከራ መልእክት ላክልኝ",
+        "failed": "የሙከራ መልእክቱን መላክ አልተቻለም።",
+        "to": "ወደ {number}",
+        "status": {
+          "SENT": "በአቅራቢው ተቀብሏል",
+          "REFUSED": "አልተላከም፦ በአንድ ደንብ ተከልክሏል",
+          "FAILED": "አልተላከም፦ አቅራቢዎቹ አልተሳኩም"
+        }
+      },
+      "problems": {
+        "config_invalid": "ውቅሩ ትክክለኛ ነገር አይደለም።",
+        "url_invalid": "ዩአርኤሉ ትክክል አይደለም።",
+        "url_not_https": "ዩአርኤሉ https መጠቀም አለበት።",
+        "url_host_not_allowed": "የዩአርኤሉ አስተናጋጅ ኦፕሬተሩ ከሚፈቅዳቸው ዝርዝር ውስጥ የለም።",
+        "url_host_internal": "ዩአርኤሉ ወደ ውስጣዊ አድራሻ ይጠቁማል፤ ይህ አይፈቀድም።",
+        "url_host_unknown": "የዩአርኤሉ አስተናጋጅ አልተገኘም።",
+        "method_invalid": "ዘዴው POST፣ PUT ወይም GET መሆን አለበት።",
+        "body_format_invalid": "የአካሉ ቅርጸት JSON፣ FORM ወይም NONE መሆን አለበት (NONE ከGET ጋር ብቻ)።",
+        "body_template_invalid": "የአካሉ አብነት የለም ወይም በጣም ረጅም ነው።",
+        "body_template_not_json": "ቦታ ያዦቹ ከተሞሉ በኋላ የአካሉ አብነት ትክክለኛ JSON አይደለም።",
+        "body_placeholder_invalid": "አካሉ የሌለ ቦታ ያዥ ይጠቀማል (የሚፈቀዱት፦ to፣ text፣ sender፣ ref እና የሚስጥር ማጣቀሻዎች)።",
+        "url_placeholder_invalid": "ዩአርኤሉ የሌለ ቦታ ያዥ ይጠቀማል።",
+        "headers_invalid": "ራስጌዎቹ የጽሑፍ እሴቶች ያሉት ነገር መሆን አለባቸው።",
+        "header_invalid": "የራስጌ ስም ወይም እሴት አይፈቀድም።",
+        "header_placeholder_invalid": "ራስጌ የሚጠቀመው SCHOOL_SMS_SECRET_NAME ቅርጽ ያላቸውን የሚስጥር ማጣቀሻዎች ብቻ ነው።",
+        "to_format_invalid": "የቁጥር ቅርጸቱ E164 ወይም DIGITS መሆን አለበት።",
+        "successStatuses_invalid": "የስኬት ሁኔታ ኮዶቹ ትክክል አይደሉም።",
+        "transientStatuses_invalid": "ጊዜያዊ ሁኔታ ኮዶቹ ትክክል አይደሉም።",
+        "successJsonPath_invalid": "የስኬት መንገዱ ትክክል አይደለም።",
+        "messageIdJsonPath_invalid": "የመልእክት መለያ መንገዱ ትክክል አይደለም።",
+        "errorCodeJsonPath_invalid": "የስህተት ኮድ መንገዱ ትክክል አይደለም።",
+        "successJsonValues_invalid": "የስኬት እሴቶቹ የሉም ወይም ትክክል አይደሉም።",
+        "connect_timeout_invalid": "የግንኙነት የጊዜ ገደብ ከ200 እስከ 10000 ሚሊሰከንድ መሆን አለበት።",
+        "read_timeout_invalid": "የንባብ የጊዜ ገደብ ከ500 እስከ 30000 ሚሊሰከንድ መሆን አለበት።",
+        "receipt_invalid": "የአቅርቦት ደረሰኝ ክፍሉ ትክክል አይደለም።",
+        "username_invalid": "የመለያው የተጠቃሚ ስም ትክክል አይደለም።",
+        "api_key_secret_ref_invalid": "የኤፒአይ ቁልፉ እንደ አካባቢ ተለዋዋጭ ስም (SCHOOL_SMS_SECRET_NAME) መሰጠት አለበት።",
+        "display_name_invalid": "ስም ያስፈልጋል (እስከ 80 ፊደላት)።",
+        "webhook_not_configured": "የዌብሁክ ራስጌ ወይም ሚስጥር የዌብሁክ ሁነታ ያስፈልገዋል።",
+        "webhook_secret_ref_invalid": "የዌብሁክ ሚስጥር የአካባቢ ተለዋዋጭ ስም (SCHOOL_SMS_SECRET_NAME) መሆን አለበት።",
+        "webhook_header_invalid": "የዌብሁክ ራስጌ ስም ትክክል አይደለም።",
+        "providers_invalid": "ቢበዛ አምስት የተለያዩ አቅራቢዎች መዘርዘር ይቻላል።",
+        "sender_id_invalid": "የላኪ መለያ ከ3 እስከ 11 ፊደላት ወይም አሃዞች፣ ወይም ቁጥር ነው።",
+        "country_not_enabled": "ይህ አገር የነቃ አገር አይደለም።",
+        "no_provider": "ምንም አቅራቢ አልተዘረዘረም።",
+        "provider_not_ready": "አቅራቢ {provider} ዝግጁ አይደለም (ጠፍቷል፣ ትክክል አይደለም ወይም ምስክር ወረቀት ይጎድለዋል)።",
+        "provider_unknown": "አቅራቢ {provider} የለም።",
+        "unknown": "በውቅሩ ውስጥ ያለ አንድ ነገር ትክክል አይደለም።",
+        "header_credential_invalid": "ምስክር ወረቀት የያዘ ራስጌ እንደ Bearer {secret:SCHOOL_SMS_SECRET_NAME} ያለ የሚስጥር ማጣቀሻ መሆን አለበት፤ እሴቱ በጭራሽ አይደለም።",
+        "sandbox_not_allowed": "የሙከራ አካባቢው ወደ ስልክ ምንም አይልክም፤ በተሰማራ አካባቢ አይፈቀድም።",
+        "credential_in_request_invalid": "በዩአርኤሉ ወይም በአካሉ ውስጥ ያለ ቁልፍ፣ ቶከን፣ ሚስጥር ወይም የይለፍ ቃል ቀጥተኛ እሴት ሊሆን አይችልም፤ ምስክር ወረቀት በራስጌ ውስጥ እንደ ሚስጥር ማጣቀሻ ይገባል።",
+        "unknown_key": "ውቅሩ የአቅራቢው ዓይነት የማያውቀው ቁልፍ አለው።"
+      },
+      "limits": {
+        "bound": "ከ{min} እስከ {max} ይፈቀዳል፤ መደበኛው {standard}።",
+        "title": "ለሁሉም አገሮች ገደቦች",
+        "intro": "እያንዳንዱ ቁጥር አስተማማኝ ወሰን አለው፦ ከዚያ የደከመ እሴት ማን ቢጠይቅ ይከለከላል። አንድ አገር የራሱን በጀትና ፍጥነት በአገሮች ትር ላይ ማዘጋጀት ይችላል።",
+        "names": {
+          "sms_signin_codes_per_phone_per_hour": "በአንድ ስልክ ቁጥር በሰዓት የመግቢያ ኮዶች",
+          "sms_max_per_phone_per_hour": "በአንድ ስልክ ቁጥር በሰዓት የማንኛውም ዓይነት መልእክቶች",
+          "sms_signin_resend_cooldown_seconds": "ለተመሳሳይ ቁጥር አዲስ ኮድ ከመላኩ በፊት የሚቆይ ሰከንድ",
+          "sms_signin_per_address_per_hour": "በአንድ የደንበኛ አድራሻ በሰዓት የኮድ ጥያቄዎች",
+          "sms_per_prefix_per_hour": "በአንድ የቁጥር ቅድመ ቅጥያ በሰዓት መልእክቶች",
+          "sms_per_country_per_minute": "በአንድ አገር በደቂቃ መልእክቶች",
+          "sms_budget_hourly": "ለአንድ አገር በሰዓት በጀት",
+          "sms_budget_daily": "ለአንድ አገር በቀን በጀት",
+          "sms_provider_max_attempts": "ከጊዜያዊ ውድቀት በኋላ በአንድ አቅራቢ ሙከራዎች",
+          "sms_provider_breaker_failures": "የአቅራቢ ወረዳ የሚከፍቱ ተከታታይ ውድቀቶች",
+          "sms_provider_breaker_open_seconds": "የአቅራቢ ወረዳ ክፍት የሚቆይበት ሰከንድ",
+          "sms_share_invite_percent": "ለግብዣ ኮዶችና መልእክቶች ከአገር ፍጥነትና በጀት የተመደበ ድርሻ (በመቶ)",
+          "sms_share_notice_percent": "ለማስታወቂያዎች ከአገር ፍጥነትና በጀት የተመደበ ድርሻ (በመቶ)",
+          "sms_invite_per_key_per_day": "አንድ ግብዣ በቀን በኤስኤምኤስ ሊያስከትላቸው የሚችላቸው የኮድ ጥያቄዎች"
+        },
+        "problems": {
+          "empty": "ቁጥር ያስገቡ።",
+          "notWhole": "ሙሉ ቁጥር ያስገቡ።",
+          "tooLow": "እሴቱ ከአስተማማኙ ወሰን {min} በታች ነው።",
+          "tooHigh": "እሴቱ ከአስተማማኙ ወሰን {max} በላይ ነው።"
+        }
+      },
+      "countries": {
+        "empty": "ምንም አገር አልነቃም።",
+        "intro": "የመግቢያ ኮዶች የሚላኩት እዚህ ለበራ እና ዝግጁ አቅራቢ ላለው አገር ብቻ ነው። በዝርዝሩ ውስጥ የመጀመሪያው አቅራቢ መጀመሪያ ይሞከራል፤ ከጊዜያዊ ውድቀት በኋላ ቀጣዩ ይሞከራል፤ ግልጽ እምቢታ ከሆነ ግን በጭራሽ።",
+        "enabledCountry": "የነቃ አገር",
+        "notEnabledCountry": "የነቃ አገር አይደለም",
+        "ready": "ዝግጁ",
+        "notReady": "ዝግጁ አይደለም",
+        "off": "ጠፍቷል",
+        "signin": "ለ{country} የመግቢያ ኮዶችን ላክ",
+        "signinShort": "የመግቢያ ኮዶች",
+        "providers": "አቅራቢዎች በቅደም ተከተል",
+        "order": "የመጀመሪያው ጥቅም ላይ ይውላል፤ ሌሎቹ ምትኮች ናቸው።",
+        "noProviders": "እስካሁን አቅራቢ የለም። ከታች ያክሉ።",
+        "earlier": "{provider}ን ወደ ፊት አንቀሳቅስ",
+        "later": "{provider}ን ወደ ኋላ አንቀሳቅስ",
+        "remove": "{provider}ን አስወግድ",
+        "add": "አቅራቢ ጨምር",
+        "pick": "አቅራቢ ይምረጡ",
+        "addButton": "ጨምር",
+        "sender": "የላኪ መለያ",
+        "senderHint": "ለዚህ አገር እንደተመዘገበው ከ3 እስከ 11 ፊደላት ወይም አሃዞች፣ ወይም ቁጥር። ባዶ ከሆነ፦ ምንም።",
+        "limits": "የዚህ አገር ገደቦች"
+      },
+      "providers": {
+        "intro": "አቅራቢ መልእክት ለአገልግሎት ሰጪ ወይም ለመተላለፊያ የሚሰጥበት መንገድ ነው። ምስክር ወረቀቶች እዚህ በጭራሽ አይቀመጡም፦ ውቅሩ ኦፕሬተሩ በአገልጋዩ ላይ የሚያዘጋጀውን የአካባቢ ተለዋዋጭ (SCHOOL_SMS_SECRET_...) ስም ብቻ ይጠራል።",
+        "empty": "እስካሁን አቅራቢ የለም። ከታች ይፍጠሩ፣ ከዚያ አንድ አገር ያብሩ።",
+        "ready": "ዝግጁ",
+        "notReady": "ዝግጁ አይደለም",
+        "off": "ጠፍቷል",
+        "missing": "የለም",
+        "kind": {
+          "HTTP_GATEWAY": "ኤችቲቲፒ መተላለፊያ",
+          "AFRICASTALKING": "አፍሪካስ ቶኪንግ"
+        },
+        "kindLabel": "ዓይነት",
+        "missingSecrets": "እነዚህ የአካባቢ ተለዋዋጮች በአገልጋዩ ላይ አልተዘጋጁም፦",
+        "edit": "ውቅሩን አርም",
+        "name": "ስም",
+        "enabled": "{provider}ን አብራ",
+        "enabledShort": "በርቷል",
+        "config": "ውቅር (JSON)",
+        "configHint": "ለምስክር ወረቀቶች የአካባቢ ተለዋዋጮች ስሞች ብቻ፣ እሴት በጭራሽ። ስለ እያንዳንዱ መስክ docs/ops/sms-provider-adapter.md ይመልከቱ።",
+        "webhookMode": "የአቅርቦት ደረሰኞች",
+        "webhookHint": "አቅራቢው ደረሰኝ ከእርሱ መሆኑን የሚያረጋግጥበት መንገድ፦ የአካሉ ፊርማ ወይም በራስጌ ውስጥ የጋራ ቶከን።",
+        "webhook": {
+          "NONE": "አይጠቀምም",
+          "HMAC_SHA256": "የአካሉ HMAC-SHA256 ፊርማ",
+          "TOKEN_HEADER": "በራስጌ ውስጥ የጋራ ቶከን"
+        },
+        "webhookHeader": "የራስጌ ስም",
+        "webhookSecret": "ሚስጥር (የአካባቢ ተለዋዋጭ ስም)",
+        "secretHint": "ለምሳሌ SCHOOL_SMS_SECRET_WEBHOOK_1።",
+        "configNotJson": "ውቅሩ ትክክለኛ JSON አይደለም።",
+        "secretNameInvalid": "ሚስጥሩ እንደ SCHOOL_SMS_SECRET_NAME ያለ የአካባቢ ተለዋዋጭ ስም መሆን አለበት።",
+        "created": "አቅራቢው ተፈጥሯል። እስክታጠናቅቁና እስክታበሩት ድረስ ጠፍቶ ይቆያል።",
+        "idInvalid": "መለያው ከ2 እስከ 40 ትናንሽ የላቲን ፊደላት፣ አሃዞች ወይም ሰረዞች ሆኖ በፊደል የሚጀምር እና እስካሁን ያልተያዘ መሆን አለበት።",
+        "nameRequired": "ስም ያስገቡ።",
+        "newTitle": "አዲስ አቅራቢ",
+        "newHint": "ለማጠናቀቅ ምሳሌ ውቅር ይዞ ጠፍቶ ይጀምራል።",
+        "id": "መለያ",
+        "idHint": "ለምሳሌ my-gateway። በኋላ መቀየር አይቻልም።",
+        "create": "አቅራቢ ፍጠር"
+      },
+      "deny": {
+        "title": "የክልከላ ዝርዝር",
+        "intro": "ከእነዚህ ቅድመ ቅጥያዎች በአንዱ የሚጀምሩ ቁጥሮች መልእክት በጭራሽ አይደርሳቸውም። የከፍተኛ ክፍያ፣ የጋራ ወጪና የሳተላይት ክልሎች መሠረት ይቆያል፤ ማከል ይችላሉ።",
+        "label": "ቅድመ ቅጥያዎች፣ በአንድ መስመር አንድ",
+        "hint": "እያንዳንዱ በ+ እና በአሃዞች ይጀምራል። መሠረት፦ {baseline}",
+        "problems": {
+          "invalid": "ቅድመ ቅጥያ + እና ከ1 እስከ 8 አሃዞች መሆን አለበት።",
+          "baseline": "መሠረታዊ ቅድመ ቅጥያዎች በዝርዝሩ ውስጥ መቆየት አለባቸው።",
+          "tooMany": "ቢበዛ 200 ቅድመ ቅጥያዎች።"
+        }
+      },
+      "delivery": {
+        "window": "የጊዜ መስኮት",
+        "hours": "{hours} ሰዓታት",
+        "totals": "ድምሮች",
+        "status": {
+          "accepted": "ተቀብሏል",
+          "delivered": "ደርሷል",
+          "undelivered": "አልደረሰም",
+          "rejected": "ተቀባይነት አላገኘም",
+          "failed": "ያልተሳኩ ሙከራዎች",
+          "refused": "የተያዙ"
+        },
+        "noReceipts": "እስካሁን የአቅርቦት ደረሰኝ የለም፦ ደረሰኝ የሌለው አቅራቢ ሁልጊዜ «ተቀብሏል» ብቻ ያሳያል።",
+        "rate": "የመጨረሻ ደረሰኝ ካላቸው መልእክቶች {percent}% ደርሰዋል።",
+        "empty": "በዚህ መስኮት ውስጥ ምንም አልተላከም።",
+        "perProvider": "በአቅራቢና በአገር",
+        "provider": "አቅራቢ",
+        "country": "አገር",
+        "reasons": "በጣም የተለመዱ ምክንያቶች",
+        "reason": "የምክንያት ኮድ",
+        "count": "ብዛት"
+      },
+      "alerts": {
+        "title": "ክፍት ማንቂያዎች",
+        "none": "ክፍት ማንቂያ የለም።",
+        "acknowledged": "ማንቂያው ታውቋል።",
+        "acknowledge": "እውቅና ስጥ",
+        "open": "ክፍት",
+        "seen": "መጨረሻ የታየው {when}፣ {count} ጊዜ",
+        "kind": {
+          "BUDGET_HOURLY": "የሰዓት በጀት አልቋል",
+          "BUDGET_DAILY": "የቀን በጀት አልቋል",
+          "PROVIDER_CIRCUIT_OPEN": "አንድ አቅራቢ እየተሳነው ቆሟል",
+          "NO_PROVIDER": "ለአንድ አገር የሚገኝ አቅራቢ የለም",
+          "LIMITER_UNAVAILABLE": "ገደቦቹን መፈተሽ አልተቻለም፤ ምንም አልተላከም",
+          "NOT_CONFIGURED": "ለመግቢያ ኮዶች ዝግጁ አገር የለም",
+          "OTHER": "ማንቂያ",
+          "DEFERRAL_STILL_SET": "የመነሻ ምርመራ ማጥፊያ እንደበራ ቀርቷል"
+        },
+        "meaning": {
+          "BUDGET_HOURLY": "ወደዚህ አገር መላክ ሰዓቱ እስኪያልቅ ድረስ ቆሟል። እውነተኛ ትራፊክ ከሆነ በጀቱን በወሰኑ ውስጥ ያሳድጉ፤ ካልሆነ ሰው መልእክቶችን እያስሞላ ሊሆን ይችላል።",
+          "BUDGET_DAILY": "ወደዚህ አገር መላክ ቀኑ (UTC) እስኪያልቅ ድረስ ቆሟል። ከማሳደግዎ በፊት የአቅርቦት ማጠቃለያውን ይመልከቱ።",
+          "PROVIDER_CIRCUIT_OPEN": "ተከታታይ ውድቀቶች ከተከሰቱ በኋላ አቅራቢው ለጊዜው ይዘለላል፤ ቀጣዩ አቅራቢ ጥቅም ላይ ይውላል። የአቅራቢውን ሁኔታና ምስክር ወረቀት ይፈትሹ።",
+          "NO_PROVIDER": "አንድ አገር በርቷል ነገር ግን ከአቅራቢዎቹ አንዳቸውም በርቶ ዝግጁ አይደለም። እዚያ ያሉ ሰዎች ኮድ አያገኙም።",
+          "LIMITER_UNAVAILABLE": "ሬዲስ አልተገኘም፤ ስለዚህ ሁሉም መላክ በንድፍ ቆሟል። ሲመለስ መላክ ይቀጥላል።",
+          "NOT_CONFIGURED": "መተግበሪያው ያለ ዝግጁ አገር ተጀምሯል። አቅራቢና አገር ያዘጋጁ።",
+          "OTHER": "የአቅርቦት ማጠቃለያውን ይመልከቱ።",
+          "DEFERRAL_STILL_SET": "ሁሉም ዝግጁ ነው፤ ነገር ግን የመጀመሪያ ጅምር ልዩ ሁኔታ አሁንም ተቀምጧል። ወደፊት ውቅሩ ተበላሽቶ ሲጀመር እንዲከለከል SCHOOL_SMS_DEFER_CONFIG_CHECK ያስወግዱ።"
+        }
       }
     }
   },

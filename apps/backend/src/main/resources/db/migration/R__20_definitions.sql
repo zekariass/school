@@ -574,3 +574,49 @@ on conflict (key) do update
       default_value = excluded.default_value,
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
+
+-- sms production delivery: the limits and budgets of SMS delivery (module sms). Own statement so that other lanes' additions
+-- merge cleanly. The minimum/maximum of every schema is the SAFE BOUND: a value weaker than it is refused whoever asks (a
+-- platform administrator included), and sms.SmsSettingsGuard adds the cross rules (the daily budget is not below the hourly one;
+-- the deny list always keeps the baseline). SmsLimitKeys carries the same numbers; a test keeps the two equal. Per-country values
+-- (budgets, the per-minute rate, the per-prefix rate) are COUNTRY overrides of these platform values.
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values
+  ('sms.signin.codes_per_phone_per_hour', 'sms', '{"type": "integer", "minimum": 1, "maximum": 10}', '5',
+   array['PLATFORM'], 'The most sign-in codes sent to one phone number per hour (every flow together); a further request is answered as usual but nothing is sent'),
+  ('sms.max_per_phone_per_hour', 'sms', '{"type": "integer", "minimum": 1, "maximum": 20}', '8',
+   array['PLATFORM'], 'The most SMS of any kind sent to one phone number per hour'),
+  ('sms.signin.resend_cooldown_seconds', 'sms', '{"type": "integer", "minimum": 20, "maximum": 600}', '30',
+   array['PLATFORM'], 'Seconds that must pass before a new sign-in code is sent to the same phone number (a request in between is answered as usual; the earlier code stays valid)'),
+  ('sms.signin.per_address_per_hour', 'sms', '{"type": "integer", "minimum": 1, "maximum": 30}', '12',
+   array['PLATFORM'], 'The most sign-in code requests by SMS from one client address per hour'),
+  ('sms.per_prefix_per_hour', 'sms', '{"type": "integer", "minimum": 1, "maximum": 200}', '40',
+   array['PLATFORM', 'COUNTRY'], 'The most SMS per hour to numbers that share a prefix (country calling code and the first three digits of the national number)'),
+  ('sms.per_country_per_minute', 'sms', '{"type": "integer", "minimum": 1, "maximum": 300}', '60',
+   array['PLATFORM', 'COUNTRY'], 'The most SMS per minute to one country'),
+  ('sms.budget.hourly', 'sms', '{"type": "integer", "minimum": 1, "maximum": 5000}', '300',
+   array['PLATFORM', 'COUNTRY'], 'The most SMS sent to one country per hour; when it is used up sending to that country stops until the hour ends and an alert is raised'),
+  ('sms.budget.daily', 'sms', '{"type": "integer", "minimum": 1, "maximum": 50000}', '2000',
+   array['PLATFORM', 'COUNTRY'], 'The most SMS sent to one country per day (UTC); when it is used up sending to that country stops until the day ends and an alert is raised'),
+  ('sms.provider.max_attempts', 'sms', '{"type": "integer", "minimum": 1, "maximum": 4}', '3',
+   array['PLATFORM'], 'Attempts at one provider for one message after a transient failure (never after a clear rejection) before the next provider is tried'),
+  ('sms.provider.breaker_failures', 'sms', '{"type": "integer", "minimum": 2, "maximum": 20}', '5',
+   array['PLATFORM'], 'Consecutive failures after which a provider is skipped for a while (circuit breaker) and an alert is raised'),
+  ('sms.provider.breaker_open_seconds', 'sms', '{"type": "integer", "minimum": 30, "maximum": 900}', '60',
+   array['PLATFORM'], 'Seconds an opened provider circuit stays open before one probe message is tried'),
+  ('sms.share.invite_percent', 'sms', '{"type": "integer", "minimum": 1, "maximum": 50}', '30',
+   array['PLATFORM'], 'The share (percent) of a country''s SMS rate and budgets that invitation codes and invitation texts may use together; the sign-in codes of existing accounts keep the rest (the two shares together stay at 80 or less)'),
+  ('sms.share.notice_percent', 'sms', '{"type": "integer", "minimum": 1, "maximum": 50}', '30',
+   array['PLATFORM'], 'The share (percent) of a country''s SMS rate and budgets that announcement texts may use'),
+  ('sms.invite.per_key_per_day', 'sms', '{"type": "integer", "minimum": 1, "maximum": 20}', '5',
+   array['PLATFORM'], 'The most code requests by SMS one invitation may cause per day, whatever the destinations'),
+  ('sms.deny_prefixes', 'sms',
+   '{"type": "array", "items": {"type": "string", "pattern": "^\\+[0-9]{1,8}$"}, "maxItems": 200}',
+   '["+800", "+808", "+870", "+871", "+872", "+873", "+874", "+878", "+881", "+882", "+883", "+888", "+979"]',
+   array['PLATFORM'], 'Number prefixes that never get an SMS (premium, shared-cost and satellite or international-network ranges); the baseline can be extended, never reduced')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;

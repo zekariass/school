@@ -57,6 +57,13 @@ public class SecurityTestConfiguration {
 		return new RecordingSmsAdapter();
 	}
 
+	/** The credentials of SMS providers: a map the tests fill (never the environment). */
+	@Bean
+	@Primary
+	TestSmsSecrets testSmsSecrets() {
+		return new TestSmsSecrets();
+	}
+
 	/** A target type of a later milestone, registered through the moderation SPIs only (see its Javadoc). */
 	@Bean
 	FakeModerationTarget fakeModerationTarget() {

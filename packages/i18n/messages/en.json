@@ -3706,7 +3706,8 @@
       "tutors": "Tutors",
       "curriculum": "Curriculum",
       "dataGovernance": "Data governance",
-      "billing": "Tutor billing"
+      "billing": "Tutor billing",
+      "sms": "SMS delivery"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -3723,7 +3724,8 @@
       "tutors": "Review tutors who apply to be listed: identity documents, qualifications and listing text. Every opening of a request is recorded.",
       "curriculum": "Education systems, their versions and content, and the CSV import of a syllabus. Drafts are edited; active versions are read-only.",
       "dataGovernance": "Retention periods, legal holds and the requests of people to see or erase their data.",
-      "billing": "Prices, trial, grace and limits of the tutor listing, and the platform's invoices."
+      "billing": "Prices, trial, grace and limits of the tutor listing, and the platform's invoices.",
+      "sms": "How sign-in codes reach people: providers per country, limits and budgets, alerts and what was delivered. Counts only, never a code or a number."
     },
     "filters": {
       "status": "Status",
@@ -4176,7 +4178,17 @@
       "duration": "Duration",
       "exception": "Exception class",
       "runs": "Runs",
-      "failures": "Failures"
+      "failures": "Failures",
+      "sms": {
+        "title": "SMS delivery, last 24 hours",
+        "empty": "Nothing was sent.",
+        "alerts": "Open SMS alerts",
+        "manage": "Open SMS delivery",
+        "status": "Status",
+        "provider": "Provider",
+        "country": "Country",
+        "count": "Count"
+      }
     },
     "releaseGates": {
       "title": "Release gates",
@@ -4943,6 +4955,226 @@
         "reason": "Reason",
         "reasonChoose": "Choose a reason",
         "reasonRequired": "Choose a reason."
+      }
+    },
+    "sms": {
+      "title": "SMS delivery",
+      "subtitle": "How sign-in codes and other texts reach people: the providers of each country, the limits and budgets that protect against fraud and cost, and what was delivered.",
+      "loadFailed": "SMS delivery could not be loaded.",
+      "tabsLabel": "SMS delivery sections",
+      "tabs": {
+        "countries": "Countries",
+        "providers": "Providers",
+        "limits": "Limits",
+        "delivery": "Delivery"
+      },
+      "saved": "Saved.",
+      "saveFailed": "The change could not be saved.",
+      "save": "Save",
+      "test": {
+        "button": "Send a test message to me",
+        "failed": "The test message could not be sent.",
+        "to": "to {number}",
+        "status": {
+          "SENT": "Accepted by the provider",
+          "REFUSED": "Not sent: refused by a rule",
+          "FAILED": "Not sent: the providers failed"
+        }
+      },
+      "problems": {
+        "config_invalid": "The configuration is not a valid object.",
+        "url_invalid": "The URL is not valid.",
+        "url_not_https": "The URL must use https.",
+        "url_host_not_allowed": "The host of the URL is not in the list the operator allows.",
+        "url_host_internal": "The URL points at an internal address, which is not allowed.",
+        "url_host_unknown": "The host of the URL cannot be found.",
+        "method_invalid": "The method must be POST, PUT or GET.",
+        "body_format_invalid": "The body format must be JSON, FORM or NONE (NONE only with GET).",
+        "body_template_invalid": "The body template is missing or too long.",
+        "body_template_not_json": "The body template is not valid JSON once the placeholders are filled.",
+        "body_placeholder_invalid": "The body uses a placeholder that does not exist (allowed: to, text, sender, ref and secret references).",
+        "url_placeholder_invalid": "The URL uses a placeholder that does not exist.",
+        "headers_invalid": "The headers must be an object of text values.",
+        "header_invalid": "A header name or value is not allowed.",
+        "header_placeholder_invalid": "A header may only use secret references of the form SCHOOL_SMS_SECRET_NAME.",
+        "to_format_invalid": "The number format must be E164 or DIGITS.",
+        "successStatuses_invalid": "The success status codes are not valid.",
+        "transientStatuses_invalid": "The transient status codes are not valid.",
+        "successJsonPath_invalid": "The success path is not valid.",
+        "messageIdJsonPath_invalid": "The message id path is not valid.",
+        "errorCodeJsonPath_invalid": "The error code path is not valid.",
+        "successJsonValues_invalid": "The success values are missing or not valid.",
+        "connect_timeout_invalid": "The connect timeout must be between 200 and 10000 milliseconds.",
+        "read_timeout_invalid": "The read timeout must be between 500 and 30000 milliseconds.",
+        "receipt_invalid": "The delivery receipt section is not valid.",
+        "username_invalid": "The account username is not valid.",
+        "api_key_secret_ref_invalid": "The API key must be given as the name of an environment variable (SCHOOL_SMS_SECRET_NAME).",
+        "display_name_invalid": "The name is required (up to 80 characters).",
+        "webhook_not_configured": "A webhook header or secret needs a webhook mode.",
+        "webhook_secret_ref_invalid": "The webhook secret must be the name of an environment variable (SCHOOL_SMS_SECRET_NAME).",
+        "webhook_header_invalid": "The webhook header name is not valid.",
+        "providers_invalid": "At most five different providers can be listed.",
+        "sender_id_invalid": "A sender id is 3 to 11 letters or digits, or a number.",
+        "country_not_enabled": "This country is not an enabled country.",
+        "no_provider": "No provider is listed.",
+        "provider_not_ready": "Provider {provider} is not ready (switched off, invalid or missing a credential).",
+        "provider_unknown": "Provider {provider} does not exist.",
+        "unknown": "Something in the configuration is not valid.",
+        "header_credential_invalid": "A header with a credential must be a secret reference of the form Bearer {secret:SCHOOL_SMS_SECRET_NAME}, never the value.",
+        "sandbox_not_allowed": "The sandbox sends nothing to a phone and is not allowed in a deployed environment.",
+        "credential_in_request_invalid": "A key, token, secret or password in the URL or the body cannot be a literal value; a credential goes in a header as a secret reference.",
+        "unknown_key": "The configuration has a key that the provider kind does not know."
+      },
+      "limits": {
+        "bound": "Allowed from {min} to {max}; standard {standard}.",
+        "title": "Limits for all countries",
+        "intro": "Every number has a safe bound: a weaker value is refused, whoever asks. A country can set its own budgets and rates on the Countries tab.",
+        "names": {
+          "sms_signin_codes_per_phone_per_hour": "Sign-in codes per phone number per hour",
+          "sms_max_per_phone_per_hour": "Texts of any kind per phone number per hour",
+          "sms_signin_resend_cooldown_seconds": "Seconds before a new code can be sent to the same number",
+          "sms_signin_per_address_per_hour": "Code requests per client address per hour",
+          "sms_per_prefix_per_hour": "Texts per number prefix per hour",
+          "sms_per_country_per_minute": "Texts per country per minute",
+          "sms_budget_hourly": "Budget per country per hour",
+          "sms_budget_daily": "Budget per country per day",
+          "sms_provider_max_attempts": "Attempts at one provider after a transient failure",
+          "sms_provider_breaker_failures": "Failures in a row that open a provider circuit",
+          "sms_provider_breaker_open_seconds": "Seconds a provider circuit stays open",
+          "sms_share_invite_percent": "Share of a country's rate and budgets for invitation codes and texts (percent)",
+          "sms_share_notice_percent": "Share of a country's rate and budgets for announcements (percent)",
+          "sms_invite_per_key_per_day": "Code requests by SMS one invitation may cause per day"
+        },
+        "problems": {
+          "empty": "Enter a number.",
+          "notWhole": "Enter a whole number.",
+          "tooLow": "The value is below the safe bound of {min}.",
+          "tooHigh": "The value is above the safe bound of {max}."
+        }
+      },
+      "countries": {
+        "empty": "No country is enabled.",
+        "intro": "Sign-in codes are sent only to a country that is switched on here and has a ready provider. The first provider in the list is tried first; after a transient failure the next one is tried, never after a clear rejection.",
+        "enabledCountry": "An enabled country",
+        "notEnabledCountry": "Not an enabled country",
+        "ready": "Ready",
+        "notReady": "Not ready",
+        "off": "Off",
+        "signin": "Send sign-in codes to {country}",
+        "signinShort": "Sign-in codes",
+        "providers": "Providers in order",
+        "order": "The first one is used; the others are fallbacks.",
+        "noProviders": "No provider yet. Add one below.",
+        "earlier": "Move {provider} earlier",
+        "later": "Move {provider} later",
+        "remove": "Remove {provider}",
+        "add": "Add a provider",
+        "pick": "Choose a provider",
+        "addButton": "Add",
+        "sender": "Sender id",
+        "senderHint": "3 to 11 letters or digits, or a number, as registered for this country. Empty: none.",
+        "limits": "Limits of this country"
+      },
+      "providers": {
+        "intro": "A provider is how a text is handed to a carrier or gateway. Credentials are never stored here: the configuration names an environment variable (SCHOOL_SMS_SECRET_...) that the operator sets on the server.",
+        "empty": "No provider yet. Create one below, then switch a country on.",
+        "ready": "Ready",
+        "notReady": "Not ready",
+        "off": "Off",
+        "missing": "Missing",
+        "kind": {
+          "HTTP_GATEWAY": "HTTP gateway",
+          "AFRICASTALKING": "Africa's Talking"
+        },
+        "kindLabel": "Kind",
+        "missingSecrets": "These environment variables are not set on the server:",
+        "edit": "Edit configuration",
+        "name": "Name",
+        "enabled": "Switch {provider} on",
+        "enabledShort": "Switched on",
+        "config": "Configuration (JSON)",
+        "configHint": "Only names of environment variables for credentials, never a value. See docs/ops/sms-provider-adapter.md for every field.",
+        "webhookMode": "Delivery receipts",
+        "webhookHint": "How the provider proves a receipt is from it: a signature of the body, or a shared token in a header.",
+        "webhook": {
+          "NONE": "Not used",
+          "HMAC_SHA256": "HMAC-SHA256 signature of the body",
+          "TOKEN_HEADER": "Shared token in a header"
+        },
+        "webhookHeader": "Header name",
+        "webhookSecret": "Secret (environment variable name)",
+        "secretHint": "For example SCHOOL_SMS_SECRET_WEBHOOK_1.",
+        "configNotJson": "The configuration is not valid JSON.",
+        "secretNameInvalid": "The secret must be the name of an environment variable like SCHOOL_SMS_SECRET_NAME.",
+        "created": "Provider created. It is switched off until you complete and enable it.",
+        "idInvalid": "The id is 2 to 40 lower-case letters, digits or hyphens, starts with a letter and is not used yet.",
+        "nameRequired": "Enter a name.",
+        "newTitle": "New provider",
+        "newHint": "It starts switched off with an example configuration to complete.",
+        "id": "Id",
+        "idHint": "For example my-gateway. It cannot be changed later.",
+        "create": "Create provider"
+      },
+      "deny": {
+        "title": "Deny list",
+        "intro": "Numbers that start with one of these prefixes never get a text. The baseline of premium-rate, shared-cost and satellite ranges stays; you can add to it.",
+        "label": "Prefixes, one per line",
+        "hint": "Each starts with + and digits. Baseline: {baseline}",
+        "problems": {
+          "invalid": "A prefix must be + followed by 1 to 8 digits.",
+          "baseline": "The baseline prefixes must stay in the list.",
+          "tooMany": "At most 200 prefixes."
+        }
+      },
+      "delivery": {
+        "window": "Time window",
+        "hours": "{hours} hours",
+        "totals": "Totals",
+        "status": {
+          "accepted": "Accepted",
+          "delivered": "Delivered",
+          "undelivered": "Not delivered",
+          "rejected": "Rejected",
+          "failed": "Failed attempts",
+          "refused": "Held back"
+        },
+        "noReceipts": "No delivery receipts yet: a provider without receipts only ever shows accepted.",
+        "rate": "{percent}% of the texts with a final receipt were delivered.",
+        "empty": "Nothing was sent in this window.",
+        "perProvider": "Per provider and country",
+        "provider": "Provider",
+        "country": "Country",
+        "reasons": "Most common reasons",
+        "reason": "Reason code",
+        "count": "Count"
+      },
+      "alerts": {
+        "title": "Open alerts",
+        "none": "No open alerts.",
+        "acknowledged": "Alert acknowledged.",
+        "acknowledge": "Acknowledge",
+        "open": "Open",
+        "seen": "Last seen {when}, {count} times",
+        "kind": {
+          "BUDGET_HOURLY": "Hourly budget used up",
+          "BUDGET_DAILY": "Daily budget used up",
+          "PROVIDER_CIRCUIT_OPEN": "A provider is failing and was paused",
+          "NO_PROVIDER": "No provider available for a country",
+          "LIMITER_UNAVAILABLE": "Limits could not be checked, nothing was sent",
+          "NOT_CONFIGURED": "No country is ready for sign-in codes",
+          "OTHER": "Alert",
+          "DEFERRAL_STILL_SET": "Switch-off of the start check was left on"
+        },
+        "meaning": {
+          "BUDGET_HOURLY": "Sending to this country stopped until the hour ends. If it is real traffic, raise the budget within its bound; if not, someone may be pumping texts.",
+          "BUDGET_DAILY": "Sending to this country stopped until the day ends (UTC). Check the delivery summary before raising it.",
+          "PROVIDER_CIRCUIT_OPEN": "After several failures in a row the provider is skipped for a while and the next provider is used. Check the provider's status and credentials.",
+          "NO_PROVIDER": "A country is switched on but none of its providers is switched on and ready. People there get no codes.",
+          "LIMITER_UNAVAILABLE": "Redis was not reachable, so every send stopped by design. Sending resumes when it is back.",
+          "NOT_CONFIGURED": "The application started without a ready country. Configure a provider and a country.",
+          "OTHER": "See the delivery summary.",
+          "DEFERRAL_STILL_SET": "Everything is ready, but the first-start exception is still set. Remove SCHOOL_SMS_DEFER_CONFIG_CHECK so a later start with a broken configuration is refused."
+        }
       }
     }
   },

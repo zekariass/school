@@ -67,10 +67,10 @@ class DeploymentConfigValidatorTest {
 		return env;
 	}
 
-	/** Valid production configuration (a real SMS provider is not built yet, so a name stands in). */
+	/** Valid production configuration (SMS goes through the providers configured in the database). */
 	private static MockEnvironment validProd() {
 		MockEnvironment env = valid("prod");
-		env.setProperty("school.sms.provider", "africastalking");
+		env.setProperty("school.sms.provider", "routed");
 		env.setProperty("school.sms.allow-console", "false");
 		return env;
 	}
@@ -345,6 +345,18 @@ class DeploymentConfigValidatorTest {
 	}
 
 	// --------------------------------------------------------------- providers
+
+	@Test
+	void routedSmsIsTheDeployedProviderAndRefusesInsecureUrls() {
+		assertThat(problems("prod", (env) -> env.setProperty("school.sms.provider", "routed"))).isEmpty();
+		assertThat(problems("staging", (env) -> env.setProperty("school.sms.provider", "routed"))).isEmpty();
+		assertSingleProblem(problems("prod", (env) -> {
+			env.setProperty("school.sms.provider", "routed");
+			env.setProperty("school.sms.allow-insecure-urls", "true");
+		}), "SCHOOL_SMS_ALLOW_INSECURE_URLS");
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.sms.provider", "africastalking")),
+				"SCHOOL_SMS_PROVIDER must be 'routed'");
+	}
 
 	@Test
 	void consoleSmsIsRefusedInProductionAndNeedsAnExplicitFlagInStaging() {

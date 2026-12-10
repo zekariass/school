@@ -4048,6 +4048,72 @@ create table analytics_daily (
 - **Read** by `GET /platform/analytics/release-gates` (`platform.analytics.read`) and `GET /schools/{id}/analytics/summary` (`school.settings.manage`): weekly sums (COUNTER) or last-day values (GAUGE) over ISO weeks of the stored school-local dates, plus derived rates.
 - **Retention:** 25 months (`analytics.purge`). No personal data, so erasure (M21) needs nothing from it.
 - **Guard:** `AnalyticsSchemaTest` allows exactly these six columns on exactly this one table.
+
+### 4.39 SMS delivery (P1, sign-in codes by SMS)
+
+Module `sms`. How sign-in codes, invitation codes and texts, and announcement texts reach people, through providers a platform administrator configures per country. **No secret is stored**: a credential is the name of an environment variable (`SCHOOL_SMS_SECRET_*`), read when a text is sent. The numbers (budgets, rates, caps, shares) are settings (`sms.*` in `setting_definitions`, platform and country scope; the minimum and maximum of each definition are its safe bound), not columns.
+
+```sql
+create table sms_providers (
+  id                  text primary key check (id ~ '^[a-z][a-z0-9-]{1,39}$'),
+  kind                text not null check (kind in ('HTTP_GATEWAY', 'AFRICASTALKING')),
+  display_name        text not null check (char_length(display_name) between 1 and 80),
+  enabled             boolean not null default false,
+  config              jsonb not null,     -- no secret values: references are environment variable NAMES
+  webhook_mode        text not null default 'NONE' check (webhook_mode in ('NONE', 'HMAC_SHA256', 'TOKEN_HEADER')),
+  webhook_header      text check (webhook_header is null or webhook_header ~ '^[A-Za-z][A-Za-z0-9-]{1,63}$'),
+  webhook_secret_ref  text check (webhook_secret_ref is null or webhook_secret_ref ~ '^SCHOOL_SMS_SECRET_[A-Z0-9_]{1,40}$'),
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+  updated_by uuid references users on delete set null,
+  check ((webhook_mode = 'NONE') = (webhook_secret_ref is null))
+);
+
+create table sms_country_config (
+  country_code    text primary key references countries,
+  signin_enabled  boolean not null default false,
+  provider_ids    text[] not null default '{}',     -- in order: the next one is tried after a transient failure
+  sender_id       text check (sender_id is null or sender_id ~ '^([A-Za-z0-9]{3,11}|\+?[0-9]{3,15})$'),
+  updated_at timestamptz not null default now(), updated_by uuid references users on delete set null
+);
+
+create table sms_delivery_attempts (               -- the ledger: APPEND-ONLY (trigger refuses UPDATE and DELETE)
+  id            uuid primary key default uuidv7(),
+  event_type    text not null check (event_type in ('SEND', 'RECEIPT')),
+  attempt_id    uuid,                                -- a RECEIPT row names the SEND row it reports on (no foreign key: purged in any order)
+  occurred_at   timestamptz not null default now(),
+  country_code  text check (country_code is null or country_code ~ '^[A-Z]{2}$'),
+  provider_id   text check (provider_id is null or provider_id ~ '^[a-z][a-z0-9-]{1,39}$'),
+  purpose       text check (purpose in ('SIGN_IN_CODE', 'INVITE_CODE', 'INVITATION', 'NOTICE', 'TEST')),
+  phone_masked  text check (phone_masked is null or char_length(phone_masked) <= 24),   -- never the full number
+  number_prefix text check (number_prefix is null or number_prefix ~ '^\+[0-9]{1,8}$'),
+  status        text not null check (status in ('ACCEPTED', 'REJECTED', 'FAILED_TRANSIENT', 'FAILED_PROVIDER', 'SKIPPED', 'THROTTLED',
+                                                'DELIVERED', 'UNDELIVERED')),
+  provider_ref  text check (provider_ref is null or char_length(provider_ref) <= 128),
+  error_code    text check (error_code is null or error_code ~ '^[a-z0-9_.:-]{1,64}$'),
+  cost_text     text check (cost_text is null or char_length(cost_text) <= 32),
+  attempt_no    smallint check (attempt_no is null or attempt_no between 1 and 20),
+  check ((event_type = 'RECEIPT') = (attempt_id is not null)),
+  check ((event_type = 'RECEIPT') = (status in ('DELIVERED', 'UNDELIVERED')))
+);
+-- indexes: (occurred_at); (country_code, occurred_at) where SEND; (provider_id, provider_ref); unique (attempt_id, status) where RECEIPT
+
+create table sms_alerts (                          -- one open alert per kind, country, provider and window; acknowledged ones are purged
+  id uuid primary key default uuidv7(),
+  kind text not null check (kind in ('BUDGET_HOURLY', 'BUDGET_DAILY', 'PROVIDER_CIRCUIT_OPEN', 'NO_PROVIDER', 'LIMITER_UNAVAILABLE',
+                                     'NOT_CONFIGURED', 'DEFERRAL_STILL_SET')),
+  country_code text, provider_id text, window_start timestamptz,
+  first_seen_at timestamptz not null default now(), last_seen_at timestamptz not null default now(),
+  occurrences integer not null default 1 check (occurrences >= 1),
+  acknowledged_at timestamptz, acknowledged_by uuid references users on delete set null
+);
+
+alter table announcement_recipients add column sms_first_attempt_at timestamptz;   -- start of the six-hour retry window of a held-back text
+```
+
+- **The ledger holds** the country, the provider, the purpose, a masked number and its prefix (country calling code and three digits), a status, the provider's message id (a short plain token, never one that contains a credential), a code from a closed vocabulary (`sms.domain.ErrorCodes`), the cost the provider reported (a currency and an amount, at most 32 characters) and the time. **Never the code, the text or the full number**; a free-text column would let a provider's answer reach it, so there is none. `SmsNoLeakTest` and `SmsHardeningTest` plant canaries and search it.
+- **Written** only by `sms.application.DeliveryLedger` (one SEND row per provider call, or per message that never reached a provider, sampled for refusals; one RECEIPT row per final delivery report, applied once). **Retention:** the nightly job `sms.retention` deletes rows older than `school.sms.ledger-retention` (180 days) inside its own transaction with the transaction-local escape hatch; acknowledged alerts after 90 days.
+- **Read** by the platform console (`platform.sms.read`: counts per provider, country and status, never a row) and the health overview (counts and open alerts). The budgets count provider calls from this table as a second line next to the Redis counters.
+- **Authorization:** `platform.sms.read` and `platform.sms.manage`, PLATFORM scope, platform administrators only; any change to an `sms.*` setting needs `platform.sms.manage` whichever endpoint it goes through.
 ---
 
 ## 5. Authorization paths (server-side, §82, §99–§103)

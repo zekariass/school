@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 981 |
-| Endpoints with at least one matrix case | 970 |
-| Endpoints outside the matrix on the justified allow-list | 11 |
-| Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 30 |
-| Matrix cases | 1052 (941 in the main suite, 111 in the moderation and safeguarding suite) |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 991 |
+| Endpoints with at least one matrix case | 979 |
+| Endpoints outside the matrix on the justified allow-list | 12 |
+| Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 31 |
+| Matrix cases | 1061 (941 in the main suite, 120 in the moderation and safeguarding suite) |
 | Personas | 29 (22 fixture personas, 7 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -1225,6 +1225,22 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `POST /api/v1/schools/{schoolId}/safeguarding/leads` | POST designate a safeguarding lead | **201**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `LEAD_A`, `SUPPORT_AGENT`, `PLATFORM_LEAD`<br>**404**: all others<br>anonymous **401** |
 | `DELETE /api/v1/schools/{schoolId}/safeguarding/leads/{userId}` | DELETE a safeguarding lead | **204**: `PLATFORM_ADMIN`, `COUNTRY_ADMIN_ET`, `ORG_ADMIN`, `SCHOOL_ADMIN_A`<br>**401**: `SUSPENDED_USER`<br>**403**: `CAMPUS_ADMIN_A`, `TEACHER_LEAD_A`, `TEACHER_SUBJECT_A`, `TEACHER_OTHER_A`, `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `LEAD_A`, `SUPPORT_AGENT`, `PLATFORM_LEAD`<br>**404**: all others<br>anonymous **401** |
 
+### sms
+
+9 of 10 endpoints have a matrix case; 9 cases.
+
+| Endpoint | Case | Expected status |
+|---|---|---|
+| `GET /api/v1/platform/sms/alerts` | GET the SMS alerts | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/sms/alerts/{id}/acknowledge` | POST acknowledge an unknown SMS alert | **401**: `SUSPENDED_USER`<br>**404**: `PLATFORM_ADMIN`<br>**403**: all others<br>anonymous **401** |
+| `PUT /api/v1/platform/sms/countries/{code}` | PUT an SMS country | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `PUT /api/v1/platform/sms/deny-prefixes` | PUT the SMS deny list | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `PUT /api/v1/platform/sms/limits` | PUT the SMS limits | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/sms/overview` | GET the SMS delivery overview | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `PUT /api/v1/platform/sms/providers/{id}` | PUT an SMS provider | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/sms/summary` | GET the SMS delivery summary | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/sms/test-send` | POST an SMS test message to one's own number | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+
 ### subscriptions
 
 5 of 5 endpoints have a matrix case; 5 cases.
@@ -1410,6 +1426,7 @@ Allow-listed in `MatrixAllowList` with the reason; the coverage guard fails for 
 | `POST /api/v1/invitations/accept` | public by design (SecurityConfig): accepts an invitation with its token and a one-time code; tested in GuardianInvitationFlowTest and InvitationAccountSafetyTest |
 | `POST /api/v1/invitations/otp` | public by design (SecurityConfig): a guardian invited by a school proves a phone or e-mail before having an account; the invitation token is the credential; tested in GuardianInvitationFlowTest and InvitationAccountSafetyTest |
 | `POST /api/v1/payments/webhooks/{provider}` | public by design (SecurityConfig.PUBLIC_WEBHOOK_ENDPOINTS): a payment provider calls it server to server and its signature is the credential (bearer headers are ignored), so there is no persona to allow or deny; forged, replayed, stale, oversized and unknown-provider webhooks, the rate limit and a provider outage are tested in PaymentWebhookTest, leaks in PaymentNoSecretLeakTest |
+| `POST /api/v1/sms/receipts/{providerId}` | public by design (SecurityConfig.PUBLIC_WEBHOOK_ENDPOINTS): an SMS provider calls it server to server and its HMAC signature or shared token is the credential (bearer headers are ignored), so there is no persona to allow or deny; forged, replayed, oversized, unknown-provider and unsigned receipts and the rate limit are tested in SmsReceiptTest |
 
 ## Endpoints whose cases expect no persona to succeed
 
@@ -1428,6 +1445,7 @@ covered, the successful path is not part of the matrix.
 | `POST /api/v1/moderation/cases/{caseId}/lift-suspension` |
 | `POST /api/v1/notifications/{id}/archive` |
 | `POST /api/v1/notifications/{id}/read` |
+| `POST /api/v1/platform/sms/alerts/{id}/acknowledge` |
 | `POST /api/v1/safeguarding/incidents/{incidentId}/assign` |
 | `POST /api/v1/schools/{schoolId}/classes/{classId}/attendance/scans` |
 | `POST /api/v1/schools/{schoolId}/classes/{classId}/contributions` |

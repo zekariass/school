@@ -18,6 +18,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @IntegrationTest
 class OtpSignInTest extends AuthTestSupport {
 
+	@org.springframework.beans.factory.annotation.Autowired
+	org.springframework.data.redis.core.StringRedisTemplate redis;
+
 	@Test
 	void phoneCodeSignsInAndIsAuditedWithoutSecrets() throws Exception {
 		TestUser user = userWithPhone();
@@ -132,6 +135,8 @@ class OtpSignInTest extends AuthTestSupport {
 		TestUser user = userWithPhone();
 		requestOtp(user.phone()).andExpect(status().isAccepted());
 		String first = this.messages.awaitCode(user.phone());
+		// a second request inside the resend cooldown (sms.signin.resend_cooldown_seconds) sends nothing: let the cooldown pass
+		this.redis.delete(this.redis.keys("rl:sms-resend-cooldown:*"));
 		requestOtp(user.phone()).andExpect(status().isAccepted());
 		String second = this.messages.awaitCode(user.phone());
 		if (!first.equals(second)) {
@@ -157,11 +162,23 @@ class OtpSignInTest extends AuthTestSupport {
 	void requestsAreRateLimitedPerClientAddress() throws Exception {
 		String ip = randomIp();
 		for (int i = 0; i < 30; i++) {
+			postJson("/api/v1/auth/otp/request", Map.of("email", "address-limit-" + System.nanoTime() + "-" + i + "@example.org"), from(ip))
+				.andExpect(status().isAccepted());
+		}
+		postJson("/api/v1/auth/otp/request", Map.of("email", "address-limit-last-" + System.nanoTime() + "@example.org"), from(ip))
+			.andExpect(status().isTooManyRequests());
+	}
+
+	/** SMS costs money: a client address has a lower cap for code requests by SMS (sms.signin.per_address_per_hour, 12 by default). */
+	@Test
+	void smsRequestsHaveALowerCapPerClientAddress() throws Exception {
+		String ip = randomIp();
+		for (int i = 0; i < 12; i++) {
 			postJson("/api/v1/auth/otp/request", Map.of("phone", com.nemaz.school.support.Personas.newPhone()), from(ip))
 				.andExpect(status().isAccepted());
 		}
 		postJson("/api/v1/auth/otp/request", Map.of("phone", com.nemaz.school.support.Personas.newPhone()), from(ip))
-			.andExpect(status().isTooManyRequests());
+			.andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.code").value("auth.rate_limited"));
 	}
 
 	@Test

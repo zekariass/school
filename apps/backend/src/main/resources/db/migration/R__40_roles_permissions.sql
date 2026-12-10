@@ -138,6 +138,14 @@ on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
 
+-- sms production delivery: own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('platform.sms.manage', 'sms', 'Configure SMS delivery of sign-in codes: providers (credentials are environment variable names, never values), per-country routing, sender id, limits and budgets; acknowledge alerts; send a test message to one''s own verified number'),
+  ('platform.sms.read', 'sms', 'Read the SMS delivery configuration, alerts and delivery summary (counts per provider, country and status; masked numbers only, never a code or text)')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
 -- t0 tutor requirements (D51): own statement so that other lanes' additions merge cleanly.
 insert into permissions (code, module, description) values
   ('platform.tutor_requirements.manage', 'tutors', 'Set what a country asks of a tutor: whether each verification requirement is mandatory and the order they are listed in (audited; touches no tutor profile or request)')
@@ -413,6 +421,11 @@ insert into declared_role_permissions (role_code, permission_code) values
   ('COUNTRY_ADMIN', 'school.idcards.manage'),
   ('ORGANIZATION_ADMIN', 'school.idcards.manage'),
   ('SCHOOL_ADMIN', 'school.idcards.manage');
+
+-- sms production delivery: platform administrators only (cost and sign-in delivery)
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'platform.sms.manage'),
+  ('PLATFORM_ADMIN', 'platform.sms.read');
 
 -- m27b billing: platform administrators only (money: prices and invoices)
 insert into declared_role_permissions (role_code, permission_code) values
