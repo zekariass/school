@@ -36,11 +36,17 @@ public final class ContactDetection {
 
 	private static final Pattern EMAIL = Pattern.compile("(?U)[\\p{L}\\p{N}._%+-]+@[\\p{L}\\p{N}-]+(?:\\.[\\p{L}\\p{N}-]+)*\\.\\p{L}{2,}");
 
-	/** A scheme, "www.", a host with a generic top-level domain, or any host followed by a path (country domains included). */
-	private static final Pattern LINK = Pattern.compile("(?iU)(?:\\b(?:https?|ftp)://\\S+)|(?:\\bwww\\.\\S+)"
-			+ "|(?:\\b[\\p{L}\\p{N}-]{1,63}(?:\\.[\\p{L}\\p{N}-]{1,63})*\\.(?:com|net|org|info|io|me|app|ly|link|co|biz|xyz|online|site|"
-			+ "page|gl|to|cc|tv|club|shop|store|live|chat|social|group|team)(?:/\\S*)?\\b)"
-			+ "|(?:\\b[\\p{L}\\p{N}-]{1,63}(?:\\.[\\p{L}\\p{N}-]{1,63})*\\.\\p{L}{2,}/\\S+)");
+	/**
+	 * A scheme, "www.", a host with a generic top-level domain, or a host followed by a path whose top-level domain is plausible (a
+	 * generic one, or two lower-case letters: a country's), with a letter in the label before it. "Grade 9.Maths/Physics" is no link.
+	 */
+	private static final String GENERIC_TLD = "com|net|org|info|io|me|app|ly|link|co|biz|xyz|online|site|page|gl|to|cc|tv|club|shop|store|"
+			+ "live|chat|social|group|team|edu|gov";
+
+	private static final Pattern LINK = Pattern.compile("(?:\\b(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://\\S+)|(?:\\b[Ww][Ww][Ww]\\.\\S+)"
+			+ "|(?:\\b[\\p{L}\\p{N}-]{1,63}(?:\\.[\\p{L}\\p{N}-]{1,63})*\\.(?i:" + GENERIC_TLD + ")(?:/\\S*)?\\b)"
+			+ "|(?:\\b[\\p{L}\\p{N}-]*\\p{L}[\\p{L}\\p{N}-]*(?:\\.[\\p{L}\\p{N}-]{1,63})*\\.(?:[a-z]{2}|" + GENERIC_TLD + ")/\\S+)",
+			Pattern.UNICODE_CHARACTER_CLASS);
 
 	/** A run of digits (any script) with Unicode spaces, dashes, dots or brackets between them, and an optional plus. */
 	private static final Pattern PHONE_CANDIDATE = Pattern.compile("(?U)\\+?[\\(\\[]?\\p{Nd}(?:[\\p{Nd}\\p{Z}\\p{Pd}\\s().\\[\\]]){5,}\\p{Nd}");
@@ -50,9 +56,16 @@ public final class ContactDetection {
 	/** A handle ({@code @name}) that is not the end of an e-mail address. */
 	private static final Pattern HANDLE = Pattern.compile("(?U)(?<![\\p{L}\\p{N}._%+-])@[\\p{L}\\p{N}_.]{3,}");
 
-	/** Messenger and social network names (English and Amharic spellings): an invitation to move the conversation elsewhere. */
-	private static final Pattern MESSENGER = Pattern.compile("(?iU)\\b(?:telegram|whats\\s?app|viber|imo|signal|messenger|facebook|fb|instagram|insta|"
-			+ "tiktok|snapchat|wechat|skype|zoom|discord)\\b|ቴሌግራም|ዋትስአፕ|ዋትሳፕ|ቫይበር|ኢሞ|ፌስቡክ|ኢንስታግራም|ቲክቶክ|ሲግናል|ሜሴንጀር");
+	/**
+	 * Messenger and social network names (English and Amharic spellings): an invitation to move the conversation elsewhere. Names that
+	 * are also ordinary words (imo, signal, messenger, zoom, fb, insta) count only with a qualifier ("on signal", "signal app", "zoom
+	 * link", "my insta", ...).
+	 */
+	private static final Pattern MESSENGER = Pattern.compile("(?iU)\\b(?:telegram|whats\\s?app|viber|facebook|instagram|tiktok|snapchat|wechat|"
+			+ "skype|discord)\\b"
+			+ "|\\b(?:on|via|use|using|my|add\\s+me\\s+on)\\s+(?:imo|signal|messenger|zoom|fb|insta)\\b"
+			+ "|\\b(?:imo|signal|messenger|zoom|fb|insta)\\s+(?:app|account|id|link|call|handle|number|me)\\b"
+			+ "|ቴሌግራም|ዋትስአፕ|ዋትሳፕ|ቫይበር|ፌስቡክ|ኢንስታግራም|ቲክቶክ");
 
 	/**
 	 * Words that ask for money or an account outside the platform (English and Amharic: the languages the platform has messages
