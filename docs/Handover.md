@@ -167,7 +167,7 @@ Then switch the student settings on, school by school.
 | Paying online | A signed payment provider, its keys, and a database row per country (`docs/ops/Runbook.md` section 16). There is no screen for that row |
 | Tutor directory | `tutor_directory.enabled` (platform or country). Parents cannot contact a tutor yet: that part is not built |
 | Data requests and deletion | A lawyer's review of the process and the time limits first |
-| Announcements by SMS | A real SMS provider (section 6.3) |
+| Announcements by SMS | A configured SMS provider (section 6.3) |
 
 ### 3.7 Other things with no screen
 
@@ -245,7 +245,7 @@ The details are in `docs/ops/Runbook.md`. This is the short version, in order.
 | A domain name | everything | Two names per environment, for example `app.` and `api.` |
 | Cloudflare account | DNS, TLS, tunnel | Free plan is the starting point |
 | Cloudflare R2 (or other S3 store) | photos and files | One private bucket for files, another for backups, each with its own key |
-| **An SMS provider** | sign-in codes | **Production will not start without it.** Developer work is needed (6.3) |
+| **An SMS provider** | sign-in codes | **Production will not start without a configured one.** No developer work: configuration in the console (6.3) |
 | An email (SMTP) service | email codes and notices | Optional |
 | Expo account | phone builds and push | |
 | Apple Developer account, Google Play account | app stores | Yearly and one-time fees |
@@ -256,17 +256,19 @@ The details are in `docs/ops/Runbook.md`. This is the short version, in order.
 | A designer | logo, illustrations | |
 | Amharic reviewers | the translations | About a thousand or more texts (`docs/i18n/REVIEWING.md`) |
 
-### 6.3 The SMS provider is code, not only a contract
+### 6.3 The SMS provider is configuration, and the platform ships the sender
 
-Only a "console" sender exists. It writes codes into the log. Production refuses it.
+The platform sends sign-in codes (and invitation texts, and announcement SMS once a school switches them on) through its own SMS engine, with `SCHOOL_SMS_PROVIDER=routed`. No provider is hard-coded: a platform administrator chooses and configures them in the console (Platform, SMS delivery), per country. Two adapters are built and tested against a mock server: a generic HTTP gateway that is described entirely by data (URL, headers, body template, how to read the answer) and Africa's Talking. Any provider with an HTTP API that can send a text can be used through the generic one, so choosing a provider needs **no developer work**, only configuration. The old "console" sender (codes in the log) is refused in production.
 
-A developer must:
+What you do (details: Runbook section 18, `docs/ops/sms-provider-adapter.md`):
 
-1. Write a sender for sign-in codes (`system/SmsSender`, chosen in `system/messaging/MessagingConfig`).
-2. Pass its keys through `infra/deploy/docker-compose.yml` and check them in `DeploymentConfigValidator`.
-3. Later, write an announcement adapter (`docs/ops/sms-provider-adapter.md`).
+1. Choose the provider and open the account. Ask for the countries you need; register the **sender id** for each (some countries need days and a form). Create an API key with the least rights and set a spending alert at the provider.
+2. Put the key on the server in `/opt/school/.env` as `SCHOOL_SMS_SECRET_<NAME>`. The console only ever knows the variable's name, never the key.
+3. In the console create the provider, switch the country on, send yourself the test message. Start with small budgets.
+4. The platform protects against **SMS pumping** (fraudsters making the platform text premium numbers): per-number, per-address, per-prefix and per-country limits, a daily and an hourly budget per country, a deny list of premium ranges, and a pause with an alert when a budget is used up or a provider keeps failing. Every number has a safe bound that cannot be loosened, even by an administrator.
+5. Watch the alerts and the delivery counts in the console and in the system health page. Texts and codes are never stored or shown; only counts, masked numbers and error codes.
 
-Until then you can only run a **staging** site with fake data and test phone numbers.
+A first start of a new deployment needs `SCHOOL_SMS_DEFER_CONFIG_CHECK=true` once (Runbook 18.2). Until a provider and the country are configured, nobody can sign in with a code; staging can use the log sender with test numbers.
 
 ### 6.4 Secrets and settings (names only)
 
@@ -285,6 +287,7 @@ Secrets (generate them; never reuse a development value):
 | `DB_PASSWORD`, `REDIS_PASSWORD` (and `REDIS_URL`, which contains it) | database and cache |
 | `SCHOOL_STORAGE_ACCESS_KEY`, `SCHOOL_STORAGE_SECRET_KEY` | file store |
 | `TUNNEL_TOKEN` | Cloudflare tunnel |
+| `SCHOOL_SMS_SECRET_*` (one per SMS provider key, named in the console) | SMS providers |
 | `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | email |
 | `EXPO_ACCESS_TOKEN` | push notifications |
 | `SCHOOL_PAYMENTS_CHAPA_SECRET_KEY`, `SCHOOL_PAYMENTS_CHAPA_WEBHOOK_SECRET` | Chapa |
@@ -348,7 +351,7 @@ On 9 December 2026 the deployment was rehearsed on one Mac. No real server, doma
 **Not proven (could not be tried here):**
 
 - A real server, the Cloudflare tunnel and firewall rules, the object store and its browser rules, pulling images from GitHub, and the GitHub deploy and backup workflows. These have never run.
-- Starting with the `prod` profile. It cannot start until an SMS sender exists (6.3). Only the `staging` profile was run.
+- Starting with the `prod` profile. It starts only when an SMS provider is configured for the default country (6.3, Runbook 18). Only the `staging` profile was run.
 - Real SMS, email, push messages and payments.
 - Memory and speed with real data.
 - The phone apps.
@@ -407,7 +410,7 @@ Weekly: look at the security checks in GitHub Actions and the Dependabot pull re
 
 1. Lawyer: data location, terms, privacy notice, agreements, how long data is kept.
 2. Choose hosting and the domain.
-3. Choose the SMS provider and have the sender written (6.3). Nothing goes live without it.
+3. Choose the SMS provider, open the account and register the sender ids (6.3, Runbook 18). Nothing goes live without it.
 4. Deploy staging. Check uploads, email, push, backups and a restore on the real services.
 5. Test every screen on real phones and in browsers. This has hardly been done.
 6. Native Amharic review.

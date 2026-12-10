@@ -76,7 +76,7 @@ describe("visibleSections", () => {
     expect(groups(Object.values(P))).toEqual([
       ["configuration", ["schools", "organizations", "featureFlags", "settings", "curriculum"]],
       ["safety", ["moderation", "safeguarding", "users", "tutors", "dataGovernance"]],
-      ["operations", ["audit", "support", "health", "releaseGates"]],
+      ["operations", ["audit", "support", "health", "sms", "releaseGates"]],
       ["billing", ["billing"]],
     ]);
   });
@@ -96,8 +96,17 @@ describe("visibleSections", () => {
       "dataGovernance",
       "support",
       "health",
+      "sms",
       "releaseGates",
       "billing",
     ]);
+  });
+
+  it("opens SMS delivery with platform.sms.read or platform.sms.manage only", () => {
+    expect(ids([P.smsRead])).toEqual(["sms"]);
+    expect(ids([P.smsManage])).toEqual(["sms"]);
+    expect(ids([P.healthRead, P.settingsManage, P.auditRead])).not.toContain("sms");
+    expect(P.smsRead).toBe("platform.sms.read");
+    expect(P.smsManage).toBe("platform.sms.manage");
   });
 });

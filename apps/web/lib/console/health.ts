@@ -34,7 +34,7 @@ export function formatDuration(ms: number | null | undefined): string {
 }
 
 /** Everything the screen counts as "needs a look". */
-export function attention(health: HealthOverview): { notReady: string[]; failingJobs: number; failedDeliveries24h: number; incompletePublications: number; failedImports: number } {
+export function attention(health: HealthOverview): { notReady: string[]; failingJobs: number; failedDeliveries24h: number; incompletePublications: number; failedImports: number; openSmsAlerts: number } {
   const notReady = Object.entries(health.readiness)
     .filter(([, state]) => state !== "UP")
     .map(([name]) => name);
@@ -44,10 +44,11 @@ export function attention(health: HealthOverview): { notReady: string[]; failing
     failedDeliveries24h: health.failedDeliveries.reduce((sum, d) => sum + d.last24Hours, 0),
     incompletePublications: health.eventPublications.incomplete,
     failedImports: health.imports.failedLast7Days,
+    openSmsAlerts: health.sms.openAlerts.reduce((sum, a) => sum + a.count, 0),
   };
 }
 
 export function needsAttention(health: HealthOverview): boolean {
   const a = attention(health);
-  return a.notReady.length > 0 || a.failingJobs > 0 || a.failedDeliveries24h > 0 || a.incompletePublications > 0 || a.failedImports > 0;
+  return a.notReady.length > 0 || a.failingJobs > 0 || a.failedDeliveries24h > 0 || a.incompletePublications > 0 || a.failedImports > 0 || a.openSmsAlerts > 0;
 }

@@ -38,6 +38,11 @@ final class MatrixAllowList {
 				+ "provider calls it server to server and its signature is the credential (bearer headers are ignored), so there is no persona "
 				+ "to allow or deny; forged, replayed, stale, oversized and unknown-provider webhooks, the rate limit and a provider outage "
 				+ "are tested in PaymentWebhookTest, leaks in PaymentNoSecretLeakTest");
+		// sms production delivery
+		publicEndpoint("POST /api/v1/sms/receipts/{providerId}", "public by design (SecurityConfig.PUBLIC_WEBHOOK_ENDPOINTS): an SMS provider "
+				+ "calls it server to server and its HMAC signature or shared token is the credential (bearer headers are ignored), so there "
+				+ "is no persona to allow or deny; forged, replayed, oversized, unknown-provider and unsigned receipts and the rate limit are "
+				+ "tested in SmsReceiptTest");
 		publicEndpoint("POST /api/v1/auth/logout-all", "needs a sign-in but acts only on the caller's own sessions and revokes them, which "
 				+ "would invalidate the shared persona tokens for the other cases: tested separately by "
 				+ "AuthorizationMatrixTest#logoutAllNeedsASignInAndEndsOnlyTheCallersSessions and TokenLifecycleTest");

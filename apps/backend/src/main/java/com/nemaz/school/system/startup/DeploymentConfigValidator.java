@@ -525,6 +525,15 @@ public final class DeploymentConfigValidator {
 						+ "(one-time codes are then written to the log)");
 			}
 		}
+		else if (!"routed".equals(sms)) {
+			problem("SCHOOL_SMS_PROVIDER", "must be 'routed' (providers configured in the database) or, in staging only, 'console'");
+		}
+		else {
+			if (bool("school.sms.allow-insecure-urls")) {
+				problem("SCHOOL_SMS_ALLOW_INSECURE_URLS", "must not be set in a deployed environment (provider URLs must be https "
+						+ "on an allowed host)");
+			}
+		}
 		String push = lower(text("school.push.provider"));
 		if (push == null) {
 			problem("SCHOOL_PUSH_PROVIDER", "is not set (expo or log)");

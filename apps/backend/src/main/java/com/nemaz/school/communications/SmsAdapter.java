@@ -36,15 +36,34 @@ public interface SmsAdapter {
 
 	}
 
-	/** {@code accepted}: the provider took the message (not yet delivered); {@code providerRef} identifies it there. */
-	record SmsResult(boolean accepted, String providerRef, String error) {
+	/**
+	 * {@code accepted}: the provider took the message (not yet delivered); {@code providerRef} identifies it there.
+	 * {@code retryable} (production delivery, module {@code sms}): the failure is transient (a timeout, a 5xx, a throttle of the
+	 * provider), so the platform may try again and then the next provider; a plain {@link #failed} is a clear rejection and is
+	 * never retried or handed to another provider. {@code cost} is what the provider reported ("KES 0.8000"), when it does.
+	 */
+	record SmsResult(boolean accepted, String providerRef, String error, boolean retryable, String cost) {
 
-		public static SmsResult accepted(String providerRef) {
-			return new SmsResult(true, providerRef, null);
+		public SmsResult(boolean accepted, String providerRef, String error) {
+			this(accepted, providerRef, error, false, null);
 		}
 
+		public static SmsResult accepted(String providerRef) {
+			return new SmsResult(true, providerRef, null, false, null);
+		}
+
+		public static SmsResult accepted(String providerRef, String cost) {
+			return new SmsResult(true, providerRef, null, false, cost);
+		}
+
+		/** A clear rejection: not retried, no fallback. */
 		public static SmsResult failed(String error) {
-			return new SmsResult(false, null, error);
+			return new SmsResult(false, null, error, false, null);
+		}
+
+		/** A transient failure: the platform may retry, then fall back to the next provider. */
+		public static SmsResult transientFailure(String error) {
+			return new SmsResult(false, null, error, true, null);
 		}
 
 	}

@@ -9404,6 +9404,353 @@
         "tags" : [ "platform-configuration" ]
       }
     },
+    "/api/v1/platform/sms/alerts" : {
+      "get" : {
+        "operationId" : "listSmsAlerts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "openOnly",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : true
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SmsAlertView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Open SMS alerts (or all of the last ones). platform.sms.read",
+        "tags" : [ "platform-sms" ]
+      }
+    },
+    "/api/v1/platform/sms/alerts/{id}/acknowledge" : {
+      "post" : {
+        "operationId" : "acknowledgeSmsAlert",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Acknowledges an alert. platform.sms.manage; audited",
+        "tags" : [ "platform-sms" ]
+      }
+    },
+    "/api/v1/platform/sms/countries/{code}" : {
+      "put" : {
+        "operationId" : "putSmsCountry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveSmsCountryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SmsCountryView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Sets whether sign-in codes are sent to a country, its providers in order, its sender id and its own limits (budgets, rates). Refused when a listed provider is not ready or a limit is weaker than its safe bound. platform.sms.manage; audited",
+        "tags" : [ "platform-sms" ]
+      }
+    },
+    "/api/v1/platform/sms/deny-prefixes" : {
+      "put" : {
+        "operationId" : "putSmsDenyPrefixes",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveSmsDenyPrefixesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Replaces the deny list of number prefixes that never get an SMS. The baseline (premium, shared-cost and satellite ranges) must stay in it. platform.sms.manage; audited",
+        "tags" : [ "platform-sms" ]
+      }
+    },
+    "/api/v1/platform/sms/limits" : {
+      "put" : {
+        "operationId" : "putSmsLimits",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveSmsLimitsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SmsLimitView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Sets platform-wide limits (caps per phone and address, resend cooldown, budgets, breaker). A value weaker than its safe bound is refused. platform.sms.manage; audited",
+        "tags" : [ "platform-sms" ]
+      }
+    },
+    "/api/v1/platform/sms/overview" : {
+      "get" : {
+        "operationId" : "getSmsOverview",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SmsOverview"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Providers (credential names only, with the names that are not set in this environment), the enabled countries with their routing, readiness and limits, the platform limits with their safe bounds and the deny list. platform.sms.read",
+        "tags" : [ "platform-sms" ]
+      }
+    },
+    "/api/v1/platform/sms/providers/{id}" : {
+      "put" : {
+        "operationId" : "putSmsProvider",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveSmsProviderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SmsProviderView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Creates or replaces a provider (HTTP_GATEWAY or AFRICASTALKING). The configuration holds names of environment variables (SCHOOL_SMS_SECRET_...) for every credential, never a value. platform.sms.manage; audited",
+        "tags" : [ "platform-sms" ]
+      }
+    },
+    "/api/v1/platform/sms/summary" : {
+      "get" : {
+        "operationId" : "getSmsSummary",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "hours",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 24
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SmsSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Counts of delivery attempts and receipts per provider, country and status over the last hours (1 to 168), the most common error codes and the open alerts. Counts and codes only: no number, no code, no text. platform.sms.read",
+        "tags" : [ "platform-sms" ]
+      }
+    },
+    "/api/v1/platform/sms/test-send" : {
+      "post" : {
+        "operationId" : "sendSmsTest",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SmsTestSendResult"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Error (RFC 9457 problem details)"
+          }
+        },
+        "summary" : "Sends a fixed test message to the caller's own verified phone through the full delivery path (limits, budgets, providers). Three per hour. The answer is the outcome and a code, never the text. platform.sms.manage; audited",
+        "tags" : [ "platform-sms" ]
+      }
+    },
     "/api/v1/platform/support/sessions" : {
       "get" : {
         "operationId" : "listSupportSessions",
@@ -67473,9 +67820,12 @@
           },
           "readiness" : {
             "$ref" : "#/components/schemas/PlatformReadiness"
+          },
+          "sms" : {
+            "$ref" : "#/components/schemas/PlatformSmsDelivery"
           }
         },
-        "required" : [ "eventPublications", "failedDeliveries", "generatedAt", "imports", "jobs", "readiness" ]
+        "required" : [ "eventPublications", "failedDeliveries", "generatedAt", "imports", "jobs", "readiness", "sms" ]
       },
       "PlatformImportFailures" : {
         "type" : "object",
@@ -67628,6 +67978,62 @@
           }
         },
         "required" : [ "database", "objectStorage", "redis" ]
+      },
+      "PlatformSmsDelivery" : {
+        "type" : "object",
+        "description" : "SMS delivery of the last 24 hours as counts per provider, country and status, and the open alerts by kind: no number, no code, no text",
+        "properties" : {
+          "last24Hours" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlatformSmsStatusCount"
+            }
+          },
+          "openAlerts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlatformSmsOpenAlerts"
+            }
+          }
+        },
+        "required" : [ "last24Hours", "openAlerts" ]
+      },
+      "PlatformSmsOpenAlerts" : {
+        "type" : "object",
+        "description" : "Open alerts of one kind (a budget used up, a provider circuit opened, no provider, a limiter outage, no ready country)",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "lastSeenAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "count", "kind", "lastSeenAt" ]
+      },
+      "PlatformSmsStatusCount" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "providerId" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "count", "countryCode", "providerId", "status" ]
       },
       "PlatformUserSearchRequest" : {
         "type" : "object",
@@ -72383,6 +72789,98 @@
         },
         "required" : [ "columnMapping" ]
       },
+      "SaveSmsCountryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "limits" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "description" : "Limit key to value; null removes the country's own value"
+          },
+          "providerIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 5,
+            "minItems" : 0
+          },
+          "senderId" : {
+            "type" : "string",
+            "maxLength" : 15,
+            "minLength" : 0
+          },
+          "signinEnabled" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "providerIds", "signinEnabled" ]
+      },
+      "SaveSmsDenyPrefixesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "prefixes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "prefixes" ]
+      },
+      "SaveSmsLimitsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "values" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        },
+        "required" : [ "values" ]
+      },
+      "SaveSmsProviderRequest" : {
+        "type" : "object",
+        "properties" : {
+          "config" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          },
+          "displayName" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 1
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "HTTP_GATEWAY", "AFRICASTALKING" ]
+          },
+          "webhookHeader" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          },
+          "webhookMode" : {
+            "type" : "string",
+            "enum" : [ "NONE", "HMAC_SHA256", "TOKEN_HEADER" ]
+          },
+          "webhookSecretRef" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "config", "displayName", "enabled", "kind" ]
+      },
       "ScannedPerson" : {
         "type" : "object",
         "description" : "Whom a card belongs to, as far as a scanner may know: first name and avatar, nothing else. personId only when the person is on the class roll for the date",
@@ -73421,6 +73919,298 @@
           }
         },
         "required" : [ "reason", "studentId" ]
+      },
+      "SmsAlertView" : {
+        "type" : "object",
+        "properties" : {
+          "acknowledgedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "firstSeenAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "lastSeenAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "occurrences" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "providerId" : {
+            "type" : "string"
+          },
+          "windowStart" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "firstSeenAt", "id", "kind", "lastSeenAt", "occurrences" ]
+      },
+      "SmsCountryView" : {
+        "type" : "object",
+        "properties" : {
+          "countryCode" : {
+            "type" : "string"
+          },
+          "countryEnabled" : {
+            "type" : "boolean"
+          },
+          "limits" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SmsLimitView"
+            }
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "problems" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "providerIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "ready" : {
+            "type" : "boolean",
+            "description" : "Sign-in enabled and every provider ready"
+          },
+          "senderId" : {
+            "type" : "string"
+          },
+          "signinEnabled" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "countryCode", "countryEnabled", "limits", "name", "problems", "providerIds", "ready", "signinEnabled" ]
+      },
+      "SmsErrorCount" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "errorCode" : {
+            "type" : "string"
+          },
+          "providerId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "count", "countryCode", "errorCode", "providerId" ]
+      },
+      "SmsLimitView" : {
+        "type" : "object",
+        "properties" : {
+          "defaultValue" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "max" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "min" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "perCountry" : {
+            "type" : "boolean"
+          },
+          "value" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "defaultValue", "key", "max", "min", "perCountry", "value" ]
+      },
+      "SmsOverview" : {
+        "type" : "object",
+        "properties" : {
+          "baselineDenyPrefixes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "countries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SmsCountryView"
+            }
+          },
+          "denyPrefixes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "limits" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SmsLimitView"
+            }
+          },
+          "providers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SmsProviderView"
+            }
+          }
+        },
+        "required" : [ "baselineDenyPrefixes", "countries", "denyPrefixes", "limits", "providers" ]
+      },
+      "SmsProviderView" : {
+        "type" : "object",
+        "properties" : {
+          "config" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "HTTP_GATEWAY", "AFRICASTALKING" ]
+          },
+          "missingSecrets" : {
+            "type" : "array",
+            "description" : "Names of the credentials the provider needs that are not set in this environment",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "problems" : {
+            "type" : "array",
+            "description" : "Problems with the configuration (stable codes)",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "ready" : {
+            "type" : "boolean",
+            "description" : "Enabled, valid and every credential set"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "webhookHeader" : {
+            "type" : "string"
+          },
+          "webhookMode" : {
+            "type" : "string",
+            "enum" : [ "NONE", "HMAC_SHA256", "TOKEN_HEADER" ]
+          },
+          "webhookSecretRef" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "config", "displayName", "enabled", "id", "kind", "missingSecrets", "problems", "ready", "updatedAt", "webhookMode" ]
+      },
+      "SmsStatusCount" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "countryCode" : {
+            "type" : "string"
+          },
+          "eventType" : {
+            "type" : "string"
+          },
+          "providerId" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "count", "countryCode", "eventType", "providerId", "status" ]
+      },
+      "SmsSummary" : {
+        "type" : "object",
+        "properties" : {
+          "counts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SmsStatusCount"
+            }
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SmsErrorCount"
+            }
+          },
+          "hours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "openAlerts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SmsAlertView"
+            }
+          },
+          "since" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "counts", "errors", "hours", "openAlerts", "since" ]
+      },
+      "SmsTestSendResult" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "maskedNumber" : {
+            "type" : "string"
+          },
+          "providerId" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SENT", "REFUSED", "FAILED" ]
+          }
+        },
+        "required" : [ "maskedNumber", "status" ]
       },
       "StaffConsentRequest" : {
         "type" : "object",

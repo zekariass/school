@@ -3199,6 +3199,27 @@ class AuthorizationMatrixTest {
 		cases.add(new M13Case("PUT incident legal hold", HttpMethod.PUT, (f) -> m13IncidentUrl(f, "/legal-hold"), (f) -> Map.of("held", true), m13(200, M13_LEADS), 404));
 		cases.add(new M13Case("PUT platform incident legal hold", HttpMethod.PUT, (f) -> "/api/v1/platform/safeguarding/incidents/" + m13Incident(f) + "/legal-hold",
 				(f) -> Map.of("held", true), m13(200, "PLATFORM_ADMIN", "PLATFORM_MODERATOR", "PLATFORM_LEAD"), 403));
+		// --- sms production delivery: configuration, limits, alerts, the summary and the test message are for platform administrators
+		// (platform.sms.read / platform.sms.manage, PLATFORM scope only: a country, organization or school administrator gets 403)
+		String sms = "/api/v1/platform/sms";
+		cases.add(new M13Case("GET the SMS delivery overview", HttpMethod.GET, (f) -> sms + "/overview", null, m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("GET the SMS delivery summary", HttpMethod.GET, (f) -> sms + "/summary?hours=24", null,
+				m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("GET the SMS alerts", HttpMethod.GET, (f) -> sms + "/alerts", null, m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("PUT an SMS provider", HttpMethod.PUT, (f) -> sms + "/providers/matrix-provider",
+				(f) -> Map.of("kind", "AFRICASTALKING", "displayName", "Matrix provider", "enabled", false, "config",
+						Map.of("username", "school", "apiKeySecretRef", "SCHOOL_SMS_SECRET_MATRIX")),
+				m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("PUT an SMS country", HttpMethod.PUT, (f) -> sms + "/countries/KE",
+				(f) -> Map.of("signinEnabled", false, "providerIds", List.of()), m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("PUT the SMS limits", HttpMethod.PUT, (f) -> sms + "/limits",
+				(f) -> Map.of("values", Map.of("sms.signin.codes_per_phone_per_hour", 5)), m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("PUT the SMS deny list", HttpMethod.PUT, (f) -> sms + "/deny-prefixes",
+				(f) -> Map.of("prefixes", com.nemaz.school.sms.application.SmsLimitKeys.BASELINE_DENY_PREFIXES), m13(200, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("POST acknowledge an unknown SMS alert", HttpMethod.POST,
+				(f) -> sms + "/alerts/00000000-0000-7000-8000-000000000001/acknowledge", null, m13(404, "PLATFORM_ADMIN"), 403));
+		cases.add(new M13Case("POST an SMS test message to one's own number", HttpMethod.POST, (f) -> sms + "/test-send", null,
+				m13(200, "PLATFORM_ADMIN"), 403));
 		cases.addAll(tutorCases());
 		return cases;
 	}

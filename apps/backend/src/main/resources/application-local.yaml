@@ -66,7 +66,8 @@ school:
         host: localhost
         port: ${SCHOOL_MEDIA_SCANNER_CLAMAV_PORT:3350}
   sms:
-    provider: console             # one-time codes are printed in the backend log
+    provider: ${SCHOOL_SMS_PROVIDER:console}   # console: one-time codes are printed in the backend log; routed: the database configuration
+    allow-insecure-urls: true     # a provider may be a mock server on this machine
   guardians:
     invite-base-url: ${SCHOOL_GUARDIANS_INVITE_BASE_URL:http://localhost:3100}
   push:

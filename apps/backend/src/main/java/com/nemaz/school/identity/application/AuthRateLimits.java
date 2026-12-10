@@ -5,6 +5,8 @@ import java.time.Duration;
 import com.nemaz.school.common.web.ClientRequests;
 import com.nemaz.school.system.RateLimiter;
 import com.nemaz.school.system.RateLimiter.FailureMode;
+import com.nemaz.school.tenancy.SettingScope;
+import com.nemaz.school.tenancy.SettingsService;
 
 import org.springframework.stereotype.Component;
 
@@ -21,10 +23,48 @@ public class AuthRateLimits {
 
 	static final String CODE = "auth.rate_limited";
 
+	/** The settings of the sms module that bear on a sign-in request (the module's SmsLimitKeys carries the same keys and bounds). */
+	static final String SMS_PER_ADDRESS_KEY = "sms.signin.per_address_per_hour";
+
+	static final String SMS_COOLDOWN_KEY = "sms.signin.resend_cooldown_seconds";
+
 	private final RateLimiter limiter;
 
-	AuthRateLimits(RateLimiter limiter) {
+	private final SettingsService settings;
+
+	AuthRateLimits(RateLimiter limiter, SettingsService settings) {
 		this.limiter = limiter;
+		this.settings = settings;
+	}
+
+	/**
+	 * The limits that only an SMS code request has, before any account is looked up (so they cannot tell whether a number has
+	 * one): a cap of requests per client address and hour (429 over it, like the other address limits), and a cooldown per phone
+	 * number. Returns false while the number is in its cooldown: the caller answers exactly as usual and sends nothing (the
+	 * earlier code stays valid), so the answer does not depend on it. Fails closed (503) when Redis is unavailable.
+	 */
+	boolean smsRequest(String destination, String address) {
+		String ip = ClientRequests.addressBucket(address);
+		int perAddress = bounded(SMS_PER_ADDRESS_KEY, 12, 1, 30);
+		if (ip != null) {
+			this.limiter.consume("sms-request-ip", ip, perAddress, Duration.ofHours(1), CODE, FailureMode.CLOSED);
+		}
+		int cooldown = bounded(SMS_COOLDOWN_KEY, 30, 20, 600);
+		try {
+			this.limiter.consume("sms-resend-cooldown", destination, 1, Duration.ofSeconds(cooldown), CODE, FailureMode.CLOSED);
+			return true;
+		}
+		catch (com.nemaz.school.common.error.ApiException ex) {
+			if (ex.status() == org.springframework.http.HttpStatus.TOO_MANY_REQUESTS) {
+				return false;
+			}
+			throw ex;
+		}
+	}
+
+	private int bounded(String key, int fallback, int min, int max) {
+		int value = this.settings.getInt(key, SettingScope.platform()).orElse(fallback);
+		return Math.min(max, Math.max(min, value));
 	}
 
 	/** 5 per destination per hour; 30 per client address per hour. */

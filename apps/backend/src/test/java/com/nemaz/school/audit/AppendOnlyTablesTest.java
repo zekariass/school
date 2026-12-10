@@ -157,6 +157,38 @@ class AppendOnlyTablesTest {
 		}
 	}
 
+	/** sms production delivery: the delivery ledger and its receipts are never edited; only the retention hatch deletes. */
+	@Test
+	void smsDeliveryAttemptsRefuseEditsAndOnlyTheRetentionHatchDeletes() {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into sms_delivery_attempts (id, event_type, country_code, provider_id, purpose, phone_masked, number_prefix, status, error_code)
+				values (?, 'SEND', 'ET', 'ledger-test', 'SIGN_IN_CODE', '+2519****567', '+251911', 'REJECTED', 'invalid_number')""", id);
+		UUID receipt = Ids.newId();
+		this.jdbc.update("""
+				insert into sms_delivery_attempts (id, event_type, attempt_id, country_code, provider_id, purpose, status)
+				values (?, 'RECEIPT', ?, 'ET', 'ledger-test', 'SIGN_IN_CODE', 'DELIVERED')""", receipt, id);
+		try {
+			assertRefused("sms_delivery_attempts", "update sms_delivery_attempts set status = 'ACCEPTED' where id = ?", id);
+			assertRefused("sms_delivery_attempts", "update sms_delivery_attempts set error_code = null where id = ?", receipt);
+			assertRefused("sms_delivery_attempts", "delete from sms_delivery_attempts where id = ?", id);
+			// a receipt is applied once
+			assertThatThrownBy(() -> this.jdbc.update("""
+					insert into sms_delivery_attempts (event_type, attempt_id, status) values ('RECEIPT', ?, 'DELIVERED')""", id))
+				.hasMessageContaining("ux_sms_attempts_receipt");
+			// the hatch deletes, never updates
+			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
+				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
+				this.jdbc.update("update sms_delivery_attempts set status = 'ACCEPTED' where id = ?", id);
+			})).hasMessageContaining("sms_delivery_attempts is append-only");
+			assertThat(this.jdbc.queryForObject("select status from sms_delivery_attempts where id = ?", String.class, id))
+				.isEqualTo("REJECTED");
+		}
+		finally {
+			assertThat(purge("delete from sms_delivery_attempts where id in (?, ?)", id, receipt)).isEqualTo(2);
+		}
+	}
+
 	@Test
 	void pointTransactionsRefuseUpdateDeleteAndTruncate() {
 		UUID schoolId = this.personas.newSchool("Ledger school");
@@ -222,10 +254,11 @@ class AppendOnlyTablesTest {
 		// t1 marklists (M40): the grading retention, which purges the ledger of amendments to published results
 		// t2 lesson planning (M39): the lesson-plan retention, which is also the erasure of a data-subject request (the append-only
 		// submissions and decisions are refused/inserted/purged in lessonplans.LessonPlanDatabaseTest)
+		// sms production delivery: the SMS ledger retention (the ledger is refused/inserted/purged in smsDeliveryAttemptsRefuseEditsAndOnlyTheRetentionJobDeletes)
 		// t1 report cards (M41): the report cards retention, which is also the erasure of a data-subject request (issued documents are
 		// refused/inserted/purged in reportcards.ReportCardApiTest and ReportCardGovernanceTest)
 		assertThat(users).containsExactly("GradingRetention.java", "LessonPlanRetention.java", "ModerationRetention.java",
-				"PortfolioRetention.java", "ReportCardsRetention.java", "SafeguardingRetention.java");
+				"PortfolioRetention.java", "ReportCardsRetention.java", "SafeguardingRetention.java", "SmsRetention.java");
 	}
 
 	/**

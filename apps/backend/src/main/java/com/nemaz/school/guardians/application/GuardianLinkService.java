@@ -560,7 +560,8 @@ public class GuardianLinkService {
 		AfterCommit.run(() -> this.executor.execute(() -> {
 			try {
 				if (phone != null) {
-					this.sms.send(phone, this.messages.getMessage("guardian.welcome.sms", new Object[] { school.name() }, locale));
+					this.sms.send(phone, this.messages.getMessage("guardian.welcome.sms", new Object[] { school.name() }, locale),
+						SmsSender.Purpose.INVITATION);
 				}
 				else if (mail != null) {
 					this.email.send(mail,

@@ -457,7 +457,8 @@ public class StaffService {
 	private void welcome(String phone, String mail, String schoolName, Locale locale) {
 		try {
 			if (phone != null) {
-				this.sms.send(phone, this.messages.getMessage("staff.welcome.sms", new Object[] { schoolName }, locale));
+				this.sms.send(phone, this.messages.getMessage("staff.welcome.sms", new Object[] { schoolName }, locale),
+						SmsSender.Purpose.INVITATION);
 			}
 			else if (mail != null) {
 				this.email.send(mail, this.messages.getMessage("staff.welcome.email.subject", new Object[] { schoolName }, locale),

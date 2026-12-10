@@ -130,6 +130,10 @@ public class InvitationSignInService {
 		String ip = ClientRequests.ip();
 		this.limits.inviteOtpRequest(destination.value(), ip);
 		InvitationTarget target = find(key);
+		if (destination.channel() == Channel.SMS && !this.limits.smsRequest(destination.value(), ip)) {
+			// within the resend cooldown of this number: the same answer, no new code (the earlier one stays valid)
+			return;
+		}
 		Locale requestLocale = LocaleContextHolder.getLocale();
 		this.tx.executeWithoutResult((status) -> {
 			Instant now = this.clock.instant();
@@ -298,7 +302,8 @@ public class InvitationSignInService {
 		try {
 			if (destination.channel() == Channel.SMS) {
 				this.sms.send(destination.value(),
-						this.messages.getMessage("auth.invite_otp.sms", new Object[] { code, minutes }, locale));
+						this.messages.getMessage("auth.invite_otp.sms", new Object[] { code, minutes }, locale),
+						SmsSender.Purpose.SIGN_IN_CODE);
 			}
 			else {
 				this.email.send(destination.value(),

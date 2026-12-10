@@ -53,7 +53,19 @@ public class PlatformHealthService {
 	@Schema(name = "PlatformHealthOverview", description = "Statuses and counts only: no personal data, no ids, no hosts")
 	public record HealthOverview(@NotNull Instant generatedAt, @NotNull Readiness readiness, @NotNull List<JobStatus> jobs,
 			@NotNull EventPublications eventPublications, @NotNull List<DeliveryFailures> failedDeliveries,
-			@NotNull ImportFailures imports) {
+			@NotNull ImportFailures imports, @NotNull SmsDelivery sms) {
+	}
+
+	@Schema(name = "PlatformSmsDelivery", description = "SMS delivery of the last 24 hours as counts per provider, country and status, and the open alerts by kind: no number, no code, no text")
+	public record SmsDelivery(@NotNull List<SmsStatusCount> last24Hours, @NotNull List<SmsOpenAlerts> openAlerts) {
+	}
+
+	@Schema(name = "PlatformSmsStatusCount")
+	public record SmsStatusCount(@NotNull String providerId, @NotNull String countryCode, @NotNull String status, @NotNull long count) {
+	}
+
+	@Schema(name = "PlatformSmsOpenAlerts", description = "Open alerts of one kind (a budget used up, a provider circuit opened, no provider, a limiter outage, no ready country)")
+	public record SmsOpenAlerts(@NotNull String kind, @NotNull long count, @NotNull Instant lastSeenAt) {
 	}
 
 	@Schema(name = "PlatformReadiness")
@@ -114,7 +126,24 @@ public class PlatformHealthService {
 			.param("week", Timestamp.from(now.minus(Duration.ofDays(7))))
 			.query(Long.class)
 			.single();
-		return new HealthOverview(now, readiness, jobs, events, deliveries, new ImportFailures(failedImports));
+		return new HealthOverview(now, readiness, jobs, events, deliveries, new ImportFailures(failedImports), sms(now));
+	}
+
+	/** Counts only, read from the SMS ledger and alerts (module sms) with explicit columns: nothing that identifies a person. */
+	private SmsDelivery sms(Instant now) {
+		List<SmsStatusCount> counts = this.jdbc.sql("""
+				select coalesce(provider_id, '') as provider_id, coalesce(country_code, '') as country_code, status, count(*) as n
+				from sms_delivery_attempts where occurred_at >= :since
+				group by 1, 2, 3 order by 1, 2, 3""")
+			.param("since", Timestamp.from(now.minus(Duration.ofHours(24))))
+			.query((rs, i) -> new SmsStatusCount(rs.getString(1), rs.getString(2), rs.getString(3), rs.getLong(4)))
+			.list();
+		List<SmsOpenAlerts> alerts = this.jdbc.sql("""
+				select kind, count(*) as n, max(last_seen_at) as last_seen from sms_alerts
+				where acknowledged_at is null group by kind order by kind""")
+			.query((rs, i) -> new SmsOpenAlerts(rs.getString(1), rs.getLong(2), rs.getTimestamp(3).toInstant()))
+			.list();
+		return new SmsDelivery(counts, alerts);
 	}
 
 	private boolean databaseUp() {

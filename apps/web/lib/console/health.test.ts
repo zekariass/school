@@ -14,6 +14,7 @@ const health = (over: Partial<HealthOverview> = {}): HealthOverview => ({
     { channel: "EMAIL", last24Hours: 0, last7Days: 0 },
   ],
   imports: { failedLast7Days: 0 },
+  sms: { last24Hours: [], openAlerts: [] },
   ...over,
 });
 
@@ -58,6 +59,9 @@ describe("attention", () => {
     expect(needsAttention(health({ jobs: [job({ lastOutcome: "FAILURE" })] }))).toBe(true);
     expect(needsAttention(health({ eventPublications: { incomplete: 2, oldestIncompleteAt: "2026-12-01T09:00:00Z" } }))).toBe(true);
     expect(needsAttention(health({ imports: { failedLast7Days: 1 } }))).toBe(true);
+    const alerted = health({ sms: { last24Hours: [], openAlerts: [{ kind: "BUDGET_DAILY", count: 2, lastSeenAt: "2026-12-10T06:00:00Z" }] } });
+    expect(attention(alerted).openSmsAlerts).toBe(2);
+    expect(needsAttention(alerted)).toBe(true);
     const failed = health({ failedDeliveries: [{ channel: "SMS", last24Hours: 2, last7Days: 5 }] });
     expect(attention(failed).failedDeliveries24h).toBe(2);
     expect(needsAttention(failed)).toBe(true);

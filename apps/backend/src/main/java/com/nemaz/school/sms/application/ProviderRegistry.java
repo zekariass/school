@@ -1,0 +1,121 @@
+package com.nemaz.school.sms.application;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
+import com.nemaz.school.communications.SmsAdapter;
+import com.nemaz.school.sms.domain.SmsProviderConfig;
+import com.nemaz.school.sms.infrastructure.AfricasTalkingSmsAdapter;
+import com.nemaz.school.sms.infrastructure.GatewaySmsAdapter;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+import org.springframework.stereotype.Component;
+
+/**
+ * The providers an administrator configured, as ready adapters. Rows are read again after a few seconds (so a change made on
+ * another instance applies everywhere) and at once on this instance when the console saves one. Adapters are the
+ * {@link SmsAdapter} implementations of the module, built from a row; nothing is a bean per provider.
+ */
+@Component
+public class ProviderRegistry {
+
+	private static final Duration TTL = Duration.ofSeconds(10);
+
+	private record Entry(Instant loadedAt, Instant updatedAt, SmsProviderConfig config, SmsAdapter adapter) {
+	}
+
+	private final SmsConfigStore store;
+
+	private final SmsSecrets secrets;
+
+	private final OutboundUrlPolicy urls;
+
+	private final JsonMapper json;
+
+	private final Clock clock;
+
+	private final Map<String, Entry> cache = new ConcurrentHashMap<>();
+
+	ProviderRegistry(SmsConfigStore store, SmsSecrets secrets, OutboundUrlPolicy urls, JsonMapper json, Clock clock) {
+		this.store = store;
+		this.secrets = secrets;
+		this.urls = urls;
+		this.json = json;
+		this.clock = clock;
+	}
+
+	/** The provider's row (cached for a few seconds), empty when it does not exist. */
+	public Optional<SmsProviderConfig> config(String id) {
+		return entry(id).map(Entry::config);
+	}
+
+	/** The adapter of an ENABLED provider, empty when it does not exist or is switched off. */
+	public Optional<SmsAdapter> adapter(String id) {
+		return entry(id).filter((e) -> e.config().enabled()).map(Entry::adapter);
+	}
+
+	/** Forgets what was loaded (after the console saved a provider). */
+	public void evict() {
+		this.cache.clear();
+	}
+
+	private Optional<Entry> entry(String id) {
+		Entry cached = this.cache.get(id);
+		Instant now = this.clock.instant();
+		if (cached != null && Duration.between(cached.loadedAt(), now).compareTo(TTL) < 0) {
+			return Optional.of(cached);
+		}
+		Optional<SmsProviderConfig> row = this.store.provider(id);
+		if (row.isEmpty()) {
+			this.cache.remove(id);
+			return Optional.empty();
+		}
+		SmsProviderConfig config = row.get();
+		if (cached != null && cached.updatedAt().equals(config.updatedAt())) {
+			Entry refreshed = new Entry(now, cached.updatedAt(), config, cached.adapter());
+			this.cache.put(id, refreshed);
+			return Optional.of(refreshed);
+		}
+		Entry fresh = new Entry(now, config.updatedAt(), config, build(config));
+		this.cache.put(id, fresh);
+		return Optional.of(fresh);
+	}
+
+	private SmsAdapter build(SmsProviderConfig config) {
+		return switch (config.kind()) {
+			case HTTP_GATEWAY -> new GatewaySmsAdapter(config.id(), config.config(), this.secrets, this.urls, this.json);
+			case AFRICASTALKING -> new AfricasTalkingSmsAdapter(config.id(), config.config(), this.secrets, this.urls, this.json);
+		};
+	}
+
+	/** Everything wrong with a provider's configuration, as short stable codes (empty: usable). Never echoes a value. */
+	public List<String> validate(SmsProviderConfig.Kind kind, JsonNode config) {
+		return switch (kind) {
+			case HTTP_GATEWAY -> GatewaySmsAdapter.validate(config, this.urls);
+			case AFRICASTALKING -> AfricasTalkingSmsAdapter.validate(config, this.urls);
+		};
+	}
+
+	/** The secret references a provider's configuration and webhook name. */
+	public List<String> secretNames(SmsProviderConfig provider) {
+		List<String> names = new ArrayList<>((provider.kind() == SmsProviderConfig.Kind.HTTP_GATEWAY)
+				? GatewaySmsAdapter.secretNames(provider.config()) : AfricasTalkingSmsAdapter.secretNames(provider.config()));
+		if (provider.webhookSecretRef() != null) {
+			names.add(provider.webhookSecretRef());
+		}
+		return names;
+	}
+
+	/** The secret references of the provider that are not set in this environment (names only, never values). */
+	public List<String> missingSecrets(SmsProviderConfig provider) {
+		return secretNames(provider).stream().filter((n) -> this.secrets.resolve(n).isEmpty()).distinct().toList();
+	}
+
+}

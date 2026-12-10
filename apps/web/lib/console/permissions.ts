@@ -27,6 +27,9 @@ export const P = {
   curriculumManage: "platform.curriculum.manage",
   // M27 (T4): the plans, prices and invoices of the platform's own billing (the tutor listing), held at PLATFORM scope.
   billingManage: "platform.billing.manage",
+  // SMS delivery of sign-in codes: providers, per-country routing, limits and budgets, alerts, the delivery summary; held at PLATFORM scope.
+  smsRead: "platform.sms.read",
+  smsManage: "platform.sms.manage",
 } as const;
 
 export type SectionId =
@@ -44,7 +47,8 @@ export type SectionId =
   | "support"
   | "health"
   | "releaseGates"
-  | "billing";
+  | "billing"
+  | "sms";
 
 /** The navigation groups, in the order they are shown. A group without a visible section is not shown. */
 export const NAV_GROUPS = ["configuration", "safety", "operations", "billing"] as const;
@@ -80,6 +84,8 @@ export const SECTIONS: readonly Section[] = [
   // The support view (agents and administrators) and, with `audit.read`, the oversight list of every support view.
   { id: "support", group: "operations", href: "/platform/support", anyOf: [P.supportView, P.auditRead] },
   { id: "health", group: "operations", href: "/platform/health", anyOf: [P.healthRead] },
+  // How sign-in codes reach people: providers per country, limits and budgets, alerts, the delivery summary (platform administrators).
+  { id: "sms", group: "operations", href: "/platform/sms", anyOf: [P.smsRead, P.smsManage] },
   // The weekly release-gate figures (spec section 133): school-level aggregates, no personal data.
   { id: "releaseGates", group: "operations", href: "/platform/release-gates", anyOf: [P.analyticsRead] },
   // The tutor listing's plan, its prices per country, its numeric settings and the platform's invoices (platform administrators).
