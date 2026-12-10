@@ -59,13 +59,15 @@ export interface EnqueueInput {
   replyToMessageId?: string | undefined;
 }
 
-export type SendOutcome =
-  | { kind: 'sent'; result: SendResult }
+export type FailedOutcome =
   | { kind: 'retry'; retryAfterMs?: number | undefined; problem?: SendProblem | undefined }
   | { kind: 'final'; problem: SendProblem };
 
-export interface OutboxTransport {
-  send(entry: OutboxEntry): Promise<SendOutcome>;
+/** What a send came to. `R` is what the API answers for an accepted message (the school messaging and the tutor inquiries differ). */
+export type SendOutcome<R = SendResult> = { kind: 'sent'; result: R } | FailedOutcome;
+
+export interface OutboxTransport<R = SendResult> {
+  send(entry: OutboxEntry): Promise<SendOutcome<R>>;
 }
 
 export interface OutboxScheduler {
@@ -73,13 +75,13 @@ export interface OutboxScheduler {
   clear(handle: unknown): void;
 }
 
-export interface OutboxOptions {
-  transport: OutboxTransport;
+export interface OutboxOptions<R = SendResult> {
+  transport: OutboxTransport<R>;
   now: () => number;
   scheduler: OutboxScheduler;
   random?: () => number;
   /** Called once per message the API accepted (201 or 200), with its answer; the entry is already removed. */
-  onSent?: (entry: OutboxEntry, result: SendResult) => void;
+  onSent?: (entry: OutboxEntry, result: R) => void;
   maxAutoRetryMs?: number;
 }
 
@@ -100,7 +102,7 @@ export function retryDelayMs(attempts: number, retryAfterMs: number | undefined,
  * Sorts a failed HTTP call into an outcome. `status` is undefined when there was no answer at all (offline, timeout).
  * A 2xx is handled by the caller (it has the body).
  */
-export function classifyFailure(failure: { status?: number | undefined; retryAfterSeconds?: number | undefined; problem?: SendProblem | undefined }): SendOutcome {
+export function classifyFailure(failure: { status?: number | undefined; retryAfterSeconds?: number | undefined; problem?: SendProblem | undefined }): FailedOutcome {
   const { status, retryAfterSeconds } = failure;
   const problem: SendProblem = { ...failure.problem, status };
   if (status === undefined || status === 401 || status === 408 || status === 425 || status === 429 || status >= 500) {
@@ -111,12 +113,12 @@ export function classifyFailure(failure: { status?: number | undefined; retryAft
 
 type Listener = () => void;
 
-export class MessageOutbox {
-  private readonly transport: OutboxTransport;
+export class MessageOutbox<R = SendResult> {
+  private readonly transport: OutboxTransport<R>;
   private readonly now: () => number;
   private readonly scheduler: OutboxScheduler;
   private readonly random: () => number;
-  private readonly onSent: ((entry: OutboxEntry, result: SendResult) => void) | undefined;
+  private readonly onSent: ((entry: OutboxEntry, result: R) => void) | undefined;
   private readonly maxAutoRetryMs: number;
 
   private items: OutboxEntry[] = [];
@@ -127,7 +129,7 @@ export class MessageOutbox {
   private generation = 0;
   private snapshotCache: readonly OutboxEntry[] = [];
 
-  constructor(options: OutboxOptions) {
+  constructor(options: OutboxOptions<R>) {
     this.transport = options.transport;
     this.now = options.now;
     this.scheduler = options.scheduler;
@@ -273,7 +275,7 @@ export class MessageOutbox {
     const generation = this.generation;
     const attempting: OutboxEntry = { ...entry, status: 'sending', attempts: entry.attempts + 1 };
     this.replace(entry.clientMessageId, { status: 'sending', attempts: attempting.attempts });
-    let outcome: SendOutcome;
+    let outcome: SendOutcome<R>;
     try {
       outcome = await this.transport.send(attempting);
     } catch {

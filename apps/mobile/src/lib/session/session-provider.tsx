@@ -15,6 +15,7 @@ import { clearAssignmentsMemory } from '@/lib/assignments/runtime';
 import { clearFeesMemory } from '@/lib/fees/runtime';
 import { clearMessagingMemory } from '@/lib/messaging/runtime';
 import { clearModerationMemory } from '@/lib/moderation/memory';
+import { clearTutorInquiryMemory } from '@/lib/tutor-inquiries/runtime';
 import { clearQueryCache } from '@/lib/query/query-client';
 import { purgeSharedFiles } from '@/lib/reportcards/share-device';
 import { kv, saveQuietly } from '@/lib/storage';
@@ -177,6 +178,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (previewRef.current) return;
         dispatch({ type: 'signedOut', reason });
         clearMessagingMemory();
+        clearTutorInquiryMemory(queryClient);
         clearAssignmentsMemory(queryClient);
         clearFeesMemory(queryClient);
         purgeSharedFiles();
@@ -243,6 +245,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // The outbox and the offline cache hold children's ids and marks: nothing of them outlives the session.
     // Unsent messages and everything of the messaging are memory only: they go first and synchronously.
     clearMessagingMemory();
+    clearTutorInquiryMemory(queryClient);
     clearAssignmentsMemory(queryClient);
     clearFeesMemory(queryClient);
     purgeSharedFiles();
