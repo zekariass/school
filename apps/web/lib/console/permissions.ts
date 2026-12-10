@@ -25,6 +25,8 @@ export const P = {
   dataGovernanceManage: "platform.data_governance.manage",
   // M16b (T1): the curriculum editor (education systems, versions, content, the CSV import), held at PLATFORM scope.
   curriculumManage: "platform.curriculum.manage",
+  // M27 (T4): the plans, prices and invoices of the platform's own billing (the tutor listing), held at PLATFORM scope.
+  billingManage: "platform.billing.manage",
 } as const;
 
 export type SectionId =
@@ -41,10 +43,11 @@ export type SectionId =
   | "dataGovernance"
   | "support"
   | "health"
-  | "releaseGates";
+  | "releaseGates"
+  | "billing";
 
 /** The navigation groups, in the order they are shown. A group without a visible section is not shown. */
-export const NAV_GROUPS = ["configuration", "safety", "operations"] as const;
+export const NAV_GROUPS = ["configuration", "safety", "operations", "billing"] as const;
 export type NavGroupId = (typeof NAV_GROUPS)[number];
 
 export interface Section {
@@ -79,6 +82,8 @@ export const SECTIONS: readonly Section[] = [
   { id: "health", group: "operations", href: "/platform/health", anyOf: [P.healthRead] },
   // The weekly release-gate figures (spec section 133): school-level aggregates, no personal data.
   { id: "releaseGates", group: "operations", href: "/platform/release-gates", anyOf: [P.analyticsRead] },
+  // The tutor listing's plan, its prices per country, its numeric settings and the platform's invoices (platform administrators).
+  { id: "billing", group: "billing", href: "/platform/billing", anyOf: [P.billingManage] },
 ];
 
 /** The sections a user with these permissions (held at any scope) sees. The API still checks every call. */

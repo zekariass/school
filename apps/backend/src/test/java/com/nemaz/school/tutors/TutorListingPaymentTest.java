@@ -78,6 +78,13 @@ class TutorListingPaymentTest extends TutorListingTestSupport {
 		assertThat(view.get("state").asString()).isEqualTo("ACTIVE");
 		assertThat(view.has("openInvoice")).isFalse();
 		assertThat(notices(tutor, "TUTOR_LISTING_PAID")).isEqualTo(1);
+		// the console's list filters by the tutor and by the country (lower case is accepted); another tutor or country finds nothing
+		String country = invoice.get("countryCode").asString();
+		JsonNode byTutor = call(HttpMethod.GET, BILLING + "/invoices?subscriberId=" + tutor.userId() + "&countryCode=" + country.toLowerCase(), admin(), null, 200);
+		assertThat(byTutor.get("items")).hasSize(1);
+		assertThat(byTutor.get("items").get(0).get("id").asString()).isEqualTo(invoiceId.toString());
+		assertThat(call(HttpMethod.GET, BILLING + "/invoices?subscriberId=" + UUID.randomUUID(), admin(), null, 200).get("items")).isEmpty();
+		assertThat(call(HttpMethod.GET, BILLING + "/invoices?subscriberId=" + tutor.userId() + "&countryCode=ZZ", admin(), null, 200).get("items")).isEmpty();
 		assertThat(count("select count(*) from audit_logs where action = 'billing.invoice.paid' and target_id = ?", invoiceId)).isEqualTo(1);
 		assertThat(count("select count(*) from platform_invoice_payments where payment_id = ? and outcome = 'APPLIED'", payment)).isEqualTo(1);
 		// the list holds it, newest first

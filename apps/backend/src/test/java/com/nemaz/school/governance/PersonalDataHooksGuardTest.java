@@ -35,9 +35,10 @@ class PersonalDataHooksGuardTest {
 			"meta", "public platform metadata: no tables",
 			"realtime", "socket sessions in memory and Redis pub/sub doorbells (ids only, never stored)",
 			"reference", "countries, languages, calendars, administrative areas; addresses of organizations, schools and campuses only",
-			"subscriptions", "plans and the subscriptions of schools and organizations (no person)",
-			"billing", "platform invoices of schools and tutors: a tutor's invoices are exported and unlinked by the tutors module's hook "
-					+ "(TutorDataSubject); paid invoices stay as accounting records without a link to the person (M27 part B)",
+			"billing", "platform invoices: ids, amounts, dates and codes, no name or text (TutorListingNoTextLeakTest); the only link to a person is "
+					+ "the tutor id, which the tutors hook exports and, on erasure, sets to null (paid invoices stay as accounting records)",
+			"subscriptions", "plans, prices and the subscription runs of schools, organizations and tutors (ids, dates, statuses; a tutor's runs are exported and "
+					+ "ended by the tutors hook)",
 			"tenancy", "organizations, schools, campuses, holidays and settings (actor ids only, no personal values)");
 
 	/**
