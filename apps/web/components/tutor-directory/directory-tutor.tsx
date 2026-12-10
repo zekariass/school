@@ -7,7 +7,7 @@ import { ErrorNotice, LoadingRows } from "@/components/console/states";
 import { useDisplayPlace } from "@/components/display-context";
 import { NothingHere } from "@/components/moderation/nothing-here";
 import { ProfileActions } from "@/components/tutor-inquiries/contact-tutor";
-import { BookingPanel } from "@/components/tutoring/booking-panel";
+import { LessonBookingPanel } from "@/components/lessons/booking-entry";
 import { SaveTutorButton } from "@/components/tutoring/save-button";
 import { ShareButton } from "@/components/tutoring/share-button";
 import { useProblemText } from "@/components/tutors/shared";
@@ -65,7 +65,7 @@ function Profile({ tutorId, today }: { tutorId: string; today?: string }) {
             <ProfileActions tutorId={tutorId} profile={data} hideContact={offeredServices(data.services).length > 0} />
           </div>
           <aside aria-label={t("profile.booking")} className="flex flex-col gap-4 lg:sticky lg:top-24">
-            <BookingPanel
+            <LessonBookingPanel
               tutorId={tutorId}
               services={data.services}
               subjects={(data.subjects ?? []).map((subject) => subject.name ?? "").filter(Boolean)}

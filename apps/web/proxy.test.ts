@@ -92,6 +92,12 @@ describe("next.config.ts: headers of every route", () => {
     expect(rules.indexOf(camera!)).toBeGreaterThan(0);
     expect(camera!.headers).toEqual([{ key: "Permissions-Policy", value: expect.stringMatching(/^camera=\(self\), microphone=\(\)/) }]);
     const hsts = rules[0]!.headers.find((h) => h.key === "Strict-Transport-Security");
+    // ...and only the online classroom of a lesson may also use the microphone (M46).
+    const room = rules.find((r) => r.source === "/:locale/tutoring/classroom/:bookingId");
+    expect(rules.indexOf(room!)).toBeGreaterThan(0);
+    expect(room!.headers).toEqual([{ key: "Permissions-Policy", value: expect.stringMatching(/^camera=\(self\), microphone=\(self\), geolocation=\(\)/) }]);
+    const others = rules.filter((r) => r.headers.some((h) => h.key === "Permissions-Policy" && /microphone=\(self\)/.test(h.value)));
+    expect(others.map((r) => r.source)).toEqual(["/:locale/tutoring/classroom/:bookingId"]);
     expect(hsts?.value).toBe(HSTS_VALUE);
     expect(HSTS_VALUE).toBe("max-age=31536000; includeSubDomains");
     expect(securityHeaderRules(false)[0]!.headers.some((h) => h.key === "Strict-Transport-Security")).toBe(false);

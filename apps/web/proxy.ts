@@ -51,6 +51,7 @@ export default async function proxy(request: NextRequest) {
       },
       request.url,
       createNonce(),
+      request.nextUrl.pathname,
     ),
   );
   request.headers.set(CSP_HEADER, policy);

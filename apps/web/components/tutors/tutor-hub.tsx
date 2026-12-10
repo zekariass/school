@@ -5,6 +5,8 @@ import { GraduationCapIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ErrorNotice, EmptyNotice, LoadingRows } from "@/components/console/states";
 import { NothingHere } from "@/components/moderation/nothing-here";
+import { TutorLessonsTab } from "@/components/lessons/tutor-lessons-tab";
+import { TutorWalletTab } from "@/components/lessons/tutor-wallet-tab";
 import { PageHeader } from "@/components/school/page-header";
 import { InquiriesLink } from "@/components/tutor-inquiries/entry-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -78,7 +80,7 @@ function ProfileArea({ userId }: { userId: string }) {
       ) : null}
       <Tabs defaultValue="profile">
         <TabsList aria-label={t("tabs.label")} className="w-full flex-wrap justify-start gap-1 group-data-[orientation=horizontal]/tabs:h-auto">
-          {(["profile", "teaching", "services", "qualifications", "verification", "listing"] as const).map((tab) => (
+          {(["profile", "teaching", "services", "lessons", "wallet", "qualifications", "verification", "listing"] as const).map((tab) => (
             <TabsTrigger key={tab} value={tab} className="h-11 flex-none px-4">
               {t(`tabs.${tab}`)}
             </TabsTrigger>
@@ -92,6 +94,12 @@ function ProfileArea({ userId }: { userId: string }) {
         </TabsContent>
         <TabsContent value="services">
           <ServicesTab profile={data} />
+        </TabsContent>
+        <TabsContent value="lessons">
+          <TutorLessonsTab />
+        </TabsContent>
+        <TabsContent value="wallet">
+          <TutorWalletTab />
         </TabsContent>
         <TabsContent value="qualifications">
           <QualificationsTab profile={data} userId={userId} />
