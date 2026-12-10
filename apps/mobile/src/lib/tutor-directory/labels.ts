@@ -1,9 +1,4 @@
-import type { AgeGroup, DeliveryMode, OrderingFactor, RateUnit } from './types';
-
-export const MODE_LABEL = {
-  IN_PERSON: 'tutorDirectory.mode.IN_PERSON',
-  ONLINE: 'tutorDirectory.mode.ONLINE',
-} as const satisfies Record<DeliveryMode, string>;
+import type { AgeGroup, OrderingFactor, RateUnit } from './types';
 
 export const AGE_LABEL = {
   PRIMARY: 'tutorDirectory.age.PRIMARY',
@@ -12,13 +7,7 @@ export const AGE_LABEL = {
   ADULT: 'tutorDirectory.age.ADULT',
 } as const satisfies Record<AgeGroup, string>;
 
-export const UNIT_LABEL = {
-  HOUR: 'tutorDirectory.rate.unit.HOUR',
-  SESSION: 'tutorDirectory.rate.unit.SESSION',
-  WEEK: 'tutorDirectory.rate.unit.WEEK',
-  MONTH: 'tutorDirectory.rate.unit.MONTH',
-} as const satisfies Record<RateUnit, string>;
-
+/** The informational rate of a listing without services ("From … per hour"): shown on a card only when it has no starting price. */
 export const RATE_FROM_LABEL = {
   HOUR: 'tutorDirectory.rate.from.HOUR',
   SESSION: 'tutorDirectory.rate.from.SESSION',
@@ -31,13 +20,6 @@ export const FACTOR_LABEL = {
   RECENT_ACTIVITY: 'tutorDirectory.ordering.factor.RECENT_ACTIVITY',
   DAILY_ROTATION: 'tutorDirectory.ordering.factor.DAILY_ROTATION',
 } as const satisfies Record<OrderingFactor, string>;
-
-export const PROBLEM_LABEL = {
-  queryShort: 'tutorDirectory.filters.problem.queryShort',
-  queryLong: 'tutorDirectory.filters.problem.queryLong',
-  rateInvalid: 'tutorDirectory.filters.problem.rateInvalid',
-  rateOrder: 'tutorDirectory.filters.problem.rateOrder',
-} as const;
 
 export const PROFICIENCY_LABEL = {
   CONVERSATIONAL: 'tutors.proficiency.CONVERSATIONAL',

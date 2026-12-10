@@ -16,6 +16,7 @@ import { clearFeesMemory } from '@/lib/fees/runtime';
 import { clearMessagingMemory } from '@/lib/messaging/runtime';
 import { clearModerationMemory } from '@/lib/moderation/memory';
 import { clearTutorInquiryMemory } from '@/lib/tutor-inquiries/runtime';
+import { clearTutoringMemory } from '@/lib/tutoring/runtime';
 import { clearQueryCache } from '@/lib/query/query-client';
 import { purgeSharedFiles } from '@/lib/reportcards/share-device';
 import { kv, saveQuietly } from '@/lib/storage';
@@ -179,6 +180,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         dispatch({ type: 'signedOut', reason });
         clearMessagingMemory();
         clearTutorInquiryMemory(queryClient);
+        clearTutoringMemory(queryClient);
         clearAssignmentsMemory(queryClient);
         clearFeesMemory(queryClient);
         purgeSharedFiles();
@@ -246,6 +248,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // Unsent messages and everything of the messaging are memory only: they go first and synchronously.
     clearMessagingMemory();
     clearTutorInquiryMemory(queryClient);
+    clearTutoringMemory(queryClient);
     clearAssignmentsMemory(queryClient);
     clearFeesMemory(queryClient);
     purgeSharedFiles();

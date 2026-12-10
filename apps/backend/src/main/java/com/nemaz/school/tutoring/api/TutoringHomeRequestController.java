@@ -54,10 +54,9 @@ public class TutoringHomeRequestController {
 	@Operation(operationId = "createTutoringHomeRequest", summary = """
 			Ask a tutor to come to the learner's home: tutorId, serviceId (the tutor's ACTIVE HOME service), learnerId, areaId (inside one of the \\
 			service's places) and one to five preferred times, plus optional requirements (plain text, at most 1000 characters; never an address). \\
-			404 tutoring.home_tutor_not_found (an unknown, unlisted or not contactable tutor, a service that is not an active home service, and a \\
-			child the tutor may not teach: the same answer, it never says why), 404 tutoring.learner_not_found, 422 tutoring.home_area_not_served / \\
-			tutoring.home_age_not_offered, 400 tutoring.home_times_invalid / tutoring.duration_invalid / tutoring.home_request_invalid, 409 \\
-			tutoring.home_request_exists (one live request per tutor), 429 (new requests per day). Idempotent by Idempotency-Key; the answer is ids and \\
+			404 tutoring.home_tutor_not_found (an unknown, unlisted or not contactable tutor, a service that is not an active home service, an area the \\
+			service does not cover and a child the tutor may not teach: the same answer, it never says why), 404 tutoring.learner_not_found, 400 tutoring.home_times_invalid / tutoring.duration_invalid / tutoring.home_request_invalid, 409 \\
+			tutoring.home_request_exists (one live request per tutor and learner), 429 (new requests per day). Idempotent by Idempotency-Key; the answer is ids and \\
 			state only""")
 	public HomeRequestCreated create(@Valid @RequestBody HomeRequestCreate request) {
 		return this.requests.create(CurrentUser.require(), request);

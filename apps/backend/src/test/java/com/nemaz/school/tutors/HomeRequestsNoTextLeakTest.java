@@ -105,7 +105,7 @@ class HomeRequestsNoTextLeakTest extends HomeRequestTestSupport {
 		assertThat(events).doesNotContain(ADDRESS_CANARY).doesNotContain(TEXT_CANARY).doesNotContain(NAME_CANARY);
 		String notices = String.join("\n", this.jdbc.queryForList("select title || ' ' || coalesce(body, '') || ' ' || coalesce(data::text, '') from notifications", String.class));
 		assertThat(notices).doesNotContain(ADDRESS_CANARY).doesNotContain(TEXT_CANARY).doesNotContain(NAME_CANARY);
-		assertThat(this.jdbc.queryForObject("select count(*) from notifications where type_code like 'HOME_%'", Integer.class)).isGreaterThanOrEqualTo(8);
+		assertThat(this.jdbc.queryForObject("select count(*) from notifications where type_code like 'TUTORING_HOME_%'", Integer.class)).isGreaterThanOrEqualTo(8);
 		// the idempotency store keeps the answer of the create: ids and state, no text and no name
 		String stored = String.join("\n", this.jdbc.queryForList("select coalesce(response_body::text, '') from idempotency_keys where user_id = ?", String.class, w.family().userId()));
 		assertThat(stored).doesNotContain(ADDRESS_CANARY).doesNotContain(TEXT_CANARY).doesNotContain(NAME_CANARY);

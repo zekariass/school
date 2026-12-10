@@ -180,16 +180,36 @@ on conflict (code) do update
       defer_in_quiet_hours = excluded.defer_in_quiet_hours,
       urgent_overrides_preferences = excluded.urgent_overrides_preferences;
 
+-- M46 tutor marketplace, individual online lessons: GENERIC texts, the booking id in the path only: never a child's name, a price, a
+-- tutor's name, a time or anything typed. Each is sent once per source (alreadyNotified).
+insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
+                                defer_in_quiet_hours, urgent_overrides_preferences) values
+  ('TUTORING_BOOKING_CONFIRMED', 'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A lesson the adult booked was paid and confirmed (to the booking adult; generic text)', true, false),
+  ('TUTORING_LESSON_BOOKED',     'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A family booked and paid a lesson with the tutor (to the tutor; generic text: never the learner or the price)', true, false),
+  ('TUTORING_PAYMENT_FAILED',    'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A payment for a held lesson did not go through (to the booking adult; generic text)', false, false),
+  ('TUTORING_LESSON_CANCELLED',  'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A lesson was cancelled (to the side that did not cancel it, both when the platform did; generic text: never who or why)', false, false),
+  ('TUTORING_REFUND_RECORDED',   'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'Platform finance returned the money of a lesson (to the payer; generic text: never the amount)', true, false),
+  ('TUTORING_LESSON_REMINDER',   'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'A lesson starts within a day or within 15 minutes (to the booking adult and the tutor; generic text: never the time or a name)', false, false),
+  ('TUTORING_EARNINGS_RELEASED', 'MARKETPLACE', '{IN_APP,PUSH}', false, true, 'The earnings of a completed lesson are available after the dispute window (to the tutor; generic text: never the amount)', true, false)
+on conflict (code) do update
+  set category = excluded.category,
+      default_channels = excluded.default_channels,
+      can_be_urgent = excluded.can_be_urgent,
+      user_can_disable = excluded.user_can_disable,
+      description = excluded.description,
+      defer_in_quiet_hours = excluded.defer_in_quiet_hours,
+      urgent_overrides_preferences = excluded.urgent_overrides_preferences;
+
 -- m48 home tutorials: generic texts, never an address, a child's name, a time or the requirements text; the path carries the request id only
 insert into notification_types (code, category, default_channels, can_be_urgent, user_can_disable, description,
                                 defer_in_quiet_hours, urgent_overrides_preferences) values
-  ('HOME_REQUEST_RECEIVED',  'ACCOUNT', '{IN_APP,PUSH}', false, true,  'A family asked a tutor to come to their home (to the tutor; generic text: never a name, an address, a time or the requirements)', true, false),
-  ('HOME_REQUEST_ACCEPTED',  'ACCOUNT', '{IN_APP,PUSH}', false, true,  'A home tutorial request was accepted (to the family, or to the tutor when the family accepted the tutor''s proposal; generic text)', true, false),
-  ('HOME_REQUEST_DECLINED',  'ACCOUNT', '{IN_APP,PUSH}', false, true,  'A home tutorial request or a proposal of other times was declined (to the other side; generic text: never the reason)', true, false),
-  ('HOME_REQUEST_PROPOSED',  'ACCOUNT', '{IN_APP,PUSH}', false, true,  'The tutor proposed other times for a home tutorial request (to the family; generic text: never the times)', true, false),
-  ('HOME_REQUEST_CANCELLED', 'ACCOUNT', '{IN_APP,PUSH}', false, true,  'A home tutorial request or arrangement was cancelled (to the other side; generic text: never the reason)', true, false),
-  ('HOME_REQUEST_EXPIRED',   'ACCOUNT', '{IN_APP,PUSH}', false, true,  'A home tutorial request went unanswered and was cancelled (to both sides; generic text)', true, false),
-  ('HOME_ADDRESS_SHARED',    'ACCOUNT', '{IN_APP,PUSH}', false, true,  'The family gave the address for an accepted home tutorial (to the tutor; generic text: never the address)', true, false)
+  ('TUTORING_HOME_REQUEST_RECEIVED',  'MARKETPLACE', '{IN_APP,PUSH}', false, true,  'A family asked a tutor to come to their home (to the tutor; generic text: never a name, an address, a time or the requirements)', true, false),
+  ('TUTORING_HOME_REQUEST_ACCEPTED',  'MARKETPLACE', '{IN_APP,PUSH}', false, true,  'A home tutorial request was accepted (to the family, or to the tutor when the family accepted the tutor''s proposal; generic text)', true, false),
+  ('TUTORING_HOME_REQUEST_DECLINED',  'MARKETPLACE', '{IN_APP,PUSH}', false, true,  'A home tutorial request or a proposal of other times was declined (to the other side; generic text: never the reason)', true, false),
+  ('TUTORING_HOME_REQUEST_PROPOSED',  'MARKETPLACE', '{IN_APP,PUSH}', false, true,  'The tutor proposed other times for a home tutorial request (to the family; generic text: never the times)', true, false),
+  ('TUTORING_HOME_REQUEST_CANCELLED', 'MARKETPLACE', '{IN_APP,PUSH}', false, true,  'A home tutorial request or arrangement was cancelled (to the other side; generic text: never the reason)', true, false),
+  ('TUTORING_HOME_REQUEST_EXPIRED',   'MARKETPLACE', '{IN_APP,PUSH}', false, true,  'A home tutorial request went unanswered and was cancelled (to both sides; generic text)', true, false),
+  ('TUTORING_HOME_ADDRESS_SHARED',    'MARKETPLACE', '{IN_APP,PUSH}', false, true,  'The family gave the address for an accepted home tutorial (to the tutor; generic text: never the address)', true, false)
 on conflict (code) do update
   set category = excluded.category,
       default_channels = excluded.default_channels,

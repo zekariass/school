@@ -73,7 +73,10 @@ class RateLimitCallersTest {
 			"sms-request-ip", "sms-request-ip48", "invite-key-sms-day", "sms-resend-cooldown", "sms-test-send-actor", "sms-receipt-address",
 			"document-verify-address", "document-verify-failures", "document-verify-prefix", "reportcards-issue", "reportcards-render",
 			// M45 online classroom: the public webhook of the video provider, and every join (it mints a token at the provider)
-			"classroom-webhook-ip", "classroom-join-user");
+			"classroom-webhook-ip", "classroom-join-user",
+			// M46 individual lessons: each hold takes a tutor's time (money follows), every booking write, the reads of lessons (children's first
+			// names) and the platform's read of a booking with the family's dispute note
+			"tutoring-hold-user", "tutoring-booking-write", "tutoring-booking-read", "tutoring-ops-read");
 
 	private static final Pattern CALL = Pattern.compile("\\.(consume|check|consumeStrict)\\(");
 

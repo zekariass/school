@@ -41,8 +41,8 @@ create table tutoring_home_requests (
   constraint ck_home_requests_proposed check ((proposed_at is not null) or status not in ('PROPOSED'))
 );
 
--- one live request per adult and tutor (and so per adult, tutor and learner): a family asks once and waits for the answer
-create unique index ux_home_requests_live on tutoring_home_requests (requested_by, tutor_id) where status in ('REQUESTED', 'ACCEPTED', 'PROPOSED');
+-- one live request per adult, tutor and learner: a family asks once for a child and waits for the answer (two children may ask the same tutor)
+create unique index ux_home_requests_live on tutoring_home_requests (requested_by, tutor_id, learner_id) where status in ('REQUESTED', 'ACCEPTED', 'PROPOSED');
 create index ix_home_requests_tutor on tutoring_home_requests (tutor_id, created_at desc, id desc);
 create index ix_home_requests_family on tutoring_home_requests (requested_by, created_at desc, id desc);
 create index ix_home_requests_learner on tutoring_home_requests (learner_id);
@@ -53,6 +53,7 @@ create index ix_home_requests_closed on tutoring_home_requests (closed_at) where
 
 -- The times of a request: what the family prefers, what the tutor proposes, and what was agreed (the lessons, as instants and a length).
 create table tutoring_home_request_times (
+  id               uuid not null unique default uuidv7(),              -- an AGREED row is the source of the lesson's block in tutor_time_blocks
   request_id       uuid not null references tutoring_home_requests (id) on delete cascade,
   kind             text not null check (kind in ('PREFERRED', 'PROPOSED', 'AGREED')),
   position         smallint not null check (position between 1 and 5),
@@ -82,3 +83,29 @@ begin
 end $$;
 create trigger trg_tutoring_home_requests_guard before update on tutoring_home_requests
   for each row execute function tutoring_home_requests_guard();
+
+-- --- the lessons agreed in a home request are commitments of the tutor, like an online booking (M46) ----------------------------------------
+-- The block of an agreed lesson is a row of tutor_time_blocks (source HOME_LESSON, source_id = the AGREED row of tutoring_home_request_times), widened
+-- by the buffer of the service, so the exclusion constraint of M46 refuses a home lesson that overlaps an online lesson, a group session or another home
+-- lesson of the tutor, and the bookable slots never offer the time.
+do $$
+declare
+  c record;
+begin
+  for c in select conname from pg_constraint
+           where conrelid = 'tutor_time_blocks'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%source_type%' loop
+    execute format('alter table tutor_time_blocks drop constraint %I', c.conname);
+  end loop;
+end $$;
+alter table tutor_time_blocks add constraint ck_tutor_time_blocks_source_type check (source_type in ('BOOKING', 'GROUP_SESSION', 'HOME_LESSON'));
+
+-- whatever removes an agreed lesson (the request, the learner, the tutor's profile or an erasure, by cascade) takes its block with it
+create function tutoring_home_request_times_release() returns trigger language plpgsql as $$
+begin
+  if old.kind = 'AGREED' then
+    delete from tutor_time_blocks where source_type = 'HOME_LESSON' and source_id = old.id;
+  end if;
+  return old;
+end $$;
+create trigger trg_tutoring_home_request_times_release after delete on tutoring_home_request_times
+  for each row execute function tutoring_home_request_times_release();

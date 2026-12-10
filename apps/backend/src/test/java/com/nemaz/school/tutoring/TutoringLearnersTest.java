@@ -9,7 +9,6 @@ import com.nemaz.school.IntegrationTest;
 import com.nemaz.school.support.Persona;
 import com.nemaz.school.support.Personas.Name;
 import com.nemaz.school.tenancy.SettingScope;
-import com.nemaz.school.tutoring.application.LearnerBookings;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -201,8 +200,8 @@ class TutoringLearnersTest extends TutoringTestSupport {
 		JsonNode child = own(family, "Booked", 2016, 5);
 		UUID id = id(child);
 		call(HttpMethod.DELETE, LEARNERS + "/" + id, family, null, 204);
-		// no booking exists until M46: the port answers "none" and the delete goes through; the refusal itself is the port's
-		assertThat(new LearnerBookings.NoBookingsYet().hasFutureBookings(id)).isFalse();
+		// without a booking the delete goes through; the refusal with a lesson to come is TutoringBookingFlowTest's (M46)
+		assertThat(this.jdbc.queryForObject("select count(*) from tutoring_learners where id = ?", Integer.class, id)).isZero();
 		// whatever is added never becomes a student or a user
 		own(family, "Added", 2016, 5);
 		assertThat(this.jdbc.queryForObject("select count(*) from student_profiles s join tutoring_learners l on l.id = s.user_id", Integer.class)).isZero();

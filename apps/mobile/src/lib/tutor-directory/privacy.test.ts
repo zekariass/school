@@ -26,8 +26,8 @@ describe('tutor directory privacy', () => {
     expect(offenders(/@\/lib\/storage|async-storage|expo-sqlite|expo-secure-store|expo-file-system|@\/lib\/offline|@\/lib\/db|\bconsole\./)).toEqual([]);
   });
 
-  it('only reads: no write, no contact, no link out of the app', () => {
-    expect(offenders(/api\.(POST|PUT|PATCH|DELETE)|useMutation|Linking|mailto:|tel:|LinkedText|WebBrowser|<WebView|\/messages/)).toEqual([]);
+  it('reads only: its own code makes no write (saving a tutor, learners, contacting a tutor and booking live in `tutoring` and `tutor-inquiries`)', () => {
+    expect(offenders(/api\.(POST|PUT|PATCH|DELETE)|useMutation|Linking|mailto:|tel:|LinkedText|WebBrowser|<WebView/)).toEqual([]);
   });
 
   it('puts only the tutor id into a route', () => {
@@ -41,6 +41,11 @@ describe('tutor directory privacy', () => {
       }
     }
     expect(bad).toEqual([]);
+  });
+
+  it('never puts a search or a filter into a route: the screens are navigated to by name only', () => {
+    expect(offenders(/useLocalSearchParams<\{[^}]*(q|subject|level|price|day|area)\b/)).toEqual([]);
+    expect(offenders(/router\.(push|replace)\(\s*`/)).toEqual([]);
   });
 
   it('never repeats a counted read on its own', () => {

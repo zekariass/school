@@ -106,8 +106,11 @@ public final class HomeRequestModels {
 
 	}
 
-	@Schema(name = "TutoringHomeAddress", description = "The address (the only place it is ever returned; Cache-Control: no-store), and until when it can be read")
-	public record AddressView(UUID requestId, String address, Instant readableUntil) {
+	@Schema(name = "TutoringHomeAddress", description = """
+			The address (the only place it is ever returned; Cache-Control: no-store), until when it can be read by the caller (the tutor's window ends \
+			shortly after the last agreed lesson, the family's at the end of the retention period) and, for the tutor only, the given name of the adult \
+			who asked (read live; it appears nowhere else for a tutor)""")
+	public record AddressView(UUID requestId, String address, Instant readableUntil, String requesterName) {
 
 		@Override
 		public String toString() {

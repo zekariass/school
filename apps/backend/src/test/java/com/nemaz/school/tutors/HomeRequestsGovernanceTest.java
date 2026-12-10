@@ -65,6 +65,31 @@ class HomeRequestsGovernanceTest extends HomeRequestTestSupport {
 	}
 
 	@Test
+	void theExportOfTheAddressIsAuditedAsAReadAndLeavesItOutWhenTheLinkNoLongerHolds() throws Exception {
+		World w = world("gov-export");
+		UUID school = this.personas.newSchool("gov-export-" + UUID.randomUUID().toString().substring(0, 8));
+		UUID child = this.personas.newStudent(school, "GovExportKid");
+		this.personas.setDateOfBirth(child, java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusYears(10));
+		this.personas.linkGuardian(child, w.family().userId(), "ACTIVE", false);
+		UUID learner = id(call(HttpMethod.POST, LEARNERS, w.family(), map("kind", "LINKED", "studentId", child), 201), "id");
+		var linked = new java.util.LinkedHashMap<>(valid(w));
+		linked.put("learnerId", learner);
+		UUID id = id(call(HttpMethod.POST, HOME, w.family(), linked, 201), "id");
+		call(HttpMethod.POST, TUTOR_HOME + "/" + id + "/accept", w.tutor(), null, 200);
+		call(HttpMethod.PUT, HOME + "/" + id + "/address", w.family(), map("address", "GOVEXPORT street 1"), 204);
+		int before = this.jdbc.queryForObject("select count(*) from audit_logs where action = 'tutoring.home_address.read' and metadata::text like '%EXPORT%'", Integer.class);
+		assertThat(hook().export(new DataSubject(w.family().userId())).data().toString()).contains("GOVEXPORT");
+		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action = 'tutoring.home_address.read' and metadata::text like '%EXPORT%'", Integer.class))
+			.isEqualTo(before + 1);
+		// the link is restricted: the family may no longer act for the child, so the export carries no address (only that one is stored)
+		this.jdbc.update("update student_guardians set custody_restricted = true where student_id = ? and guardian_id = ?", child, w.family().userId());
+		String text = hook().export(new DataSubject(w.family().userId())).data().toString();
+		assertThat(text).doesNotContain("GOVEXPORT").contains("addressStored");
+		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action = 'tutoring.home_address.read' and metadata::text like '%EXPORT%'", Integer.class))
+			.isEqualTo(before + 1);
+	}
+
+	@Test
 	void anAddressThatCanNoLongerBeReadIsNotExportedEither() throws Exception {
 		World w = world("gov-window");
 		UUID id = accepted(w);

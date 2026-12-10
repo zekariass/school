@@ -75,7 +75,10 @@ class HomeAddressTest extends HomeRequestTestSupport {
 			assertThat(response.getHeader("Cache-Control")).contains("no-store");
 			JsonNode view = this.json.readTree(response.getContentAsString());
 			assertThat(view.get("address").asString()).isEqualTo(ADDRESS);
-			assertThat(view.get("readableUntil").asString()).isEqualTo(lastEnd(id).plus(Duration.ofDays(30)).toString());
+			// the family's window is the retention period after the last lesson, the tutor's a short grace; only the tutor is given the requester's name
+			boolean tutorSide = reader == w.tutor();
+			assertThat(view.get("readableUntil").asString()).isEqualTo(lastEnd(id).plus(tutorSide ? Duration.ofHours(2) : Duration.ofDays(30)).toString());
+			assertThat(absent(view, "requesterName")).isEqualTo(!tutorSide);
 		}
 		for (String url : List.of(HOME + "/" + id, HOME, TUTOR_HOME + "/" + id, TUTOR_HOME)) {
 			Persona who = url.startsWith(HOME) ? w.family() : w.tutor();
@@ -141,9 +144,14 @@ class HomeAddressTest extends HomeRequestTestSupport {
 		UUID id = accepted(w);
 		call(HttpMethod.PUT, HOME + "/" + id + "/address", w.family(), map("address", ADDRESS), 204);
 		Instant end = lastEnd(id);
-		// well after the lessons, inside the window: still readable; the job leaves it
-		this.clock.moveTo(end.plus(Duration.ofDays(29)));
+		// just after the last lesson the tutor still reads it; a day later only the family does; the job leaves it
+		this.clock.moveTo(end.plus(Duration.ofMinutes(90)));
 		call(HttpMethod.GET, TUTOR_HOME + "/" + id + "/address", w.tutor(), null, 200);
+		this.clock.moveTo(end.plus(Duration.ofHours(3)));
+		assertThat(code(call(HttpMethod.GET, TUTOR_HOME + "/" + id + "/address", w.tutor(), null, 404))).isEqualTo("tutoring.home_address_not_found");
+		assertThat(call(HttpMethod.GET, TUTOR_HOME + "/" + id, w.tutor(), null, 200).get("capabilities").get("canReadAddress").asBoolean()).isFalse();
+		this.clock.moveTo(end.plus(Duration.ofDays(29)));
+		call(HttpMethod.GET, HOME + "/" + id + "/address", w.family(), null, 200);
 		assertThat(this.maintenance.retain()).isZero();
 		assertThat(envelope(id)).isNotNull();
 		// the window passes: nobody reads it, nobody gives it, and the job erases it and ends the request
@@ -223,6 +231,13 @@ class HomeAddressTest extends HomeRequestTestSupport {
 		call(HttpMethod.GET, HOME + "/" + id + "/address", w.family(), null, 200);
 		this.jdbc.update("update tutor_profiles set verification_status = 'VERIFIED' where user_id = ?", w.tutor().userId());
 		call(HttpMethod.GET, TUTOR_HOME + "/" + id + "/address", w.tutor(), null, 200);
+		// a child: the minors requirement that the tutor lacks closes the address and the request to them (the learner of this request is a child)
+		this.jdbc.update("update verification_requirements set required_for_minors = true where code = 'POLICE_CLEARANCE'");
+		assertThat(code(call(HttpMethod.GET, TUTOR_HOME + "/" + id + "/address", w.tutor(), null, 404))).isEqualTo("tutoring.home_address_not_found");
+		assertThat(code(call(HttpMethod.GET, TUTOR_HOME + "/" + id, w.tutor(), null, 404))).isEqualTo("tutoring.home_request_not_found");
+		assertThat(call(HttpMethod.GET, TUTOR_HOME, w.tutor(), null, 200).get("items")).isEmpty();
+		call(HttpMethod.GET, HOME + "/" + id + "/address", w.family(), null, 200);
+		this.jdbc.update("update verification_requirements set required_for_minors = false");
 
 		// a linked child: once the link is restricted neither side reads the address
 		UUID school = this.personas.newSchool("home-addr-linked-" + UUID.randomUUID().toString().substring(0, 8));

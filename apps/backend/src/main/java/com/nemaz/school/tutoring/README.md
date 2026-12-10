@@ -2,7 +2,7 @@
 
 The tutor marketplace from the **family's** side (`docs/Tutor_Marketplace.md`, Spec_Review D55 to D63, `docs/as-built/M44.md`). What a tutor offers, the directory
 and the listing subscription are the `tutors` module; this module holds what belongs to the **booking adult**. It ships switched off (`tutoring.enabled`).
-Later milestones add to it: bookings, holds and money (M46), group classes (M47), home requests (M48), wallet and payouts (M49), reviews (M50).
+Later milestones add to it: individual online lessons, holds and money (M46, below), group classes (M47), home requests (M48), wallet and payouts (M49), reviews (M50).
 
 ## Learners (M44)
 
@@ -32,8 +32,8 @@ Rules every change must keep:
    `tutoring.learner_exists` (unique index).
 4b. **Age.** A linked child's age comes from the full date of birth (no known date: a child). An added child is known by month only: the birthday counts after the birth month
    is over, so a child is a child for the whole month of the 18th birthday.
-5. **Delete** is refused with 409 `tutoring.learner_has_bookings` while the learner is part of a lesson that has not happened (`LearnerBookings`; `NoBookingsYet` until M46
-   replaces it with the real check).
+5. **Delete** is refused with 409 `tutoring.learner_has_bookings` while the learner is part of a lesson that has not happened (`LearnerBookings`, answered from the
+   bookings since M46).
 6. **Text and logs.** The first name is plain text, never in a log, audit row, event, notification or error (audit carries ids and the kind only; the canary is
    `TutoringNoTextLeakTest`).
 7. **Governance.** `TutoringDataSubject` (module `tutoring`, not in `NO_PERSONAL_DATA`) exports the person's own learners and erases them, **and** the learners that point at
@@ -52,18 +52,18 @@ wind down, and nothing reads an address). **No money, no commission, no payment*
    404 `tutoring.learner_not_found`; a LINKED child needs a live link that allows booking and paying, through `LearnerService.live` and `guardians.LinkedChildren`) of a tutor who is
    contactable now (`tutors.TutorContacts.contactable`) with an ACTIVE HOME service (`tutors.HomeServiceOffers`) that covers the family's area (the area itself or one inside it). A learner under 18
    needs `tutors.TutorSafeguardingChecks.mayTeachMinors` and a service open to children; an adult learner a service open to adults (422 `tutoring.home_age_not_offered`). Any "no" about the tutor,
-   the service or the minors rule is the same 404 `tutoring.home_tutor_not_found`: a family is never told why. The marketplace's price, commission and payment settings are not read.
-2. **One to five distinct times** (whole minutes, a length from `tutoring.durations`, not before the service's notice and not after its horizon). **One live request per adult and tutor** (partial
-   unique index; 409 `tutoring.home_request_exists`), **five new requests per adult a day**, counted only for a request that is made (`tutoring-home-request-day`), and the write and read limits of
+   the service, the family's area, the learner's age or the minors rule is the same 404 `tutoring.home_tutor_not_found`: a family is never told why (no oracle). The marketplace's price, commission and payment settings are not read.
+2. **One to five distinct times** (whole minutes, a length from `tutoring.durations`, not before the service's notice and not after its horizon). **One live request per adult, tutor and learner** (partial
+   unique index; 409 `tutoring.home_request_exists`; a request whose time ran out but that the job has not yet ended is not live), **five new requests per adult a day**, counted only for a request that is made (`tutoring-home-request-day`), and the write and read limits of
    every person (`tutoring-home-write` 60, `tutoring-home-read` 600 an hour). All limits fail closed. `POST` honours `Idempotency-Key` and answers ids and state only (the answer is kept for 24 hours).
 3. **States** (the database refuses any other move): REQUESTED to ACCEPTED, DECLINED, PROPOSED or CANCELLED; PROPOSED to ACCEPTED, DECLINED or CANCELLED; ACCEPTED to COMPLETED or CANCELLED. The tutor
    accepts (all preferred times or an exact subset), declines with a reason code, proposes other times (once, from REQUESTED) and cancels a PROPOSED or ACCEPTED request; the family accepts the proposal
-   (all or an exact subset), declines it and cancels; the tutor completes only once the first agreed lesson has begun. A request not answered within `tutoring.home_request_expiry_hours` (also after a
+   (all or an exact subset), declines it and cancels; the tutor completes only once the last agreed lesson has taken place (ending earlier is a cancellation). A request not answered within `tutoring.home_request_expiry_hours` (also after a
    proposal) is CANCELLED by `HomeRequestMaintenance.expire` (`reasonCode` EXPIRED, `closedBy` SYSTEM) and both sides get one notice; every answer is refused from the moment of the expiry (409
    `tutoring.home_request_expired`) whether or not the job has run. Accepting needs, read live: the tutor in good standing, the service still ACTIVE, the learner still valid, the minors rule
    again, no agreed time in the past and **no clash with the tutor's other commitments** (`tutors.BusyTimes`, each widened by its buffer, under a per-tutor lock; 409 `tutoring.home_times_busy`).
 4. **What the tutor sees** (`TutorHomeRequest`): the learner's first name, an **age band** (never a birthday or a year), the grade, the family's area, the times and the requirements text; never who the
-   family is, the learner's id or an address in a list. A request that ended without an acceptance shows the tutor neither the learner nor the text, and a completed one no text. A linked child whose
+   family is, the learner's id or an address in a list. A request that has ended (declined, cancelled or completed) shows the tutor neither the learner nor the text. A linked child whose
    link no longer holds disappears from the tutor's view.
 5. **The address** (`PUT|GET .../address`): given only in ACCEPTED, 5 to 300 characters of plain text, **sealed before it is stored** with `HomeAddressCipher` (AES-256-GCM, a fresh nonce, the key id in
    the envelope, bound to `home-request:<id>:address`; keys `school.tutoring.encryption.*`, the twin of the safeguarding cipher because another module's class cannot be used; without an active key
@@ -73,15 +73,101 @@ wind down, and nothing reads an address). **No money, no commission, no payment*
    a list or a request view (only `addressGiven` / `addressShared`), a log, an audit row, an event, a notification, an idempotency record, an error or anybody's export but the requester's.
    It is erased in the transaction that declines, cancels or completes the request, and by `tutoring.home-address-retention` (hourly, ShedLock, `Integer`) for an arrangement nobody ended (the
    job completes it, `closedBy` SYSTEM); the same job erases the requirements text of a request that ended longer ago than the retention period.
-6. **Busy times.** The lessons agreed in an ACCEPTED request are reported through the `tutors.BusyTimes` port (`HomeRequestBusyTimes`, widened by the buffer kept on the request), so the bookable slots
-   of the tutor's services never offer them. M46's exclusion constraint works on its own table (`tutor_time_blocks`), which this milestone does not write: when M46 and M48 are merged the agreement
-   should write its lessons there too (see `docs/as-built/M48.md`).
+6. **The tutor's time** (M46 integration). Each lesson agreed in an ACCEPTED request is a block of `tutor_time_blocks` (`HomeLessonBlocks`, source `HOME_LESSON`, `source_id` the id of the lesson's
+   AGREED row in `tutoring_home_request_times`), widened by the service's buffer. **The exclusion constraint decides** whether it clashes with an online lesson, a group session or another home
+   lesson, also when two acceptances race (SQLSTATE 23P01 becomes 409 `tutoring.home_times_busy`; a hold of an online booking that ran out is released first, as a new hold does). The M46
+   `BusyTimes` bean reports the blocks, so the bookable slots never offer them. Blocks go when a request is declined, cancelled, completed or retained (`close`, `endOne`) and by a trigger
+   whenever an AGREED row is deleted (the request, the learner, the tutor or an erasure cascades). Accepting also re-checks the service's age groups and places.
+6a. **The tutor's standing** (`HomeRequestTutorEvents`, `endRequestsOfTutor`): on `TutorListingChanged` SUSPENDED, ERASED or VERIFICATION_CHANGED every live request of a tutor who is no longer in good
+   standing ends CANCELLED by the system (reason UNAVAILABLE), and so does one for a learner under 18 when the tutor no longer meets the minors requirements; the address is erased, the blocks are
+   released and the family gets one generic `TUTORING_HOME_REQUEST_CANCELLED` notice. Idempotent. A tutor who is not in good standing reads no request (404 `tutoring.not_found`) and proposes
+   nothing; the tutor's view of a request for a child, and their address read, need `mayTeachMinors` (else 404). The tutor's address window ends at the last agreed lesson plus two hours
+   (`HomeRequestService.TUTOR_GRACE`); the family's stays the retention period. With the address (and only there) the tutor reads the given name of the adult who asked, read live.
+   `HomeSettingsGuard` refuses switching `tutoring.home_enabled` on while `HomeAddressCipher` has no active key (409 `tutoring.home_key_required`).
 7. **Learners.** A learner with a live home request cannot be deleted (409 `tutoring.learner_has_bookings`); a learner that goes by any other way takes its requests with it (cascade), which erases
    their sealed addresses. `TutoringDataSubject` exports the requester's own requests and address (while readable) and a tutor's received requests as ids, state and times only; erasure deletes both
    sides' requests.
 8. **Text and logs.** Requirements text, address and a child's first name stay in their own columns; audit rows carry ids, codes, counts and the key id; notifications are the fixed sentences of
-   `HOME_REQUEST_*` / `HOME_ADDRESS_SHARED` with the request id in the path (the canary is `HomeRequestsNoTextLeakTest`). Request and address records redact `toString`.
+   `TUTORING_HOME_REQUEST_*` / `TUTORING_HOME_ADDRESS_SHARED` with the request id in the path (the canary is `HomeRequestsNoTextLeakTest`). Request and address records redact `toString`.
 9. A new endpoint needs cases in `AuthorizationMatrixTest.tutoringCases()` (the family, other adults, the tutor, other tutors, a student, a school administrator and a platform administrator).
+## Individual online lessons (M46)
+
+`docs/Tutor_Marketplace.md` 4.3, 4.6, 5, 6 and 7.2; decisions D55 to D60; `docs/as-built/M46.md`. Ships off (`tutoring.enabled`, `tutoring.payments_enabled`); with the
+simulated payment and video providers it works end to end in tests. Endpoints: the family's `POST|GET /tutoring/bookings`, `GET /tutoring/bookings/{id}`,
+`POST /tutoring/bookings/{id}/cancel|join|dispute`; the tutor's `GET /tutoring/lessons[/{id}]`, `GET /tutoring/wallet[/entries]` (cancel and join are the same booking
+endpoints: the caller's side decides); the platform's `/platform/tutoring/bookings[/{id}[/cancel|refund|dispute-decision]]` (`platform.tutoring.manage`; the two reads
+also `platform.tutoring.finance`) and `/platform/tutoring/refunds[/{id}/approve|record]` (`platform.tutoring.finance`).
+
+Rules every change must keep:
+
+1. **The database refuses double booking.** `tutor_time_blocks` holds the tutor's commitments widened by the buffer of their own service; a GiST exclusion constraint
+   refuses two ACTIVE blocks of one tutor that overlap, and `tutoring_bookings` refuses two live lessons of one learner. A clash is 409 `tutoring.slot_taken` /
+   `tutoring.learner_busy` from the constraint, never from a pre-check. Group sessions (M47) write blocks into the same table. The blocks are `tutors.BusyTimes`
+   (`BookingReferences`): already widened, tutor-wide; a hold that ran out counts as free at once (and the next hold of the tutor or learner releases it).
+2. **A hold** (`BookingService.hold`, `Idempotency-Key`; the answer carries ids, times and the price only): a verified adult whose marketplace and payments are on, one of
+   their own learners (`LearnerService.usable`: a linked child through a live link that allows booking and paying), a tutor in the directory of the adult's country
+   (`TutorListingStatus`), an ACTIVE online service priced at the length (`tutors.LessonOffers`), the minors rule (a learner under 18 needs a service open to children and
+   `TutorSafeguardingChecks.mayTeachMinors`; an adult needs a service open to adults) and a start the service's slots offer (`LessonOffers.offersStart`, without the
+   commitments). Holds last `tutoring.hold_minutes`; limits per adult `tutoring.holds_per_hour` (bucket `tutoring-hold-user`) and `tutoring.max_live_holds` (409
+   `tutoring.too_many_holds`, counted under the adult's row lock), both failing closed.
+3. **States** (`LessonMoney.mayMove` and the trigger `tutoring_bookings_transition`: the same table): HELD → CONFIRMED | EXPIRED; EXPIRED → CONFIRMED | REFUNDED (a late
+   payment); CONFIRMED → IN_PROGRESS | CANCELLED | COMPLETED | REFUNDED; IN_PROGRESS → CANCELLED | COMPLETED | REFUNDED; CANCELLED → REFUNDED (when finance records the
+   return); COMPLETED → DISPUTED | REFUNDED; DISPUTED → COMPLETED | REFUNDED. Every move goes through `BookingStore.move` on a locked row; a forbidden one is 409
+   `tutoring.invalid_state`. **REFUNDED means the money is owed back or was returned**: the refund row says how far finance is.
+4. **Money in** (`LessonPayments`, payable `TUTORING_BOOKING`, typed column `payments.tutoring_booking_id`): only the booking adult, only a HELD booking whose hold has not run
+   out, the snapshot price and currency, the providers of the tutor's country, no school. While a success is being settled (`LessonPayments.SETTLING`) 409
+   `tutoring.payment_in_progress`. The `PaymentSucceeded` listener is idempotent by payment id (the booking's payment, or a refund of it): HELD becomes CONFIRMED and
+   **copies `tutoring.commission_bps`** (0 while `tutoring.commission_enabled` is off); a success after the hold ran out re-confirms when the slot is still free and the start
+   ahead (the block is reactivated under a SQL savepoint so the constraint's refusal leaves the transaction usable), else the booking is REFUNDED with a refund
+   (`LATE_PAYMENT_SLOT_GONE`); a success while the tutor is no longer in good standing or the learner no longer usable is refunded (`BASIS_GONE`); a second success of a
+   paid booking is refunded on its own (`DUPLICATE_PAYMENT`). `PaymentFailed` changes nothing but tells the family once.
+5. **Joining** (`POST /tutoring/bookings/{id}/join`, `Cache-Control: no-store`, never `@Idempotent`): the tutor is the HOST (seat named with the tutor's public name), the
+   booking adult the LEARNER (the learner's first name) or, with `observe`, an OBSERVER (a fixed label). `BookingClassroomPolicy` (owner type `TUTORING_BOOKING`) is asked
+   again at every join: CONFIRMED or IN_PROGRESS, the tutor in good standing, the adult still a verified adult whose learner is usable. The first join moves CONFIRMED to
+   IN_PROGRESS. Cancelling, refunding and completing close the room through `TutoringRoomClosing` (an outbox event: `Classroom.revokeAll` / `end` after the commit).
+6. **Settlement** (`LessonJobs`, `tutoring.lesson-settlement`, every five minutes): a paid lesson is decided once its end plus 15 minutes has passed **and** the
+   classroom's nightly reconciliation covered its room (`Classroom.reconciled`), or `tutoring.settlement_wait_hours` (26) passed since the end, or it has no room (nobody
+   joined). The wait exists because a provider notice we answered is never sent again, so the session report is the last word on presence. **The tutor's presence
+   decides:** present (whatever the learner did) is COMPLETED; absent (both absent included) is REFUNDED (`TUTOR_ABSENT`).
+7. **The wallet** (`tutor_wallet_entries`, append-only by trigger with the retention hatch, unique per booking and entry type): on COMPLETED `EARNING_PENDING` = kept −
+   commission and `COMMISSION` = round_half_up(kept × bps / 10000) in integer arithmetic (`LessonMoney`; never a provider cost); `EARNING_RELEASED` after
+   `tutoring.earnings_hold_days` unless disputed; a refund of a completed lesson writes `REVERSAL` (from the available balance when released, else from pending) and
+   `COMMISSION_REVERSAL`. Balances are sums (`TutorWallet.balances`); payouts are M49.
+8. **Cancelling** (D60): the family a CONFIRMED lesson until `tutoring.cancel_free_hours` before the start (instants: daylight saving changes nothing; 409
+   `tutoring.cancel_window_passed` later); the tutor a paid lesson at any time (counted: operations see `tutorCancellations`); the platform with a reason code. Each is a
+   full refund. A hold is not cancelled: it runs out. The platform also cancels (`LessonCancellations`; quietly during an erasure) when the tutor is suspended or erased
+   (`TutorListingChanged`), a linked learner's link ends (`LearnerLinkEvents`, before the learner row goes) or a person is erased.
+9. **Refunds** are records (D60; the payment core has no refunds): REQUESTED → APPROVED (finance) → RECORDED (finance, with the reference of the return made outside the
+   system). Above `tutoring.refund_second_approval_minor` the person who records it is not the one who approved it (409 `tutoring.refund_second_person`); nobody decides a
+   refund of a lesson they booked, paid or taught (409 `tutoring.refund_own`). One refund per payment. Recording one of a CANCELLED booking makes it REFUNDED and tells the
+   payer.
+10. **Disputes**: the booking adult, a COMPLETED lesson, before its earning is released (`tutoring.earnings_hold_days` after completion); a reason code and a note of at
+    most 1,000 characters kept only in `tutoring_disputes` (read by operations in the single, audited, rate-limited booking read; anonymised by `TutoringRetention`,
+    category `TUTORING_DISPUTE_NOTES`, after the decision). Not `@Idempotent` (its answer names the learner; a repeat is 409).
+11. **What each side sees**: the family the tutor's public name, the learner's first name, times, price, cancellation, refund and dispute states and its capabilities; the
+    tutor only paid lessons (never a hold), the learner as first name, age band (`AgeBand`) and grade, never the booking adult; operations ids, codes and money only.
+12. **Deleting**: a learner with a lesson to come (held, paid or running) is 409 `tutoring.learner_has_bookings`; later the row goes and the bookings keep their accounting
+    rows with the learner set to null. A service any booking points at is 409 `tutor.service_has_bookings` (`tutors.ServiceBookings`): the tutor pauses it instead.
+13. **Notifications** (`LessonNotices`, generic texts, once per source): `TUTORING_BOOKING_CONFIRMED`, `TUTORING_LESSON_BOOKED`, `TUTORING_PAYMENT_FAILED`,
+    `TUTORING_LESSON_CANCELLED` (to the side that did not cancel), `TUTORING_REFUND_RECORDED`, `TUTORING_LESSON_REMINDER` (24 h when booked earlier, and 15 minutes;
+    `tutoring.lesson-reminders`), `TUTORING_EARNINGS_RELEASED`. Never a child's name, a price, a time or anything typed.
+14. **Governance**: `TutoringDataSubject` exports the person's bookings (their own dispute notes included), a tutor's lessons without the learner, and the ledger; erasure
+    cancels what has not happened (quietly), erases notes and nulls the person's links, deletes learners, and keeps the accounting rows (`LEGAL_RECORD`). The canary is
+    `TutoringLessonGovernanceTest` (a learner's first name and a dispute note over logs, audit, events, notifications and the idempotency store).
+15. Jobs: `tutoring.hold-expiry` (every minute), `tutoring.lesson-settlement`, `tutoring.lesson-reminders` (every five minutes), `tutoring.retention` (daily); ShedLock,
+    `Integer`. A new endpoint needs its case in `AuthorizationMatrixTest.lessonCases()`.
+16. **Since the review** (these refine the rules above; `docs/as-built/M46.md`, "Review fixes"):
+    - **The minors rule is re-checked whenever a lesson must still be able to happen** (`LessonBasis`: every join, whoever joins, the
+      classroom policy, a late payment): a learner under 18 needs the tutor's checks for minors and a service that still admits children.
+      A tutor who cannot join is settled as absent. **The tutor counts as present** only with verified presence of at least
+      `tutoring.min_tutor_presence_pct` (50) percent of the scheduled minutes. The settlement pages through every due lesson by keyset.
+    - **The family notice** `TUTORING_FAMILY_NOTICE` (the video provider) is accepted before a hold (409 `tutoring.family_notice_required` with
+      `familyNoticeVersionId`; `GET /tutoring/family-notice`, `POST /tutoring/family-notice/accept`).
+    - **The tutor cancels through `POST /tutoring/lessons/{id}/cancel`** (the tutor's view back); the booking's cancel is the family's. A tutor
+      never sees an unpaid hold. Reason codes are per role (`CancelReason.allowedFor`); the system's codes are nobody's.
+    - **Nobody decides about their own lesson** (operations' cancel, refund and dispute decision: 409 `tutoring.own_lesson`; finance:
+      `tutoring.refund_own`). A narrowed guardian link cancels the learner's lessons to come and keeps the row. A late payment for a start the
+      service no longer offers is refunded. An erasure cancels quietly and its event (`TutoringLessonsErased`, ids) tells the remaining person.
 
 ## Not here
 

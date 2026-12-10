@@ -726,3 +726,25 @@ on conflict (key) do update
       default_value = excluded.default_value,
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
+
+-- M46 individual online lessons (module tutoring; docs/Tutor_Marketplace.md §4.3, §6, §8). Own statement so that other lanes' additions
+-- merge cleanly. tutoring.refund_* and tutoring.settlement_wait_hours need platform.tutoring.finance, the hold limits
+-- platform.tutoring.manage (tutors.application.TutoringSettingsGuard).
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values
+  ('tutoring.settlement_wait_hours', 'tutoring', '{"type": "integer", "minimum": 1, "maximum": 168}', '26', array['PLATFORM'],
+   'Hours after a lesson''s end after which it is settled from the presence the platform has, even when the classroom''s nightly reconciliation with the provider has not covered it (a refused provider notice is not sent again)'),
+  ('tutoring.min_tutor_presence_pct', 'tutoring', '{"type": "integer", "minimum": 1, "maximum": 100}', '50', array['PLATFORM'],
+   'The tutor counts as present (and is paid) only when their verified presence in the classroom reaches this share of the lesson''s scheduled minutes; otherwise the family is refunded'),
+  ('tutoring.holds_per_hour', 'tutoring', '{"type": "integer", "minimum": 1, "maximum": 100}', '10', array['PLATFORM'],
+   'How many lesson holds one adult may start in an hour'),
+  ('tutoring.max_live_holds', 'tutoring', '{"type": "integer", "minimum": 1, "maximum": 10}', '3', array['PLATFORM'],
+   'How many unpaid lesson holds one adult may have at the same time'),
+  ('tutoring.refund_second_approval_minor', 'tutoring', '{"type": "integer", "minimum": 0, "maximum": 1000000000000}', '5000000', array['PLATFORM', 'COUNTRY'],
+   'A refund above this amount (minor units of the lesson''s currency) is recorded by a finance person other than the one who approved it')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;

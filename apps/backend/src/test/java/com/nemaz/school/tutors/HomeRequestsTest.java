@@ -77,7 +77,7 @@ class HomeRequestsTest extends HomeRequestTestSupport {
 		assertThat(code(call(HttpMethod.POST, TUTOR_HOME + "/" + id + "/propose", w.tutor(), map("proposedTimes", List.of(time(day(8), 60))), 409)))
 			.isEqualTo("tutoring.home_request_state");
 		// complete: not before the first lesson, then the tutor ends the arrangement
-		assertThat(code(call(HttpMethod.POST, TUTOR_HOME + "/" + id + "/complete", w.tutor(), null, 409))).isEqualTo("tutoring.home_not_started");
+		assertThat(code(call(HttpMethod.POST, TUTOR_HOME + "/" + id + "/complete", w.tutor(), null, 409))).isEqualTo("tutoring.home_not_finished");
 		this.clock.moveTo(day(4).plus(Duration.ofHours(3)));
 		JsonNode done = call(HttpMethod.POST, TUTOR_HOME + "/" + id + "/complete", w.tutor(), null, 200);
 		assertThat(done.get("status").asString()).isEqualTo("COMPLETED");
@@ -203,9 +203,9 @@ class HomeRequestsTest extends HomeRequestTestSupport {
 		UUID elsewhere = area("refuse elsewhere");
 		var outside = new java.util.LinkedHashMap<>(valid(w));
 		outside.put("areaId", elsewhere);
-		assertThat(code(call(HttpMethod.POST, HOME, w.family(), outside, 422))).isEqualTo("tutoring.home_area_not_served");
+		assertThat(code(call(HttpMethod.POST, HOME, w.family(), outside, 404))).isEqualTo("tutoring.home_tutor_not_found");
 		outside.put("areaId", UUID.randomUUID());
-		assertThat(code(call(HttpMethod.POST, HOME, w.family(), outside, 422))).isEqualTo("tutoring.home_area_not_served");
+		assertThat(code(call(HttpMethod.POST, HOME, w.family(), outside, 404))).isEqualTo("tutoring.home_tutor_not_found");
 		// the sub-city itself is served too
 		var exact = new java.util.LinkedHashMap<>(valid(w));
 		exact.put("areaId", w.serviceArea());
@@ -268,7 +268,7 @@ class HomeRequestsTest extends HomeRequestTestSupport {
 		UUID selfLearner = id(call(HttpMethod.POST, LEARNERS, childrenOnly.family(), map("kind", "SELF"), 201), "id");
 		var asAdult = new java.util.LinkedHashMap<>(valid(childrenOnly));
 		asAdult.put("learnerId", selfLearner);
-		assertThat(code(call(HttpMethod.POST, HOME, childrenOnly.family(), asAdult, 422))).isEqualTo("tutoring.home_age_not_offered");
+		assertThat(code(call(HttpMethod.POST, HOME, childrenOnly.family(), asAdult, 404))).isEqualTo("tutoring.home_tutor_not_found");
 	}
 
 	@Test
@@ -300,9 +300,17 @@ class HomeRequestsTest extends HomeRequestTestSupport {
 		World w = world("limits");
 		UUID first = asked(w);
 		assertThat(code(call(HttpMethod.POST, HOME, w.family(), valid(w), 409))).isEqualTo("tutoring.home_request_exists");
+		// a second child of the same family may ask the same tutor while the first request is open
+		UUID sibling = id(call(HttpMethod.POST, LEARNERS, w.family(), map("kind", "OWN", "firstName", "Sibling", "birthYear",
+				java.time.LocalDate.now(java.time.ZoneOffset.UTC).getYear() - 7, "birthMonth", 5), 201), "id");
+		var forSibling = new java.util.LinkedHashMap<>(valid(w));
+		forSibling.put("learnerId", sibling);
+		UUID second = id(call(HttpMethod.POST, HOME, w.family(), forSibling, 201), "id");
+		assertThat(code(call(HttpMethod.POST, HOME, w.family(), forSibling, 409))).isEqualTo("tutoring.home_request_exists");
+		call(HttpMethod.POST, HOME + "/" + second + "/cancel", w.family(), null, 200);
 		call(HttpMethod.POST, TUTOR_HOME + "/" + first + "/decline", w.tutor(), map("reasonCode", "NOT_AVAILABLE"), 200);
-		// four more asks (five in the day) each answered, the sixth is refused whatever the answer
-		for (int i = 0; i < 4; i++) {
+		// the sibling's request above counted too: three more asks (five in the day) each answered, the sixth is refused whatever the answer
+		for (int i = 0; i < 3; i++) {
 			UUID id = asked(w);
 			call(HttpMethod.POST, TUTOR_HOME + "/" + id + "/decline", w.tutor(), map("reasonCode", "NOT_AVAILABLE"), 200);
 		}
@@ -383,8 +391,8 @@ class HomeRequestsTest extends HomeRequestTestSupport {
 		assertThat(family.get("status").asString()).isEqualTo("CANCELLED");
 		assertThat(family.get("reasonCode").asString()).isEqualTo("EXPIRED");
 		assertThat(family.get("closedBy").asString()).isEqualTo("SYSTEM");
-		assertThat(notices(w.family().userId(), "HOME_REQUEST_EXPIRED")).isEqualTo(1);
-		assertThat(notices(w.tutor().userId(), "HOME_REQUEST_EXPIRED")).isEqualTo(1);
+		assertThat(notices(w.family().userId(), "TUTORING_HOME_REQUEST_EXPIRED")).isEqualTo(1);
+		assertThat(notices(w.tutor().userId(), "TUTORING_HOME_REQUEST_EXPIRED")).isEqualTo(1);
 		// the family may ask again; a proposal that is not answered expires too, and answering it restarts nothing
 		UUID again = asked(w);
 		call(HttpMethod.POST, TUTOR_HOME + "/" + again + "/propose", w.tutor(), map("proposedTimes", List.of(time(day(8), 60))), 200);
@@ -405,28 +413,28 @@ class HomeRequestsTest extends HomeRequestTestSupport {
 	void everyMoveTellsTheOtherSideWithAGenericNoticeThatCarriesOnlyTheRequestId() throws Exception {
 		World w = world("notices");
 		UUID id = asked(w);
-		assertThat(notices(w.tutor().userId(), "HOME_REQUEST_RECEIVED")).isEqualTo(1);
+		assertThat(notices(w.tutor().userId(), "TUTORING_HOME_REQUEST_RECEIVED")).isEqualTo(1);
 		call(HttpMethod.POST, TUTOR_HOME + "/" + id + "/propose", w.tutor(), map("proposedTimes", List.of(time(day(7), 60))), 200);
-		assertThat(notices(w.family().userId(), "HOME_REQUEST_PROPOSED")).isEqualTo(1);
+		assertThat(notices(w.family().userId(), "TUTORING_HOME_REQUEST_PROPOSED")).isEqualTo(1);
 		call(HttpMethod.POST, HOME + "/" + id + "/accept-proposal", w.family(), null, 200);
-		assertThat(notices(w.tutor().userId(), "HOME_REQUEST_ACCEPTED")).isEqualTo(1);
+		assertThat(notices(w.tutor().userId(), "TUTORING_HOME_REQUEST_ACCEPTED")).isEqualTo(1);
 		call(HttpMethod.PUT, HOME + "/" + id + "/address", w.family(), map("address", "Notices street 5, blue gate"), 204);
 		call(HttpMethod.PUT, HOME + "/" + id + "/address", w.family(), map("address", "Notices street 5, red gate"), 204);
-		assertThat(notices(w.tutor().userId(), "HOME_ADDRESS_SHARED")).isEqualTo(1);
+		assertThat(notices(w.tutor().userId(), "TUTORING_HOME_ADDRESS_SHARED")).isEqualTo(1);
 		call(HttpMethod.POST, HOME + "/" + id + "/cancel", w.family(), null, 200);
-		assertThat(notices(w.tutor().userId(), "HOME_REQUEST_CANCELLED")).isEqualTo(1);
+		assertThat(notices(w.tutor().userId(), "TUTORING_HOME_REQUEST_CANCELLED")).isEqualTo(1);
 		World b = withAnotherFamily(w, "notices-b");
 		UUID second = asked(b);
 		call(HttpMethod.POST, TUTOR_HOME + "/" + second + "/decline", w.tutor(), map("reasonCode", "OTHER"), 200);
-		assertThat(notices(b.family().userId(), "HOME_REQUEST_DECLINED")).isEqualTo(1);
+		assertThat(notices(b.family().userId(), "TUTORING_HOME_REQUEST_DECLINED")).isEqualTo(1);
 		World c = withAnotherFamily(w, "notices-c");
 		UUID third = asked(c);
 		call(HttpMethod.POST, TUTOR_HOME + "/" + third + "/accept", w.tutor(), null, 200);
-		assertThat(notices(c.family().userId(), "HOME_REQUEST_ACCEPTED")).isEqualTo(1);
+		assertThat(notices(c.family().userId(), "TUTORING_HOME_REQUEST_ACCEPTED")).isEqualTo(1);
 		call(HttpMethod.POST, TUTOR_HOME + "/" + third + "/cancel", w.tutor(), null, 200);
-		assertThat(notices(c.family().userId(), "HOME_REQUEST_CANCELLED")).isEqualTo(1);
+		assertThat(notices(c.family().userId(), "TUTORING_HOME_REQUEST_CANCELLED")).isEqualTo(1);
 		// the notice carries the type's fixed sentence and a path with the request id, nothing else
-		List<String> data = this.jdbc.queryForList("select data::text from notifications where user_id = ? and type_code = 'HOME_REQUEST_RECEIVED'", String.class,
+		List<String> data = this.jdbc.queryForList("select data::text from notifications where user_id = ? and type_code = 'TUTORING_HOME_REQUEST_RECEIVED'", String.class,
 				w.tutor().userId());
 		assertThat(data).anySatisfy((d) -> assertThat(d).contains("/tutors/me/home-requests/" + id))
 			.allSatisfy((d) -> assertThat(d).startsWith("{\"path\": \"/tutors/me/home-requests/").doesNotContain("Notices").doesNotContain("Child"));

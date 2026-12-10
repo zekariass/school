@@ -2792,9 +2792,9 @@ create index ix_tutor_inquiry_inquirer on tutor_inquiries (inquirer_id, created_
 - **Governance:** `TutorDataSubject` also exports and erases services, prices, days off and the person's saves; `TutoringDataSubject` (module `tutoring`) exports and erases the learners, also those that point at an erased child. Personal data of children: the first name and month of birth of an added child.
 
 **As built (M48, the home tutorials migration `…__home_tutorials.sql`; module `tutoring`, ports `tutors.HomeServiceOffers` and `tutors.BusyTimes`; backend only, switched off behind `tutoring.enabled` and `tutoring.home_enabled`).** A family asks a tutor to come to the learner's home. No money, no commission, no payment of any kind: no price, amount, currency or fee column exists on these tables (a test walks the columns).
-- **`tutoring_home_requests`**: `learner_id` (`tutoring_learners`, on delete cascade: a learner that goes, deleted by the owner, by the end of a school link or by erasure, takes its requests and their sealed addresses with it), `requested_by` (the booking adult), `tutor_id` (`tutor_profiles`, cascade), `service_id` (the HOME service, `on delete set null`: history), `area_id` (the family's administrative area: an area only, never a street or a coordinate; checked against the service's places or an area inside one), `time_zone` (the tutor's zone then), `buffer_minutes` (the service's buffer then, widening an agreed lesson in the tutor's busy times), `requirements` (plain text of at most 1000 characters, erased after the retention period once the request ended), `status` REQUESTED, ACCEPTED, DECLINED, PROPOSED, COMPLETED or CANCELLED, `expires_at` (exactly while REQUESTED or PROPOSED: CHECK), `closed_by` FAMILY, TUTOR or SYSTEM, `reason_code` (a code, never text; an unanswered request ends CANCELLED with EXPIRED and SYSTEM), `closed_at`, `proposed_at`, `accepted_at`, `last_lesson_end_at` (set together with `accepted_at`: the retention window of the address starts here), `address_envelope` and `address_set_at`, `version`. CHECKs keep the state and its columns together; **the address can exist only in ACCEPTED** (`ck_home_requests_address`) and only as an AES-GCM envelope `v1.<keyId>.<nonce>.<ciphertext>` bound to the request id (the key is never in the database; `school.tutoring.encryption.*`). A **trigger** (`tutoring_home_requests_guard`) allows only REQUESTED to ACCEPTED, DECLINED, PROPOSED or CANCELLED, PROPOSED to ACCEPTED, DECLINED or CANCELLED and ACCEPTED to COMPLETED or CANCELLED, and freezes `learner_id`, `requested_by`, `tutor_id`, `area_id` and `created_at`. A partial unique index allows **one live request (REQUESTED, ACCEPTED or PROPOSED) per adult and tutor**.
-- **`tutoring_home_request_times`**: `kind` PREFERRED (the family's one to five), PROPOSED (the tutor's) or AGREED (the lessons; the busy times of the tutor), `position` 1 to 5, `starts_at`, `duration_minutes`; cascade with the request.
-- **Settings:** `tutoring.home_request_expiry_hours` (default 72, 1 to 720, platform scope) joins the existing `tutoring.home_address_retention_days` (default 30, 1 to 365). **Notification types** `HOME_REQUEST_RECEIVED|ACCEPTED|DECLINED|PROPOSED|CANCELLED|EXPIRED` and `HOME_ADDRESS_SHARED` (generic texts). **Jobs** `tutoring.home-request-expiry` (every ten minutes) and `tutoring.home-address-retention` (hourly): ShedLock, both return `Integer`.
+- **`tutoring_home_requests`**: `learner_id` (`tutoring_learners`, on delete cascade: a learner that goes, deleted by the owner, by the end of a school link or by erasure, takes its requests and their sealed addresses with it), `requested_by` (the booking adult), `tutor_id` (`tutor_profiles`, cascade), `service_id` (the HOME service, `on delete set null`: history), `area_id` (the family's administrative area: an area only, never a street or a coordinate; checked against the service's places or an area inside one), `time_zone` (the tutor's zone then), `buffer_minutes` (the service's buffer then, widening an agreed lesson in the tutor's busy times), `requirements` (plain text of at most 1000 characters, erased after the retention period once the request ended), `status` REQUESTED, ACCEPTED, DECLINED, PROPOSED, COMPLETED or CANCELLED, `expires_at` (exactly while REQUESTED or PROPOSED: CHECK), `closed_by` FAMILY, TUTOR or SYSTEM, `reason_code` (a code, never text; an unanswered request ends CANCELLED with EXPIRED and SYSTEM), `closed_at`, `proposed_at`, `accepted_at`, `last_lesson_end_at` (set together with `accepted_at`: the retention window of the address starts here), `address_envelope` and `address_set_at`, `version`. CHECKs keep the state and its columns together; **the address can exist only in ACCEPTED** (`ck_home_requests_address`) and only as an AES-GCM envelope `v1.<keyId>.<nonce>.<ciphertext>` bound to the request id (the key is never in the database; `school.tutoring.encryption.*`). A **trigger** (`tutoring_home_requests_guard`) allows only REQUESTED to ACCEPTED, DECLINED, PROPOSED or CANCELLED, PROPOSED to ACCEPTED, DECLINED or CANCELLED and ACCEPTED to COMPLETED or CANCELLED, and freezes `learner_id`, `requested_by`, `tutor_id`, `area_id` and `created_at`. A partial unique index allows **one live request (REQUESTED, ACCEPTED or PROPOSED) per adult, tutor and learner**.
+- **`tutoring_home_request_times`**: `id` (unique), `kind` PREFERRED (the family's one to five), PROPOSED (the tutor's) or AGREED (the lessons), `position` 1 to 5, `starts_at`, `duration_minutes`; cascade with the request. **Each AGREED row is the source of a block of `tutor_time_blocks`** (M46; the migration adds `HOME_LESSON` to its `source_type` CHECK): the lesson widened by the service's buffer, so the exclusion constraint of the blocks refuses an overlap with an online lesson, a group session or another home lesson; a trigger (`trg_tutoring_home_request_times_release`) deletes the block whenever the AGREED row is deleted (cascade from the request, the learner, the tutor or an erasure), and the service removes them when a request is declined, cancelled, completed or retained.
+- **Settings:** `tutoring.home_request_expiry_hours` (default 72, 1 to 720, platform scope) joins the existing `tutoring.home_address_retention_days` (default 30, 1 to 365). **Notification types** `TUTORING_HOME_REQUEST_RECEIVED|ACCEPTED|DECLINED|PROPOSED|CANCELLED|EXPIRED` and `TUTORING_HOME_ADDRESS_SHARED` (generic texts). **Jobs** `tutoring.home-request-expiry` (every ten minutes) and `tutoring.home-address-retention` (hourly): ShedLock, both return `Integer`.
 - **Governance:** `TutoringDataSubject` also exports the requesting adult's own requests (with the requirements they wrote and, while it can still be read, the address they gave) and a tutor's received requests as ids, state, area and times only (never the family, the learner, the text or the address); erasure deletes the requests of both sides with their envelopes.
 
 ### 4.28 School fee base tables (P3; extended by §4.36)
@@ -4217,6 +4217,71 @@ create table classroom_webhook_events (            -- once per provider event id
   unlinks a person's seats (user id and name to null, seat revoked); presence and usage stay with seats that name nobody.
 - **Authorization:** no endpoint reads these tables yet; the only endpoint is the provider's signed webhook. Owner modules expose joins
   and attendance under their own rules (M46, M47).
+
+### 4.41 Individual online lessons (tutor marketplace, M46, D55 to D60)
+
+Module `tutoring` (rules: its README; design: `docs/Tutor_Marketplace.md` 4.3, 4.6, 5, 6). All amounts `bigint` minor units with a
+currency; all instants `timestamptz`; nothing stores a child's name, a surname, a phone number or an address.
+
+```sql
+-- the tutor's commitments: one block per booking (M47: per group session), widened by the buffer of its own service
+tutor_time_blocks (
+  id uuid pk, tutor_id uuid not null references users,
+  period tstzrange not null,                             -- [starts_at - buffer, ends_at + buffer)
+  source_type text check in ('BOOKING','GROUP_SESSION'), source_id uuid, unique (source_type, source_id),
+  active boolean not null default true, expires_at timestamptz,   -- a hold's end (free for the slots after it)
+  created_at, released_at,
+  exclude using gist (tutor_id with =, period with &&) where (active)      -- no double booking, by the database
+);
+
+tutoring_bookings (
+  id uuid pk, learner_id uuid references tutoring_learners on delete set null, booked_by uuid references users,   -- null after erasure
+  tutor_id uuid not null references users, service_id uuid references tutor_services on delete set null,
+  delivery_mode text check = 'ONLINE', media_format text check in ('VIDEO','AUDIO'),
+  starts_at, ends_at (= starts_at + duration), time_zone (the tutor's), buffer_minutes, duration_minutes,
+  price_minor bigint > 0, currency_code, country_code (the tutor's: whose providers collect),
+  commission_bps int (copied from tutoring.commission_bps when paid),
+  status text check in ('HELD','EXPIRED','CONFIRMED','IN_PROGRESS','COMPLETED','DISPUTED','CANCELLED','REFUNDED'),
+  hold_expires_at, payment_id uuid references payments, confirmed_at, started_at, completed_at,
+  settlement text check in ('TUTOR_PRESENT','TUTOR_ABSENT'),
+  cancelled_at, cancelled_by uuid references users, cancelled_by_role text check in ('FAMILY','TUTOR','PLATFORM'), cancel_reason text (code),
+  created_at, updated_at, version,
+  -- paid statuses carry payment_id, commission_bps, confirmed_at; COMPLETED/DISPUTED carry completed_at; CANCELLED carries who and why
+  exclude using gist (learner_id with =, tstzrange(starts_at, ends_at) with &&) where (status in ('HELD','CONFIRMED','IN_PROGRESS'))
+);  -- trigger tutoring_bookings_transition: only the moves of docs §5 (plus EXPIRED -> CONFIRMED | REFUNDED for a late payment)
+
+tutoring_refunds (                                       -- a recorded return (D60): finance approves, returns outside the system, records
+  id uuid pk, booking_id uuid not null references tutoring_bookings, payment_id uuid not null references payments unique,
+  amount_minor > 0, currency_code, reason_code text (code), status text check in ('REQUESTED','APPROVED','RECORDED'),
+  requested_by uuid references users (null: decided by the rules), requested_at,
+  approved_by, approved_at, recorded_by, recorded_at, return_reference text (1 to 100, [A-Za-z0-9 ._/#:-]), version
+);
+
+tutoring_disputes (
+  booking_id uuid pk references tutoring_bookings, opened_by uuid references users, reason_code text (closed list),
+  note text (<= 1000: the family's words, here only), opened_at, status text check in ('OPEN','DECIDED'),
+  outcome text check in ('COMPLETED','REFUNDED'), decision_reason, decided_by, decided_at, note_erased_at
+);
+
+tutor_wallet_entries (                                   -- APPEND-ONLY (trigger; DELETE only through the retention hatch)
+  id uuid pk, tutor_id uuid not null references users, booking_id uuid references tutoring_bookings,
+  entry_type text check in ('EARNING_PENDING','COMMISSION','EARNING_RELEASED','REVERSAL','COMMISSION_REVERSAL','PAYOUT','PAYOUT_RETURNED'),
+  amount_minor bigint > 0, currency_code, from_released boolean (REVERSAL only), created_at,
+  unique (booking_id, entry_type) where booking_id is not null
+);
+
+alter table payments add tutoring_booking_id uuid references tutoring_bookings;   -- = payable_id when payable_type = 'TUTORING_BOOKING' (trigger + CHECKs)
+```
+
+- **Balances** are sums of the ledger per currency: pending = EARNING_PENDING − EARNING_RELEASED − REVERSAL(pending); available =
+  EARNING_RELEASED − REVERSAL(released) − PAYOUT + PAYOUT_RETURNED; commission = COMMISSION − COMMISSION_REVERSAL. No stored balance.
+- **Written** by `tutoring.application.BookingService` (holds, cancellations, disputes, joins), `LessonPayments` (the payable and the
+  `PaymentSucceeded` settlement), `LessonJobs` (expiry, settlement, release, reminders), `PlatformLessons` (operations and finance),
+  `LessonCancellations` (suspensions, ended links, erasure) and `TutorWallet` (the ledger).
+- **Retention:** `TUTORING_DISPUTE_NOTES` (ANONYMIZE, platform placeholder 365 days after the decision, `tutoring.retention`). Bookings,
+  refunds and the ledger are accounting records kept as `LEGAL_RECORD`; an erasure sets the person's links to null.
+- **Authorization:** the booking adult and the tutor of a booking only (anything else 404); platform operations
+  (`platform.tutoring.manage`) and finance (`platform.tutoring.finance`) at platform scope.
 
 ---
 

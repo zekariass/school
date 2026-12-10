@@ -8,6 +8,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.nemaz.school.audit.AuditEntry;
+import com.nemaz.school.audit.AuditLog;
+import com.nemaz.school.audit.AuditOutcome;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.tenancy.SettingScope;
 import com.nemaz.school.tenancy.SettingsService;
@@ -19,8 +22,8 @@ import org.springframework.stereotype.Component;
  * The home tutorials in data governance (M48, M21a rules), called by {@link TutoringDataSubject}.
  * <ul>
  * <li><b>Export to the requesting adult:</b> their own requests (the tutor, the area, the times, the state, the requirements text they wrote)
- * and, while it can still be read (ACCEPTED and inside the retention window), the address they gave: it is their own data and nobody else
- * receives it. Without the key the export says only that an address is stored.</li>
+ * and, while it can still be read (ACCEPTED, inside the retention window and the learner still usable: the same rules as a read, audited with the role
+ * EXPORT), the address they gave: it is their own data and nobody else receives it. Without the key the export says only that an address is stored.</li>
  * <li><b>Export to a tutor:</b> the requests addressed to them as ids, state, area and times only. <b>Never</b> the family, the learner, the
  * requirements text or the address: those are the family's data, which the tutor may read through the screens while the arrangement is
  * on and which are not theirs to carry away.</li>
@@ -38,12 +41,18 @@ class HomeRequestData {
 
 	private final SettingsService settings;
 
+	private final LearnerService learners;
+
+	private final AuditLog audit;
+
 	private final Clock clock;
 
-	HomeRequestData(JdbcClient jdbc, HomeAddressCipher cipher, SettingsService settings, Clock clock) {
+	HomeRequestData(JdbcClient jdbc, HomeAddressCipher cipher, SettingsService settings, LearnerService learners, AuditLog audit, Clock clock) {
 		this.jdbc = jdbc;
 		this.cipher = cipher;
 		this.settings = settings;
+		this.learners = learners;
+		this.audit = audit;
 		this.clock = clock;
 	}
 
@@ -73,9 +82,13 @@ class HomeRequestData {
 				Instant lastEnd = Rows.instant(rs, "last_lesson_end_at");
 				if (envelope != null) {
 					row.put("addressStored", true);
-					if ("ACCEPTED".equals(rs.getString("status")) && lastEnd != null && !now.isAfter(lastEnd.plus(Duration.ofDays(days)))) {
+					// the same rules as a read by the family: ACCEPTED, inside the window and the learner still usable (a linked child's link still holds)
+					if ("ACCEPTED".equals(rs.getString("status")) && lastEnd != null && !now.isAfter(lastEnd.plus(Duration.ofDays(days)))
+							&& this.learners.usable(userId, Rows.uuid(rs, "learner_id")).isPresent()) {
 						try {
 							row.put("address", this.cipher.decrypt(envelope, HomeAddressCipher.contextOf(id)));
+							// an export reads the address like any other read: audited, ids and the role only
+							this.audit.record(AuditEntry.of("tutoring.home_address.read", AuditOutcome.SUCCESS).target(HomeRequestService.SOURCE, id).metadata("role", "EXPORT"));
 						}
 						catch (RuntimeException ex) {
 							// without the key the export says only that an address is stored

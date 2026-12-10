@@ -1,8 +1,14 @@
 package com.nemaz.school.tutoring.application;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Clock;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import com.nemaz.school.governance.DataSubject;
@@ -10,20 +16,25 @@ import com.nemaz.school.governance.ErasureContext;
 import com.nemaz.school.governance.ErasureResult;
 import com.nemaz.school.governance.ExportSection;
 import com.nemaz.school.governance.PersonalDataHook;
+import com.nemaz.school.governance.RetainedReason;
+import com.nemaz.school.tutoring.application.BookingModels.CancelReason;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /**
- * The tutoring module's part of data governance (M21a rules, M44).
+ * The tutoring module's part of data governance (M21a rules; M44 learners, M46 lessons and money).
  * <ul>
- * <li><b>Export</b> (the person as a booking adult): the learners they hold (the kind, and for a child they added the first name, the
- * month and year of birth and the grade level id; for a linked child only the child's id, which the guardian already knows). Never
- * what the school records say about a linked child (that is the school's record and the child's own export), and never another
- * person's learner.</li>
- * <li><b>Erasure:</b> the learners the person holds are deleted; so are learners that <em>point at</em> the person as a linked child
- * (a child erased from the platform leaves no marketplace trace). Idempotent. Later milestones (bookings and their money records) add
- * what must be kept and say so in the result.</li>
+ * <li><b>Export</b>: the learners the person holds (the kind, and for a child they added the first name, the month and year of birth and
+ * the grade level id; for a linked child only the child's id); the lessons they booked (ids, times, status, price, cancellation and refund
+ * states) and their own dispute notes; as a tutor, their lessons (ids, times, status, price: never the learner, who is the family's) and
+ * their wallet ledger. Never another person's learner, name or note.</li>
+ * <li><b>Erasure</b>: lessons that have not happened are cancelled first (a full refund: the person, the tutor or the learner is gone,
+ * so the lesson cannot take place); the person's dispute notes are erased; the person's links to the accounting rows are set to null
+ * (booking adult, canceller, refund requester) and their learners and the learners that point at them as a linked child are deleted
+ * (the bookings keep their rows, the learner set to null). <b>Kept, as {@link RetainedReason#LEGAL_RECORD}</b>: the accounting rows
+ * themselves (bookings with money, refunds, the append-only wallet ledger of a tutor, who approved or recorded a refund). Idempotent.</li>
  * <li><b>Home tutorials (M48):</b> see {@link HomeRequestData}: the requesting adult's own requests and address, a tutor's received requests as
  * ids and times only; erasure deletes both sides' requests.</li>
  * </ul>
@@ -35,9 +46,18 @@ class TutoringDataSubject implements PersonalDataHook {
 
 	private final HomeRequestData homeRequests;
 
-	TutoringDataSubject(JdbcClient jdbc, HomeRequestData homeRequests) {
+	private final LessonCancellations cancellations;
+
+	private final Clock clock;
+
+	private final ApplicationEventPublisher events;
+
+	TutoringDataSubject(JdbcClient jdbc, HomeRequestData homeRequests, LessonCancellations cancellations, Clock clock, ApplicationEventPublisher events) {
 		this.jdbc = jdbc;
 		this.homeRequests = homeRequests;
+		this.cancellations = cancellations;
+		this.clock = clock;
+		this.events = events;
 	}
 
 	@Override
@@ -47,10 +67,12 @@ class TutoringDataSubject implements PersonalDataHook {
 
 	@Override
 	public ExportSection export(DataSubject subject) {
+		UUID id = subject.userId();
+		Map<String, Object> sections = new LinkedHashMap<>();
 		List<Map<String, Object>> learners = this.jdbc.sql("""
 				select id, kind, student_id, first_name, birth_year, birth_month, grade_level_id, created_at from tutoring_learners
 				 where owner_user_id = :id order by created_at, id""")
-			.param("id", subject.userId())
+			.param("id", id)
 			.query((rs, i) -> {
 				Map<String, Object> row = new LinkedHashMap<>();
 				row.put("id", rs.getObject("id").toString());
@@ -64,29 +86,134 @@ class TutoringDataSubject implements PersonalDataHook {
 				return row;
 			})
 			.list();
-		// home tutorials (M48): as the family, the whole request and (while it can still be read) the address they gave; as a tutor, ids, state and times only
-		Map<String, Object> data = new LinkedHashMap<>();
 		if (!learners.isEmpty()) {
-			data.put("learners", learners);
+			sections.put("learners", learners);
 		}
-		List<Map<String, Object>> asFamily = this.homeRequests.exportAsFamily(subject.userId());
+		List<Map<String, Object>> booked = this.jdbc.sql("""
+				select b.id, b.status, b.tutor_id, b.learner_id, b.starts_at, b.ends_at, b.time_zone, b.duration_minutes, b.price_minor, b.currency_code,
+				       b.cancelled_by_role, b.cancel_reason, b.cancelled_at, b.created_at,
+				       (select r.status from tutoring_refunds r where r.booking_id = b.id order by r.requested_at desc limit 1) as refund_status,
+				       d.reason_code as dispute_reason, d.note as dispute_note, d.status as dispute_status, d.outcome as dispute_outcome
+				  from tutoring_bookings b left join tutoring_disputes d on d.booking_id = b.id and d.opened_by = :id
+				 where b.booked_by = :id order by b.starts_at, b.id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = lesson(rs);
+				put(row, "tutorId", rs.getObject("tutor_id"));
+				put(row, "learnerId", rs.getObject("learner_id"));
+				put(row, "cancelledBy", rs.getString("cancelled_by_role"));
+				put(row, "cancelReason", rs.getString("cancel_reason"));
+				put(row, "refundStatus", rs.getString("refund_status"));
+				put(row, "disputeReason", rs.getString("dispute_reason"));
+				put(row, "disputeNote", rs.getString("dispute_note"));
+				put(row, "disputeStatus", rs.getString("dispute_status"));
+				put(row, "disputeOutcome", rs.getString("dispute_outcome"));
+				return row;
+			})
+			.list();
+		if (!booked.isEmpty()) {
+			sections.put("bookings", booked);
+		}
+		List<Map<String, Object>> taught = this.jdbc.sql("""
+				select b.id, b.status, b.starts_at, b.ends_at, b.time_zone, b.duration_minutes, b.price_minor, b.currency_code, b.cancelled_by_role,
+				       b.cancel_reason, b.cancelled_at, b.created_at
+				  from tutoring_bookings b where b.tutor_id = :id and b.confirmed_at is not null order by b.starts_at, b.id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = lesson(rs);
+				put(row, "cancelledBy", rs.getString("cancelled_by_role"));
+				put(row, "cancelReason", rs.getString("cancel_reason"));
+				return row;
+			})
+			.list();
+		if (!taught.isEmpty()) {
+			sections.put("lessonsTaught", taught);
+		}
+		List<Map<String, Object>> wallet = this.jdbc.sql("""
+				select id, booking_id, entry_type, amount_minor, currency_code, from_released, created_at from tutor_wallet_entries
+				 where tutor_id = :id order by created_at, id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("id", rs.getObject("id").toString());
+				put(row, "bookingId", rs.getObject("booking_id"));
+				row.put("entryType", rs.getString("entry_type"));
+				row.put("amountMinor", rs.getLong("amount_minor"));
+				row.put("currencyCode", rs.getString("currency_code").trim());
+				put(row, "fromReleased", rs.getObject("from_released"));
+				row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+				return row;
+			})
+			.list();
+		if (!wallet.isEmpty()) {
+			sections.put("walletEntries", wallet);
+		}
+		// home tutorials (M48): as the family, the whole request and (while it can still be read) the address they gave; as a tutor, ids, state and times only
+		List<Map<String, Object>> asFamily = this.homeRequests.exportAsFamily(id);
 		if (!asFamily.isEmpty()) {
-			data.put("homeRequests", asFamily);
+			sections.put("homeRequests", asFamily);
 		}
-		List<Map<String, Object>> asTutor = this.homeRequests.exportAsTutor(subject.userId());
+		List<Map<String, Object>> asTutor = this.homeRequests.exportAsTutor(id);
 		if (!asTutor.isEmpty()) {
-			data.put("homeRequestsReceived", asTutor);
+			sections.put("homeRequestsReceived", asTutor);
 		}
-		return data.isEmpty() ? ExportSection.empty(module()) : new ExportSection(module(), data);
+		return sections.isEmpty() ? ExportSection.empty(module()) : new ExportSection(module(), sections);
+	}
+
+	private static Map<String, Object> lesson(ResultSet rs) throws SQLException {
+		Map<String, Object> row = new LinkedHashMap<>();
+		row.put("id", rs.getObject("id").toString());
+		row.put("status", rs.getString("status"));
+		row.put("startsAt", rs.getTimestamp("starts_at").toInstant().toString());
+		row.put("endsAt", rs.getTimestamp("ends_at").toInstant().toString());
+		row.put("timeZone", rs.getString("time_zone"));
+		row.put("durationMinutes", rs.getInt("duration_minutes"));
+		row.put("priceMinor", rs.getLong("price_minor"));
+		row.put("currencyCode", rs.getString("currency_code").trim());
+		Timestamp cancelled = rs.getTimestamp("cancelled_at");
+		if (cancelled != null) {
+			row.put("cancelledAt", cancelled.toInstant().toString());
+		}
+		row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+		return row;
 	}
 
 	@Override
 	public ErasureResult erase(ErasureContext context) {
 		UUID id = context.subjectUserId();
-		// the home requests of the person (and, through the learner's key, those for a learner that goes) first, with their sealed addresses
+		// 1. lessons that cannot happen any more: the person booked them, teaches them, or their learner (or the person as a linked child) goes
+		List<UUID> learners = this.jdbc.sql("select id from tutoring_learners where owner_user_id = :id or student_id = :id").param("id", id).query(UUID.class).list();
+		// quietly: a hook sends no notification; the event (ids only) lets this module's listener tell the remaining person after the commit
+		java.util.Set<UUID> cancelledIds = new java.util.LinkedHashSet<>();
+		cancelledIds.addAll(this.cancellations.forBookingAdult(id, CancelReason.ACCOUNT_ERASED, false));
+		cancelledIds.addAll(this.cancellations.forTutor(id, CancelReason.ACCOUNT_ERASED, false));
+		cancelledIds.addAll(this.cancellations.forLearners(learners, CancelReason.ACCOUNT_ERASED, false));
+		int cancelled = cancelledIds.size();
+		if (!cancelledIds.isEmpty()) {
+			this.events.publishEvent(new LessonCancellations.TutoringLessonsErased(List.copyOf(cancelledIds), id));
+		}
+		// 2. the person's own words and links
+		int notes = this.jdbc.sql("""
+				update tutoring_disputes set note = null, note_erased_at = coalesce(note_erased_at, :now), opened_by = null where opened_by = :id""")
+			.param("id", id)
+			.param("now", Timestamp.from(this.clock.instant()))
+			.update();
+		int booked = this.jdbc.sql("update tutoring_bookings set booked_by = null where booked_by = :id").param("id", id).update();
+		this.jdbc.sql("update tutoring_bookings set cancelled_by = null where cancelled_by = :id").param("id", id).update();
+		this.jdbc.sql("update tutoring_refunds set requested_by = null where requested_by = :id").param("id", id).update();
+		// the home requests of the person (with their sealed addresses and calendar blocks) first (M48)
 		int removed = this.homeRequests.erase(id);
 		removed += this.jdbc.sql("delete from tutoring_learners where owner_user_id = :id or student_id = :id").param("id", id).update();
-		return ErasureResult.of(removed > 0, java.util.Set.of());
+		// 3. what is kept: the accounting rows (money taken, refunds decided, the tutor's ledger)
+		boolean records = this.jdbc.sql("""
+				select exists (select 1 from tutor_wallet_entries where tutor_id = :id)
+				    or exists (select 1 from tutoring_bookings where tutor_id = :id and payment_id is not null)
+				    or exists (select 1 from tutoring_refunds where approved_by = :id or recorded_by = :id)""")
+			.param("id", id)
+			.query(Boolean.class)
+			.single();
+		Set<RetainedReason> kept = records ? EnumSet.of(RetainedReason.LEGAL_RECORD) : Set.of();
+		return ErasureResult.of(cancelled + notes + booked + removed > 0, kept);
 	}
 
 	private static void put(Map<String, Object> row, String key, Object value) {

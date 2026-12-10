@@ -50,16 +50,20 @@ public class HomeRequestMaintenance {
 
 	private final NotificationService notifications;
 
+	private final HomeLessonBlocks blocks;
+
 	private final AuditLog audit;
 
 	private final TransactionTemplate tx;
 
 	private final Clock clock;
 
-	HomeRequestMaintenance(JdbcClient jdbc, SettingsService settings, NotificationService notifications, AuditLog audit, TransactionTemplate tx, Clock clock) {
+	HomeRequestMaintenance(JdbcClient jdbc, SettingsService settings, NotificationService notifications, HomeLessonBlocks blocks, AuditLog audit, TransactionTemplate tx,
+			Clock clock) {
 		this.jdbc = jdbc;
 		this.settings = settings;
 		this.notifications = notifications;
+		this.blocks = blocks;
 		this.audit = audit;
 		this.tx = tx;
 		this.clock = clock;
@@ -101,6 +105,24 @@ public class HomeRequestMaintenance {
 		return done;
 	}
 
+	/**
+	 * The requests of one adult for one tutor whose time has run out, ended now (the same move as {@link #expire}), so that a new request is not refused
+	 * because of one that was waiting for the job. Joins the caller's transaction.
+	 */
+	void expireDue(UUID requestedBy, UUID tutorId) {
+		Timestamp now = Timestamp.from(this.clock.instant());
+		List<UUID> due = this.jdbc.sql("""
+				select id from tutoring_home_requests where requested_by = :u and tutor_id = :t and status in ('REQUESTED', 'PROPOSED') and expires_at <= :now""")
+			.param("u", requestedBy)
+			.param("t", tutorId)
+			.param("now", now)
+			.query(UUID.class)
+			.list();
+		for (UUID id : due) {
+			expireOne(id, now);
+		}
+	}
+
 	private boolean expireOne(UUID id, Timestamp now) {
 		record Pair(UUID family, UUID tutor) {
 		}
@@ -122,8 +144,8 @@ public class HomeRequestMaintenance {
 			.param("id", id)
 			.update();
 		this.audit.record(AuditEntry.of("tutoring.home_request.expire", AuditOutcome.SUCCESS).target(HomeRequestService.SOURCE, id));
-		this.notifications.notify(NotificationRequest.to("HOME_REQUEST_EXPIRED", pair.family()).path("/tutoring/home-requests/" + id).source(HomeRequestService.SOURCE, id).build());
-		this.notifications.notify(NotificationRequest.to("HOME_REQUEST_EXPIRED", pair.tutor()).path("/tutors/me/home-requests/" + id).source(HomeRequestService.SOURCE, id).build());
+		this.notifications.notify(NotificationRequest.to("TUTORING_HOME_REQUEST_EXPIRED", pair.family()).path("/tutoring/home-requests/" + id).source(HomeRequestService.SOURCE, id).build());
+		this.notifications.notify(NotificationRequest.to("TUTORING_HOME_REQUEST_EXPIRED", pair.tutor()).path("/tutors/me/home-requests/" + id).source(HomeRequestService.SOURCE, id).build());
 		return true;
 	}
 
@@ -171,6 +193,7 @@ public class HomeRequestMaintenance {
 		if (changed == 0) {
 			return false;
 		}
+		this.blocks.releaseAll(id);
 		this.audit.record(AuditEntry.of("tutoring.home_address.erase", AuditOutcome.SUCCESS).target(HomeRequestService.SOURCE, id).metadata("reason", "RETENTION"));
 		return true;
 	}

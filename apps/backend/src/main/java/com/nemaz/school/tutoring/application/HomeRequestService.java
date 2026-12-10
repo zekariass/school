@@ -51,11 +51,12 @@ import com.nemaz.school.tutoring.application.HomeRequestModels.TutorHomeRequest;
 import com.nemaz.school.tutoring.application.HomeRequestModels.TutorLearner;
 import com.nemaz.school.tutoring.application.LearnerModels.LearnerKind;
 import com.nemaz.school.tutoring.application.LearnerModels.LearnerView;
-import com.nemaz.school.tutors.BusyTimes;
 import com.nemaz.school.tutors.HomeServiceOffers;
 import com.nemaz.school.tutors.HomeServiceOffers.HomeOffer;
 import com.nemaz.school.tutors.TutorContacts;
 import com.nemaz.school.tutors.TutorSafeguardingChecks;
+
+import org.springframework.dao.DataAccessException;
 
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -103,6 +104,9 @@ public class HomeRequestService {
 
 	private static final int ADDRESS_WRITES_PER_HOUR = 20;
 
+	/** How long after the last agreed lesson the tutor can still read the address (a lesson that runs over, a late look at the way home). */
+	static final Duration TUTOR_GRACE = Duration.ofHours(2);
+
 	private static final int DEFAULT_RETENTION_DAYS = 30;
 
 	private static final int DEFAULT_EXPIRY_HOURS = 72;
@@ -139,7 +143,11 @@ public class HomeRequestService {
 
 	private final TutorSafeguardingChecks safeguarding;
 
-	private final List<BusyTimes> busy;
+	private final BookingStore store;
+
+	private final HomeLessonBlocks blocks;
+
+	private final HomeRequestMaintenance maintenance;
 
 	private final HomeAddressCipher cipher;
 
@@ -152,7 +160,8 @@ public class HomeRequestService {
 	private final Clock clock;
 
 	HomeRequestService(JdbcClient jdbc, AdultConfirmation adults, UserDirectory users, CountryResolver countries, SettingsService settings, LearnerService learners,
-			TutorContacts contacts, HomeServiceOffers offers, TutorSafeguardingChecks safeguarding, List<BusyTimes> busy, HomeAddressCipher cipher,
+			TutorContacts contacts, HomeServiceOffers offers, TutorSafeguardingChecks safeguarding, BookingStore store, HomeLessonBlocks blocks,
+			HomeRequestMaintenance maintenance, HomeAddressCipher cipher,
 			NotificationService notifications, RateLimiter limiter, AuditLog audit, Clock clock) {
 		this.jdbc = jdbc;
 		this.adults = adults;
@@ -163,7 +172,9 @@ public class HomeRequestService {
 		this.contacts = contacts;
 		this.offers = offers;
 		this.safeguarding = safeguarding;
-		this.busy = busy;
+		this.store = store;
+		this.blocks = blocks;
+		this.maintenance = maintenance;
 		this.cipher = cipher;
 		this.notifications = notifications;
 		this.limiter = limiter;
@@ -263,8 +274,14 @@ public class HomeRequestService {
 		return this.settings.getInt(EXPIRY_HOURS, SettingScope.platform()).orElse(DEFAULT_EXPIRY_HOURS);
 	}
 
+	/** The family's window: the end of the last agreed lesson plus the retention period. */
 	private Instant readableUntil(Row row) {
 		return (row.lastLessonEnd() == null) ? null : row.lastLessonEnd().plus(Duration.ofDays(retentionDays()));
+	}
+
+	/** The tutor needs the address only to get to the lessons: their window ends shortly after the last agreed lesson. */
+	private Instant tutorReadableUntil(Row row) {
+		return (row.lastLessonEnd() == null) ? null : row.lastLessonEnd().plus(TUTOR_GRACE);
 	}
 
 	private boolean expired(Row row) {
@@ -279,30 +296,26 @@ public class HomeRequestService {
 		String requirements = requirements(r.requirements());
 		// one adult's requests change one at a time, so the limit of one live request per tutor cannot be passed by two calls together
 		this.jdbc.sql("select id from users where id = :id for update").param("id", owner).query(UUID.class).optional();
-		LearnerView learner = this.learners.live(owner, r.learnerId()).orElseThrow(() -> ApiException.notFound("tutoring.learner_not_found"));
+		LearnerView learner = this.learners.usable(owner, r.learnerId()).orElseThrow(() -> ApiException.notFound("tutoring.learner_not_found"));
 		if (r.tutorId().equals(owner)) {
 			throw ApiException.notFound("tutoring.home_tutor_not_found");
 		}
 		// the tutor as this adult may meet them now: listed, subscribed, accepting learners, same country (anything else: the same 404)
 		this.contacts.contactable(r.tutorId(), country).orElseThrow(() -> ApiException.notFound("tutoring.home_tutor_not_found"));
 		HomeOffer offer = this.offers.activeOffer(r.tutorId(), r.serviceId()).orElseThrow(() -> ApiException.notFound("tutoring.home_tutor_not_found"));
-		if (learner.minor()) {
-			// the safeguarding gate of D58 and the service's age groups: a "no" never explains itself to a family
-			if (!offer.acceptsMinors() || !this.safeguarding.mayTeachMinors(r.tutorId())) {
-				throw ApiException.notFound("tutoring.home_tutor_not_found");
-			}
-		}
-		else if (!offer.acceptsAdults()) {
-			throw ApiException.unprocessable("tutoring.home_age_not_offered");
-		}
-		if (!this.offers.servesArea(r.serviceId(), r.areaId())) {
-			throw ApiException.unprocessable("tutoring.home_area_not_served");
+		// the safeguarding gate of D58, the service's age groups and its places: a "no" never explains itself to a family (one answer, no oracle)
+		boolean ages = learner.minor() ? (offer.acceptsMinors() && this.safeguarding.mayTeachMinors(r.tutorId())) : offer.acceptsAdults();
+		if (!ages || !this.offers.servesArea(r.serviceId(), r.areaId())) {
+			throw ApiException.notFound("tutoring.home_tutor_not_found");
 		}
 		List<TimeOption> times = validTimes(r.preferredTimes(), offer, country);
+		// a request that ran out of time but was not yet processed by the job is not live
+		this.maintenance.expireDue(owner, r.tutorId());
 		boolean live = this.jdbc.sql("""
-				select exists (select 1 from tutoring_home_requests where requested_by = :u and tutor_id = :t and status in ('REQUESTED', 'ACCEPTED', 'PROPOSED'))""")
+				select exists (select 1 from tutoring_home_requests where requested_by = :u and tutor_id = :t and learner_id = :l and status in ('REQUESTED', 'ACCEPTED', 'PROPOSED'))""")
 			.param("u", owner)
 			.param("t", r.tutorId())
+			.param("l", r.learnerId())
 			.query(Boolean.class)
 			.single();
 		if (live) {
@@ -340,7 +353,7 @@ public class HomeRequestService {
 			.metadata("tutorId", r.tutorId().toString())
 			.metadata("learnerKind", learner.kind().name())
 			.metadata("times", times.size()));
-		notify("HOME_REQUEST_RECEIVED", r.tutorId(), "/tutors/me/home-requests/" + id, id);
+		notify("TUTORING_HOME_REQUEST_RECEIVED", r.tutorId(), "/tutors/me/home-requests/" + id, id);
 		return new HomeRequestCreated(id, HomeStatus.REQUESTED, expires);
 	}
 
@@ -386,18 +399,24 @@ public class HomeRequestService {
 		return List.copyOf(times);
 	}
 
-	private void insertTimes(UUID requestId, String kind, List<TimeOption> times) {
+	/** Writes the times of one kind and answers the id of each row (an AGREED row is the source of the lesson's block). */
+	private List<UUID> insertTimes(UUID requestId, String kind, List<TimeOption> times) {
+		List<UUID> ids = new ArrayList<>();
 		int position = 1;
 		for (TimeOption t : times) {
+			UUID id = Ids.newId();
 			this.jdbc.sql("""
-					insert into tutoring_home_request_times (request_id, kind, position, starts_at, duration_minutes) values (:r, :k, :p, :s, :d)""")
+					insert into tutoring_home_request_times (id, request_id, kind, position, starts_at, duration_minutes) values (:id, :r, :k, :p, :s, :d)""")
+				.param("id", id)
 				.param("r", requestId)
 				.param("k", kind)
 				.param("p", position++)
 				.param("s", Timestamp.from(t.startsAt()))
 				.param("d", t.durationMinutes())
 				.update();
+			ids.add(id);
 		}
+		return ids;
 	}
 
 	private List<TimeOption> times(UUID requestId, String kind) {
@@ -429,13 +448,26 @@ public class HomeRequestService {
 	@Transactional(readOnly = true)
 	public CursorPage<TutorHomeRequest> listForTutor(CurrentUser user, HomeStatus status, String cursor, Integer limit) {
 		requireTutor(user, false, true);
-		return page("tutor_id", user.userId(), status, cursor, limit, (row) -> tutorView(row));
+		requireStanding(user.userId());
+		return page("tutor_id", user.userId(), status, cursor, limit, (row) -> tutorView(row, true));
 	}
 
 	@Transactional(readOnly = true)
 	public TutorHomeRequest getForTutor(CurrentUser user, UUID id) {
 		requireTutor(user, false, true);
-		return tutorView(tutorRow(user.userId(), id, false));
+		requireStanding(user.userId());
+		TutorHomeRequest view = tutorView(tutorRow(user.userId(), id, false), true);
+		if (view == null) {
+			throw ApiException.notFound("tutoring.home_request_not_found");
+		}
+		return view;
+	}
+
+	/** A tutor who is not in good standing (suspended, not verified, closed account) has no home tutorial requests to read: 404 like no tutor profile. */
+	private void requireStanding(UUID tutorId) {
+		if (!this.contacts.inGoodStanding(tutorId)) {
+			throw ApiException.notFound("tutoring.not_found");
+		}
 	}
 
 	private <T> CursorPage<T> page(String column, UUID owner, HomeStatus status, String cursor, Integer limit, java.util.function.Function<Row, T> view) {
@@ -457,11 +489,16 @@ public class HomeRequestService {
 			}
 		}
 		List<Row> rows = sql.query(HomeRequestService::row).list();
-		return CursorPage.fromOverfetch(rows, size, (last) -> Cursors.encode(last.createdAt().toString(), last.id().toString())).map(view);
+		boolean more = rows.size() > size;
+		List<Row> pageRows = more ? rows.subList(0, size) : rows;
+		// a view may be withheld (null): the page then has fewer items, never a placeholder
+		List<T> items = pageRows.stream().map(view).filter(java.util.Objects::nonNull).toList();
+		String next = more ? Cursors.encode(pageRows.getLast().createdAt().toString(), pageRows.getLast().id().toString()) : null;
+		return new CursorPage<>(items, next);
 	}
 
 	private FamilyHomeRequest familyView(Row row) {
-		Optional<LearnerView> learner = this.learners.live(row.requestedBy(), row.learnerId());
+		Optional<LearnerView> learner = this.learners.usable(row.requestedBy(), row.learnerId());
 		FamilyLearner shown = learner.map((l) -> new FamilyLearner(l.id(), l.kind(), l.firstName(), l.ageYears(), true))
 			.orElseGet(() -> new FamilyLearner(row.learnerId(), null, null, null, false));
 		Instant until = (row.status() == HomeStatus.ACCEPTED && row.addressGiven()) ? readableUntil(row) : null;
@@ -477,23 +514,35 @@ public class HomeRequestService {
 
 	/**
 	 * What the tutor reads: a first name, an age band and a grade of the learner and the requirements text, read live, and nothing about
-	 * who the family is. A request that ended without ever being accepted shows neither the learner nor the text.
+	 * who the family is. A request that has ended (declined, cancelled or completed) shows neither the learner nor the text. A request for a
+	 * learner under 18 needs {@link TutorSafeguardingChecks#mayTeachMinors} now: without it the view is withheld ({@code strict}: {@code null}, which is a
+	 * 404 or a missing item) or, for the answer to the tutor's own action, redacted.
 	 */
-	private TutorHomeRequest tutorView(Row row) {
-		boolean withheld = row.status() == HomeStatus.DECLINED || (row.status() == HomeStatus.CANCELLED && row.acceptedAt() == null);
+	private TutorHomeRequest tutorView(Row row, boolean strict) {
+		boolean ended = row.status() == HomeStatus.DECLINED || row.status() == HomeStatus.CANCELLED || row.status() == HomeStatus.COMPLETED;
 		TutorLearner learner = null;
-		if (!withheld) {
-			learner = this.learners.live(row.requestedBy(), row.learnerId()).map(HomeRequestService::tutorLearner).orElse(null);
+		boolean redact = false;
+		if (!ended) {
+			Optional<LearnerView> read = this.learners.usable(row.requestedBy(), row.learnerId());
+			if (read.isPresent() && read.get().minor() && !this.safeguarding.mayTeachMinors(row.tutorId())) {
+				if (strict) {
+					return null;
+				}
+				redact = true;
+			}
+			else {
+				learner = read.map(HomeRequestService::tutorLearner).orElse(null);
+			}
 		}
 		List<TimeOption> agreed = times(row.id(), "AGREED");
 		boolean open = !expired(row);
-		boolean started = !agreed.isEmpty() && !agreed.getFirst().startsAt().isAfter(now());
-		boolean inWindow = row.status() == HomeStatus.ACCEPTED && !now().isAfter(readableUntil(row));
+		boolean finished = row.lastLessonEnd() != null && !agreed.isEmpty() && !row.lastLessonEnd().isAfter(now());
+		boolean inWindow = row.status() == HomeStatus.ACCEPTED && !now().isAfter(tutorReadableUntil(row)) && !redact;
 		TutorCapabilities caps = new TutorCapabilities(row.status() == HomeStatus.REQUESTED && open, row.status() == HomeStatus.REQUESTED && open,
-				row.status() == HomeStatus.REQUESTED && open, row.status() == HomeStatus.ACCEPTED && started,
+				row.status() == HomeStatus.REQUESTED && open, row.status() == HomeStatus.ACCEPTED && finished,
 				row.status() == HomeStatus.PROPOSED || row.status() == HomeStatus.ACCEPTED, inWindow && row.addressGiven());
-		Instant until = (row.status() == HomeStatus.ACCEPTED && row.addressGiven()) ? readableUntil(row) : null;
-		return new TutorHomeRequest(row.id(), row.status(), learner, row.areaId(), row.timeZone(), withheld || row.status() == HomeStatus.COMPLETED ? null : row.requirements(),
+		Instant until = (row.status() == HomeStatus.ACCEPTED && row.addressGiven() && !redact) ? tutorReadableUntil(row) : null;
+		return new TutorHomeRequest(row.id(), row.status(), learner, row.areaId(), row.timeZone(), (ended || redact) ? null : row.requirements(),
 				views(times(row.id(), "PREFERRED")), views(times(row.id(), "PROPOSED")), views(agreed), row.expiresAt(), row.reason(), row.closedBy(), row.addressGiven(), until,
 				row.createdAt(), row.version(), caps);
 	}
@@ -531,8 +580,8 @@ public class HomeRequestService {
 		}
 		agree(row, answer, "PREFERRED");
 		this.audit.record(AuditEntry.of("tutoring.home_request.accept", AuditOutcome.SUCCESS).target(SOURCE, id).metadata("by", "TUTOR"));
-		notify("HOME_REQUEST_ACCEPTED", row.requestedBy(), "/tutoring/home-requests/" + id, id);
-		return tutorView(tutorRow(user.userId(), id, false));
+		notify("TUTORING_HOME_REQUEST_ACCEPTED", row.requestedBy(), "/tutoring/home-requests/" + id, id);
+		return tutorView(tutorRow(user.userId(), id, false), false);
 	}
 
 	public TutorHomeRequest decline(CurrentUser user, UUID id, ReasonRequest reason) {
@@ -544,12 +593,13 @@ public class HomeRequestService {
 		requireState(row, HomeStatus.REQUESTED);
 		close(row, HomeStatus.DECLINED, ClosedBy.TUTOR, reason(reason));
 		this.audit.record(AuditEntry.of("tutoring.home_request.decline", AuditOutcome.SUCCESS).target(SOURCE, id).metadata("reason", reason.reasonCode().name()));
-		notify("HOME_REQUEST_DECLINED", row.requestedBy(), "/tutoring/home-requests/" + id, id);
-		return tutorView(tutorRow(user.userId(), id, false));
+		notify("TUTORING_HOME_REQUEST_DECLINED", row.requestedBy(), "/tutoring/home-requests/" + id, id);
+		return tutorView(tutorRow(user.userId(), id, false), false);
 	}
 
 	public TutorHomeRequest propose(CurrentUser user, UUID id, ProposeRequest proposal) {
 		String country = requireTutor(user, true, true);
+		requireStanding(user.userId());
 		Row row = tutorRow(user.userId(), id, true);
 		requireState(row, HomeStatus.REQUESTED);
 		if (expired(row)) {
@@ -567,21 +617,21 @@ public class HomeRequestService {
 			.param("id", id)
 			.update();
 		this.audit.record(AuditEntry.of("tutoring.home_request.propose", AuditOutcome.SUCCESS).target(SOURCE, id).metadata("times", times.size()));
-		notify("HOME_REQUEST_PROPOSED", row.requestedBy(), "/tutoring/home-requests/" + id, id);
-		return tutorView(tutorRow(user.userId(), id, false));
+		notify("TUTORING_HOME_REQUEST_PROPOSED", row.requestedBy(), "/tutoring/home-requests/" + id, id);
+		return tutorView(tutorRow(user.userId(), id, false), false);
 	}
 
 	public TutorHomeRequest complete(CurrentUser user, UUID id) {
 		requireTutor(user, true, false);
 		Row row = tutorRow(user.userId(), id, true);
 		requireState(row, HomeStatus.ACCEPTED);
-		List<TimeOption> agreed = times(id, "AGREED");
-		if (agreed.isEmpty() || agreed.getFirst().startsAt().isAfter(now())) {
-			throw ApiException.conflict("tutoring.home_not_started");
+		// an arrangement is completed when its lessons have taken place; ending it earlier is a cancellation
+		if (row.lastLessonEnd() == null || row.lastLessonEnd().isAfter(now())) {
+			throw ApiException.conflict("tutoring.home_not_finished");
 		}
 		close(row, HomeStatus.COMPLETED, ClosedBy.TUTOR, null);
 		this.audit.record(AuditEntry.of("tutoring.home_request.complete", AuditOutcome.SUCCESS).target(SOURCE, id));
-		return tutorView(tutorRow(user.userId(), id, false));
+		return tutorView(tutorRow(user.userId(), id, false), false);
 	}
 
 	public TutorHomeRequest cancelByTutor(CurrentUser user, UUID id, ReasonRequest reason) {
@@ -592,8 +642,8 @@ public class HomeRequestService {
 		}
 		close(row, HomeStatus.CANCELLED, ClosedBy.TUTOR, reason(reason));
 		this.audit.record(AuditEntry.of("tutoring.home_request.cancel", AuditOutcome.SUCCESS).target(SOURCE, id).metadata("by", "TUTOR"));
-		notify("HOME_REQUEST_CANCELLED", row.requestedBy(), "/tutoring/home-requests/" + id, id);
-		return tutorView(tutorRow(user.userId(), id, false));
+		notify("TUTORING_HOME_REQUEST_CANCELLED", row.requestedBy(), "/tutoring/home-requests/" + id, id);
+		return tutorView(tutorRow(user.userId(), id, false), false);
 	}
 
 	// --- family: answering -------------------------------------------------------------------------
@@ -605,10 +655,10 @@ public class HomeRequestService {
 		if (expired(row)) {
 			throw ApiException.conflict("tutoring.home_request_expired");
 		}
-		this.learners.live(user.userId(), row.learnerId()).orElseThrow(() -> ApiException.notFound("tutoring.learner_not_found"));
+		this.learners.usable(user.userId(), row.learnerId()).orElseThrow(() -> ApiException.notFound("tutoring.learner_not_found"));
 		agree(row, answer, "PROPOSED");
 		this.audit.record(AuditEntry.of("tutoring.home_request.accept", AuditOutcome.SUCCESS).target(SOURCE, id).metadata("by", "FAMILY"));
-		notify("HOME_REQUEST_ACCEPTED", row.tutorId(), "/tutors/me/home-requests/" + id, id);
+		notify("TUTORING_HOME_REQUEST_ACCEPTED", row.tutorId(), "/tutors/me/home-requests/" + id, id);
 		return familyView(familyRow(user.userId(), id, false));
 	}
 
@@ -618,7 +668,7 @@ public class HomeRequestService {
 		requireState(row, HomeStatus.PROPOSED);
 		close(row, HomeStatus.DECLINED, ClosedBy.FAMILY, (reason == null || reason.reasonCode() == null) ? ReasonCode.TIMES_DONT_FIT : reason.reasonCode());
 		this.audit.record(AuditEntry.of("tutoring.home_request.decline", AuditOutcome.SUCCESS).target(SOURCE, id).metadata("by", "FAMILY"));
-		notify("HOME_REQUEST_DECLINED", row.tutorId(), "/tutors/me/home-requests/" + id, id);
+		notify("TUTORING_HOME_REQUEST_DECLINED", row.tutorId(), "/tutors/me/home-requests/" + id, id);
 		return familyView(familyRow(user.userId(), id, false));
 	}
 
@@ -630,7 +680,7 @@ public class HomeRequestService {
 		}
 		close(row, HomeStatus.CANCELLED, ClosedBy.FAMILY, reason(reason));
 		this.audit.record(AuditEntry.of("tutoring.home_request.cancel", AuditOutcome.SUCCESS).target(SOURCE, id).metadata("by", "FAMILY"));
-		notify("HOME_REQUEST_CANCELLED", row.tutorId(), "/tutors/me/home-requests/" + id, id);
+		notify("TUTORING_HOME_REQUEST_CANCELLED", row.tutorId(), "/tutors/me/home-requests/" + id, id);
 		return familyView(familyRow(user.userId(), id, false));
 	}
 
@@ -655,18 +705,30 @@ public class HomeRequestService {
 
 	/**
 	 * Moves a REQUESTED or PROPOSED request to ACCEPTED with the lessons chosen from the offered times ({@code kind}). Everything is read
-	 * live: the tutor is in good standing and the service is still ACTIVE, the learner is still valid (a linked child's link) and a child
-	 * still meets the minors rule, and the lessons are free in the tutor's other commitments (one acceptance at a time per tutor).
+	 * live: the tutor is in good standing and the service is still ACTIVE and open to this learner's age and area, the learner is still valid (a
+	 * linked child's link) and a child still meets the minors rule. Then each lesson becomes a block of the tutor's time widened by the service's
+	 * buffer ({@link HomeLessonBlocks}): <b>the exclusion constraint of the blocks decides</b> whether it clashes with an online lesson, a group
+	 * session or another home lesson (409 {@code tutoring.home_times_busy}), also when two acceptances race.
 	 */
 	private void agree(Row row, AnswerRequest answer, String kind) {
-		this.jdbc.sql("select count(*) from (select pg_advisory_xact_lock(hashtextextended(:k, 0))) l").param("k", "tutoring-home-accept:" + row.tutorId()).query(Long.class).single();
 		if (!this.contacts.inGoodStanding(row.tutorId())) {
 			throw ApiException.conflict("tutoring.home_service_unavailable");
 		}
-		activeOffer(row);
-		LearnerView learner = this.learners.live(row.requestedBy(), row.learnerId()).orElseThrow(() -> ApiException.conflict("tutoring.home_learner_unavailable"));
-		if (learner.minor() && !this.safeguarding.mayTeachMinors(row.tutorId())) {
-			throw ApiException.conflict("tutoring.home_minors_requirements");
+		HomeOffer offer = activeOffer(row);
+		LearnerView learner = this.learners.usable(row.requestedBy(), row.learnerId()).orElseThrow(() -> ApiException.conflict("tutoring.home_learner_unavailable"));
+		if (learner.minor()) {
+			if (!offer.acceptsMinors()) {
+				throw ApiException.conflict("tutoring.home_service_unavailable");
+			}
+			if (!this.safeguarding.mayTeachMinors(row.tutorId())) {
+				throw ApiException.conflict("tutoring.home_minors_requirements");
+			}
+		}
+		else if (!offer.acceptsAdults()) {
+			throw ApiException.conflict("tutoring.home_service_unavailable");
+		}
+		if (!this.offers.servesArea(row.serviceId(), row.areaId())) {
+			throw ApiException.conflict("tutoring.home_service_unavailable");
 		}
 		List<TimeOption> offered = times(row.id(), kind);
 		List<TimeOption> chosen = offered;
@@ -689,38 +751,29 @@ public class HomeRequestService {
 			Instant end = t.startsAt().plus(Duration.ofMinutes(t.durationMinutes()));
 			lastEnd = (lastEnd == null || end.isAfter(lastEnd)) ? end : lastEnd;
 		}
-		requireFree(row.tutorId(), chosen, row.buffer());
-		insertTimes(row.id(), "AGREED", chosen);
+		List<UUID> lessons = insertTimes(row.id(), "AGREED", chosen);
+		// a hold of an online booking that ran out frees its time at the instant it ends (as a new hold does)
+		this.store.expireHolds(now, row.tutorId(), null, 100);
+		try {
+			for (int i = 0; i < chosen.size(); i++) {
+				this.blocks.insert(row.tutorId(), lessons.get(i), chosen.get(i).startsAt(), chosen.get(i).durationMinutes(), offer.bufferMinutes());
+			}
+		}
+		catch (DataAccessException ex) {
+			if (BookingStore.exclusionViolated(ex) != null) {
+				throw ApiException.conflict("tutoring.home_times_busy");
+			}
+			throw ex;
+		}
 		this.jdbc.sql("""
-				update tutoring_home_requests set status = 'ACCEPTED', accepted_at = :now, last_lesson_end_at = :end, expires_at = null, updated_at = :now, version = version + 1
+				update tutoring_home_requests set status = 'ACCEPTED', accepted_at = :now, last_lesson_end_at = :end, expires_at = null, buffer_minutes = :buffer,
+				       updated_at = :now, version = version + 1
 				 where id = :id""")
 			.param("now", Timestamp.from(now))
 			.param("end", Timestamp.from(lastEnd))
+			.param("buffer", offer.bufferMinutes())
 			.param("id", row.id())
 			.update();
-	}
-
-	/** Refuses lessons that touch another commitment of the tutor (online lessons, group sessions, other home lessons), each widened by the buffer. */
-	private void requireFree(UUID tutorId, List<TimeOption> chosen, int buffer) {
-		if (chosen.isEmpty() || this.busy.isEmpty()) {
-			return;
-		}
-		Duration pad = Duration.ofMinutes(buffer);
-		Instant from = chosen.stream().map((t) -> t.startsAt().minus(pad)).min(Instant::compareTo).orElseThrow();
-		Instant to = chosen.stream().map((t) -> t.startsAt().plus(Duration.ofMinutes(t.durationMinutes())).plus(pad)).max(Instant::compareTo).orElseThrow();
-		List<BusyTimes.Busy> commitments = new ArrayList<>();
-		for (BusyTimes source : this.busy) {
-			commitments.addAll(source.busy(tutorId, from, to));
-		}
-		for (TimeOption t : chosen) {
-			Instant start = t.startsAt().minus(pad);
-			Instant end = t.startsAt().plus(Duration.ofMinutes(t.durationMinutes())).plus(pad);
-			for (BusyTimes.Busy b : commitments) {
-				if (b.startsAt().isBefore(end) && b.endsAt().isAfter(start)) {
-					throw ApiException.conflict("tutoring.home_times_busy");
-				}
-			}
-		}
 	}
 
 	/** Ends a request (DECLINED, CANCELLED or COMPLETED): the state, who, why and when, and the address is gone with it. */
@@ -736,6 +789,8 @@ public class HomeRequestService {
 			.param("now", Timestamp.from(now))
 			.param("id", row.id())
 			.update();
+		// the tutor is committed to nothing any more
+		this.blocks.releaseAll(row.id());
 	}
 
 	// --- the address -------------------------------------------------------------------------------
@@ -749,7 +804,7 @@ public class HomeRequestService {
 		if (now().isAfter(readableUntil(row))) {
 			throw ApiException.conflict("tutoring.home_request_state");
 		}
-		this.learners.live(user.userId(), row.learnerId()).orElseThrow(() -> ApiException.notFound("tutoring.learner_not_found"));
+		this.learners.usable(user.userId(), row.learnerId()).orElseThrow(() -> ApiException.notFound("tutoring.learner_not_found"));
 		String address = PlainText.clean(request.address());
 		int length = PlainText.length(address);
 		if (length < ADDRESS_MIN || length > ADDRESS_MAX) {
@@ -762,8 +817,8 @@ public class HomeRequestService {
 			.param("id", id)
 			.update();
 		this.audit.record(AuditEntry.of("tutoring.home_address.set", AuditOutcome.SUCCESS).target(SOURCE, id).metadata("keyId", HomeAddressCipher.keyIdOf(envelope)));
-		if (!this.notifications.alreadyNotified(row.tutorId(), "HOME_ADDRESS_SHARED", SOURCE, id)) {
-			notify("HOME_ADDRESS_SHARED", row.tutorId(), "/tutors/me/home-requests/" + id, id);
+		if (!this.notifications.alreadyNotified(row.tutorId(), "TUTORING_HOME_ADDRESS_SHARED", SOURCE, id)) {
+			notify("TUTORING_HOME_ADDRESS_SHARED", row.tutorId(), "/tutors/me/home-requests/" + id, id);
 		}
 	}
 
@@ -772,11 +827,15 @@ public class HomeRequestService {
 		requireFamily(user, false, true);
 		consume("tutoring-home-address-read", user.userId(), ADDRESS_READS_PER_HOUR, Duration.ofHours(1));
 		Row row = familyRow(user.userId(), id, false);
-		this.learners.live(user.userId(), row.learnerId()).orElseThrow(() -> ApiException.notFound("tutoring.home_address_not_found"));
-		return readAddress(row, "FAMILY");
+		this.learners.usable(user.userId(), row.learnerId()).orElseThrow(() -> ApiException.notFound("tutoring.home_address_not_found"));
+		return readAddress(row, "FAMILY", readableUntil(row), null);
 	}
 
-	/** The address, to the accepted tutor, while they are in good standing and the request is ACCEPTED. */
+	/**
+	 * The address, to the accepted tutor: the request is ACCEPTED, the tutor is in good standing, a linked child's link still holds, a learner under 18
+	 * still meets {@link TutorSafeguardingChecks#mayTeachMinors} and the tutor's own window is open (the end of the last agreed lesson plus a short
+	 * grace). With it the tutor reads the given name of the adult who asked: nowhere else.
+	 */
 	public AddressView addressForTutor(CurrentUser user, UUID id) {
 		requireTutor(user, false, true);
 		consume("tutoring-home-address-read", user.userId(), ADDRESS_READS_PER_HOUR, Duration.ofHours(1));
@@ -785,13 +844,20 @@ public class HomeRequestService {
 			throw ApiException.notFound("tutoring.home_address_not_found");
 		}
 		// a linked child's link that no longer holds ends the tutor's access too: the family may no longer act for the child
-		this.learners.live(row.requestedBy(), row.learnerId()).orElseThrow(() -> ApiException.notFound("tutoring.home_address_not_found"));
-		return readAddress(row, "TUTOR");
+		LearnerView learner = this.learners.usable(row.requestedBy(), row.learnerId()).orElseThrow(() -> ApiException.notFound("tutoring.home_address_not_found"));
+		if (learner.minor() && !this.safeguarding.mayTeachMinors(user.userId())) {
+			throw ApiException.notFound("tutoring.home_address_not_found");
+		}
+		if (row.lastLessonEnd() == null || now().isAfter(tutorReadableUntil(row))) {
+			throw ApiException.notFound("tutoring.home_address_not_found");
+		}
+		String name = Optional.ofNullable(this.users.profiles(List.of(row.requestedBy())).get(row.requestedBy())).map(UserDirectory.UserProfileView::givenName).orElse(null);
+		return readAddress(row, "TUTOR", tutorReadableUntil(row), name);
 	}
 
 	/** The one place an address is opened: the window, the state and the envelope, then the audit row (ids only) in the same transaction. */
-	private AddressView readAddress(Row row, String role) {
-		if (row.status() != HomeStatus.ACCEPTED || !row.addressGiven() || now().isAfter(readableUntil(row))) {
+	private AddressView readAddress(Row row, String role, Instant until, String requesterName) {
+		if (row.status() != HomeStatus.ACCEPTED || !row.addressGiven() || now().isAfter(until)) {
 			throw ApiException.notFound("tutoring.home_address_not_found");
 		}
 		String envelope = this.jdbc.sql("select address_envelope from tutoring_home_requests where id = :id").param("id", row.id()).query(String.class).optional().orElse(null);
@@ -800,7 +866,38 @@ public class HomeRequestService {
 		}
 		String address = this.cipher.decrypt(envelope, HomeAddressCipher.contextOf(row.id()));
 		this.audit.record(AuditEntry.of("tutoring.home_address.read", AuditOutcome.SUCCESS).target(SOURCE, row.id()).metadata("role", role));
-		return new AddressView(row.id(), address, readableUntil(row));
+		return new AddressView(row.id(), address, until, requesterName);
+	}
+
+	// --- the tutor loses standing ------------------------------------------------------------------
+
+	/**
+	 * Called when the tutor's standing may have changed (suspended, erased, verification changed): every live request (REQUESTED, PROPOSED or
+	 * ACCEPTED) of a tutor who is no longer in good standing ends CANCELLED by the system, and so does one for a learner under 18 when the tutor no
+	 * longer meets the minors requirements. The address is erased and the time released with it, and the family gets one generic notice. Idempotent:
+	 * an ended request is not touched again. Answers how many requests ended.
+	 */
+	public int endRequestsOfTutor(UUID tutorId) {
+		boolean standing = this.contacts.inGoodStanding(tutorId);
+		boolean minorsOk = this.safeguarding.mayTeachMinors(tutorId);
+		if (standing && minorsOk) {
+			return 0;
+		}
+		List<Row> live = this.jdbc.sql("select " + COLUMNS + " from tutoring_home_requests where tutor_id = :t and status in ('REQUESTED', 'PROPOSED', 'ACCEPTED') order by id for update")
+			.param("t", tutorId)
+			.query(HomeRequestService::row)
+			.list();
+		int ended = 0;
+		for (Row row : live) {
+			boolean end = !standing || this.learners.usable(row.requestedBy(), row.learnerId()).map(LearnerView::minor).orElse(false);
+			if (end) {
+				close(row, HomeStatus.CANCELLED, ClosedBy.SYSTEM, ReasonCode.UNAVAILABLE);
+				this.audit.record(AuditEntry.of("tutoring.home_request.cancel", AuditOutcome.SUCCESS).target(SOURCE, row.id()).metadata("by", "SYSTEM").metadata("cause", "TUTOR_STANDING"));
+				notify("TUTORING_HOME_REQUEST_CANCELLED", row.requestedBy(), "/tutoring/home-requests/" + row.id(), row.id());
+				ended++;
+			}
+		}
+		return ended;
 	}
 
 	// --- notices -----------------------------------------------------------------------------------

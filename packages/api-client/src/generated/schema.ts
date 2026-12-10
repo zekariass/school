@@ -3071,6 +3071,158 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/tutoring/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bookings by status, tutor, booking adult, who cancelled (FAMILY, TUTOR, PLATFORM) and start range; ids, times, money and states \
+         *     only (no names); latest start first, keyset paging
+         */
+        get: operations["listPlatformTutoringBookings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/bookings/{bookingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One booking with its dispute note (the family's words; audited, rate limited) and the number of lessons the tutor cancelled */
+        get: operations["getPlatformTutoringBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/bookings/{bookingId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a paid lesson that has not ended, with a reason code: a full refund. 409 tutoring.invalid_state */
+        post: operations["cancelPlatformTutoringBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/bookings/{bookingId}/dispute-decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide a dispute: COMPLETED (the tutor is paid after the hold) or REFUNDED (a full refund; the earning is reversed), with a reason \
+         *     code. 409 tutoring.invalid_state when the booking is not DISPUTED
+         */
+        post: operations["decidePlatformTutoringDispute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/bookings/{bookingId}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refund a COMPLETED lesson with a reason code: the tutor's earning and the commission are reversed (from the available balance when \
+         *     already released). 409 tutoring.invalid_state
+         */
+        post: operations["refundPlatformTutoringBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Refunds by status (REQUESTED, APPROVED, RECORDED), oldest first, keyset paging */
+        get: operations["listPlatformTutoringRefunds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/refunds/{refundId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve a REQUESTED refund. 409 tutoring.refund_invalid_state, tutoring.refund_own (a refund of a lesson the caller booked, paid or \
+         *     taught)
+         */
+        post: operations["approvePlatformTutoringRefund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tutoring/refunds/{refundId}/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record the return of an APPROVED refund made outside the system, with its reference. Above tutoring.refund_second_approval_minor a \
+         *     finance person other than the approver records it (409 tutoring.refund_second_person). The family is told; a cancelled booking \
+         *     becomes REFUNDED
+         */
+        post: operations["recordPlatformTutoringRefund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/tutors/ban-markers": {
         parameters: {
             query?: never;
@@ -12988,6 +13140,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutoring/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The caller's lessons: scope UPCOMING (held, paid or running; soonest first) or PAST (everything else; latest first), optionally of \
+         *     one learner. Keyset paging
+         */
+        get: operations["listTutoringBookings"];
+        put?: never;
+        /**
+         * Hold a lesson for one of the caller's learners while they pay (tutoring.hold_minutes). Verified adults only (403 tutoring.not_available, \
+         *     tutoring.disabled); 409 tutoring.family_notice_required (with familyNoticeVersionId: accept it with POST \
+         *     /tutoring/family-notice/accept first); 404 tutoring.learner_not_found / tutor.service_not_found; 409 tutoring.payments_disabled, tutoring.slot_taken (the \
+         *     tutor's time is held or booked), tutoring.learner_busy (the learner has a lesson then), tutoring.too_many_holds; 422 \
+         *     tutoring.slot_not_offered (not a start the service's slots offer), tutoring.learner_not_eligible (the minors rule or the service's \
+         *     age groups), tutoring.service_not_bookable; 429 tutoring.rate_limited. Then pay with POST /payments {payableType: TUTORING_BOOKING, \
+         *     payableId}. Idempotent by Idempotency-Key (the answer carries ids, times and the price only)
+         */
+        post: operations["createTutoringBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/bookings/{bookingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the caller's lessons with what they may do now. 404 tutoring.booking_not_found for anybody else's */
+        get: operations["getTutoringBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/bookings/{bookingId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The booking adult cancels a paid lesson until tutoring.cancel_free_hours before the start, with a family's reason code: a full \
+         *     refund, returned by platform finance. 409 tutoring.cancel_window_passed later, tutoring.invalid_state for a lesson that is not paid \
+         *     or is over; 400 tutoring.cancel_reason_invalid for a code that is not a family's
+         */
+        post: operations["cancelTutoringBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/bookings/{bookingId}/dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The booking adult disputes a completed lesson before its earnings are released (a reason code and an optional note of at most \
+         *     1,000 characters, read by platform operations only). 409 tutoring.not_disputable, tutoring.already_disputed, \
+         *     tutoring.dispute_window_passed; 400 tutoring.dispute_invalid. Not idempotent (a repeat is 409)
+         */
+        post: operations["disputeTutoringBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/bookings/{bookingId}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A seat in the lesson's online classroom: the tutor as host, the booking adult as the learner's seat (named with the learner's first \
+         *     name) or, with observe=true, as an observer. From classroom.join_opens_minutes before the start to the end (409 classroom.join_not_open \
+         *     / classroom.join_closed); 409 tutoring.not_joinable, tutoring.learner_unavailable; 503 classroom.unavailable. The token is a credential: \
+         *     answered with Cache-Control: no-store, never stored. Not idempotent
+         */
+        post: operations["joinTutoringBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/family-notice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The notice a booking adult accepts before an online lesson is held (the lesson's audio and video pass through a third-party provider): the current version of the caller's country in their language, and whether they accepted a version in force. 404 tutoring.family_notice_missing when the country has none */
+        get: operations["getTutoringFamilyNotice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/family-notice/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept the current version of the family notice (409 consent.version_outdated for any other version). Idempotent per version */
+        post: operations["acceptTutoringFamilyNotice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutoring/home-requests": {
         parameters: {
             query?: never;
@@ -13001,10 +13297,9 @@ export interface paths {
         /**
          * Ask a tutor to come to the learner's home: tutorId, serviceId (the tutor's ACTIVE HOME service), learnerId, areaId (inside one of the \
          *     service's places) and one to five preferred times, plus optional requirements (plain text, at most 1000 characters; never an address). \
-         *     404 tutoring.home_tutor_not_found (an unknown, unlisted or not contactable tutor, a service that is not an active home service, and a \
-         *     child the tutor may not teach: the same answer, it never says why), 404 tutoring.learner_not_found, 422 tutoring.home_area_not_served / \
-         *     tutoring.home_age_not_offered, 400 tutoring.home_times_invalid / tutoring.duration_invalid / tutoring.home_request_invalid, 409 \
-         *     tutoring.home_request_exists (one live request per tutor), 429 (new requests per day). Idempotent by Idempotency-Key; the answer is ids and \
+         *     404 tutoring.home_tutor_not_found (an unknown, unlisted or not contactable tutor, a service that is not an active home service, an area the \
+         *     service does not cover and a child the tutor may not teach: the same answer, it never says why), 404 tutoring.learner_not_found, 400 tutoring.home_times_invalid / tutoring.duration_invalid / tutoring.home_request_invalid, 409 \
+         *     tutoring.home_request_exists (one live request per tutor and learner), 429 (new requests per day). Idempotent by Idempotency-Key; the answer is ids and \
          *     state only
          */
         post: operations["createTutoringHomeRequest"];
@@ -13155,6 +13450,63 @@ export interface paths {
         patch: operations["updateTutoringLearner"];
         trace?: never;
     };
+    "/api/v1/tutoring/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The tutor's paid lessons: scope UPCOMING (paid or running) or PAST. The learner by first name, age band and grade only. 404 \
+         *     tutor.profile_not_found without a tutor profile
+         */
+        get: operations["listTutoringLessons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/lessons/{bookingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the tutor's paid lessons. 404 tutoring.booking_not_found for anybody else's */
+        get: operations["getTutoringLesson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/lessons/{bookingId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The tutor cancels a paid lesson, running or not, at any time, with a tutor's reason code: a full refund to the family, counted on \
+         *     the tutor. Answers the tutor's view. 409 tutoring.invalid_state; 400 tutoring.cancel_reason_invalid
+         */
+        post: operations["cancelTutoringLesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutoring/saved-tutors": {
         parameters: {
             query?: never;
@@ -13185,6 +13537,43 @@ export interface paths {
         post?: never;
         /** Remove a saved tutor (idempotent; works for a tutor who is no longer in the directory and for a person who lost verification) */
         delete: operations["unsaveTutor"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/wallet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The tutor's balances per currency, summed from the ledger: pending (inside the dispute window), available, the platform's \
+         *     commission and payouts so far. 404 tutor.profile_not_found without a tutor profile
+         */
+        get: operations["getTutorWallet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/wallet/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tutor's ledger, newest first (keyset paging) */
+        get: operations["listTutorWalletEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -13413,7 +13802,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Mark an ACCEPTED arrangement completed (the address is erased at once). 409 tutoring.home_not_started before the first agreed lesson */
+        /** Mark an ACCEPTED arrangement completed once its lessons have taken place (the address is erased at once). 409 tutoring.home_not_finished before the last agreed lesson has taken place (cancel to end it earlier) */
         post: operations["completeTutorHomeRequest"];
         delete?: never;
         options?: never;
@@ -17123,6 +17512,16 @@ export interface components {
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
+        CursorPageTutorWalletEntry: {
+            items: components["schemas"]["TutorWalletEntry"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutoringBooking: {
+            items: components["schemas"]["TutoringBooking"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
         CursorPageTutoringHomeRequest: {
             items: components["schemas"]["TutoringHomeRequest"][];
             /** @description Opaque cursor of the next page; absent on the last page */
@@ -17130,6 +17529,21 @@ export interface components {
         };
         CursorPageTutoringHomeTutorRequest: {
             items: components["schemas"]["TutoringHomeTutorRequest"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutoringLesson: {
+            items: components["schemas"]["TutoringLesson"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutoringPlatformBooking: {
+            items: components["schemas"]["TutoringPlatformBooking"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutoringPlatformRefund: {
+            items: components["schemas"]["TutoringPlatformRefund"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -26742,13 +27156,230 @@ export interface components {
             /** Format: date-time */
             submittedAt?: string;
         };
-        /** @description The address (the only place it is ever returned; Cache-Control: no-store), and until when it can be read */
+        /** @description The tutor's balances per currency (empty before the first completed lesson) */
+        TutorWallet: {
+            balances?: components["schemas"]["TutorWalletBalance"][];
+        };
+        /**
+         * @description One currency of a tutor's wallet, summed from the ledger: pending (completed lessons inside the dispute window), available \
+         *     (released earnings minus reversals and payouts), the platform's commission and the payouts so far
+         */
+        TutorWalletBalance: {
+            /** Format: int64 */
+            availableMinor?: number;
+            /** Format: int64 */
+            commissionTotalMinor?: number;
+            currencyCode?: string;
+            /** Format: int64 */
+            payoutsTotalMinor?: number;
+            /** Format: int64 */
+            pendingMinor?: number;
+        };
+        /**
+         * @description One ledger row: EARNING_PENDING (net of commission), COMMISSION (the platform's share, for the record), EARNING_RELEASED, REVERSAL \
+         *     (a refund after completion; fromReleased says whether it came out of the available balance), COMMISSION_REVERSAL. Amounts are positive
+         */
+        TutorWalletEntry: {
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: uuid */
+            bookingId?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            currencyCode?: string;
+            entryType?: string;
+            fromReleased?: boolean;
+            /** Format: uuid */
+            id?: string;
+        };
+        /**
+         * @description A lesson as the booking adult sees it. Times are instants; timeZone is the tutor's. payableType/payableId are what POST /payments \
+         *     takes while the booking is HELD
+         */
+        TutoringBooking: {
+            cancellation?: components["schemas"]["TutoringCancellationView"];
+            capabilities?: components["schemas"]["TutoringBookingCapabilities"];
+            currencyCode?: string;
+            deliveryMode?: string;
+            dispute?: components["schemas"]["TutoringDisputeView"];
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: date-time */
+            holdExpiresAt?: string;
+            /** Format: uuid */
+            id?: string;
+            learner?: components["schemas"]["TutoringLearnerRef"];
+            mediaFormat?: string;
+            /** Format: uuid */
+            payableId?: string;
+            payableType?: string;
+            /** Format: uuid */
+            paymentId?: string;
+            /** Format: int64 */
+            priceMinor?: number;
+            refund?: components["schemas"]["TutoringRefundView"];
+            /** Format: uuid */
+            serviceId?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /**
+             * @description HELD (slot held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), IN_PROGRESS (somebody joined), \
+             *     COMPLETED (settled: the tutor is paid after the dispute window), DISPUTED, CANCELLED (a refund is due) and REFUNDED (the money is \
+             *     owed back or was returned: see refund.status)
+             * @enum {string}
+             */
+            status?: "HELD" | "EXPIRED" | "CONFIRMED" | "IN_PROGRESS" | "COMPLETED" | "DISPUTED" | "CANCELLED" | "REFUNDED";
+            timeZone?: string;
+            tutor?: components["schemas"]["TutoringTutorRef"];
+        };
+        /**
+         * @description What the family may do now: pay (a HELD booking), cancel with a full refund (until cancelFreeUntil), join (from joinOpensAt to \
+         *     the end), dispute (a completed lesson until disputeUntil)
+         */
+        TutoringBookingCapabilities: {
+            canCancel?: boolean;
+            canDispute?: boolean;
+            canJoin?: boolean;
+            canPay?: boolean;
+            /** Format: date-time */
+            cancelFreeUntil?: string;
+            /** Format: date-time */
+            disputeUntil?: string;
+            /** Format: date-time */
+            joinOpensAt?: string;
+        };
+        /**
+         * @description Hold a lesson: one of the caller's learners, a tutor in the directory, one of the tutor's ACTIVE online services, a length the \
+         *     service is priced at and a start the service's slots offer (GET /tutor-directory/tutors/{id}/services/{serviceId}/slots)
+         */
+        TutoringBookingCreateRequest: {
+            /** Format: int32 */
+            durationMinutes: number;
+            /** Format: uuid */
+            learnerId: string;
+            /** Format: uuid */
+            serviceId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: uuid */
+            tutorId: string;
+        };
+        /**
+         * @description The answer of a new hold (ids, times and the price only: it is kept by the idempotency store). Pay it with POST /payments \
+         *     {payableType: TUTORING_BOOKING, payableId: id} before holdExpiresAt
+         */
+        TutoringBookingHeld: {
+            currencyCode?: string;
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: date-time */
+            holdExpiresAt?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            learnerId?: string;
+            mediaFormat?: string;
+            /** Format: uuid */
+            payableId?: string;
+            payableType?: string;
+            /** Format: int64 */
+            priceMinor?: number;
+            /** Format: uuid */
+            serviceId?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /**
+             * @description HELD (slot held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), IN_PROGRESS (somebody joined), \
+             *     COMPLETED (settled: the tutor is paid after the dispute window), DISPUTED, CANCELLED (a refund is due) and REFUNDED (the money is \
+             *     owed back or was returned: see refund.status)
+             * @enum {string}
+             */
+            status?: "HELD" | "EXPIRED" | "CONFIRMED" | "IN_PROGRESS" | "COMPLETED" | "DISPUTED" | "CANCELLED" | "REFUNDED";
+            timeZone?: string;
+            /** Format: uuid */
+            tutorId?: string;
+        };
+        /** @description A reason code; no text */
+        TutoringCancelRequest: {
+            /**
+             * @description Why a lesson was cancelled (a closed list; no text). A family may give SCHEDULE_CHANGE, NO_LONGER_NEEDED, LEARNER_UNWELL, \
+             *     TECHNICAL_PROBLEM, OTHER; a tutor TUTOR_UNAVAILABLE, TECHNICAL_PROBLEM, OTHER; platform operations SAFETY, TUTOR_SUSPENDED, \
+             *     PLATFORM_ERROR, TECHNICAL_PROBLEM, OTHER. LEARNER_LINK_ENDED and ACCOUNT_ERASED are the platform's own (never given by a person)
+             * @enum {string}
+             */
+            reasonCode: "SCHEDULE_CHANGE" | "NO_LONGER_NEEDED" | "LEARNER_UNWELL" | "TUTOR_UNAVAILABLE" | "TECHNICAL_PROBLEM" | "OTHER" | "SAFETY" | "TUTOR_SUSPENDED" | "PLATFORM_ERROR" | "LEARNER_LINK_ENDED" | "ACCOUNT_ERASED";
+        };
+        /** @description Who cancelled (FAMILY, TUTOR, PLATFORM), why and when */
+        TutoringCancellationView: {
+            /** Format: date-time */
+            at?: string;
+            byRole?: string;
+            reasonCode?: string;
+        };
+        /** @description COMPLETED (the tutor is paid) or REFUNDED (the family gets the money back), with a reason code */
+        TutoringDisputeDecisionRequest: {
+            /**
+             * @description HELD (slot held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), IN_PROGRESS (somebody joined), \
+             *     COMPLETED (settled: the tutor is paid after the dispute window), DISPUTED, CANCELLED (a refund is due) and REFUNDED (the money is \
+             *     owed back or was returned: see refund.status)
+             * @enum {string}
+             */
+            outcome: "HELD" | "EXPIRED" | "CONFIRMED" | "IN_PROGRESS" | "COMPLETED" | "DISPUTED" | "CANCELLED" | "REFUNDED";
+            reasonCode: string;
+        };
+        /** @description A reason code and, optionally, a note of at most 1,000 characters (read by platform operations only) */
+        TutoringDisputeRequest: {
+            note?: string;
+            /**
+             * @description Why a family disputes a completed lesson (a closed list)
+             * @enum {string}
+             */
+            reasonCode: "TUTOR_ABSENT" | "LESSON_CUT_SHORT" | "TECHNICAL_PROBLEM" | "NOT_AS_DESCRIBED" | "CONDUCT" | "OTHER";
+        };
+        /** @description A dispute of the family: reason code, status and outcome (the note is not returned) */
+        TutoringDisputeView: {
+            /** Format: date-time */
+            decidedAt?: string;
+            /** Format: date-time */
+            openedAt?: string;
+            outcome?: string;
+            /**
+             * @description Why a family disputes a completed lesson (a closed list)
+             * @enum {string}
+             */
+            reasonCode?: "TUTOR_ABSENT" | "LESSON_CUT_SHORT" | "TECHNICAL_PROBLEM" | "NOT_AS_DESCRIBED" | "CONDUCT" | "OTHER";
+            status?: string;
+        };
+        /**
+         * @description The notice an adult accepts before an online lesson is held (the lesson's audio and video pass through a third-party provider): \
+         *     the current version of the country in the reader's language, and whether the adult accepted a version still in force
+         */
+        TutoringFamilyNotice: {
+            accepted?: boolean;
+            content?: string;
+            languageCode?: string;
+            title?: string;
+            /** Format: uuid */
+            versionId?: string;
+            versionLabel?: string;
+        };
+        /** @description The version of the family notice the adult read (it must be the current one) */
+        TutoringFamilyNoticeAcceptRequest: {
+            /** Format: uuid */
+            versionId: string;
+        };
+        /** @description The address (the only place it is ever returned; Cache-Control: no-store), until when it can be read by the caller (the tutor's window ends shortly after the last agreed lesson, the family's at the end of the retention period) and, for the tutor only, the given name of the adult who asked (read live; it appears nowhere else for a tutor) */
         TutoringHomeAddress: {
             address?: string;
             /** Format: date-time */
             readableUntil?: string;
             /** Format: uuid */
             requestId?: string;
+            requesterName?: string;
         };
         /**
          * @description The address the tutor is to come to, as the family writes it (plain text, 5 to 300 characters). Only after the tutor accepted; it is sealed \
@@ -26949,6 +27580,22 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        /** @description observe=true: the booking adult watches as an observer instead of taking the learner's seat */
+        TutoringJoinRequest: {
+            observe?: boolean;
+        };
+        /**
+         * @description A seat in the lesson's online classroom: the provider's token (a credential: use it once, never store it), when it expires, an \
+         *     opaque room reference, the provider (which client kit to open) and the seat's role. Answered with Cache-Control: no-store
+         */
+        TutoringJoinTicket: {
+            /** Format: date-time */
+            expiresAt?: string;
+            provider?: string;
+            role?: string;
+            roomRef?: string;
+            token?: string;
+        };
         /**
          * @description A learner: first name, age in completed years (null for the adult themself) and whether they are under 18. grade is the curriculum \
          *     level of an added child, gradeLabel the school's own name of a linked child's grade (read live, never copied). birthYear and \
@@ -27010,6 +27657,12 @@ export interface components {
         TutoringLearnerList: {
             items?: components["schemas"]["TutoringLearner"][];
         };
+        /** @description The learner of a booking as the family knows them (first name; absent once the learner is gone) */
+        TutoringLearnerRef: {
+            firstName?: string;
+            /** Format: uuid */
+            id?: string;
+        };
         /** @description Change a learner the adult added (OWN only; absent fields stay, clearGradeLevel removes the grade) */
         TutoringLearnerUpdateRequest: {
             /** Format: int32 */
@@ -27020,6 +27673,150 @@ export interface components {
             firstName?: string;
             /** Format: uuid */
             gradeLevelId?: string;
+        };
+        /** @description A lesson as its tutor sees it (no booking adult, no surname, no school, no payment details) */
+        TutoringLesson: {
+            cancellation?: components["schemas"]["TutoringCancellationView"];
+            capabilities?: components["schemas"]["TutoringLessonCapabilities"];
+            currencyCode?: string;
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: uuid */
+            id?: string;
+            learner?: components["schemas"]["TutoringLessonLearner"];
+            mediaFormat?: string;
+            /** Format: int64 */
+            priceMinor?: number;
+            /** Format: uuid */
+            serviceId?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /**
+             * @description HELD (slot held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), IN_PROGRESS (somebody joined), \
+             *     COMPLETED (settled: the tutor is paid after the dispute window), DISPUTED, CANCELLED (a refund is due) and REFUNDED (the money is \
+             *     owed back or was returned: see refund.status)
+             * @enum {string}
+             */
+            status?: "HELD" | "EXPIRED" | "CONFIRMED" | "IN_PROGRESS" | "COMPLETED" | "DISPUTED" | "CANCELLED" | "REFUNDED";
+            timeZone?: string;
+        };
+        /** @description What the tutor may do now: join (from joinOpensAt to the end) and cancel (always, with a full refund to the family) */
+        TutoringLessonCapabilities: {
+            canCancel?: boolean;
+            canJoin?: boolean;
+            /** Format: date-time */
+            joinOpensAt?: string;
+        };
+        /** @description The learner as the tutor sees them: first name, age band and grade only */
+        TutoringLessonLearner: {
+            /**
+             * @description A learner's age as a tutor sees it: a band, never a date
+             * @enum {string}
+             */
+            ageBand?: "UNDER_6" | "AGE_6_TO_9" | "AGE_10_TO_12" | "AGE_13_TO_15" | "AGE_16_TO_17" | "MINOR" | "ADULT";
+            firstName?: string;
+            grade?: components["schemas"]["TutoringLearnerLevelRef"];
+            gradeLabel?: string;
+        };
+        /**
+         * @description A booking for platform operations and finance: ids, times, money and states only (no names). tutorCancellations counts the lessons \
+         *     the tutor cancelled; dispute carries the note only in the single read
+         */
+        TutoringPlatformBooking: {
+            /** Format: uuid */
+            bookedBy?: string;
+            cancellation?: components["schemas"]["TutoringCancellationView"];
+            /** Format: int32 */
+            commissionBps?: number;
+            countryCode?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            currencyCode?: string;
+            dispute?: components["schemas"]["TutoringPlatformDispute"];
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            learnerId?: string;
+            mediaFormat?: string;
+            /** Format: uuid */
+            paymentId?: string;
+            /** Format: int64 */
+            priceMinor?: number;
+            refund?: components["schemas"]["TutoringRefundView"];
+            settlement?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /**
+             * @description HELD (slot held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), IN_PROGRESS (somebody joined), \
+             *     COMPLETED (settled: the tutor is paid after the dispute window), DISPUTED, CANCELLED (a refund is due) and REFUNDED (the money is \
+             *     owed back or was returned: see refund.status)
+             * @enum {string}
+             */
+            status?: "HELD" | "EXPIRED" | "CONFIRMED" | "IN_PROGRESS" | "COMPLETED" | "DISPUTED" | "CANCELLED" | "REFUNDED";
+            timeZone?: string;
+            /** Format: int64 */
+            tutorCancellations?: number;
+            /** Format: uuid */
+            tutorId?: string;
+        };
+        /** @description A dispute for platform operations; note only in the single read (and gone after its retention) */
+        TutoringPlatformDispute: {
+            /** Format: date-time */
+            decidedAt?: string;
+            decisionReason?: string;
+            note?: string;
+            /** Format: date-time */
+            openedAt?: string;
+            outcome?: string;
+            /**
+             * @description Why a family disputes a completed lesson (a closed list)
+             * @enum {string}
+             */
+            reasonCode?: "TUTOR_ABSENT" | "LESSON_CUT_SHORT" | "TECHNICAL_PROBLEM" | "NOT_AS_DESCRIBED" | "CONDUCT" | "OTHER";
+            status?: string;
+        };
+        /** @description A refund for platform finance: the booking, the payment it returns, the amount, the state and its people (ids) */
+        TutoringPlatformRefund: {
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: date-time */
+            approvedAt?: string;
+            /** Format: uuid */
+            approvedBy?: string;
+            /** Format: uuid */
+            bookingId?: string;
+            currencyCode?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            payerId?: string;
+            /** Format: uuid */
+            paymentId?: string;
+            providerCode?: string;
+            reasonCode?: string;
+            /** Format: date-time */
+            recordedAt?: string;
+            /** Format: uuid */
+            recordedBy?: string;
+            /** Format: date-time */
+            requestedAt?: string;
+            /** Format: uuid */
+            requestedBy?: string;
+            returnReference?: string;
+            secondPersonRequired?: boolean;
+            /**
+             * @description REQUESTED (owed), APPROVED (finance approved the return), RECORDED (returned, with its reference)
+             * @enum {string}
+             */
+            status?: "REQUESTED" | "APPROVED" | "RECORDED";
+        };
+        /** @description A reason code (upper case) */
+        TutoringPlatformRefundRequest: {
+            reasonCode: string;
         };
         /** @description The 422 problem details of tutoring.price_below_floor: the usual members plus the floor that was missed (floorMinor, in minor units of currencyCode, for the length durationMinutes). Sent when an online price is below the platform's price floor */
         TutoringPriceBelowFloorProblem: {
@@ -27036,6 +27833,34 @@ export interface components {
             status?: number;
             title?: string;
             type?: string;
+        };
+        /** @description The reference of the return made outside the system (bank or wallet transfer), 1 to 100 characters */
+        TutoringRefundRecordRequest: {
+            returnReference: string;
+        };
+        /** @description The refund of a booking: amount, status and when it was recorded (never who decided it) */
+        TutoringRefundView: {
+            /** Format: int64 */
+            amountMinor?: number;
+            currencyCode?: string;
+            /** Format: uuid */
+            id?: string;
+            reasonCode?: string;
+            /** Format: date-time */
+            recordedAt?: string;
+            /** Format: date-time */
+            requestedAt?: string;
+            /**
+             * @description REQUESTED (owed), APPROVED (finance approved the return), RECORDED (returned, with its reference)
+             * @enum {string}
+             */
+            status?: "REQUESTED" | "APPROVED" | "RECORDED";
+        };
+        /** @description The tutor of a booking: the public name of the directory */
+        TutoringTutorRef: {
+            displayName?: string;
+            /** Format: uuid */
+            id?: string;
         };
         TypeView: {
             canBeUrgent: boolean;
@@ -34851,6 +35676,279 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TutorInquiryCaseRead"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformTutoringBookings: {
+        parameters: {
+            query?: {
+                status?: "HELD" | "EXPIRED" | "CONFIRMED" | "IN_PROGRESS" | "COMPLETED" | "DISPUTED" | "CANCELLED" | "REFUNDED";
+                tutorId?: string;
+                bookedBy?: string;
+                cancelledBy?: "FAMILY" | "TUTOR" | "PLATFORM";
+                from?: string;
+                to?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutoringPlatformBooking"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getPlatformTutoringBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringPlatformBooking"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelPlatformTutoringBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringCancelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringPlatformBooking"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    decidePlatformTutoringDispute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringDisputeDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringPlatformBooking"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    refundPlatformTutoringBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringPlatformRefundRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringPlatformBooking"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listPlatformTutoringRefunds: {
+        parameters: {
+            query?: {
+                status?: "REQUESTED" | "APPROVED" | "RECORDED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutoringPlatformRefund"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    approvePlatformTutoringRefund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refundId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringPlatformRefund"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    recordPlatformTutoringRefund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refundId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringRefundRecordRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringPlatformRefund"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -59885,6 +60983,271 @@ export interface operations {
             };
         };
     };
+    listTutoringBookings: {
+        parameters: {
+            query?: {
+                scope?: "UPCOMING" | "PAST";
+                learnerId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutoringBooking"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createTutoringBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringBookingCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringBookingHeld"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutoringBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringBooking"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelTutoringBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringCancelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringBooking"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    disputeTutoringBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringDisputeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringBooking"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    joinTutoringBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TutoringJoinRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringJoinTicket"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutoringFamilyNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringFamilyNotice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    acceptTutoringFamilyNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringFamilyNoticeAcceptRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringFamilyNotice"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listTutoringHomeRequests: {
         parameters: {
             query?: {
@@ -60308,6 +61671,105 @@ export interface operations {
             };
         };
     };
+    listTutoringLessons: {
+        parameters: {
+            query?: {
+                scope?: "UPCOMING" | "PAST";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutoringLesson"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutoringLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringLesson"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelTutoringLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringCancelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringLesson"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     listSavedTutors: {
         parameters: {
             query?: {
@@ -60386,6 +61848,67 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutorWallet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorWallet"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listTutorWalletEntries: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutorWalletEntry"];
+                };
             };
             /** @description Error (RFC 9457 problem details) */
             default: {

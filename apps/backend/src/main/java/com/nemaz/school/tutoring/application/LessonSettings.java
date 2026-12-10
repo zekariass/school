@@ -1,0 +1,79 @@
+package com.nemaz.school.tutoring.application;
+
+import com.nemaz.school.tenancy.SettingScope;
+import com.nemaz.school.tenancy.SettingsService;
+
+import org.springframework.stereotype.Component;
+
+/**
+ * The settings of individual lessons (definitions with floors and ceilings in {@code R__20_definitions.sql}; docs section 8). Read live
+ * on every use; a country's value wins where the definition allows it. Nothing here is a constant: the fallbacks are the definitions'
+ * own defaults, used only when a value is null.
+ */
+@Component
+public class LessonSettings {
+
+	private final SettingsService settings;
+
+	LessonSettings(SettingsService settings) {
+		this.settings = settings;
+	}
+
+	private static SettingScope country(String code) {
+		return (code == null) ? SettingScope.platform() : SettingScope.country(code);
+	}
+
+	boolean enabled(String countryCode) {
+		return this.settings.getBoolean("tutoring.enabled", country(countryCode));
+	}
+
+	boolean paymentsEnabled(String countryCode) {
+		return this.settings.getBoolean("tutoring.payments_enabled", country(countryCode));
+	}
+
+	int holdMinutes() {
+		return this.settings.getInt("tutoring.hold_minutes", SettingScope.platform()).orElse(15);
+	}
+
+	int cancelFreeHours(String countryCode) {
+		return this.settings.getInt("tutoring.cancel_free_hours", country(countryCode)).orElse(24);
+	}
+
+	int earningsHoldDays() {
+		return this.settings.getInt("tutoring.earnings_hold_days", SettingScope.platform()).orElse(3);
+	}
+
+	int settlementWaitHours() {
+		return this.settings.getInt("tutoring.settlement_wait_hours", SettingScope.platform()).orElse(26);
+	}
+
+	/** The share of the scheduled minutes the tutor must be present for to count as present (1 to 100). */
+	int minTutorPresencePct() {
+		return this.settings.getInt("tutoring.min_tutor_presence_pct", SettingScope.platform()).orElse(50);
+	}
+
+	int holdsPerHour() {
+		return this.settings.getInt("tutoring.holds_per_hour", SettingScope.platform()).orElse(10);
+	}
+
+	int maxLiveHolds() {
+		return this.settings.getInt("tutoring.max_live_holds", SettingScope.platform()).orElse(3);
+	}
+
+	/** The rate copied onto a booking when it is paid: 0 while the platform takes no commission in the country. */
+	int commissionBps(String countryCode) {
+		if (!this.settings.getBoolean("tutoring.commission_enabled", country(countryCode))) {
+			return 0;
+		}
+		return this.settings.getInt("tutoring.commission_bps", country(countryCode)).orElse(0);
+	}
+
+	long refundSecondApprovalMinor(String countryCode) {
+		return this.settings.getObject("tutoring.refund_second_approval_minor", country(countryCode), Long.class).orElse(0L);
+	}
+
+	int joinOpensMinutes() {
+		return this.settings.getInt("classroom.join_opens_minutes", SettingScope.platform()).orElse(10);
+	}
+
+}

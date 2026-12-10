@@ -79,7 +79,7 @@ public class TutorHomeRequestController {
 	}
 
 	@PostMapping("/{id}/complete")
-	@Operation(operationId = "completeTutorHomeRequest", summary = "Mark an ACCEPTED arrangement completed (the address is erased at once). 409 tutoring.home_not_started before the first agreed lesson")
+	@Operation(operationId = "completeTutorHomeRequest", summary = "Mark an ACCEPTED arrangement completed once its lessons have taken place (the address is erased at once). 409 tutoring.home_not_finished before the last agreed lesson has taken place (cancel to end it earlier)")
 	public TutorHomeRequest complete(@PathVariable UUID id) {
 		return this.requests.complete(CurrentUser.require(), id);
 	}
