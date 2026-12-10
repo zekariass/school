@@ -3659,6 +3659,270 @@
       "a11y": {
         "newMessage": "ከ{name} አዲስ መልዕክት"
       }
+    },
+    "tutoring": {
+      "title": "አስተማሪዎች",
+      "intro": "ለአንድ ለአንድ ትምህርት አስተማሪ ያግኙ፣ በመስመር ላይ ወይም በቤት።",
+      "tabs": {
+        "label": "የአስተማሪ ክፍሎች",
+        "find": "አስተማሪ ያግኙ",
+        "groups": "የቡድን ክፍሎች",
+        "saved": "የተቀመጡ",
+        "children": "ልጆቼ"
+      },
+      "entry": {
+        "title": "አስተማሪዎች",
+        "hint": "አስተማሪ ያግኙ፣ አስተማሪዎችን ያስቀምጡ እና ልጆችዎን ያስተዳድሩ።"
+      },
+      "choose": "አስተማሪ ምረጥ",
+      "chooseNamed": "አስተማሪ {name} ምረጥ",
+      "message": "ለአስተማሪ መልእክት ላክ",
+      "save": {
+        "add": "{name}ን አስቀምጥ",
+        "remove": "{name}ን ከተቀመጡት አውጣ",
+        "failed": "የተቀመጡ አስተማሪዎችን መቀየር አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "find": {
+        "words": "ፈልግ",
+        "wordsHint": "ትምህርት፣ የአስተማሪ ስም ወይም የርዕስ ቃላት (ቢያንስ 2 ፊደላት)።",
+        "search": "ፈልግ",
+        "filters": "ማጣሪያዎች",
+        "filtersCount": "ማጣሪያዎች ({count})",
+        "results": "አስተማሪዎች"
+      },
+      "filters": {
+        "title": "ማጣሪያዎች",
+        "apply": "አስተማሪዎችን አሳይ",
+        "reset": "ማጣሪያዎችን አጽዳ",
+        "delivery": "ትምህርቱ እንዴት ይሰጣል",
+        "deliveryOnline": "በመስመር ላይ",
+        "deliveryHome": "በቤት",
+        "classroom": "ክፍል",
+        "classroomVideo": "ቪዲዮ",
+        "classroomAudio": "ድምጽ ብቻ",
+        "teaching": "የትምህርት አይነት",
+        "teachingIndividual": "አንድ ለአንድ",
+        "teachingGroup": "ቡድን",
+        "teachingGroupNote": "የቡድን ክፍሎች በኋላ ይመጣሉ፤ ለእነሱ ፍለጋ እስካሁን ማንንም አያገኝም።",
+        "length": "የትምህርት ርዝመት",
+        "lengthMinutes": "{minutes} ደቂቃ",
+        "price": "ዋጋ",
+        "minPrice": "ዝቅተኛ ዋጋ ({currency})",
+        "maxPrice": "ከፍተኛ ዋጋ ({currency})",
+        "priceNote": "ለተመረጠው ርዝመት ለአንድ ትምህርት፣ ወይም ምንም ካልተመረጠ ለ60 ደቂቃ።",
+        "when": "መቼ",
+        "timeFrom": "ከሰዓት ጀምሮ ነጻ",
+        "timeTo": "እስከ ሰዓት ነጻ",
+        "timeNote": "የቀኑ ሰዓቶች የአስተማሪው የራሱ ናቸው።",
+        "problem": {
+          "priceInvalid": "መጠን ያስገቡ፣ ለምሳሌ 250።",
+          "priceOrder": "ዝቅተኛው ዋጋ ከከፍተኛው ዋጋ በላይ ነው።",
+          "timeBoth": "ሁለቱንም ሰዓቶች ይምረጡ፣ ወይም ሁለቱንም ይተዉ።",
+          "timeOrder": "መጨረሻው ከመጀመሪያው በኋላ መሆን አለበት።"
+        }
+      },
+      "card": {
+        "from": "ከ{amount} ለ{minutes} ደቂቃ"
+      },
+      "kind": {
+        "ONLINE_VIDEO": "በመስመር ላይ፣ በቪዲዮ",
+        "ONLINE_AUDIO": "በመስመር ላይ፣ ድምጽ ብቻ",
+        "HOME": "በቤትዎ"
+      },
+      "profile": {
+        "save": "አስቀምጥ",
+        "saved": "ተቀምጧል",
+        "share": "አጋራ",
+        "lessons": "ትምህርቶች",
+        "noServices": "ይህ አስተማሪ እስካሁን የሚያዙ ትምህርቶች የሉትም።",
+        "priceLine": "{minutes} ደቂቃ፦ {amount}",
+        "notice": "ቢያንስ {hours} ሰዓት ቀደም ብለው ያዙ",
+        "horizon": "እስከ {days} ቀን ወደፊት",
+        "homeAreas": "የሚሄድበት",
+        "subjects": "ትምህርቶች እና ክፍል ደረጃዎች",
+        "otherSubjects": "ሌሎች ትምህርቶች",
+        "education": "ትምህርት",
+        "certifications": "የምስክር ወረቀቶች",
+        "qualification": {
+          "DEGREE": "ዲግሪ",
+          "DIPLOMA": "ዲፕሎማ",
+          "CERTIFICATE": "የምስክር ወረቀት",
+          "TEACHING_LICENSE": "የማስተማር ፈቃድ",
+          "EXPERIENCE": "ልምድ"
+        }
+      },
+      "book": {
+        "open": "ትምህርት ያዙ",
+        "title": "ትምህርት ያዙ",
+        "lesson": "ትምህርት",
+        "length": "ርዝመት",
+        "lengthPrice": "{minutes} ደቂቃ · {amount}",
+        "earlierWeek": "ቀደም ያለ ሳምንት",
+        "laterWeek": "ቀጣይ ሳምንት",
+        "noSlots": "በዚህ ሳምንት ነጻ ሰዓት የለም። ሌላ ሳምንት ይሞክሩ።",
+        "loadFailed": "ነጻ ሰዓቶችን መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "zone": "ሰዓቶቹ በ{zone} ናቸው።",
+        "tutorZone": "የአስተማሪው የራሱ የሰዓት ሰቅ {zone} ነው።",
+        "cannotBook": "ይህ አስተማሪ እስካሁን ሊያዝ አይችልም። አሁንም መልእክት መላክ ይችላሉ።",
+        "opensSoon": "ማስያዝ በቅርቡ ይከፈታል። አሁን ለአስተማሪው መልእክት መላክ ይችላሉ።"
+      },
+      "saved": {
+        "list": "የተቀመጡ አስተማሪዎች",
+        "emptyTitle": "እስካሁን የተቀመጡ አስተማሪዎች የሉም",
+        "emptyBody": "አስተማሪን እዚህ ለማቆየት ልቡን ይንኩ።",
+        "loadFailed": "የተቀመጡ አስተማሪዎችዎን መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+      },
+      "groups": {
+        "title": "የቡድን ክፍሎች በቅርቡ ይመጣሉ",
+        "body": "ከአስተማሪ ጋር ትናንሽ የመስመር ላይ ክፍሎች እዚህ ይቀርባሉ። እስካሁን የሚያዝ ነገር የለም።"
+      },
+      "children": {
+        "you": "እርስዎ",
+        "fromSchool": "ከትምህርት ቤትዎ",
+        "fromSchoolHint": "እነዚህ ከትምህርት ቤትዎ መዝገብ የመጡ ናቸው፤ እዚህ ሊቀየሩ አይችሉም።",
+        "added": "በእርስዎ የተጨመሩ",
+        "age": "ዕድሜ፦ {age}",
+        "grade": "ክፍል፦ {grade}",
+        "add": "ልጅ ጨምር",
+        "editNamed": "{name}ን አርም",
+        "remove": "አስወግድ",
+        "removeNamed": "{name}ን አስወግድ",
+        "removeTitle": "ይህን ልጅ ማስወገድ ይፈልጋሉ?",
+        "removeBody": "ልጁ ከዝርዝርዎ ይወጣል። ወደፊት ትምህርት ያለው ልጅ ሊወገድ አይችልም።",
+        "removeFailed": "ይህን ልጅ ማስወገድ አልተቻለም።",
+        "limit": "እስከ {max} ልጆች መጨመር ይችላሉ።",
+        "emptyTitle": "እስካሁን ልጆች የሉም",
+        "emptyBody": "ለልጅ ትምህርት ለማዘዝ ልጅ ይጨምሩ። በትምህርት ቤት የተገናኙ ልጆችም እዚህ ይታያሉ።",
+        "loadFailed": "ልጆችዎን መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "form": {
+          "addTitle": "ልጅ ጨምር",
+          "editTitle": "ልጅን አርም",
+          "firstName": "የመጀመሪያ ስም",
+          "firstNameHint": "የመጀመሪያ ስም ብቻ።",
+          "month": "የትውልድ ወር",
+          "notChosen": "አልተመረጠም",
+          "year": "የትውልድ ዓመት",
+          "grade": "ክፍል (አማራጭ)",
+          "gradeNone": "አልተሞላም",
+          "privacy": "አስተማሪዎች የሚያስተምሩትን ልጅ የመጀመሪያ ስም፣ ዕድሜ እና ክፍል ብቻ ያያሉ።",
+          "failed": "ይህን ልጅ ማስቀመጥ አልተቻለም።"
+        },
+        "problem": {
+          "nameRequired": "የመጀመሪያ ስም ያስገቡ።",
+          "nameLong": "የመጀመሪያው ስም በጣም ረጅም ነው።",
+          "monthInvalid": "ወር ይምረጡ።",
+          "yearInvalid": "ባለ አራት አሃዝ ዓመት ያስገቡ፣ ለምሳሌ 2016።",
+          "future": "ያ ወር ገና አልደረሰም።"
+        }
+      }
+    },
+    "tutorServices": {
+      "title": "አገልግሎቶቼ",
+      "subtitle": "የሚሰጧቸው ትምህርቶች፣ ዋጋዎቻቸው እና የእረፍት ጊዜዎ።",
+      "intro": "የሚሰጧቸውን የትምህርት አይነቶች ያብሩ። ቤተሰቦች የሚያዙት የበራውን ብቻ ነው።",
+      "loadFailed": "አገልግሎቶችዎን መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+      "actionFailed": "ይህን ማድረግ አልተቻለም።",
+      "entry": {
+        "title": "የማስተማር አገልግሎቶቼ",
+        "body": "የሚሰጧቸውን ትምህርቶች፣ ዋጋዎቻቸውን እና የእረፍት ጊዜዎን ያዘጋጁ።"
+      },
+      "switch": {
+        "INDIVIDUAL_ONLINE": "አንድ ለአንድ፣ በመስመር ላይ",
+        "INDIVIDUAL_HOME": "አንድ ለአንድ፣ በተማሪው ቤት",
+        "GROUP_ONLINE": "የቡድን ክፍሎች፣ በመስመር ላይ",
+        "GROUP_HOME": "የቡድን ክፍሎች፣ በቤት"
+      },
+      "groupSoon": "ከቡድን ክፍሎች ጋር ይመጣል።",
+      "homeOff": "የቤት ትምህርቶች እስካሁን አልተከፈቱም።",
+      "homeNeedsPlace": "በመጀመሪያ በድረ-ገጹ ላይ የሚያስተምሩበትን ቦታ ይጨምሩ።",
+      "status": {
+        "ACTIVE": "ይቀርባል",
+        "PAUSED": "ቆሟል"
+      },
+      "pause": "አቁም",
+      "resume": "ቀጥል",
+      "deleteTitle": "ይህን አገልግሎት መሰረዝ ይፈልጋሉ?",
+      "deleteBody": "ቤተሰቦች ከዚህ በኋላ ሊያዙት አይችሉም።",
+      "rules": {
+        "notice": "ቅድመ ማስታወቂያ {hours} ሰዓት",
+        "horizon": "እስከ {days} ቀን ወደፊት ማስያዝ",
+        "buffer": "እረፍት {minutes} ደቂቃ"
+      },
+      "listingFree": {
+        "title": "ዝርዝር ነጻ ነው",
+        "body": "በአገርዎ በማውጫው ውስጥ ለመታየት የዝርዝር ምዝገባ አያስፈልግዎትም።"
+      },
+      "form": {
+        "newOnline": "በመስመር ላይ ትምህርት ያቅርቡ",
+        "newHome": "በቤት ትምህርት ያቅርቡ",
+        "editTitle": "አገልግሎትን አርም",
+        "classroom": "ክፍል",
+        "description": "ስለ እነዚህ ትምህርቶች",
+        "reviewed": "ቤተሰቦች ይህን የሚያነቡት ገምጋሚ ካጸደቀው በኋላ ነው።",
+        "subjects": "ትምህርቶች",
+        "noSubjects": "በመጀመሪያ በድረ-ገጹ ላይ ትምህርቶችዎን ይዘርዝሩ።",
+        "ages": "የተማሪ ዕድሜዎች",
+        "agesHint": "ሁሉንም ዕድሜዎች ለማስተማር ሁሉንም ጠፍተው ይተዉ።",
+        "prices": "የአንድ ትምህርት ዋጋ ({currency})",
+        "priceFor": "የ{minutes} ደቂቃ ዋጋ",
+        "noPriceHint": "ይህን ርዝመት ካልሰጡ ባዶ ይተዉት።",
+        "floor": "ዝቅተኛ ዋጋ፦ {amount}",
+        "floorsUnavailable": "የመስመር ላይ ዋጋዎች እስካሁን ሊዘጋጁ አይችሉም፤ መድረኩ ገንዘብዎን አላዘጋጀም።",
+        "belowFloor": "ለዚህ ርዝመት ዝቅተኛው ዋጋ {amount} ነው።",
+        "priceInvalid": "መጠን ያስገቡ፣ ለምሳሌ 250።",
+        "places": "የሚያስተምሩባቸው ቦታዎች",
+        "noPlaces": "በመጀመሪያ በድረ-ገጹ ላይ ቦታ ይጨምሩ።",
+        "travel": "እንዴት እንደሚጓዙ",
+        "notice": "ቅድመ ማስታወቂያ (ሰዓት)",
+        "horizon": "እስከ (ቀን ወደፊት) ማስያዝ",
+        "buffer": "በትምህርቶች መካከል እረፍት (ደቂቃ)",
+        "range": "ከ{min} እስከ {max}።",
+        "fxMissing": "የመስመር ላይ ዋጋዎች እስካሁን ሊዘጋጁ አይችሉም፤ መድረኩ የገንዘብዎን የምንዛሬ ተመን አላዘጋጀም። እባክዎ በኋላ እንደገና ይሞክሩ።",
+        "floorRefused": "አንድ ዋጋ ከሚፈቀደው ዝቅተኛ በታች ነው።",
+        "floorRefusedAmount": "አንድ ዋጋ ከሚፈቀደው ዝቅተኛ በታች ነው፦ {amount}።",
+        "failed": "ይህን አገልግሎት ማስቀመጥ አልተቻለም።"
+      },
+      "problem": {
+        "subjectsRequired": "ቢያንስ አንድ ትምህርት ይምረጡ።",
+        "subjectsMany": "ከ20 ትምህርቶች በላይ አይምረጡ።",
+        "placesRequired": "ቢያንስ አንድ ቦታ ይምረጡ።",
+        "placesMany": "ከ5 ቦታዎች በላይ አይምረጡ።",
+        "pricesRequired": "ቢያንስ ለአንድ ርዝመት ዋጋ ያስቀምጡ።",
+        "descriptionLong": "መግለጫው በጣም ረጅም ነው።",
+        "travelLong": "የጉዞ ማስታወሻው በጣም ረጅም ነው።",
+        "noticeInvalid": "ከ0 እስከ 720 ሙሉ ሰዓቶችን ያስገቡ።",
+        "horizonInvalid": "ከ1 እስከ 180 ሙሉ ቀናትን ያስገቡ።",
+        "bufferInvalid": "ከ0 እስከ 120 ሙሉ ደቂቃዎችን ያስገቡ።"
+      },
+      "timeOff": {
+        "open": "የእረፍት ጊዜ",
+        "title": "የእረፍት ጊዜ",
+        "intro": "ማንም ሊያዝዎት የማይችልባቸው ቀናት፣ ወይም የአንድ ቀን ሰዓቶች። ምንም ምክንያት አይጠየቅም ወይም አይቀመጥም።",
+        "add": "የእረፍት ጊዜ ጨምር",
+        "from": "ከ",
+        "to": "እስከ",
+        "someHours": "የአንድ ቀን የተወሰኑ ሰዓቶች ብቻ",
+        "startTime": "ከሰዓት",
+        "endTime": "እስከ ሰዓት",
+        "zoneNote": "ሰዓቶቹ በራስዎ የሰዓት ሰቅ ናቸው።",
+        "addButton": "የእረፍት ጊዜ ጨምር",
+        "wholeDays": "ሙሉ ቀናት",
+        "range": "ከ{from} እስከ {to}",
+        "emptyTitle": "የእረፍት ጊዜ የለም",
+        "emptyBody": "እዚህ የሚጨምሯቸው ቀናት ለቤተሰቦች አይቀርቡም።",
+        "loadFailed": "የእረፍት ጊዜዎን መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+        "failed": "የእረፍት ጊዜዎን መቀየር አልተቻለም።",
+        "removeTitle": "ይህን የእረፍት ጊዜ መሰረዝ ይፈልጋሉ?",
+        "removeBody": "እነዚያ ሰዓቶች እንደገና ሊያዙ ይችላሉ።",
+        "problem": {
+          "endBeforeStart": "የመጨረሻው ቀን ከመጀመሪያው ቀን በፊት ነው።",
+          "pastDate": "ያ የእረፍት ጊዜ አልፏል።",
+          "tooLong": "የእረፍት ጊዜ እስከ አንድ ዓመት ብቻ ሊሆን ይችላል።",
+          "windowOneDay": "ሰዓቶች ለአንድ ቀን ብቻ ሊቀመጡ ይችላሉ።",
+          "windowBoth": "ሁለቱንም ሰዓቶች ይምረጡ።",
+          "windowOrder": "መጨረሻው ከመጀመሪያው በኋላ መሆን አለበት።"
+        }
+      }
     }
   },
   "schoolPicker": {

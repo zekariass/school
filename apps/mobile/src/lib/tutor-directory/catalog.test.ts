@@ -38,7 +38,7 @@ for (const file of ROOTS.flatMap(sources)) {
 
 describe('the tutor directory catalog', () => {
   it('finds the keys of the code', () => {
-    expect(used.size).toBeGreaterThan(60);
+    expect(used.size).toBeGreaterThan(40);
   });
 
   it.each(['en', 'am'] as const)('has every key the code uses, without an ICU plural, in %s', (locale) => {

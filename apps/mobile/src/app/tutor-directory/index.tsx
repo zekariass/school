@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { ScreenBand } from '@/components/band';
-import { DirectoryGate } from '@/components/tutor-directory/gate';
 import { SearchFilters } from '@/components/tutor-directory/search-filters';
 import { Failure, NeedsConnection, NothingHere } from '@/components/tutor-directory/states';
 import { TutorCard } from '@/components/tutor-directory/tutor-card';
-import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
+import { TutoringPage } from '@/components/tutoring/tutoring-page';
+import { Button, Card, EmptyState, Text } from '@/components/ui';
 import { FACTOR_LABEL } from '@/lib/tutor-directory/labels';
 import { isGone, knownFactors, type SearchParams } from '@/lib/tutor-directory/model';
 import { useCountries, useTutorSearch } from '@/lib/tutor-directory/queries';
@@ -18,12 +17,7 @@ const ICON = { ios: 'magnifyingglass', android: 'search' } as const;
 
 /** "Find a tutor": the verified, listed tutors the API lets this person see. */
 export default function FindTutor() {
-  const { spacing } = useAppTheme();
-  return (
-    <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[4] }}>
-      <DirectoryGate>{(capabilities) => <Search capabilities={capabilities} />}</DirectoryGate>
-    </Screen>
-  );
+  return <TutoringPage active="find">{(capabilities) => <Search capabilities={capabilities} />}</TutoringPage>;
 }
 
 function Search({ capabilities }: { capabilities: DirectoryCapabilities }) {
@@ -41,7 +35,6 @@ function Search({ capabilities }: { capabilities: DirectoryCapabilities }) {
 
   return (
     <View style={{ gap: spacing[4] }}>
-      <ScreenBand title={t('tutorDirectory.title')} subtitle={t('tutorDirectory.subtitle')} icon={ICON} />
       <SearchFilters
         currency={currency}
         onSearch={(next) => {
@@ -52,13 +45,13 @@ function Search({ capabilities }: { capabilities: DirectoryCapabilities }) {
         }}
       />
       <Ordering ordering={pages[0]?.ordering ?? capabilities.ordering} />
-      <View accessibilityLabel={t('tutorDirectory.results')} style={{ gap: spacing[3] }}>
+      <View accessibilityLabel={t('mobile.tutoring.find.results')} style={{ gap: spacing[3] }}>
         {cards.map((card) => (
           <TutorCard key={card.tutorId} card={card} />
         ))}
         {results.isError ? <Failure error={results.error} fallback={t('tutorDirectory.searchFailed')} onRetry={cards.length ? () => void results.fetchNextPage() : retry} /> : null}
         {results.isPending && !results.isError ? results.fetchStatus === 'paused' ? <NeedsConnection onRetry={retry} /> : <ActivityIndicator color={colors.primary} /> : null}
-        {results.data && cards.length === 0 && !results.isError ? <EmptyState icon={ICON} title={t('tutorDirectory.results')} body={t('tutorDirectory.empty')} /> : null}
+        {results.data && cards.length === 0 && !results.isError ? <EmptyState icon={ICON} title={t('mobile.tutoring.find.results')} body={t('tutorDirectory.empty')} /> : null}
         {results.hasNextPage && !results.isError ? <Button variant="ghost" label={t('mobile.tutorDirectory.more')} loading={results.isFetchingNextPage} onPress={() => void results.fetchNextPage()} /> : null}
       </View>
     </View>
