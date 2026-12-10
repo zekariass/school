@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Failure } from '@/components/tutor-inquiries/states';
+import { useAnnounce } from '@/lib/a11y/use-announce';
+import { Failure, NeedsConnection } from '@/components/tutor-inquiries/states';
 import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
 import { problemOf } from '@/lib/api-error';
 import { blocksKey } from '@/lib/tutor-inquiries/keys';
@@ -19,7 +20,7 @@ import { useFormatDate } from '@/lib/tutor-inquiries/use-format-date';
  */
 export default function BlockedPeople() {
   const t = useTranslations();
-  const { spacing } = useAppTheme();
+  const { colors, spacing } = useAppTheme();
   const client = useQueryClient();
   const blocks = useInquiryBlocks();
   const formatDate = useFormatDate();
@@ -34,6 +35,7 @@ export default function BlockedPeople() {
     onError: (error) => setProblem(problemOf(error)?.detail ?? t('mobile.tutorInquiries.blocks.liftFailed')),
   });
 
+  useAnnounce(problem);
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing[3] }}>
       <Text tone="muted">{t('mobile.tutorInquiries.blocks.intro')}</Text>
@@ -43,7 +45,7 @@ export default function BlockedPeople() {
         </Text>
       ) : null}
       {blocks.isPending ? (
-        <ActivityIndicator />
+        blocks.fetchStatus === 'paused' ? <NeedsConnection onRetry={() => void blocks.refetch()} /> : <ActivityIndicator color={colors.primary} />
       ) : blocks.isError ? (
         <Failure error={blocks.error} onRetry={() => void blocks.refetch()} />
       ) : blocks.data.length === 0 ? (

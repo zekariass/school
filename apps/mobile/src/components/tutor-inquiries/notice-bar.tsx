@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { isDraftNotice } from '@/lib/tutor-inquiries/model';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 import type { InquiryNotice } from '@/lib/tutor-inquiries/types';
 
@@ -20,7 +21,8 @@ export function NoticeBar({ notice }: { notice: InquiryNotice }) {
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${notice.title}. ${t('mobile.tutorInquiries.notice.read')}`}
+        accessibilityLabel={[notice.title, isDraftNotice(notice) ? t('mobile.tutorInquiries.notice.draft') : null, notice.content, t('mobile.tutorInquiries.notice.read')].filter(Boolean).join('. ')}
+        accessibilityLanguage={notice.languageCode}
         onPress={() => setOpen(true)}
         style={{
           flexDirection: 'row',
@@ -40,13 +42,22 @@ export function NoticeBar({ notice }: { notice: InquiryNotice }) {
           <Text variant="label" numberOfLines={2} accessibilityLanguage={notice.languageCode}>
             {notice.title}
           </Text>
+          {isDraftNotice(notice) ? (
+            <Text variant="caption" tone="destructive">
+              {t('mobile.tutorInquiries.notice.draft')}
+            </Text>
+          ) : null}
+          <Text variant="caption" numberOfLines={3} accessibilityLanguage={notice.languageCode}>
+            {notice.content}
+          </Text>
           <Text variant="caption" tone="primary">
             {t('mobile.tutorInquiries.notice.read')}
           </Text>
         </View>
       </Pressable>
       {open ? (
-        <Sheet visible title={notice.title} onClose={() => setOpen(false)}>
+        <Sheet visible title={notice.title} titleLanguage={notice.languageCode} onClose={() => setOpen(false)}>
+          {isDraftNotice(notice) ? <Text tone="destructive">{t('mobile.tutorInquiries.notice.draft')}</Text> : null}
           <Text accessibilityLanguage={notice.languageCode}>{notice.content}</Text>
         </Sheet>
       ) : null}

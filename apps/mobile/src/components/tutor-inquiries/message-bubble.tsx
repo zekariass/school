@@ -18,7 +18,7 @@ import { Text } from '../ui';
  * words are never selectable into a share sheet. A hidden message is a quiet line with no words. When the API marked the message
  * as looking like contact details or a payment request, its own notice sits under it for both sides.
  */
-function Bubble({ message, other, now, onOpenOptions }: { message: InquiryMessage; other: string; now: number; onOpenOptions: (() => void) | undefined }) {
+function Bubble({ message, other, noticeLanguage, now, onOpenOptions }: { message: InquiryMessage; other: string; noticeLanguage: string | undefined; now: number; onOpenOptions: (() => void) | undefined }) {
   const t = useTranslations();
   const { colors, radii, spacing, minTouchTarget } = useAppTheme();
   const { locale } = usePreferences();
@@ -59,7 +59,7 @@ function Bubble({ message, other, now, onOpenOptions }: { message: InquiryMessag
       )}
       {message.safetyNotice && message.noticeText ? (
         <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 6 }}>
-          <Text variant="caption" style={{ color: tone.fg }}>
+          <Text variant="caption" style={{ color: tone.fg }} {...(noticeLanguage ? { accessibilityLanguage: noticeLanguage } : {})}>
             {message.noticeText}
           </Text>
         </View>

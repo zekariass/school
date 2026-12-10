@@ -9,6 +9,11 @@ import type { AgeBand, InquiryCapabilities, InquirerRole, InquiryNotice, Inquiry
  * again. Nothing here reads a name, a child or a subject out of anything but what the API sent for display.
  */
 
+/** A published text the API marks as a draft (its version label says so, like the web): both screens say so under the notice. */
+export function isDraftNotice(notice: Pick<InquiryNotice, 'versionLabel'> | undefined): boolean {
+  return !!notice && /draft/i.test(notice.versionLabel);
+}
+
 // --- who may start -----------------------------------------------------------------------------------------------------------
 
 /** The form is offered only when the API says the caller may inquire and sent the notice to show (its version goes with the request). */

@@ -3560,7 +3560,7 @@
       },
       "contact": {
         "title": "Contact this tutor",
-        "body": "Send a first message. The tutor sees only whether you ask for a child or for yourself, the age group and the subject.",
+        "body": "Send a first message. The tutor reads it, and sees only whether you ask for a child or for yourself, the age group and the subject.",
         "paused": "This tutor is not taking new learners right now.",
         "button": "Contact this tutor",
         "report": "Report this profile"
@@ -3601,7 +3601,8 @@
         "olderFailed": "We couldn't load older messages. Tap to try again."
       },
       "notice": {
-        "read": "Read the notice"
+        "read": "Read the notice",
+        "draft": "Draft text: still waiting for review."
       },
       "composer": {
         "placeholder": "Write a message",
@@ -3626,9 +3627,9 @@
       },
       "unsent": {
         "title": "Unsent messages",
-        "body": "Messages that were not sent will be lost if you leave.",
+        "body": "Messages that were not sent will be deleted if you leave.",
         "stay": "Stay",
-        "leave": "Leave"
+        "leave": "Leave and delete"
       },
       "actions": {
         "open": "Conversation options",

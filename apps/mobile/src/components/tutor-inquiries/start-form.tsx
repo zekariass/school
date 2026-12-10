@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useAnnounce } from '@/lib/a11y/use-announce';
 import { ApiRequestError } from '@/lib/api-error';
 import { RETRY_LABEL, retryAfterParts } from '@/lib/moderation/failure';
 import { keepAttemptAfter } from '@/lib/moderation/report';
@@ -17,6 +18,7 @@ import {
   buildStartRequest,
   classifyStartFailure,
   cleanBody,
+  isDraftNotice,
   startAttemptFor,
   type StartFailure,
   validateStart,
@@ -131,6 +133,9 @@ export function StartForm({
       ? t('mobile.tutorInquiries.start.offline')
       : `${failure.detail ?? t('mobile.tutorInquiries.start.failed')}${wait ? ` ${t(RETRY_LABEL[wait.unit], { value: wait.value })}` : ''}`;
   const problemText = shown ? t(START_PROBLEM_LABEL[shown], { max }) : null;
+  // iOS ignores live regions: say a form problem or a refusal out loud (TextField announces its own error).
+  useAnnounce(shown === 'bodyRequired' || shown === 'bodyTooLong' ? null : problemText);
+  useAnnounce(failureText);
 
   return (
     <View style={{ gap: spacing[4] }}>
@@ -141,6 +146,7 @@ export function StartForm({
         <Text variant="heading" accessibilityRole="header" accessibilityLanguage={notice.languageCode}>
           {notice.title}
         </Text>
+        {isDraftNotice(notice) ? <Text variant="caption" tone="destructive">{t('mobile.tutorInquiries.notice.draft')}</Text> : null}
         <Text accessibilityLanguage={notice.languageCode}>{notice.content}</Text>
         <Pressable
           accessibilityRole="checkbox"

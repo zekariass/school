@@ -11,6 +11,7 @@ import {
   closedNote,
   counterpartOf,
   inquiryState,
+  isDraftNotice,
   mayStart,
   reportableTutorId,
   rowState,
@@ -159,5 +160,14 @@ describe('one inquiry', () => {
     expect(sendable('hi', 2000)).toBe(true);
     expect(sendable('  ', 2000)).toBe(false);
     expect(sendable('x'.repeat(2001), 2000)).toBe(false);
+  });
+});
+
+describe('a draft notice', () => {
+  it('is marked as the version label says, like the web', () => {
+    expect(isDraftNotice({ versionLabel: 'DRAFT 1' })).toBe(true);
+    expect(isDraftNotice({ versionLabel: 'v1 (draft)' })).toBe(true);
+    expect(isDraftNotice({ versionLabel: '1.0' })).toBe(false);
+    expect(isDraftNotice(undefined)).toBe(false);
   });
 });

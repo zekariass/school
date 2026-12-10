@@ -11,8 +11,9 @@ import { ReportSheet } from '@/components/moderation/report-sheet';
 import { InquiryBubble, PendingInquiryMessage, useOtherLabel } from '@/components/tutor-inquiries/message-bubble';
 import { NoticeBar } from '@/components/tutor-inquiries/notice-bar';
 import { ReplyComposer } from '@/components/tutor-inquiries/reply-composer';
-import { Failure, NothingHere } from '@/components/tutor-inquiries/states';
+import { Failure, NeedsConnection, NothingHere } from '@/components/tutor-inquiries/states';
 import { Button, Sheet, Text } from '@/components/ui';
+import { useAnnounce } from '@/lib/a11y/use-announce';
 import { problemOf, ApiRequestError } from '@/lib/api-error';
 import { useClock } from '@/lib/feed/use-clock';
 import { openConversation } from '@/lib/messaging/live-status';
@@ -38,9 +39,10 @@ export default function InquiryScreen() {
   const inquiry = useInquiry(inquiryId);
 
   if (inquiry.isPending) {
+    // Offline the first read waits for the network: say so instead of an endless spinner.
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={colors.primary} />
+      <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', padding: spacing[5] }}>
+        {inquiry.fetchStatus === 'paused' ? <NeedsConnection onRetry={() => void inquiry.refetch()} /> : <ActivityIndicator color={colors.primary} />}
       </View>
     );
   }
@@ -110,6 +112,8 @@ function Conversation({ view, inquiryId }: { view: InquiryView; inquiryId: strin
         text: t('mobile.tutorInquiries.unsent.leave'),
         style: 'destructive',
         onPress: () => {
+          // The words are really dropped: nothing of this inquiry is left in the outbox to be sent later by itself.
+          for (const entry of outbox.entriesOf(inquiryId)) outbox.discard(entry.clientMessageId);
           setGuard(false);
           repeat();
         },
@@ -176,11 +180,12 @@ function Conversation({ view, inquiryId }: { view: InquiryView; inquiryId: strin
         return <PendingInquiryMessage entry={item.entry} onRetry={() => outbox.retryNow(item.entry.clientMessageId)} onDiscard={() => outbox.discard(item.entry.clientMessageId)} />;
       }
       const message = item.message;
-      return <InquiryBubble message={message} other={other} now={now} onOpenOptions={canReportMessage(message) ? () => setOptions(message) : undefined} />;
+      return <InquiryBubble message={message} other={other} noticeLanguage={view.safetyNotice?.languageCode} now={now} onOpenOptions={canReportMessage(message) ? () => setOptions(message) : undefined} />;
     },
-    [now, other],
+    [now, other, view.safetyNotice?.languageCode],
   );
 
+  useAnnounce(problem);
   const busy = close.isPending || block.isPending;
   const note = closedNote(summary);
 

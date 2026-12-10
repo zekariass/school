@@ -77,4 +77,39 @@ describe('tutor inquiry privacy', () => {
     expect(screen).toMatch(/view\.canBlock/);
     expect(read('lib', 'tutor-inquiries', 'model.ts')).toMatch(/view\.canPost/);
   });
+
+  it('has its folder behind the signed-in guard of the root layout, not behind a role', () => {
+    const layout = read('app', '_layout.tsx');
+    const block = layout.slice(layout.indexOf('<Stack.Protected guard={signedIn}>'));
+    expect(block.slice(0, block.indexOf('</Stack.Protected>'))).toMatch(/<Stack\.Screen name="tutor-inquiries" \/>/);
+    expect(layout.match(/name="tutor-inquiries"/g)).toHaveLength(1);
+  });
+
+  it('reads nothing before sign-in: every query of an inquiry waits for a real session', () => {
+    const queries = read('lib', 'tutor-inquiries', 'queries.ts');
+    expect(queries).toMatch(/enabled: !!inquiryId && signedIn,\s+queryFn: \(\) => fetchInquiry/);
+    expect(queries).toMatch(/enabled: !!inquiryId && signedIn,\s+initialPageParam/);
+    expect(queries).toMatch(/queryKey: blocksKey, enabled: signedIn/);
+    expect(queries).toMatch(/enabled: enabled && signedIn, staleTime: 60_000/); // capabilities
+    expect(queries).toMatch(/enabled: enabled && signedIn,\s+initialPageParam/); // the list
+  });
+
+  it('drops the unsent words when the person leaves, and the outbox is retried with the others', () => {
+    expect(read('app', 'tutor-inquiries', '[inquiryId].tsx')).toMatch(/for \(const entry of outbox\.entriesOf\(inquiryId\)\) outbox\.discard\(entry\.clientMessageId\)/);
+    const runtime = read('components', 'notifications-runtime.tsx');
+    expect(runtime.match(/tutorInquiryOutbox\.kick\(\)/g)).toHaveLength(2); // foreground and back online
+  });
+
+  it('says so offline instead of an endless spinner, and announces errors on iOS', () => {
+    for (const file of [['app', 'tutor-inquiries', 'index.tsx'], ['app', 'tutor-inquiries', '[inquiryId].tsx'], ['app', 'tutor-inquiries', 'blocked.tsx']]) {
+      expect(read(...file), file.join('/')).toMatch(/fetchStatus === 'paused'/);
+    }
+    for (const file of [['app', 'tutor-inquiries', '[inquiryId].tsx'], ['app', 'tutor-inquiries', 'blocked.tsx'], ['components', 'tutor-inquiries', 'start-form.tsx']]) {
+      expect(read(...file), file.join('/')).toMatch(/useAnnounce\(/);
+    }
+  });
+
+  it('marks a draft notice wherever a notice is shown', () => {
+    for (const file of ['start-form.tsx', 'notice-bar.tsx']) expect(read('components', 'tutor-inquiries', file)).toMatch(/isDraftNotice\(notice\)/);
+  });
 });

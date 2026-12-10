@@ -56,10 +56,11 @@ export function useInquiries(enabled = true) {
 }
 
 export function useInquiry(inquiryId: string | undefined) {
+  const signedIn = useMessagingEnabled();
   const live = useLive();
   return useQuery({
     queryKey: inquiryKey(inquiryId ?? ''),
-    enabled: !!inquiryId,
+    enabled: !!inquiryId && signedIn,
     queryFn: () => fetchInquiry(inquiryId!),
     staleTime: INQUIRY_STALE_MS,
     retry: false,
@@ -70,9 +71,10 @@ export function useInquiry(inquiryId: string | undefined) {
 
 /** The messages of an inquiry, newest first; older pages load as the person scrolls up (at most `MAX_MESSAGE_PAGES` stay in memory). */
 export function useInquiryMessages(inquiryId: string | undefined) {
+  const signedIn = useMessagingEnabled();
   const query = useInfiniteQuery({
     queryKey: messagesKey(inquiryId ?? ''),
-    enabled: !!inquiryId,
+    enabled: !!inquiryId && signedIn,
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last: InquiryMessagePage, all) => (last.nextCursor && all.length < MAX_MESSAGE_PAGES ? last.nextCursor : undefined),
     queryFn: ({ pageParam }) => fetchMessages(inquiryId!, pageParam),
@@ -113,5 +115,6 @@ export function useInquiryPolling(inquiryId: string | undefined): void {
 
 /** The blocks the caller made (the other person by role label only). */
 export function useInquiryBlocks() {
-  return useQuery({ queryKey: blocksKey, queryFn: fetchBlocks, staleTime: INQUIRY_STALE_MS, retry: false, ...MEMORY });
+  const signedIn = useMessagingEnabled();
+  return useQuery({ queryKey: blocksKey, enabled: signedIn, queryFn: fetchBlocks, staleTime: INQUIRY_STALE_MS, retry: false, ...MEMORY });
 }

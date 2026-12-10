@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { InquiryRow } from '@/components/tutor-inquiries/inquiry-row';
-import { Failure, NothingHere } from '@/components/tutor-inquiries/states';
+import { Failure, NeedsConnection, NothingHere } from '@/components/tutor-inquiries/states';
 import { Button, EmptyState, Text } from '@/components/ui';
 import { ApiRequestError } from '@/lib/api-error';
 import { useClock } from '@/lib/feed/use-clock';
@@ -59,9 +59,15 @@ export default function TutorInquiryList() {
         windowSize={7}
         ListEmptyComponent={
           query.isPending ? (
-            <View style={{ paddingVertical: spacing[8] }}>
-              <ActivityIndicator color={colors.primary} />
-            </View>
+            query.fetchStatus === 'paused' ? (
+              <View style={{ flex: 1, paddingHorizontal: spacing[5] }}>
+                <NeedsConnection onRetry={() => void query.refetch()} />
+              </View>
+            ) : (
+              <View style={{ paddingVertical: spacing[8] }}>
+                <ActivityIndicator color={colors.primary} />
+              </View>
+            )
           ) : query.isError ? (
             <View style={{ paddingHorizontal: spacing[5] }}>
               <Failure error={query.error} onRetry={() => void query.refetch()} />
