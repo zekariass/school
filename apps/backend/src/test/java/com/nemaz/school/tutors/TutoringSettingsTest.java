@@ -132,9 +132,30 @@ class TutoringSettingsTest extends TutorServicesTestSupport {
 		call(HttpMethod.PUT, SETTINGS, admin, put("classroom.cost.fx.ETB", platform(), 100), 200);
 		assertThat(this.jdbc.queryForObject("select count(*) from audit_logs where action like 'setting.%' and metadata::text like '%tutoring.commission_bps%'", Integer.class))
 			.isGreaterThanOrEqualTo(2);
-		// a setting that is not money stays with whoever manages settings: a country administrator may open the marketplace for their country
-		call(HttpMethod.PUT, SETTINGS, countryAdmin, put("tutoring.enabled", country(), true), 200);
-		assertThat(this.settings.getBoolean("tutoring.enabled", SettingScope.country(COUNTRY))).isTrue();
+		// more money: the payments switch, the listing mode, the cancel window and the lengths
+		for (Object[] money : new Object[][] { { "tutoring.payments_enabled", true }, { "tutor_listing.mode", "FREE" }, { "tutoring.cancel_free_hours", 12 },
+				{ "tutoring.durations", List.of(30, 60) } }) {
+			assertThat(code(call(HttpMethod.PUT, SETTINGS, countryAdmin, put((String) money[0], country(), money[1]), 403))).as((String) money[0]).isEqualTo("tutoring.finance_required");
+			assertThat(code(call(HttpMethod.PUT, SETTINGS, settingsOnly, put((String) money[0], platform(), money[1]), 403))).isEqualTo("tutoring.finance_required");
+			call(HttpMethod.PUT, SETTINGS, finance, put((String) money[0], platform(), money[1]), 200);
+		}
+		// the switches need platform.tutoring.manage at platform scope: a country administrator may not open the marketplace, nor finance alone
+		Persona manage = this.personas.withPlatformPermissions(Permissions.PLATFORM_SETTINGS_MANAGE, Permissions.PLATFORM_TUTORING_MANAGE);
+		for (String key : List.of("tutoring.enabled", "tutoring.home_enabled", "tutoring.group_classes_enabled")) {
+			assertThat(code(call(HttpMethod.PUT, SETTINGS, countryAdmin, put(key, country(), true), 403))).as(key).isEqualTo("tutoring.manage_required");
+			assertThat(code(call(HttpMethod.PUT, SETTINGS, settingsOnly, put(key, platform(), true), 403))).isEqualTo("tutoring.manage_required");
+			assertThat(code(call(HttpMethod.PUT, SETTINGS, finance, put(key, platform(), true), 403))).isEqualTo("tutoring.manage_required");
+			call(HttpMethod.PUT, SETTINGS, manage, put(key, platform(), true), 200);
+			call(HttpMethod.PUT, SETTINGS, manage, put(key, country(), false), 200);
+			call(HttpMethod.DELETE, SETTINGS + "?key=" + key + "&scopeType=COUNTRY&countryCode=" + COUNTRY, manage, null, 204);
+			assertThat(code(call(HttpMethod.DELETE, SETTINGS + "?key=" + key + "&scopeType=PLATFORM", countryAdmin, null, 403))).isNotEmpty();
+		}
+		// the manage permission does not open the money
+		assertThat(code(call(HttpMethod.PUT, SETTINGS, manage, put("tutoring.commission_bps", platform(), 1000), 403))).isEqualTo("tutoring.finance_required");
+		// a setting that is neither money nor a switch stays with whoever manages settings
+		call(HttpMethod.PUT, SETTINGS, countryAdmin, put("tutoring.reviews_enabled", country(), true), 200);
+		assertThat(this.settings.getBoolean("tutoring.reviews_enabled", SettingScope.country(COUNTRY))).isTrue();
+		this.settings.clear("tutoring.reviews_enabled", SettingScope.country(COUNTRY), admin.userId());
 		// a change made outside a request (a job, a fixture) is not asked
 		this.settings.set("tutoring.commission_bps", SettingScope.platform(), this.json.valueToTree(1500), admin.userId());
 		// nobody gets the permission by being a moderator or a school administrator

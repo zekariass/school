@@ -11,7 +11,7 @@ A learner is somebody a verified adult books for. Endpoints `/api/v1/tutoring/le
 | Kind | Holds | Read how |
 |---|---|---|
 | `SELF` | nothing (one per adult) | the adult's own given name from `identity.UserDirectory` |
-| `LINKED` | the child's `student_id` only | **live, on every read and use**, through `guardians.LinkedChildren` (an ACTIVE, not custody-restricted guardian link): first name, grade (the school's own grade-level name) and age; **never copied** |
+| `LINKED` | the child's `student_id` only | **live, on every read and use**, through `guardians.LinkedChildren` (an ACTIVE, not custody-restricted link that allows **booking and paying**): first name, grade (the grade level of the child's class in the school that verified the link) and age and the minor flag from the full date of birth; **never copied** |
 | `OWN` | `first_name` (at most 40, `PlainText`), `birth_year`, `birth_month`, optional `grade_level_id` (a curriculum level offered in the adult's country) | the row; the adult edits it |
 
 Rules every change must keep:
@@ -19,12 +19,18 @@ Rules every change must keep:
 1. **Who.** `LearnerService.requireAdult`: a student's or managed account is 404 `tutoring.not_found` first (whatever the setting: a child learns nothing about the
    marketplace); then the marketplace must be on in the caller's country (`tutoring.enabled`, 403 `tutoring.disabled`); then a **verified adult**
    (`identity.AdultConfirmation`, the directory's rule, 403 `tutoring.not_available`). Another adult's learner is 404 `tutoring.learner_not_found`.
-2. **A linked child is never copied.** The row holds the child's id. A learner whose link ended (revoked, rejected, custody-restricted, not active) is not listed and is 404;
-   the row is kept (the link may come back) and goes only with the owner's erasure or the child's. Adding a linked child needs the live link too (any other id is the same 404).
+2. **A linked child is never copied.** The row holds the child's id. A learner whose link does not allow it now (restricted, flag off, not active) is not listed and is 404.
+   The row **goes when its basis goes** (`LearnerLinkEvents`): the link is revoked or rejected, or the child has no ACTIVE enrolment left after leaving a school (events,
+   idempotent); a custody restriction or a flag only hides it (the row is kept, the restriction can be lifted); a daily sweep deletes one whose link has not been ACTIVE for
+   30 days. It also goes with the owner's erasure or the child's. M46 adds the future-bookings check before relying on a row. Adding a linked child needs the live link too (any other id is the same 404).
 3. **No more than a name, an age and a grade.** There is no surname, photo, school, phone, address, document or gender column, a linked child's view has no date of birth,
    and a learner **never becomes a `student_profiles` row** or a user (a marketplace child is not a school student). A tutor will see a learner only through their own
    booking, as first name, age band and grade (M46).
 4. **Limits.** At most 10 learners per adult; one SELF; one learner per adult and linked child; reads (600 an hour) and writes (60 an hour) are limited per person (`tutoring-learner-read`, `tutoring-learner-write`, fail closed).
+4a. **Not idempotent by key.** `POST /learners` has no `Idempotency-Key` handling: a child's name must not be stored in the idempotency table; the same first name and
+   month of birth for one adult is 409 `tutoring.learner_exists` (unique index), so a retry is harmless.
+4b. **Age.** A linked child's age comes from the full date of birth (no known date: a child). An added child is known by month only: the birthday counts after the birth month
+   is over, so a child is a child for the whole month of the 18th birthday.
 5. **Delete** is refused with 409 `tutoring.learner_has_bookings` while the learner is part of a lesson that has not happened (`LearnerBookings`; `NoBookingsYet` until M46
    replaces it with the real check).
 6. **Text and logs.** The first name is plain text, never in a log, audit row, event, notification or error (audit carries ids and the kind only; the canary is

@@ -120,6 +120,20 @@ public class TutorDirectoryAccess {
 	}
 
 	/**
+	 * The audience of rows a person owns (the saved tutors): not a student (404), and, when {@code directoryMustBeOn}, the directory on in their
+	 * country (403); <b>no verified-adult check</b>, so a person who lost verification can still see and remove what they saved. What the
+	 * list shows is still only what a visitor may see ({@link #VISIBLE}).
+	 */
+	Audience requireOwner(CurrentUser user, boolean directoryMustBeOn) {
+		refuseStudents(user.userId());
+		String country = countryOf(user.userId());
+		if (directoryMustBeOn) {
+			this.tutors.requireEnabled(country);
+		}
+		return new Audience(user.userId(), country);
+	}
+
+	/**
 	 * The audience of the reference lists (areas, curriculum): the tutor's own country for a tutor, else the visitor's, and a
 	 * tutor or a verified adult. A student is 404.
 	 */

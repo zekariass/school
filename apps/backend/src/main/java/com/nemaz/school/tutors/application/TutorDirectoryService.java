@@ -242,7 +242,8 @@ public class TutorDirectoryService {
 			where.append(" and p.teaches_online");
 		}
 		else if (q.mode() == DeliveryMode.IN_PERSON) {
-			where.append(" and p.teaches_in_person");
+			// a tutor with services is in person only through a HOME service, which counts while home tutorials are on
+			where.append(" and p.teaches_in_person and (:homeOn or not exists (select 1 from tutor_services hs where hs.tutor_id = p.user_id))");
 		}
 		if (q.language() != null) {
 			where.append(" and exists (select 1 from tutor_languages l where l.tutor_id = p.user_id and l.language_code = :lang)");

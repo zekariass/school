@@ -9,12 +9,16 @@ import java.util.UUID;
  * group sessions) tells the bookable-slot computation which times to take away. The tutors module asks every bean of this type and
  * unions the answers; with no bean (the situation until bookings exist) nothing is busy.
  * <p>
- * An implementation returns the <b>lesson</b> intervals only (start and end as booked): the tutor's buffer is applied by the caller.
- * It returns ids of nothing and names nobody: instants only.
+ * <b>The contract (it is the exclusion constraint of the bookings, D57):</b> an implementation returns every commitment of the tutor,
+ * <em>tutor-wide</em> (all services, individual lessons and group sessions), with each interval <b>already widened by the buffer of the
+ * service it belongs to</b> (start minus that buffer, end plus that buffer). The slot computation then widens each candidate by the
+ * candidate service's own buffer and refuses any overlap, so two commitments never come closer than the larger of what each asked for
+ * on its own side, exactly like the database's {@code tstzrange(starts_at - buffer, ends_at + buffer)} test. It returns ids of nothing
+ * and names nobody: instants only.
  */
 public interface BusyTimes {
 
-	/** An interval during which the tutor is busy: {@code startsAt} inclusive, {@code endsAt} exclusive. */
+	/** An interval during which the tutor is busy, already widened by its own buffer: {@code startsAt} inclusive, {@code endsAt} exclusive. */
 	record Busy(Instant startsAt, Instant endsAt) {
 
 		public Busy {

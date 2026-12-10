@@ -9,6 +9,10 @@
 -- --- 1. a requirement can be required before a tutor teaches minors (D58) --------------------------------------------------
 
 alter table verification_requirements add column required_for_minors boolean not null default false;
+-- owner decision of 10 December 2026 (D58): a tutor needs a police clearance before teaching children, online or at home. On a database
+-- that already has the row this sets it once; on a fresh one the seed (R__10) inserts it with the flag. An administrator can change it
+-- later (PATCH /platform/tutors/requirements/...); a redeploy never overwrites that.
+update verification_requirements set required_for_minors = true where code = 'POLICE_CLEARANCE';
 
 -- --- 2. HALF_YEARLY: one more billing period of a plan, a price version and an invoice ----------------------------------------
 
@@ -127,6 +131,8 @@ create table tutoring_learners (
 -- one SELF per adult and one learner per adult and linked child
 create unique index ux_tutoring_learners_self on tutoring_learners (owner_user_id) where kind = 'SELF';
 create unique index ux_tutoring_learners_linked on tutoring_learners (owner_user_id, student_id) where kind = 'LINKED';
+-- the same added child twice (a retried request) is refused; the service answers 409 first
+create unique index ux_tutoring_learners_own on tutoring_learners (owner_user_id, lower(first_name), birth_year, birth_month) where kind = 'OWN';
 create index ix_tutoring_learners_owner on tutoring_learners (owner_user_id, created_at, id);
 create index ix_tutoring_learners_student on tutoring_learners (student_id) where student_id is not null;
 create index ix_tutoring_learners_grade on tutoring_learners (grade_level_id) where grade_level_id is not null;

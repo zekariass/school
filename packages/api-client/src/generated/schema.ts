@@ -13004,7 +13004,7 @@ export interface paths {
         /**
          * Add a learner: SELF, LINKED (studentId of a child the caller holds an active link to) or OWN (first name of at most 40 characters, \
          *     month and year of birth, optional grade level offered in the caller's country). At most 10. 400 tutoring.learner_invalid, 404 \
-         *     tutoring.learner_not_found, 409 tutoring.learner_exists / tutoring.learner_limit
+         *     tutoring.learner_not_found, 409 tutoring.learner_exists (also the same first name and month of birth again) / tutoring.learner_limit. Not idempotent by key: a child's name is never kept in the idempotency store, and a repeated request is the 409 above
          */
         post: operations["createTutoringLearner"];
         delete?: never;
@@ -13039,7 +13039,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The caller's saved tutors that are in the directory now, most recently saved first, as directory cards (a tutor who stops being visible drops out and comes back when visible again). Keyset paging, at most 20 a page, no total */
+        /** The caller's saved tutors that are in the directory now, most recently saved first, as directory cards (a tutor who stops being visible drops out and comes back when visible again). Works for the owner after they lose verification (the rows are theirs; a student has none: 404). Keyset paging, at most 20 a page, no total */
         get: operations["listSavedTutors"];
         put?: never;
         post?: never;
@@ -13060,7 +13060,7 @@ export interface paths {
         /** Save a tutor who is in the directory (idempotent). 404 tutor.directory_not_found, 409 tutoring.saved_limit (at most 200) */
         put: operations["saveTutor"];
         post?: never;
-        /** Remove a saved tutor (idempotent; works for a tutor who is no longer in the directory) */
+        /** Remove a saved tutor (idempotent; works for a tutor who is no longer in the directory and for a person who lost verification) */
         delete: operations["unsaveTutor"];
         options?: never;
         head?: never;
@@ -25980,7 +25980,7 @@ export interface components {
             /** Format: int64 */
             standardAmountMinor?: number;
         };
-        /** @description A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are the descriptions and travel descriptions of the tutor's active services (M44), read by families like the bio */
+        /** @description A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are the descriptions and travel descriptions of all the tutor's services, paused ones included (M44), read by families like the bio */
         TutorListingReviewItem: {
             bio?: string;
             /** Format: int32 */

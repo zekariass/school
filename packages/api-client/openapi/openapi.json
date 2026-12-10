@@ -48849,7 +48849,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Add a learner: SELF, LINKED (studentId of a child the caller holds an active link to) or OWN (first name of at most 40 characters, \\\nmonth and year of birth, optional grade level offered in the caller's country). At most 10. 400 tutoring.learner_invalid, 404 \\\ntutoring.learner_not_found, 409 tutoring.learner_exists / tutoring.learner_limit",
+        "summary" : "Add a learner: SELF, LINKED (studentId of a child the caller holds an active link to) or OWN (first name of at most 40 characters, \\\nmonth and year of birth, optional grade level offered in the caller's country). At most 10. 400 tutoring.learner_invalid, 404 \\\ntutoring.learner_not_found, 409 tutoring.learner_exists (also the same first name and month of birth again) / tutoring.learner_limit. Not idempotent by key: a child's name is never kept in the idempotency store, and a repeated request is the 409 above",
         "tags" : [ "tutoring" ]
       }
     },
@@ -49007,7 +49007,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "The caller's saved tutors that are in the directory now, most recently saved first, as directory cards (a tutor who stops being visible drops out and comes back when visible again). Keyset paging, at most 20 a page, no total",
+        "summary" : "The caller's saved tutors that are in the directory now, most recently saved first, as directory cards (a tutor who stops being visible drops out and comes back when visible again). Works for the owner after they lose verification (the rows are theirs; a student has none: 404). Keyset paging, at most 20 a page, no total",
         "tags" : [ "tutoring" ]
       }
     },
@@ -49038,7 +49038,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Remove a saved tutor (idempotent; works for a tutor who is no longer in the directory)",
+        "summary" : "Remove a saved tutor (idempotent; works for a tutor who is no longer in the directory and for a person who lost verification)",
         "tags" : [ "tutoring" ]
       },
       "put" : {
@@ -80308,7 +80308,7 @@
       },
       "TutorListingReviewItem" : {
         "type" : "object",
-        "description" : "A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are the descriptions and travel descriptions of the tutor's active services (M44), read by families like the bio",
+        "description" : "A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are the descriptions and travel descriptions of all the tutor's services, paused ones included (M44), read by families like the bio",
         "properties" : {
           "bio" : {
             "type" : "string"

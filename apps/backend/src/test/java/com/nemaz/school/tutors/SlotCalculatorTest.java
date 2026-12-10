@@ -104,6 +104,20 @@ class SlotCalculatorTest {
 	}
 
 	@Test
+	void theBufferOfBothSidesCountsLikeTheExclusionConstraintOfTheBookings() {
+		List<Window> windows = List.of(window(DayOfWeek.MONDAY, "09:00", "12:00", UTC));
+		// a lesson 10:00 to 11:00 whose own service has a 15-minute buffer arrives already widened: 09:45 to 11:15
+		List<Busy> busy = List.of(new Busy(Instant.parse("2027-01-04T09:45:00Z"), Instant.parse("2027-01-04T11:15:00Z")));
+		// a candidate of a service with the same 15-minute buffer: 30 minutes + 15 either side must clear 09:45..11:15
+		assertThat(starts(SlotCalculator.compute(params(windows, List.of(), busy, 30, 15, 0, 365, LONG_BEFORE, "2027-01-04T00:00:00Z", "2027-01-05T00:00:00Z"))))
+			.containsExactly("2027-01-04T09:00:00Z", "2027-01-04T11:30:00Z");
+		// the busy side's own wider buffer (30 minutes: 09:30 to 11:30) binds a candidate that asks for no buffer at all
+		List<Busy> wide = List.of(new Busy(Instant.parse("2027-01-04T09:30:00Z"), Instant.parse("2027-01-04T11:30:00Z")));
+		assertThat(starts(SlotCalculator.compute(params(windows, List.of(), wide, 30, 0, 0, 365, LONG_BEFORE, "2027-01-04T00:00:00Z", "2027-01-05T00:00:00Z"))))
+			.containsExactly("2027-01-04T09:00:00Z", "2027-01-04T11:30:00Z");
+	}
+
+	@Test
 	void daysAndHoursOffRemoveTheStartsTheyCover() {
 		List<Window> windows = List.of(window(DayOfWeek.MONDAY, "09:00", "12:00", UTC));
 		// the whole Monday off

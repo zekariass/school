@@ -116,15 +116,19 @@ The first slice of the tutor marketplace (`docs/Tutor_Marketplace.md`, `docs/as-
    (`TutorServices.recompute`); once a tutor has a service row the delivery and rate fields of `PATCH /tutors/me/directory` answer 409 `tutor.settings_from_services`.
    No service is made from old data. A service that loses all its subjects (or, at home, all its places) is paused by `reconcile`; the locations rewrite keeps the
    row of an area that stays, so a service keeps its place.
-3. **Reviewed words.** A service's description and travel description are reviewed like the bio: a change while the service is ACTIVE calls
-   `ListingRevision.textChanged`; words changed while it is PAUSED are marked (`unreviewed_text`) and reviewed when it resumes; the listing review queue shows them
-   (`serviceTexts`). Prices and the other numbers only move the activity time.
+3. **Reviewed words.** A service's description and travel description are reviewed like the bio: any change marks the service `unreviewed_text` (whatever its status, a
+   new service included) and, while it is ACTIVE, calls `ListingRevision.textChanged`; the flag is cleared **only** by a reviewer's approval of the listing, so pausing a
+   service (by the tutor or by `reconcile`) never takes its words out of review; resuming a service whose flag is set sends the listing back to review; the review queue shows
+   the words of **every** service, paused ones included (`serviceTexts`). Prices and the other numbers only move the activity time.
 4. **The price floor** (`PriceFloor`, pure and exact, rounded up; docs section 6.2): an ONLINE price below it is 422 `tutoring.price_below_floor` carrying `floorMinor`;
    it is skipped while the platform takes no commission (`tutoring.commission_enabled` off or 0 basis points); with a commission and **no exchange rate** for the
    currency (`classroom.cost.fx.<CURRENCY>`, data, no default) online prices are refused (422 `tutoring.fx_rate_missing`, fail closed). Checked on create, on a price
    change and on resume. `GET /tutors/me/services` returns the floors so the tutor sees them first.
-5. **Settings** (`TutoringSettings`, definitions with floors and ceilings in `R__20`): money settings (`tutoring.commission_*`, `tutoring.payout_*`,
-   `classroom.cost.*`) change only with `platform.tutoring.finance` at platform scope through any endpoint (`TutoringSettingsGuard`).
+5. **Settings** (`TutoringSettings`, definitions with floors and ceilings in `R__20`), changed through any endpoint only with a permission held **at platform scope**
+   (`TutoringSettingsGuard`): money (`tutoring.commission_*`, `tutoring.payout_*`, `classroom.cost.*`, `tutoring.payments_enabled`, `tutor_listing.mode`,
+   `tutoring.cancel_free_hours`, `tutoring.durations`) needs `platform.tutoring.finance`; the switches (`tutoring.enabled`, `tutoring.home_enabled`,
+   `tutoring.group_classes_enabled`) need `platform.tutoring.manage`. A country administrator cannot open the marketplace. A HOME service counts towards the profile summary
+   only while `tutoring.home_enabled` is on in the tutor's country (`TutorHomeSwitchListener` recomputes when it changes).
 6. **Discovery by service.** New search filters describe **one ACTIVE service**: `teachingType` (GROUP matches nothing until M47), `deliveryMode`, `mediaFormat`,
    `duration`, `minPrice`/`maxPrice` (a lesson's price: **at the chosen duration, else normalised to 60 minutes**, so lessons of different lengths compare; in minor
    units of `currencyCode`, default the country's), `timeFrom`/`timeTo` (a window of the tutor's weekly pattern in the tutor's own time, on `day` when given) and, with
@@ -138,10 +142,11 @@ The first slice of the tutor marketplace (`docs/Tutor_Marketplace.md`, `docs/as-
    audience as the profile read plus its own limit (`tutor-directory-slots`, 300 an hour, fails closed), at most 14 days a call, `from`/`to` ISO instants. Start times
    fall on a **30-minute grid anchored at the start of each weekly window** (the lesson must end inside the window), each window in **its own time zone** (DST-correct:
    candidates move along the real timeline), minus days off (in the exception's zone), minimum notice, booking horizon, the buffer on both sides and the tutor's other
-   commitments, which any `tutors.BusyTimes` bean reports (none yet: the booking milestone adds one; with no bean nothing is busy). Answered as UTC instants plus the
+   commitments, which any `tutors.BusyTimes` bean reports **already widened by the buffer of their own service, tutor-wide** (the candidate is widened by its own service's
+   buffer; the test is the bookings' exclusion constraint). None yet: the booking milestone adds one; with no bean nothing is busy. Answered as UTC instants plus the
    tutor's zone. Nothing is reserved.
-9. **Saved tutors** (`SavedTutorService`, `/tutoring/saved-tutors`): the directory's audience; a tutor can be saved only while visible; the list shows only the
-   tutors visible now (the row of one who is not is kept); at most 200 per person; rate limit `tutor-saved`. The table and service live here because the list returns
+9. **Saved tutors** (`SavedTutorService`, `/tutoring/saved-tutors`): saving is the directory's audience (a verified adult); a tutor can be saved only while visible;
+   reading and removing one's own rows needs no verification (a student has none: 404); the list shows only the tutors visible now (the row of one who is not is kept); at most 200 per person; rate limit `tutor-saved`. The table and service live here because the list returns
    directory cards.
 
 ## Listing mode and the half-yearly period (M44)

@@ -3550,7 +3550,7 @@ class AuthorizationMatrixTest {
 	private UUID m44Learner() {
 		UUID id = Ids.newId();
 		this.jdbc.update("""
-				insert into tutoring_learners (id, owner_user_id, kind, first_name, birth_year, birth_month) values (?, ?, 'OWN', 'Matrix', 2015, 3)""", id, this.m27Adult);
+				insert into tutoring_learners (id, owner_user_id, kind, first_name, birth_year, birth_month) values (?, ?, 'OWN', ?, 2015, 3)""", id, this.m27Adult, "Matrix " + id.toString().substring(24));
 		return id;
 	}
 
@@ -3629,9 +3629,10 @@ class AuthorizationMatrixTest {
 		cases.add(new M13Case("GET saved tutors", HttpMethod.GET, (f) -> {
 			m44On();
 			return savedTutors;
-		}, null, browsers200, 403));
+		}, null, students, 200));
+		// saving is browsing (verified adults); reading and removing one's own saved rows needs no verification: every signed-in adult, nothing for a student
 		cases.add(new M13Case("PUT save a tutor", HttpMethod.PUT, (f) -> savedTutors + "/" + m44Listed()[0], null, browsers204, 403));
-		cases.add(new M13Case("DELETE unsave a tutor", HttpMethod.DELETE, (f) -> savedTutors + "/" + m44Listed()[0], null, browsers204, 403));
+		cases.add(new M13Case("DELETE unsave a tutor", HttpMethod.DELETE, (f) -> savedTutors + "/" + m44Listed()[0], null, students, 204));
 		// --- learners: verified adults only (a student is 404, the marketplace off is 403); somebody else's learner is 404
 		Map<String, Integer> created = m13(m13(201, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT"), students);
 		cases.add(new M13Case("GET tutoring learners", HttpMethod.GET, (f) -> {

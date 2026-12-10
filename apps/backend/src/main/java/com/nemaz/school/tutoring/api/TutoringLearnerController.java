@@ -3,7 +3,6 @@ package com.nemaz.school.tutoring.api;
 import java.util.UUID;
 
 import com.nemaz.school.common.security.CurrentUser;
-import com.nemaz.school.common.web.Idempotent;
 import com.nemaz.school.tutoring.application.LearnerModels.LearnerCreateRequest;
 import com.nemaz.school.tutoring.application.LearnerModels.LearnerList;
 import com.nemaz.school.tutoring.application.LearnerModels.LearnerUpdateRequest;
@@ -49,12 +48,12 @@ public class TutoringLearnerController {
 	}
 
 	@PostMapping
-	@Idempotent
 	@ResponseStatus(HttpStatus.CREATED)
 	@Operation(operationId = "createTutoringLearner", summary = """
 			Add a learner: SELF, LINKED (studentId of a child the caller holds an active link to) or OWN (first name of at most 40 characters, \\
 			month and year of birth, optional grade level offered in the caller's country). At most 10. 400 tutoring.learner_invalid, 404 \\
-			tutoring.learner_not_found, 409 tutoring.learner_exists / tutoring.learner_limit""")
+			tutoring.learner_not_found, 409 tutoring.learner_exists (also the same first name and month of birth again) / tutoring.learner_limit. Not \
+			idempotent by key: a child's name is never kept in the idempotency store, and a repeated request is the 409 above""")
 	public LearnerView create(@Valid @RequestBody LearnerCreateRequest request) {
 		return this.learners.create(CurrentUser.require(), request);
 	}

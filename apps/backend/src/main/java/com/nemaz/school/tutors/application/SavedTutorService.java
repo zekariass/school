@@ -60,10 +60,22 @@ public class SavedTutorService {
 		this.clock = clock;
 	}
 
+	/** Saving is browsing: a verified adult of the tutor's country. */
 	private Audience audience(CurrentUser user) {
 		Audience audience = this.access.requireBrowser(user);
-		this.limiter.consume("tutor-saved", user.userId().toString(), PER_HOUR, Duration.ofHours(1), TutorDirectoryService.RATE_CODE, RateLimiter.FailureMode.CLOSED);
+		limit(user);
 		return audience;
+	}
+
+	/** Reading and removing what one saved belongs to the owner and does not need verification (a student has none). */
+	private Audience owner(CurrentUser user, boolean directoryMustBeOn) {
+		Audience audience = this.access.requireOwner(user, directoryMustBeOn);
+		limit(user);
+		return audience;
+	}
+
+	private void limit(CurrentUser user) {
+		this.limiter.consume("tutor-saved", user.userId().toString(), PER_HOUR, Duration.ofHours(1), TutorDirectoryService.RATE_CODE, RateLimiter.FailureMode.CLOSED);
 	}
 
 	/** Saves a visible tutor (idempotent). */
@@ -104,7 +116,7 @@ public class SavedTutorService {
 
 	/** Removes a saved tutor (idempotent; works for a tutor who is no longer visible). */
 	public void unsave(CurrentUser user, UUID tutorId) {
-		audience(user);
+		owner(user, false);
 		int removed = this.jdbc.sql("delete from tutor_saves where user_id = :u and tutor_id = :t").param("u", user.userId()).param("t", tutorId).update();
 		if (removed > 0) {
 			this.audit.record(AuditEntry.of("tutoring.saved_tutor.unsave", AuditOutcome.SUCCESS).target("tutor", tutorId));
@@ -114,7 +126,7 @@ public class SavedTutorService {
 	/** The saved tutors that are visible now, most recently saved first, as directory cards. Keyset paging, no total. */
 	@Transactional(readOnly = true)
 	public CursorPage<DirectoryCard> list(CurrentUser user, String cursor, Integer limit) {
-		Audience audience = audience(user);
+		Audience audience = owner(user, true);
 		int size = (limit == null) ? TutorDirectoryService.MAX_PAGE : Math.max(1, Math.min(TutorDirectoryService.MAX_PAGE, limit));
 		List<String> position = (cursor != null) ? Cursors.decode(cursor, 2) : null;
 		var sql = this.jdbc.sql("select " + TutorDirectoryService.CARD_COLUMNS + """

@@ -1,5 +1,7 @@
 package com.nemaz.school.tutors.application;
 
+import java.util.Set;
+
 import com.nemaz.school.common.error.ApiException;
 import com.nemaz.school.common.security.AccessControl;
 import com.nemaz.school.common.security.AccessScope;
@@ -11,14 +13,25 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 /**
- * Money settings of the tutor marketplace (docs/Tutor_Marketplace.md section 8): the commission ({@code tutoring.commission_*}), the
- * payout amounts ({@code tutoring.payout_*}) and the classroom cost rates ({@code classroom.cost.*}, the exchange rates included)
- * change only with {@code platform.tutoring.finance} held at PLATFORM scope, through whatever endpoint carries the change (the generic
- * settings API that a country administrator also reaches, included). A change made outside a request (a job, a test fixture) has no
- * signed-in user and is not asked. The ranges themselves are the definitions' floors and ceilings.
+ * Who may change the marketplace settings (docs/Tutor_Marketplace.md section 8), through whatever endpoint carries the change (the
+ * generic settings API that a country administrator also reaches, included): the permission is always asked <b>at PLATFORM scope</b>,
+ * also for a change at country level, because the marketplace is the platform's product line.
+ * <ul>
+ * <li><b>Money</b> needs {@code platform.tutoring.finance}: {@code tutoring.commission_*}, {@code tutoring.payout_*},
+ * {@code classroom.cost.*} (the exchange rates included), {@code tutoring.payments_enabled}, {@code tutor_listing.mode} (FREE gives the
+ * listing away), {@code tutoring.cancel_free_hours} and {@code tutoring.durations} (what a lesson may be priced at).</li>
+ * <li><b>Switches</b> need {@code platform.tutoring.manage}: {@code tutoring.enabled}, {@code tutoring.home_enabled} and
+ * {@code tutoring.group_classes_enabled}; a country administrator cannot open the marketplace.</li>
+ * </ul>
+ * A change made outside a request (a job, a test fixture) has no signed-in user and is not asked. The ranges themselves are the
+ * definitions' floors and ceilings.
  */
 @Component
 class TutoringSettingsGuard implements SettingChangeGuard {
+
+	private static final Set<String> FINANCE_KEYS = Set.of("tutoring.payments_enabled", "tutor_listing.mode", "tutoring.cancel_free_hours", "tutoring.durations");
+
+	private static final Set<String> MANAGE_KEYS = Set.of("tutoring.enabled", "tutoring.home_enabled", "tutoring.group_classes_enabled");
 
 	private final ObjectProvider<AccessControl> access;
 
@@ -27,17 +40,31 @@ class TutoringSettingsGuard implements SettingChangeGuard {
 	}
 
 	static boolean isMoney(String key) {
-		return key.startsWith("tutoring.commission_") || key.startsWith("tutoring.payout_") || key.startsWith("classroom.cost.");
+		return key.startsWith("tutoring.commission_") || key.startsWith("tutoring.payout_") || key.startsWith("classroom.cost.") || FINANCE_KEYS.contains(key);
+	}
+
+	static boolean isSwitch(String key) {
+		return MANAGE_KEYS.contains(key);
 	}
 
 	@Override
 	public void check(Change change) {
-		if (!isMoney(change.key())) {
+		String permission;
+		String code;
+		if (isMoney(change.key())) {
+			permission = Permissions.PLATFORM_TUTORING_FINANCE;
+			code = "tutoring.finance_required";
+		}
+		else if (isSwitch(change.key())) {
+			permission = Permissions.PLATFORM_TUTORING_MANAGE;
+			code = "tutoring.manage_required";
+		}
+		else {
 			return;
 		}
 		CurrentUser user = CurrentUser.current().orElse(null);
-		if (user != null && !this.access.getObject().can(user, Permissions.PLATFORM_TUTORING_FINANCE, AccessScope.platform())) {
-			throw ApiException.forbidden("tutoring.finance_required");
+		if (user != null && !this.access.getObject().can(user, permission, AccessScope.platform())) {
+			throw ApiException.forbidden(code);
 		}
 	}
 

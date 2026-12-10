@@ -111,6 +111,8 @@ abstract class TutoringTestSupport extends AuthTestSupport {
 		UUID child = this.personas.newStudent(school, givenName);
 		this.personas.setDateOfBirth(child, LocalDate.now(ZoneOffset.UTC).minusYears(10).minusMonths(3));
 		this.personas.linkGuardian(child, adult.userId(), "ACTIVE", false);
+		// the school that verified the link is the school whose grade is read
+		this.jdbc.update("update student_guardians set verified_by_school_id = ? where student_id = ? and guardian_id = ?", school, child, adult.userId());
 		return child;
 	}
 
