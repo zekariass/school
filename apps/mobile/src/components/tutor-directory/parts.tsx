@@ -5,7 +5,7 @@ import { useTranslations } from 'use-intl';
 import { formatMoney } from '@/lib/fees/money';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { RATE_FROM_LABEL } from '@/lib/tutor-directory/labels';
-import type { RateView } from '@/lib/tutor-directory/types';
+import type { DirectoryCard, RateView } from '@/lib/tutor-directory/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { FeedImage } from '../feed/feed-image';
@@ -32,6 +32,20 @@ export function VerifiedMark() {
       {t('tutorDirectory.verified')}
     </Text>
   );
+}
+
+/** "From <amount> for 45 min": the lowest price of an active service with its length; the informational rate, else "No rate given". */
+export function useStartingPriceText() {
+  const t = useTranslations();
+  const { locale } = usePreferences();
+  const rateText = useRateText();
+  return (card: Pick<DirectoryCard, 'startingPrice' | 'rate'>): string => {
+    const price = card.startingPrice;
+    if (price?.priceMinor !== undefined && price.currencyCode && price.durationMinutes !== undefined) {
+      return t('mobile.tutoring.card.from', { amount: formatMoney(price.priceMinor, price.currencyCode, locale), minutes: price.durationMinutes });
+    }
+    return rateText(card.rate);
+  };
 }
 
 /** "From <amount> per hour", in the currency the API sent; "No rate given" otherwise. */

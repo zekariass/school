@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ApiRequestError } from "@/lib/api-error";
-import { newIdempotencyKey } from "@/lib/console/idempotency";
+import { createAttemptTracker } from "@/lib/console/idempotency";
 import { errorMessage } from "@/lib/console/errors";
 import { tk } from "@/lib/tutors/queries";
 import { REASON_CODES, type TutorProfile } from "@/lib/tutors/types";
@@ -30,16 +30,19 @@ export function useProblemText(): (error: unknown, fallback: string) => string {
 }
 
 /**
- * A mutation of the tutor's own side. It is dropped from memory at once (`gcTime: 0`), never toasts, and the
- * `Idempotency-Key` stays the same while the same submission is retried and is renewed after a success.
+ * A mutation of a form (the tutor's side, and a family's "My children"). It is dropped from memory at once (`gcTime: 0`) and
+ * never toasts. `vars` is the request (its content decides the action): the `Idempotency-Key` stays the same only while the
+ * same request is retried after a failure that may have reached the server, and is renewed when the request changes, when the
+ * API answered with a refusal and after a success.
  */
 export function useTutorMutation<V, D>(run: (vars: V, idempotencyKey: string) => Promise<D>, onSuccess?: (data: D, vars: V) => void | Promise<void>) {
-  const [key, setKey] = useState(newIdempotencyKey);
+  const [attempt] = useState(() => createAttemptTracker());
   return useMutation({
     gcTime: 0,
-    mutationFn: (vars: V) => run(vars, key),
+    mutationFn: (vars: V) => run(vars, attempt.begin(JSON.stringify(vars ?? null))),
+    onError: (error) => attempt.failed(error instanceof ApiRequestError ? error.status : undefined),
     onSuccess: async (data, vars) => {
-      setKey(newIdempotencyKey());
+      attempt.succeeded();
       await onSuccess?.(data, vars);
     },
   });

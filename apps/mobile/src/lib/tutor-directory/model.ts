@@ -4,7 +4,7 @@
  */
 import { ApiRequestError } from '@/lib/api-error';
 
-import type { AgeGroup, DeliveryMode, DirectoryCapabilities, OrderingFactor, RateUnit, SearchOrdering } from './types';
+import type { AgeGroup, DeliveryChoice, DirectoryCapabilities, MediaFormat, OrderingFactor, SearchOrdering, TeachingType } from './types';
 
 export type DirectoryGate = 'loading' | 'hidden' | 'not-verified' | 'open' | 'error';
 
@@ -42,21 +42,41 @@ export function dayName(day: number, locale: string): string {
   return new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, day)));
 }
 
+/** The short name of an ISO day (1 = Monday). */
+export function dayShort(day: number, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, day)));
+}
+
 export const QUERY_MIN = 2;
 export const QUERY_MAX = 80;
 
-/** The form as typed. An empty string means "any". */
+/**
+ * The lesson lengths offered as a filter: the platform's list (`tutoring.durations`) from the capabilities, positive whole minutes,
+ * shortest first. An empty list means the filter is not offered.
+ */
+export function lessonLengths(capabilities: DirectoryCapabilities | undefined): number[] {
+  return [...new Set((capabilities?.lessonDurations ?? []).filter((minutes) => Number.isInteger(minutes) && minutes > 0))].sort((a, b) => a - b);
+}
+
+/** The half-hour marks of a day, "00:00" to "23:30", for the time window. */
+export const TIME_MARKS: readonly string[] = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 === 0 ? '00' : '30'}`);
+
+/** The form as typed. An empty string means "any". The area is chosen level by level beside it (`areaId` of `toSearchParams`). */
 export interface FilterDraft {
   q: string;
   subjectId: string;
   levelId: string;
   language: string;
-  mode: DeliveryMode | '';
+  deliveryMode: DeliveryChoice | '';
+  teachingType: TeachingType | '';
+  mediaFormat: MediaFormat | '';
+  duration: string;
   ageGroup: AgeGroup | '';
-  minRate: string;
-  maxRate: string;
-  rateUnit: RateUnit | '';
+  minPrice: string;
+  maxPrice: string;
   day: string;
+  timeFrom: string;
+  timeTo: string;
   acceptingOnly: boolean;
 }
 
@@ -65,12 +85,16 @@ export const EMPTY_FILTERS: FilterDraft = {
   subjectId: '',
   levelId: '',
   language: '',
-  mode: '',
+  deliveryMode: '',
+  teachingType: '',
+  mediaFormat: '',
+  duration: '',
   ageGroup: '',
-  minRate: '',
-  maxRate: '',
-  rateUnit: '',
+  minPrice: '',
+  maxPrice: '',
   day: '',
+  timeFrom: '',
+  timeTo: '',
   acceptingOnly: false,
 };
 
@@ -81,13 +105,17 @@ export interface SearchParams {
   levelId?: string;
   language?: string;
   areaId?: string;
-  mode?: DeliveryMode;
+  deliveryMode?: DeliveryChoice;
+  teachingType?: TeachingType;
+  mediaFormat?: MediaFormat;
+  duration?: number;
   ageGroup?: AgeGroup;
-  minRate?: number;
-  maxRate?: number;
+  minPrice?: number;
+  maxPrice?: number;
   currencyCode?: string;
-  rateUnit?: RateUnit;
   day?: number;
+  timeFrom?: string;
+  timeTo?: string;
   acceptingOnly?: boolean;
 }
 
@@ -108,7 +136,8 @@ export function parseAmount(text: string, minorUnits: number): number | null {
 
 export interface FilterProblems {
   q?: 'queryShort' | 'queryLong';
-  rate?: 'rateInvalid' | 'rateOrder';
+  price?: 'priceInvalid' | 'priceOrder';
+  time?: 'timeBoth' | 'timeOrder';
 }
 
 const amountOf = (text: string, currency: Currency) => (text.trim() ? parseAmount(text, currency.minorUnits) : undefined);
@@ -119,15 +148,27 @@ export function filterProblems(draft: FilterDraft, currency: Currency | undefine
   if (length > 0 && length < QUERY_MIN) problems.q = 'queryShort';
   else if (length > QUERY_MAX) problems.q = 'queryLong';
   if (currency) {
-    const min = amountOf(draft.minRate, currency);
-    const max = amountOf(draft.maxRate, currency);
-    if (min === null || max === null) problems.rate = 'rateInvalid';
-    else if (min !== undefined && max !== undefined && min > max) problems.rate = 'rateOrder';
+    const min = amountOf(draft.minPrice, currency);
+    const max = amountOf(draft.maxPrice, currency);
+    if (min === null || max === null) problems.price = 'priceInvalid';
+    else if (min !== undefined && max !== undefined && min > max) problems.price = 'priceOrder';
   }
+  // The API takes the two times together, as a window of the tutor's day.
+  if ((draft.timeFrom === '') !== (draft.timeTo === '')) problems.time = 'timeBoth';
+  else if (draft.timeFrom && draft.timeTo <= draft.timeFrom) problems.time = 'timeOrder';
   return problems;
 }
 
-/** Only what was chosen is sent. Without a known currency no amount and no rate unit's currency is sent. */
+/** How many filters other than the search words are set (the badge of the filter button). */
+export function activeFilterCount(draft: FilterDraft, areaChosen: boolean): number {
+  const set = Object.entries(draft).filter(([key, value]) => key !== 'q' && value !== '' && value !== false).length;
+  return set + (areaChosen ? 1 : 0);
+}
+
+/**
+ * Only what was chosen is sent. Without a known currency no amount is sent (its minor units would be unknown). The area counts
+ * only for home lessons (the API looks it up in the places of the home services); a classroom format only for online ones.
+ */
 export function toSearchParams(draft: FilterDraft, areaId: string | undefined, currency: Currency | undefined): SearchParams {
   const params: SearchParams = {};
   const q = draft.q.trim();
@@ -135,18 +176,24 @@ export function toSearchParams(draft: FilterDraft, areaId: string | undefined, c
   if (draft.subjectId) params.subjectId = draft.subjectId;
   if (draft.levelId) params.levelId = draft.levelId;
   if (draft.language) params.language = draft.language;
-  if (areaId) params.areaId = areaId;
-  if (draft.mode) params.mode = draft.mode;
+  if (areaId && draft.deliveryMode === 'HOME') params.areaId = areaId;
+  if (draft.deliveryMode) params.deliveryMode = draft.deliveryMode;
+  if (draft.teachingType) params.teachingType = draft.teachingType;
+  if (draft.mediaFormat && draft.deliveryMode !== 'HOME') params.mediaFormat = draft.mediaFormat;
+  if (/^\d+$/.test(draft.duration)) params.duration = Number(draft.duration);
   if (draft.ageGroup) params.ageGroup = draft.ageGroup;
   if (currency) {
-    const min = amountOf(draft.minRate, currency);
-    const max = amountOf(draft.maxRate, currency);
-    if (typeof min === 'number') params.minRate = min;
-    if (typeof max === 'number') params.maxRate = max;
+    const min = amountOf(draft.minPrice, currency);
+    const max = amountOf(draft.maxPrice, currency);
+    if (typeof min === 'number') params.minPrice = min;
+    if (typeof max === 'number') params.maxPrice = max;
+    if (params.minPrice !== undefined || params.maxPrice !== undefined) params.currencyCode = currency.code;
   }
-  if (draft.rateUnit) params.rateUnit = draft.rateUnit;
-  if (currency && (params.minRate !== undefined || params.maxRate !== undefined || params.rateUnit)) params.currencyCode = currency.code;
   if (draft.day) params.day = Number(draft.day);
+  if (draft.timeFrom && draft.timeTo) {
+    params.timeFrom = draft.timeFrom;
+    params.timeTo = draft.timeTo;
+  }
   if (draft.acceptingOnly) params.acceptingOnly = true;
   return params;
 }

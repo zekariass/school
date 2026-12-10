@@ -45,6 +45,7 @@ describe("the state the screen explains", () => {
     [{ state: "NONE", canSubscribe: false, blocked: "SUSPENDED" }, "NONE_SUSPENDED"],
     [{ state: "NONE", canSubscribe: false, blocked: "LISTING_NOT_APPROVED" }, "NONE_LISTING_NOT_APPROVED"],
     [{ state: "NONE", canSubscribe: false, blocked: "NO_PRICE" }, "NONE_NO_PRICE"],
+    [{ state: "NONE", canSubscribe: false, trialAvailable: false, blocked: "LISTING_FREE" }, "NONE_LISTING_FREE"],
     [{ state: "TRIALING" }, "TRIALING"],
     [{ state: "ACTIVE" }, "ACTIVE"],
     [{ state: "GRACE" }, "GRACE"],
@@ -74,6 +75,7 @@ describe("the state the screen explains", () => {
     expect(noteOf(sub({ state: "NONE", canSubscribe: false, blocked: "NOT_VERIFIED" }))).toBeNull();
     expect(noteOf(sub({ state: "ACTIVE", canSubscribe: false, blocked: "PAID_AHEAD" }))).toBe("PAID_AHEAD");
     expect(noteOf(sub({ state: "GRACE", blocked: "NO_PRICE", canSubscribe: false }))).toBe("NO_PRICE");
+    expect(noteOf(sub({ state: "ACTIVE", blocked: "LISTING_FREE", canSubscribe: false }))).toBe("LISTING_FREE");
   });
 
   it("shows the date of the state as the API sent it, and none for the states without one", () => {
@@ -115,6 +117,7 @@ describe("price and promotion are shown only as the API sends them", () => {
   it("knows the billing periods it has words for, and no others", () => {
     expect(billingPeriodOf("MONTHLY")).toBe("MONTHLY");
     expect(billingPeriodOf("YEARLY")).toBe("YEARLY");
+    expect(billingPeriodOf("HALF_YEARLY")).toBe("HALF_YEARLY");
     expect(billingPeriodOf("QUARTERLY")).toBeNull();
     expect(billingPeriodOf(undefined)).toBeNull();
   });

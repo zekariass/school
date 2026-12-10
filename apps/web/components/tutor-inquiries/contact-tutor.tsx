@@ -17,11 +17,12 @@ import { useInquiryCapabilities } from "./use-inquiries";
  * there: the API answers 404) and the listing is taking learners; a tutor who is paused shows one sentence instead. The API
  * decides again at the first message and its refusals are shown in its own words. Report goes through the one `ReportDialog`.
  */
-export function ProfileActions({ tutorId, profile }: { tutorId: string; profile: DirectoryProfile }) {
+export function ProfileActions({ tutorId, profile, hideContact = false }: { tutorId: string; profile: DirectoryProfile; hideContact?: boolean }) {
   const t = useTranslations("tutorInquiries.profile");
   const capabilities = useInquiryCapabilities();
   const [dialog, setDialog] = useState<"start" | "report" | null>(null);
-  const contact = showsContact(capabilities.data, profile);
+  // `hideContact`: the booking panel beside the profile already offers "Message tutor", so this block keeps only the rest.
+  const contact = !hideContact && showsContact(capabilities.data, profile);
   const paused = pausedListing(capabilities.data, profile);
 
   return (
@@ -51,5 +52,40 @@ export function ProfileActions({ tutorId, profile }: { tutorId: string; profile:
       {dialog === "start" && capabilities.data ? <StartInquiryDialog tutorId={tutorId} profile={profile} capabilities={capabilities.data} onClose={() => setDialog(null)} /> : null}
       {dialog === "report" ? <ReportDialog target={{ type: "TUTOR_PROFILE", id: tutorId }} platform onClose={() => setDialog(null)} /> : null}
     </section>
+  );
+}
+
+/**
+ * "Message tutor" on a search result, a saved tutor and the booking panel: the same inquiry as the profile's contact button.
+ * Drawn only when `GET /tutor-inquiries/capabilities` says this person may start one and the listing takes learners; the
+ * dialog is the one of the profile (`StartInquiryDialog`). `subjects` are the tutor's own listed names (a card's or a profile's).
+ */
+export function MessageTutorButton({
+  tutorId,
+  subjects,
+  acceptingLearners,
+  variant = "outline",
+  className,
+}: {
+  tutorId: string;
+  subjects: readonly string[];
+  acceptingLearners: boolean | undefined;
+  variant?: "outline" | "ghost" | "default";
+  className?: string;
+}) {
+  const t = useTranslations("tutorInquiries.profile");
+  const capabilities = useInquiryCapabilities();
+  const [open, setOpen] = useState(false);
+  if (!showsContact(capabilities.data, { settings: { acceptingLearners } })) return null;
+  return (
+    <>
+      <Button type="button" variant={variant} className={className} onClick={() => setOpen(true)} data-testid="message-tutor">
+        <MessageSquarePlusIcon aria-hidden />
+        {t("message")}
+      </Button>
+      {open && capabilities.data ? (
+        <StartInquiryDialog tutorId={tutorId} profile={{ subjects: subjects.map((name) => ({ name })) }} capabilities={capabilities.data} onClose={() => setOpen(false)} />
+      ) : null}
+    </>
   );
 }

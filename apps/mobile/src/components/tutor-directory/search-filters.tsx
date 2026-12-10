@@ -1,16 +1,29 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, Switch, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { languageLabel } from '@school/i18n';
 
 import { usePreferences } from '@/lib/preferences/preferences-provider';
-import { AGE_LABEL, MODE_LABEL, PROBLEM_LABEL, UNIT_LABEL } from '@/lib/tutor-directory/labels';
-import { EMPTY_FILTERS, dayName, filterProblems, localName, toSearchParams, type Currency, type FilterDraft, type SearchParams } from '@/lib/tutor-directory/model';
+import { AGE_LABEL } from '@/lib/tutor-directory/labels';
+import {
+  EMPTY_FILTERS,
+  TIME_MARKS,
+  activeFilterCount,
+  dayName,
+  filterProblems,
+  localName,
+  toSearchParams,
+  type Currency,
+  type FilterDraft,
+  type SearchParams,
+} from '@/lib/tutor-directory/model';
 import { useAreas, useCurriculum, useLanguages } from '@/lib/tutor-directory/queries';
+import { AGE_GROUPS, DELIVERY_LABEL, FILTER_PROBLEM_LABEL, MEDIA_LABEL, TEACHING_LABEL } from '@/lib/tutoring/labels';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Button, Card, Text, TextField } from '../ui';
+import { ChipSelect } from '../tutoring/chips';
+import { Button, Card, Sheet, Text, TextField } from '../ui';
 
 import { ChoiceField } from './choice-field';
 
@@ -20,26 +33,28 @@ interface AreaStep {
 }
 
 /**
- * The search form. What is typed lives in this component's state only (never a route or storage), and a search is sent only by
- * the button: searches are counted by the API.
+ * The search words and the filter sheet. What is typed lives in this component's state only (never a route or storage), and a search
+ * is sent only by a button: searches are counted by the API. The filters open in a sheet (the phone's version of the web's left
+ * column) and are applied together with "Show tutors".
  */
-export function SearchFilters({ currency, onSearch }: { currency: Currency | undefined; onSearch: (params: SearchParams) => void }) {
+export function SearchFilters({ currency, lengths, onSearch }: { currency: Currency | undefined; lengths: readonly number[]; onSearch: (params: SearchParams) => void }) {
   const t = useTranslations();
-  const { locale } = usePreferences();
-  const { colors, spacing, minTouchTarget } = useAppTheme();
+  const { spacing } = useAppTheme();
   const [draft, setDraft] = useState<FilterDraft>(EMPTY_FILTERS);
   const [areaPath, setAreaPath] = useState<AreaStep[]>([]);
-  const [more, setMore] = useState(false);
+  const [open, setOpen] = useState(false);
   const [tried, setTried] = useState(false);
   const problems = filterProblems(draft, currency);
+  const count = activeFilterCount(draft, areaPath.length > 0 && draft.deliveryMode === 'HOME');
   const set = (patch: Partial<FilterDraft>) => setDraft((current) => ({ ...current, ...patch }));
 
   function search() {
     setTried(true);
-    if (problems.q || problems.rate) {
-      if (problems.rate) setMore(true);
+    if (problems.q || problems.price || problems.time) {
+      if (problems.price || problems.time) setOpen(true);
       return;
     }
+    setOpen(false);
     onSearch(toSearchParams(draft, areaPath.at(-1)?.id, currency));
   }
 
@@ -47,15 +62,16 @@ export function SearchFilters({ currency, onSearch }: { currency: Currency | und
     setDraft(EMPTY_FILTERS);
     setAreaPath([]);
     setTried(false);
+    setOpen(false);
     onSearch({});
   }
 
   return (
     <Card>
       <TextField
-        label={t('tutorDirectory.filters.words')}
-        hint={t('tutorDirectory.filters.wordsHint')}
-        error={tried && problems.q ? t(PROBLEM_LABEL[problems.q]) : undefined}
+        label={t('mobile.tutoring.find.words')}
+        hint={t('mobile.tutoring.find.wordsHint')}
+        error={tried && problems.q ? t(FILTER_PROBLEM_LABEL[problems.q]) : undefined}
         value={draft.q}
         onChangeText={(q) => set({ q })}
         autoCorrect={false}
@@ -63,71 +79,179 @@ export function SearchFilters({ currency, onSearch }: { currency: Currency | und
         returnKeyType="search"
         onSubmitEditing={search}
       />
-      <ChoiceField
-        label={t('tutorDirectory.filters.mode')}
-        value={draft.mode}
-        options={(['IN_PERSON', 'ONLINE'] as const).map((mode) => ({ value: mode, label: t(MODE_LABEL[mode]) }))}
-        onChange={(mode) => set({ mode: mode as FilterDraft['mode'] })}
-      />
-      <AreaLevel depth={0} path={areaPath} onChange={setAreaPath} />
-      <Button variant="ghost" label={t(more ? 'tutorDirectory.filters.fewer' : 'tutorDirectory.filters.more')} accessibilityState={{ expanded: more }} onPress={() => setMore((open) => !open)} />
-      {more ? (
-        <View style={{ gap: spacing[3] }}>
-          <CurriculumFields draft={draft} set={set} />
-          <LanguageField value={draft.language} onChange={(language) => set({ language })} />
-          <ChoiceField
-            label={t('tutorDirectory.filters.age')}
-            value={draft.ageGroup}
-            options={(['PRIMARY', 'LOWER_SECONDARY', 'UPPER_SECONDARY', 'ADULT'] as const).map((group) => ({ value: group, label: t(AGE_LABEL[group]) }))}
-            onChange={(ageGroup) => set({ ageGroup: ageGroup as FilterDraft['ageGroup'] })}
+      <Button label={t('mobile.tutoring.find.search')} onPress={search} />
+      <View style={{ flexDirection: 'row', gap: spacing[2] }}>
+        <View style={{ flex: 1 }}>
+          <Button
+            variant="ghost"
+            label={count > 0 ? t('mobile.tutoring.find.filtersCount', { count }) : t('mobile.tutoring.find.filters')}
+            accessibilityState={{ expanded: open }}
+            onPress={() => setOpen(true)}
           />
-          <ChoiceField
-            label={t('tutorDirectory.filters.day')}
-            value={draft.day}
-            options={[1, 2, 3, 4, 5, 6, 7].map((day) => ({ value: String(day), label: dayName(day, locale) }))}
-            onChange={(day) => set({ day })}
-          />
-          {currency ? (
-            <>
-              <TextField
-                label={t('tutorDirectory.filters.minRate', { currency: currency.code })}
-                error={tried && problems.rate ? t(PROBLEM_LABEL[problems.rate]) : undefined}
-                keyboardType="decimal-pad"
-                value={draft.minRate}
-                onChangeText={(minRate) => set({ minRate })}
-              />
-              <TextField label={t('tutorDirectory.filters.maxRate', { currency: currency.code })} keyboardType="decimal-pad" value={draft.maxRate} onChangeText={(maxRate) => set({ maxRate })} />
-            </>
-          ) : null}
-          <ChoiceField
-            label={t('tutorDirectory.filters.rateUnit')}
-            value={draft.rateUnit}
-            options={(['HOUR', 'SESSION', 'WEEK', 'MONTH'] as const).map((unit) => ({ value: unit, label: t(UNIT_LABEL[unit]) }))}
-            onChange={(rateUnit) => set({ rateUnit: rateUnit as FilterDraft['rateUnit'] })}
-          />
-          <Pressable
-            accessibilityRole="switch"
-            accessibilityLabel={t('tutorDirectory.filters.acceptingOnly')}
-            accessibilityState={{ checked: draft.acceptingOnly }}
-            onPress={() => set({ acceptingOnly: !draft.acceptingOnly })}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: minTouchTarget }}>
-            <Text style={{ flex: 1 }}>{t('tutorDirectory.filters.acceptingOnly')}</Text>
-            <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Switch accessibilityLabel={t('tutorDirectory.filters.acceptingOnly')} value={draft.acceptingOnly} trackColor={{ true: colors.primary, false: colors.border }} />
-            </View>
-          </Pressable>
         </View>
+        {count > 0 || draft.q ? (
+          <View style={{ flex: 1 }}>
+            <Button variant="ghost" label={t('mobile.tutoring.filters.reset')} onPress={reset} />
+          </View>
+        ) : null}
+      </View>
+      {open ? (
+        <Sheet visible title={t('mobile.tutoring.filters.title')} onClose={() => setOpen(false)}>
+          <FilterFields draft={draft} set={set} areaPath={areaPath} onArea={setAreaPath} currency={currency} lengths={lengths} problems={tried ? problems : {}} />
+          <Button label={t('mobile.tutoring.filters.apply')} onPress={search} />
+          <Button variant="ghost" label={t('mobile.tutoring.filters.reset')} onPress={reset} />
+        </Sheet>
       ) : null}
-      <Button label={t('tutorDirectory.filters.search')} onPress={search} />
-      <Button variant="ghost" label={t('tutorDirectory.filters.reset')} onPress={reset} />
     </Card>
   );
 }
 
-/** Asked only when "More filters" is open (low data). */
+function FilterFields({
+  draft,
+  set,
+  areaPath,
+  onArea,
+  currency,
+  lengths,
+  problems,
+}: {
+  draft: FilterDraft;
+  set: (patch: Partial<FilterDraft>) => void;
+  areaPath: readonly AreaStep[];
+  onArea: (path: AreaStep[]) => void;
+  currency: Currency | undefined;
+  lengths: readonly number[];
+  problems: ReturnType<typeof filterProblems>;
+}) {
+  const t = useTranslations();
+  const { locale } = usePreferences();
+  const { colors, spacing, minTouchTarget } = useAppTheme();
+  const times = TIME_MARKS.map((mark) => ({ value: mark, label: mark }));
+
+  return (
+    <View style={{ gap: spacing[4] }}>
+      <CurriculumFields draft={draft} set={set} />
+
+      <Group title={t('mobile.tutoring.filters.delivery')}>
+        <ChipSelect
+          accessibilityLabel={t('mobile.tutoring.filters.delivery')}
+          clearable
+          options={(['ONLINE', 'HOME'] as const).map((mode) => ({ value: mode, label: t(DELIVERY_LABEL[mode]) }))}
+          selected={draft.deliveryMode ? [draft.deliveryMode] : []}
+          onChange={([mode]) => set({ deliveryMode: mode ?? '', ...(mode === 'HOME' ? { mediaFormat: '' as const } : {}) })}
+        />
+        {draft.deliveryMode === 'HOME' ? <AreaLevel depth={0} path={areaPath} onChange={onArea} /> : null}
+      </Group>
+
+      {draft.deliveryMode !== 'HOME' ? (
+        <Group title={t('mobile.tutoring.filters.classroom')}>
+          <ChipSelect
+            accessibilityLabel={t('mobile.tutoring.filters.classroom')}
+            clearable
+            options={(['VIDEO', 'AUDIO'] as const).map((format) => ({ value: format, label: t(MEDIA_LABEL[format]) }))}
+            selected={draft.mediaFormat ? [draft.mediaFormat] : []}
+            onChange={([format]) => set({ mediaFormat: format ?? '' })}
+          />
+        </Group>
+      ) : null}
+
+      <Group title={t('mobile.tutoring.filters.teaching')}>
+        <ChipSelect
+          accessibilityLabel={t('mobile.tutoring.filters.teaching')}
+          clearable
+          options={(['INDIVIDUAL', 'GROUP'] as const).map((kind) => ({ value: kind, label: t(TEACHING_LABEL[kind]) }))}
+          selected={draft.teachingType ? [draft.teachingType] : []}
+          onChange={([kind]) => set({ teachingType: kind ?? '' })}
+        />
+        {draft.teachingType === 'GROUP' ? <Text variant="caption">{t('mobile.tutoring.filters.teachingGroupNote')}</Text> : null}
+      </Group>
+
+      {lengths.length > 0 ? (
+      <Group title={t('mobile.tutoring.filters.length')}>
+        <ChipSelect
+          accessibilityLabel={t('mobile.tutoring.filters.length')}
+          clearable
+          options={lengths.map((minutes) => ({ value: String(minutes), label: t('mobile.tutoring.filters.lengthMinutes', { minutes }) }))}
+          selected={draft.duration ? [draft.duration] : []}
+          onChange={([minutes]) => set({ duration: minutes ?? '' })}
+        />
+      </Group>
+      ) : null}
+
+      {currency ? (
+        <Group title={t('mobile.tutoring.filters.price')}>
+          <TextField
+            label={t('mobile.tutoring.filters.minPrice', { currency: currency.code })}
+            error={problems.price ? t(FILTER_PROBLEM_LABEL[problems.price]) : undefined}
+            keyboardType="decimal-pad"
+            value={draft.minPrice}
+            onChangeText={(minPrice) => set({ minPrice })}
+          />
+          <TextField label={t('mobile.tutoring.filters.maxPrice', { currency: currency.code })} keyboardType="decimal-pad" value={draft.maxPrice} onChangeText={(maxPrice) => set({ maxPrice })} />
+          <Text variant="caption">{t('mobile.tutoring.filters.priceNote')}</Text>
+        </Group>
+      ) : null}
+
+      <Group title={t('mobile.tutoring.filters.when')}>
+        <ChoiceField
+          label={t('tutorDirectory.filters.day')}
+          value={draft.day}
+          options={[1, 2, 3, 4, 5, 6, 7].map((day) => ({ value: String(day), label: dayName(day, locale) }))}
+          onChange={(day) => set({ day })}
+        />
+        <ChoiceField label={t('mobile.tutoring.filters.timeFrom')} value={draft.timeFrom} options={times} onChange={(timeFrom) => set({ timeFrom })} />
+        <ChoiceField label={t('mobile.tutoring.filters.timeTo')} value={draft.timeTo} options={times} onChange={(timeTo) => set({ timeTo })} />
+        {problems.time ? (
+          <Text variant="caption" tone="destructive" accessibilityRole="alert">
+            {t(FILTER_PROBLEM_LABEL[problems.time])}
+          </Text>
+        ) : (
+          <Text variant="caption">{t('mobile.tutoring.filters.timeNote')}</Text>
+        )}
+      </Group>
+
+      <Group title={t('tutorDirectory.filters.age')}>
+        <ChipSelect
+          accessibilityLabel={t('tutorDirectory.filters.age')}
+          clearable
+          options={AGE_GROUPS.map((group) => ({ value: group, label: t(AGE_LABEL[group]) }))}
+          selected={draft.ageGroup ? [draft.ageGroup] : []}
+          onChange={([group]) => set({ ageGroup: group ?? '' })}
+        />
+      </Group>
+
+      <LanguageField value={draft.language} onChange={(language) => set({ language })} />
+
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityLabel={t('tutorDirectory.filters.acceptingOnly')}
+        accessibilityState={{ checked: draft.acceptingOnly }}
+        onPress={() => set({ acceptingOnly: !draft.acceptingOnly })}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: minTouchTarget }}>
+        <Text style={{ flex: 1 }}>{t('tutorDirectory.filters.acceptingOnly')}</Text>
+        <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Switch accessibilityLabel={t('tutorDirectory.filters.acceptingOnly')} value={draft.acceptingOnly} trackColor={{ true: colors.primary, false: colors.border }} />
+        </View>
+      </Pressable>
+    </View>
+  );
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  const { spacing } = useAppTheme();
+  return (
+    <View style={{ gap: spacing[2] }}>
+      <Text variant="label">{title}</Text>
+      {children}
+    </View>
+  );
+}
+
+/** Asked only when the sheet is open (low data). */
 function CurriculumFields({ draft, set }: { draft: FilterDraft; set: (patch: Partial<FilterDraft>) => void }) {
   const t = useTranslations();
   const { locale } = usePreferences();
+  const { spacing } = useAppTheme();
   const curriculum = useCurriculum();
   const subjects = (curriculum.data?.subjects ?? []).flatMap((s) => (s.id ? [{ value: s.id, label: localName(s.name, locale) || s.code || s.id, versionId: s.versionId }] : []));
   const version = subjects.find((s) => s.value === draft.subjectId)?.versionId;
@@ -135,11 +259,12 @@ function CurriculumFields({ draft, set }: { draft: FilterDraft; set: (patch: Par
     .filter((level) => !version || level.versionId === version)
     .sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0))
     .flatMap((l) => (l.id ? [{ value: l.id, label: localName(l.name, locale) || l.code || l.id }] : []));
+  if (subjects.length === 0 && levels.length === 0) return null;
   return (
-    <>
-      {subjects.length > 0 ? <ChoiceField label={t('tutorDirectory.filters.subject')} value={draft.subjectId} options={subjects} onChange={(subjectId) => set({ subjectId, levelId: '' })} /> : null}
+    <View style={{ gap: spacing[2] }}>
       {levels.length > 0 ? <ChoiceField label={t('tutorDirectory.filters.level')} value={draft.levelId} options={levels} onChange={(levelId) => set({ levelId })} /> : null}
-    </>
+      {subjects.length > 0 ? <ChoiceField label={t('tutorDirectory.filters.subject')} value={draft.subjectId} options={subjects} onChange={(subjectId) => set({ subjectId, levelId: '' })} /> : null}
+    </View>
   );
 }
 
