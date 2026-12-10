@@ -1,5 +1,6 @@
 package com.nemaz.school.tutors.application;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -7,6 +8,11 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.nemaz.school.tutors.application.TutorModels.LanguageView;
+import com.nemaz.school.tutors.application.TutorModels.QualificationType;
+import com.nemaz.school.tutors.application.TutorServiceModels.PriceView;
+import com.nemaz.school.tutors.application.TutorServiceModels.ServiceDelivery;
+import com.nemaz.school.tutors.application.TutorServiceModels.ServiceMedia;
+import com.nemaz.school.tutors.application.TutorServiceModels.TeachingType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -151,19 +157,43 @@ public final class TutorDirectoryModels {
 	public record DirectorySubject(String name, CurriculumSubjectRef curriculumSubject, LevelRef levelFrom, LevelRef levelTo) {
 	}
 
+	@Schema(name = "TutorDirectoryQualification", description = """
+			A qualification the platform VERIFIED, as the tutor wrote it: type, title, institution and year. Never the document, a status \
+			or a note""")
+	public record DirectoryQualification(QualificationType type, String title, String institution, Integer yearAwarded) {
+	}
+
+	@Schema(name = "TutorDirectoryService", description = """
+			An individual service of the tutor as families read it: delivery mode, media format (online), the reviewed description, the \
+			subjects and age groups it covers, the notice and the booking horizon, the areas and travel description (home), and a price per \
+			lesson length. canBook is false while the marketplace is off or when the tutor has not met the requirements to teach children; it \
+			says nothing about free times (see the slots endpoint)""")
+	public record DirectoryService(UUID id, TeachingType teachingType, ServiceDelivery deliveryMode, ServiceMedia mediaFormat, String description,
+			List<String> subjects, List<AgeGroup> ageGroups, int minNoticeHours, int bookingHorizonDays, List<LocationView> areas, String travelDescription,
+			List<PriceView> prices, boolean canBook) {
+	}
+
 	@Schema(name = "TutorDirectoryProfile", description = """
 			The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with \
-			GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate and the weekly pattern. \
+			GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, \
+			the active services with their prices and the verified qualifications (type, title, institution, year). There is no rating. \
 			Never a phone number, e-mail address, address, document or note""")
 	public record DirectoryProfile(UUID tutorId, String displayName, UUID photoMediaId, boolean verified, String headline, String bio,
 			Integer yearsExperience, List<DirectorySubject> subjects, List<LanguageView> languages, List<LocationView> locations, SettingsView settings,
-			List<AvailabilityView> availability) {
+			List<AvailabilityView> availability, List<DirectoryService> services, List<DirectoryQualification> qualifications) {
 	}
 
-	@Schema(name = "TutorDirectoryCard", description = "One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change")
+	@Schema(name = "TutorDirectoryCardService", description = "A kind of lesson the tutor offers now: teaching type, delivery mode and media format (online)")
+	public record CardService(TeachingType teachingType, ServiceDelivery deliveryMode, ServiceMedia mediaFormat) {
+	}
+
+	@Schema(name = "TutorDirectoryCard", description = """
+			One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing \
+			change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services""")
 	public record DirectoryCard(UUID tutorId, String displayName, UUID photoMediaId, boolean verified, String headline, Integer yearsExperience,
 			List<String> subjects, List<String> languages, List<AreaRef> areas, boolean teachesOnline, boolean teachesInPerson, RateView rate,
-			boolean acceptingLearners, int relevance, LocalDate activeWeek) {
+			boolean acceptingLearners, int relevance, LocalDate activeWeek, List<CardService> services, PriceView startingPrice,
+			List<ServiceMedia> mediaFormats) {
 	}
 
 	@Schema(name = "TutorSearchOrdering", description = "How the results are ordered, shown with every page. paidPlacement is always false")
@@ -185,8 +215,31 @@ public final class TutorDirectoryModels {
 	public record DirectoryCapabilities(boolean enabled, String countryCode, boolean mayUse, String reason, SearchOrdering ordering, int maxPageSize) {
 	}
 
-	@Schema(name = "TutorDirectoryPreview", description = "The tutor's own listing as families would see it, and whether (and, if not, why not) it is in the directory")
-	public record DirectoryPreview(boolean visible, List<HiddenReason> hiddenReasons, DirectoryProfile profile) {
+	@Schema(name = "TutorListingMode", description = "PAID: a live listing subscription is needed to be in the directory; FREE: it is not (no trial or invoice can be started)")
+	public enum ListingMode {
+
+		FREE, PAID
+
+	}
+
+	@Schema(name = "TutorDirectoryPreview", description = """
+			The tutor's own listing as families would see it, and whether (and, if not, why not) it is in the directory. listingMode says \
+			whether the directory asks for a listing subscription in the tutor's country (FREE: it does not)""")
+	public record DirectoryPreview(boolean visible, List<HiddenReason> hiddenReasons, ListingMode listingMode, DirectoryProfile profile) {
+	}
+
+	// --- bookable slots --------------------------------------------------------------------------
+
+	@Schema(name = "TutorBookableSlot", description = "One lesson the family can ask for: start and end instants (UTC)")
+	public record BookableSlot(Instant startsAt, Instant endsAt) {
+	}
+
+	@Schema(name = "TutorBookableSlots", description = """
+			The times at which one service can be booked for one lesson length in [from, to) (at most 14 days): the tutor's weekly windows in \
+			the tutor's own time zone (timeZone, given so the family can show it), minus days off, the minimum notice, the booking horizon, \
+			the buffer and the tutor's other lessons. Instants are UTC; show them in the family's zone and say which. Nothing is reserved""")
+	public record BookableSlots(UUID tutorId, UUID serviceId, int durationMinutes, String timeZone, Instant from, Instant to, PriceView price,
+			List<BookableSlot> slots) {
 	}
 
 	// --- reference lists -------------------------------------------------------------------------

@@ -54,7 +54,7 @@ public class PlanPriceController {
 
 	@PatchMapping("/{planCode}")
 	@Operation(operationId = "updateBillingPlan", summary = """
-			Change a plan's billing period (a tutor plan is MONTHLY or YEARLY: 400 billing.period_not_supported) and whether it can be bought \
+			Change a plan's billing period (a tutor plan is MONTHLY, HALF_YEARLY or YEARLY: 400 billing.period_not_supported) and whether it can be bought \
 			(active=false: no new subscription or invoice, what was issued stays payable). A price is for the billing period the plan had when it was added: after the period changes the old prices are no longer quoted and each country needs a new price. 404 billing.plan_not_found. Audited. platform.billing.manage""")
 	public PlanSummary updatePlan(@PathVariable String planCode, @Valid @RequestBody PlanUpdateRequest request) {
 		return this.prices.updatePlan(CurrentUser.require(), planCode, request);

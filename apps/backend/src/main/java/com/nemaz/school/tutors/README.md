@@ -1,4 +1,4 @@
-# Tutors module (`com.nemaz.school.tutors`, M25, M26 and M27 part B)
+# Tutors module (`com.nemaz.school.tutors`, M25, M26, M27 part B and M44)
 
 Tutor onboarding and verification (M25) and the directory profile and search (M26) (Database_Design §4.4 and §4.27, spec §135, `docs/Spec_Review.md`
 D32, D35, D36, `docs/as-built/M25.md`, `docs/as-built/M26.md`). Tutors are **adults who list themselves**; families find them in the directory
@@ -57,7 +57,8 @@ while it was on.
    document (409 `tutor.documents_missing`), and the next verification does too, a request already waiting included (409
    `tutor.documents_not_accepted`; the reviewer asks for more with NEEDS_INFO), as does the CHANGE request of a verified tutor. A country keeps at
    least one mandatory requirement with a document (409 `tutor.requirement_last_mandatory`). Every change is audited (`tutor.requirement.update`:
-   ids, codes, the old and new values).
+   ids, codes, the old and new values). Since M44 a requirement can also be **required for minors** (`requiredForMinors`, only for a requirement that needs a
+   document): it changes who may be booked for children (rule 7 of the services section), never who is VERIFIED.
 
 ## The directory (M26)
 
@@ -76,11 +77,15 @@ what families read (`/tutor-directory/capabilities|search|tutors/{id}|areas|curr
    `listing_status = LISTED` (so a suspended tutor, a suspended, paused or expired listing, an unreviewed change and a draft are all out) with an ACTIVE,
    plain, not deleted account, in the **visitor's own country** (home country, else the platform default) while `tutor_directory.enabled` is on there.
    Since M27 part B it also needs a live listing subscription (see below). A tutor who is not visible is 404 by id, whatever the reason.
+   Since M44 the subscription is asked for only while the directory of the tutor's country is **PAID** (`tutor_listing.mode`, see "Listing mode").
 3. **What a family sees** is only the profile as the reviewers approved it: any change of headline, bio, photo, **subject names or neighbourhood names**
    (`ListingRevision.textChanged`) raises the content revision and sends a LISTED listing back to PENDING_REVIEW, which takes the whole listing out of the
    directory until approved. Rate, delivery, age groups, levels, areas and availability are numbers and closed lists: they only move `last_active_at`.
-   **Never** a phone, e-mail, address, coordinate, document, qualification, verification state, note, reason or birth date: no view has a field for
-   one (`TutorDirectorySchemaTest`), and an area is as precise as a place gets (`tutor_locations` has no address column).
+   **Never** a phone, e-mail, address, coordinate, document, verification state, note, reason or birth date: no view has a field for
+   one (`TutorDirectorySchemaTest`), and an area is as precise as a place gets (`tutor_locations` has no address column). **One deliberate exception
+   (M44):** the profile lists the tutor's **VERIFIED qualifications** as type, title, institution and year (`DirectoryQualification`), never the
+   document, the status, a reason or a note; the schema test allows the field name `qualifications` and pins exactly those four members. There is **no
+   rating, review or count of either** on any card or profile until reviews exist (M50).
 4. **Order** is relevance of the typed words (subject name 100, display name 80, headline 70, else trigram similarity of at least 30), then the week
    of `last_active_at`, then a daily rotation (`md5(id + day)`), and every page returns the factors and `paidPlacement = false`. **Paying buys a
    listing, not rank**: no subscription or money column may enter the order. Keyset paging only (the cursor carries relevance, week, tie and day), at
@@ -94,8 +99,58 @@ what families read (`/tutor-directory/capabilities|search|tutors/{id}|areas|curr
    subject and a range of levels offered to the tutor's country today (ACTIVE version in force on the country's date, of the country's or an
    international education system); a choice already held survives the retirement of its version; the subject and both levels share one version
    (composite foreign keys) and the first level is not after the last. The level filter of the search uses `CurriculumCatalog.boundsOf`.
-8. A new text field a tutor can type that families read needs `ListingRevision.textChanged` and a marker in `TutorNoTextLeakTest`; a new endpoint needs
-   cases in `AuthorizationMatrixTest.tutorCases()`.
+8. A new text field a tutor can type that families read needs `ListingRevision.textChanged` and a marker in `TutorNoTextLeakTest` (service descriptions
+   and travel descriptions: `TutorServicesGovernanceTest`); a new endpoint needs cases in `AuthorizationMatrixTest.tutorCases()` (the marketplace's in
+   `tutoringCases()`, inside it).
+
+## Services, discovery by service and the bookable slots (M44)
+
+The first slice of the tutor marketplace (`docs/Tutor_Marketplace.md`, `docs/as-built/M44.md`); it ships off. Rules every change must keep:
+
+1. **A service** (`TutorServices`, `/tutors/me/services`, `/tutors/me/availability/exceptions`): one per delivery mode (ONLINE with a media format VIDEO or AUDIO, or
+   HOME with at least one of the tutor's own places), with a subset of the tutor's subjects, optional age groups, notice, horizon, buffer and one price per lesson
+   length. Lengths come from the setting `tutoring.durations`, prices are in the currency of the tutor's country. Everything is the caller's own, changed under the
+   profile's row lock; audit rows carry ids, codes, counts and field names, never text. A HOME service needs `tutoring.home_enabled`; setting services up does **not**
+   need `tutoring.enabled` (that switch only decides whether the directory says a service can be booked).
+2. **The profile summary is derived.** `teaches_online`, `teaches_in_person` and `rate_from_*` are recomputed from the ACTIVE services in the same transaction
+   (`TutorServices.recompute`); once a tutor has a service row the delivery and rate fields of `PATCH /tutors/me/directory` answer 409 `tutor.settings_from_services`.
+   No service is made from old data. A service that loses all its subjects (or, at home, all its places) is paused by `reconcile`; the locations rewrite keeps the
+   row of an area that stays, so a service keeps its place.
+3. **Reviewed words.** A service's description and travel description are reviewed like the bio: a change while the service is ACTIVE calls
+   `ListingRevision.textChanged`; words changed while it is PAUSED are marked (`unreviewed_text`) and reviewed when it resumes; the listing review queue shows them
+   (`serviceTexts`). Prices and the other numbers only move the activity time.
+4. **The price floor** (`PriceFloor`, pure and exact, rounded up; docs section 6.2): an ONLINE price below it is 422 `tutoring.price_below_floor` carrying `floorMinor`;
+   it is skipped while the platform takes no commission (`tutoring.commission_enabled` off or 0 basis points); with a commission and **no exchange rate** for the
+   currency (`classroom.cost.fx.<CURRENCY>`, data, no default) online prices are refused (422 `tutoring.fx_rate_missing`, fail closed). Checked on create, on a price
+   change and on resume. `GET /tutors/me/services` returns the floors so the tutor sees them first.
+5. **Settings** (`TutoringSettings`, definitions with floors and ceilings in `R__20`): money settings (`tutoring.commission_*`, `tutoring.payout_*`,
+   `classroom.cost.*`) change only with `platform.tutoring.finance` at platform scope through any endpoint (`TutoringSettingsGuard`).
+6. **Discovery by service.** New search filters describe **one ACTIVE service**: `teachingType` (GROUP matches nothing until M47), `deliveryMode`, `mediaFormat`,
+   `duration`, `minPrice`/`maxPrice` (a lesson's price: **at the chosen duration, else normalised to 60 minutes**, so lessons of different lengths compare; in minor
+   units of `currencyCode`, default the country's), `timeFrom`/`timeTo` (a window of the tutor's weekly pattern in the tutor's own time, on `day` when given) and, with
+   `deliveryMode=HOME`, `areaId` through the places of the home services. The older `mode`, `minRate`/`maxRate` and `rateUnit` keep reading the profile summary.
+   Cards carry the services offered, the starting price (the lowest ACTIVE price) and the media formats; a HOME service is shown and found only while
+   `tutoring.home_enabled` is on in the visitor's country. **The order is unchanged: no price, service or money is in it.**
+7. **`canBook`** (per service on the profile): false while `tutoring.enabled` is off; for a service open to children (age groups not limited to ADULT) also false until
+   `TutorSafeguardingChecks.mayTeachMinors` (VERIFIED and every `required_for_minors` requirement of the country ACCEPTED in the tutor's latest request, read live; a
+   country that marks none asks only for VERIFIED). It says nothing about free times or why not; the booking module checks the learner's age itself.
+8. **Bookable slots** (`TutorSlotService`, `SlotCalculator`, `GET /tutor-directory/tutors/{id}/services/{serviceId}/slots?duration&from&to`, read only): the same
+   audience as the profile read plus its own limit (`tutor-directory-slots`, 300 an hour, fails closed), at most 14 days a call, `from`/`to` ISO instants. Start times
+   fall on a **30-minute grid anchored at the start of each weekly window** (the lesson must end inside the window), each window in **its own time zone** (DST-correct:
+   candidates move along the real timeline), minus days off (in the exception's zone), minimum notice, booking horizon, the buffer on both sides and the tutor's other
+   commitments, which any `tutors.BusyTimes` bean reports (none yet: the booking milestone adds one; with no bean nothing is busy). Answered as UTC instants plus the
+   tutor's zone. Nothing is reserved.
+9. **Saved tutors** (`SavedTutorService`, `/tutoring/saved-tutors`): the directory's audience; a tutor can be saved only while visible; the list shows only the
+   tutors visible now (the row of one who is not is kept); at most 200 per person; rate limit `tutor-saved`. The table and service live here because the list returns
+   directory cards.
+
+## Listing mode and the half-yearly period (M44)
+
+`tutor_listing.mode` (`FREE` or `PAID`, platform or country scope, a country's value wins, default PAID). In **FREE** `TutorDirectoryAccess.VISIBLE` does not ask for a
+live run (it reads the mode in SQL: country row, platform row, definition default, the same precedence as the settings service, so the one definition stays one),
+no trial or invoice can be started (409 `tutor.listing_free`, subscription block `LISTING_FREE`) and the tutor's preview says so (`listingMode`, no `NO_SUBSCRIPTION`
+reason). An existing run is untouched and keeps its lifecycle if the mode goes back to PAID. `HALF_YEARLY` is a billing period of a plan, a price version and an
+invoice (six calendar months in the tutor's country zone).
 
 ## The listing subscription (M27 part B)
 
@@ -181,4 +236,5 @@ profile, qualifications, requests and documents and discards the identity files;
 The M26 tables (`tutor_locations`, `tutor_availability`, the curriculum link of `tutor_subjects`) hang off the profile with `on delete cascade`, and the
 export lists them. `TutorRetention` (`tutors.retention`, category `TUTOR_REJECTED_REQUESTS`, DELETE, platform default 365 days, a placeholder) removes REJECTED requests and
 their files after the period, skips tutors under a legal hold and does nothing while `governance.retention.enabled` is off. A new table with personal
-data of a tutor must be added to both (`TutorGovernanceTest`).
+data of a tutor must be added to both (`TutorGovernanceTest`). Since M44 the export also lists the services, their prices, the days off and the tutor's (or any
+person's) saved tutors; erasure removes a person's saves even without a profile, and the tutor's services cascade with the profile (`TutorServicesGovernanceTest`).

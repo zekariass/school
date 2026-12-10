@@ -153,6 +153,14 @@ on conflict (code) do update
   set module = excluded.module,
       description = excluded.description;
 
+-- m44 tutor marketplace: own statement so that other lanes' additions merge cleanly.
+insert into permissions (code, module, description) values
+  ('platform.tutoring.finance', 'tutoring', 'Money of the tutor marketplace: change the commission, the payout amounts and the classroom cost rates (a setting change needs it at platform scope, whatever endpoint carries it); later refunds, payouts and finance reports'),
+  ('platform.tutoring.manage', 'tutoring', 'Operate the tutor marketplace: bookings, classes, cancellations and reschedules with a reason, listing subscription extension and suspension')
+on conflict (code) do update
+  set module = excluded.module,
+      description = excluded.description;
+
 insert into roles (code, name_i18n, scope_level, is_system, description) values
   ('PLATFORM_ADMIN',     '{"en": "Platform administrator", "am": "የመድረክ አስተዳዳሪ"}',            'PLATFORM',     true, 'Operates the whole platform'),
   ('COUNTRY_ADMIN',      '{"en": "Country administrator", "am": "የአገር አስተዳዳሪ"}',               'COUNTRY',      true, 'Operates organizations and schools of one country'),
@@ -434,6 +442,11 @@ insert into declared_role_permissions (role_code, permission_code) values
 -- t0 tutor requirements (D51): platform administrators only; moderators review tutors but do not set the rules.
 insert into declared_role_permissions (role_code, permission_code) values
   ('PLATFORM_ADMIN', 'platform.tutor_requirements.manage');
+
+-- m44 tutor marketplace: platform administrators only (money and operations of the marketplace)
+insert into declared_role_permissions (role_code, permission_code) values
+  ('PLATFORM_ADMIN', 'platform.tutoring.finance'),
+  ('PLATFORM_ADMIN', 'platform.tutoring.manage');
 
 -- t2 lesson planning (M39): every administrator who may grant SCHOOL_ADMIN (the same no-escalation rule as above)
 insert into declared_role_permissions (role_code, permission_code) values

@@ -47,17 +47,17 @@ public class TutorRequirementService {
 		this.audit = audit;
 	}
 
-	private record Row(UUID id, String code, String name, boolean mandatory, boolean requiresDocument, int sortOrder) {
+	private record Row(UUID id, String code, String name, boolean mandatory, boolean requiresDocument, int sortOrder, boolean forMinors) {
 
 		RequirementPolicyView view() {
-			return new RequirementPolicyView(this.code, this.name, this.mandatory, this.requiresDocument, this.sortOrder);
+			return new RequirementPolicyView(this.code, this.name, this.mandatory, this.requiresDocument, this.sortOrder, this.forMinors);
 		}
 
 	}
 
 	private static Row row(ResultSet rs, int n) throws SQLException {
 		return new Row(Rows.uuid(rs, "id"), rs.getString("code"), rs.getString("name"), rs.getBoolean("is_mandatory"),
-				rs.getBoolean("requires_document"), rs.getInt("sort_order"));
+				rs.getBoolean("requires_document"), rs.getInt("sort_order"), rs.getBoolean("required_for_minors"));
 	}
 
 	/** The requirements of a country in the order tutors see them; empty for a country without any. */
@@ -80,11 +80,17 @@ public class TutorRequirementService {
 				&& all.stream().noneMatch((x) -> !x.id().equals(before.id()) && x.mandatory() && x.requiresDocument())) {
 			throw ApiException.conflict("tutor.requirement_last_mandatory");
 		}
-		Row after = new Row(before.id(), before.code(), before.name(), mandatory, before.requiresDocument(), sortOrder);
+		boolean forMinors = (r.requiredForMinors() != null) ? r.requiredForMinors() : before.forMinors();
+		if (forMinors && !before.requiresDocument()) {
+			// without a document nothing can be accepted, so the requirement could never be met
+			throw ApiException.badRequest("tutor.requirement_needs_document");
+		}
+		Row after = new Row(before.id(), before.code(), before.name(), mandatory, before.requiresDocument(), sortOrder, forMinors);
 		if (!after.equals(before)) {
-			this.jdbc.sql("update verification_requirements set is_mandatory = :mandatory, sort_order = :sort where id = :id")
+			this.jdbc.sql("update verification_requirements set is_mandatory = :mandatory, sort_order = :sort, required_for_minors = :minors where id = :id")
 				.param("mandatory", mandatory)
 				.param("sort", sortOrder)
+				.param("minors", forMinors)
 				.param("id", before.id())
 				.update();
 			this.audit.record(AuditEntry.of("tutor.requirement.update", AuditOutcome.SUCCESS)
@@ -94,7 +100,9 @@ public class TutorRequirementService {
 				.metadata("mandatory", mandatory)
 				.metadata("previousMandatory", before.mandatory())
 				.metadata("sortOrder", sortOrder)
-				.metadata("previousSortOrder", before.sortOrder()));
+				.metadata("previousSortOrder", before.sortOrder())
+				.metadata("requiredForMinors", forMinors)
+				.metadata("previousRequiredForMinors", before.forMinors()));
 		}
 		return after.view();
 	}
@@ -103,7 +111,8 @@ public class TutorRequirementService {
 		// the language of the request (the app's), like every other text of the server
 		String language = LocaleContextHolder.getLocale().getLanguage().toLowerCase(Locale.ROOT);
 		return this.jdbc.sql("""
-				select id, code, coalesce(name_i18n ->> :lang, name_i18n ->> 'en', code) as name, is_mandatory, requires_document, sort_order
+				select id, code, coalesce(name_i18n ->> :lang, name_i18n ->> 'en', code) as name, is_mandatory, requires_document, sort_order,
+				       required_for_minors
 				  from verification_requirements where country_code = :country order by sort_order, code""" + lock)
 			.param("lang", language)
 			.param("country", countryCode)

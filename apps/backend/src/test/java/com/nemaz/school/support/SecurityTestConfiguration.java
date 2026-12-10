@@ -84,6 +84,13 @@ public class SecurityTestConfiguration {
 		return new ControllableTutorListingStatus(context);
 	}
 
+	// t4 tutor services (M44)
+	/** The tutor's busy times: none unless a test adds one (the booking milestone's lessons will report through the same port). */
+	@Bean
+	ControllableBusyTimes controllableBusyTimes() {
+		return new ControllableBusyTimes();
+	}
+
 	// t3 payments (M22a)
 	/** A payable type of a later milestone, registered through the payments SPI only (see its Javadoc). */
 	@Bean

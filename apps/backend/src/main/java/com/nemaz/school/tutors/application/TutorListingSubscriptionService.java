@@ -119,7 +119,7 @@ public class TutorListingSubscriptionService {
 		int trialDays = this.settings.trialDays(p.countryCode());
 		Block start = blockFor(p, run, quote.isPresent(), now, false);
 		Block pay = blockFor(p, run, quote.isPresent(), now, true);
-		boolean trialAvailable = trialDays > 0 && run == null && start == null;
+		boolean trialAvailable = trialDays > 0 && run == null && start == null;   // never while the directory is FREE (start is LISTING_FREE then)
 		return new ListingSubscriptionView(state(run, now), this.listingStatus.isContactable(p.userId()), (run != null) ? run.periodStart() : null,
 				(run != null) ? run.periodEnd() : null, (run != null && !run.trial()) ? run.graceEndsAt() : null, (run != null) ? run.trialEndsAt() : null,
 				trialAvailable, trialDays, this.settings.graceDays(p.countryCode()), quote.map(TutorListingSubscriptionService::price).orElse(null),
@@ -146,6 +146,9 @@ public class TutorListingSubscriptionService {
 
 	/** Why this tutor cannot start or pay now; null when they can. */
 	private Block blockFor(Profile p, TutorSubscription run, boolean priced, Instant now, boolean invoice) {
+		if (this.settings.free(p.countryCode())) {
+			return Block.LISTING_FREE;
+		}
 		if (p.verification() == VerificationStatus.SUSPENDED || p.listing() == ListingStatus.SUSPENDED) {
 			return Block.SUSPENDED;
 		}
@@ -180,6 +183,9 @@ public class TutorListingSubscriptionService {
 		Profile p = this.access.requireOwnForUpdate(user.userId());
 		Instant now = this.clock.instant();
 		TutorSubscription run = this.subscriptions.current(p.userId()).orElse(null);
+		if (this.settings.free(p.countryCode())) {
+			throw ApiException.conflict("tutor.listing_free");
+		}
 		int days = this.settings.trialDays(p.countryCode());
 		if (days <= 0) {
 			throw ApiException.conflict("tutor.trial_unavailable");
@@ -206,6 +212,9 @@ public class TutorListingSubscriptionService {
 	public IssuedInvoice issueInvoice(CurrentUser user) {
 		this.limiter.consume(BILLING_RATE, user.userId().toString(), BILLING_PER_HOUR, Duration.ofHours(1), RATE_CODE, RateLimiter.FailureMode.CLOSED);
 		Profile p = this.access.requireOwnForUpdate(user.userId());
+		if (this.settings.free(p.countryCode())) {
+			throw ApiException.conflict("tutor.listing_free");
+		}
 		Instant now = this.clock.instant();
 		Optional<PlatformInvoice> open = this.invoices.open(SUBSCRIBER_TYPE, p.userId());
 		if (open.isPresent()) {
@@ -256,6 +265,7 @@ public class TutorListingSubscriptionService {
 			case LISTING_NOT_APPROVED -> throw ApiException.conflict("tutor.subscription_listing_not_approved");
 			case NO_PRICE -> throw ApiException.unprocessable("tutor.subscription_no_price");
 			case PAID_AHEAD -> throw ApiException.conflict("tutor.subscription_paid_ahead");
+			case LISTING_FREE -> throw ApiException.conflict("tutor.listing_free");
 		}
 	}
 

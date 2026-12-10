@@ -16445,7 +16445,8 @@
         "LISTING_NOT_APPROVED": "Your listing is not approved right now, so you can't pay for a new period yet.",
         "NO_PRICE": "No price is set for your country at the moment, so you can't pay for a new period.",
         "IN_REVIEW": "Your changed listing is with a reviewer, so you can't pay for a new period until it is approved.",
-        "PAID_AHEAD": "You have already paid for the next period."
+        "PAID_AHEAD": "You have already paid for the next period.",
+        "LISTING_FREE": "The directory is free in your country: no trial or invoice is needed."
       },
       "price": {
         "label": "Price of the next period",

@@ -11,7 +11,7 @@ import java.util.UUID;
  * @param planId the plan
  * @param planCode the plan's code ({@code TUTOR_PRO})
  * @param priceId the price version the amount came from (the promotion's when one applies)
- * @param billingPeriod {@code MONTHLY}, {@code TERMLY} or {@code YEARLY}
+ * @param billingPeriod {@code MONTHLY}, {@code TERMLY}, {@code HALF_YEARLY} or {@code YEARLY}
  * @param periodMonths calendar months one period covers
  * @param countryCode the country the price is for
  * @param currencyCode ISO 4217

@@ -620,3 +620,75 @@ on conflict (key) do update
       default_value = excluded.default_value,
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
+
+-- m44 tutor marketplace (docs/Tutor_Marketplace.md §8): every switch ships OFF, every number has a floor and a ceiling, nothing is a constant.
+-- Settable at platform level and, where a country's value can differ (a switch, the commission, the amounts of its currency), at country
+-- level too. A tutoring.commission_*, tutoring.payout_* or classroom.cost.* change needs platform.tutoring.finance (tutors.application.TutoringSettingsGuard).
+-- classroom.provider, classroom.join_opens_minutes, classroom.whiteboard_enabled and classroom.presets.* belong to the classroom module.
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+select d.key, d.module, d.value_schema::jsonb, d.default_value::jsonb, d.scopes, d.description
+from (values
+  ('tutoring.enabled', 'tutoring', '{"type": "boolean"}', 'false', array['PLATFORM', 'COUNTRY'],
+   'The tutor marketplace is open for booking: services are bookable and learners can be added (off by default; tutors may set up services meanwhile)'),
+  ('tutoring.payments_enabled', 'tutoring', '{"type": "boolean"}', 'false', array['PLATFORM', 'COUNTRY'],
+   'Online lessons may be paid with real money (off until counsel and the provider have confirmed collecting money on behalf of tutors)'),
+  ('tutoring.home_enabled', 'tutoring', '{"type": "boolean"}', 'false', array['PLATFORM', 'COUNTRY'],
+   'Home tutorials may be offered and requested'),
+  ('tutoring.group_classes_enabled', 'tutoring', '{"type": "boolean"}', 'false', array['PLATFORM', 'COUNTRY'],
+   'Group classes may be offered and joined'),
+  ('tutoring.reviews_enabled', 'tutoring', '{"type": "boolean"}', 'false', array['PLATFORM', 'COUNTRY'],
+   'Families may review a completed lesson (until then no rating is shown anywhere)'),
+  ('tutoring.commission_enabled', 'tutoring', '{"type": "boolean"}', 'true', array['PLATFORM', 'COUNTRY'],
+   'The platform takes a commission on online lessons; when off, the platform carries the classroom cost and the price floor does not apply'),
+  ('tutoring.commission_bps', 'tutoring', '{"type": "integer", "minimum": 0, "maximum": 5000}', '1500', array['PLATFORM', 'COUNTRY'],
+   'The platform''s commission on an online lesson or group session in basis points (1500 = 15 percent); copied onto each booking when it is paid'),
+  ('tutoring.hold_minutes', 'tutoring', '{"type": "integer", "minimum": 5, "maximum": 60}', '15', array['PLATFORM'],
+   'Minutes a slot is held for a family while they pay'),
+  ('tutoring.cancel_free_hours', 'tutoring', '{"type": "integer", "minimum": 0, "maximum": 168}', '24', array['PLATFORM', 'COUNTRY'],
+   'A family that cancels at least this many hours before a lesson gets a full refund'),
+  ('tutoring.earnings_hold_days', 'tutoring', '{"type": "integer", "minimum": 1, "maximum": 30}', '3', array['PLATFORM'],
+   'Days a completed lesson''s earnings stay pending (the dispute window) before they are available to the tutor'),
+  ('tutoring.payout_min_minor', 'tutoring', '{"type": "integer", "minimum": 0, "maximum": 1000000000000}', '10000', array['PLATFORM', 'COUNTRY'],
+   'The smallest payout a tutor may request, in minor units of the country''s currency'),
+  ('tutoring.payout_second_approval_minor', 'tutoring', '{"type": "integer", "minimum": 0, "maximum": 1000000000000}', '5000000', array['PLATFORM', 'COUNTRY'],
+   'A payout above this amount (minor units of the country''s currency) needs a second finance person'),
+  ('tutoring.durations', 'tutoring',
+   '{"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "integer", "minimum": 5, "maximum": 480}}', '[30, 45, 60, 90]', array['PLATFORM', 'COUNTRY'],
+   'The lesson lengths in minutes a tutor may price'),
+  ('tutoring.home_address_retention_days', 'tutoring', '{"type": "integer", "minimum": 1, "maximum": 365}', '30', array['PLATFORM'],
+   'Days after a home lesson that the family''s address is kept before it is erased'),
+  ('tutor_listing.mode', 'tutors', '{"type": "string", "enum": ["FREE", "PAID"]}', '"PAID"', array['PLATFORM', 'COUNTRY'],
+   'PAID: a tutor needs a live listing subscription to be in the directory; FREE: the directory does not ask for one and no trial or invoice can be started (a country''s value wins)'),
+  ('classroom.cost.video_per_minute_micro_usd', 'classroom', '{"type": "integer", "minimum": 0, "maximum": 1000000}', '2000', array['PLATFORM'],
+   'The provider''s price of one participant-minute of audio and video, in millionths of the cost currency (2000 = 0.002)'),
+  ('classroom.cost.audio_per_minute_micro_usd', 'classroom', '{"type": "integer", "minimum": 0, "maximum": 1000000}', '500', array['PLATFORM'],
+   'The provider''s price of one participant-minute of audio only, in millionths of the cost currency (500 = 0.0005)'),
+  ('classroom.cost.included_minutes_video', 'classroom', '{"type": "integer", "minimum": 0, "maximum": 100000000}', '10000', array['PLATFORM'],
+   'Audio and video participant-minutes the provider includes each month (used in reports only)'),
+  ('classroom.cost.included_minutes_audio', 'classroom', '{"type": "integer", "minimum": 0, "maximum": 100000000}', '10000', array['PLATFORM'],
+   'Audio-only participant-minutes the provider includes each month (used in reports only)'),
+  ('classroom.cost.safety_factor_pct', 'classroom', '{"type": "integer", "minimum": 100, "maximum": 1000}', '150', array['PLATFORM'],
+   'The safety factor of the classroom cost estimate in percent (150 = estimate times 1.5)'),
+  ('classroom.cost.currency', 'classroom', '{"type": "string", "pattern": "^[A-Z]{3}$"}', '"USD"', array['PLATFORM'],
+   'The currency the provider bills in; the rates above are in millionths of it')
+) as d(key, module, value_schema, default_value, scopes, description)
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
+-- The exchange rate of every currency of the platform against the cost currency: units of the currency for one unit of the cost
+-- currency (130.5 = 130.5 birr to one dollar). One definition per currency row, no default and no rate in code: until a platform
+-- administrator sets one, an online price in that currency is refused (fail closed, 422 tutoring.fx_rate_missing).
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+select 'classroom.cost.fx.' || c.code, 'classroom', '{"type": ["number", "null"], "minimum": 0.000001, "maximum": 1000000000}'::jsonb, 'null'::jsonb,
+       array['PLATFORM'], 'Units of ' || c.code || ' for one unit of the cost currency (set by a platform administrator; none until then)'
+from currencies c
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;

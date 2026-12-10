@@ -196,6 +196,19 @@ class TutorDirectoryData {
 
 	// --- weekly pattern ----------------------------------------------------------------------------
 
+	/**
+	 * The zone a tutor's days are counted in: the zone of their first active weekly window, else the default zone of their country (a
+	 * tutor teaches from one place, so the windows share a zone in practice; each window is still read in its own zone).
+	 */
+	java.time.ZoneId zoneOf(UUID tutorId, String countryCode) {
+		String id = this.jdbc.sql("select timezone from tutor_availability where tutor_id = :t and is_active order by day_of_week, start_time, id limit 1")
+			.param("t", tutorId)
+			.query(String.class)
+			.optional()
+			.orElseGet(() -> this.jdbc.sql("select default_timezone from countries where code = :c").param("c", countryCode).query(String.class).single());
+		return java.time.ZoneId.of(id);
+	}
+
 	List<AvailabilityView> availability(UUID tutorId, boolean activeOnly) {
 		return this.jdbc.sql("""
 				select id, day_of_week, start_time, end_time, timezone, is_active from tutor_availability

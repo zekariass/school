@@ -26,6 +26,8 @@ class ListingSettings {
 
 	static final String INVOICE_VALID_DAYS = "tutor_listing.invoice_valid_days";
 
+	static final String MODE = "tutor_listing.mode";
+
 	static final String SEARCH_PER_HOUR = "tutor_directory.search_per_hour";
 
 	static final String SEARCH_PER_DAY = "tutor_directory.search_per_day";
@@ -36,6 +38,11 @@ class ListingSettings {
 
 	ListingSettings(SettingsService settings) {
 		this.settings = settings;
+	}
+
+	/** Whether the directory of the country is FREE (no listing subscription is asked for, none can be started); PAID otherwise. */
+	boolean free(String country) {
+		return "FREE".equals(this.settings.getString(MODE, SettingScope.country(country)).orElse("PAID"));
 	}
 
 	int trialDays(String country) {
