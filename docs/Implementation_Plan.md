@@ -189,8 +189,16 @@ PR numbers refer to `github.com/zekariass/school/pull/<n>`. The order in which t
 | M31d Fee reports | ⬜ To do | — | — |
 | **Phase 4 — Tutor directory** | | | |
 | M25 Tutor onboarding & verification | ✅ Backend and web done (shipped off) | As-built: M25, M25-web | Editable verification requirements (D51, in progress) |
-| M26 Directory profile & search | 🟡 Backend done (shipped off) | As-built: M26 | Web and mobile screens |
-| M27 Inquiries, listing subscription & safety | ⬜ To do | — | Needs M22 and M13 (platform queue) |
+| M26 Directory profile & search | ✅ Backend, web and phone done (shipped off) | As-built: M26 | — |
+| M27 Inquiries, listing subscription & safety | ✅ Done (shipped off) | #232–#234, #236, #237, #239 | Terms and notice texts (counsel), Amharic review |
+| **Phase 4b — Tutor marketplace (D55–D63, `Tutor_Marketplace.md`)** | | | |
+| M44 Services, learners & discovery | 🟡 In progress | — | — |
+| M45 Online classroom core (RealtimeKit) | 🟡 In progress | — | Operator: Cloudflare account, presets, webhook |
+| M46 Individual online lessons | ⬜ To do | — | M44, M45 |
+| M47 Group classes | ⬜ To do | — | M46 |
+| M48 Home tutorials | ⬜ To do | — | M44 |
+| M49 Wallet, payouts, finance console & reports | ⬜ To do | — | M46 |
+| M50 Reviews | ⬜ To do | — | M46 |
 | **Phase 5 — Platform billing & reconciliation** | | | |
 | M29 Reconciliation | ⬜ To do | — | Needs M22 |
 | M31 School subscription billing | ⬜ To do | — | Needs M22 |
