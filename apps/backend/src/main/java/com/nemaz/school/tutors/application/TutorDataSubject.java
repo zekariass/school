@@ -52,7 +52,11 @@ class TutorDataSubject implements PersonalDataHook {
 
 	private final Clock clock;
 
-	TutorDataSubject(JdbcClient jdbc, MediaService media, TutorSubscriptions subscriptions, PlatformInvoices invoices, ListingEvents events, Clock clock) {
+	private final TutorContactService contacts;
+
+	TutorDataSubject(JdbcClient jdbc, MediaService media, TutorSubscriptions subscriptions, PlatformInvoices invoices, ListingEvents events, Clock clock,
+			TutorContactService contacts) {
+		this.contacts = contacts;
 		this.jdbc = jdbc;
 		this.media = media;
 		this.subscriptions = subscriptions;
@@ -257,6 +261,10 @@ class TutorDataSubject implements PersonalDataHook {
 		if (status == null) {
 			// no profile: only loose uploads can be left (a file uploaded and never attached)
 			return ErasureResult.of(discardFiles(id, Set.of()), Set.of());
+		}
+		// M27a: evidence of a moderation case about the tutor (a listing suspended by a case, a case still held or standing) is kept
+		if (this.contacts.evidenceHeld(id)) {
+			return ErasureResult.retained(Set.of(RetainedReason.MODERATION_EVIDENCE));
 		}
 		if ("SUSPENDED".equals(status)) {
 			return ErasureResult.retained(Set.of(RetainedReason.LEGAL_RECORD));

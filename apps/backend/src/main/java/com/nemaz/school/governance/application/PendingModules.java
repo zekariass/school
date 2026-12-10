@@ -31,7 +31,8 @@ public final class PendingModules {
 			Map.entry("feed", "posts, comments, reactions, views, stories and tags (moderation evidence holds, U-27)"),
 			Map.entry("imports", "staged roster rows with children's data (already purged by imports.purge-rows)"),
 			Map.entry("media", "uploads and their uploader; files are erased through their owning module's hook"),
-			Map.entry("messaging", "conversations, messages and their edits, reads, reactions, blocks (moderation evidence holds)"),
+			Map.entry("messaging", "school conversations, messages and their edits, reads, reactions, blocks (moderation evidence holds); "
+					+ "the tutor inquiries of M27a already have the module's hook (TutorInquiryDataSubject)"),
 			Map.entry("moderation", "reports a person filed and warnings; kept for the case's retention period by rule"),
 			Map.entry("payments", "payments and their append-only transactions (payer ids, references, amounts): financial records, "
 					+ "counsel decides their period (M22a)"),

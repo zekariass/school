@@ -84,9 +84,12 @@ public class TutorVerificationService {
 
 	private final ListingEvents listingEvents;
 
+	private final TutorBanMarkers bans;
+
 	TutorVerificationService(JdbcClient jdbc, TutorAccess access, MediaService media, RateLimiter limiter, AuditLog audit, Clock clock,
-			ListingEvents listingEvents) {
+			ListingEvents listingEvents, TutorBanMarkers bans) {
 		this.listingEvents = listingEvents;
+		this.bans = bans;
 		this.jdbc = jdbc;
 		this.access = access;
 		this.media = media;
@@ -255,6 +258,10 @@ public class TutorVerificationService {
 		List<RequirementView> requirements = requirements(p.countryCode(), "en", request.id());
 		if (!missing(requirements).isEmpty()) {
 			throw ApiException.conflict("tutor.documents_missing");
+		}
+		// M27a: a document of a tutor removed by a confirmed moderation case cannot be verified again
+		if (this.bans.documentsBanned(p.userId())) {
+			throw ApiException.forbidden("tutor.not_eligible");
 		}
 		if (requirements.stream().anyMatch((r) -> r.document() != null && r.document().status() == DocumentStatus.REJECTED)) {
 			throw ApiException.conflict("tutor.documents_rejected");

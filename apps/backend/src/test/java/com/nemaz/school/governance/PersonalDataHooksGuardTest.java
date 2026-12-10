@@ -41,6 +41,13 @@ class PersonalDataHooksGuardTest {
 					+ "ended by the tutors hook)",
 			"tenancy", "organizations, schools, campuses, holidays and settings (actor ids only, no personal values)");
 
+	/**
+	 * Modules whose hook covers part of their data while the rest is still pending (reviewed: each says which part). An erasure then
+	 * runs the hook and still ends NOT_SUPPORTED for the module, so an operator finishes the rest by hand.
+	 */
+	static final Map<String, String> PARTLY_HOOKED = Map.of(
+			"messaging", "M27a: the tutor inquiries (TutorInquiryDataSubject); the school conversations wait for M21b");
+
 	/** The pending list as M21a left it: it may only shrink (M21b registers hooks), never grow. */
 	static final Set<String> PENDING_AT_M21A = Set.of("academic", "attendance", "audit", "authorization", "calendar", "communications",
 			"engagement", "feed", "fees", "imports", "media", "messaging", "moderation", "payments", "people", "platformadmin",
@@ -79,6 +86,9 @@ class PersonalDataHooksGuardTest {
 			boolean pending = PendingModules.PENDING.containsKey(module);
 			boolean none = NO_PERSONAL_DATA.containsKey(module);
 			int classifications = (hasHook ? 1 : 0) + (pending ? 1 : 0) + (none ? 1 : 0);
+			if (hasHook && pending && !none && PARTLY_HOOKED.containsKey(module)) {
+				classifications = 1;
+			}
 			if (classifications == 0) {
 				problems.add(module + ": holds personal data? register a PersonalDataHook (or, if it truly holds none, add it to "
 						+ "NO_PERSONAL_DATA with the reason)");

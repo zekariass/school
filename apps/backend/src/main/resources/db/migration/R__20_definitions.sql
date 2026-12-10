@@ -350,6 +350,56 @@ on conflict (key) do update
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
 
+-- t4 tutor inquiries (M27a, docs/Messaging_Rules.md R14): the safety limits of the conversation between a family and a tutor.
+-- Settable at platform scope only (a platform administrator, PUT /platform/settings, audited). The value_schema is the range a
+-- value may take; messaging.application.TutorInquirySettingsGuard also refuses anything weaker than the safety floor of R14
+-- (409 tutor_inquiry.setting_unsafe): more inquiries, people or characters than the floor, links in a first message, a student
+-- sender, a later automatic close, a less sensitive flag.
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+select d.key, d.module, d.value_schema::jsonb, d.default_value::jsonb, array['PLATFORM'], d.description
+from (values
+  ('tutor_inquiry.daily_new_per_user', 'messaging',
+   '{"type": "integer", "minimum": 1, "maximum": 100}', '5',
+   'New tutor inquiries one person may start in any 24 hours (R14; the safety floor allows at most 5)'),
+  ('tutor_inquiry.live_per_tutor_and_user', 'messaging',
+   '{"type": "integer", "minimum": 1, "maximum": 5}', '1',
+   'Open inquiries one person may have with one tutor at a time (R14; the safety floor allows exactly 1)'),
+  ('tutor_inquiry.weekly_new_people_per_tutor', 'messaging',
+   '{"type": "integer", "minimum": 1, "maximum": 500}', '30',
+   'Different people who may start an inquiry with one tutor in any 7 days (R14; the safety floor allows at most 30)'),
+  ('tutor_inquiry.first_message_max_chars', 'messaging',
+   '{"type": "integer", "minimum": 50, "maximum": 2000}', '1000',
+   'The longest first message of an inquiry, in characters (R14; the safety floor allows at most 1,000)'),
+  ('tutor_inquiry.first_message_links_allowed', 'messaging',
+   '{"type": "boolean"}', 'false',
+   'Whether a first message may contain a link (R14: never; the safety floor refuses true)'),
+  ('tutor_inquiry.students_allowed', 'messaging',
+   '{"type": "boolean"}', 'false',
+   'Whether a student account may contact a tutor (R14 and the owner decision of 26 November 2026: never; the safety floor refuses true)'),
+  ('tutor_inquiry.auto_close_days', 'messaging',
+   '{"type": "integer", "minimum": 1, "maximum": 365}', '30',
+   'An inquiry without a message for this many days closes by itself (R14.8; the safety floor allows at most 30)'),
+  ('tutor_inquiry.flag.minor_first_replies_per_week', 'messaging',
+   '{"type": "integer", "minimum": 1, "maximum": 500}', '15',
+   'A tutor who sends first replies to this many parents of children within 7 days is flagged to the platform moderation queue (the safety floor allows at most 20)'),
+  ('tutor_listing.ban_marker_retention_days', 'tutors',
+   '{"type": "integer", "minimum": 365, "maximum": 7300}', '3650',
+   'Days a ban marker of a tutor removed by a moderation case is kept (keyed hashes of the phone and documents; a placeholder until counsel decides)'),
+  ('tutor_inquiry.adult_relationships', 'messaging',
+   '{"type": "array", "minItems": 1, "maxItems": 7, "items": {"type": "string", "enum": ["MOTHER", "FATHER", "GRANDPARENT", "SIBLING", "AUNT_UNCLE", "LEGAL_GUARDIAN", "OTHER"]}}',
+   '["MOTHER", "FATHER", "LEGAL_GUARDIAN"]',
+   'The guardian relationships that confirm an adult for the tutor directory and inquiries (a school verified the link); the safety floor allows only MOTHER, FATHER, LEGAL_GUARDIAN and GRANDPARENT, never a sibling or other relative who may be a minor'),
+  ('tutor_inquiry.flag.contact_notices_per_week', 'messaging',
+   '{"type": "integer", "minimum": 1, "maximum": 100}', '3',
+   'A tutor whose messages to parents of children look like contact details or an off-platform payment request in this many inquiries within 7 days is flagged to the platform moderation queue (the safety floor allows at most 5)')
+) as d(key, module, value_schema, default_value, description)
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
+
 -- m27b tutor listing subscription and directory limits: configuration, never constants. Settable at platform and country level (a
 -- country's value wins). Each has a floor and a ceiling (value_schema) so that a typo cannot switch the product off or give it away.
 insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)

@@ -71,3 +71,56 @@ join (values
 ) as v (policy_type, label, lang, content) on v.policy_type = d.policy_type
 where d.country_code = 'ET' and d.school_id is null
 on conflict on constraint ux_policy_versions_label do nothing;
+
+-- M27a · tutor inquiries (docs/Messaging_Rules.md R14, Spec_Review D32, D36). Two documents per country:
+--   TUTOR_TERMS          accepted by a tutor before the listing can be submitted (and again after a version that requires it);
+--   TUTOR_FAMILY_NOTICE  shown to the adult before the first inquiry, and at the top of every tutor conversation (both sides).
+-- !!! DRAFT PLACEHOLDER: REQUIRES LEGAL REVIEW BEFORE ANY TUTOR OR FAMILY SEES IT !!! The Amharic needs native-speaker review.
+-- A country without these documents cannot list tutors or open inquiries (the code refuses; it never borrows another country's
+-- text). Replace a text with a new version label, never by editing a published one.
+
+insert into policy_documents (policy_type, country_code, title) values
+  ('TUTOR_TERMS',         'ET', 'Terms for tutors'),
+  ('TUTOR_FAMILY_NOTICE', 'ET', 'Before you contact a tutor')
+on conflict (policy_type, country_code) where school_id is null do update
+  set title = excluded.title;
+
+insert into policy_versions (policy_document_id, version_label, language_code, content, effective_from,
+                             requires_reconsent, published_at)
+select d.id, v.label, v.lang, v.content, timestamptz '2026-01-01 00:00:00+00', false, timestamptz '2026-01-01 00:00:00+00'
+from policy_documents d
+join (values
+  ('TUTOR_TERMS', '2026-12-draft', 'en',
+   'DRAFT: requires legal review before any tutor is listed.' || chr(10) || chr(10) ||
+   'The platform lists you so that families can find you and send you a message. It does not run, supervise or guarantee ' ||
+   'lessons, and it takes no part in lesson payments: you agree lessons and payment with the family yourself, outside the ' ||
+   'platform. You never start a conversation: you only reply to families who contact you. For a child, the guardian is ' ||
+   'present at lessons or meets you first. Never ask a child to contact you directly, never move a conversation with a ' ||
+   'child to another service, and keep to the subjects and facts you were verified for. Messages can be reported and are ' ||
+   'reviewed by the platform; a confirmed report suspends your listing at once and closes your conversations.'),
+  ('TUTOR_TERMS', '2026-12-draft', 'am',
+   'ረቂቅ - ማንኛውም አስጠኚ ከመመዝገቡ በፊት የሕግ ግምገማ ያስፈልገዋል።' || chr(10) || chr(10) ||
+   'መድረኩ ቤተሰቦች እንዲያገኙዎት እና መልዕክት እንዲልኩልዎ ይዘረዝርዎታል። ትምህርቶችን አያካሂድም፣ አይቆጣጠርም ወይም ዋስትና አይሰጥም፣ ' ||
+   'በትምህርት ክፍያም አይሳተፍም፤ ትምህርቱንና ክፍያውን ከቤተሰቡ ጋር ከመድረኩ ውጭ ራስዎ ይስማማሉ። ውይይት በፍጹም አይጀምሩም፤ ' ||
+   'ለሚያገኙዎት ቤተሰቦች ብቻ ይመልሳሉ። ለልጅ፣ አሳዳጊው በትምህርቱ ላይ ይገኛል ወይም መጀመሪያ ያገኝዎታል። ልጅን በቀጥታ ' ||
+   'እንዲያገኝዎ በፍጹም አይጠይቁ፣ ከልጅ ጋር ያለን ውይይት ወደ ሌላ አገልግሎት አያዛውሩ። መልዕክቶች ሪፖርት ሊደረጉና በመድረኩ ሊገመገሙ ይችላሉ፤ ' ||
+   'የተረጋገጠ ሪፖርት ዝርዝርዎን ወዲያውኑ ያግዳል፣ ውይይቶችዎንም ይዘጋል።'),
+  ('TUTOR_FAMILY_NOTICE', '2026-12-draft', 'en',
+   'DRAFT: requires legal review before any family sees it.' || chr(10) || chr(10) ||
+   'Tutors are independent. The platform checks a tutor''s identity and listing, but it does not run, supervise or guarantee ' ||
+   'lessons and it takes no part in lesson payments: you agree lessons and payment with the tutor yourself, outside the ' ||
+   'platform. For a child, be present at lessons or meet the tutor first, and meet in a public place or at home with an ' ||
+   'adult present. The tutor sees only that you are a parent or a learner, the age band and the subject: never your name, ' ||
+   'your child''s name, school or class unless you write them. Be careful before sharing a phone number or moving to another ' ||
+   'service, never pay in advance to someone you have not met, and report anything that worries you.'),
+  ('TUTOR_FAMILY_NOTICE', '2026-12-draft', 'am',
+   'ረቂቅ - ማንኛውም ቤተሰብ ከማየቱ በፊት የሕግ ግምገማ ያስፈልገዋል።' || chr(10) || chr(10) ||
+   'አስጠኚዎች ራሳቸውን የቻሉ ናቸው። መድረኩ የአስጠኚውን ማንነትና ዝርዝር ይፈትሻል፣ ነገር ግን ትምህርቶችን አያካሂድም፣ አይቆጣጠርም ' ||
+   'ወይም ዋስትና አይሰጥም፣ በትምህርት ክፍያም አይሳተፍም፤ ትምህርቱንና ክፍያውን ከአስጠኚው ጋር ከመድረኩ ውጭ ራስዎ ይስማማሉ። ' ||
+   'ለልጅ፣ በትምህርቱ ላይ ይገኙ ወይም መጀመሪያ አስጠኚውን ያግኙ፤ በሕዝብ ቦታ ወይም አዋቂ ባለበት ቤት ይገናኙ። አስጠኚው የሚያየው ' ||
+   'ወላጅ ወይም ተማሪ መሆንዎን፣ የዕድሜ ክልሉንና ትምህርቱን ብቻ ነው፤ ካልጻፉት በቀር ስምዎን፣ የልጅዎን ስም፣ ትምህርት ቤት ወይም ክፍል ' ||
+   'አያይም። ስልክ ቁጥር ከማጋራትዎ ወይም ወደ ሌላ አገልግሎት ከመሄድዎ በፊት ይጠንቀቁ፣ ላላገኙት ሰው አስቀድመው አይክፈሉ፣ ' ||
+   'የሚያሳስብዎትን ማንኛውንም ነገር ሪፖርት ያድርጉ።')
+) as v (policy_type, label, lang, content) on v.policy_type = d.policy_type
+where d.country_code = 'ET' and d.school_id is null
+on conflict on constraint ux_policy_versions_label do nothing;

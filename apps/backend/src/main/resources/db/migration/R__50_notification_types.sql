@@ -75,6 +75,10 @@ insert into notification_types (code, category, default_channels, can_be_urgent,
   -- t4 tutors (M25): to the tutor; generic texts, never what was decided, a reason, a document or a reviewer
   ('TUTOR_VERIFICATION_UPDATED','ACCOUNT',  '{IN_APP,PUSH}', false, true,  'The status of the tutor''s verification changed (to the tutor; generic text: never the reason, a document or a reviewer)', false, false),
   ('TUTOR_LISTING_REVIEWED',   'ACCOUNT',   '{IN_APP,PUSH}', false, true,  'The tutor''s listing text and photo were reviewed (to the tutor; generic text: never the outcome or a reason)', false, false),
+  -- t4 tutor inquiries (M27a, R14): generic texts only, never the message, a name, the subject, the age band or a reason
+  ('TUTOR_INQUIRY_RECEIVED',   'MESSAGING', '{IN_APP,PUSH}', false, true,  'Someone sent the tutor a new inquiry (to the tutor; generic text: never the message, a name or the subject)', true, false),
+  ('TUTOR_INQUIRY_REPLY',      'MESSAGING', '{IN_APP,PUSH}', false, true,  'A new message in a tutor inquiry (to the other side; generic text: never the message or a name)', true, false),
+  ('TUTOR_INQUIRY_CLOSED',     'MESSAGING', '{IN_APP,PUSH}', false, true,  'A tutor inquiry was closed (to the side that did not close it; generic text: never who, why or a name)', true, false),
   -- m27b tutor listing subscription: to the tutor; generic texts, never an amount, a plan or a price
   ('TUTOR_LISTING_ENDING',     'ACCOUNT',   '{IN_APP,PUSH}', false, true,  'The tutor''s listing (trial or paid period) ends soon (to the tutor; generic text: never an amount or a price)', false, false),
   ('TUTOR_LISTING_GRACE',      'ACCOUNT',   '{IN_APP,PUSH}', false, true,  'The tutor''s paid period ended without a payment; the listing still shows for a few days (to the tutor; generic text)', false, false),
