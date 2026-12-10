@@ -11,6 +11,7 @@ import { PushPromptCard } from '@/components/push-prompt-card';
 import { TabHeader } from '@/components/tab-header';
 import { TutorDirectoryEntry } from '@/components/tutor-directory/entry';
 import { TutorInquiriesEntry } from '@/components/tutor-inquiries/entry';
+import { TutorServicesEntry } from '@/components/tutor-services/entry';
 import { Button, EmptyState, Screen, Text } from '@/components/ui';
 import { useRefreshFees } from '@/lib/fees/queries';
 import { useMyChildren, useMyConsents } from '@/lib/family/queries';
@@ -90,6 +91,7 @@ function MyChildren() {
 
       <TutorDirectoryEntry />
       <TutorInquiriesEntry />
+      <TutorServicesEntry />
 
       <Button variant={empty ? 'primary' : 'ghost'} label={t('family.connect.open')} onPress={() => router.push('/parent-code')} />
     </Screen>

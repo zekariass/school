@@ -1,55 +1,67 @@
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { languageLabel } from '@school/i18n';
 
-import { useFormatCivilDate } from '@/lib/calendar/use-format-instant';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
-import { MODE_LABEL } from '@/lib/tutor-directory/labels';
-import { localName } from '@/lib/tutor-directory/model';
+import { dayShort, localName } from '@/lib/tutor-directory/model';
+import { availableDaysSummary, cardSubjects } from '@/lib/tutoring/lessons';
 import type { DirectoryCard } from '@/lib/tutor-directory/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
-import { Card, Text } from '../ui';
+import { MessageTutorButton } from '../tutoring/message-tutor-button';
+import { CardKinds } from '../tutoring/service-kind';
+import { SaveButton } from '../tutoring/save-button';
+import { Button, Card, Text } from '../ui';
 
-import { TutorPhoto, VerifiedMark, useRateText } from './parts';
+import { TutorPhoto, VerifiedMark, useStartingPriceText } from './parts';
 
-/** One search result, with only what the API's card holds. The route it opens holds the tutor id only. */
+/**
+ * One search result, with only what the API's card holds: photo, name, the VERIFIED mark only when the API says so, subjects, the
+ * kinds of lesson with their icons, the starting price with its length and the years of experience. No rating. The heart saves the
+ * tutor; "Choose tutor" opens the profile (the route holds the tutor id only); "Message tutor" opens the first-message form.
+ */
 export function TutorCard({ card }: { card: DirectoryCard }) {
   const t = useTranslations();
   const { locale } = usePreferences();
   const { spacing } = useAppTheme();
-  const formatDate = useFormatCivilDate();
-  const rate = useRateText()(card.rate);
-  const places = [
-    card.teachesInPerson ? t(MODE_LABEL.IN_PERSON) : null,
-    card.teachesOnline ? t(MODE_LABEL.ONLINE) : null,
-    ...(card.areas ?? []).map((area) => localName(area.name, locale)),
-  ].filter(Boolean);
+  const price = useStartingPriceText()(card);
+  const subjects = cardSubjects(card, locale);
+  const days = availableDaysSummary(card.availableDays);
+  const areas = (card.areas ?? []).map((area) => localName(area.name, locale)).filter(Boolean);
   const tutorId = card.tutorId;
+  const name = card.displayName ?? '';
+  const open = () => tutorId && router.push({ pathname: '/tutor-directory/[tutorId]', params: { tutorId } });
 
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={card.displayName} disabled={!tutorId} onPress={() => tutorId && router.push({ pathname: '/tutor-directory/[tutorId]', params: { tutorId } })}>
-      <Card>
-        <View style={{ flexDirection: 'row', gap: spacing[3] }}>
-          <TutorPhoto mediaId={card.photoMediaId} name={card.displayName ?? ''} />
-          <View style={{ flex: 1, gap: spacing[1] }}>
-            <Text variant="heading">{card.displayName}</Text>
-            {card.verified ? <VerifiedMark /> : null}
+    <Card>
+      <View style={{ flexDirection: 'row', gap: spacing[3] }}>
+        <TutorPhoto mediaId={card.photoMediaId} name={name} />
+        <View style={{ flex: 1, gap: spacing[1] }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing[2] }}>
+            <Text variant="heading" style={{ flex: 1 }}>
+              {name}
+            </Text>
+            <SaveButton tutorId={tutorId} name={name} saved={card.saved} />
           </View>
+          {card.verified ? <VerifiedMark /> : null}
+          {subjects.map((subject) => (
+            <Text key={subject.name} variant="label">
+              {[subject.name, subject.from ? (subject.to ? t('tutorDirectory.profile.levelRange', { from: subject.from, to: subject.to }) : subject.from) : null].filter(Boolean).join(' · ')}
+            </Text>
+          ))}
         </View>
-        {card.headline ? <Text>{card.headline}</Text> : null}
-        {(card.subjects ?? []).length > 0 ? <Text variant="label">{(card.subjects ?? []).join(' · ')}</Text> : null}
-        {places.length > 0 ? <Text variant="caption">{places.join(' · ')}</Text> : null}
-        {(card.languages ?? []).length > 0 ? <Text variant="caption">{(card.languages ?? []).map((code) => languageLabel(code, locale)).join(' · ')}</Text> : null}
-        <Text>{[rate, card.yearsExperience !== undefined ? t('tutorDirectory.years', { years: card.yearsExperience }) : null].filter(Boolean).join(' · ')}</Text>
-        <Text variant="caption">
-          {[t(card.acceptingLearners ? 'tutorDirectory.accepting.yes' : 'tutorDirectory.accepting.no'), card.activeWeek ? t('tutorDirectory.activeWeek', { date: formatDate(card.activeWeek) }) : null]
-            .filter(Boolean)
-            .join(' · ')}
-        </Text>
-      </Card>
-    </Pressable>
+      </View>
+      {card.headline ? <Text numberOfLines={3}>{card.headline}</Text> : null}
+      <CardKinds services={card.services} />
+      {days.days.length > 0 ? <Text variant="caption">{days.all ? t('mobile.tutoring.card.everyDay') : t('mobile.tutoring.card.availableOn', { days: days.days.map((day) => dayShort(day, locale)).join(', ') })}</Text> : null}
+      {areas.length > 0 ? <Text variant="caption">{areas.join(' · ')}</Text> : null}
+      {(card.languages ?? []).length > 0 ? <Text variant="caption">{(card.languages ?? []).map((code) => languageLabel(code, locale)).join(' · ')}</Text> : null}
+      <Text variant="label">{[price, card.yearsExperience !== undefined ? t('tutorDirectory.years', { years: card.yearsExperience }) : null].filter(Boolean).join(' · ')}</Text>
+      <Text variant="caption">{t(card.acceptingLearners ? 'tutorDirectory.accepting.yes' : 'tutorDirectory.accepting.no')}</Text>
+      <Button label={t('mobile.tutoring.choose')} accessibilityLabel={t('mobile.tutoring.chooseNamed', { name })} disabled={!tutorId} onPress={open} />
+      <MessageTutorButton tutorId={tutorId} accepting={card.acceptingLearners} />
+    </Card>
   );
 }
