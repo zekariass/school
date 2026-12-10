@@ -257,8 +257,46 @@ class AppendOnlyTablesTest {
 		// sms production delivery: the SMS ledger retention (the ledger is refused/inserted/purged in smsDeliveryAttemptsRefuseEditsAndOnlyTheRetentionJobDeletes)
 		// t1 report cards (M41): the report cards retention, which is also the erasure of a data-subject request (issued documents are
 		// refused/inserted/purged in reportcards.ReportCardApiTest and ReportCardGovernanceTest)
-		assertThat(users).containsExactly("GradingRetention.java", "LessonPlanRetention.java", "ModerationRetention.java",
-				"PortfolioRetention.java", "ReportCardsRetention.java", "SafeguardingRetention.java", "SmsRetention.java");
+		// M45 online classroom: the classroom retention (presence is refused/inserted/purged in classroomPresenceRefusesEditsAndOnlyTheRetentionHatchDeletes)
+		assertThat(users).containsExactly("ClassroomRetention.java", "GradingRetention.java", "LessonPlanRetention.java",
+				"ModerationRetention.java", "PortfolioRetention.java", "ReportCardsRetention.java", "SafeguardingRetention.java",
+				"SmsRetention.java");
+	}
+
+	/** M45 online classroom: presence (verified provider notices and report rows) is never edited; only the retention hatch deletes. */
+	@Test
+	void classroomPresenceRefusesEditsAndOnlyTheRetentionHatchDeletes() {
+		UUID room = Ids.newId();
+		UUID seat = Ids.newId();
+		this.jdbc.update("""
+				insert into classroom_rooms (id, owner_type, owner_id, provider, provider_meeting_id, media_format)
+				values (?, 'TEST_ONLY', ?, 'SIMULATED', ?, 'VIDEO')""", room, UUID.randomUUID(), "ledger-" + room);
+		this.jdbc.update("insert into classroom_seats (id, room_id, role, seat_ref) values (?, ?, 'HOST', ?)", seat, room,
+				"ledgerSeatRef" + room.toString().replace("-", ""));
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into classroom_presence (id, seat_id, peer_id, joined_at, left_at, source)
+				values (?, ?, 'peer-ledger', now() - interval '10 minutes', now(), 'WEBHOOK')""", id, seat);
+		try {
+			assertRefused("classroom_presence", "update classroom_presence set left_at = now() where id = ?", id);
+			assertRefused("classroom_presence", "delete from classroom_presence where id = ?", id);
+			assertTruncateRefused("classroom_presence");
+			// the same leave notice is recorded once
+			assertThatThrownBy(() -> this.jdbc.update("""
+					insert into classroom_presence (id, seat_id, peer_id, joined_at, left_at, source)
+					values (?, ?, 'peer-ledger', now() - interval '9 minutes', now(), 'WEBHOOK')""", Ids.newId(), seat))
+				.hasMessageContaining("ux_classroom_presence_leave");
+			// the hatch deletes, never updates
+			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
+				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
+				this.jdbc.update("update classroom_presence set left_at = null where id = ?", id);
+			})).hasMessageContaining("classroom_presence is append-only");
+		}
+		finally {
+			assertThat(purge("delete from classroom_presence where id = ?", id)).isEqualTo(1);
+			this.jdbc.update("delete from classroom_seats where id = ?", seat);
+			this.jdbc.update("delete from classroom_rooms where id = ?", room);
+		}
 	}
 
 	/**

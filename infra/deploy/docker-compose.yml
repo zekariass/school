@@ -128,6 +128,16 @@ services:
       SCHOOL_PAYMENTS_ARIFPAY_NOTIFY_URL:
       SCHOOL_PAYMENTS_ARIFPAY_CURRENCIES:
       SCHOOL_PAYMENTS_ARIFPAY_SANDBOX:
+      # M45 online classroom: the RealtimeKit adapter, passed through ONLY when set in .env (off by default). The API token is
+      # referred to by name (SCHOOL_CLASSROOM_REALTIMEKIT_API_TOKEN_REF); add another SCHOOL_CLASSROOM_SECRET_* here if you name one.
+      SCHOOL_CLASSROOM_REALTIMEKIT_ENABLED:
+      SCHOOL_CLASSROOM_REALTIMEKIT_ACCOUNT_ID:
+      SCHOOL_CLASSROOM_REALTIMEKIT_APP_ID:
+      SCHOOL_CLASSROOM_REALTIMEKIT_API_TOKEN_REF:
+      SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN:
+      SCHOOL_CLASSROOM_REALTIMEKIT_WEBHOOK_PUBLIC_KEY:
+      SCHOOL_CLASSROOM_ROOM_RETENTION:
+      SCHOOL_CLASSROOM_DISPLAY_NAME_RETENTION:
       # Behind the proxy (and Cloudflare): rate limits and audit use the real client address.
       SERVER_FORWARD_HEADERS_STRATEGY: native
       # Shared with the web service (the same value there): lets the web server name the real client address of a browser, so web

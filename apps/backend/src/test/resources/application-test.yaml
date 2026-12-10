@@ -49,6 +49,11 @@ school:
       # Test-only: the in-memory simulated payment provider (payments.infrastructure.SimulatedPaymentProvider) and its webhook key.
       enabled: true
       webhook-secret: test-simulated-payments-webhook-key-not-a-secret
+  classroom:
+    simulated:
+      # Test-only: the in-memory simulated video provider (classroom.infrastructure.SimulatedVideoRoomProvider). The webhook key is a
+      # key pair generated per test run (support.ClassroomTestConfiguration), never a committed key.
+      enabled: true
   sms:
     provider: console
     # the adapter tests call a mock HTTP server on this machine

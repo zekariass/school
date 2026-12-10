@@ -4114,6 +4114,92 @@ alter table announcement_recipients add column sms_first_attempt_at timestamptz;
 - **Written** only by `sms.application.DeliveryLedger` (one SEND row per provider call, or per message that never reached a provider, sampled for refusals; one RECEIPT row per final delivery report, applied once). **Retention:** the nightly job `sms.retention` deletes rows older than `school.sms.ledger-retention` (180 days) inside its own transaction with the transaction-local escape hatch; acknowledged alerts after 90 days.
 - **Read** by the platform console (`platform.sms.read`: counts per provider, country and status, never a row) and the health overview (counts and open alerts). The budgets count provider calls from this table as a second line next to the Redis counters.
 - **Authorization:** `platform.sms.read` and `platform.sms.manage`, PLATFORM scope, platform administrators only; any change to an `sms.*` setting needs `platform.sms.manage` whichever endpoint it goes through.
+
+### 4.40 Online classroom (tutor marketplace, M45, D56, D57, D62)
+
+Module `classroom` (migration `V56_01__classroom.sql`, provisional number). Live lessons through a video provider (Cloudflare RealtimeKit
+deployed, a simulated provider in local and test). Rooms and seats are created by the backend only, lazily at the first join; an owner
+module (M46 individual lessons, M47 group sessions) names the room by (`owner_type`, `owner_id`) and decides who may join through its
+`ClassroomOwnerPolicy`. **No token is ever stored**: a token is returned once to the owner's caller. Settings: `classroom.*` (platform
+scope; the cost rates `classroom.cost.*` are defined with M44's settings).
+
+```sql
+create table classroom_rooms (                     -- one per owner object (a lesson, a group session)
+  id uuid primary key,
+  owner_type text not null check (owner_type ~ '^[A-Z][A-Z0-9_]{1,39}$'),
+  owner_id uuid not null,                          -- the owner's row (no foreign key: owners live in other modules)
+  provider text not null check (provider ~ '^[A-Z][A-Z0-9_]{1,39}$'),        -- REALTIMEKIT | SIMULATED; kept for the room's life
+  provider_meeting_id text check (provider_meeting_id is null or provider_meeting_id ~ '^[A-Za-z0-9_-]{1,100}$'),
+  media_format text not null check (media_format in ('VIDEO', 'AUDIO')),
+  status text not null default 'OPEN' check (status in ('OPEN', 'ENDED', 'CLOSED', 'REVOKED')),
+  session_ids text[] not null default '{}' check (cardinality(session_ids) <= 50),   -- the provider's sessions, for its report
+  created_at timestamptz not null default now(), started_at timestamptz, ended_at timestamptz, closed_at timestamptz,
+  provider_closed_at timestamptz,                  -- the provider confirmed the end of a CLOSED or REVOKED room (retried while null)
+  reconciled_at timestamptz,
+  unique (owner_type, owner_id),
+  check ((status in ('CLOSED', 'REVOKED')) = (closed_at is not null))
+);
+-- indexes: unique (provider, provider_meeting_id); (created_at); (closed_at) where CLOSED/REVOKED and provider_closed_at is null
+
+create table classroom_seats (                     -- one per (room, person, role); NEVER a token
+  id uuid primary key,
+  room_id uuid not null references classroom_rooms (id),
+  role text not null check (role in ('HOST', 'LEARNER', 'OBSERVER')),
+  subject_user_id uuid references users on delete set null,      -- the tutor or the booking adult (never a child); null after erasure
+  seat_ref text not null unique check (seat_ref ~ '^[A-Za-z0-9_-]{16,64}$'),   -- random; the provider's custom_participant_id
+  display_name text check (display_name is null or char_length(display_name) between 1 and 40),  -- first name; cleared after 30 days
+  provider_participant_id text, provider_participant_ids text[] not null default '{}' check (cardinality(provider_participant_ids) <= 50),
+  token_expires_at timestamptz, joins integer not null default 0, last_joined_at timestamptz,
+  created_at timestamptz not null default now(), revoked_at timestamptz
+);
+-- indexes: unique (room_id, subject_user_id, role) where subject_user_id is not null; (room_id); (subject_user_id)
+
+create table classroom_presence (                  -- APPEND-ONLY (trigger refuses UPDATE, DELETE and TRUNCATE; retention hatch)
+  id uuid primary key,
+  seat_id uuid not null references classroom_seats (id),
+  peer_id text,                                    -- the provider's peer of one connection (null for a REPORT row)
+  joined_at timestamptz not null, left_at timestamptz,          -- a join notice has no left_at; a leave notice holds the interval
+  source text not null check (source in ('WEBHOOK', 'REPORT')),
+  recorded_at timestamptz not null default now(),
+  check (left_at is null or left_at >= joined_at), check (source = 'WEBHOOK' or left_at is not null),
+  check (source = 'REPORT' or peer_id is not null)
+);
+-- unique (seat_id, peer_id) where WEBHOOK and left_at is null; unique (seat_id, peer_id) where WEBHOOK and left_at is not null;
+-- unique (seat_id, joined_at) where REPORT
+
+create table classroom_usage (                     -- per seat, recomputed from presence; reports only, never a charge
+  seat_id uuid primary key references classroom_seats (id),
+  room_id uuid not null references classroom_rooms (id),
+  audio_seconds bigint not null default 0, video_seconds bigint not null default 0,
+  estimated_cost_micro_usd bigint not null default 0,
+  reconciled boolean not null default false, computed_at timestamptz not null, reconciled_at timestamptz,
+  check (reconciled = (reconciled_at is not null))
+);
+
+create table classroom_webhook_events (            -- once per provider event id; the normalized type only, NEVER the body
+  id uuid primary key,
+  provider text not null, event_id text not null check (event_id ~ '^[A-Za-z0-9_-]{1,100}$'),
+  event_type text not null check (event_type in ('MEETING_STARTED', 'MEETING_ENDED', 'PARTICIPANT_JOINED', 'PARTICIPANT_LEFT', 'OTHER')),
+  room_id uuid references classroom_rooms (id) on delete set null,
+  status text not null check (status in ('PROCESSED', 'IGNORED')),
+  outcome text check (outcome is null or outcome ~ '^[a-z_]{1,40}$'),     -- e.g. unknown_meeting, unknown_seat
+  received_at timestamptz not null,
+  unique (provider, event_id)
+);
+```
+
+- **Seconds** of a seat are the length of the union of its intervals (a leave notice's interval, else the join notice's, open intervals
+  closed where the room's session ended; plus REPORT rows), so nothing is counted twice. **Estimated cost** = the provider's rate per
+  participant-minute of the seat's format (an OBSERVER at the video rate) × seconds / 60, rounded half up, in micro-USD.
+- **Written** by `classroom.application.ClassroomService` (rooms, seats), `ClassroomEventIntake` (presence, webhook events, room state
+  and usage, in one transaction per verified notice) and `ClassroomReconciliation` (REPORT rows where no verified leave notice covers the
+  reported time, usage marked reconciled; nightly `classroom.usage-reconcile`, rooms of the last 48 hours).
+- **Retention** (`classroom.retention`, nightly): first names cleared 30 days after the room ended; webhook events after 30 days; rooms
+  with their seats, presence and usage after 400 days (presence through the transaction-local escape hatch). The data-subject hook
+  unlinks a person's seats (user id and name to null, seat revoked); presence and usage stay with seats that name nobody.
+- **Authorization:** no endpoint reads these tables yet; the only endpoint is the provider's signed webhook. Owner modules expose joins
+  and attendance under their own rules (M46, M47).
+
 ---
 
 ## 5. Authorization paths (server-side, §82, §99–§103)

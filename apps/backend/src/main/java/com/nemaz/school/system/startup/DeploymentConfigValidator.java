@@ -140,6 +140,8 @@ public final class DeploymentConfigValidator {
 				redis();
 				// t3 payments (M22a)
 				payments();
+				// M45 online classroom
+				classroom();
 			}
 			case STAGING, PRODUCTION -> {
 				profiles();
@@ -165,6 +167,9 @@ public final class DeploymentConfigValidator {
 				payments();
 				// t3 payments (M22b)
 				paymentProviders();
+				// M45 online classroom
+				classroom();
+				classroomRealtimeKit();
 			}
 		}
 	}
@@ -776,6 +781,86 @@ public final class DeploymentConfigValidator {
 			if (production() && bool("school.payments.providers.arifpay.sandbox")) {
 				problem("SCHOOL_PAYMENTS_ARIFPAY_SANDBOX", "must be false in production");
 			}
+		}
+	}
+
+	// M45 online classroom
+	/**
+	 * The classroom (M45). The simulated video provider hands out tokens of rooms that do not exist and is for local development and
+	 * tests only: refused in every other profile, a bare {@code docker run} included, whatever {@code tutoring.enabled} says (a
+	 * database setting could switch the marketplace on at run time). Plain-http provider URLs are local and test only.
+	 */
+	private void classroom() {
+		String simulated = text("school.classroom.simulated.enabled");
+		if (simulated != null && !"false".equals(lower(simulated))) {
+			problem("SCHOOL_CLASSROOM_SIMULATED_ENABLED", "must be false: the simulated video provider is for local development and "
+					+ "tests only");
+		}
+		if (this.mode != Mode.OTHER && bool("school.classroom.realtimekit.allow-insecure-urls")) {
+			problem("SCHOOL_CLASSROOM_REALTIMEKIT_ALLOW_INSECURE_URLS", "must be false outside local and test");
+		}
+	}
+
+	/**
+	 * The RealtimeKit adapter (M45). Switched on, it needs the account and app ids, the NAME of the variable that holds the API token
+	 * ({@code SCHOOL_CLASSROOM_SECRET_...}) and that variable set to a real value, and https URLs on the provider's hosts. The preset
+	 * names are platform settings (the database): {@code classroom.application.ClassroomSettingsGuard} refuses to choose REALTIMEKIT
+	 * without them and the start-up check reports any that is missing. Values are never echoed.
+	 */
+	private void classroomRealtimeKit() {
+		if (!bool("school.classroom.realtimekit.enabled")) {
+			return;
+		}
+		String account = text("school.classroom.realtimekit.account-id");
+		if (account == null) {
+			problem("SCHOOL_CLASSROOM_REALTIMEKIT_ACCOUNT_ID", "is not set (the Cloudflare account id)");
+		}
+		else if (!account.matches("^[A-Za-z0-9-]{1,64}$") || containsMarker(account)) {
+			problem("SCHOOL_CLASSROOM_REALTIMEKIT_ACCOUNT_ID", "is not an account id");
+		}
+		String app = text("school.classroom.realtimekit.app-id");
+		if (app == null) {
+			problem("SCHOOL_CLASSROOM_REALTIMEKIT_APP_ID", "is not set (the RealtimeKit app id)");
+		}
+		else if (!app.matches("^[A-Za-z0-9-]{1,64}$") || containsMarker(app)) {
+			problem("SCHOOL_CLASSROOM_REALTIMEKIT_APP_ID", "is not an app id");
+		}
+		String ref = text("school.classroom.realtimekit.api-token-ref");
+		if (ref == null) {
+			problem("SCHOOL_CLASSROOM_REALTIMEKIT_API_TOKEN_REF", "is not set (the NAME of the variable that holds the API token, "
+					+ "e.g. SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN)");
+		}
+		else if (!ref.matches("^SCHOOL_CLASSROOM_SECRET_[A-Z0-9_]{1,40}$")) {
+			problem("SCHOOL_CLASSROOM_REALTIMEKIT_API_TOKEN_REF", "must name a variable SCHOOL_CLASSROOM_SECRET_<NAME>");
+		}
+		else {
+			String token = text(ref);
+			if (token == null) {
+				problem(ref, "is not set (the RealtimeKit API token, named by SCHOOL_CLASSROOM_REALTIMEKIT_API_TOKEN_REF)");
+			}
+			else if (token.length() < 20 || containsMarker(token)) {
+				problem(ref, "is a documented sample, development or too short value");
+			}
+		}
+		classroomUrl("SCHOOL_CLASSROOM_REALTIMEKIT_BASE_URL", text("school.classroom.realtimekit.base-url"), "api.cloudflare.com");
+		classroomUrl("SCHOOL_CLASSROOM_REALTIMEKIT_WEBHOOK_KEY_URL", text("school.classroom.realtimekit.webhook-key-url"),
+				"api.realtime.cloudflare.com");
+		String pinned = text("school.classroom.realtimekit.webhook-public-key");
+		if (pinned != null && !pinned.contains("BEGIN PUBLIC KEY")) {
+			problem("SCHOOL_CLASSROOM_REALTIMEKIT_WEBHOOK_PUBLIC_KEY", "must be a PEM public key (-----BEGIN PUBLIC KEY-----) or unset");
+		}
+	}
+
+	/** A provider URL of the classroom, when overridden: https on the one allow-listed host. */
+	private void classroomUrl(String name, String url, String host) {
+		if (url == null) {
+			return;
+		}
+		if (!url.startsWith("https://")) {
+			problem(name, "must be an https:// URL");
+		}
+		else if (!host.equalsIgnoreCase(nullToEmpty(hostOf(url)))) {
+			problem(name, "must be on " + host + " (the provider's allow-listed host)");
 		}
 	}
 
