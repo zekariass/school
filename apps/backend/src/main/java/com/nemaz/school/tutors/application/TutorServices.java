@@ -96,8 +96,12 @@ public class TutorServices {
 
 	private final Clock clock;
 
+	/** M46: the modules that book services; a service a booking points at cannot be deleted (it is paused instead). */
+	private final java.util.List<com.nemaz.school.tutors.ServiceBookings> bookings;
+
 	TutorServices(JdbcClient jdbc, TutorAccess access, ListingRevision revisions, TutoringSettings settings, TutorDirectoryData data,
-			CountryResolver countries, RateLimiter limiter, AuditLog audit, Clock clock) {
+			CountryResolver countries, RateLimiter limiter, AuditLog audit, Clock clock, java.util.List<com.nemaz.school.tutors.ServiceBookings> bookings) {
+		this.bookings = bookings;
 		this.jdbc = jdbc;
 		this.access = access;
 		this.revisions = revisions;
@@ -455,6 +459,10 @@ public class TutorServices {
 	public void delete(CurrentUser user, UUID serviceId) {
 		Profile p = own(user);
 		row(p.userId(), serviceId);
+		// a booking keeps pointing at the service it was made from (M46): such a service is paused, never deleted
+		if (this.bookings.stream().anyMatch((b) -> b.referenced(serviceId))) {
+			throw ApiException.conflict("tutor.service_has_bookings");
+		}
 		this.jdbc.sql("delete from tutor_services where id = :id").param("id", serviceId).update();
 		this.revisions.touched(p.userId(), this.clock.instant());
 		recompute(p.userId(), true);

@@ -4212,6 +4212,71 @@ create table classroom_webhook_events (            -- once per provider event id
 - **Authorization:** no endpoint reads these tables yet; the only endpoint is the provider's signed webhook. Owner modules expose joins
   and attendance under their own rules (M46, M47).
 
+### 4.41 Individual online lessons (tutor marketplace, M46, D55 to D60)
+
+Module `tutoring` (rules: its README; design: `docs/Tutor_Marketplace.md` 4.3, 4.6, 5, 6). All amounts `bigint` minor units with a
+currency; all instants `timestamptz`; nothing stores a child's name, a surname, a phone number or an address.
+
+```sql
+-- the tutor's commitments: one block per booking (M47: per group session), widened by the buffer of its own service
+tutor_time_blocks (
+  id uuid pk, tutor_id uuid not null references users,
+  period tstzrange not null,                             -- [starts_at - buffer, ends_at + buffer)
+  source_type text check in ('BOOKING','GROUP_SESSION'), source_id uuid, unique (source_type, source_id),
+  active boolean not null default true, expires_at timestamptz,   -- a hold's end (free for the slots after it)
+  created_at, released_at,
+  exclude using gist (tutor_id with =, period with &&) where (active)      -- no double booking, by the database
+);
+
+tutoring_bookings (
+  id uuid pk, learner_id uuid references tutoring_learners on delete set null, booked_by uuid references users,   -- null after erasure
+  tutor_id uuid not null references users, service_id uuid references tutor_services on delete set null,
+  delivery_mode text check = 'ONLINE', media_format text check in ('VIDEO','AUDIO'),
+  starts_at, ends_at (= starts_at + duration), time_zone (the tutor's), buffer_minutes, duration_minutes,
+  price_minor bigint > 0, currency_code, country_code (the tutor's: whose providers collect),
+  commission_bps int (copied from tutoring.commission_bps when paid),
+  status text check in ('HELD','EXPIRED','CONFIRMED','IN_PROGRESS','COMPLETED','DISPUTED','CANCELLED','REFUNDED'),
+  hold_expires_at, payment_id uuid references payments, confirmed_at, started_at, completed_at,
+  settlement text check in ('TUTOR_PRESENT','TUTOR_ABSENT'),
+  cancelled_at, cancelled_by uuid references users, cancelled_by_role text check in ('FAMILY','TUTOR','PLATFORM'), cancel_reason text (code),
+  created_at, updated_at, version,
+  -- paid statuses carry payment_id, commission_bps, confirmed_at; COMPLETED/DISPUTED carry completed_at; CANCELLED carries who and why
+  exclude using gist (learner_id with =, tstzrange(starts_at, ends_at) with &&) where (status in ('HELD','CONFIRMED','IN_PROGRESS'))
+);  -- trigger tutoring_bookings_transition: only the moves of docs §5 (plus EXPIRED -> CONFIRMED | REFUNDED for a late payment)
+
+tutoring_refunds (                                       -- a recorded return (D60): finance approves, returns outside the system, records
+  id uuid pk, booking_id uuid not null references tutoring_bookings, payment_id uuid not null references payments unique,
+  amount_minor > 0, currency_code, reason_code text (code), status text check in ('REQUESTED','APPROVED','RECORDED'),
+  requested_by uuid references users (null: decided by the rules), requested_at,
+  approved_by, approved_at, recorded_by, recorded_at, return_reference text (1 to 100, [A-Za-z0-9 ._/#:-]), version
+);
+
+tutoring_disputes (
+  booking_id uuid pk references tutoring_bookings, opened_by uuid references users, reason_code text (closed list),
+  note text (<= 1000: the family's words, here only), opened_at, status text check in ('OPEN','DECIDED'),
+  outcome text check in ('COMPLETED','REFUNDED'), decision_reason, decided_by, decided_at, note_erased_at
+);
+
+tutor_wallet_entries (                                   -- APPEND-ONLY (trigger; DELETE only through the retention hatch)
+  id uuid pk, tutor_id uuid not null references users, booking_id uuid references tutoring_bookings,
+  entry_type text check in ('EARNING_PENDING','COMMISSION','EARNING_RELEASED','REVERSAL','COMMISSION_REVERSAL','PAYOUT','PAYOUT_RETURNED'),
+  amount_minor bigint > 0, currency_code, from_released boolean (REVERSAL only), created_at,
+  unique (booking_id, entry_type) where booking_id is not null
+);
+
+alter table payments add tutoring_booking_id uuid references tutoring_bookings;   -- = payable_id when payable_type = 'TUTORING_BOOKING' (trigger + CHECKs)
+```
+
+- **Balances** are sums of the ledger per currency: pending = EARNING_PENDING − EARNING_RELEASED − REVERSAL(pending); available =
+  EARNING_RELEASED − REVERSAL(released) − PAYOUT + PAYOUT_RETURNED; commission = COMMISSION − COMMISSION_REVERSAL. No stored balance.
+- **Written** by `tutoring.application.BookingService` (holds, cancellations, disputes, joins), `LessonPayments` (the payable and the
+  `PaymentSucceeded` settlement), `LessonJobs` (expiry, settlement, release, reminders), `PlatformLessons` (operations and finance),
+  `LessonCancellations` (suspensions, ended links, erasure) and `TutorWallet` (the ledger).
+- **Retention:** `TUTORING_DISPUTE_NOTES` (ANONYMIZE, platform placeholder 365 days after the decision, `tutoring.retention`). Bookings,
+  refunds and the ledger are accounting records kept as `LEGAL_RECORD`; an erasure sets the person's links to null.
+- **Authorization:** the booking adult and the tutor of a booking only (anything else 404); platform operations
+  (`platform.tutoring.manage`) and finance (`platform.tutoring.finance`) at platform scope.
+
 ---
 
 ## 5. Authorization paths (server-side, §82, §99–§103)

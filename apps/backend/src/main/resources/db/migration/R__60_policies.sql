@@ -124,3 +124,32 @@ join (values
 ) as v (policy_type, label, lang, content) on v.policy_type = d.policy_type
 where d.country_code = 'ET' and d.school_id is null
 on conflict on constraint ux_policy_versions_label do nothing;
+
+-- M46 · individual online lessons (docs/Tutor_Marketplace.md 7.2 rule 8): TUTORING_FAMILY_NOTICE is accepted by the booking adult before
+-- the first online lesson is held (and again after a version that requires it): audio and video pass through a third-party provider.
+-- !!! DRAFT PLACEHOLDER: REQUIRES LEGAL REVIEW BEFORE ANY FAMILY SEES IT !!! The Amharic needs native-speaker review. A country without the
+-- document cannot hold online lessons (the code refuses; it never borrows another country's text).
+
+insert into policy_documents (policy_type, country_code, title) values
+  ('TUTORING_FAMILY_NOTICE', 'ET', 'Before your first online lesson')
+on conflict (policy_type, country_code) where school_id is null do update
+  set title = excluded.title;
+
+insert into policy_versions (policy_document_id, version_label, language_code, content, effective_from,
+                             requires_reconsent, published_at)
+select d.id, v.label, v.lang, v.content, timestamptz '2026-01-01 00:00:00+00', false, timestamptz '2026-01-01 00:00:00+00'
+from policy_documents d
+join (values
+  ('TUTORING_FAMILY_NOTICE', '2026-12-draft', 'en',
+   'DRAFT: requires legal review before any family sees it.' || chr(10) || chr(10) ||
+   'Online lessons run in a video classroom of a third-party provider: the audio and video of the lesson pass through it. The ' ||
+   'platform never records a lesson. The tutor sees your child''s first name only. You may watch a lesson as an observer, and a ' ||
+   'child takes part from your account and device. Report anything that worries you.'),
+  ('TUTORING_FAMILY_NOTICE', '2026-12-draft', 'am',
+   'ረቂቅ - ማንኛውም ቤተሰብ ከማየቱ በፊት የሕግ ግምገማ ያስፈልገዋል።' || chr(10) || chr(10) ||
+   'የመስመር ላይ ትምህርቶች በሦስተኛ ወገን አቅራቢ የቪዲዮ ክፍል ውስጥ ይካሄዳሉ፤ የትምህርቱ ድምፅና ቪዲዮ በእሱ በኩል ያልፋሉ። መድረኩ ' ||
+   'ትምህርትን በፍጹም አይቀዳም። አስተማሪው የሚያየው የልጅዎን የመጀመሪያ ስም ብቻ ነው። ትምህርቱን በተመልካችነት መከታተል ይችላሉ፤ ' ||
+   'ልጅ የሚሳተፈው ከእርስዎ መለያና መሣሪያ ነው። የሚያሳስብዎትን ማንኛውንም ነገር ሪፖርት ያድርጉ።')
+) as v (policy_type, label, lang, content) on v.policy_type = d.policy_type
+where d.country_code = 'ET' and d.school_id is null
+on conflict on constraint ux_policy_versions_label do nothing;

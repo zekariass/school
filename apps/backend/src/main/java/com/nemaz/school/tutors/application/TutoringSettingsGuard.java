@@ -19,9 +19,12 @@ import org.springframework.stereotype.Component;
  * <ul>
  * <li><b>Money</b> needs {@code platform.tutoring.finance}: {@code tutoring.commission_*}, {@code tutoring.payout_*},
  * {@code classroom.cost.*} (the exchange rates included), {@code tutoring.payments_enabled}, {@code tutor_listing.mode} (FREE gives the
- * listing away), {@code tutoring.cancel_free_hours} and {@code tutoring.durations} (what a lesson may be priced at).</li>
+ * listing away), {@code tutoring.cancel_free_hours} and {@code tutoring.durations} (what a lesson may be priced at); since M46 also
+ * {@code tutoring.refund_*}, {@code tutoring.settlement_wait_hours}, {@code tutoring.earnings_hold_days} and
+ * {@code tutoring.min_tutor_presence_pct} (when and how a lesson's money is decided).</li>
  * <li><b>Switches</b> need {@code platform.tutoring.manage}: {@code tutoring.enabled}, {@code tutoring.home_enabled} and
- * {@code tutoring.group_classes_enabled}; a country administrator cannot open the marketplace.</li>
+ * {@code tutoring.group_classes_enabled}; a country administrator cannot open the marketplace. Since M46 also the hold limits
+ * {@code tutoring.holds_per_hour} and {@code tutoring.max_live_holds}.</li>
  * </ul>
  * A change made outside a request (a job, a test fixture) has no signed-in user and is not asked. The ranges themselves are the
  * definitions' floors and ceilings.
@@ -29,9 +32,11 @@ import org.springframework.stereotype.Component;
 @Component
 class TutoringSettingsGuard implements SettingChangeGuard {
 
-	private static final Set<String> FINANCE_KEYS = Set.of("tutoring.payments_enabled", "tutor_listing.mode", "tutoring.cancel_free_hours", "tutoring.durations");
+	private static final Set<String> FINANCE_KEYS = Set.of("tutoring.payments_enabled", "tutor_listing.mode", "tutoring.cancel_free_hours", "tutoring.durations",
+			"tutoring.settlement_wait_hours", "tutoring.earnings_hold_days", "tutoring.min_tutor_presence_pct");
 
-	private static final Set<String> MANAGE_KEYS = Set.of("tutoring.enabled", "tutoring.home_enabled", "tutoring.group_classes_enabled");
+	private static final Set<String> MANAGE_KEYS = Set.of("tutoring.enabled", "tutoring.home_enabled", "tutoring.group_classes_enabled",
+			"tutoring.holds_per_hour", "tutoring.max_live_holds");
 
 	private final ObjectProvider<AccessControl> access;
 
@@ -40,7 +45,7 @@ class TutoringSettingsGuard implements SettingChangeGuard {
 	}
 
 	static boolean isMoney(String key) {
-		return key.startsWith("tutoring.commission_") || key.startsWith("tutoring.payout_") || key.startsWith("classroom.cost.") || FINANCE_KEYS.contains(key);
+		return key.startsWith("tutoring.commission_") || key.startsWith("tutoring.payout_") || key.startsWith("tutoring.refund_") || key.startsWith("classroom.cost.") || FINANCE_KEYS.contains(key);
 	}
 
 	static boolean isSwitch(String key) {

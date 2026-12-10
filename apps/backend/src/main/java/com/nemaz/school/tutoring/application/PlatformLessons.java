@@ -1,0 +1,344 @@
+package com.nemaz.school.tutoring.application;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+
+import com.nemaz.school.audit.AuditEntry;
+import com.nemaz.school.audit.AuditLog;
+import com.nemaz.school.audit.AuditOutcome;
+import com.nemaz.school.common.error.ApiException;
+import com.nemaz.school.common.pagination.CursorPage;
+import com.nemaz.school.common.pagination.Cursors;
+import com.nemaz.school.common.persistence.Rows;
+import com.nemaz.school.common.security.CurrentUser;
+import com.nemaz.school.system.RateLimiter;
+import com.nemaz.school.tutoring.application.BookingModels.BookingStatus;
+import com.nemaz.school.tutoring.application.BookingModels.CancelReason;
+import com.nemaz.school.tutoring.application.BookingModels.DisputeReason;
+import com.nemaz.school.tutoring.application.BookingModels.PlatformBookingView;
+import com.nemaz.school.tutoring.application.BookingModels.PlatformDisputeView;
+import com.nemaz.school.tutoring.application.BookingModels.PlatformRefundView;
+import com.nemaz.school.tutoring.application.BookingModels.RefundStatus;
+import com.nemaz.school.tutoring.application.BookingStore.Booking;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * The platform's side of individual lessons (docs 3, 6.3; D60): operations ({@code platform.tutoring.manage}) list and read bookings,
+ * cancel one with a reason code (a full refund), refund a completed one and decide disputes; finance ({@code platform.tutoring.finance})
+ * lists refunds, approves them and records the return made outside the system with its reference. The permission is checked at platform
+ * scope by the controller; here are the rules of the money.
+ * <ul>
+ * <li><b>A refund is a record</b>: REQUESTED (the rules or a person decided money is owed), APPROVED (a finance person), RECORDED (the
+ * return was made, with its reference). Above {@code tutoring.refund_second_approval_minor} the person who records it must not be the one
+ * who approved it (409 {@code tutoring.refund_second_person}). Nobody approves or records a refund of a lesson they booked or taught (409
+ * {@code tutoring.refund_own}). Recording a refund of a CANCELLED booking makes it REFUNDED; the family is told.</li>
+ * <li>Every write is audited with ids, codes and amounts; the dispute note is read only in the single read of a booking, which is
+ * audited and rate limited (fails closed), and never written anywhere else.</li>
+ * </ul>
+ */
+@Service
+@Transactional
+public class PlatformLessons {
+
+	private static final String RATE_CODE = "tutoring.rate_limited";
+
+	private final JdbcClient jdbc;
+
+	private final BookingStore store;
+
+	private final LessonLifecycle lifecycle;
+
+	private final LessonSettings settings;
+
+	private final LessonNotices notices;
+
+	private final RateLimiter limiter;
+
+	private final AuditLog audit;
+
+	private final Clock clock;
+
+	PlatformLessons(JdbcClient jdbc, BookingStore store, LessonLifecycle lifecycle, LessonSettings settings, LessonNotices notices, RateLimiter limiter,
+			AuditLog audit, Clock clock) {
+		this.jdbc = jdbc;
+		this.store = store;
+		this.lifecycle = lifecycle;
+		this.settings = settings;
+		this.notices = notices;
+		this.limiter = limiter;
+		this.audit = audit;
+		this.clock = clock;
+	}
+
+	// --- bookings ------------------------------------------------------------------------------------
+
+	@Transactional(readOnly = true)
+	public CursorPage<PlatformBookingView> list(BookingStatus status, UUID tutorId, UUID bookedBy, String cancelledBy, Instant from, Instant to,
+			String cursor, Integer limit) {
+		int n = Cursors.clampLimit(limit);
+		Map<String, Object> params = new LinkedHashMap<>();
+		params.put("st", (status == null) ? null : status.name());
+		params.put("t", tutorId);
+		params.put("by", bookedBy);
+		params.put("cb", cancelledBy);
+		params.put("from", BookingStore.ts(from));
+		params.put("to", BookingStore.ts(to));
+		params.put("n", n + 1);
+		StringBuilder where = new StringBuilder("""
+				where (cast(:st as text) is null or b.status = :st) and (cast(:t as uuid) is null or b.tutor_id = :t)
+				  and (cast(:by as uuid) is null or b.booked_by = :by) and (cast(:cb as text) is null or b.cancelled_by_role = :cb)
+				  and (cast(:from as timestamptz) is null or b.starts_at >= :from) and (cast(:to as timestamptz) is null or b.starts_at < :to)""");
+		if (cursor != null && !cursor.isBlank()) {
+			List<String> parts = Cursors.decode(cursor, 2);
+			try {
+				params.put("cAt", BookingStore.ts(Instant.parse(parts.get(0))));
+				params.put("cId", UUID.fromString(parts.get(1)));
+			}
+			catch (RuntimeException ex) {
+				throw ApiException.badRequest("invalid_cursor");
+			}
+			where.append(" and (b.starts_at, b.id) < (:cAt, :cId)");
+		}
+		where.append(" order by b.starts_at desc, b.id desc limit :n");
+		List<PlatformBookingView> rows = this.store.list(where.toString(), params).stream().map((b) -> view(b, false)).toList();
+		return CursorPage.fromOverfetch(rows, n, (v) -> Cursors.encode(v.startsAt().toString(), v.id().toString()));
+	}
+
+	/** One booking with its dispute note (audited and rate limited: the note is the family's words). */
+	public PlatformBookingView get(CurrentUser user, UUID bookingId) {
+		this.limiter.consume("tutoring-ops-read", user.userId().toString(), 300, Duration.ofHours(1), RATE_CODE, RateLimiter.FailureMode.CLOSED);
+		Booking b = this.store.find(bookingId, false).orElseThrow(() -> ApiException.notFound("tutoring.booking_not_found"));
+		this.audit.record(AuditEntry.of("tutoring.booking.read", AuditOutcome.SUCCESS).target("tutoring_booking", b.id()));
+		return view(b, true);
+	}
+
+	private PlatformBookingView view(Booking b, boolean withNote) {
+		PlatformDisputeView dispute = this.jdbc.sql("""
+				select reason_code, note, status, outcome, decision_reason, opened_at, decided_at from tutoring_disputes where booking_id = :b""")
+			.param("b", b.id())
+			.query((rs, i) -> new PlatformDisputeView(DisputeReason.valueOf(rs.getString("reason_code")), withNote ? rs.getString("note") : null,
+					rs.getString("status"), rs.getString("outcome"), rs.getString("decision_reason"), Rows.instant(rs, "opened_at"), Rows.instant(rs, "decided_at")))
+			.optional()
+			.orElse(null);
+		Long tutorCancellations = withNote ? this.jdbc.sql("select count(*) from tutoring_bookings where tutor_id = :t and cancelled_by_role = 'TUTOR'")
+			.param("t", b.tutorId())
+			.query(Long.class)
+			.single() : null;
+		var refund = this.jdbc.sql("""
+				select id, amount_minor, currency_code, status, reason_code, requested_at, recorded_at from tutoring_refunds where booking_id = :b
+				 order by (payment_id = :p) desc nulls last, requested_at desc, id desc limit 1""")
+			.param("b", b.id())
+			.param("p", b.paymentId())
+			.query((rs, i) -> new BookingModels.RefundView(Rows.uuid(rs, "id"), rs.getLong("amount_minor"), rs.getString("currency_code").trim(),
+					RefundStatus.valueOf(rs.getString("status")), rs.getString("reason_code"), Rows.instant(rs, "requested_at"), Rows.instant(rs, "recorded_at")))
+			.optional()
+			.orElse(null);
+		return new PlatformBookingView(b.id(), b.status(), b.tutorId(), b.bookedBy(), b.learnerId(), b.mediaFormat(), b.startsAt(), b.endsAt(), b.timeZone(),
+				b.priceMinor(), b.currencyCode(), b.countryCode(), b.commissionBps(), b.paymentId(), b.settlement(), BookingService.cancellation(b), refund, dispute,
+				tutorCancellations, b.createdAt());
+	}
+
+	/** Platform operations cancel a CONFIRMED or running lesson (a suspension, a safety reason, an error): a full refund. */
+	public PlatformBookingView cancel(CurrentUser user, UUID bookingId, CancelReason reason) {
+		if (!reason.allowedFor("PLATFORM")) {
+			throw ApiException.badRequest("tutoring.cancel_reason_invalid");
+		}
+		Booking b = this.store.find(bookingId, true).orElseThrow(() -> ApiException.notFound("tutoring.booking_not_found"));
+		requireNotOwnLesson(user, b);
+		if (b.status() != BookingStatus.CONFIRMED && b.status() != BookingStatus.IN_PROGRESS) {
+			throw ApiException.conflict("tutoring.invalid_state");
+		}
+		this.lifecycle.cancel(b, "PLATFORM", user.userId(), reason, this.clock.instant());
+		return view(this.store.find(bookingId, false).orElseThrow(), false);
+	}
+
+	/** Platform operations refund a COMPLETED lesson (after a case, for example): the earning is reversed, from what was released if it was. */
+	public PlatformBookingView refundCompleted(CurrentUser user, UUID bookingId, String reasonCode) {
+		Booking b = this.store.find(bookingId, true).orElseThrow(() -> ApiException.notFound("tutoring.booking_not_found"));
+		requireNotOwnLesson(user, b);
+		if (b.status() != BookingStatus.COMPLETED) {
+			throw ApiException.conflict("tutoring.invalid_state");
+		}
+		this.lifecycle.refund(b, reasonCode, user.userId(), null, this.clock.instant());
+		return view(this.store.find(bookingId, false).orElseThrow(), false);
+	}
+
+	/** Platform operations decide a dispute: COMPLETED (the tutor is paid after the hold) or REFUNDED (the earning is reversed). */
+	public PlatformBookingView decideDispute(CurrentUser user, UUID bookingId, BookingStatus outcome, String reasonCode) {
+		if (outcome != BookingStatus.COMPLETED && outcome != BookingStatus.REFUNDED) {
+			throw ApiException.badRequest("tutoring.dispute_outcome_invalid");
+		}
+		Booking b = this.store.find(bookingId, true).orElseThrow(() -> ApiException.notFound("tutoring.booking_not_found"));
+		requireNotOwnLesson(user, b);
+		if (b.status() != BookingStatus.DISPUTED) {
+			throw ApiException.conflict("tutoring.invalid_state");
+		}
+		Instant now = this.clock.instant();
+		this.jdbc.sql("""
+				update tutoring_disputes set status = 'DECIDED', outcome = :o, decision_reason = :r, decided_by = :by, decided_at = :now
+				 where booking_id = :b and status = 'OPEN'""")
+			.param("o", outcome.name())
+			.param("r", reasonCode)
+			.param("by", user.userId())
+			.param("now", BookingStore.ts(now))
+			.param("b", b.id())
+			.update();
+		if (outcome == BookingStatus.COMPLETED) {
+			this.store.move(b, BookingStatus.COMPLETED, now, null);
+		}
+		else {
+			this.lifecycle.refund(b, "DISPUTE_UPHELD", user.userId(), null, now);
+		}
+		this.audit.record(AuditEntry.of("tutoring.dispute.decide", AuditOutcome.SUCCESS)
+			.target("tutoring_booking", b.id())
+			.metadata("outcome", outcome.name())
+			.metadata("reason", reasonCode));
+		return view(this.store.find(bookingId, false).orElseThrow(), false);
+	}
+
+	/**
+	 * Nobody decides about a lesson of their own: the tutor, the booking adult and the payer of the booking's payment are refused (409
+	 * {@code tutoring.own_lesson}), whatever their permissions.
+	 */
+	private void requireNotOwnLesson(CurrentUser user, Booking b) {
+		UUID me = user.userId();
+		UUID payer = (b.paymentId() == null) ? null
+				: this.jdbc.sql("select payer_id from payments where id = :p").param("p", b.paymentId()).query(UUID.class).optional().orElse(null);
+		if (me.equals(b.tutorId()) || me.equals(b.bookedBy()) || me.equals(payer)) {
+			throw ApiException.conflict("tutoring.own_lesson");
+		}
+	}
+
+	// --- refunds (finance) ---------------------------------------------------------------------------
+
+	private record RefundRow(UUID id, UUID bookingId, UUID paymentId, UUID payerId, String providerCode, long amount, String currency, String reason,
+			RefundStatus status, UUID requestedBy, Instant requestedAt, UUID approvedBy, Instant approvedAt, UUID recordedBy, Instant recordedAt, String reference,
+			String country, UUID tutorId, UUID bookedBy) {
+	}
+
+	private static final String REFUND_COLUMNS = """
+			r.id, r.booking_id, r.payment_id, p.payer_id, p.provider_code, r.amount_minor, r.currency_code, r.reason_code, r.status, r.requested_by,
+			r.requested_at, r.approved_by, r.approved_at, r.recorded_by, r.recorded_at, r.return_reference, b.country_code, b.tutor_id, b.booked_by
+			  from tutoring_refunds r join tutoring_bookings b on b.id = r.booking_id join payments p on p.id = r.payment_id""";
+
+	private static RefundRow refundRow(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
+		return new RefundRow(Rows.uuid(rs, "id"), Rows.uuid(rs, "booking_id"), Rows.uuid(rs, "payment_id"), Rows.uuid(rs, "payer_id"), rs.getString("provider_code"),
+				rs.getLong("amount_minor"), rs.getString("currency_code").trim(), rs.getString("reason_code"), RefundStatus.valueOf(rs.getString("status")),
+				Rows.uuid(rs, "requested_by"), Rows.instant(rs, "requested_at"), Rows.uuid(rs, "approved_by"), Rows.instant(rs, "approved_at"),
+				Rows.uuid(rs, "recorded_by"), Rows.instant(rs, "recorded_at"), rs.getString("return_reference"), rs.getString("country_code").trim(),
+				Rows.uuid(rs, "tutor_id"), Rows.uuid(rs, "booked_by"));
+	}
+
+	private PlatformRefundView refundView(RefundRow r) {
+		boolean second = r.amount() > this.settings.refundSecondApprovalMinor(r.country());
+		return new PlatformRefundView(r.id(), r.bookingId(), r.paymentId(), r.payerId(), r.providerCode(), r.amount(), r.currency(), r.reason(), r.status(),
+				r.requestedBy(), r.requestedAt(), r.approvedBy(), r.approvedAt(), r.recordedBy(), r.recordedAt(), r.reference(), second);
+	}
+
+	@Transactional(readOnly = true)
+	public CursorPage<PlatformRefundView> refunds(RefundStatus status, String cursor, Integer limit) {
+		int n = Cursors.clampLimit(limit);
+		Instant at = null;
+		UUID after = null;
+		if (cursor != null && !cursor.isBlank()) {
+			List<String> parts = Cursors.decode(cursor, 2);
+			try {
+				at = Instant.parse(parts.get(0));
+				after = UUID.fromString(parts.get(1));
+			}
+			catch (RuntimeException ex) {
+				throw ApiException.badRequest("invalid_cursor");
+			}
+		}
+		List<PlatformRefundView> rows = this.jdbc.sql("select " + REFUND_COLUMNS + " " + """
+				 where (cast(:st as text) is null or r.status = :st) and (cast(:at as timestamptz) is null or (r.requested_at, r.id) > (:at, :after))
+				 order by r.requested_at, r.id limit :n""")
+			.param("st", (status == null) ? null : status.name())
+			.param("at", BookingStore.ts(at))
+			.param("after", after)
+			.param("n", n + 1)
+			.query(PlatformLessons::refundRow)
+			.list()
+			.stream()
+			.map(this::refundView)
+			.toList();
+		return CursorPage.fromOverfetch(rows, n, (v) -> Cursors.encode(v.requestedAt().toString(), v.id().toString()));
+	}
+
+	private RefundRow lockRefund(UUID refundId) {
+		this.jdbc.sql("select id from tutoring_refunds where id = :id for update").param("id", refundId).query(UUID.class).optional()
+			.orElseThrow(() -> ApiException.notFound("tutoring.refund_not_found"));
+		return this.jdbc.sql("select " + REFUND_COLUMNS + " where r.id = :id").param("id", refundId).query(PlatformLessons::refundRow).single();
+	}
+
+	private static void requireNotOwn(CurrentUser user, RefundRow r) {
+		if (user.userId().equals(r.tutorId()) || user.userId().equals(r.bookedBy()) || user.userId().equals(r.payerId())) {
+			throw ApiException.conflict("tutoring.refund_own");
+		}
+	}
+
+	public PlatformRefundView approve(CurrentUser user, UUID refundId) {
+		RefundRow r = lockRefund(refundId);
+		requireNotOwn(user, r);
+		if (r.status() != RefundStatus.REQUESTED) {
+			throw ApiException.conflict("tutoring.refund_invalid_state");
+		}
+		Instant now = this.clock.instant();
+		this.jdbc.sql("update tutoring_refunds set status = 'APPROVED', approved_by = :by, approved_at = :now, version = version + 1 where id = :id")
+			.param("by", user.userId())
+			.param("now", BookingStore.ts(now))
+			.param("id", refundId)
+			.update();
+		this.audit.record(AuditEntry.of("tutoring.refund.approve", AuditOutcome.SUCCESS)
+			.target("tutoring_refund", refundId)
+			.metadata("booking", r.bookingId().toString())
+			.metadata("amountMinor", r.amount())
+			.metadata("currency", r.currency()));
+		return refundView(lockRefund(refundId));
+	}
+
+	public PlatformRefundView record(CurrentUser user, UUID refundId, String reference) {
+		String cleaned = (reference == null) ? "" : reference.strip();
+		if (cleaned.isEmpty() || !cleaned.matches("^[A-Za-z0-9 ._/#:-]{1,100}$")) {
+			throw ApiException.badRequest("tutoring.refund_reference_invalid");
+		}
+		RefundRow r = lockRefund(refundId);
+		requireNotOwn(user, r);
+		if (r.status() != RefundStatus.APPROVED) {
+			throw ApiException.conflict("tutoring.refund_invalid_state");
+		}
+		if (r.amount() > this.settings.refundSecondApprovalMinor(r.country()) && Objects.equals(user.userId(), r.approvedBy())) {
+			throw ApiException.conflict("tutoring.refund_second_person");
+		}
+		Instant now = this.clock.instant();
+		this.jdbc.sql("""
+				update tutoring_refunds set status = 'RECORDED', recorded_by = :by, recorded_at = :now, return_reference = :ref, version = version + 1
+				 where id = :id""")
+			.param("by", user.userId())
+			.param("now", BookingStore.ts(now))
+			.param("ref", cleaned)
+			.param("id", refundId)
+			.update();
+		Booking b = this.store.find(r.bookingId(), true).orElseThrow();
+		if (b.status() == BookingStatus.CANCELLED && Objects.equals(b.paymentId(), r.paymentId())) {
+			this.store.move(b, BookingStatus.REFUNDED, now, null);
+		}
+		this.audit.record(AuditEntry.of("tutoring.refund.record", AuditOutcome.SUCCESS)
+			.target("tutoring_refund", refundId)
+			.metadata("booking", r.bookingId().toString())
+			.metadata("amountMinor", r.amount())
+			.metadata("currency", r.currency()));
+		this.notices.refundRecorded(r.payerId(), r.bookingId(), refundId);
+		return refundView(lockRefund(refundId));
+	}
+
+}

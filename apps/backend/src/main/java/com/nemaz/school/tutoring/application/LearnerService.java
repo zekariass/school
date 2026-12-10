@@ -171,6 +171,24 @@ public class LearnerService {
 			.orElseThrow(() -> ApiException.notFound("tutoring.learner_not_found"));
 	}
 
+	/**
+	 * M46: one of {@code owner}'s learners as it may be used now (a booking, a join, a tutor's view of their own lesson): read through the
+	 * live sources, so a linked child whose link does not allow booking now is empty, like an unknown id or another adult's learner. No rate
+	 * limit and no switch: the caller has its own.
+	 */
+	@Transactional(readOnly = true)
+	public Optional<LearnerView> usable(UUID owner, UUID learnerId) {
+		if (owner == null || learnerId == null) {
+			return Optional.empty();
+		}
+		return this.jdbc.sql("select " + COLUMNS + " from tutoring_learners where id = :id and owner_user_id = :o")
+			.param("id", learnerId)
+			.param("o", owner)
+			.query(LearnerService::row)
+			.optional()
+			.flatMap((row) -> view(owner, row));
+	}
+
 	/** The view of a learner, read through the live sources; empty for a linked child whose link is not active now. */
 	private Optional<LearnerView> view(UUID owner, Row row) {
 		LocalDate today = LocalDate.ofInstant(this.clock.instant(), ZoneOffset.UTC);

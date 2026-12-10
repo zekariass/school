@@ -263,6 +263,33 @@ class AppendOnlyTablesTest {
 				"SmsRetention.java");
 	}
 
+	/** M46 individual lessons: the tutor's wallet ledger is never edited or truncated; only the retention hatch deletes. */
+	@Test
+	void tutorWalletEntriesRefuseEditsAndOnlyTheRetentionHatchDeletes() {
+		UUID tutor = newUser();
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into tutor_wallet_entries (id, tutor_id, entry_type, amount_minor, currency_code, created_at)
+				values (?, ?, 'PAYOUT', 1000, 'ETB', now())""", id, tutor);
+		try {
+			assertRefused("tutor_wallet_entries", "update tutor_wallet_entries set amount_minor = 1 where id = ?", id);
+			assertRefused("tutor_wallet_entries", "delete from tutor_wallet_entries where id = ?", id);
+			assertTruncateRefused("tutor_wallet_entries");
+			// a booking's entry of a kind is written once
+			assertThatThrownBy(() -> this.jdbc.update("""
+					insert into tutor_wallet_entries (tutor_id, entry_type, amount_minor, currency_code, created_at) values (?, 'EARNING_PENDING', 1, 'ETB', now())""",
+					tutor)).hasMessageContaining("check");
+			// the hatch deletes, never updates
+			assertThatThrownBy(() -> this.tx.executeWithoutResult((status) -> {
+				this.jdbc.queryForObject("select set_config('school.retention_purge', 'on', true)", String.class);
+				this.jdbc.update("update tutor_wallet_entries set amount_minor = 2 where id = ?", id);
+			})).hasMessageContaining("tutor_wallet_entries is append-only");
+		}
+		finally {
+			assertThat(purge("delete from tutor_wallet_entries where id = ?", id)).isEqualTo(1);
+		}
+	}
+
 	/** M45 online classroom: presence (verified provider notices and report rows) is never edited; only the retention hatch deletes. */
 	@Test
 	void classroomPresenceRefusesEditsAndOnlyTheRetentionHatchDeletes() {
