@@ -28,6 +28,11 @@ public class OutboundUrlPolicy {
 		this.props = props;
 	}
 
+	/** True in local and test profiles only (plain http, this machine, the Africa's Talking sandbox). */
+	public boolean insecureAllowed() {
+		return this.props.allowInsecureUrls();
+	}
+
 	/** Empty when {@code url} may be called; otherwise a short stable code (never the URL). */
 	public String problem(String url, boolean builtInHostsAllowed) {
 		URI uri;
@@ -54,8 +59,7 @@ public class OutboundUrlPolicy {
 		}
 		try {
 			for (InetAddress address : InetAddress.getAllByName(host)) {
-				if (address.isAnyLocalAddress() || address.isLoopbackAddress() || address.isLinkLocalAddress()
-						|| address.isSiteLocalAddress() || address.isMulticastAddress() || isUniqueLocalV6(address)) {
+				if (internal(address)) {
 					return "url_host_internal";
 				}
 			}
@@ -66,10 +70,28 @@ public class OutboundUrlPolicy {
 		return "";
 	}
 
-	/** IPv6 unique-local addresses (fc00::/7) are private too, and Java does not call them site-local. */
-	private static boolean isUniqueLocalV6(InetAddress address) {
-		byte[] bytes = address.getAddress();
-		return bytes.length == 16 && (bytes[0] & 0xfe) == 0xfc;
+	/**
+	 * An address a provider must never be reached at: loopback, any-local, link-local, site-local, multicast, and the ranges Java does
+	 * not name: IPv4 0.0.0.0/8, carrier-grade NAT 100.64.0.0/10, IETF 192.0.0.0/24, benchmarking 198.18.0.0/15, reserved 240.0.0.0/4,
+	 * IPv6 unique-local fc00::/7 and the NAT64 prefix 64:ff9b::/96 (which embeds an IPv4 address).
+	 */
+	static boolean internal(InetAddress address) {
+		if (address.isAnyLocalAddress() || address.isLoopbackAddress() || address.isLinkLocalAddress() || address.isSiteLocalAddress()
+				|| address.isMulticastAddress()) {
+			return true;
+		}
+		byte[] b = address.getAddress();
+		if (b.length == 4) {
+			int a = b[0] & 0xff;
+			int c = b[1] & 0xff;
+			return a == 0 || (a == 100 && c >= 64 && c <= 127) || (a == 192 && c == 0 && (b[2] & 0xff) == 0)
+					|| (a == 198 && (c == 18 || c == 19)) || a >= 240;
+		}
+		if (b.length == 16) {
+			boolean nat64 = (b[0] == 0x00 && b[1] == 0x64 && (b[2] & 0xff) == 0xff && (b[3] & 0xff) == 0x9b);
+			return (b[0] & 0xfe) == 0xfc || nat64;
+		}
+		return false;
 	}
 
 }

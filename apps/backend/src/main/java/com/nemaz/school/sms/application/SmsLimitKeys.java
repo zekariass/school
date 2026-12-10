@@ -30,7 +30,19 @@ public enum SmsLimitKeys {
 
 	BREAKER_FAILURES("sms.provider.breaker_failures", 5, 2, 20, false),
 
-	BREAKER_OPEN_SECONDS("sms.provider.breaker_open_seconds", 60, 30, 900, false);
+	BREAKER_OPEN_SECONDS("sms.provider.breaker_open_seconds", 60, 30, 900, false),
+
+	/** Share (percent) of a country's rate and budgets that invitation codes and invitation texts may use together. */
+	SHARE_INVITE_PERCENT("sms.share.invite_percent", 30, 1, 50, false),
+
+	/** Share (percent) of a country's rate and budgets that announcement texts may use. */
+	SHARE_NOTICE_PERCENT("sms.share.notice_percent", 30, 1, 50, false),
+
+	/** Code requests by SMS one invitation may cause per day, whatever the destinations. */
+	INVITE_PER_KEY_PER_DAY("sms.invite.per_key_per_day", 5, 1, 20, false);
+
+	/** Both shares together may not exceed this, so the sign-in codes of existing accounts always keep the rest. */
+	public static final int MAX_SHARED_PERCENT = 80;
 
 	/** The deny-list setting (an array of {@code +digits} prefixes). */
 	public static final String DENY_PREFIXES = "sms.deny_prefixes";

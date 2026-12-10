@@ -190,6 +190,27 @@ class SmsReceiptTest {
 		assertThat(receiptRows()).isZero();
 	}
 
+	/** Finding 10: Africa's Talking posts a form body; no filter may have consumed it before the receipt service reads the raw bytes. */
+	@Test
+	void finding10_aFormEncodedAfricasTalkingReceiptIsReadAndApplied() throws Exception {
+		tools.jackson.databind.JsonNode config = this.json.readTree("""
+				{"username": "u", "apiKeySecretRef": "%s", "baseUrl": "%s"}""".formatted(SmsTestHarness.SECRET_NAME,
+				this.server.url("/version1/messaging")));
+		this.admin.saveProvider("at-hook", com.nemaz.school.sms.domain.SmsProviderConfig.Kind.AFRICASTALKING, "AT", true, config,
+				WebhookMode.TOKEN_HEADER, "X-Hook-Token", HOOK_SECRET, null);
+		this.harness.routeCountry(null, "at-hook");
+		this.server.respondWith(201, "{\"SMSMessageData\": {\"Recipients\": [{\"statusCode\": 101, \"messageId\": \"ATXid_5\", \"cost\": \"KES 0.8000\"}]}}");
+		assertThat(this.dispatcher.dispatch(this.harness.phone(), "x", Purpose.NOTICE, "en", null).sent()).isTrue();
+		this.mvc.perform(post("/api/v1/sms/receipts/at-hook").contentType(MediaType.APPLICATION_FORM_URLENCODED)
+			.content("id=ATXid_5&status=Failed&failureReason=InvalidPhoneNumber&phoneNumber=%2B254700000000").header("X-Hook-Token", HOOK_VALUE)
+			.with(ClientAddress.fromRandom())).andExpect(status().isNoContent());
+		assertThat(this.jdbc.queryForObject("select status || ':' || error_code from sms_delivery_attempts where event_type = 'RECEIPT'", String.class))
+			.isEqualTo("UNDELIVERED:provider_error");
+		// the phone number of the report is never kept
+		assertThat(String.join("\n", this.jdbc.queryForList("select row_to_json(t)::text from sms_delivery_attempts t", String.class)))
+			.doesNotContain("254700000000");
+	}
+
 	@Test
 	void aReceiptForAMessageThePlatformDoesNotKnowIsIgnored() throws Exception {
 		String body = "{\"id\": \"someone-elses\", \"state\": \"DELIVERED\"}";

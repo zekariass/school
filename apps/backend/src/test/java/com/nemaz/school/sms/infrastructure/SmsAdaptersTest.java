@@ -89,11 +89,12 @@ class SmsAdaptersTest {
 	@Test
 	void gatewayCanSendAFormBodyAndTheNumberWithoutThePlus() {
 		JsonNode config = this.json.readTree("""
-				{"url": "%s", "bodyFormat": "FORM", "bodyTemplate": "to={to}&msg={text}&key={secret:%s}", "toFormat": "DIGITS"}"""
+				{"url": "%s", "bodyFormat": "FORM", "bodyTemplate": "to={to}&msg={text}", "toFormat": "DIGITS", "headers": {"X-Key": "{secret:%s}"}}"""
 			.formatted(this.gateway.url("/f"), SECRET_NAME));
 		SmsResult result = new GatewaySmsAdapter("gw", config, this.secrets, this.relaxed, this.json).send(message("a b&c"));
 		assertThat(result.accepted()).isTrue();
-		assertThat(this.gateway.received().get(0).body()).isEqualTo("to=254700123456&msg=a+b%26c&key=" + SECRET_VALUE);
+		assertThat(this.gateway.received().get(0).body()).isEqualTo("to=254700123456&msg=a+b%26c");
+		assertThat(this.gateway.received().get(0).headers().get("x-key")).isEqualTo(SECRET_VALUE);
 		assertThat(this.gateway.received().get(0).headers().get("content-type")).startsWith("application/x-www-form-urlencoded");
 	}
 
@@ -145,7 +146,9 @@ class SmsAdaptersTest {
 		this.gateway.respondWith((r) -> new Answer(200, "{}", 3000));
 		long start = System.nanoTime();
 		SmsResult result = gateway("").send(message("x"));
-		assertThat(result.retryable()).isTrue();
+		// the request was written: the message may have been sent, so it is never retried at this provider
+		assertThat(result.retryable()).isFalse();
+		assertThat(result.ambiguous()).isTrue();
 		assertThat(result.error()).isEqualTo("timeout");
 		assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(3));
 	}
@@ -180,11 +183,11 @@ class SmsAdaptersTest {
 			.contains("url_host_not_allowed");
 		assertThat(GatewaySmsAdapter.validate(this.json.readTree("""
 				{"url": "https://gw.example.org/send", "headers": {"X-To": "{to}"}, "bodyTemplate": "{\\"to\\": \\"{nope}\\"}"}"""),
-				this.relaxed)).contains("header_placeholder_invalid", "body_placeholder_invalid");
+				this.relaxed)).contains("header_credential_invalid", "body_placeholder_invalid");
 		// a secret reference must have the SCHOOL_SMS_SECRET_ shape: nothing else of the environment is readable
 		assertThat(GatewaySmsAdapter.validate(this.json.readTree("""
 				{"url": "https://gw.example.org/send", "headers": {"Authorization": "{secret:DB_PASSWORD}"},
-				 "bodyTemplate": "{\\"to\\": \\"{to}\\"}"}"""), this.relaxed)).contains("header_placeholder_invalid");
+				 "bodyTemplate": "{\\"to\\": \\"{to}\\"}"}"""), this.relaxed)).contains("header_credential_invalid");
 		assertThat(GatewaySmsAdapter.validate(this.json.readTree("""
 				{"url": "https://gw.example.org/send", "bodyTemplate": "{\\"to\\": \\"{to}\\"}", "readTimeoutMs": 5}"""), this.relaxed))
 			.contains("read_timeout_invalid");
@@ -269,7 +272,8 @@ class SmsAdaptersTest {
 	void africasTalkingTimesOutAndNeedsItsKey() {
 		this.gateway.respondWith((r) -> new Answer(201, recipient(101, ""), 3000));
 		SmsResult slow = at().send(message("x"));
-		assertThat(slow.retryable()).isTrue();
+		assertThat(slow.retryable()).isFalse();
+		assertThat(slow.ambiguous()).isTrue();
 		assertThat(slow.error()).isEqualTo("timeout");
 		SmsSecrets none = (name) -> Optional.empty();
 		JsonNode config = this.json.readTree("{\"username\": \"school\", \"apiKeySecretRef\": \"" + SECRET_NAME + "\"}");

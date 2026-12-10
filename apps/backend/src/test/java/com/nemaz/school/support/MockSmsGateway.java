@@ -22,11 +22,22 @@ public class MockSmsGateway implements AutoCloseable {
 	public record Received(String method, String path, Map<String, String> headers, String body) {
 	}
 
-	/** What the server answers. */
-	public record Answer(int status, String body, long delayMillis) {
+	/**
+	 * What the server answers. {@code delayMillis}: a pause before the headers. {@code stallMillis}: the headers and the first bytes of
+	 * the body go out at once, then the server stalls (a provider that answers and never finishes).
+	 */
+	public record Answer(int status, String body, long delayMillis, long stallMillis) {
+
+		public Answer(int status, String body, long delayMillis) {
+			this(status, body, delayMillis, 0);
+		}
 
 		public static Answer of(int status, String body) {
-			return new Answer(status, body, 0);
+			return new Answer(status, body, 0, 0);
+		}
+
+		public static Answer stalledBody(int status, String partial, long stallMillis) {
+			return new Answer(status, partial, 0, stallMillis);
 		}
 
 	}
@@ -62,6 +73,20 @@ public class MockSmsGateway implements AutoCloseable {
 			byte[] out = a.body().getBytes(StandardCharsets.UTF_8);
 			try {
 				exchange.getResponseHeaders().add("Content-Type", "application/json");
+				if (a.stallMillis() > 0) {
+					// promise more than is sent, flush the start of it, then stall
+					exchange.sendResponseHeaders(a.status(), out.length + 10_000L);
+					OutputStream os = exchange.getResponseBody();
+					os.write(out);
+					os.flush();
+					try {
+						Thread.sleep(a.stallMillis());
+					}
+					catch (InterruptedException ex) {
+						Thread.currentThread().interrupt();
+					}
+					return;
+				}
 				exchange.sendResponseHeaders(a.status(), out.length == 0 ? -1 : out.length);
 				if (out.length > 0) {
 					try (OutputStream os = exchange.getResponseBody()) {

@@ -45,7 +45,7 @@ create table sms_delivery_attempts (
   occurred_at   timestamptz not null default now(),
   country_code  text check (country_code is null or country_code ~ '^[A-Z]{2}$'),
   provider_id   text check (provider_id is null or provider_id ~ '^[a-z][a-z0-9-]{1,39}$'),
-  purpose       text check (purpose in ('SIGN_IN_CODE', 'INVITATION', 'NOTICE', 'TEST')),
+  purpose       text check (purpose in ('SIGN_IN_CODE', 'INVITE_CODE', 'INVITATION', 'NOTICE', 'TEST')),
   phone_masked  text check (phone_masked is null or char_length(phone_masked) <= 24),
   number_prefix text check (number_prefix is null or number_prefix ~ '^\+[0-9]{1,8}$'),
   status        text not null check (status in ('ACCEPTED', 'REJECTED', 'FAILED_TRANSIENT', 'FAILED_PROVIDER', 'SKIPPED', 'THROTTLED',
@@ -77,7 +77,7 @@ create trigger tr_sms_delivery_attempts_append_only before update or delete on s
 create table sms_alerts (
   id               uuid primary key default uuidv7(),
   kind             text not null check (kind in ('BUDGET_HOURLY', 'BUDGET_DAILY', 'PROVIDER_CIRCUIT_OPEN', 'NO_PROVIDER',
-                                                  'LIMITER_UNAVAILABLE', 'NOT_CONFIGURED')),
+                                                  'LIMITER_UNAVAILABLE', 'NOT_CONFIGURED', 'DEFERRAL_STILL_SET')),
   country_code     text check (country_code is null or country_code ~ '^[A-Z]{2}$'),
   provider_id      text check (provider_id is null or provider_id ~ '^[a-z][a-z0-9-]{1,39}$'),
   -- the hour or day a budget alert is about; one alert per window

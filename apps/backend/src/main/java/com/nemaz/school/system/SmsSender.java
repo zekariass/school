@@ -21,8 +21,10 @@ public interface SmsSender {
 	/** Why a text is sent: it decides which limits apply and how the attempt is recorded. */
 	enum Purpose {
 
-		/** A one-time sign-in code (OTP, invitation code). */
+		/** A one-time sign-in code to an existing verified account (OTP). Has its own reserved share of a country's rate and budgets. */
 		SIGN_IN_CODE,
+		/** The one-time code of an invitation (the number may belong to no account yet): limited to a share of the country's rate and budgets. */
+		INVITE_CODE,
 		/** An invitation or welcome text. */
 		INVITATION,
 		/** A notice (an announcement text). */

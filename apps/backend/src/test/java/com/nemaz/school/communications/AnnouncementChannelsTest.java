@@ -118,6 +118,41 @@ class AnnouncementChannelsTest extends CommunicationsTestSupport {
 		this.jdbc.update("update users set phone_e164 = ? where id = ?", Personas.newPhone(), c.gA1().userId());
 	}
 
+	/**
+	 * sms delivery (hardening, finding 2): a text that the country's limits held back (the adapter answers a retryable
+	 * {@code throttled}) is not failed for good: it waits, is offered again, and is only given up after six hours.
+	 */
+	@Test
+	void aTextHeldBackByTheCountryLimitsIsOfferedAgainAndOnlyGivenUpAfterSixHours() throws Exception {
+		Comms c = comms("chan-sms-throttled");
+		setting(c.schoolId(), "announcements.channel.sms.enabled", true);
+		String kenyan = "+254712345679";
+		this.jdbc.update("update users set phone_e164 = ? where id = ?", kenyan, c.gA1().userId());
+		try {
+			this.kenya.respondWith((m) -> com.nemaz.school.communications.SmsAdapter.SmsResult.transientFailure("throttled"));
+			UUID id = urgentWithSms(c, userAudience(c.gA1().userId()));
+			await().atMost(Duration.ofSeconds(15)).until(() -> this.kenya.sent().size() >= 1);
+			await().atMost(Duration.ofSeconds(15)).until(() -> "PENDING".equals(smsStatus(id, c.gA1())));
+			assertThat(this.jdbc.queryForObject("select channels_not_before is not null from announcement_recipients where announcement_id = ? and user_id = ?",
+					Boolean.class, id, c.gA1().userId())).isTrue();
+			// the pause is over and the country has room again: it goes
+			this.kenya.respondWith((m) -> com.nemaz.school.communications.SmsAdapter.SmsResult.accepted("late-1"));
+			this.jdbc.update("update announcement_recipients set channels_not_before = now() - interval '1 hour' where announcement_id = ?", id);
+			this.maintenance.resumeDeliveries();
+			waitForSms(id, c.gA1(), "SENT");
+			// one that has waited for more than six hours is given up, and says why
+			this.kenya.respondWith((m) -> com.nemaz.school.communications.SmsAdapter.SmsResult.transientFailure("throttled"));
+			UUID late = urgentWithSms(c, userAudience(c.gA1().userId()));
+			await().atMost(Duration.ofSeconds(15)).until(() -> "PENDING".equals(smsStatus(late, c.gA1())));
+			this.jdbc.update("update announcement_recipients set channels_not_before = now() - interval '1 hour', sms_at = now() - interval '7 hours' where announcement_id = ?", late);
+			this.maintenance.resumeDeliveries();
+			waitForSms(late, c.gA1(), "FAILED:throttled");
+		}
+		finally {
+			this.jdbc.update("update users set phone_e164 = ? where id = ?", Personas.newPhone(), c.gA1().userId());
+		}
+	}
+
 	@Test
 	void optOutsAlwaysApplyEvenToUrgentAnnouncements() throws Exception {
 		Comms c = comms("chan-sms-optout");

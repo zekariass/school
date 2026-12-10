@@ -26,7 +26,7 @@ public class SmsAlerts {
 	/** What an alert is about. */
 	public enum Kind {
 
-		BUDGET_HOURLY, BUDGET_DAILY, PROVIDER_CIRCUIT_OPEN, NO_PROVIDER, LIMITER_UNAVAILABLE, NOT_CONFIGURED
+		BUDGET_HOURLY, BUDGET_DAILY, PROVIDER_CIRCUIT_OPEN, NO_PROVIDER, LIMITER_UNAVAILABLE, NOT_CONFIGURED, DEFERRAL_STILL_SET
 
 	}
 
@@ -76,6 +76,20 @@ public class SmsAlerts {
 					rs.getTimestamp("first_seen_at").toInstant(), rs.getTimestamp("last_seen_at").toInstant(),
 					rs.getInt("occurrences"), instant(rs.getTimestamp("acknowledged_at"))))
 			.list();
+	}
+
+	/** Closes every open alert of a kind the system itself can see is over (no person acknowledged it). */
+	public int resolve(Kind kind) {
+		try {
+			return this.jdbc.sql("update sms_alerts set acknowledged_at = :now where kind = :kind and acknowledged_at is null")
+				.param("now", Timestamp.from(this.clock.instant()))
+				.param("kind", kind.name())
+				.update();
+		}
+		catch (RuntimeException ex) {
+			log.warn("An SMS alert ({}) could not be resolved: {}", kind, ex.getClass().getSimpleName());
+			return 0;
+		}
 	}
 
 	/** True when the alert existed and was open. */

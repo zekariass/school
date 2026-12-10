@@ -69,15 +69,24 @@ or the text.
 }
 ```
 
-- Placeholders: `{to}` (E.164, or digits only with `"toFormat": "DIGITS"`), `{text}`, `{sender}` (the country's sender id), `{ref}` (the
-  ledger row id, to match receipts), `{secret:NAME}`. Values are encoded for where they land: a JSON string, a form value or a URL
-  component. Headers take secrets only (the number and the text never travel in a header), and a header value with a line break is
-  refused. A placeholder that is not in this list is refused when the provider is saved.
+- Placeholders: `{to}` (E.164, or digits only with `"toFormat": "DIGITS"`), `{text}`, `{sender}` (the country's sender id) and `{ref}`
+  (one reference per message, the same for every call of it). Values are encoded for where they land: a JSON string, a form value or
+  a URL component. **A credential appears only in a header**, as one secret reference with an optional fixed scheme word
+  (`Bearer {secret:SCHOOL_SMS_SECRET_NAME}`, `ApiKey {secret:...}`): a secret in the URL or the body, a literal value in a header,
+  or the number or text in a header is refused when the provider is saved (only `Accept`, `Accept-Language`, `User-Agent` and
+  `X-Api-Version` may carry a short literal). The console never shows a header value that is not a reference. A placeholder that is
+  not in this list is refused when the provider is saved.
 - `bodyFormat` is `JSON`, `FORM` (`to={to}&msg={text}`) or `NONE` (a `GET` with the values in the URL).
 - Success is the status code plus, when `successJsonPath` is set, one of `successJsonValues` at that path. A **transient** status is
   retried and then handed to the next provider. A clear rejection (a 4xx, or a 2xx whose path says no) is not retried and not handed on.
   401 and 403 are `auth_failed`: a failure of the account, so the next provider is tried without a retry. A 2xx whose body cannot be
-  read is never retried (the message may have been sent): `unparseable_response`.
+  read is never retried (the message may have been sent): `unparseable_response`. A **timeout or a broken connection after the request
+  was written** is ambiguous (`SmsResult.ambiguousFailure`): it is never retried at that provider and at most one other provider is
+  tried, so a person may get the same code twice, never a stream of them; only a failure before anything could have been sent (the
+  connection could not be made, no free worker) is retried.
+- The error code and the message id of an answer are reduced: a provider's error token is mapped through a closed vocabulary
+  (anything else is `provider_error`), a message id must be a short plain token and is dropped when it contains a credential the
+  request carried, and a cost must look like a currency and an amount.
 - The URL must be `https` and its host must be listed in `SCHOOL_SMS_GATEWAY_ALLOWED_HOSTS`; an address that is loopback, private,
   link-local or unique-local is refused when the provider is saved and again at every send.
 
@@ -100,18 +109,23 @@ does not sign them, so receipts for it use the shared-token mode behind a proxy 
 | Control | Where | Value |
 |---|---|---|
 | Same answer for a known number, an unknown one, a throttled send and a resend inside the cooldown | `OtpSignInService`, `InvitationSignInService` | the answer never depends on the account or on the controls below |
-| Resend cooldown per number | `AuthRateLimits.smsRequest`, before any account is looked up | `sms.signin.resend_cooldown_seconds` (30, never below 20): a request inside it is answered as usual, no new code is made, the earlier code stays valid |
+| Resend cooldown per number and flow | `AuthRateLimits.smsRequest`, before any account is looked up | `sms.signin.resend_cooldown_seconds` (30, never below 20): a request inside it is answered as usual, no new code is made, the earlier code stays valid |
 | Requests per client address (`ClientRequests.ip()`) | `AuthRateLimits.smsRequest` | `sms.signin.per_address_per_hour` (12, never above 30), 429 over it |
 | Codes per number per hour (every flow together) | `SmsGate` | `sms.signin.codes_per_phone_per_hour` (5, never above 10) |
 | Texts of any kind per number per hour | `SmsGate` | `sms.max_per_phone_per_hour` (8, never above 20) |
 | Texts per prefix (country calling code and the first three digits) per hour | `SmsGate` | `sms.per_prefix_per_hour` (40, never above 200; country override) |
 | Texts per country per minute | `SmsGate` | `sms.per_country_per_minute` (60, never above 300; country override) |
-| Hourly and daily budget per country | `SmsGate`, counted in Redis and again in the ledger | `sms.budget.hourly` (300, max 5000), `sms.budget.daily` (2000, max 50000); used up: nothing is sent to that country until the window ends and an alert is raised |
+| Hourly and daily budget per country | `SmsGate`, counted in Redis and again in the ledger, **per provider call** (a retry or the next provider is charged too) | `sms.budget.hourly` (300, max 5000), `sms.budget.daily` (2000, max 50000); used up: nothing is sent to that country until the window ends and an alert is raised |
+| Shares of the country's rate and budgets | `SmsGate` | sign-in codes of existing accounts may use all of it; invitation codes and invitation texts together at most `sms.share.invite_percent` (30), announcements at most `sms.share.notice_percent` (30); the two together stay at 80 or less, so an anonymous flood or a large announcement can never use the part kept for people who have an account |
+| Code requests by SMS per invitation | `AuthRateLimits.inviteKeySms` | `sms.invite.per_key_per_day` (5, max 20) whatever the destinations |
+| IPv6 callers | `AuthRateLimits.smsRequest` | the address cap counts the /64 and, again, the /48 (4 times the cap) |
+| Number type | `SmsDispatcher` | only mobile numbers (or a range that may be mobile or fixed) are texted; premium rate, shared cost, toll free, VoIP, personal, pager, UAN and fixed lines are refused (`number_type_denied`) |
 | Deny list | `SmsGate`, first | `sms.deny_prefixes`: the baseline of premium, shared-cost, satellite and international-network ranges can be extended, never reduced |
 | Allowed countries | `SmsDispatcher` | an ENABLED country with `signin_enabled` and a ready provider; anything else is refused |
 | Redis unreachable | everywhere above | nothing is sent (503 on the request path, a THROTTLED row and a `LIMITER_UNAVAILABLE` alert on the send path) |
 
-Every number is a platform (and, where noted, country) setting. The schema of each definition carries its **safe bound** and
+Every number is a platform (and, where noted, country) setting, and any change to an `sms.*` setting, through the SMS screen or the general
+settings API, needs `platform.sms.manage` at PLATFORM scope (a country administrator is refused, `sms.manage_required`). The schema of each definition carries its **safe bound** and
 `SmsSettingsGuard` repeats it and adds the cross rules (daily budget not below the hourly one, the deny-list baseline): a value weaker
 than the bound is refused for everybody, a platform administrator included. A value found in the table outside its bound (a row
 written by hand) is pulled back to the bound when read.

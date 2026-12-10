@@ -38,8 +38,15 @@ class RoutedSmsAdapter implements SmsAdapter {
 	public SmsResult send(SmsMessage message) {
 		SmsDispatcher.Outcome outcome = this.dispatcher.dispatch(message.phoneE164(), message.text(), Purpose.NOTICE,
 				message.languageCode(), message.senderId());
-		return outcome.sent() ? SmsResult.accepted(outcome.providerRef())
-				: SmsResult.failed((outcome.code() != null) ? outcome.code() : "not_sent");
+		if (outcome.sent()) {
+			return SmsResult.accepted(outcome.providerRef());
+		}
+		if (outcome.throttled()) {
+			// held back by the announcement share of the country's rate or budget: the announcement channel offers it again later
+			// instead of failing it for good
+			return SmsResult.transientFailure("throttled");
+		}
+		return SmsResult.failed((outcome.code() != null) ? outcome.code() : "not_sent");
 	}
 
 }

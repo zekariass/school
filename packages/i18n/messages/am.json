@@ -4873,7 +4873,9 @@
         "no_provider": "ምንም አቅራቢ አልተዘረዘረም።",
         "provider_not_ready": "አቅራቢ {provider} ዝግጁ አይደለም (ጠፍቷል፣ ትክክል አይደለም ወይም ምስክር ወረቀት ይጎድለዋል)።",
         "provider_unknown": "አቅራቢ {provider} የለም።",
-        "unknown": "በውቅሩ ውስጥ ያለ አንድ ነገር ትክክል አይደለም።"
+        "unknown": "በውቅሩ ውስጥ ያለ አንድ ነገር ትክክል አይደለም።",
+        "header_credential_invalid": "ምስክር ወረቀት የያዘ ራስጌ እንደ Bearer {secret:SCHOOL_SMS_SECRET_NAME} ያለ የሚስጥር ማጣቀሻ መሆን አለበት፤ እሴቱ በጭራሽ አይደለም።",
+        "sandbox_not_allowed": "የሙከራ አካባቢው ወደ ስልክ ምንም አይልክም፤ በተሰማራ አካባቢ አይፈቀድም።"
       },
       "limits": {
         "bound": "ከ{min} እስከ {max} ይፈቀዳል፤ መደበኛው {standard}።",
@@ -4890,7 +4892,10 @@
           "sms_budget_daily": "ለአንድ አገር በቀን በጀት",
           "sms_provider_max_attempts": "ከጊዜያዊ ውድቀት በኋላ በአንድ አቅራቢ ሙከራዎች",
           "sms_provider_breaker_failures": "የአቅራቢ ወረዳ የሚከፍቱ ተከታታይ ውድቀቶች",
-          "sms_provider_breaker_open_seconds": "የአቅራቢ ወረዳ ክፍት የሚቆይበት ሰከንድ"
+          "sms_provider_breaker_open_seconds": "የአቅራቢ ወረዳ ክፍት የሚቆይበት ሰከንድ",
+          "sms_share_invite_percent": "ለግብዣ ኮዶችና መልእክቶች ከአገር ፍጥነትና በጀት የተመደበ ድርሻ (በመቶ)",
+          "sms_share_notice_percent": "ለማስታወቂያዎች ከአገር ፍጥነትና በጀት የተመደበ ድርሻ (በመቶ)",
+          "sms_invite_per_key_per_day": "አንድ ግብዣ በቀን በኤስኤምኤስ ሊያስከትላቸው የሚችላቸው የኮድ ጥያቄዎች"
         },
         "problems": {
           "empty": "ቁጥር ያስገቡ።",
@@ -5009,7 +5014,8 @@
           "NO_PROVIDER": "ለአንድ አገር የሚገኝ አቅራቢ የለም",
           "LIMITER_UNAVAILABLE": "ገደቦቹን መፈተሽ አልተቻለም፤ ምንም አልተላከም",
           "NOT_CONFIGURED": "ለመግቢያ ኮዶች ዝግጁ አገር የለም",
-          "OTHER": "ማንቂያ"
+          "OTHER": "ማንቂያ",
+          "DEFERRAL_STILL_SET": "የመነሻ ምርመራ ማጥፊያ እንደበራ ቀርቷል"
         },
         "meaning": {
           "BUDGET_HOURLY": "ወደዚህ አገር መላክ ሰዓቱ እስኪያልቅ ድረስ ቆሟል። እውነተኛ ትራፊክ ከሆነ በጀቱን በወሰኑ ውስጥ ያሳድጉ፤ ካልሆነ ሰው መልእክቶችን እያስሞላ ሊሆን ይችላል።",
@@ -5018,7 +5024,8 @@
           "NO_PROVIDER": "አንድ አገር በርቷል ነገር ግን ከአቅራቢዎቹ አንዳቸውም በርቶ ዝግጁ አይደለም። እዚያ ያሉ ሰዎች ኮድ አያገኙም።",
           "LIMITER_UNAVAILABLE": "ሬዲስ አልተገኘም፤ ስለዚህ ሁሉም መላክ በንድፍ ቆሟል። ሲመለስ መላክ ይቀጥላል።",
           "NOT_CONFIGURED": "መተግበሪያው ያለ ዝግጁ አገር ተጀምሯል። አቅራቢና አገር ያዘጋጁ።",
-          "OTHER": "የአቅርቦት ማጠቃለያውን ይመልከቱ።"
+          "OTHER": "የአቅርቦት ማጠቃለያውን ይመልከቱ።",
+          "DEFERRAL_STILL_SET": "ሁሉም ዝግጁ ነው፤ ነገር ግን የመጀመሪያ ጅምር ልዩ ሁኔታ አሁንም ተቀምጧል። ወደፊት ውቅሩ ተበላሽቶ ሲጀመር እንዲከለከል SCHOOL_SMS_DEFER_CONFIG_CHECK ያስወግዱ።"
         }
       }
     }

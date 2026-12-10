@@ -14,6 +14,23 @@ final class NumberPrefixes {
 	private NumberPrefixes() {
 	}
 
+	/**
+	 * True when the number is a mobile number (or a range that may be mobile or fixed): the only numbers a text is sent to. Premium
+	 * rate, shared cost, toll free, VoIP, personal-number, pager, UAN and fixed-line ranges of an enabled country are refused.
+	 */
+	static boolean textable(String phoneE164) {
+		if (phoneE164 == null || phoneE164.length() > 32) {
+			return false;
+		}
+		try {
+			PhoneNumberUtil.PhoneNumberType type = UTIL.getNumberType(UTIL.parse(phoneE164, null));
+			return type == PhoneNumberUtil.PhoneNumberType.MOBILE || type == PhoneNumberUtil.PhoneNumberType.FIXED_LINE_OR_MOBILE;
+		}
+		catch (NumberParseException ex) {
+			return false;
+		}
+	}
+
 	/** {@code +2519} followed by two more digits for a number of that range; empty when {@code phoneE164} is not a number. */
 	static Optional<String> of(String phoneE164) {
 		if (phoneE164 == null || phoneE164.length() > 32) {

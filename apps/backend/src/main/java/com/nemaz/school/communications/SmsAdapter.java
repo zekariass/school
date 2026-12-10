@@ -40,12 +40,16 @@ public interface SmsAdapter {
 	 * {@code accepted}: the provider took the message (not yet delivered); {@code providerRef} identifies it there.
 	 * {@code retryable} (production delivery, module {@code sms}): the failure is transient (a timeout, a 5xx, a throttle of the
 	 * provider), so the platform may try again and then the next provider; a plain {@link #failed} is a clear rejection and is
-	 * never retried or handed to another provider. {@code cost} is what the provider reported ("KES 0.8000"), when it does.
+	 * never retried or handed to another provider; {@code ambiguous} is a failure after which the message may have been sent. {@code cost} is what the provider reported ("KES 0.8000"), when it does.
 	 */
-	record SmsResult(boolean accepted, String providerRef, String error, boolean retryable, String cost) {
+	record SmsResult(boolean accepted, String providerRef, String error, boolean retryable, String cost, boolean ambiguous) {
 
 		public SmsResult(boolean accepted, String providerRef, String error) {
-			this(accepted, providerRef, error, false, null);
+			this(accepted, providerRef, error, false, null, false);
+		}
+
+		public SmsResult(boolean accepted, String providerRef, String error, boolean retryable, String cost) {
+			this(accepted, providerRef, error, retryable, cost, false);
 		}
 
 		public static SmsResult accepted(String providerRef) {
@@ -61,9 +65,18 @@ public interface SmsAdapter {
 			return new SmsResult(false, null, error, false, null);
 		}
 
-		/** A transient failure: the platform may retry, then fall back to the next provider. */
+		/** A transient failure that happened BEFORE the provider could have taken the message: safe to retry, then the next provider. */
 		public static SmsResult transientFailure(String error) {
-			return new SmsResult(false, null, error, true, null);
+			return new SmsResult(false, null, error, true, null, false);
+		}
+
+		/**
+		 * The request may have reached the provider (a read timeout, a connection that broke after the request was written): the
+		 * message may be sent. Never retried at the same provider; at most one other provider is tried (a person may then get the
+		 * same code twice, never a flood).
+		 */
+		public static SmsResult ambiguousFailure(String error) {
+			return new SmsResult(false, null, error, false, null, true);
 		}
 
 	}

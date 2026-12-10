@@ -21,6 +21,7 @@ import com.nemaz.school.sms.domain.CountrySmsConfig;
 import com.nemaz.school.sms.domain.SmsProviderConfig;
 import com.nemaz.school.sms.domain.SmsProviderConfig.Kind;
 import com.nemaz.school.sms.domain.SmsProviderConfig.WebhookMode;
+import com.nemaz.school.sms.infrastructure.GatewaySmsAdapter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import tools.jackson.databind.JsonNode;
@@ -29,6 +30,7 @@ import tools.jackson.databind.json.JsonMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.nemaz.school.tenancy.CountryResolver;
 import com.nemaz.school.tenancy.SettingScope;
 import com.nemaz.school.tenancy.SettingsService;
 
@@ -104,9 +106,12 @@ public class SmsAdminService {
 
 	private final Clock clock;
 
+	private final CountryResolver countries;
+
 	SmsAdminService(SmsConfigStore store, ProviderRegistry providers, DeliveryLedger ledger, SmsAlerts alerts,
 			SmsSettings smsSettings, SettingsService settings, ReferenceData reference, AuditLog audit, JsonMapper json,
-			Clock clock) {
+			Clock clock, CountryResolver countries) {
+		this.countries = countries;
 		this.store = store;
 		this.providers = providers;
 		this.ledger = ledger;
@@ -169,7 +174,9 @@ public class SmsAdminService {
 	private ProviderView view(SmsProviderConfig p) {
 		List<String> problems = this.providers.validate(p.kind(), p.config());
 		List<String> missing = this.providers.missingSecrets(p);
-		return new ProviderView(p.id(), p.kind(), p.displayName(), p.enabled(), p.config(), p.webhookMode(), p.webhookHeader(),
+		// a credential written as a literal (it cannot be saved any more) is never shown: only references and harmless headers are
+		JsonNode shown = (p.kind() == Kind.HTTP_GATEWAY) ? GatewaySmsAdapter.redacted(p.config(), this.json) : p.config();
+		return new ProviderView(p.id(), p.kind(), p.displayName(), p.enabled(), shown, p.webhookMode(), p.webhookHeader(),
 				p.webhookSecretRef(), missing, problems, p.enabled() && problems.isEmpty() && missing.isEmpty(), p.updatedAt());
 	}
 
@@ -242,12 +249,34 @@ public class SmsAdminService {
 				(mode == WebhookMode.NONE) ? null : webhookHeader, (mode == WebhookMode.NONE) ? null : webhookSecretRef,
 				this.clock.instant()), actorId);
 		this.providers.evict();
+		// which fields changed, by name only: never a value, a URL or a header
+		List<String> changed = new ArrayList<>();
+		if (existing == null || !existing.displayName().equals(displayName.trim())) {
+			changed.add("displayName");
+		}
+		if (existing == null || existing.enabled() != enabled) {
+			changed.add("enabled");
+		}
+		if (existing == null || !existing.config().equals(config)) {
+			changed.add("config");
+		}
+		if (existing == null || existing.webhookMode() != mode) {
+			changed.add("webhookMode");
+		}
+		String header = (mode == WebhookMode.NONE) ? null : webhookHeader;
+		String secretRef = (mode == WebhookMode.NONE) ? null : webhookSecretRef;
+		if (existing == null || !java.util.Objects.equals(existing.webhookHeader(), header)) {
+			changed.add("webhookHeader");
+		}
+		if (existing == null || !java.util.Objects.equals(existing.webhookSecretRef(), secretRef)) {
+			changed.add("webhookSecretRef");
+		}
 		this.audit.record(AuditEntry.of("sms.provider.save", AuditOutcome.SUCCESS)
 			.metadata("providerId", id)
 			.metadata("kind", kind.name())
 			.metadata("enabled", enabled)
 			.metadata("created", existing == null)
-			.metadata("webhookMode", mode.name()));
+			.metadata("changed", changed));
 		return view(this.store.provider(id).orElseThrow());
 	}
 
@@ -265,6 +294,10 @@ public class SmsAdminService {
 			Map<String, Integer> limits, UUID actorId, String languageCode) {
 		String code = (countryCode != null) ? countryCode.toUpperCase(Locale.ROOT) : "";
 		CountryInfo info = this.reference.findCountry(code).orElseThrow(() -> ApiException.notFound("sms.country_unknown"));
+		if (!signinEnabled && code.equals(this.countries.platformDefault().code())) {
+			// nobody could sign in with a code: the platform default country always sends them
+			throw ApiException.conflict("sms.default_country_required");
+		}
 		List<String> ids = (providerIds != null) ? providerIds : List.of();
 		if (ids.size() > MAX_PROVIDERS_PER_COUNTRY || ids.stream().distinct().count() != ids.size()) {
 			throw ApiException.badRequest("sms.country_invalid").with("problems", List.of("providers_invalid"));

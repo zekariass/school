@@ -65,12 +65,23 @@ class SmsStartupCheck implements ApplicationRunner {
 		}
 		List<String> problems = problems();
 		if (problems.isEmpty()) {
+			this.alerts.resolve(SmsAlerts.Kind.NOT_CONFIGURED);
+			if (this.props.deferConfigCheck()) {
+				// the first-start exception is no longer needed: keep saying so until the flag is gone, so it cannot be forgotten
+				log.error("school.sms.defer-config-check is set although SMS delivery is ready: remove SCHOOL_SMS_DEFER_CONFIG_CHECK, "
+						+ "or the next unready start will pass unchecked");
+				this.alerts.raise(SmsAlerts.Kind.DEFERRAL_STILL_SET, null, null, null);
+			}
+			else {
+				this.alerts.resolve(SmsAlerts.Kind.DEFERRAL_STILL_SET);
+			}
 			return;
 		}
 		if (this.props.deferConfigCheck()) {
 			log.warn("SMS delivery is not ready ({}); school.sms.defer-config-check is set, so the application starts. "
 					+ "Configure a provider and a country (docs/ops/Runbook.md) and remove the setting.", problems.size());
 			this.alerts.raise(SmsAlerts.Kind.NOT_CONFIGURED, null, null, null);
+			this.alerts.raise(SmsAlerts.Kind.DEFERRAL_STILL_SET, null, null, null);
 			return;
 		}
 		throw new IllegalStateException("SMS delivery is not ready for the deployed profile. Fix these (names only, no values), "

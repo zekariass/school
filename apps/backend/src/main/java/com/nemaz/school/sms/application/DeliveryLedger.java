@@ -119,15 +119,20 @@ public class DeliveryLedger {
 			.optional();
 	}
 
-	/** Messages a provider accepted for the country since {@code since} (the database side of the budget). */
-	public long acceptedSince(String countryCode, Instant since) {
-		Long n = this.jdbc.sql("""
+	/**
+	 * Provider calls made for the country since {@code since} (accepted, rejected or failed: every one can be billed), of the given
+	 * purposes or of all when {@code purposes} is null. The database side of the budget.
+	 */
+	public long callsSince(String countryCode, Instant since, List<String> purposes) {
+		String sql = """
 				select count(*) from sms_delivery_attempts
-				where event_type = 'SEND' and status = 'ACCEPTED' and country_code = :country and occurred_at >= :since""")
-			.param("country", countryCode)
-			.param("since", Timestamp.from(since))
-			.query(Long.class)
-			.single();
+				where event_type = 'SEND' and status in ('ACCEPTED', 'REJECTED', 'FAILED_TRANSIENT', 'FAILED_PROVIDER')
+				  and country_code = :country and occurred_at >= :since""" + ((purposes != null) ? " and purpose in (:purposes)" : "");
+		JdbcClient.StatementSpec spec = this.jdbc.sql(sql).param("country", countryCode).param("since", Timestamp.from(since));
+		if (purposes != null) {
+			spec = spec.param("purposes", purposes);
+		}
+		Long n = spec.query(Long.class).single();
 		return (n != null) ? n : 0;
 	}
 

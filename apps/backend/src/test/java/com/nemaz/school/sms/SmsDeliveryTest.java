@@ -206,7 +206,7 @@ class SmsDeliveryTest {
 	@Test
 	void aCountryWithoutAnyConfigurationGetsNothing() {
 		// a number of a country nobody configured
-		Outcome outcome = this.dispatcher.dispatch("+14155550123", "x", Purpose.NOTICE, "en", null);
+		Outcome outcome = this.dispatcher.dispatch("+14155550123", "x", Purpose.SIGN_IN_CODE, "en", null);
 		assertThat(outcome.status()).isEqualTo(Status.REFUSED);
 		assertThat(this.a.calls()).isZero();
 	}
@@ -262,9 +262,9 @@ class SmsDeliveryTest {
 	void theHourlyBudgetOfACountryStopsSendingAndRaisesAnAlert() {
 		this.settings.set("sms.budget.hourly", SettingScope.country(this.harness.country()), this.json.valueToTree(3), null);
 		for (int i = 0; i < 3; i++) {
-			assertThat(send(this.harness.phone(), Purpose.NOTICE).status()).isEqualTo(Status.SENT);
+			assertThat(send(this.harness.phone(), Purpose.SIGN_IN_CODE).status()).isEqualTo(Status.SENT);
 		}
-		Outcome over = send(this.harness.phone(), Purpose.NOTICE);
+		Outcome over = send(this.harness.phone(), Purpose.SIGN_IN_CODE);
 		assertThat(over.status()).isEqualTo(Status.REFUSED);
 		assertThat(over.code()).isEqualTo("budget_hourly");
 		assertThat(this.a.calls()).isEqualTo(3);
@@ -275,10 +275,10 @@ class SmsDeliveryTest {
 	@Test
 	void aFlushedRedisDoesNotHandOutAFreshBudget() {
 		this.settings.set("sms.budget.hourly", SettingScope.country(this.harness.country()), this.json.valueToTree(2), null);
-		send(this.harness.phone(), Purpose.NOTICE);
-		send(this.harness.phone(), Purpose.NOTICE);
+		send(this.harness.phone(), Purpose.SIGN_IN_CODE);
+		send(this.harness.phone(), Purpose.SIGN_IN_CODE);
 		this.store.set(ControllableRateLimitStore.State.EMPTY);
-		Outcome over = send(this.harness.phone(), Purpose.NOTICE);
+		Outcome over = send(this.harness.phone(), Purpose.SIGN_IN_CODE);
 		assertThat(over.status()).isEqualTo(Status.REFUSED);
 		assertThat(over.code()).isEqualTo("budget_hourly");
 	}

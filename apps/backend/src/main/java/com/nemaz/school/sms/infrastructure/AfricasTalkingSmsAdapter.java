@@ -32,7 +32,7 @@ import tools.jackson.databind.json.JsonMapper;
  * {@code sandbox} (the sandbox host), {@code baseUrl} (optional, to reach a proxy or a test server; checked like every provider URL),
  * {@code connectTimeoutMs}, {@code readTimeoutMs}.
  */
-public final class AfricasTalkingSmsAdapter implements SmsAdapter {
+public final class AfricasTalkingSmsAdapter implements SmsAdapter, AutoCloseable {
 
 	static final String PRODUCTION_URL = "https://api.africastalking.com/version1/messaging";
 
@@ -98,6 +98,10 @@ public final class AfricasTalkingSmsAdapter implements SmsAdapter {
 				problems.add(problem);
 			}
 		}
+		// the sandbox sends nothing to a phone: in a deployed profile it would look ready and drop every code
+		if (!urls.insecureAllowed() && (config.path("sandbox").asBoolean(false) || base.contains("sandbox"))) {
+			problems.add("sandbox_not_allowed");
+		}
 		problems.addAll(GatewaySmsAdapter.timeoutProblems(config));
 		return problems;
 	}
@@ -144,9 +148,9 @@ public final class AfricasTalkingSmsAdapter implements SmsAdapter {
 			response = HttpCalls.send(this.client, request, this.total);
 		}
 		catch (HttpCalls.CallFailed ex) {
-			return SmsResult.transientFailure(ex.code());
+			return ex.safe() ? SmsResult.transientFailure(ex.code()) : SmsResult.ambiguousFailure(ex.code());
 		}
-		return interpret(response);
+		return Scrub.ref(interpret(response), secretNames(this.config), this.secrets);
 	}
 
 	private SmsResult interpret(HttpCalls.Response response) {
@@ -172,8 +176,8 @@ public final class AfricasTalkingSmsAdapter implements SmsAdapter {
 		JsonNode first = recipients.get(0);
 		int code = first.path("statusCode").asInt(-1);
 		return switch (code) {
-			case 100, 101, 102 -> SmsResult.accepted(clip(first.path("messageId").asString("")),
-					clip(first.path("cost").asString("")));
+			case 100, 101, 102 -> SmsResult.accepted(ErrorCodes.safeRef(first.path("messageId").asString("")),
+					ErrorCodes.safeCost(first.path("cost").asString("")));
 			case 401 -> SmsResult.failed("risk_hold");
 			case 402 -> SmsResult.failed("invalid_sender_id");
 			case 403 -> SmsResult.failed("invalid_number");
@@ -202,15 +206,10 @@ public final class AfricasTalkingSmsAdapter implements SmsAdapter {
 		return URLEncoder.encode(value, StandardCharsets.UTF_8);
 	}
 
-	private static String clip(String value) {
-		if (value == null || value.isEmpty()) {
-			return null;
-		}
-		return (value.length() > 128) ? value.substring(0, 128) : value;
-	}
-
-	void close() {
-		this.client.close();
+	/** Lets requests in flight finish and takes no new ones (the configuration was replaced). */
+	@Override
+	public void close() {
+		this.client.shutdown();
 	}
 
 	/** The parts of a delivery report the platform keeps (a form or JSON body): the message id and the final status. */

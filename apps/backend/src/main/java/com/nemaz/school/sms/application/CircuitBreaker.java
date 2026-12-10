@@ -75,6 +75,16 @@ public class CircuitBreaker {
 		}
 	}
 
+	/** Gives back a half-open probe that ended without an answer (an error before the result was known): no failure is counted. */
+	public void release(String providerId) {
+		State state = this.states.get(providerId);
+		if (state != null) {
+			synchronized (state) {
+				state.probing = false;
+			}
+		}
+	}
+
 	public boolean isOpen(String providerId) {
 		State state = this.states.get(providerId);
 		if (state == null) {

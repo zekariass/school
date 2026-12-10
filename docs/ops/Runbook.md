@@ -502,7 +502,11 @@ The numbers are settings (`sms.*`, platform and country scope) with a **safe bou
 | A provider is failing and was paused | Several failures in a row: the provider is skipped for a minute and the next provider is used | Check the provider's status page, credentials and balance; the circuit closes by itself after one good message |
 | No provider for a country | The country is on but none of its providers is switched on and ready | Fix the provider (missing variable, switched off) or switch the country off |
 | Limits could not be checked | Redis was unreachable; every send stopped by design | Restore Redis (section 3); nothing needs resending, people ask again |
+| No provider for a country (also for an enabled country nobody configured) | Every code to that country is dropped | Configure it (18.1) or leave it: the alert says which country |
 | No country is ready for sign-in codes | The application started with the deferred check | Complete 18.1 |
+| Switch-off of the start check was left on | `SCHOOL_SMS_DEFER_CONFIG_CHECK` is still set although everything is ready; the alert is raised at every start until the variable is removed, then closes by itself | Remove the variable from `.env` and restart |
+
+A country's rate and budgets are shared: sign-in codes of existing accounts may use all of it, invitations at most 30 percent and announcements at most 30 percent (settings `sms.share.*`, 80 percent together at most), so a flood of invitation requests or a large urgent announcement cannot stop people from signing in. Announcement texts that the country's limits hold back are not failed: they wait and are offered again every two minutes for six hours. The Africa's Talking sandbox is refused in a deployed environment (the provider shows "not ready"). The platform default country cannot be switched off.
 
 Acknowledge an alert after you acted on it. Alerts also show in the system health overview (section 3), which is red while one is open.
 

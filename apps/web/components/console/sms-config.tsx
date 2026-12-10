@@ -471,7 +471,7 @@ function NewProvider({ existing }: { existing: string[] }) {
 
 // ------------------------------------------------------------------ platform limits and the deny list
 
-const PLATFORM_ONLY = ["sms.signin.codes_per_phone_per_hour", "sms.max_per_phone_per_hour", "sms.signin.resend_cooldown_seconds", "sms.signin.per_address_per_hour", "sms.provider.max_attempts", "sms.provider.breaker_failures", "sms.provider.breaker_open_seconds"] as const;
+const PLATFORM_ONLY = ["sms.signin.codes_per_phone_per_hour", "sms.max_per_phone_per_hour", "sms.signin.resend_cooldown_seconds", "sms.signin.per_address_per_hour", "sms.provider.max_attempts", "sms.provider.breaker_failures", "sms.provider.breaker_open_seconds", "sms.share.invite_percent", "sms.share.notice_percent", "sms.invite.per_key_per_day"] as const;
 
 /** The platform-wide limits with their safe bounds shown beside each, and the deny list (whose baseline stays). */
 export function SmsLimits({ overview, canManage }: { overview: SmsOverview; canManage: boolean }) {

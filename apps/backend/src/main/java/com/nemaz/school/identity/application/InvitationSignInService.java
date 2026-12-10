@@ -130,9 +130,13 @@ public class InvitationSignInService {
 		String ip = ClientRequests.ip();
 		this.limits.inviteOtpRequest(destination.value(), ip);
 		InvitationTarget target = find(key);
-		if (destination.channel() == Channel.SMS && !this.limits.smsRequest(destination.value(), ip)) {
-			// within the resend cooldown of this number: the same answer, no new code (the earlier one stays valid)
-			return;
+		if (destination.channel() == Channel.SMS) {
+			if (!this.limits.smsRequest(destination.value(), ip, AuthRateLimits.SmsFlow.INVITATION)) {
+				// within the resend cooldown of this number: the same answer, no new code (the earlier one stays valid)
+				return;
+			}
+			// the destination may belong to no account: one invitation can only cause so many code texts a day
+			this.limits.inviteKeySms(target.invitationId());
 		}
 		Locale requestLocale = LocaleContextHolder.getLocale();
 		this.tx.executeWithoutResult((status) -> {
@@ -303,7 +307,7 @@ public class InvitationSignInService {
 			if (destination.channel() == Channel.SMS) {
 				this.sms.send(destination.value(),
 						this.messages.getMessage("auth.invite_otp.sms", new Object[] { code, minutes }, locale),
-						SmsSender.Purpose.SIGN_IN_CODE);
+						SmsSender.Purpose.INVITE_CODE);
 			}
 			else {
 				this.email.send(destination.value(),

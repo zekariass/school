@@ -102,7 +102,7 @@ public class OtpSignInService {
 	public void request(Destination destination) {
 		String ip = ClientRequests.ip();
 		this.limits.otpRequest(destination.value(), ip);
-		if (destination.channel() == Channel.SMS && !this.limits.smsRequest(destination.value(), ip)) {
+		if (destination.channel() == Channel.SMS && !this.limits.smsRequest(destination.value(), ip, AuthRateLimits.SmsFlow.SIGN_IN)) {
 			// within the resend cooldown of this number: the same answer, no new code (the earlier one stays valid)
 			return;
 		}

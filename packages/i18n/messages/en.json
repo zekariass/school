@@ -4873,7 +4873,9 @@
         "no_provider": "No provider is listed.",
         "provider_not_ready": "Provider {provider} is not ready (switched off, invalid or missing a credential).",
         "provider_unknown": "Provider {provider} does not exist.",
-        "unknown": "Something in the configuration is not valid."
+        "unknown": "Something in the configuration is not valid.",
+        "header_credential_invalid": "A header with a credential must be a secret reference of the form Bearer {secret:SCHOOL_SMS_SECRET_NAME}, never the value.",
+        "sandbox_not_allowed": "The sandbox sends nothing to a phone and is not allowed in a deployed environment."
       },
       "limits": {
         "bound": "Allowed from {min} to {max}; standard {standard}.",
@@ -4890,7 +4892,10 @@
           "sms_budget_daily": "Budget per country per day",
           "sms_provider_max_attempts": "Attempts at one provider after a transient failure",
           "sms_provider_breaker_failures": "Failures in a row that open a provider circuit",
-          "sms_provider_breaker_open_seconds": "Seconds a provider circuit stays open"
+          "sms_provider_breaker_open_seconds": "Seconds a provider circuit stays open",
+          "sms_share_invite_percent": "Share of a country's rate and budgets for invitation codes and texts (percent)",
+          "sms_share_notice_percent": "Share of a country's rate and budgets for announcements (percent)",
+          "sms_invite_per_key_per_day": "Code requests by SMS one invitation may cause per day"
         },
         "problems": {
           "empty": "Enter a number.",
@@ -5009,7 +5014,8 @@
           "NO_PROVIDER": "No provider available for a country",
           "LIMITER_UNAVAILABLE": "Limits could not be checked, nothing was sent",
           "NOT_CONFIGURED": "No country is ready for sign-in codes",
-          "OTHER": "Alert"
+          "OTHER": "Alert",
+          "DEFERRAL_STILL_SET": "Switch-off of the start check was left on"
         },
         "meaning": {
           "BUDGET_HOURLY": "Sending to this country stopped until the hour ends. If it is real traffic, raise the budget within its bound; if not, someone may be pumping texts.",
@@ -5018,7 +5024,8 @@
           "NO_PROVIDER": "A country is switched on but none of its providers is switched on and ready. People there get no codes.",
           "LIMITER_UNAVAILABLE": "Redis was not reachable, so every send stopped by design. Sending resumes when it is back.",
           "NOT_CONFIGURED": "The application started without a ready country. Configure a provider and a country.",
-          "OTHER": "See the delivery summary."
+          "OTHER": "See the delivery summary.",
+          "DEFERRAL_STILL_SET": "Everything is ready, but the first-start exception is still set. Remove SCHOOL_SMS_DEFER_CONFIG_CHECK so a later start with a broken configuration is refused."
         }
       }
     }

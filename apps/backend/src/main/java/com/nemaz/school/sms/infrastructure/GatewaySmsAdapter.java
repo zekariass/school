@@ -37,11 +37,18 @@ import tools.jackson.databind.json.JsonMapper;
  * {@code connectTimeoutMs}, {@code readTimeoutMs}. Never retries, never follows a redirect, never logs or stores the number or
  * the text.
  */
-public final class GatewaySmsAdapter implements SmsAdapter {
+public final class GatewaySmsAdapter implements SmsAdapter, AutoCloseable {
 
 	private static final Pattern TOKEN = Pattern.compile("\\{([A-Za-z_][A-Za-z0-9_:]*)\\}");
 
 	private static final Set<String> TOKENS = Set.of("to", "text", "sender", "ref");
+
+	/** A header that carries a credential: an optional fixed scheme word and nothing but one secret reference. */
+	private static final Pattern HEADER_SECRET = Pattern
+		.compile("^([A-Za-z][A-Za-z0-9-]{0,15} )?\\{secret:(SCHOOL_SMS_SECRET_[A-Z0-9_]{1,40})\\}$");
+
+	/** Headers that may carry a short literal (they never carry a credential). */
+	private static final Set<String> LITERAL_HEADERS = Set.of("accept", "accept-language", "user-agent", "x-api-version");
 
 	private static final Pattern HEADER_NAME = Pattern.compile("^[A-Za-z][A-Za-z0-9-]{0,63}$");
 
@@ -92,6 +99,30 @@ public final class GatewaySmsAdapter implements SmsAdapter {
 		return Set.of("*");
 	}
 
+	/** True when a header value is a secret reference (with an optional scheme word), or a short literal of a harmless header. */
+	static boolean safeHeaderValue(String name, String value) {
+		if (HEADER_SECRET.matcher(value).matches()) {
+			return true;
+		}
+		return LITERAL_HEADERS.contains(name.toLowerCase(Locale.ROOT)) && value.length() <= 100 && value.indexOf('{') < 0
+				&& value.indexOf('\r') < 0 && value.indexOf('\n') < 0;
+	}
+
+	/** The configuration with every header value that is not safe to show hidden (a credential written as a literal is never shown). */
+	public static JsonNode redacted(JsonNode config, JsonMapper json) {
+		if (config == null || !config.isObject() || !config.path("headers").isObject()) {
+			return config;
+		}
+		tools.jackson.databind.node.ObjectNode copy = (tools.jackson.databind.node.ObjectNode) config.deepCopy();
+		tools.jackson.databind.node.ObjectNode headers = json.createObjectNode();
+		for (Map.Entry<String, JsonNode> h : config.path("headers").properties()) {
+			headers.put(h.getKey(), (h.getValue().isString() && safeHeaderValue(h.getKey(), h.getValue().asString()))
+					? h.getValue().asString() : "[hidden]");
+		}
+		copy.set("headers", headers);
+		return copy;
+	}
+
 	/** Everything wrong with {@code config}, as short stable codes (empty when it is usable). Never echoes a value. */
 	public static List<String> validate(JsonNode config, OutboundUrlPolicy urls) {
 		List<String> problems = new ArrayList<>();
@@ -140,16 +171,15 @@ public final class GatewaySmsAdapter implements SmsAdapter {
 		}
 		else {
 			for (Map.Entry<String, JsonNode> h : headers.properties()) {
-				if (!HEADER_NAME.matcher(h.getKey()).matches() || FORBIDDEN_HEADERS.contains(h.getKey().toLowerCase(Locale.ROOT))
+				String name = h.getKey();
+				if (!HEADER_NAME.matcher(name).matches() || FORBIDDEN_HEADERS.contains(name.toLowerCase(Locale.ROOT))
 						|| !h.getValue().isString() || h.getValue().asString().length() > 300) {
 					problems.add("header_invalid");
 					break;
 				}
-				Matcher m = TOKEN.matcher(h.getValue().asString());
-				while (m.find()) {
-					if (!m.group(1).startsWith("secret:") || !SmsSecrets.validName(m.group(1).substring(7))) {
-						problems.add("header_placeholder_invalid");
-					}
+				if (!safeHeaderValue(name, h.getValue().asString())) {
+					// a credential is only ever a reference to an environment variable, never a value in the configuration
+					problems.add("header_credential_invalid");
 				}
 			}
 		}
@@ -253,8 +283,7 @@ public final class GatewaySmsAdapter implements SmsAdapter {
 		Matcher m = TOKEN.matcher(text);
 		while (m.find()) {
 			String token = m.group(1);
-			boolean ok = TOKENS.contains(token) || (token.startsWith("secret:") && SmsSecrets.validName(token.substring(7)));
-			if (!ok) {
+			if (!TOKENS.contains(token)) {
 				problems.add(where + "_placeholder_invalid");
 			}
 		}
@@ -264,8 +293,6 @@ public final class GatewaySmsAdapter implements SmsAdapter {
 	/** Every secret reference the configuration names (for the startup check and the "ready" view). */
 	public static List<String> secretNames(JsonNode config) {
 		List<String> names = new ArrayList<>();
-		collectSecretNames(config.path("url").asString(""), names);
-		collectSecretNames(config.path("bodyTemplate").asString(""), names);
 		for (Map.Entry<String, JsonNode> h : config.path("headers").properties()) {
 			collectSecretNames(h.getValue().asString(""), names);
 		}
@@ -310,9 +337,14 @@ public final class GatewaySmsAdapter implements SmsAdapter {
 			response = HttpCalls.send(this.client, request, this.total);
 		}
 		catch (HttpCalls.CallFailed ex) {
-			return SmsResult.transientFailure(ex.code());
+			return ex.safe() ? SmsResult.transientFailure(ex.code()) : SmsResult.ambiguousFailure(ex.code());
 		}
-		return interpret(response);
+		return scrub(interpret(response));
+	}
+
+	/** A message id that contains a credential the request carried is dropped: a host that echoes the key cannot read it back. */
+	private SmsResult scrub(SmsResult result) {
+		return Scrub.ref(result, secretNames(this.config), this.secrets);
 	}
 
 	private SmsResult interpret(HttpCalls.Response response) {
@@ -341,7 +373,7 @@ public final class GatewaySmsAdapter implements SmsAdapter {
 			String ref = null;
 			String refPath = this.config.path("messageIdJsonPath").asString("");
 			if (!refPath.isEmpty() && body != null) {
-				ref = JsonPaths.text(body, refPath).map((r) -> (r.length() > 128) ? r.substring(0, 128) : r).orElse(null);
+				ref = JsonPaths.text(body, refPath).map(ErrorCodes::safeRef).orElse(null);
 			}
 			return SmsResult.accepted(ref);
 		}
@@ -471,8 +503,10 @@ public final class GatewaySmsAdapter implements SmsAdapter {
 		return sb.toString();
 	}
 
-	void close() {
-		this.client.close();
+	/** Lets requests in flight finish and takes no new ones (the configuration was replaced). */
+	@Override
+	public void close() {
+		this.client.shutdown();
 	}
 
 }

@@ -177,6 +177,8 @@ export const KNOWN_PROBLEMS = [
   "headers_invalid",
   "header_invalid",
   "header_placeholder_invalid",
+  "header_credential_invalid",
+  "sandbox_not_allowed",
   "to_format_invalid",
   "successStatuses_invalid",
   "transientStatuses_invalid",
@@ -206,7 +208,7 @@ export function isKnownProblem(code: string): code is KnownProblem {
 }
 
 /** The alert kinds the screen has words for (anything else is shown as a plain "Alert"). */
-export const ALERT_KINDS = ["BUDGET_HOURLY", "BUDGET_DAILY", "PROVIDER_CIRCUIT_OPEN", "NO_PROVIDER", "LIMITER_UNAVAILABLE", "NOT_CONFIGURED"] as const;
+export const ALERT_KINDS = ["BUDGET_HOURLY", "BUDGET_DAILY", "PROVIDER_CIRCUIT_OPEN", "NO_PROVIDER", "LIMITER_UNAVAILABLE", "NOT_CONFIGURED", "DEFERRAL_STILL_SET"] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 
 export function alertKind(kind: string): AlertKind | "OTHER" {
@@ -226,6 +228,9 @@ export const LIMIT_NAMES = [
   "sms_provider_max_attempts",
   "sms_provider_breaker_failures",
   "sms_provider_breaker_open_seconds",
+  "sms_share_invite_percent",
+  "sms_share_notice_percent",
+  "sms_invite_per_key_per_day",
 ] as const;
 export type LimitName = (typeof LIMIT_NAMES)[number];
 

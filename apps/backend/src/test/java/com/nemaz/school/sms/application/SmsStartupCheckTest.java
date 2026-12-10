@@ -123,6 +123,23 @@ class SmsStartupCheckTest {
 				Integer.class)).isEqualTo(1);
 	}
 
+	/** Finding 7: a first-start deferral that is no longer needed must not be forgotten: an alert stays open until the flag is gone. */
+	@Test
+	void finding7_aDeferralThatIsStillSetAlthoughEverythingIsReadyKeepsAnAlertOpenUntilItIsRemoved() {
+		this.harness.gatewayProvider("ready", this.server, true);
+		this.harness.routeCountry(null, "ready");
+		assertThatCode(() -> check("prod", "routed", true).run(new DefaultApplicationArguments())).doesNotThrowAnyException();
+		assertThat(this.jdbc.queryForObject("select count(*) from sms_alerts where kind = 'DEFERRAL_STILL_SET' and acknowledged_at is null",
+				Integer.class)).isEqualTo(1);
+		assertThatCode(() -> check("prod", "routed", true).run(new DefaultApplicationArguments())).doesNotThrowAnyException();
+		assertThat(this.jdbc.queryForObject("select occurrences from sms_alerts where kind = 'DEFERRAL_STILL_SET' and acknowledged_at is null",
+				Integer.class)).isEqualTo(2);
+		// the flag is removed: the alert is closed by the next start
+		assertThatCode(() -> check("prod", "routed", false).run(new DefaultApplicationArguments())).doesNotThrowAnyException();
+		assertThat(this.jdbc.queryForObject("select count(*) from sms_alerts where kind = 'DEFERRAL_STILL_SET' and acknowledged_at is null",
+				Integer.class)).isZero();
+	}
+
 	@Test
 	void aCountryWhoseOnlyProviderLacksItsCredentialIsRefusedAndTheMessageNamesTheVariableNotAValue() {
 		this.harness.gatewayProvider("lacking", this.server, true);

@@ -71,3 +71,40 @@ answers), `SmsAdminApiTest`, `SmsStartupCheckTest`, `AppendOnlyTablesTest` (the 
 5. **Africa's Talking receipts** are unsigned by the provider: shared-token mode behind a proxy that adds the header, or no receipts.
 6. **Per-number caps** count sign-in codes (5) and all texts (8) per hour; the existing request limits (5 and 3 per hour) stay in front.
 7. **The Amharic texts** of `console.sms.*` and the `error.sms.*` and `sms.test.message` keys need a native reviewer.
+
+## Hardening after the security review
+
+Each item has a named test (`finding<n>_...` in `SmsHardeningTest`, `SmsHardeningUnitTest`, `SmsRequestLimitsTest`, `SmsStartupCheckTest`,
+`AnnouncementChannelsTest`, `SmsReceiptTest`, `SmsAdaptersTest`) and the no-leak canary covers the new paths.
+
+1. **Anonymous cost.** Invitation codes are their own purpose (`INVITE_CODE`). A country's rate and budgets are shared between three classes,
+   each counted on its own and in the country total: sign-in codes of existing accounts (all of it), invitation codes and texts (`sms.share.invite_percent`,
+   30) and announcements (`sms.share.notice_percent`, 30); the guard keeps the two together at 80 or less. One invitation can cause only
+   `sms.invite.per_key_per_day` (5) code texts a day (`AuthRateLimits.inviteKeySms`, 429), and the address cap also counts the IPv6 /48 (4 times the
+   cap). The resend cooldown is per flow.
+2. **Announcements.** They use their share only (no per-prefix limit: a school's guardians share number ranges; the school caps of the channel stay).
+   A text the country's limits hold back is `SmsResult.transientFailure("throttled")`: the announcement channel puts the row back to PENDING with a
+   two-minute pause (the rest of the chunk waits too) and gives it up as FAILED `throttled` after six hours.
+3. **Who may change a setting.** `SmsSettingsGuard` refuses any `sms.*` change by a signed-in user without `platform.sms.manage` at PLATFORM scope
+   (`sms.manage_required`), whichever endpoint it goes through; the settings service audits the change.
+4. **Ambiguous failures and the budget.** `SmsResult.ambiguousFailure` (a timeout or a broken connection after the request was written): never
+   retried at that provider, at most one other provider is tried. Only failures before anything could be sent (`connect_failed`, `busy`) are
+   retried. Every provider call is charged against the budgets (Redis and the ledger count calls, not messages) and all calls of a message
+   carry one client reference.
+5. **Number type.** Only MOBILE and FIXED_LINE_OR_MOBILE numbers are texted (`number_type_denied`, a sampled ledger row, no alert).
+6. **Credentials.** A credential is only a header with one secret reference and an optional fixed scheme word; no secret in the URL or body; the
+   overview hides any other header value. Error tokens go through a closed vocabulary (`ErrorCodes`); a message id must be a short token and is
+   dropped when it contains a credential of its request; a cost must look like a currency and an amount.
+7. **Silent drops.** An enabled country with no configuration or with sign-in off raises a `NO_PROVIDER` alert (shown in the health overview); the
+   platform default country cannot be switched off (409 `sms.default_country_required`); the Africa's Talking sandbox is not ready in a deployed
+   environment (`sandbox_not_allowed`, also in the startup check); `SCHOOL_SMS_DEFER_CONFIG_CHECK` set while everything is ready keeps a
+   `DEFERRAL_STILL_SET` alert open (and logs an error) at every start until the variable is removed.
+8. **Breaker and ledger.** A half-open probe is always settled or given back (`CircuitBreaker.release`); a ledger write that fails (or a cost
+   over the column) never changes the outcome of a message the provider accepted.
+9. **HTTP.** One dedicated bounded pool (32 workers, 64 queued, refused beyond) with one overall deadline for headers and body; on a timeout the
+   task is interrupted and the body stream closed. A replaced provider's client is shut down. The blocked ranges include carrier-grade NAT
+   (100.64/10), NAT64 (64:ff9b::/96), benchmarking, reserved and IETF ranges. The host is also on the operator's allow-list and is checked again at every
+   send; the JDK client cannot pin the connection to the checked address, so the allow-list is what contains a rebinding name.
+10. **Smaller.** The provider-save audit row lists the names of the fields that changed (never a value); an Africa's Talking form-encoded receipt is
+   covered by a test through the whole filter chain; an unknown, unconfigured and invalid provider id answer the same 404; the resend cooldown is
+   per flow.

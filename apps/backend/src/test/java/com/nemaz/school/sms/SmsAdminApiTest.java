@@ -112,7 +112,7 @@ class SmsAdminApiTest extends AuthTestSupport {
 						"headers", Map.of("X-Key", "{secret:SCHOOL_AUTH_OTP_PEPPER}")));
 		String answer = putJson(BASE + "/providers/bad-gateway", body).andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.code").value("sms.provider_invalid")).andReturn().getResponse().getContentAsString();
-		assertThat(this.json.readTree(answer).get("problems").toString()).contains("body_placeholder_invalid", "header_placeholder_invalid");
+		assertThat(this.json.readTree(answer).get("problems").toString()).contains("body_placeholder_invalid", "header_credential_invalid");
 		assertThat(answer).doesNotContain("DB_PASSWORD").doesNotContain("PEPPER");
 		putJson(BASE + "/providers/Bad_Id", gatewayBody(true, this.server.url("/x"))).andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.code").value("sms.provider_id_invalid"));

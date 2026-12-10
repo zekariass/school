@@ -63,7 +63,20 @@ public class ProviderRegistry {
 
 	/** Forgets what was loaded (after the console saved a provider). */
 	public void evict() {
+		// the replaced adapters stop taking new requests (the ones in flight finish) and release their connection resources
+		this.cache.values().forEach((e) -> closeQuietly(e.adapter()));
 		this.cache.clear();
+	}
+
+	private static void closeQuietly(SmsAdapter adapter) {
+		if (adapter instanceof AutoCloseable closeable) {
+			try {
+				closeable.close();
+			}
+			catch (Exception ex) {
+				// nothing to do: it is being dropped
+			}
+		}
 	}
 
 	private Optional<Entry> entry(String id) {
@@ -74,7 +87,10 @@ public class ProviderRegistry {
 		}
 		Optional<SmsProviderConfig> row = this.store.provider(id);
 		if (row.isEmpty()) {
-			this.cache.remove(id);
+			Entry gone = this.cache.remove(id);
+			if (gone != null) {
+				closeQuietly(gone.adapter());
+			}
 			return Optional.empty();
 		}
 		SmsProviderConfig config = row.get();
@@ -84,7 +100,10 @@ public class ProviderRegistry {
 			return Optional.of(refreshed);
 		}
 		Entry fresh = new Entry(now, config.updatedAt(), config, build(config));
-		this.cache.put(id, fresh);
+		Entry replaced = this.cache.put(id, fresh);
+		if (replaced != null) {
+			closeQuietly(replaced.adapter());
+		}
 		return Optional.of(fresh);
 	}
 
