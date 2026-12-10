@@ -8,6 +8,7 @@ import java.util.UUID;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.moderation.CaseDecided;
+import com.nemaz.school.moderation.CaseSuspensionLifted;
 import com.nemaz.school.moderation.ModerationTarget;
 import com.nemaz.school.moderation.ReportTarget;
 import com.nemaz.school.moderation.ReviewContent;
@@ -133,10 +134,25 @@ class TutorModeration implements ReportTarget, ModerationTarget {
 	}
 
 	/** A case about the tutor's profile that suspended the tutor's account also suspends the listing (idempotent). */
+	/** The account suspension a profile case decided was lifted: the listing suspension of that case is lifted too. */
+	@ApplicationModuleListener
+	void on(CaseSuspensionLifted event) {
+		if (TargetTypes.TUTOR_PROFILE.equals(event.targetType())) {
+			this.contacts.liftCaseSuspension(event.targetId(), event.caseId());
+		}
+	}
+
 	@ApplicationModuleListener
 	void on(CaseDecided event) {
-		if (TargetTypes.TUTOR_PROFILE.equals(event.targetType()) && "SUSPEND_USER".equals(event.decision())) {
+		if (!TargetTypes.TUTOR_PROFILE.equals(event.targetType())) {
+			return;
+		}
+		if ("SUSPEND_USER".equals(event.decision())) {
 			this.contacts.suspendForCase(event.targetId(), event.caseId());
+		}
+		else if ("NO_ACTION".equals(event.decision()) || "WARN_USER".equals(event.decision())) {
+			// resolved without a takedown: the evidence hold of this case ends
+			this.contacts.releaseHold(event.targetId(), event.caseId());
 		}
 	}
 

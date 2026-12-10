@@ -1,6 +1,7 @@
 package com.nemaz.school.messaging;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import java.util.List;
 import java.util.Set;
@@ -124,6 +125,45 @@ class TutorInquiryGovernanceTest extends TutorInquiryTestSupport {
 		finally {
 			clear("governance.retention.enabled");
 		}
+	}
+
+	@Test
+	void aReportResolvedWithoutActionHoldsNothing() throws Exception {
+		Persona tutor = listedTutor("gov-noaction-tutor");
+		Persona family = adult("gov-noaction-family");
+		UUID inquiry = inquire(family, tutor, "A question");
+		call(org.springframework.http.HttpMethod.POST, "/api/v1/moderation/reports", family,
+				body("targetType", "TUTOR_PROFILE", "targetId", tutor.userId(), "reasonCode", "OTHER"), 201);
+		UUID caseId = this.jdbc.queryForObject("select id from moderation_cases where target_id = ?", UUID.class, tutor.userId());
+		call(org.springframework.http.HttpMethod.POST, "/api/v1/moderation/cases/" + caseId + "/decision", this.personas.platformModerator("gov-noaction-mod"),
+				body("decision", "NO_ACTION", "reason", "Nothing wrong was found in the profile"), 200);
+		await().atMost(java.time.Duration.ofSeconds(30)).untilAsserted(() -> assertThat(this.jdbc.queryForObject(
+				"select moderation_case_id is null from tutor_profiles where user_id = ?", Boolean.class, tutor.userId())).isTrue());
+		assertThat(hook().erase(new ErasureContext(UUID.randomUUID(), family.userId(), family.userId(), Set.of())).retained()).isEmpty();
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_inquiries where id = ?", Integer.class, inquiry)).isZero();
+		PersonalDataHook tutors = this.hooks.stream().filter((h) -> h.module().equals("tutors")).findFirst().orElseThrow();
+		assertThat(tutors.erase(new ErasureContext(UUID.randomUUID(), tutor.userId(), tutor.userId(), Set.of())).retained()).isEmpty();
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_profiles where user_id = ?", Integer.class, tutor.userId())).isZero();
+	}
+
+	@Test
+	void aFamilyErasureKeepsOnlyTheConversationsBoundToACase() throws Exception {
+		Persona reported = listedTutor("gov-bound-reported");
+		Persona other = listedTutor("gov-bound-other");
+		Persona family = adult("gov-bound-family");
+		UUID bound = inquire(family, reported, "Question one");
+		sendTo(reported, bound, "A reply the family reports", 201);
+		UUID free = inquire(family, other, "Question two");
+		UUID message = this.jdbc.queryForObject("select id from messages where conversation_id = ? order by seq desc limit 1", UUID.class, conversationOf(bound));
+		call(org.springframework.http.HttpMethod.POST, "/api/v1/moderation/reports", family,
+				body("targetType", "MESSAGE", "targetId", message, "reasonCode", "INAPPROPRIATE"), 201);
+		UUID caseId = this.jdbc.queryForObject("select id from moderation_cases where target_id = ?", UUID.class, message);
+		call(org.springframework.http.HttpMethod.POST, "/api/v1/moderation/cases/" + caseId + "/decision", this.personas.platformModerator("gov-bound-mod"),
+				body("decision", "HIDE", "reason", "The reply was not appropriate"), 200);
+		ErasureResult result = hook().erase(new ErasureContext(UUID.randomUUID(), family.userId(), family.userId(), Set.of()));
+		assertThat(result.retained()).containsExactly(RetainedReason.MODERATION_EVIDENCE);
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_inquiries where id = ?", Integer.class, bound)).isEqualTo(1);
+		assertThat(this.jdbc.queryForObject("select count(*) from tutor_inquiries where id = ?", Integer.class, free)).isZero();
 	}
 
 }

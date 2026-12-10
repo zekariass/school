@@ -49,6 +49,11 @@ class ContactDetectionTest {
 				Arguments.of("Let us talk on Telegram", Kind.CONTACT),
 				Arguments.of("WhatsApp me please", Kind.CONTACT),
 				Arguments.of("Viber is easier", Kind.CONTACT),
+				Arguments.of("Add me on signal", Kind.CONTACT),
+				Arguments.of("Send me the zoom link", Kind.CONTACT),
+				Arguments.of("Follow my insta", Kind.CONTACT),
+				Arguments.of("Call me on imo", Kind.CONTACT),
+				Arguments.of("Use the signal app", Kind.CONTACT),
 				Arguments.of("ቴሌግራም ላይ ያግኙኝ", Kind.CONTACT),
 				// payment requests
 				Arguments.of("Please pay in advance", Kind.PAYMENT),
@@ -63,7 +68,10 @@ class ContactDetectionTest {
 
 	static Stream<String> ordinary() {
 		return Stream.of("Hello, my child is 12 and needs help with maths.", "Lessons on Monday at 5.", "That is a good point to start.",
-				"The red dot on the map is the school.", "She is in grade 7, section 2.", "Thank you, see you soon!");
+				"The red dot on the map is the school.", "She is in grade 7, section 2.", "Thank you, see you soon!",
+				"Grade 9.Maths/Physics and Grade 10.Chemistry/Biology", "Topics: Unit 3.Fractions/Decimals", "Wait for the signal to start.",
+				"Can you zoom in on the fractions?", "The messenger in the story ran fast.", "Imo, he should practise more.",
+				"Insta-ready answers are not the goal.", "Chapter 2.Forces/motion is next");
 	}
 
 	@ParameterizedTest
