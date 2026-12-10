@@ -1,14 +1,18 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Loader2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { MediaImage } from "@/components/media/media-image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { hasProblemCode } from "@/lib/console/errors";
+import { tik } from "@/lib/tutor-inquiries/keys";
 import { submitListing } from "@/lib/tutors/queries";
 import type { TutorProfile } from "@/lib/tutors/types";
 import { listingStep } from "@/lib/tutors/view";
 import { DirectoryPreviewCard } from "./preview-card";
+import { TermsGate } from "./terms-gate";
 import { SubscriptionCard } from "./subscription-card";
 import { InlineProblem, ReasonLine, ToneBadge, useApplyProfile, useTutorMutation } from "./shared";
 
@@ -20,7 +24,16 @@ export function ListingTab({ profile }: { profile: TutorProfile }) {
   const t = useTranslations("tutors");
   const apply = useApplyProfile();
   const step = listingStep(profile);
-  const submit = useTutorMutation(async () => submitListing(), apply);
+  const queryClient = useQueryClient();
+  const submit = useTutorMutation(async () => {
+    try {
+      return await submitListing();
+    } catch (error) {
+      // The API says the terms in force are not accepted (or changed): ask for them again.
+      if (hasProblemCode(error, "tutor.terms_not_accepted", "tutor.terms_unavailable")) void queryClient.invalidateQueries({ queryKey: tik.terms });
+      throw error;
+    }
+  }, apply);
 
   return (
     <div className="flex flex-col gap-6">
@@ -60,12 +73,14 @@ export function ListingTab({ profile }: { profile: TutorProfile }) {
           {profile.listingStatus === "LISTED" ? <p className="text-sm text-muted-foreground">{t("listing.listedNote")}</p> : null}
           {submit.isError ? <InlineProblem error={submit.error} fallback={t("saveFailed")} /> : null}
           {step === "ready" ? (
-            <div className="flex flex-wrap items-center gap-3">
-              <Button type="button" onClick={() => submit.mutate()} disabled={submit.isPending} data-testid="tutor-submit-listing">
-                {submit.isPending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : null}
-                {t("listing.submit")}
-              </Button>
-            </div>
+            <TermsGate>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button type="button" onClick={() => submit.mutate()} disabled={submit.isPending} data-testid="tutor-submit-listing">
+                  {submit.isPending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : null}
+                  {t("listing.submit")}
+                </Button>
+              </div>
+            </TermsGate>
           ) : null}
           {submit.isSuccess && step === "waiting" ? (
             <p role="status" className="text-sm font-medium text-muted-foreground">

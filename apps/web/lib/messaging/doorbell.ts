@@ -30,7 +30,8 @@ export function parseDoorbell(body: string): Doorbell | null {
 
 /** The cached queries a doorbell makes stale: the inbox, the header badge, scheduled messages and that conversation. */
 export function doorbellKeys(event: Pick<Doorbell, "conversationId">): (readonly unknown[])[] {
-  return [mk.inboxAll, mk.unread, mk.scheduled, mk.conversation(event.conversationId), mk.messages(event.conversationId)];
+  // The tutor inquiries (M27) are conversations too: the doorbell names the conversation, not the inquiry, so all of them refetch.
+  return [mk.inboxAll, mk.unread, mk.scheduled, mk.conversation(event.conversationId), mk.messages(event.conversationId), ["messaging", "tutor"]];
 }
 
 /** Everything messaging holds, for a reconnect or a tab that comes back (events missed while offline are not replayed). */

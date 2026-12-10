@@ -15,6 +15,7 @@ import type { ReviewContent, ReviewItem } from "@/lib/moderation/types";
 import { itemTypeKey, knownOr, roleKey } from "@/lib/moderation/view";
 import { cn } from "@/lib/utils";
 import { useModerationScope } from "./scope";
+import { TutorCaseRead } from "./tutor-case-read";
 
 /**
  * The reported content, read through its owner's audited path (`GET /moderation/cases/{id}/content`). It is read only
@@ -73,15 +74,19 @@ export function ContentPanel({ caseId, skip }: { caseId: string; skip?: boolean 
           </div>
         </div>
       ) : null}
-      {query.data ? <ContentBody content={query.data} /> : null}
+      {query.data ? <ContentBody content={query.data} caseId={caseId} /> : null}
     </section>
   );
 }
 
 /** What the API sent: text items (with the reported one highlighted) or the pointer to the messaging review. */
-export function ContentBody({ content }: { content: ReviewContent }) {
+export function ContentBody({ content, caseId }: { content: ReviewContent; caseId?: string }) {
   const t = useTranslations("moderation.content");
   const scope = useModerationScope();
+  // A message of a tutor conversation (no school owns it): read only through the case-bound, reason-bound, audited read.
+  if (content.kind === "TUTOR_INQUIRY_REVIEW") {
+    return caseId && content.reviewConversationId ? <TutorCaseRead caseId={caseId} conversationId={content.reviewConversationId} /> : <p className="text-sm text-muted-foreground">{t("none")}</p>;
+  }
   if (content.kind === "MESSAGING_REVIEW") {
     return (
       <div className="flex flex-col gap-2" data-testid="content-message-pointer">
@@ -122,6 +127,8 @@ const ITEM_STATUSES = [
   "WITHDRAWN",
   "PENDING_REVIEW",
   "TAKEN_DOWN",
+  "LISTED",
+  "SUSPENDED",
 ] as const;
 
 function ItemCard({ item }: { item: ReviewItem }) {
