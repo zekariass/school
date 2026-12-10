@@ -160,7 +160,7 @@ class TutoringLearnersTest extends TutoringTestSupport {
 		assertThat(code(call(HttpMethod.POST, LEARNERS, guardian, map("kind", "LINKED", "studentId", UUID.randomUUID()), 404))).isEqualTo("tutoring.learner_not_found");
 		assertThat(code(call(HttpMethod.POST, LEARNERS, guardian, map("kind", "LINKED"), 400))).isEqualTo("tutoring.learner_invalid");
 		assertThat(code(call(HttpMethod.POST, LEARNERS, guardian, map("kind", "LINKED", "studentId", child, "firstName", "Hanna"), 400))).isEqualTo("tutoring.learner_invalid");
-		JsonNode linked = call(HttpMethod.POST, LEARNERS, guardian, map("kind", "LINKED", "studentId", child), 201);
+		JsonNode linked = linkedLearner(guardian, child);
 		UUID id = id(linked);
 		assertThat(linked.get("firstName").asString()).isEqualTo("Hana");
 		assertThat(linked.get("gradeLabel").asString()).isEqualTo("Grade 4");

@@ -81,9 +81,9 @@ class TutoringLearnerLinksTest extends TutoringTestSupport {
 		this.jdbc.update("update users set date_of_birth = ? where id = ?", Date.valueOf(today.minusYears(18).plusDays(1)), almost);
 		this.jdbc.update("update users set date_of_birth = ? where id = ?", Date.valueOf(today.minusYears(18)), turned);
 		this.jdbc.update("update users set date_of_birth = null where id = ?", unknown);
-		JsonNode a = call(HttpMethod.POST, LEARNERS, guardian, map("kind", "LINKED", "studentId", almost), 201);
-		JsonNode t = call(HttpMethod.POST, LEARNERS, guardian, map("kind", "LINKED", "studentId", turned), 201);
-		JsonNode u = call(HttpMethod.POST, LEARNERS, guardian, map("kind", "LINKED", "studentId", unknown), 201);
+		JsonNode a = linkedLearner(guardian, almost);
+		JsonNode t = linkedLearner(guardian, turned);
+		JsonNode u = linkedLearner(guardian, unknown);
 		assertThat(a.get("ageYears").asInt()).isEqualTo(17);
 		assertThat(a.get("minor").asBoolean()).isTrue();
 		assertThat(t.get("ageYears").asInt()).isEqualTo(18);
@@ -129,7 +129,7 @@ class TutoringLearnerLinksTest extends TutoringTestSupport {
 		UUID klass = this.personas.newClass(school2, "Elsewhere");
 		this.jdbc.update("update classes set grade_level_id = ? where id = ?", level, klass);
 		this.personas.addStudentToClass(school2, klass, child);
-		JsonNode linked = call(HttpMethod.POST, LEARNERS, guardian, map("kind", "LINKED", "studentId", child), 201);
+		JsonNode linked = linkedLearner(guardian, child);
 		assertThat(linked.get("gradeLabel").asString()).isEqualTo("Grade 4");
 		// a link no school verified reads no grade at all
 		this.jdbc.update("update student_guardians set verified_by_school_id = null where student_id = ? and guardian_id = ?", child, guardian.userId());

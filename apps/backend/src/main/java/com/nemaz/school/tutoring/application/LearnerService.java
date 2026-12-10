@@ -248,7 +248,12 @@ public class LearnerService {
 			}
 		}
 		this.audit.record(AuditEntry.of("tutoring.learner.create", AuditOutcome.SUCCESS).target("tutoring_learner", id).metadata("kind", r.kind().name()));
-		return view(owner, own(owner, id, false)).orElseThrow();
+		LearnerView created = view(owner, own(owner, id, false)).orElseThrow();
+		if (r.kind() == LearnerKind.LINKED) {
+			// the answer is stored by the idempotency store for 24 hours: a linked child's name, grade and age are not (GET reads them live)
+			return new LearnerView(created.id(), LearnerKind.LINKED, null, null, created.minor(), null, null, null, null, created.studentId());
+		}
+		return created;
 	}
 
 	/** The same first name and month of birth twice for one adult is the same learner added again (a retry): 409. */

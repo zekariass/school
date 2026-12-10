@@ -48849,7 +48849,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "Add a learner: SELF, LINKED (studentId of a child the caller holds an active link to) or OWN (first name of at most 40 characters, \\\nmonth and year of birth, optional grade level offered in the caller's country). At most 10. 400 tutoring.learner_invalid, 404 \\\ntutoring.learner_not_found, 409 tutoring.learner_exists (also the same first name and month of birth again) / tutoring.learner_limit. Not idempotent by key: a child's name is never kept in the idempotency store, and a repeated request is the 409 above",
+        "summary" : "Add a learner: SELF, LINKED (studentId of a child the caller holds an active link to) or OWN (first name of at most 40 characters, \\\nmonth and year of birth, optional grade level offered in the caller's country). At most 10. 400 tutoring.learner_invalid, 404 \\\ntutoring.learner_not_found, 409 tutoring.learner_exists (also the same first name and month of birth again) / tutoring.learner_limit. Idempotent by Idempotency-Key. **A LINKED learner is answered with ids only** (id, kind, studentId, minor: no name, grade or age, because the answer is kept for 24 hours by the idempotency store); read it with GET for the rest",
         "tags" : [ "tutoring" ]
       }
     },
@@ -49849,6 +49849,16 @@
             },
             "description" : "Created"
           },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TutoringPriceBelowFloorProblem"
+                }
+              }
+            },
+            "description" : "tutoring.price_below_floor (with floorMinor, durationMinutes and currencyCode) or tutoring.fx_rate_missing"
+          },
           "default" : {
             "content" : {
               "application/problem+json" : {
@@ -49916,15 +49926,15 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
+          "422" : {
             "content" : {
-              "application/json" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/TutorServiceView"
+                  "$ref" : "#/components/schemas/TutoringPriceBelowFloorProblem"
                 }
               }
             },
-            "description" : "OK"
+            "description" : "tutoring.price_below_floor (with floorMinor, durationMinutes and currencyCode) or tutoring.fx_rate_missing"
           },
           "default" : {
             "content" : {
@@ -49992,15 +50002,15 @@
           }
         } ],
         "responses" : {
-          "200" : {
+          "422" : {
             "content" : {
-              "application/json" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/TutorServiceView"
+                  "$ref" : "#/components/schemas/TutoringPriceBelowFloorProblem"
                 }
               }
             },
-            "description" : "OK"
+            "description" : "tutoring.price_below_floor (with floorMinor, durationMinutes and currencyCode) or tutoring.fx_rate_missing"
           },
           "default" : {
             "content" : {
@@ -79390,13 +79400,20 @@
       },
       "TutorDirectoryCapabilities" : {
         "type" : "object",
-        "description" : "Whether the caller may use the directory. enabled=false: show nothing. mayUse=false with a reason: the directory is open but the account is not a verified adult. A student's account gets 404 instead: there is no directory for students",
+        "description" : "Whether the caller may use the directory. enabled=false: show nothing. mayUse=false with a reason: the directory is open but the account is not a verified adult. lessonDurations are the lesson lengths in minutes the platform allows (setting tutoring.durations, the country's value wins). A student's account gets 404 instead: there is no directory for students",
         "properties" : {
           "countryCode" : {
             "type" : "string"
           },
           "enabled" : {
             "type" : "boolean"
+          },
+          "lessonDurations" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
           },
           "maxPageSize" : {
             "type" : "integer",
@@ -79415,7 +79432,7 @@
       },
       "TutorDirectoryCard" : {
         "type" : "object",
-        "description" : "One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services",
+        "description" : "One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services. subjectLevels are the subjects with the curriculum subject and the level range the tutor linked (as on the profile); availableDays are the ISO days (1 = Monday) that have an active weekly window; saved says whether the caller saved the tutor",
         "properties" : {
           "acceptingLearners" : {
             "type" : "boolean"
@@ -79428,6 +79445,13 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/TutorAreaRef"
+            }
+          },
+          "availableDays" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
             }
           },
           "displayName" : {
@@ -79461,6 +79485,9 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "saved" : {
+            "type" : "boolean"
+          },
           "services" : {
             "type" : "array",
             "items" : {
@@ -79469,6 +79496,12 @@
           },
           "startingPrice" : {
             "$ref" : "#/components/schemas/TutorServicePriceView"
+          },
+          "subjectLevels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TutorDirectorySubject"
+            }
           },
           "subjects" : {
             "type" : "array",
@@ -79542,7 +79575,7 @@
       },
       "TutorDirectoryProfile" : {
         "type" : "object",
-        "description" : "The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, the active services with their prices and the verified qualifications (type, title, institution, year). There is no rating. Never a phone number, e-mail address, address, document or note",
+        "description" : "saved says whether the caller saved the tutor. The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, the active services with their prices and the verified qualifications (type, title, institution, year). There is no rating. Never a phone number, e-mail address, address, document or note",
         "properties" : {
           "availability" : {
             "type" : "array",
@@ -79580,6 +79613,9 @@
             "items" : {
               "$ref" : "#/components/schemas/TutorDirectoryQualification"
             }
+          },
+          "saved" : {
+            "type" : "boolean"
           },
           "services" : {
             "type" : "array",
@@ -79649,6 +79685,11 @@
           "bookingHorizonDays" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "bookingUnavailableReason" : {
+            "type" : "string",
+            "description" : "MARKETPLACE_OFF: the marketplace is not open for booking in the visitor's country. MINORS_REQUIREMENTS_MISSING: the service is open to children and the tutor has not met what the country requires before teaching them. SERVICE_PAUSED and PAYMENTS_OFF are part of the list for later milestones (a paused service is not on the profile; payments are not part of canBook yet) and are not returned now",
+            "enum" : [ "MARKETPLACE_OFF", "MINORS_REQUIREMENTS_MISSING", "SERVICE_PAUSED", "PAYMENTS_OFF" ]
           },
           "canBook" : {
             "type" : "boolean"
@@ -81670,6 +81711,45 @@
           "gradeLevelId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "TutoringPriceBelowFloorProblem" : {
+        "type" : "object",
+        "description" : "The 422 problem details of tutoring.price_below_floor: the usual members plus the floor that was missed (floorMinor, in minor units of currencyCode, for the length durationMinutes). Sent when an online price is below the platform's price floor",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "floorMinor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "instance" : {
+            "type" : "string"
+          },
+          "requestId" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
           }
         }
       },

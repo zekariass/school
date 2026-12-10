@@ -27,8 +27,9 @@ Rules every change must keep:
    and a learner **never becomes a `student_profiles` row** or a user (a marketplace child is not a school student). A tutor will see a learner only through their own
    booking, as first name, age band and grade (M46).
 4. **Limits.** At most 10 learners per adult; one SELF; one learner per adult and linked child; reads (600 an hour) and writes (60 an hour) are limited per person (`tutoring-learner-read`, `tutoring-learner-write`, fail closed).
-4a. **Not idempotent by key.** `POST /learners` has no `Idempotency-Key` handling: a child's name must not be stored in the idempotency table; the same first name and
-   month of birth for one adult is 409 `tutoring.learner_exists` (unique index), so a retry is harmless.
+4a. **Idempotent create, ids only for a linked child.** `POST /learners` honours `Idempotency-Key`; because the answer is kept for 24 hours, a LINKED learner is answered
+   with ids only (`id`, `kind`, `studentId`, `minor`: no name, grade or age; GET reads them live). The same first name and month of birth for one adult is also 409
+   `tutoring.learner_exists` (unique index).
 4b. **Age.** A linked child's age comes from the full date of birth (no known date: a child). An added child is known by month only: the birthday counts after the birth month
    is over, so a child is a child for the whole month of the 18th birthday.
 5. **Delete** is refused with 409 `tutoring.learner_has_bookings` while the learner is part of a lesson that has not happened (`LearnerBookings`; `NoBookingsYet` until M46

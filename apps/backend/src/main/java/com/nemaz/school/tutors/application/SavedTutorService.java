@@ -152,7 +152,7 @@ public class SavedTutorService {
 		List<Saved> rows = sql.query((rs, i) -> new Saved(TutorDirectoryService.cardRow(rs, i), rs.getTimestamp("saved_at").toInstant())).list();
 		boolean more = rows.size() > size;
 		List<Saved> page = more ? rows.subList(0, size) : rows;
-		List<DirectoryCard> cards = this.directory.cards(page.stream().map(Saved::row).toList(), audience.countryCode());
+		List<DirectoryCard> cards = this.directory.cards(page.stream().map(Saved::row).toList(), audience.countryCode(), user.userId());
 		String next = null;
 		if (more) {
 			Saved last = page.getLast();

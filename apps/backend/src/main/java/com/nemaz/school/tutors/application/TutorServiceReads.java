@@ -12,6 +12,7 @@ import java.util.UUID;
 
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.AgeGroup;
+import com.nemaz.school.tutors.application.TutorDirectoryModels.BookingUnavailableReason;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.CardService;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.DirectoryQualification;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.DirectoryService;
@@ -102,8 +103,10 @@ class TutorServiceReads {
 				.query((rs, i) -> new PriceView(rs.getInt("duration_minutes"), rs.getLong("price_minor"), rs.getString("currency_code").trim()))
 				.list();
 			boolean adultsOnly = row.ages().size() == 1 && row.ages().contains(AgeGroup.ADULT);
+			boolean canBook = open && (adultsOnly || minorsOk);
+			BookingUnavailableReason reason = canBook ? null : (!open ? BookingUnavailableReason.MARKETPLACE_OFF : BookingUnavailableReason.MINORS_REQUIREMENTS_MISSING);
 			services.add(new DirectoryService(row.id(), TeachingType.INDIVIDUAL, row.delivery(), row.media(), row.description(), subjects, row.ages(),
-					row.notice(), row.horizon(), areas, row.travel(), prices, open && (adultsOnly || minorsOk)));
+					row.notice(), row.horizon(), areas, row.travel(), prices, canBook, reason));
 		}
 		return services;
 	}
