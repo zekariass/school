@@ -229,8 +229,12 @@ class TutorInquiryModerationTest extends TutorInquiryTestSupport {
 		UUID inquiry = inquire(family, tutor, "Hello");
 		call(HttpMethod.POST, API + "/" + inquiry + "/block", tutor, null, 201);
 		JsonNode seen = get(API + "/" + inquiry, family).get("summary");
+		// exactly what the family sees when the tutor closes an inquiry by hand
+		UUID closedByHand = inquire(adult("r14-blocked-other"), tutor, "Hello");
+		call(HttpMethod.POST, API + "/" + closedByHand + "/close", tutor, null, 200);
 		assertThat(seen.get("status").asString()).isEqualTo("CLOSED");
-		assertThat(seen.path("closedReason").isMissingNode() || seen.path("closedReason").isNull()).isTrue();
+		assertThat(seen.get("closedReason").asString()).isEqualTo("TUTOR");
+		assertThat(this.jdbc.queryForObject("select closed_reason from tutor_inquiries where id = ?", String.class, closedByHand)).isEqualTo("TUTOR");
 		assertThat(call(HttpMethod.GET, API + "?role=INQUIRER", family, null, 200).toString()).doesNotContain("BLOCKED");
 		// the blocker sees what they did
 		JsonNode own = get(API + "/" + inquiry, tutor).get("summary");

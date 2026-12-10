@@ -131,15 +131,15 @@ public class TutorInquiryQueries {
 	}
 
 	/**
-	 * The summary as {@code viewer} may see it. The person who was blocked never learns it (R7.1): for them a BLOCKED inquiry is simply
-	 * CLOSED, without a reason.
+	 * The summary as {@code viewer} may see it. The person who was blocked never learns it (R7.1): for them a BLOCKED inquiry is CLOSED
+	 * with the side that closed it as the reason (INQUIRER or TUTOR), exactly like a manual close by that side.
 	 */
 	private static InquirySummary summary(SummaryRow row, UUID viewer) {
 		InquiryRow inq = row.inquiry();
 		boolean tutorSide = "TUTOR".equals(row.acting());
 		boolean blockedByOther = "BLOCKED".equals(inq.status()) && !viewer.equals(inq.closedBy());
 		String status = blockedByOther ? "CLOSED" : inq.status();
-		String closedReason = blockedByOther ? null : inq.closedReason();
+		String closedReason = blockedByOther ? (inq.tutorId().equals(inq.closedBy()) ? "TUTOR" : "INQUIRER") : inq.closedReason();
 		Counterpart counterpart = tutorSide ? new Counterpart(inq.inquirerRole(), null, null)
 				: new Counterpart("TUTOR", inq.tutorId(), row.tutorName());
 		return new InquirySummary(inq.id(), inq.conversationId(), tutorSide ? "TUTOR" : "INQUIRER", status, closedReason,
