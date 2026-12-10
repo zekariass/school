@@ -106,9 +106,13 @@ class FeeOnlinePaymentTest extends FeePaymentsTestSupport {
 		// a replayed or duplicated success allocates nothing more, issues no second receipt and notifies nobody again
 		PaymentSucceeded again = new PaymentSucceeded(paymentId, "SCHOOL_INVOICE", invoice, p.schoolId(), mother.userId(), "SIMULATED",
 				45_000L, p.currency(), Instant.now());
+		// the two copies differ only by their time, so each has its own outbox row (two byte-identical events in one transaction
+		// can race to complete the same row) and every listener still sees the same payment twice
+		PaymentSucceeded againLater = new PaymentSucceeded(paymentId, "SCHOOL_INVOICE", invoice, p.schoolId(), mother.userId(), "SIMULATED",
+				45_000L, p.currency(), again.completedAt().plusMillis(1));
 		this.tx.executeWithoutResult((st) -> {
 			this.publisher.publishEvent(again);
-			this.publisher.publishEvent(again);
+			this.publisher.publishEvent(againLater);
 		});
 		awaitEventsDone(paymentId);
 		assertThat(count("select count(*) from payment_allocations where payment_id = ?", paymentId)).isEqualTo(1);
