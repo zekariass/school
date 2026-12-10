@@ -3508,6 +3508,158 @@ class AuthorizationMatrixTest {
 		return cases;
 	}
 
+	// ---- t4 tutor marketplace: services, days off, slots, saved tutors and learners (M44) ----------------------------------
+
+	/** The marketplace is open and the platform takes no commission (so no price floor and no exchange rate are in the way of a service). */
+	private void m44On() {
+		tutorsOn();
+		this.settingsService.set("tutoring.enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true), userOf(PLATFORM_ADMIN));
+		this.settingsService.set("tutoring.commission_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(false), userOf(PLATFORM_ADMIN));
+	}
+
+	/** The subject of the last service made by {@link #m44Service}. */
+	private UUID m44Subject;
+
+	/** A service of the tutor (online, video, active, one price) with a subject of its own; the tutor's earlier services are removed first. */
+	private UUID m44Service(UUID tutor) {
+		this.jdbc.update("delete from tutor_services where tutor_id = ?", tutor);
+		this.jdbc.update("delete from tutor_subjects where tutor_id = ?", tutor);
+		UUID subject = Ids.newId();
+		this.jdbc.update("insert into tutor_subjects (id, tutor_id, subject_name) values (?, ?, 'Matrix maths')", subject, tutor);
+		UUID service = Ids.newId();
+		this.jdbc.update("""
+				insert into tutor_services (id, tutor_id, delivery_mode, media_format, status) values (?, ?, 'ONLINE', 'VIDEO', 'ACTIVE')""", service, tutor);
+		this.jdbc.update("insert into tutor_service_subjects (service_id, tutor_subject_id) values (?, ?)", service, subject);
+		this.jdbc.update("insert into tutor_service_prices (service_id, duration_minutes, price_minor, currency_code) values (?, 60, 10000, 'ETB')", service);
+		this.m44Subject = subject;
+		return service;
+	}
+
+	/** A tutor in the directory (verified, listed, subscribed) with one service: the answer is the tutor and the service. */
+	private UUID[] m44Listed() {
+		m44On();
+		UUID listed = this.personas.createUser("m44-listed", "ACTIVE");
+		m25Profile(listed, "VERIFIED", "LISTED");
+		this.jdbc.update("""
+				insert into subscriptions (plan_id, subscriber_type, tutor_id, status, current_period_start, current_period_end, grace_ends_at)
+				select id, 'TUTOR', ?, 'ACTIVE', now() - interval '1 day', now() + interval '10 years', now() + interval '10 years 7 days'
+				  from subscription_plans where code = 'TUTOR_PRO'""", listed);
+		return new UUID[] { listed, m44Service(listed) };
+	}
+
+	private UUID m44Learner() {
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into tutoring_learners (id, owner_user_id, kind, first_name, birth_year, birth_month) values (?, ?, 'OWN', ?, 2015, 3)""", id, this.m27Adult, "Matrix " + id.toString().substring(24));
+		return id;
+	}
+
+	List<M13Case> tutoringCases() {
+		List<M13Case> cases = new ArrayList<>();
+		String me = TUTORS + "/me";
+		String services = me + "/services";
+		String savedTutors = "/api/v1/tutoring/saved-tutors";
+		String learners = "/api/v1/tutoring/learners";
+		// --- the tutor's own services and days off: the tutor succeeds, everybody else (students included) meets 404 "no profile"
+		cases.add(new M13Case("GET my tutor services", HttpMethod.GET, (f) -> {
+			m44On();
+			m25Reset("fresh");
+			return services;
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST my tutor service", HttpMethod.POST, (f) -> {
+			m44On();
+			m25Reset("fresh");
+			this.jdbc.update("delete from tutor_services where tutor_id = ?", this.m25Tutor);
+			m44Service(this.m25Tutor);
+			this.jdbc.update("delete from tutor_services where tutor_id = ?", this.m25Tutor);
+			return services;
+		}, (f) -> Map.of("deliveryMode", "ONLINE", "mediaFormat", "VIDEO", "subjectIds", List.of(this.m44Subject), "prices",
+				List.of(Map.of("durationMinutes", 60, "priceMinor", 10_000))), m13(201, "TUTOR"), 404));
+		cases.add(new M13Case("PATCH my tutor service", HttpMethod.PATCH, (f) -> {
+			m44On();
+			m25Reset("fresh");
+			return services + "/" + m44Service(this.m25Tutor);
+		}, (f) -> Map.of("bufferMinutes", 5), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST pause my tutor service", HttpMethod.POST, (f) -> {
+			m44On();
+			m25Reset("fresh");
+			return services + "/" + m44Service(this.m25Tutor) + "/pause";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST resume my tutor service", HttpMethod.POST, (f) -> {
+			m44On();
+			m25Reset("fresh");
+			UUID service = m44Service(this.m25Tutor);
+			this.jdbc.update("update tutor_services set status = 'PAUSED' where id = ?", service);
+			return services + "/" + service + "/resume";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("DELETE my tutor service", HttpMethod.DELETE, (f) -> {
+			m44On();
+			m25Reset("fresh");
+			return services + "/" + m44Service(this.m25Tutor);
+		}, null, m13(204, "TUTOR"), 404));
+		cases.add(new M13Case("GET my tutor days off", HttpMethod.GET, (f) -> {
+			m44On();
+			m25Reset("fresh");
+			return me + "/availability/exceptions";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST my tutor day off", HttpMethod.POST, (f) -> {
+			m44On();
+			m25Reset("fresh");
+			return me + "/availability/exceptions";
+		}, (f) -> Map.of("startsOn", java.time.LocalDate.now(java.time.ZoneOffset.UTC).plusDays(5).toString(), "endsOn",
+				java.time.LocalDate.now(java.time.ZoneOffset.UTC).plusDays(6).toString()), m13(201, "TUTOR"), 404));
+		cases.add(new M13Case("DELETE my tutor day off", HttpMethod.DELETE, (f) -> {
+			m44On();
+			m25Reset("fresh");
+			UUID off = Ids.newId();
+			this.jdbc.update("""
+					insert into tutor_availability_exceptions (id, tutor_id, starts_on, ends_on, time_zone)
+					values (?, ?, current_date + 5, current_date + 6, 'UTC')""", off, this.m25Tutor);
+			return me + "/availability/exceptions/" + off;
+		}, null, m13(204, "TUTOR"), 404));
+		// --- families: verified adults only; a student has no directory (404); everybody else is refused (403)
+		Map<String, Integer> students = m13(404, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
+		Map<String, Integer> browsers200 = m13(m13(200, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT"), students);
+		Map<String, Integer> browsers204 = m13(m13(204, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT"), students);
+		cases.add(new M13Case("GET bookable slots of a tutor service", HttpMethod.GET, (f) -> {
+			UUID[] listed = m44Listed();
+			java.time.Instant from = java.time.Instant.now().plusSeconds(86_400);
+			return TUTOR_DIRECTORY + "/tutors/" + listed[0] + "/services/" + listed[1] + "/slots?duration=60&from=" + from + "&to=" + from.plusSeconds(7 * 86_400L);
+		}, null, browsers200, 403));
+		cases.add(new M13Case("GET saved tutors", HttpMethod.GET, (f) -> {
+			m44On();
+			return savedTutors;
+		}, null, students, 200));
+		// saving is browsing (verified adults); reading and removing one's own saved rows needs no verification: every signed-in adult, nothing for a student
+		cases.add(new M13Case("PUT save a tutor", HttpMethod.PUT, (f) -> savedTutors + "/" + m44Listed()[0], null, browsers204, 403));
+		cases.add(new M13Case("DELETE unsave a tutor", HttpMethod.DELETE, (f) -> savedTutors + "/" + m44Listed()[0], null, students, 204));
+		// --- learners: verified adults only (a student is 404, the marketplace off is 403); somebody else's learner is 404
+		Map<String, Integer> created = m13(m13(201, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT"), students);
+		cases.add(new M13Case("GET tutoring learners", HttpMethod.GET, (f) -> {
+			m44On();
+			return learners;
+		}, null, browsers200, 403));
+		cases.add(new M13Case("POST a tutoring learner", HttpMethod.POST, (f) -> {
+			m44On();
+			return learners;
+		}, (f) -> Map.of("kind", "OWN", "firstName", "Matrix child", "birthYear", 2015, "birthMonth", 3), created, 403));
+		// the learner belongs to DIRECTORY_ADULT: the other verified adults meet 404 as for anything that is not theirs
+		Map<String, Integer> notOwners = m13(404, "GUARDIAN_A1", "GUARDIAN_OF_A2");
+		cases.add(new M13Case("GET a tutoring learner", HttpMethod.GET, (f) -> {
+			m44On();
+			return learners + "/" + m44Learner();
+		}, null, m13(m13(200, "DIRECTORY_ADULT"), m13(notOwners, students)), 403));
+		cases.add(new M13Case("PATCH a tutoring learner", HttpMethod.PATCH, (f) -> {
+			m44On();
+			return learners + "/" + m44Learner();
+		}, (f) -> Map.of("firstName", "Matrix renamed"), m13(m13(200, "DIRECTORY_ADULT"), m13(notOwners, students)), 403));
+		cases.add(new M13Case("DELETE a tutoring learner", HttpMethod.DELETE, (f) -> {
+			m44On();
+			return learners + "/" + m44Learner();
+		}, null, m13(m13(204, "DIRECTORY_ADULT"), m13(notOwners, students)), 403));
+		return cases;
+	}
+
 	List<M13Case> tutorCases() {
 		List<M13Case> cases = new ArrayList<>();
 		String me = TUTORS + "/me";
@@ -3696,6 +3848,8 @@ class AuthorizationMatrixTest {
 				m13(200, "PLATFORM_ADMIN"), 403));
 		cases.add(new M13Case("POST void a platform invoice", HttpMethod.POST, (f) -> BILLING + "/invoices/" + m27Invoice(this.personas.createUser("m27-void", "ACTIVE"), "ISSUED")
 				+ "/void", (f) -> Map.of("reasonCode", "OTHER"), m13(200, "PLATFORM_ADMIN"), 403));
+		// --- t4 tutor marketplace (M44): before the case below, which gives every adult who calls it a tutor profile
+		cases.addAll(tutoringCases());
 		// --- last, because every adult who calls it gets a profile: students are refused, the matrix's tutor already has one
 		Map<String, Integer> notAdults = m13(403, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
 		Map<String, Integer> adults = new HashMap<>();

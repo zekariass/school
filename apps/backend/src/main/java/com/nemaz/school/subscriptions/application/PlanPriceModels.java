@@ -35,8 +35,8 @@ public final class PlanPriceModels {
 	public record PlanSummary(@NotNull String code, @NotNull String audience, @NotNull String name, String billingPeriod, boolean active) {
 	}
 
-	@Schema(name = "PlanUpdateRequest", description = "The billing period (MONTHLY or YEARLY for a tutor plan) and whether the plan can be bought; a field left out stays")
-	public record PlanUpdateRequest(@Pattern(regexp = "^(MONTHLY|TERMLY|YEARLY)$") String billingPeriod, Boolean active) {
+	@Schema(name = "PlanUpdateRequest", description = "The billing period (MONTHLY, HALF_YEARLY or YEARLY for a tutor plan) and whether the plan can be bought; a field left out stays")
+	public record PlanUpdateRequest(@Pattern(regexp = "^(MONTHLY|TERMLY|HALF_YEARLY|YEARLY)$") String billingPeriod, Boolean active) {
 	}
 
 	@Schema(name = "PlanPrice", description = "One version of a price for one billing period (the plan's period when it was added). Prices are versioned and never edited: a change is a new version with an effective date; after the plan's period changes the prices of the old period are no longer quoted, so each country needs a new price")

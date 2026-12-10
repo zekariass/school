@@ -94,11 +94,11 @@ public class PlanPriceService {
 			.list();
 	}
 
-	/** Changes the billing period and whether the plan can be bought. A tutor plan is billed monthly or yearly (400 otherwise). */
+	/** Changes the billing period and whether the plan can be bought. A tutor plan is billed monthly, half-yearly or yearly (400 otherwise). */
 	public PlanSummary updatePlan(CurrentUser user, String code, PlanUpdateRequest r) {
 		Plan plan = lockPlan(code);
 		String period = (r.billingPeriod() != null) ? r.billingPeriod() : plan.period();
-		if ("TUTOR".equals(plan.audience()) && !("MONTHLY".equals(period) || "YEARLY".equals(period))) {
+		if ("TUTOR".equals(plan.audience()) && !("MONTHLY".equals(period) || "HALF_YEARLY".equals(period) || "YEARLY".equals(period))) {
 			throw ApiException.badRequest("billing.period_not_supported");
 		}
 		if (!"TUTOR".equals(plan.audience()) && r.billingPeriod() != null && plan.period() == null) {

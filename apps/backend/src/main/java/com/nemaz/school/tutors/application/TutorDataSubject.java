@@ -105,11 +105,68 @@ class TutorDataSubject implements PersonalDataHook {
 			})
 			.optional()
 			.orElse(null);
+		// the tutors this person saved (as a family): ids and when, nothing about the tutor
+		List<Map<String, Object>> saved = this.jdbc.sql("select tutor_id, created_at from tutor_saves where user_id = :id order by created_at, tutor_id")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("tutorId", rs.getObject("tutor_id").toString());
+				row.put("savedAt", instant(rs, "created_at"));
+				return row;
+			})
+			.list();
 		if (profile == null) {
-			return ExportSection.empty(module());
+			return saved.isEmpty() ? ExportSection.empty(module()) : new ExportSection(module(), Map.of("savedTutors", saved));
 		}
 		Map<String, Object> data = new LinkedHashMap<>();
 		data.put("profile", profile);
+		if (!saved.isEmpty()) {
+			data.put("savedTutors", saved);
+		}
+		// M44: the services (what the tutor wrote and priced) and the days off
+		data.put("services", this.jdbc.sql("""
+				select s.id, s.delivery_mode, s.media_format, s.description, s.status, s.age_groups, s.min_notice_hours, s.booking_horizon_days,
+				       s.buffer_minutes, s.travel_note from tutor_services s where s.tutor_id = :id order by s.delivery_mode, s.id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				UUID serviceId = (UUID) rs.getObject("id");
+				row.put("deliveryMode", rs.getString("delivery_mode"));
+				put(row, "mediaFormat", rs.getString("media_format"));
+				put(row, "description", rs.getString("description"));
+				row.put("status", rs.getString("status"));
+				if (rs.getArray("age_groups") != null) {
+					row.put("ageGroups", java.util.Arrays.asList((Object[]) rs.getArray("age_groups").getArray()));
+				}
+				row.put("minNoticeHours", rs.getInt("min_notice_hours"));
+				row.put("bookingHorizonDays", rs.getInt("booking_horizon_days"));
+				row.put("bufferMinutes", rs.getInt("buffer_minutes"));
+				put(row, "travelDescription", rs.getString("travel_note"));
+				row.put("prices", this.jdbc.sql("select duration_minutes, price_minor, currency_code from tutor_service_prices where service_id = :s order by duration_minutes")
+					.param("s", serviceId)
+					.query((r, n) -> {
+						Map<String, Object> price = new LinkedHashMap<>();
+						price.put("durationMinutes", r.getInt("duration_minutes"));
+						price.put("priceMinor", r.getLong("price_minor"));
+						price.put("currency", r.getString("currency_code").trim());
+						return price;
+					})
+					.list());
+				return row;
+			})
+			.list());
+		data.put("timeOff", this.jdbc.sql("select starts_on, ends_on, start_time, end_time, time_zone from tutor_availability_exceptions where tutor_id = :id order by starts_on, id")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("startsOn", rs.getString("starts_on"));
+				row.put("endsOn", rs.getString("ends_on"));
+				put(row, "startTime", rs.getString("start_time"));
+				put(row, "endTime", rs.getString("end_time"));
+				row.put("timeZone", rs.getString("time_zone"));
+				return row;
+			})
+			.list());
 		data.put("subjects", this.jdbc.sql("select subject_name from tutor_subjects where tutor_id = :id order by lower(subject_name)")
 			.param("id", id)
 			.query(String.class)
@@ -253,6 +310,8 @@ class TutorDataSubject implements PersonalDataHook {
 	@Override
 	public ErasureResult erase(ErasureContext context) {
 		UUID id = context.subjectUserId();
+		// the tutors this person saved as a family go first, with or without a profile (the tutor's own side cascades with the profile)
+		boolean savedRemoved = this.jdbc.sql("delete from tutor_saves where user_id = :id").param("id", id).update() > 0;
 		String status = this.jdbc.sql("select verification_status from tutor_profiles where user_id = :id for update")
 			.param("id", id)
 			.query(String.class)
@@ -260,7 +319,7 @@ class TutorDataSubject implements PersonalDataHook {
 			.orElse(null);
 		if (status == null) {
 			// no profile: only loose uploads can be left (a file uploaded and never attached)
-			return ErasureResult.of(discardFiles(id, Set.of()), Set.of());
+			return ErasureResult.of(discardFiles(id, Set.of()) || savedRemoved, Set.of());
 		}
 		// M27a: evidence of a moderation case about the tutor (a listing suspended by a case, a case still held or standing) is kept
 		if (this.contacts.evidenceHeld(id)) {

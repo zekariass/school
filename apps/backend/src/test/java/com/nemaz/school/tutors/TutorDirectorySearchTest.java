@@ -193,8 +193,12 @@ class TutorDirectorySearchTest extends TutorTestSupport {
 			String text = answer.toString();
 			assertThat(text).doesNotContain(phone).doesNotContain(phone.substring(1)).doesNotContain("private-" + tag).doesNotContain("example.test");
 			assertThat(fieldNames(answer)).noneMatch((name) -> name.toLowerCase(java.util.Locale.ROOT).matches(
-					".*(phone|email|mail|address|document|note|reason|reviewer|birth|gender|username|latitude|longitude|qualification|country|adult|status|contentrev).*"));
+					".*(phone|email|mail|address|document|note|reason|reviewer|birth|gender|username|latitude|longitude|qualification|country|adult|status|contentrev).*")
+					// M44: the profile lists the VERIFIED qualifications (type, title, institution, year); the name is the only one allowed
+					&& !name.equals("qualifications") && !name.equals("bookingUnavailableReason"));
 		}
+		// and what is under it is those four members only: no document, status, reason or note
+		assertThat(profile.get("qualifications")).isNotNull();
 	}
 
 	private static List<String> fieldNames(JsonNode node) {

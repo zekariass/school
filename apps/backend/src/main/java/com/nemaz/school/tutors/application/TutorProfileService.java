@@ -90,9 +90,12 @@ public class TutorProfileService {
 
 	private final TutorTermsService terms;
 
+	private final TutorServices services;
+
 	TutorProfileService(JdbcClient jdbc, TutorAccess access, TutorVerificationService verification, MediaService media, RateLimiter limiter,
 			CountryResolver countries, AuditLog audit, Clock clock, TutorDirectoryData directory, ListingRevision revisions,
-			TutorTermsService terms) {
+			TutorTermsService terms, TutorServices services) {
+		this.services = services;
 		this.directory = directory;
 		this.revisions = revisions;
 		this.terms = terms;
@@ -279,6 +282,8 @@ public class TutorProfileService {
 		if (wordsChanged) {
 			this.revisions.textChanged(p.userId(), this.clock.instant());
 		}
+		// a service that lost every subject is paused (the subject rows it pointed at are gone)
+		this.services.reconcile(p.userId());
 		this.audit.record(AuditEntry.of("tutor.subjects.update", AuditOutcome.SUCCESS).target("tutor", p.userId()).metadata("count", names.size()));
 		return view(this.access.require(p.userId(), false), false);
 	}

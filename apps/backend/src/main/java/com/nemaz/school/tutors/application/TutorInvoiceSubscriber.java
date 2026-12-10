@@ -155,8 +155,9 @@ class TutorInvoiceSubscriber implements PlatformInvoiceSubscriber {
 	private static int months(String billingPeriod) {
 		return switch (billingPeriod) {
 			case "MONTHLY" -> 1;
+			case "HALF_YEARLY" -> 6;
 			case "YEARLY" -> 12;
-			default -> throw new IllegalStateException("A tutor listing is billed monthly or yearly, not " + billingPeriod);
+			default -> throw new IllegalStateException("A tutor listing is billed monthly, half-yearly or yearly, not " + billingPeriod);
 		};
 	}
 

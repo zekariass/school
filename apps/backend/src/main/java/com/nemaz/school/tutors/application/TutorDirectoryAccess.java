@@ -33,6 +33,16 @@ import org.springframework.stereotype.Component;
 public class TutorDirectoryAccess {
 
 	/**
+	 * The directory of the tutor's country is FREE ({@code tutor_listing.mode}: the country's value, else the platform's, else the
+	 * definition's default): then {@link #VISIBLE} does not ask for a run. The same precedence as the settings service, read in SQL so
+	 * that the one definition stays one definition. Alias {@code p} for {@code tutor_profiles}.
+	 */
+	static final String LISTING_FREE = """
+			coalesce((select s.value #>> '{}' from settings s where s.key = 'tutor_listing.mode' and s.scope_type = 'COUNTRY' and s.country_code = p.country_code),
+			         (select s.value #>> '{}' from settings s where s.key = 'tutor_listing.mode' and s.scope_type = 'PLATFORM'),
+			         (select d.default_value #>> '{}' from setting_definitions d where d.key = 'tutor_listing.mode')) = 'FREE'""";
+
+	/**
 	 * What a family may see of a tutor: verified, approved for listing and <b>subscribed</b> (M27: a trial, a paid period or the grace
 	 * after one, read from the run's {@code grace_ends_at} against the clock, so a job that is late never leaves a lapsed tutor
 	 * visible), with an ACTIVE, not deleted, plain account. A suspended tutor is not VERIFIED, a suspended listing is not LISTED, a lapsed
@@ -42,8 +52,9 @@ public class TutorDirectoryAccess {
 	static final String VISIBLE = """
 			p.verification_status = 'VERIFIED' and p.listing_status = 'LISTED'
 			and u.status = 'ACTIVE' and u.deleted_at is null and u.account_type = 'STANDARD'
-			and exists (select 1 from subscriptions ls where ls.subscriber_type = 'TUTOR' and ls.tutor_id = p.user_id
-			            and ls.status in ('TRIALING', 'ACTIVE', 'PAST_DUE') and ls.grace_ends_at > :listingNow)""";
+			and (""" + LISTING_FREE + """
+			     or exists (select 1 from subscriptions ls where ls.subscriber_type = 'TUTOR' and ls.tutor_id = p.user_id
+			                and ls.status in ('TRIALING', 'ACTIVE', 'PAST_DUE') and ls.grace_ends_at > :listingNow))""";
 
 	/** What a signed-in caller is to the directory. */
 	public record Audience(UUID userId, String countryCode) {
@@ -104,6 +115,20 @@ public class TutorDirectoryAccess {
 		this.tutors.requireEnabled(country);
 		if (!verifiedAdult(user.userId())) {
 			throw ApiException.forbidden("tutor.directory_not_available");
+		}
+		return new Audience(user.userId(), country);
+	}
+
+	/**
+	 * The audience of rows a person owns (the saved tutors): not a student (404), and, when {@code directoryMustBeOn}, the directory on in their
+	 * country (403); <b>no verified-adult check</b>, so a person who lost verification can still see and remove what they saved. What the
+	 * list shows is still only what a visitor may see ({@link #VISIBLE}).
+	 */
+	Audience requireOwner(CurrentUser user, boolean directoryMustBeOn) {
+		refuseStudents(user.userId());
+		String country = countryOf(user.userId());
+		if (directoryMustBeOn) {
+			this.tutors.requireEnabled(country);
 		}
 		return new Audience(user.userId(), country);
 	}

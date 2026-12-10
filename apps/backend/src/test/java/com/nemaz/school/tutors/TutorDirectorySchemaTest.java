@@ -17,8 +17,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The schema guard of the tutor directory (M26, plan test "no contact data in any payload"): whatever a family can read about a
  * tutor, the shape of the answers has no field for a phone number, an e-mail address, an address or coordinate, a document, a
- * qualification, a verification state, a note or reason, a birth date, a gender, a username or the tutor's country of record.
- * Adding such a field to a public view fails this test, so it cannot be done by accident.
+ * verification state, a note or reason, a birth date, a gender, a username or the tutor's country of record. Adding such a field to a
+ * public view fails this test, so it cannot be done by accident.
+ *
+ * <p>
+ * <b>The one deliberate exception (M44, README rule 3):</b> the profile lists the tutor's <em>VERIFIED qualifications</em> as type,
+ * title, institution and year. The field name {@code qualifications} is therefore allowed, and a second test pins what its record may
+ * hold: nothing else, never a document, a status, a reason or a note.
  */
 class TutorDirectorySchemaTest {
 
@@ -26,7 +31,8 @@ class TutorDirectorySchemaTest {
 			+ "|longitude|adult|contentrev|listing|suspend).*";
 
 	/** Fields that are allowed although their name contains a forbidden word ({@code verified} is the public badge, not a state). */
-	private static final Set<String> ALLOWED = Set.of();
+	// "bookingUnavailableReason" (M44) is a closed code list (MARKETPLACE_OFF, MINORS_REQUIREMENTS_MISSING, ...): the word "reason" is its name, never a text
+	private static final Set<String> ALLOWED = Set.of("qualifications", "bookingUnavailableReason");
 
 	private static void walk(Type type, String path, List<String> names, Set<Class<?>> seen) {
 		if (type instanceof ParameterizedType parameterized) {
@@ -57,6 +63,22 @@ class TutorDirectorySchemaTest {
 			assertThat(names).as(root.getSimpleName()).isNotEmpty();
 			assertThat(names).filteredOn((path) -> !ALLOWED.contains(path.substring(path.lastIndexOf('.') + 1)))
 				.noneMatch((path) -> path.substring(path.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT).matches(FORBIDDEN));
+		}
+	}
+
+	@Test
+	void theQualificationsOfAProfileAreTypeTitleInstitutionAndYearAndNothingElse() {
+		List<String> names = fieldsOf(DirectoryProfile.class).stream().filter((n) -> n.startsWith("DirectoryProfile.qualifications")).toList();
+		assertThat(names).containsExactlyInAnyOrder("DirectoryProfile.qualifications", "DirectoryProfile.qualifications.type", "DirectoryProfile.qualifications.title",
+				"DirectoryProfile.qualifications.institution", "DirectoryProfile.qualifications.yearAwarded");
+		// nothing of the services carries money other than the prices, a state or a person: the card and the profile name only what a family may weigh
+		assertThat(fieldsOf(SearchResult.class)).contains("SearchResult.items.services.deliveryMode", "SearchResult.items.startingPrice.priceMinor",
+				"SearchResult.items.mediaFormats");
+		assertThat(fieldsOf(DirectoryProfile.class)).contains("DirectoryProfile.services.canBook", "DirectoryProfile.services.prices.durationMinutes",
+				"DirectoryProfile.services.description");
+		// and no rating anywhere (reviews are a later milestone: until then a card shows none)
+		for (Class<?> root : List.of(DirectoryProfile.class, SearchResult.class)) {
+			assertThat(fieldsOf(root)).noneMatch((n) -> n.toLowerCase(Locale.ROOT).matches(".*(rating|review|stars|score).*"));
 		}
 	}
 

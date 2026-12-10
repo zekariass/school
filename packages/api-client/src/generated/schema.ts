@@ -1804,7 +1804,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change a plan's billing period (a tutor plan is MONTHLY or YEARLY: 400 billing.period_not_supported) and whether it can be bought (active=false: no new subscription or invoice, what was issued stays payable). A price is for the billing period the plan had when it was added: after the period changes the old prices are no longer quoted and each country needs a new price. 404 billing.plan_not_found. Audited. platform.billing.manage */
+        /** Change a plan's billing period (a tutor plan is MONTHLY, HALF_YEARLY or YEARLY: 400 billing.period_not_supported) and whether it can be bought (active=false: no new subscription or invoice, what was issued stays payable). A price is for the billing period the plan had when it was added: after the period changes the old prices are no longer quoted and each country needs a new price. 404 billing.plan_not_found. Audited. platform.billing.manage */
         patch: operations["updateBillingPlan"];
         trace?: never;
     };
@@ -12789,7 +12789,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search the verified, listed tutors of the caller's country. Filters (all optional, all must hold): q (words of a name, headline or subject), subjectId and levelId (curriculum), language, areaId (the area and everything inside it), mode (IN_PERSON or ONLINE), ageGroup, minRate and maxRate in minor units of currencyCode (default: the country's currency) and rateUnit, day (ISO, 1 = Monday), acceptingOnly. Ordered by relevance of q, then the week of the tutor's latest change, then a daily rotation: never by payment (see ordering). Keyset paging, at most 20 a page, no total. Limited to 60 searches an hour and 300 a day. 400 tutor.search_invalid */
+        /** Search the verified, listed tutors of the caller's country. Filters (all optional, all must hold): q (words of a name, headline or subject), subjectId and levelId (curriculum), language, areaId (the area and everything inside it), mode (IN_PERSON or ONLINE), ageGroup, minRate and maxRate in minor units of currencyCode (default: the country's currency) and rateUnit (the informational rate), day (ISO, 1 = Monday), acceptingOnly. Service filters, all on one active service of the tutor: teachingType (INDIVIDUAL; GROUP matches nothing yet), deliveryMode (ONLINE or HOME; with areaId the places of the home services), mediaFormat (VIDEO or AUDIO), duration (minutes), minPrice and maxPrice (a lesson's price in minor units of currencyCode: at the chosen duration, else normalised to 60 minutes), timeFrom and timeTo (HH:mm, together, a window of the tutor's weekly pattern in the tutor's own time, on day when given). Cards carry the services offered, the starting price and the media formats. Ordered by relevance of q, then the week of the tutor's latest change, then a daily rotation: never by payment (see ordering). Keyset paging, at most 20 a page, no total. Limited to 60 searches an hour and 300 a day. 400 tutor.search_invalid */
         get: operations["searchTutorDirectory"];
         put?: never;
         post?: never;
@@ -12808,6 +12808,23 @@ export interface paths {
         };
         /** The public profile of one verified, listed tutor of the caller's country (the approved listing; no contact data). 404 tutor.directory_not_found for anybody who is not in the directory, whatever the reason */
         get: operations["getTutorDirectoryProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor-directory/tutors/{tutorId}/services/{serviceId}/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** When one service of a listed tutor can be booked for one lesson length (duration, from the service's prices) in [from, to) (ISO instants, at most 14 days): the tutor's weekly windows in the tutor's own time zone (answered as timeZone), minus days off, the minimum notice, the booking horizon, the buffer and the tutor's other lessons; instants in UTC. Nothing is reserved. Same audience as the profile; limited to 300 calls an hour. 400 tutoring.slots_range_invalid, 404 tutor.directory_not_found / tutor.service_not_found */
+        get: operations["getTutorBookableSlots"];
         put?: never;
         post?: never;
         delete?: never;
@@ -12971,6 +12988,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutoring/learners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The caller's learners: themself (SELF), the children they are linked to (LINKED, read live through the guardian link: a child whose \
+         *     link is no longer active is not listed) and the children they added (OWN). First name, age and grade only
+         */
+        get: operations["listTutoringLearners"];
+        put?: never;
+        /**
+         * Add a learner: SELF, LINKED (studentId of a child the caller holds an active link to) or OWN (first name of at most 40 characters, \
+         *     month and year of birth, optional grade level offered in the caller's country). At most 10. 400 tutoring.learner_invalid, 404 \
+         *     tutoring.learner_not_found, 409 tutoring.learner_exists (also the same first name and month of birth again) / tutoring.learner_limit. Idempotent by Idempotency-Key. **A LINKED learner is answered with ids only** (id, kind, studentId, minor: no name, grade or age, because the answer is kept for 24 hours by the idempotency store); read it with GET for the rest
+         */
+        post: operations["createTutoringLearner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/learners/{learnerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the caller's learners. 404 tutoring.learner_not_found for anybody else's, and for a linked child whose link is no longer active */
+        get: operations["getTutoringLearner"];
+        put?: never;
+        post?: never;
+        /** Delete a learner; 409 tutoring.learner_has_bookings while the learner is part of a lesson that has not happened */
+        delete: operations["deleteTutoringLearner"];
+        options?: never;
+        head?: never;
+        /** Change a child the caller added (OWN); a linked child and the adult themself are not edited here (400 tutoring.learner_not_editable). Absent fields stay */
+        patch: operations["updateTutoringLearner"];
+        trace?: never;
+    };
+    "/api/v1/tutoring/saved-tutors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's saved tutors that are in the directory now, most recently saved first, as directory cards (a tutor who stops being visible drops out and comes back when visible again). Works for the owner after they lose verification (the rows are theirs; a student has none: 404). Keyset paging, at most 20 a page, no total */
+        get: operations["listSavedTutors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutoring/saved-tutors/{tutorId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save a tutor who is in the directory (idempotent). 404 tutor.directory_not_found, 409 tutoring.saved_limit (at most 200) */
+        put: operations["saveTutor"];
+        post?: never;
+        /** Remove a saved tutor (idempotent; works for a tutor who is no longer in the directory and for a person who lost verification) */
+        delete: operations["unsaveTutor"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutors/capabilities": {
         parameters: {
             query?: never;
@@ -13019,6 +13115,41 @@ export interface paths {
         put: operations["replaceMyTutorAvailability"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/availability/exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tutor's days and hours off from today on (at most 100) */
+        get: operations["listMyTutorTimeOff"];
+        put?: never;
+        /** Add a day or a range of days off, or for one day a time window, in a time zone (the tutor's by default). No reason is stored. 400 tutoring.time_off_invalid */
+        post: operations["addMyTutorTimeOff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/availability/exceptions/{exceptionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a day off. 404 tutor.time_off_not_found */
+        delete: operations["deleteMyTutorTimeOff"];
         options?: never;
         head?: never;
         patch?: never;
@@ -13211,6 +13342,76 @@ export interface paths {
         head?: never;
         /** Change a qualification (absent fields stay); its review status returns to PENDING and a verified tutor goes back to review */
         patch: operations["updateMyTutorQualification"];
+        trace?: never;
+    };
+    "/api/v1/tutors/me/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tutor's services with their prices, and what is needed to set them up: the lesson lengths the platform allows, the currency of prices, the price floors of online lessons (empty when the platform takes no commission), whether home services are open and whether the marketplace is open for booking */
+        get: operations["listMyTutorServices"];
+        put?: never;
+        /** Offer individual lessons online (a media format, VIDEO or AUDIO) or at home (places and an optional travel description): one service per delivery mode, with the tutor's own subjects, age groups, notice, booking horizon, buffer and a price per lesson length. The description and travel description are reviewed with the listing. 400 tutoring.service_invalid / tutoring.duration_invalid, 403 tutoring.home_disabled, 409 tutoring.service_exists, 422 tutoring.price_below_floor (with floorMinor) / tutoring.fx_rate_missing */
+        post: operations["createMyTutorService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/services/{serviceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a service and its prices. 404 tutor.service_not_found */
+        delete: operations["deleteMyTutorService"];
+        options?: never;
+        head?: never;
+        /** Change a service; absent fields stay (lists replace the whole list). A change of the words of an active service sends a listed listing back to review. 404 tutor.service_not_found, 400 tutoring.service_invalid, 422 tutoring.price_below_floor */
+        patch: operations["updateMyTutorService"];
+        trace?: never;
+    };
+    "/api/v1/tutors/me/services/{serviceId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause a service: it is kept but no longer shown or bookable (idempotent). 404 tutor.service_not_found */
+        post: operations["pauseMyTutorService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutors/me/services/{serviceId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume a paused service (idempotent). It needs its subjects, places (home) and prices, and an online price still at or above the price floor. 404 tutor.service_not_found, 400 tutoring.service_invalid, 403 tutoring.home_disabled, 422 tutoring.price_below_floor */
+        post: operations["resumeMyTutorService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/tutors/me/subjects": {
@@ -16630,6 +16831,11 @@ export interface components {
         };
         CursorPageTranscriptRequestItem: {
             items: components["schemas"]["TranscriptRequestItem"][];
+            /** @description Opaque cursor of the next page; absent on the last page */
+            nextCursor?: string;
+        };
+        CursorPageTutorDirectoryCard: {
+            items: components["schemas"]["TutorDirectoryCard"][];
             /** @description Opaque cursor of the next page; absent on the last page */
             nextCursor?: string;
         };
@@ -21081,7 +21287,7 @@ export interface components {
             /** Format: int32 */
             sourceClasses: number;
         };
-        /** @description The billing period (MONTHLY or YEARLY for a tutor plan) and whether the plan can be bought; a field left out stays */
+        /** @description The billing period (MONTHLY, HALF_YEARLY or YEARLY for a tutor plan) and whether the plan can be bought; a field left out stays */
         PlanUpdateRequest: {
             active?: boolean;
             billingPeriod?: string;
@@ -25342,6 +25548,29 @@ export interface components {
         TutorBanMarkerClearRequest: {
             reason: string;
         };
+        /** @description One lesson the family can ask for: start and end instants (UTC) */
+        TutorBookableSlot: {
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: date-time */
+            startsAt?: string;
+        };
+        /** @description The times at which one service can be booked for one lesson length in [from, to) (at most 14 days): the tutor's weekly windows in the tutor's own time zone (timeZone, given so the family can show it), minus days off, the minimum notice, the booking horizon, the buffer and the tutor's other lessons. Instants are UTC; show them in the family's zone and say which. Nothing is reserved */
+        TutorBookableSlots: {
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: date-time */
+            from?: string;
+            price?: components["schemas"]["TutorServicePriceView"];
+            /** Format: uuid */
+            serviceId?: string;
+            slots?: components["schemas"]["TutorBookableSlot"][];
+            timeZone?: string;
+            /** Format: date-time */
+            to?: string;
+            /** Format: uuid */
+            tutorId?: string;
+        };
         /** @description What the caller's clients may offer. enabled=false means the directory is off for the caller's country: show nothing */
         TutorCapabilities: {
             countryCode?: string;
@@ -25385,30 +25614,37 @@ export interface components {
                 [key: string]: string;
             };
         };
-        /** @description Whether the caller may use the directory. enabled=false: show nothing. mayUse=false with a reason: the directory is open but the account is not a verified adult. A student's account gets 404 instead: there is no directory for students */
+        /** @description Whether the caller may use the directory. enabled=false: show nothing. mayUse=false with a reason: the directory is open but the account is not a verified adult. lessonDurations are the lesson lengths in minutes the platform allows (setting tutoring.durations, the country's value wins). A student's account gets 404 instead: there is no directory for students */
         TutorDirectoryCapabilities: {
             countryCode?: string;
             enabled?: boolean;
+            lessonDurations?: number[];
             /** Format: int32 */
             maxPageSize?: number;
             mayUse?: boolean;
             ordering?: components["schemas"]["TutorSearchOrdering"];
             reason?: string;
         };
-        /** @description One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change */
+        /** @description One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services. subjectLevels are the subjects with the curriculum subject and the level range the tutor linked (as on the profile); availableDays are the ISO days (1 = Monday) that have an active weekly window; saved says whether the caller saved the tutor */
         TutorDirectoryCard: {
             acceptingLearners?: boolean;
             /** Format: date */
             activeWeek?: string;
             areas?: components["schemas"]["TutorAreaRef"][];
+            availableDays?: number[];
             displayName?: string;
             headline?: string;
             languages?: string[];
+            mediaFormats?: ("VIDEO" | "AUDIO")[];
             /** Format: uuid */
             photoMediaId?: string;
             rate?: components["schemas"]["TutorRateView"];
             /** Format: int32 */
             relevance?: number;
+            saved?: boolean;
+            services?: components["schemas"]["TutorDirectoryCardService"][];
+            startingPrice?: components["schemas"]["TutorServicePriceView"];
+            subjectLevels?: components["schemas"]["TutorDirectorySubject"][];
             subjects?: string[];
             teachesInPerson?: boolean;
             teachesOnline?: boolean;
@@ -25418,13 +25654,36 @@ export interface components {
             /** Format: int32 */
             yearsExperience?: number;
         };
-        /** @description The tutor's own listing as families would see it, and whether (and, if not, why not) it is in the directory */
+        /** @description A kind of lesson the tutor offers now: teaching type, delivery mode and media format (online) */
+        TutorDirectoryCardService: {
+            /**
+             * @description ONLINE (the platform's classroom) or HOME (at the learner's home: no money passes through the platform)
+             * @enum {string}
+             */
+            deliveryMode?: "ONLINE" | "HOME";
+            /**
+             * @description The online classroom with VIDEO (audio and video) or AUDIO only; HOME services have none
+             * @enum {string}
+             */
+            mediaFormat?: "VIDEO" | "AUDIO";
+            /**
+             * @description INDIVIDUAL lessons; GROUP classes are offered in sections (a later milestone): a search for them returns nothing yet
+             * @enum {string}
+             */
+            teachingType?: "INDIVIDUAL" | "GROUP";
+        };
+        /** @description The tutor's own listing as families would see it, and whether (and, if not, why not) it is in the directory. listingMode says whether the directory asks for a listing subscription in the tutor's country (FREE: it does not) */
         TutorDirectoryPreview: {
             hiddenReasons?: ("DIRECTORY_OFF" | "NOT_VERIFIED" | "SUSPENDED" | "LISTING_NOT_APPROVED" | "ACCOUNT_INACTIVE" | "NO_SUBSCRIPTION" | "SUBSCRIPTION_ENDED")[];
+            /**
+             * @description PAID: a live listing subscription is needed to be in the directory; FREE: it is not (no trial or invoice can be started)
+             * @enum {string}
+             */
+            listingMode?: "FREE" | "PAID";
             profile?: components["schemas"]["TutorDirectoryProfile"];
             visible?: boolean;
         };
-        /** @description The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate and the weekly pattern. Never a phone number, e-mail address, address, document or note */
+        /** @description saved says whether the caller saved the tutor. The public profile of a verified, listed tutor, from the approved listing: display name, photo (a media id: read it with GET /media/{id}/url), headline, bio, subjects, languages, area-level places, delivery, an informational rate, the weekly pattern, the active services with their prices and the verified qualifications (type, title, institution, year). There is no rating. Never a phone number, e-mail address, address, document or note */
         TutorDirectoryProfile: {
             availability?: components["schemas"]["TutorAvailabilityView"][];
             bio?: string;
@@ -25434,6 +25693,9 @@ export interface components {
             locations?: components["schemas"]["TutorLocationView"][];
             /** Format: uuid */
             photoMediaId?: string;
+            qualifications?: components["schemas"]["TutorDirectoryQualification"][];
+            saved?: boolean;
+            services?: components["schemas"]["TutorDirectoryService"][];
             settings?: components["schemas"]["TutorDirectorySettingsView"];
             subjects?: components["schemas"]["TutorDirectorySubject"][];
             /** Format: uuid */
@@ -25441,6 +25703,51 @@ export interface components {
             verified?: boolean;
             /** Format: int32 */
             yearsExperience?: number;
+        };
+        /** @description A qualification the platform VERIFIED, as the tutor wrote it: type, title, institution and year. Never the document, a status or a note */
+        TutorDirectoryQualification: {
+            institution?: string;
+            title?: string;
+            /** @enum {string} */
+            type?: "DEGREE" | "DIPLOMA" | "CERTIFICATE" | "TEACHING_LICENSE" | "EXPERIENCE";
+            /** Format: int32 */
+            yearAwarded?: number;
+        };
+        /** @description An individual service of the tutor as families read it: delivery mode, media format (online), the reviewed description, the subjects and age groups it covers, the notice and the booking horizon, the areas and travel description (home), and a price per lesson length. canBook is false while the marketplace is off or when the tutor has not met the requirements to teach children; it says nothing about free times (see the slots endpoint) */
+        TutorDirectoryService: {
+            ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
+            areas?: components["schemas"]["TutorLocationView"][];
+            /** Format: int32 */
+            bookingHorizonDays?: number;
+            /**
+             * @description MARKETPLACE_OFF: the marketplace is not open for booking in the visitor's country. MINORS_REQUIREMENTS_MISSING: the service is open to children and the tutor has not met what the country requires before teaching them. SERVICE_PAUSED and PAYMENTS_OFF are part of the list for later milestones (a paused service is not on the profile; payments are not part of canBook yet) and are not returned now
+             * @enum {string}
+             */
+            bookingUnavailableReason?: "MARKETPLACE_OFF" | "MINORS_REQUIREMENTS_MISSING" | "SERVICE_PAUSED" | "PAYMENTS_OFF";
+            canBook?: boolean;
+            /**
+             * @description ONLINE (the platform's classroom) or HOME (at the learner's home: no money passes through the platform)
+             * @enum {string}
+             */
+            deliveryMode?: "ONLINE" | "HOME";
+            description?: string;
+            /** Format: uuid */
+            id?: string;
+            /**
+             * @description The online classroom with VIDEO (audio and video) or AUDIO only; HOME services have none
+             * @enum {string}
+             */
+            mediaFormat?: "VIDEO" | "AUDIO";
+            /** Format: int32 */
+            minNoticeHours?: number;
+            prices?: components["schemas"]["TutorServicePriceView"][];
+            subjects?: string[];
+            /**
+             * @description INDIVIDUAL lessons; GROUP classes are offered in sections (a later milestone): a search for them returns nothing yet
+             * @enum {string}
+             */
+            teachingType?: "INDIVIDUAL" | "GROUP";
+            travelDescription?: string;
         };
         /** @description Delivery, learners and rate of the listing; absent fields stay. A rate is all three of rateFromMinor, rateUnit and currencyCode (clearRate removes it); the rate is informational. teachesOnline and teachesInPerson cannot both be false */
         TutorDirectorySettingsRequest: {
@@ -25683,7 +25990,7 @@ export interface components {
             /** Format: int64 */
             standardAmountMinor?: number;
         };
-        /** @description A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name */
+        /** @description A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are the descriptions and travel descriptions of all the tutor's services, paused ones included (M44), read by families like the bio */
         TutorListingReviewItem: {
             bio?: string;
             /** Format: int32 */
@@ -25694,6 +26001,7 @@ export interface components {
             neighbourhoods?: string[];
             /** Format: uuid */
             photoMediaId?: string;
+            serviceTexts?: string[];
             subjects?: string[];
             /** Format: date-time */
             submittedAt?: string;
@@ -25707,7 +26015,7 @@ export interface components {
         /** @description The tutor's own listing subscription: the state, the dates, whether the listing shows now (visible), whether a free trial can be started, the price of the next period and the open invoice if there is one. Paying buys a listing, never rank */
         TutorListingSubscription: {
             /** @enum {string} */
-            blocked?: "NOT_VERIFIED" | "SUSPENDED" | "LISTING_NOT_APPROVED" | "NO_PRICE" | "PAID_AHEAD";
+            blocked?: "NOT_VERIFIED" | "SUSPENDED" | "LISTING_NOT_APPROVED" | "NO_PRICE" | "PAID_AHEAD" | "LISTING_FREE";
             canSubscribe?: boolean;
             /** Format: int32 */
             graceDays?: number;
@@ -25750,6 +26058,18 @@ export interface components {
         /** @description The whole list of places (at most 5, each area once); exactly one is the primary one (the first when none is marked) */
         TutorLocationsRequest: {
             locations: components["schemas"]["TutorLocationRequest"][];
+        };
+        /** @description The least price of an online lesson of this media format and length (minor units of currencyCode) */
+        TutorPriceFloorView: {
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: int64 */
+            floorMinor?: number;
+            /**
+             * @description The online classroom with VIDEO (audio and video) or AUDIO only; HOME services have none
+             * @enum {string}
+             */
+            mediaFormat?: "VIDEO" | "AUDIO";
         };
         /** @description The tutor's own profile. It never carries the reviewer's notes or identity, only reason codes */
         TutorProfileView: {
@@ -25835,17 +26155,19 @@ export interface components {
             /** @enum {string} */
             reasonCode?: "INCOMPLETE" | "UNREADABLE" | "MISMATCH" | "EXPIRED" | "NOT_ACCEPTED" | "NOT_ELIGIBLE" | "OTHER";
         };
-        /** @description Change whether a requirement is mandatory and where it is listed; a value left out stays */
+        /** @description Change whether a requirement is mandatory, where it is listed and whether it is required before teaching children; a value left out stays */
         TutorRequirementPolicyUpdate: {
             mandatory?: boolean;
+            requiredForMinors?: boolean;
             /** Format: int32 */
             sortOrder?: number;
         };
-        /** @description One verification requirement of a country as the platform configures it */
+        /** @description One verification requirement of a country as the platform configures it. requiredForMinors: a tutor teaches children (online or at home) only when every such requirement is accepted */
         TutorRequirementPolicyView: {
             code?: string;
             mandatory?: boolean;
             name?: string;
+            requiredForMinors?: boolean;
             requiresDocument?: boolean;
             /** Format: int32 */
             sortOrder?: number;
@@ -25939,6 +26261,111 @@ export interface components {
             nextCursor?: string;
             ordering?: components["schemas"]["TutorSearchOrdering"];
         };
+        /** @description Offer individual lessons online or at home (one service per delivery mode). ONLINE needs mediaFormat; HOME needs at least one of the tutor's own places (locationIds) and may carry a travel description. subjectIds are a subset of the tutor's listed subjects, prices at least one (an ONLINE price below the price floor is 422 tutoring.price_below_floor with the floor). The service starts ACTIVE */
+        TutorServiceCreateRequest: {
+            ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
+            /** Format: int32 */
+            bookingHorizonDays?: number;
+            /** Format: int32 */
+            bufferMinutes?: number;
+            /**
+             * @description ONLINE (the platform's classroom) or HOME (at the learner's home: no money passes through the platform)
+             * @enum {string}
+             */
+            deliveryMode: "ONLINE" | "HOME";
+            description?: string;
+            locationIds?: string[];
+            /**
+             * @description The online classroom with VIDEO (audio and video) or AUDIO only; HOME services have none
+             * @enum {string}
+             */
+            mediaFormat?: "VIDEO" | "AUDIO";
+            /** Format: int32 */
+            minNoticeHours?: number;
+            prices: components["schemas"]["TutorServicePriceRequest"][];
+            subjectIds: string[];
+            travelDescription?: string;
+        };
+        /** @description The price of one lesson length (minutes from the platform's list, GET /tutors/me/services) in minor units of the tutor's country currency */
+        TutorServicePriceRequest: {
+            /** Format: int32 */
+            durationMinutes: number;
+            /** Format: int64 */
+            priceMinor: number;
+        };
+        TutorServicePriceView: {
+            currencyCode?: string;
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: int64 */
+            priceMinor?: number;
+        };
+        /** @description A listed subject of the tutor that the service covers */
+        TutorServiceSubjectRef: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+        };
+        /** @description Change a service; absent fields stay. subjectIds, locationIds and prices replace the whole list. clearDescription, clearTravelDescription and clearAgeGroups remove the value. The delivery mode and the media format of a service never change (offer another service) */
+        TutorServiceUpdateRequest: {
+            ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
+            /** Format: int32 */
+            bookingHorizonDays?: number;
+            /** Format: int32 */
+            bufferMinutes?: number;
+            clearAgeGroups?: boolean;
+            clearDescription?: boolean;
+            clearTravelDescription?: boolean;
+            description?: string;
+            locationIds?: string[];
+            /** Format: int32 */
+            minNoticeHours?: number;
+            prices?: components["schemas"]["TutorServicePriceRequest"][];
+            subjectIds?: string[];
+            travelDescription?: string;
+        };
+        /** @description One of the tutor's own services with its prices */
+        TutorServiceView: {
+            ageGroups?: ("PRIMARY" | "LOWER_SECONDARY" | "UPPER_SECONDARY" | "ADULT")[];
+            /** Format: int32 */
+            bookingHorizonDays?: number;
+            /** Format: int32 */
+            bufferMinutes?: number;
+            /**
+             * @description ONLINE (the platform's classroom) or HOME (at the learner's home: no money passes through the platform)
+             * @enum {string}
+             */
+            deliveryMode?: "ONLINE" | "HOME";
+            description?: string;
+            /** Format: uuid */
+            id?: string;
+            locations?: components["schemas"]["TutorLocationView"][];
+            /**
+             * @description The online classroom with VIDEO (audio and video) or AUDIO only; HOME services have none
+             * @enum {string}
+             */
+            mediaFormat?: "VIDEO" | "AUDIO";
+            /** Format: int32 */
+            minNoticeHours?: number;
+            prices?: components["schemas"]["TutorServicePriceView"][];
+            /**
+             * @description ACTIVE services are offered; PAUSED ones are kept but not shown or bookable
+             * @enum {string}
+             */
+            status?: "ACTIVE" | "PAUSED";
+            subjects?: components["schemas"]["TutorServiceSubjectRef"][];
+            travelDescription?: string;
+        };
+        /** @description The tutor's services and what they need to set them up: the lesson lengths the platform allows, the currency of prices, whether home services are open, whether the marketplace is open for booking, and the price floors (empty when the platform takes no commission; floorsUnavailable = true when a floor applies but the exchange rate of the currency is not set, so online prices are refused) */
+        TutorServicesView: {
+            bookingOpen?: boolean;
+            currencyCode?: string;
+            durations?: number[];
+            floors?: components["schemas"]["TutorPriceFloorView"][];
+            floorsUnavailable?: boolean;
+            homeEnabled?: boolean;
+            services?: components["schemas"]["TutorServiceView"][];
+        };
         /** @description The curriculum link and the level range of one listed subject (from GET /tutor-directory/curriculum). Absent fields stay; clearCurriculum removes the link and the levels. The levels belong to the subject's curriculum version; levelToId needs levelFromId and is not before it */
         TutorSubjectDetailsRequest: {
             clearCurriculum?: boolean;
@@ -25981,6 +26408,35 @@ export interface components {
             versionId: string;
             versionLabel: string;
         };
+        /** @description The tutor's days off from today on (earlier ones are not listed), at most 100 */
+        TutorTimeOffList: {
+            items?: components["schemas"]["TutorTimeOffView"][];
+        };
+        /** @description A day or a range of days off (startsOn to endsOn inclusive, at most a year) in the given time zone (the tutor's by default), or, for one day, a time window (startTime and endTime together). No reason is stored */
+        TutorTimeOffRequest: {
+            /** Format: time-local */
+            endTime?: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: time-local */
+            startTime?: string;
+            /** Format: date */
+            startsOn: string;
+            timeZone?: string;
+        };
+        TutorTimeOffView: {
+            /** Format: time-local */
+            endTime?: string;
+            /** Format: date */
+            endsOn?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: time-local */
+            startTime?: string;
+            /** Format: date */
+            startsOn?: string;
+            timeZone?: string;
+        };
         TutorVerificationDocumentView: {
             /** Format: uuid */
             mediaId?: string;
@@ -26006,6 +26462,94 @@ export interface components {
             reviewedAt?: string;
             /** Format: date-time */
             submittedAt?: string;
+        };
+        /**
+         * @description A learner: first name, age in completed years (null for the adult themself) and whether they are under 18. grade is the curriculum \
+         *     level of an added child, gradeLabel the school's own name of a linked child's grade (read live, never copied). birthYear and \
+         *     birthMonth are returned for a child the adult added only
+         */
+        TutoringLearner: {
+            /** Format: int32 */
+            ageYears?: number;
+            /** Format: int32 */
+            birthMonth?: number;
+            /** Format: int32 */
+            birthYear?: number;
+            firstName?: string;
+            grade?: components["schemas"]["TutoringLearnerLevelRef"];
+            gradeLabel?: string;
+            /** Format: uuid */
+            id?: string;
+            /**
+             * @description SELF (the adult), LINKED (a child the adult is linked to through a school) or OWN (a child the adult added)
+             * @enum {string}
+             */
+            kind?: "SELF" | "LINKED" | "OWN";
+            minor?: boolean;
+            /** Format: uuid */
+            studentId?: string;
+        };
+        /**
+         * @description Add a learner. SELF: nothing else. LINKED: studentId of a child the caller holds an active link to (404 tutoring.learner_not_found \
+         *     for any other id). OWN: firstName (at most 40 characters), birthYear and birthMonth and, optionally, gradeLevelId (a level offered in the \
+         *     caller's country, GET /tutor-directory/curriculum). At most 10 learners per adult
+         */
+        TutoringLearnerCreateRequest: {
+            /** Format: int32 */
+            birthMonth?: number;
+            /** Format: int32 */
+            birthYear?: number;
+            firstName?: string;
+            /** Format: uuid */
+            gradeLevelId?: string;
+            /**
+             * @description SELF (the adult), LINKED (a child the adult is linked to through a school) or OWN (a child the adult added)
+             * @enum {string}
+             */
+            kind: "SELF" | "LINKED" | "OWN";
+            /** Format: uuid */
+            studentId?: string;
+        };
+        TutoringLearnerLevelRef: {
+            code?: string;
+            /** Format: uuid */
+            id?: string;
+            name?: {
+                [key: string]: string;
+            };
+            /** Format: int32 */
+            sequence?: number;
+        };
+        /** @description The caller's learners; a linked child whose link is no longer active is not listed */
+        TutoringLearnerList: {
+            items?: components["schemas"]["TutoringLearner"][];
+        };
+        /** @description Change a learner the adult added (OWN only; absent fields stay, clearGradeLevel removes the grade) */
+        TutoringLearnerUpdateRequest: {
+            /** Format: int32 */
+            birthMonth?: number;
+            /** Format: int32 */
+            birthYear?: number;
+            clearGradeLevel?: boolean;
+            firstName?: string;
+            /** Format: uuid */
+            gradeLevelId?: string;
+        };
+        /** @description The 422 problem details of tutoring.price_below_floor: the usual members plus the floor that was missed (floorMinor, in minor units of currencyCode, for the length durationMinutes). Sent when an online price is below the platform's price floor */
+        TutoringPriceBelowFloorProblem: {
+            code?: string;
+            currencyCode?: string;
+            detail?: string;
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: int64 */
+            floorMinor?: number;
+            instance?: string;
+            requestId?: string;
+            /** Format: int32 */
+            status?: number;
+            title?: string;
+            type?: string;
         };
         TypeView: {
             canBeUrgent: boolean;
@@ -58409,6 +58953,14 @@ export interface operations {
                 acceptingOnly?: boolean;
                 cursor?: string;
                 limit?: number;
+                teachingType?: "INDIVIDUAL" | "GROUP";
+                deliveryMode?: "ONLINE" | "HOME";
+                mediaFormat?: "VIDEO" | "AUDIO";
+                duration?: number;
+                minPrice?: number;
+                maxPrice?: number;
+                timeFrom?: string;
+                timeTo?: string;
             };
             header?: never;
             path?: never;
@@ -58454,6 +59006,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TutorDirectoryProfile"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutorBookableSlots: {
+        parameters: {
+            query: {
+                duration: number;
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path: {
+                tutorId: string;
+                serviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorBookableSlots"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */
@@ -58811,6 +59399,253 @@ export interface operations {
             };
         };
     };
+    listTutoringLearners: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringLearnerList"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createTutoringLearner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringLearnerCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringLearner"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getTutoringLearner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learnerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringLearner"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteTutoringLearner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learnerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateTutoringLearner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learnerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutoringLearnerUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutoringLearner"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listSavedTutors: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPageTutorDirectoryCard"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    saveTutor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tutorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    unsaveTutor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tutorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getTutorCapabilities: {
         parameters: {
             query?: never;
@@ -58956,6 +59791,97 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TutorProfileView"];
                 };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listMyTutorTimeOff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorTimeOffList"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    addMyTutorTimeOff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorTimeOffRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorTimeOffView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteMyTutorTimeOff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exceptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error (RFC 9457 problem details) */
             default: {
@@ -59359,6 +60285,203 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TutorProfileView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listMyTutorServices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorServicesView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createMyTutorService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorServiceCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorServiceView"];
+                };
+            };
+            /** @description tutoring.price_below_floor (with floorMinor, durationMinutes and currencyCode) or tutoring.fx_rate_missing */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["TutoringPriceBelowFloorProblem"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteMyTutorService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateMyTutorService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorServiceUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description tutoring.price_below_floor (with floorMinor, durationMinutes and currencyCode) or tutoring.fx_rate_missing */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["TutoringPriceBelowFloorProblem"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pauseMyTutorService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorServiceView"];
+                };
+            };
+            /** @description Error (RFC 9457 problem details) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    resumeMyTutorService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description tutoring.price_below_floor (with floorMinor, durationMinutes and currencyCode) or tutoring.fx_rate_missing */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["TutoringPriceBelowFloorProblem"];
                 };
             };
             /** @description Error (RFC 9457 problem details) */

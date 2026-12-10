@@ -227,9 +227,11 @@ public final class TutorModels {
 			@Size(max = 500, message = "validation.tooLong") String note) {
 	}
 
-	@Schema(name = "TutorListingReviewItem", description = "A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name")
+	@Schema(name = "TutorListingReviewItem", description = """
+			A listing waiting for review: the text and photo the tutor wants shown, and the revision the decision must name. serviceTexts are \
+			the descriptions and travel descriptions of all the tutor's services, paused ones included (M44), read by families like the bio""")
 	public record ListingReviewItem(UUID tutorId, String displayName, String countryCode, String headline, String bio, Integer yearsExperience,
-			UUID photoMediaId, List<String> subjects, List<String> neighbourhoods, Instant submittedAt, int contentRev,
+			UUID photoMediaId, List<String> subjects, List<String> neighbourhoods, List<String> serviceTexts, Instant submittedAt, int contentRev,
 			VerificationStatus verificationStatus) {
 	}
 
@@ -244,13 +246,16 @@ public final class TutorModels {
 
 	// --- what a country asks of a tutor (platform configuration) -------------------------------------
 
-	@Schema(name = "TutorRequirementPolicyView", description = "One verification requirement of a country as the platform configures it")
-	public record RequirementPolicyView(String code, String name, boolean mandatory, boolean requiresDocument, int sortOrder) {
+	@Schema(name = "TutorRequirementPolicyView", description = """
+			One verification requirement of a country as the platform configures it. requiredForMinors: a tutor teaches children (online or at \
+			home) only when every such requirement is accepted""")
+	public record RequirementPolicyView(String code, String name, boolean mandatory, boolean requiresDocument, int sortOrder, boolean requiredForMinors) {
 	}
 
-	@Schema(name = "TutorRequirementPolicyUpdate", description = "Change whether a requirement is mandatory and where it is listed; a value left out stays")
+	@Schema(name = "TutorRequirementPolicyUpdate", description = "Change whether a requirement is mandatory, where it is listed and whether it is required before teaching children; a value left out stays")
 	public record RequirementPolicyUpdate(Boolean mandatory,
-			@Min(value = 0, message = "validation.invalid") @Max(value = 32767, message = "validation.invalid") Integer sortOrder) {
+			@Min(value = 0, message = "validation.invalid") @Max(value = 32767, message = "validation.invalid") Integer sortOrder,
+			Boolean requiredForMinors) {
 	}
 
 }

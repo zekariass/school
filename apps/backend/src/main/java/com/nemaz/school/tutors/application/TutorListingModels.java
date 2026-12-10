@@ -27,7 +27,9 @@ public final class TutorListingModels {
 	@Schema(name = "TutorSubscriptionBlock")
 	public enum Block {
 
-		NOT_VERIFIED, SUSPENDED, LISTING_NOT_APPROVED, NO_PRICE, PAID_AHEAD
+		NOT_VERIFIED, SUSPENDED, LISTING_NOT_APPROVED, NO_PRICE, PAID_AHEAD,
+		/** The directory of the tutor's country is FREE: no trial and no invoice (tutor_listing.mode). */
+		LISTING_FREE
 
 	}
 

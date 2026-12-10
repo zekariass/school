@@ -112,7 +112,54 @@ class TutorDirectoryData {
 
 	/** The tutor's subjects with the curriculum subject and levels named (what a family sees). */
 	List<DirectorySubject> directorySubjects(UUID tutorId) {
-		List<SubjectRow> rows = subjectRows(tutorId);
+		return directorySubjects(subjectRows(tutorId));
+	}
+
+	/** The subjects of several tutors (cards), the curriculum read once for the whole page. */
+	Map<UUID, List<DirectorySubject>> directorySubjectsOf(Collection<UUID> tutorIds) {
+		Map<UUID, List<DirectorySubject>> result = new LinkedHashMap<>();
+		if (tutorIds.isEmpty()) {
+			return result;
+		}
+		Map<UUID, List<SubjectRow>> rows = new LinkedHashMap<>();
+		this.jdbc.sql("""
+				select id, tutor_id, subject_name, curriculum_subject_id, level_from_id, level_to_id from tutor_subjects
+				 where tutor_id in (:ids) order by tutor_id, lower(subject_name), id""")
+			.param("ids", tutorIds)
+			.query((rs, i) -> {
+				rows.computeIfAbsent(Rows.uuid(rs, "tutor_id"), (k) -> new ArrayList<>())
+					.add(new SubjectRow(Rows.uuid(rs, "id"), rs.getString("subject_name"), Rows.uuid(rs, "curriculum_subject_id"), Rows.uuid(rs, "level_from_id"),
+							Rows.uuid(rs, "level_to_id")));
+				return null;
+			})
+			.list();
+		List<SubjectRow> all = rows.values().stream().flatMap(List::stream).toList();
+		List<DirectorySubject> named = directorySubjects(all);
+		int at = 0;
+		for (Map.Entry<UUID, List<SubjectRow>> e : rows.entrySet()) {
+			result.put(e.getKey(), named.subList(at, at + e.getValue().size()));
+			at += e.getValue().size();
+		}
+		return result;
+	}
+
+	/** The ISO days (1 = Monday) that have an active weekly window, per tutor. */
+	Map<UUID, List<Integer>> availableDays(Collection<UUID> tutorIds) {
+		Map<UUID, List<Integer>> result = new LinkedHashMap<>();
+		if (tutorIds.isEmpty()) {
+			return result;
+		}
+		this.jdbc.sql("select distinct tutor_id, day_of_week from tutor_availability where tutor_id in (:ids) and is_active order by tutor_id, day_of_week")
+			.param("ids", tutorIds)
+			.query((rs, i) -> {
+				result.computeIfAbsent(Rows.uuid(rs, "tutor_id"), (k) -> new ArrayList<>()).add(rs.getInt("day_of_week"));
+				return null;
+			})
+			.list();
+		return result;
+	}
+
+	private List<DirectorySubject> directorySubjects(List<SubjectRow> rows) {
 		Set<UUID> subjectIds = new LinkedHashSet<>();
 		Set<UUID> levelIds = new LinkedHashSet<>();
 		for (SubjectRow row : rows) {
@@ -195,6 +242,19 @@ class TutorDirectoryData {
 	}
 
 	// --- weekly pattern ----------------------------------------------------------------------------
+
+	/**
+	 * The zone a tutor's days are counted in: the zone of their first active weekly window, else the default zone of their country (a
+	 * tutor teaches from one place, so the windows share a zone in practice; each window is still read in its own zone).
+	 */
+	java.time.ZoneId zoneOf(UUID tutorId, String countryCode) {
+		String id = this.jdbc.sql("select timezone from tutor_availability where tutor_id = :t and is_active order by day_of_week, start_time, id limit 1")
+			.param("t", tutorId)
+			.query(String.class)
+			.optional()
+			.orElseGet(() -> this.jdbc.sql("select default_timezone from countries where code = :c").param("c", countryCode).query(String.class).single());
+		return java.time.ZoneId.of(id);
+	}
 
 	List<AvailabilityView> availability(UUID tutorId, boolean activeOnly) {
 		return this.jdbc.sql("""

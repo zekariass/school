@@ -288,6 +288,16 @@ public final class Permissions {
 	/** Read the SMS delivery configuration, alerts and the delivery summary (counts, masked numbers only, never a code). */
 	public static final String PLATFORM_SMS_READ = "platform.sms.read";
 
+	// m44 tutor marketplace
+	/**
+	 * Money of the tutor marketplace: the commission, the payout amounts and the classroom cost rates (a setting change needs it at
+	 * platform scope, whatever endpoint carries it); later refunds, payouts and finance reports. Platform administrators only.
+	 */
+	public static final String PLATFORM_TUTORING_FINANCE = "platform.tutoring.finance";
+
+	/** Operate the tutor marketplace: bookings, classes, cancellations with a reason, listing subscriptions. Platform administrators only. */
+	public static final String PLATFORM_TUTORING_MANAGE = "platform.tutoring.manage";
+
 	// --- t3 fees (M31a, Database_Design 4.36) ---
 
 	/** Read the school's fee set-up, invoice runs, invoices and student statements. */
@@ -384,7 +394,9 @@ public final class Permissions {
 			// t1 report cards (M41)
 			SCHOOL_REPORTCARDS_ISSUE, SCHOOL_REPORTCARDS_SIGN,
 			// sms production delivery
-			PLATFORM_SMS_MANAGE, PLATFORM_SMS_READ);
+			PLATFORM_SMS_MANAGE, PLATFORM_SMS_READ,
+			// m44 tutor marketplace
+			PLATFORM_TUTORING_FINANCE, PLATFORM_TUTORING_MANAGE);
 
 	private Permissions() {
 	}

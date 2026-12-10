@@ -1,10 +1,13 @@
 package com.nemaz.school.tutors.api;
 
+import java.time.Instant;
+import java.time.LocalTime;
 import java.util.UUID;
 
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.AgeGroup;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.AreaOptions;
+import com.nemaz.school.tutors.application.TutorDirectoryModels.BookableSlots;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.CurriculumOptions;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.DeliveryMode;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.DirectoryCapabilities;
@@ -13,9 +16,14 @@ import com.nemaz.school.tutors.application.TutorDirectoryModels.RateUnit;
 import com.nemaz.school.tutors.application.TutorDirectoryModels.SearchResult;
 import com.nemaz.school.tutors.application.TutorDirectoryService;
 import com.nemaz.school.tutors.application.TutorDirectoryService.SearchQuery;
+import com.nemaz.school.tutors.application.TutorServiceModels.ServiceDelivery;
+import com.nemaz.school.tutors.application.TutorServiceModels.ServiceMedia;
+import com.nemaz.school.tutors.application.TutorServiceModels.TeachingType;
+import com.nemaz.school.tutors.application.TutorSlotService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,8 +44,11 @@ public class TutorDirectoryController {
 
 	private final TutorDirectoryService directory;
 
-	TutorDirectoryController(TutorDirectoryService directory) {
+	private final TutorSlotService slots;
+
+	TutorDirectoryController(TutorDirectoryService directory, TutorSlotService slots) {
 		this.directory = directory;
+		this.slots = slots;
 	}
 
 	@GetMapping("/capabilities")
@@ -51,7 +62,12 @@ public class TutorDirectoryController {
 	@Operation(operationId = "searchTutorDirectory", summary = """
 			Search the verified, listed tutors of the caller's country. Filters (all optional, all must hold): q (words of a name, headline or \
 			subject), subjectId and levelId (curriculum), language, areaId (the area and everything inside it), mode (IN_PERSON or ONLINE), ageGroup, \
-			minRate and maxRate in minor units of currencyCode (default: the country's currency) and rateUnit, day (ISO, 1 = Monday), acceptingOnly. \
+			minRate and maxRate in minor units of currencyCode (default: the country's currency) and rateUnit (the informational rate), day (ISO, 1 = Monday), \
+			acceptingOnly. Service filters, all on one active service of the tutor: teachingType (INDIVIDUAL; GROUP matches nothing yet), deliveryMode \
+			(ONLINE or HOME; with areaId the places of the home services), mediaFormat (VIDEO or AUDIO), duration (minutes), minPrice and maxPrice \
+			(a lesson's price in minor units of currencyCode: at the chosen duration, else normalised to 60 minutes), timeFrom and timeTo (HH:mm, \
+			together, a window of the tutor's weekly pattern in the tutor's own time, on day when given). Cards carry the services offered, the \
+			starting price and the media formats. \
 			Ordered by relevance of q, then the week of the tutor's latest change, then a daily rotation: never by payment (see ordering). Keyset \
 			paging, at most 20 a page, no total. Limited to 60 searches an hour and 300 a day. 400 tutor.search_invalid""")
 	public SearchResult search(@RequestParam(required = false) String q, @RequestParam(required = false) UUID subjectId,
@@ -59,9 +75,14 @@ public class TutorDirectoryController {
 			@RequestParam(required = false) DeliveryMode mode, @RequestParam(required = false) AgeGroup ageGroup, @RequestParam(required = false) Long minRate,
 			@RequestParam(required = false) Long maxRate, @RequestParam(required = false) String currencyCode, @RequestParam(required = false) RateUnit rateUnit,
 			@RequestParam(required = false) Integer day, @RequestParam(required = false) Boolean acceptingOnly, @RequestParam(required = false) String cursor,
-			@RequestParam(required = false) Integer limit) {
+			@RequestParam(required = false) Integer limit, @RequestParam(required = false) TeachingType teachingType,
+			@RequestParam(required = false) ServiceDelivery deliveryMode, @RequestParam(required = false) ServiceMedia mediaFormat,
+			@RequestParam(required = false) Integer duration, @RequestParam(required = false) Long minPrice, @RequestParam(required = false) Long maxPrice,
+			@RequestParam(required = false) @DateTimeFormat(pattern = "HH:mm") LocalTime timeFrom,
+			@RequestParam(required = false) @DateTimeFormat(pattern = "HH:mm") LocalTime timeTo) {
 		return this.directory.search(CurrentUser.require(), new SearchQuery(q, subjectId, levelId, language, areaId, mode, ageGroup, minRate, maxRate,
-				currencyCode, rateUnit, day, acceptingOnly, cursor, limit));
+				currencyCode, rateUnit, day, acceptingOnly, cursor, limit, teachingType, deliveryMode, mediaFormat, duration, minPrice, maxPrice, timeFrom,
+				timeTo));
 	}
 
 	@GetMapping("/tutors/{tutorId}")
@@ -70,6 +91,17 @@ public class TutorDirectoryController {
 			tutor.directory_not_found for anybody who is not in the directory, whatever the reason""")
 	public DirectoryProfile profile(@PathVariable UUID tutorId) {
 		return this.directory.profile(CurrentUser.require(), tutorId);
+	}
+
+	@GetMapping("/tutors/{tutorId}/services/{serviceId}/slots")
+	@Operation(operationId = "getTutorBookableSlots", summary = """
+			When one service of a listed tutor can be booked for one lesson length (duration, from the service's prices) in [from, to) (ISO instants, \
+			at most 14 days): the tutor's weekly windows in the tutor's own time zone (answered as timeZone), minus days off, the minimum notice, \
+			the booking horizon, the buffer and the tutor's other lessons; instants in UTC. Nothing is reserved. Same audience as the profile; \
+			limited to 300 calls an hour. 400 tutoring.slots_range_invalid, 404 tutor.directory_not_found / tutor.service_not_found""")
+	public BookableSlots bookableSlots(@PathVariable UUID tutorId, @PathVariable UUID serviceId, @RequestParam int duration,
+			@RequestParam Instant from, @RequestParam Instant to) {
+		return this.slots.slots(CurrentUser.require(), tutorId, serviceId, duration, from, to);
 	}
 
 	@GetMapping("/areas")
