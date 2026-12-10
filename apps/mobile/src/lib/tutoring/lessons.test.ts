@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookingBlock, cardKinds, defaultService, groupByLevel, individualServices, lowestPrice, pricesByLength, serviceKind, splitQualifications, tutorShareUrl } from './lessons';
+import { availableDaysSummary, bookingBlock, cardKinds, cardSubjects, defaultService, groupByLevel, individualServices, lowestPrice, pricesByLength, serviceKind, splitQualifications, tutorShareUrl } from './lessons';
 
 const ID = '0b0a3b34-6f7a-4f5e-9a1f-5a1d9a3f2c11';
 
@@ -52,6 +52,13 @@ describe('services', () => {
     expect(bookingBlock({ canBook: false })).toBe('cannotBook');
     expect(bookingBlock({ canBook: true })).toBe('opensSoon');
     expect(bookingBlock(undefined)).toBe('cannotBook');
+  });
+
+  it('names the reason the API gives, whatever canBook says', () => {
+    for (const reason of ['MARKETPLACE_OFF', 'MINORS_REQUIREMENTS_MISSING', 'SERVICE_PAUSED', 'PAYMENTS_OFF'] as const) {
+      expect(bookingBlock({ canBook: false, bookingUnavailableReason: reason })).toBe(reason);
+    }
+    expect(bookingBlock({ canBook: false, bookingUnavailableReason: 'SOMETHING_NEW' as never })).toBe('cannotBook');
   });
 });
 
@@ -105,5 +112,24 @@ describe('the shared link', () => {
     expect(tutorShareUrl('https://school.example', 'en/../x', ID)).toBeNull();
     expect(tutorShareUrl('https://school.example', 'en', 'not-an-id')).toBeNull();
     expect(tutorShareUrl('https://school.example', 'en', undefined)).toBeNull();
+  });
+});
+
+describe('the card\'s grades and days', () => {
+  it('writes each subject with the levels the tutor linked, else the plain names', () => {
+    const levelFrom = { id: 'a', name: { en: 'Grade 7' }, sequence: 7 };
+    const levelTo = { id: 'b', name: { en: 'Grade 9' }, sequence: 9 };
+    expect(cardSubjects({ subjectLevels: [{ name: 'Maths', levelFrom, levelTo }, { name: 'Reading', levelFrom, levelTo: levelFrom }, { name: 'Chess' }], subjects: ['x'] }, 'en')).toEqual([
+      { name: 'Maths', from: 'Grade 7', to: 'Grade 9' },
+      { name: 'Reading', from: 'Grade 7', to: '' },
+      { name: 'Chess', from: '', to: '' },
+    ]);
+    expect(cardSubjects({ subjects: ['Maths', 'Art'] }, 'en')).toEqual([{ name: 'Maths', from: '', to: '' }, { name: 'Art', from: '', to: '' }]);
+  });
+
+  it('summarises the ISO days: real ones, once, in week order, and every day', () => {
+    expect(availableDaysSummary([6, 3, 3, 0, 9])).toEqual({ all: false, days: [3, 6] });
+    expect(availableDaysSummary([1, 2, 3, 4, 5, 6, 7])).toEqual({ all: true, days: [1, 2, 3, 4, 5, 6, 7] });
+    expect(availableDaysSummary(undefined)).toEqual({ all: false, days: [] });
   });
 });

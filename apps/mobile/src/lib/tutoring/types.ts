@@ -22,3 +22,4 @@ export type PriceFloor = S['TutorPriceFloorView'];
 export type TimeOffList = S['TutorTimeOffList'];
 export type TimeOff = S['TutorTimeOffView'];
 export type TimeOffRequest = S['TutorTimeOffRequest'];
+export type PriceBelowFloorProblem = S['TutoringPriceBelowFloorProblem'];

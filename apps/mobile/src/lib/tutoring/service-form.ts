@@ -10,7 +10,7 @@ import { minorToDecimalText } from '@/lib/fees/money';
 import { parseAmount } from '@/lib/tutor-directory/model';
 import type { AgeGroup, DeliveryChoice, MediaFormat } from '@/lib/tutor-directory/types';
 
-import type { PriceFloor, ServiceCreate, ServiceUpdate, ServiceView, ServicesView } from './types';
+import type { PriceFloor, PriceBelowFloorProblem, ServiceCreate, ServiceUpdate, ServiceView, ServicesView } from './types';
 
 export const SERVICE_LIMITS = {
   description: 1000,
@@ -240,12 +240,13 @@ export interface PriceProblem {
 }
 
 /**
- * The API's two price refusals with the amounts it announced (extension members of the problem; they are not in the OpenAPI
- * `ProblemDetail` yet, so they are read untyped), or null for any other error.
+ * The API's two price refusals with the amounts it announced (the generated `TutoringPriceBelowFloorProblem` members), or null for
+ * any other error. The API's other refusals here (`tutoring.price_floor_unreachable`, `tutor.age_groups_invalid`,
+ * `tutoring.manage_required`) are shown through `problem.detail`.
  */
 export function priceProblemOf(error: unknown): PriceProblem | null {
   if (!(error instanceof ApiRequestError) || !error.problem) return null;
-  const problem = error.problem as unknown as Record<string, unknown>;
+  const problem: PriceBelowFloorProblem = error.problem;
   const code = problem.code;
   if (code !== 'tutoring.price_below_floor' && code !== 'tutoring.fx_rate_missing') return null;
   const floor = typeof problem.floorMinor === 'number' ? problem.floorMinor : undefined;

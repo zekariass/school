@@ -5,7 +5,8 @@ import { useTranslations } from 'use-intl';
 import { languageLabel } from '@school/i18n';
 
 import { usePreferences } from '@/lib/preferences/preferences-provider';
-import { localName } from '@/lib/tutor-directory/model';
+import { dayShort, localName } from '@/lib/tutor-directory/model';
+import { availableDaysSummary, cardSubjects } from '@/lib/tutoring/lessons';
 import type { DirectoryCard } from '@/lib/tutor-directory/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
@@ -26,6 +27,8 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
   const { locale } = usePreferences();
   const { spacing } = useAppTheme();
   const price = useStartingPriceText()(card);
+  const subjects = cardSubjects(card, locale);
+  const days = availableDaysSummary(card.availableDays);
   const areas = (card.areas ?? []).map((area) => localName(area.name, locale)).filter(Boolean);
   const tutorId = card.tutorId;
   const name = card.displayName ?? '';
@@ -40,14 +43,19 @@ export function TutorCard({ card }: { card: DirectoryCard }) {
             <Text variant="heading" style={{ flex: 1 }}>
               {name}
             </Text>
-            <SaveButton tutorId={tutorId} name={name} />
+            <SaveButton tutorId={tutorId} name={name} saved={card.saved} />
           </View>
           {card.verified ? <VerifiedMark /> : null}
-          {(card.subjects ?? []).length > 0 ? <Text variant="label">{(card.subjects ?? []).join(' · ')}</Text> : null}
+          {subjects.map((subject) => (
+            <Text key={subject.name} variant="label">
+              {[subject.name, subject.from ? (subject.to ? t('tutorDirectory.profile.levelRange', { from: subject.from, to: subject.to }) : subject.from) : null].filter(Boolean).join(' · ')}
+            </Text>
+          ))}
         </View>
       </View>
       {card.headline ? <Text numberOfLines={3}>{card.headline}</Text> : null}
       <CardKinds services={card.services} />
+      {days.days.length > 0 ? <Text variant="caption">{days.all ? t('mobile.tutoring.card.everyDay') : t('mobile.tutoring.card.availableOn', { days: days.days.map((day) => dayShort(day, locale)).join(', ') })}</Text> : null}
       {areas.length > 0 ? <Text variant="caption">{areas.join(' · ')}</Text> : null}
       {(card.languages ?? []).length > 0 ? <Text variant="caption">{(card.languages ?? []).map((code) => languageLabel(code, locale)).join(' · ')}</Text> : null}
       <Text variant="label">{[price, card.yearsExperience !== undefined ? t('tutorDirectory.years', { years: card.yearsExperience }) : null].filter(Boolean).join(' · ')}</Text>

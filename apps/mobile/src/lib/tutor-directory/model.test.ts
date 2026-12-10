@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ApiRequestError } from '@/lib/api-error';
 
-import { EMPTY_FILTERS, TIME_MARKS, activeFilterCount, directoryGate, filterProblems, parseAmount, showsDirectoryEntry, toSearchParams } from './model';
+import { EMPTY_FILTERS, TIME_MARKS, activeFilterCount, dayShort, directoryGate, filterProblems, lessonLengths, parseAmount, showsDirectoryEntry, toSearchParams } from './model';
 import type { DirectoryCapabilities } from './types';
 
 const caps = (over: Partial<DirectoryCapabilities> = {}): DirectoryCapabilities => ({ enabled: true, mayUse: true, ...over });
@@ -83,5 +83,18 @@ describe('the search', () => {
 describe('a 404', () => {
   it('hides the directory even over an answer in memory', () => {
     expect(directoryGate(caps(), gone)).toBe('hidden');
+  });
+});
+
+describe('the lesson lengths of the filter', () => {
+  it('are the platform\'s own list, shortest first, and none hides the filter', () => {
+    expect(lessonLengths(caps({ lessonDurations: [60, 30, 45, 30] }))).toEqual([30, 45, 60]);
+    expect(lessonLengths(caps({ lessonDurations: [0, -5] }))).toEqual([]);
+    expect(lessonLengths(caps())).toEqual([]);
+    expect(lessonLengths(undefined)).toEqual([]);
+  });
+
+  it('writes a short day name', () => {
+    expect(dayShort(1, 'en')).toBe('Mon');
   });
 });

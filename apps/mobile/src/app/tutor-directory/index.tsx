@@ -8,7 +8,7 @@ import { TutorCard } from '@/components/tutor-directory/tutor-card';
 import { TutoringPage } from '@/components/tutoring/tutoring-page';
 import { Button, Card, EmptyState, Text } from '@/components/ui';
 import { FACTOR_LABEL } from '@/lib/tutor-directory/labels';
-import { isGone, knownFactors, type SearchParams } from '@/lib/tutor-directory/model';
+import { isGone, knownFactors, lessonLengths, type SearchParams } from '@/lib/tutor-directory/model';
 import { useCountries, useTutorSearch } from '@/lib/tutor-directory/queries';
 import type { DirectoryCapabilities, SearchOrdering } from '@/lib/tutor-directory/types';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -37,6 +37,7 @@ function Search({ capabilities }: { capabilities: DirectoryCapabilities }) {
     <View style={{ gap: spacing[4] }}>
       <SearchFilters
         currency={currency}
+        lengths={lessonLengths(capabilities)}
         onSearch={(next) => {
           // The same search again asks again only after a failure: searches are counted.
           if (JSON.stringify(next) === JSON.stringify(params)) {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { isPersistableQuery } from '@/lib/query/persistence';
 
-import { SAVED_MAX_PAGES, SAVED_PAGE_SIZE, TUTORING_ROOT, isPersistableTutoringQuery, learnersKey, ownPreviewKey, ownProfileKey, ownServicesKey, savedKey, slotsKey, timeOffKey, tutorCapabilitiesKey } from './keys';
+import { SAVED_MAX_PAGES, SAVED_PAGE_SIZE, nextSavedPage, TUTORING_ROOT, isPersistableTutoringQuery, learnersKey, ownPreviewKey, ownProfileKey, ownServicesKey, savedKey, slotsKey, timeOffKey, tutorCapabilitiesKey } from './keys';
 
 describe('tutor marketplace queries', () => {
   const keys = [learnersKey, savedKey, slotsKey('t', 's', 30, '2026-12-12T00:00:00.000Z'), tutorCapabilitiesKey, ownProfileKey, ownPreviewKey, ownServicesKey, timeOffKey];
@@ -22,7 +22,10 @@ describe('tutor marketplace queries', () => {
     expect(isPersistableTutoringQuery(['notifications', 'list'])).toBe(true);
   });
 
-  it('read the saved list whole in a few bounded calls (at most the API\'s 200)', () => {
+  it('page the saved list within a bound (the API keeps at most 200)', () => {
+    expect(nextSavedPage({ nextCursor: 'c' }, 1)).toBe('c');
+    expect(nextSavedPage({ nextCursor: 'c' }, SAVED_MAX_PAGES)).toBeUndefined();
+    expect(nextSavedPage({}, 1)).toBeUndefined();
     expect(SAVED_PAGE_SIZE).toBeLessThanOrEqual(100);
     expect(SAVED_PAGE_SIZE * SAVED_MAX_PAGES).toBeGreaterThanOrEqual(200);
   });

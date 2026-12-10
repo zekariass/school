@@ -9,7 +9,7 @@ import { formatMoney } from '@/lib/fees/money';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import type { DirectoryProfile, ProfileService } from '@/lib/tutor-directory/types';
 import { bookingBlock, defaultService, individualServices, pricesByLength, serviceKind } from '@/lib/tutoring/lessons';
-import { KIND_LABEL } from '@/lib/tutoring/labels';
+import { BLOCK_LABEL, KIND_LABEL } from '@/lib/tutoring/labels';
 import { useSlots } from '@/lib/tutoring/queries';
 import { dayIn, deviceZone, firstDayWithSlots, groupByDay, previousStart, showsTutorZone, slotClock, weekDays, weekLimits, weekWindow, zoneNote } from '@/lib/tutoring/week';
 import { useAppTheme } from '@/lib/theme/theme-provider';
@@ -167,7 +167,7 @@ export function BookingSheet({ profile, onClose }: { profile: DirectoryProfile; 
 
       <Button label={t('common.continue')} disabled onPress={() => undefined} />
       <Text variant="caption" accessibilityRole="summary">
-        {t(block === 'opensSoon' ? 'mobile.tutoring.book.opensSoon' : 'mobile.tutoring.book.cannotBook')}
+        {t(BLOCK_LABEL[block])}
       </Text>
       <MessageTutorButton tutorId={profile.tutorId} accepting={profile.settings?.acceptingLearners} />
     </Sheet>

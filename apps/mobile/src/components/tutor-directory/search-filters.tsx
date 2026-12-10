@@ -8,7 +8,6 @@ import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { AGE_LABEL } from '@/lib/tutor-directory/labels';
 import {
   EMPTY_FILTERS,
-  LESSON_LENGTHS,
   TIME_MARKS,
   activeFilterCount,
   dayName,
@@ -38,7 +37,7 @@ interface AreaStep {
  * is sent only by a button: searches are counted by the API. The filters open in a sheet (the phone's version of the web's left
  * column) and are applied together with "Show tutors".
  */
-export function SearchFilters({ currency, onSearch }: { currency: Currency | undefined; onSearch: (params: SearchParams) => void }) {
+export function SearchFilters({ currency, lengths, onSearch }: { currency: Currency | undefined; lengths: readonly number[]; onSearch: (params: SearchParams) => void }) {
   const t = useTranslations();
   const { spacing } = useAppTheme();
   const [draft, setDraft] = useState<FilterDraft>(EMPTY_FILTERS);
@@ -98,7 +97,7 @@ export function SearchFilters({ currency, onSearch }: { currency: Currency | und
       </View>
       {open ? (
         <Sheet visible title={t('mobile.tutoring.filters.title')} onClose={() => setOpen(false)}>
-          <FilterFields draft={draft} set={set} areaPath={areaPath} onArea={setAreaPath} currency={currency} problems={tried ? problems : {}} />
+          <FilterFields draft={draft} set={set} areaPath={areaPath} onArea={setAreaPath} currency={currency} lengths={lengths} problems={tried ? problems : {}} />
           <Button label={t('mobile.tutoring.filters.apply')} onPress={search} />
           <Button variant="ghost" label={t('mobile.tutoring.filters.reset')} onPress={reset} />
         </Sheet>
@@ -113,6 +112,7 @@ function FilterFields({
   areaPath,
   onArea,
   currency,
+  lengths,
   problems,
 }: {
   draft: FilterDraft;
@@ -120,6 +120,7 @@ function FilterFields({
   areaPath: readonly AreaStep[];
   onArea: (path: AreaStep[]) => void;
   currency: Currency | undefined;
+  lengths: readonly number[];
   problems: ReturnType<typeof filterProblems>;
 }) {
   const t = useTranslations();
@@ -165,15 +166,17 @@ function FilterFields({
         {draft.teachingType === 'GROUP' ? <Text variant="caption">{t('mobile.tutoring.filters.teachingGroupNote')}</Text> : null}
       </Group>
 
+      {lengths.length > 0 ? (
       <Group title={t('mobile.tutoring.filters.length')}>
         <ChipSelect
           accessibilityLabel={t('mobile.tutoring.filters.length')}
           clearable
-          options={LESSON_LENGTHS.map((minutes) => ({ value: String(minutes), label: t('mobile.tutoring.filters.lengthMinutes', { minutes }) }))}
+          options={lengths.map((minutes) => ({ value: String(minutes), label: t('mobile.tutoring.filters.lengthMinutes', { minutes }) }))}
           selected={draft.duration ? [draft.duration] : []}
           onChange={([minutes]) => set({ duration: minutes ?? '' })}
         />
       </Group>
+      ) : null}
 
       {currency ? (
         <Group title={t('mobile.tutoring.filters.price')}>

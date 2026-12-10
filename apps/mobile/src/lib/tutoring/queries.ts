@@ -1,6 +1,20 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 
-import { SAVED_STALE_MS, SLOTS_STALE_MS, TUTORING_GC_MS, learnersKey, ownPreviewKey, ownProfileKey, ownServicesKey, savedKey, slotsKey, timeOffKey, tutorCapabilitiesKey } from './keys';
+import {
+  SAVED_STALE_MS,
+  SLOTS_STALE_MS,
+  TUTORING_GC_MS,
+  learnersKey,
+  nextSavedPage,
+  ownPreviewKey,
+  ownProfileKey,
+  ownServicesKey,
+  savedKey,
+  slotsKey,
+  timeOffKey,
+  tutorCapabilitiesKey,
+} from './keys';
 import {
   fetchLearners,
   fetchOwnPreview,
@@ -13,7 +27,7 @@ import {
   saveTutor,
   unsaveTutor,
 } from './requests';
-import type { DirectoryCard } from '@/lib/tutor-directory/types';
+import type { SavedPage } from './types';
 
 const MEMORY = { gcTime: TUTORING_GC_MS, networkMode: 'online', retry: false } as const;
 
@@ -34,34 +48,42 @@ export function useSlots(args: { tutorId: string; serviceId: string | undefined;
 
 // --- saved tutors ------------------------------------------------------------------------------------------------------
 
-/** Every saved tutor as a directory card, newest first. Only a verified adult may ask; the others never mount it. */
-export const useSavedTutors = (enabled = true) => useQuery({ queryKey: savedKey, queryFn: fetchSaved, enabled, ...MEMORY, staleTime: SAVED_STALE_MS, refetchOnWindowFocus: false });
+/** The Saved screen: the saved tutors as directory cards, newest first, a page at a time. */
+export const useSavedTutors = () =>
+  useInfiniteQuery({
+    queryKey: savedKey,
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last: SavedPage, all) => nextSavedPage(last, all.length),
+    queryFn: ({ pageParam }) => fetchSaved(pageParam),
+    ...MEMORY,
+    staleTime: SAVED_STALE_MS,
+    refetchOnWindowFocus: false,
+  });
 
 /**
- * The saved state of a tutor and the way to change it. Until the list is read nothing is claimed ("unknown"); while a change is
- * on its way the heart shows the state asked for. The cards carry no saved flag, so the list answers (API gap).
+ * The saved state of a tutor and the way to change it. The starting state is the API's `saved` flag of the card or profile in hand;
+ * while a change is on its way the heart shows the state asked for, and after it the state the API accepted (until the card is read
+ * again). Only the saved list is refreshed afterwards.
  */
-export function useSaved(tutorId: string | undefined) {
+export function useSaved(tutorId: string | undefined, initial: boolean | undefined) {
   const client = useQueryClient();
-  const list = useSavedTutors(!!tutorId);
+  const [accepted, setAccepted] = useState<{ base: boolean | undefined; value: boolean } | null>(null);
   const change = useMutation({
     gcTime: 0,
     mutationFn: ({ id, saved }: { id: string; saved: boolean }) => (saved ? saveTutor(id) : unsaveTutor(id)),
-    onSuccess: (_, { id, saved }) => {
-      if (!saved) client.setQueryData<DirectoryCard[]>(savedKey, (cards) => (cards ?? []).filter((card) => card.tutorId !== id));
-      else void client.invalidateQueries({ queryKey: savedKey });
+    onSuccess: (_, { saved }) => {
+      setAccepted({ base: initial, value: saved });
+      void client.invalidateQueries({ queryKey: savedKey });
     },
   });
-  const known = list.data !== undefined;
-  const savedNow = !!tutorId && (list.data ?? []).some((card) => card.tutorId === tutorId);
-  const pending = change.isPending && change.variables?.id === tutorId ? change.variables.saved : undefined;
+  const settled = accepted && accepted.base === initial ? accepted.value : (initial ?? false);
+  const saved = change.isPending && change.variables ? change.variables.saved : settled;
   return {
-    known,
-    saved: pending ?? savedNow,
+    saved,
     busy: change.isPending,
     error: change.error,
     toggle: () => {
-      if (tutorId && known && !change.isPending) change.mutate({ id: tutorId, saved: !savedNow });
+      if (tutorId && !change.isPending) change.mutate({ id: tutorId, saved: !saved });
     },
     reset: change.reset,
   };

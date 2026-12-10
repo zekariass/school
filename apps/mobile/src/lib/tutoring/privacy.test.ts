@@ -77,7 +77,7 @@ describe('tutor marketplace privacy (learners, saved tutors, free times, the tut
   it('reads the saved list in bounded pages', () => {
     const requests = text(join(SRC, 'lib', 'tutoring', 'requests.ts'));
     expect(requests).toMatch(/limit: SAVED_PAGE_SIZE/);
-    expect(requests).toMatch(/page < SAVED_MAX_PAGES/);
+    expect(text(join(SRC, 'lib', 'tutoring', 'keys.ts'))).toMatch(/pagesLoaded >= SAVED_MAX_PAGES/);
   });
 
   it('is cleared at sign-out with the other private roots', () => {

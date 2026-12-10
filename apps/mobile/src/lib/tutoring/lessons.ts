@@ -96,6 +96,27 @@ export function groupByLevel(
   return { groups: [...groups.values()].sort((a, b) => a.sequence - b.sequence), withoutLevel };
 }
 
+// --- the card's grades and days ----------------------------------------------------------------------------------------
+
+/** One subject of a card with the levels the tutor linked to it (`subjectLevels`): the name and the two ends of the range, either may be empty. */
+export function subjectLevelParts(subject: SubjectLike, locale: string): { name: string; from: string; to: string } {
+  const from = localName(subject.levelFrom?.name, locale);
+  const to = localName(subject.levelTo?.name, locale);
+  return { name: subject.name ?? '', from, to: to && to !== from ? to : '' };
+}
+
+/** The subjects of a card with their grades; the plain subject names when the API sent no `subjectLevels`. */
+export function cardSubjects(card: { subjectLevels?: readonly SubjectLike[] | undefined; subjects?: readonly string[] | undefined }, locale: string): { name: string; from: string; to: string }[] {
+  const linked = (card.subjectLevels ?? []).map((subject) => subjectLevelParts(subject, locale)).filter((part) => part.name);
+  return linked.length > 0 ? linked : (card.subjects ?? []).map((name) => ({ name, from: '', to: '' }));
+}
+
+/** The ISO days (1 = Monday) of a card's `availableDays` that are real, once each, in week order; `all` when every day is there. */
+export function availableDaysSummary(days: readonly number[] | undefined): { all: boolean; days: number[] } {
+  const list = [...new Set((days ?? []).filter((day) => Number.isInteger(day) && day >= 1 && day <= 7))].sort((a, b) => a - b);
+  return { all: list.length === 7, days: list };
+}
+
 // --- qualifications ----------------------------------------------------------------------------------------------------
 
 /** The degrees and the certificates apart (the design's "Education" and "Certifications"); the API's order is kept inside each. */
@@ -123,12 +144,17 @@ export function tutorShareUrl(webBase: string | undefined, locale: string, tutor
 // --- why a service cannot be booked ------------------------------------------------------------------------------------
 
 /**
- * The words for "Continue is off". Booking itself arrives in M46: until then Continue is always off, and the sheet says why.
- * `canBook` false says the marketplace is off or the tutor has not met the requirements to teach children (the API names no
- * reason yet: API gap); `canBook` true says booking opens soon.
+ * The words for "Continue is off". Booking itself arrives in M46: until then Continue is always off, and the sheet says why. When
+ * the API names a reason (`bookingUnavailableReason`) the sheet names it; `canBook` false without one is the general sentence;
+ * `canBook` true says booking opens soon.
  */
-export type BookingBlock = 'cannotBook' | 'opensSoon';
+export type BookingUnavailableReason = NonNullable<ProfileService['bookingUnavailableReason']>;
+export type BookingBlock = 'cannotBook' | 'opensSoon' | BookingUnavailableReason;
 
-export function bookingBlock(service: Pick<ProfileService, 'canBook'> | undefined): BookingBlock {
+const REASONS: readonly BookingUnavailableReason[] = ['MARKETPLACE_OFF', 'MINORS_REQUIREMENTS_MISSING', 'SERVICE_PAUSED', 'PAYMENTS_OFF'];
+
+export function bookingBlock(service: Pick<ProfileService, 'canBook' | 'bookingUnavailableReason'> | undefined): BookingBlock {
+  const reason = service?.bookingUnavailableReason;
+  if (reason && REASONS.includes(reason)) return reason;
   return service?.canBook === true ? 'opensSoon' : 'cannotBook';
 }

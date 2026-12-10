@@ -1,7 +1,7 @@
 import { api } from '@/lib/api';
 import { assertOk, request, unwrap } from '@/lib/api-error';
 
-import { SAVED_MAX_PAGES, SAVED_PAGE_SIZE } from './keys';
+import { SAVED_PAGE_SIZE } from './keys';
 import type { Learner, LearnerCreate, LearnerUpdate, ServiceCreate, ServiceUpdate, TimeOffRequest } from './types';
 
 /**
@@ -23,20 +23,9 @@ export const updateLearner = (learnerId: string, body: LearnerUpdate): Promise<L
 export const deleteLearner = (learnerId: string) =>
   request(async () => assertOk(await api.DELETE('/api/v1/tutoring/learners/{learnerId}', { params: { path: { learnerId } } })));
 
-/** The whole saved list, newest first: the API pages at 20, so a few calls (at most 200 tutors) fetch it. */
-export async function fetchSaved() {
-  const items = [];
-  let cursor: string | undefined;
-  for (let page = 0; page < SAVED_MAX_PAGES; page += 1) {
-    const result = await request(async () =>
-      unwrap(await api.GET('/api/v1/tutoring/saved-tutors', { params: { query: { limit: SAVED_PAGE_SIZE, ...(cursor ? { cursor } : {}) } } })),
-    );
-    items.push(...result.items);
-    cursor = result.nextCursor;
-    if (!cursor) break;
-  }
-  return items;
-}
+/** One page of the saved list, newest first (cards, each with `saved: true`). */
+export const fetchSaved = (cursor: string | undefined) =>
+  request(async () => unwrap(await api.GET('/api/v1/tutoring/saved-tutors', { params: { query: { limit: SAVED_PAGE_SIZE, ...(cursor ? { cursor } : {}) } } })));
 
 export const saveTutor = (tutorId: string) =>
   request(async () => assertOk(await api.PUT('/api/v1/tutoring/saved-tutors/{tutorId}', { params: { path: { tutorId } } })));

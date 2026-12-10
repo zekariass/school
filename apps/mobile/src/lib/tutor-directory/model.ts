@@ -42,14 +42,21 @@ export function dayName(day: number, locale: string): string {
   return new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, day)));
 }
 
+/** The short name of an ISO day (1 = Monday). */
+export function dayShort(day: number, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, day)));
+}
+
 export const QUERY_MIN = 2;
 export const QUERY_MAX = 80;
 
 /**
- * The lesson lengths offered as a filter: the platform's usual list (`tutoring.durations`). The API's capabilities do not carry
- * the list yet (API gap, see the M44 mobile note): when they do, take it from there. The API checks the value it gets.
+ * The lesson lengths offered as a filter: the platform's list (`tutoring.durations`) from the capabilities, positive whole minutes,
+ * shortest first. An empty list means the filter is not offered.
  */
-export const LESSON_LENGTHS: readonly number[] = [30, 45, 60, 90];
+export function lessonLengths(capabilities: DirectoryCapabilities | undefined): number[] {
+  return [...new Set((capabilities?.lessonDurations ?? []).filter((minutes) => Number.isInteger(minutes) && minutes > 0))].sort((a, b) => a - b);
+}
 
 /** The half-hour marks of a day, "00:00" to "23:30", for the time window. */
 export const TIME_MARKS: readonly string[] = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 === 0 ? '00' : '30'}`);

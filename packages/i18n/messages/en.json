@@ -3722,7 +3722,9 @@
         }
       },
       "card": {
-        "from": "From {amount} for {minutes} min"
+        "from": "From {amount} for {minutes} min",
+        "everyDay": "Available every day",
+        "availableOn": "Available: {days}"
       },
       "kind": {
         "ONLINE_VIDEO": "Online, with video",
@@ -3764,7 +3766,13 @@
         "zone": "Times are in {zone}.",
         "tutorZone": "The tutor's own time zone is {zone}.",
         "cannotBook": "This tutor can't be booked yet. You can still message them.",
-        "opensSoon": "Booking opens soon. You can message the tutor now."
+        "opensSoon": "Booking opens soon. You can message the tutor now.",
+        "reason": {
+          "MARKETPLACE_OFF": "Booking is not open yet. You can message the tutor now.",
+          "MINORS_REQUIREMENTS_MISSING": "This tutor has not yet met the requirements to teach children, so can't be booked for a child yet.",
+          "SERVICE_PAUSED": "The tutor has paused this lesson for now.",
+          "PAYMENTS_OFF": "Booking is not open yet because payments are switched off."
+        }
       },
       "saved": {
         "list": "Saved tutors",

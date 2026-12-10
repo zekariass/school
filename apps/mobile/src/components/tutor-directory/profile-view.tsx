@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl';
 
 import { languageLabel } from '@school/i18n';
 
+import { problemOf } from '@/lib/api-error';
 import { formatMoney } from '@/lib/fees/money';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import { AGE_LABEL, PROFICIENCY_LABEL } from '@/lib/tutor-directory/labels';
@@ -52,7 +53,7 @@ export function ProfileView({ profile }: { profile: DirectoryProfile }) {
           <Text variant="caption">{t(profile.settings?.acceptingLearners ? 'tutorDirectory.accepting.yes' : 'tutorDirectory.accepting.no')}</Text>
         </View>
       </View>
-      <HeaderActions tutorId={profile.tutorId} name={profile.displayName ?? ''} />
+      <HeaderActions tutorId={profile.tutorId} name={profile.displayName ?? ''} saved={profile.saved} />
       {profile.headline ? <Text variant="heading">{profile.headline}</Text> : null}
 
       {profile.bio ? (
@@ -119,21 +120,23 @@ export function ProfileView({ profile }: { profile: DirectoryProfile }) {
 }
 
 /** Save (the heart, with its word) and Share (the system share sheet with the web link: the tutor id only). */
-function HeaderActions({ tutorId, name }: { tutorId: string | undefined; name: string }) {
+function HeaderActions({ tutorId, name, saved: initial }: { tutorId: string | undefined; name: string; saved: boolean | undefined }) {
   const t = useTranslations();
   const { locale } = usePreferences();
   const { spacing } = useAppTheme();
-  const { known, saved, busy, toggle } = useSaved(tutorId);
+  const { saved, busy, error, toggle } = useSaved(tutorId, initial);
+  const problem = problemOf(error);
   const url = tutorShareUrl(WEB_URL, locale, tutorId);
   return (
+    <>
     <View style={{ flexDirection: 'row', gap: spacing[2] }}>
       <View style={{ flex: 1 }}>
         <Button
           variant="ghost"
           label={t(saved ? 'mobile.tutoring.profile.saved' : 'mobile.tutoring.profile.save')}
           accessibilityLabel={t(saved ? 'mobile.tutoring.save.remove' : 'mobile.tutoring.save.add', { name })}
-          accessibilityState={{ selected: saved, disabled: !known || busy, busy }}
-          disabled={!known || busy}
+          accessibilityState={{ selected: saved, disabled: busy, busy }}
+          disabled={busy}
           onPress={toggle}
         />
       </View>
@@ -143,6 +146,12 @@ function HeaderActions({ tutorId, name }: { tutorId: string | undefined; name: s
         </View>
       ) : null}
     </View>
+    {error ? (
+      <Text variant="caption" tone="destructive" accessibilityRole="alert">
+        {problem?.detail ?? t('mobile.tutoring.save.failed')}
+      </Text>
+    ) : null}
+    </>
   );
 }
 

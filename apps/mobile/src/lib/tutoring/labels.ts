@@ -1,4 +1,4 @@
-import type { ServiceKind } from './lessons';
+import type { BookingBlock, ServiceKind } from './lessons';
 import type { LearnerProblem } from './learners';
 import type { ServiceProblem, TimeOffProblem } from './service-form';
 import type { AgeGroup, DeliveryChoice, MediaFormat, QualificationType, TeachingType } from '@/lib/tutor-directory/types';
@@ -74,3 +74,13 @@ export const TIME_OFF_PROBLEM_LABEL = {
   windowBoth: 'mobile.tutorServices.timeOff.problem.windowBoth',
   windowOrder: 'mobile.tutorServices.timeOff.problem.windowOrder',
 } as const satisfies Record<TimeOffProblem, string>;
+
+/** Why Continue is off: the API's reason when it names one, else the general sentence. */
+export const BLOCK_LABEL = {
+  opensSoon: 'mobile.tutoring.book.opensSoon',
+  cannotBook: 'mobile.tutoring.book.cannotBook',
+  MARKETPLACE_OFF: 'mobile.tutoring.book.reason.MARKETPLACE_OFF',
+  MINORS_REQUIREMENTS_MISSING: 'mobile.tutoring.book.reason.MINORS_REQUIREMENTS_MISSING',
+  SERVICE_PAUSED: 'mobile.tutoring.book.reason.SERVICE_PAUSED',
+  PAYMENTS_OFF: 'mobile.tutoring.book.reason.PAYMENTS_OFF',
+} as const satisfies Record<BookingBlock, string>;

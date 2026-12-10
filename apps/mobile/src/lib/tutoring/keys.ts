@@ -25,6 +25,11 @@ export const TUTORING_GC_MS = 3 * 60_000;
 /** Free times change when somebody books: a minute is the longest they are shown again without asking. */
 export const SLOTS_STALE_MS = 60_000;
 export const SAVED_STALE_MS = 60_000;
-/** The saved list is read whole (at most 200 tutors) so every heart knows its state: this many cards a call, at most this many calls. */
-export const SAVED_PAGE_SIZE = 50;
-export const SAVED_MAX_PAGES = 4;
+/** The Saved screen reads the list a page at a time (the API pages at 20 and keeps at most 200 saved tutors). */
+export const SAVED_PAGE_SIZE = 20;
+export const SAVED_MAX_PAGES = 10;
+
+export function nextSavedPage(last: { nextCursor?: string | undefined }, pagesLoaded: number): string | undefined {
+  if (pagesLoaded >= SAVED_MAX_PAGES) return undefined;
+  return last.nextCursor || undefined;
+}
