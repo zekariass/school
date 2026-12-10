@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Primary;
 
 /** Test doubles shared by every integration test (imported by {@code @IntegrationTest}). */
 @TestConfiguration(proxyBeanMethods = false)
-@Import(Personas.class)
+@Import({ Personas.class, ClassroomTestConfiguration.class })
 public class SecurityTestConfiguration {
 
 	@Bean

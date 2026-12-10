@@ -89,6 +89,11 @@ school:
       # country_payment_providers says so.
       enabled: true
       webhook-secret: local-simulated-payments-webhook-key-not-a-secret
+  classroom:
+    simulated:
+      # DEVELOPMENT ONLY: the in-memory simulated video provider (M45). A deployed profile refuses to start with it on
+      # (DeploymentConfigValidator); classroom.provider defaults to SIMULATED, which a deployed instance does not have.
+      enabled: true
   security:
     public-api-docs: true
     public-metrics: true

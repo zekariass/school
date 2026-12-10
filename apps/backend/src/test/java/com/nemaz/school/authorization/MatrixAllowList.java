@@ -43,6 +43,11 @@ final class MatrixAllowList {
 				+ "calls it server to server and its HMAC signature or shared token is the credential (bearer headers are ignored), so there "
 				+ "is no persona to allow or deny; forged, replayed, oversized, unknown-provider and unsigned receipts and the rate limit are "
 				+ "tested in SmsReceiptTest");
+		// M45 online classroom
+		publicEndpoint("POST /api/v1/classroom/webhooks/realtimekit", "public by design (SecurityConfig.PUBLIC_WEBHOOK_ENDPOINTS): the video "
+				+ "provider calls it server to server and its RSA signature over the raw body is the credential (bearer headers are ignored), "
+				+ "so there is no persona to allow or deny; forged, tampered, re-serialized, unsigned, replayed, oversized and unknown-meeting "
+				+ "notices and the fail-closed rate limit are tested in ClassroomWebhookTest, leaks in ClassroomNoSecretLeakTest");
 		publicEndpoint("POST /api/v1/auth/logout-all", "needs a sign-in but acts only on the caller's own sessions and revokes them, which "
 				+ "would invalidate the shared persona tokens for the other cases: tested separately by "
 				+ "AuthorizationMatrixTest#logoutAllNeedsASignInAndEndsOnlyTheCallersSessions and TokenLifecycleTest");

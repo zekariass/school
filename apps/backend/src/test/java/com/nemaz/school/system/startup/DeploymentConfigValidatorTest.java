@@ -853,4 +853,64 @@ class DeploymentConfigValidatorTest {
 		return new JWKSet(newKey(withPrivate)).toString(false);
 	}
 
+	// M45 online classroom ---------------------------------------------------------------------------------
+
+	@Test
+	void theSimulatedVideoProviderIsRefusedInEveryProfileButLocalAndTest() {
+		assertSingleProblem(problems("staging", (env) -> env.setProperty("school.classroom.simulated.enabled", "true")),
+				"SCHOOL_CLASSROOM_SIMULATED_ENABLED must be false");
+		assertSingleProblem(problems("prod", (env) -> env.setProperty("school.classroom.simulated.enabled", "on")),
+				"SCHOOL_CLASSROOM_SIMULATED_ENABLED must be false");
+		MockEnvironment bare = new MockEnvironment();
+		bare.setProperty("spring.datasource.url", "jdbc:postgresql://db:5432/school");
+		bare.setProperty("spring.datasource.username", "u");
+		bare.setProperty("spring.datasource.password", "p");
+		bare.setProperty("spring.data.redis.url", "redis://redis:6379");
+		bare.setProperty("school.classroom.simulated.enabled", "true");
+		assertSingleProblem(problems(bare), "SCHOOL_CLASSROOM_SIMULATED_ENABLED");
+		assertSingleProblem(problems("staging", (env) -> env.setProperty("school.classroom.realtimekit.allow-insecure-urls", "true")),
+				"SCHOOL_CLASSROOM_REALTIMEKIT_ALLOW_INSECURE_URLS");
+		MockEnvironment test = new MockEnvironment();
+		test.setActiveProfiles("test");
+		test.setProperty("school.classroom.simulated.enabled", "true");
+		assertThat(problems(test)).isEmpty();
+	}
+
+	@Test
+	void realtimeKitNeedsItsAccountAppAndANamedTokenOnTheProvidersHosts() {
+		Consumer<MockEnvironment> on = (env) -> {
+			env.setProperty("school.classroom.realtimekit.enabled", "true");
+			env.setProperty("school.classroom.realtimekit.account-id", "4f1c2b9a7e3d4c8b9a1f2e3d4c5b6a7f");
+			env.setProperty("school.classroom.realtimekit.app-id", "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d");
+			env.setProperty("school.classroom.realtimekit.api-token-ref", "SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN");
+			env.setProperty("SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN", "Kq8wR2vT5yU1iO4pA7sD0fG3hJ6kL9zX");
+		};
+		assertThat(problems("prod", on)).isEmpty();
+		assertSingleProblem(problems("prod", on.andThen((env) -> env.setProperty("school.classroom.realtimekit.account-id", ""))),
+				"SCHOOL_CLASSROOM_REALTIMEKIT_ACCOUNT_ID");
+		assertSingleProblem(problems("prod", on.andThen((env) -> env.setProperty("school.classroom.realtimekit.app-id", "../x"))),
+				"SCHOOL_CLASSROOM_REALTIMEKIT_APP_ID");
+		assertSingleProblem(problems("prod", on.andThen((env) -> env.setProperty("school.classroom.realtimekit.api-token-ref", ""))),
+				"SCHOOL_CLASSROOM_REALTIMEKIT_API_TOKEN_REF");
+		// the reference may only name a classroom secret, never another variable of the deployment
+		assertSingleProblem(problems("prod", on.andThen((env) -> env.setProperty("school.classroom.realtimekit.api-token-ref", "DB_PASSWORD"))),
+				"SCHOOL_CLASSROOM_REALTIMEKIT_API_TOKEN_REF");
+		assertSingleProblem(problems("prod", on.andThen((env) -> env.setProperty("SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN", ""))),
+				"SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN is not set");
+		assertSingleProblem(problems("prod", on.andThen((env) -> env.setProperty("SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN", "change-me-token-value-1"))),
+				"SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN is a documented sample");
+		assertSingleProblem(problems("staging", on.andThen((env) -> env.setProperty("school.classroom.realtimekit.base-url",
+				"https://api.evil.example/client/v4"))), "SCHOOL_CLASSROOM_REALTIMEKIT_BASE_URL");
+		assertSingleProblem(problems("staging", on.andThen((env) -> env.setProperty("school.classroom.realtimekit.webhook-key-url",
+				"http://api.realtime.cloudflare.com/.well-known/webhooks.json"))), "SCHOOL_CLASSROOM_REALTIMEKIT_WEBHOOK_KEY_URL");
+		assertSingleProblem(problems("staging", on.andThen((env) -> env.setProperty("school.classroom.realtimekit.webhook-public-key",
+				"not a key"))), "SCHOOL_CLASSROOM_REALTIMEKIT_WEBHOOK_PUBLIC_KEY");
+		// values are never echoed
+		List<String> problems = problems("prod", on.andThen((env) -> env.setProperty("SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN", "Qz9Wx7")));
+		assertSingleProblem(problems, "SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN");
+		assertThat(String.join("\n", problems)).doesNotContain("Qz9Wx7");
+		// switched off, nothing is required
+		assertThat(problems("prod", (env) -> env.setProperty("school.classroom.realtimekit.enabled", "false"))).isEmpty();
+	}
+
 }
