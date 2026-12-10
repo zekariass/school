@@ -40,6 +40,11 @@ export function bookableServices<T extends Pick<ProfileService, "canBook">>(serv
   return (services ?? []).filter((service) => service.canBook === true);
 }
 
+/** The services the booking panel offers: individual ones with an id. No such service, no panel. */
+export function offeredServices<T extends Pick<ProfileService, "teachingType" | "id">>(services: readonly T[] | undefined): T[] {
+  return individualServices(services).filter((service) => Boolean(service.id));
+}
+
 /** Individual services only (the booking panel does not know group classes). */
 export function individualServices<T extends Pick<ProfileService, "teachingType">>(services: readonly T[] | undefined): T[] {
   return (services ?? []).filter((service) => service.teachingType !== "GROUP");

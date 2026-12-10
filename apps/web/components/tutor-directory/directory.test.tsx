@@ -12,7 +12,7 @@ import { DirectoryTutor } from "./directory-tutor";
 import { DirectoryEntryCard } from "./entry-card";
 import { ProfileView } from "./profile-view";
 
-vi.mock("@/components/calendar-preference", () => ({ useFormatDate: () => (date: string) => date }));
+vi.mock("@/components/calendar-preference", () => ({ useFormatDate: () => (date: string) => date, useCalendarPreference: () => ({ calendar: "gregorian", calendars: ["gregorian"] }) }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...rest}>

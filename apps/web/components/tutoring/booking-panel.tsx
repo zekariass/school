@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronRightIcon, GlobeIcon, InfoIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
+import { useCalendarPreference } from "@/components/calendar-preference";
 import { FormField } from "@/components/console/form-field";
 import { ErrorNotice } from "@/components/console/states";
 import { MessageTutorButton } from "@/components/tutor-inquiries/contact-tutor";
@@ -11,7 +12,7 @@ import { useProblemText } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SLOTS_STALE_MS, TUTORING_GC_MS, fetchSlots, tgk } from "@/lib/tutoring/queries";
-import { individualServices, lowestPrice, pricesByLength, serviceKind, unavailableReasonOf } from "@/lib/tutoring/services";
+import { lowestPrice, offeredServices, pricesByLength, serviceKind, unavailableReasonOf } from "@/lib/tutoring/services";
 import type { BookableSlot, ProfileService } from "@/lib/tutoring/types";
 import {
   WEEK_DAYS,
@@ -26,6 +27,7 @@ import {
   weekDays,
   weekLimits,
   weekWindow,
+  startOfDayIn,
   zoneLabel,
 } from "@/lib/tutoring/week";
 import { cn } from "@/lib/utils";
@@ -78,9 +80,10 @@ export function BookingPanel({
 }) {
   const t = useTranslations("tutoring.panel");
   const locale = useLocale();
+  const { calendar } = useCalendarPreference();
   const problemText = useProblemText();
   const money = useMoneyText();
-  const offered = individualServices(services).filter((service) => service.id);
+  const offered = offeredServices(services);
   const [serviceId, setServiceId] = useState(offered[0]?.id ?? "");
   const service = offered.find((s) => s.id === serviceId) ?? offered[0];
   const [chosenLength, setChosenLength] = useState<number | undefined>(undefined);
@@ -117,6 +120,8 @@ export function BookingPanel({
   const slots: BookableSlot[] = chosenDay ? (days.get(chosenDay) ?? []) : [];
   const chosenSlot = slots.find((slot) => slot.startsAt === pickedSlot);
   const tutorZone = slotsQuery.data?.timeZone;
+  // The offset is the one of the day shown (the week's first day before there is one): a week that crosses a clock change names the right one.
+  const zoneAt = startOfDayIn(chosenDay ?? strip[0] ?? today, viewerZone);
   const lowest = lowestPrice(offered);
 
   const unavailable = unavailableReasonOf(service);
@@ -208,7 +213,7 @@ export function BookingPanel({
           ) : null}
           {slotsQuery.data && chosenDay ? (
             <div className="flex flex-col gap-2">
-              <h3 className="text-sm font-semibold">{formatDayLong(chosenDay, locale)}</h3>
+              <h3 className="text-sm font-semibold">{formatDayLong(chosenDay, locale, calendar)}</h3>
               <ul className="grid grid-cols-3 gap-2" aria-label={t("times")} data-testid="booking-slots">
                 {slots.map((slot) => (
                   <li key={slot.startsAt}>
@@ -236,8 +241,8 @@ export function BookingPanel({
           <p className="flex items-start gap-1.5 text-xs text-muted-foreground" data-testid="booking-zone">
             <GlobeIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
             <span>
-              {t("yourZone", { zone: zoneLabel(viewerZone, window.from, locale) })}
-              {showsTutorZone(viewerZone, tutorZone) && tutorZone ? ` ${t("tutorZone", { zone: zoneLabel(tutorZone, window.from, locale) })}` : ""}
+              {t("yourZone", { zone: zoneLabel(viewerZone, zoneAt, locale) })}
+              {showsTutorZone(viewerZone, tutorZone, zoneAt) && tutorZone ? ` ${t("tutorZone", { zone: zoneLabel(tutorZone, zoneAt, locale) })}` : ""}
             </span>
           </p>
         </div>

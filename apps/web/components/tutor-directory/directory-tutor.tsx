@@ -14,6 +14,7 @@ import { useProblemText } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { ApiRequestError } from "@/lib/api-error";
+import { offeredServices } from "@/lib/tutoring/services";
 import { COUNTED_READ, dk, fetchDirectoryTutor } from "@/lib/tutor-directory/queries";
 import { DirectoryGate } from "./gate";
 import { ProfileView } from "./profile-view";
@@ -55,12 +56,13 @@ function Profile({ tutorId, today }: { tutorId: string; today?: string }) {
               actions={
                 <>
                   <SaveTutorButton tutorId={tutorId} name={data.displayName ?? ""} saved={data.saved} labelled />
-                  <ShareButton />
+                  <ShareButton tutorId={tutorId} />
                 </>
               }
             />
-            {/* The panel offers "Message tutor": this block keeps the pause notice, the inbox link and Report. */}
-            <ProfileActions tutorId={tutorId} profile={data} hideContact />
+            {/* With a booking panel it offers "Message tutor" and this block keeps the pause notice, the inbox link and Report;
+                a tutor without an individual service has no panel, so the contact button stays here. */}
+            <ProfileActions tutorId={tutorId} profile={data} hideContact={offeredServices(data.services).length > 0} />
           </div>
           <aside aria-label={t("profile.booking")} className="flex flex-col gap-4 lg:sticky lg:top-24">
             <BookingPanel

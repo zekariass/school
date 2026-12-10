@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, dayIn, dayParts, formatClock, groupByDay, previousStart, showsTutorZone, startOfDayIn, weekDays, weekLimits, weekWindow, zoneLabel } from "./week";
+import { addDays, civilMonthIn, dayIn, dayParts, formatClock, formatDayLong, groupByDay, previousStart, showsTutorZone, startOfDayIn, weekDays, weekLimits, weekWindow, zoneLabel } from "./week";
 
 describe("days in a zone", () => {
   it("puts an instant on the civil day of the zone, not of UTC", () => {
@@ -70,5 +70,32 @@ describe("how times are written", () => {
     expect(showsTutorZone("Africa/Nairobi", "Africa/Nairobi")).toBe(false);
     expect(showsTutorZone("Africa/Nairobi", "Europe/London")).toBe(true);
     expect(showsTutorZone("Africa/Nairobi", undefined)).toBe(false);
+  });
+
+  it("mentions it only when its clock differs at the time shown: another name with the same offset needs no second sentence", () => {
+    const winter = "2026-12-10T12:00:00Z";
+    expect(showsTutorZone("Africa/Nairobi", "Africa/Dar_es_Salaam", winter)).toBe(false);
+    expect(showsTutorZone("Africa/Nairobi", "Europe/London", winter)).toBe(true);
+    // London is an hour behind Lagos in winter and level with it in summer.
+    expect(showsTutorZone("Europe/London", "Africa/Lagos", winter)).toBe(true);
+    expect(showsTutorZone("Europe/London", "Africa/Lagos", "2026-07-10T12:00:00Z")).toBe(false);
+  });
+
+  it("names the offset of the day shown, so a week across a clock change says the right one", () => {
+    expect(zoneLabel("Europe/London", "2026-03-28T12:00:00Z", "en")).toMatch(/GMT(\+0)?\)$/);
+    expect(zoneLabel("Europe/London", "2026-03-30T12:00:00Z", "en")).toContain("GMT+1");
+  });
+
+  it("writes days in the person's display calendar, numbers too", () => {
+    expect(dayParts("2026-12-10", "en", "ethiopian")).toEqual({ weekday: "Thu", number: "1" });
+    expect(dayParts("2026-12-11", "en", "ethiopian").number).toBe("2");
+    expect(formatDayLong("2026-12-10", "en", "ethiopian")).toContain("Tahsas 1");
+    expect(formatDayLong("2026-12-10", "en", "gregorian")).toMatch(/December/);
+  });
+
+  it("takes this month from the person's zone, not the device's", () => {
+    // 22:30 UTC on 31 December is already January in Nairobi.
+    expect(civilMonthIn(Date.parse("2026-12-31T22:30:00Z"), "Africa/Nairobi")).toEqual({ year: 2027, month: 1 });
+    expect(civilMonthIn(Date.parse("2026-12-31T22:30:00Z"), "UTC")).toEqual({ year: 2026, month: 12 });
   });
 });

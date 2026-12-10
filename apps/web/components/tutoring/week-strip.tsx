@@ -2,6 +2,7 @@
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useCalendarPreference } from "@/components/calendar-preference";
 import { Button } from "@/components/ui/button";
 import { dayParts } from "@/lib/tutoring/week";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,7 @@ export function WeekStrip({
 }) {
   const t = useTranslations("tutoring.panel");
   const locale = useLocale();
+  const { calendar } = useCalendarPreference();
   return (
     <div className="flex items-center gap-1" data-testid="week-strip">
       <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0" disabled={!canGoBack} onClick={onBack} aria-label={t("previousWeek")}>
@@ -42,7 +44,7 @@ export function WeekStrip({
       </Button>
       <ul className="grid min-w-0 flex-1 grid-cols-7 gap-0.5" aria-busy={loading}>
         {days.map((day) => {
-          const parts = dayParts(day, locale);
+          const parts = dayParts(day, locale, calendar);
           const on = day === chosen;
           const has = available.has(day);
           return (

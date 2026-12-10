@@ -43,11 +43,14 @@ describe("what the family screens of the marketplace never do", () => {
     for (const path of SCREENS) expect(read(path), name(path)).not.toMatch(pattern);
   });
 
-  it("reads the address of the page in one place only: the share button, which copies a link that holds a tutor's id and nothing else", () => {
+  it("builds the shared link from this site, the language and the tutor's id, and reads no part of the page's own address", () => {
     for (const path of SCREENS) {
       const source = read(path);
-      if (path.endsWith("share-button.tsx")) expect(source).toContain("window.location.href");
-      else expect(source, name(path)).not.toMatch(/window\.location|document\.location/);
+      if (path.endsWith("share-button.tsx")) {
+        expect(source).toContain("window.location.origin");
+        expect(source).toContain("/tutor-directory/${tutorId}");
+        expect(source).not.toMatch(/location\.(href|search|hash|pathname)/);
+      } else expect(source, name(path)).not.toMatch(/window\.location|document\.location/);
     }
   });
 

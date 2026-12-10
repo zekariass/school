@@ -38,7 +38,7 @@ export function TimeOffCard({ profile, today: todayOverride }: { profile: TutorP
   const problem = submitted ? timeOffProblem(draft, today) : null;
   const set = (patch: Partial<TimeOffDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const add = useTutorMutation(
-    async (_vars: void, key) => addTimeOff(timeOffBody(draft), key),
+    async (body: ReturnType<typeof timeOffBody>, key) => addTimeOff(body, key),
     async () => {
       setDraft(EMPTY_TIME_OFF);
       setSubmitted(false);
@@ -90,7 +90,7 @@ export function TimeOffCard({ profile, today: todayOverride }: { profile: TutorP
           onSubmit={(event) => {
             event.preventDefault();
             setSubmitted(true);
-            if (!timeOffProblem(draft, today)) add.mutate();
+            if (!timeOffProblem(draft, today)) add.mutate(timeOffBody(draft));
           }}
         >
           <div className="grid gap-3 sm:grid-cols-2">

@@ -5,6 +5,7 @@ import { BabyIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormField } from "@/components/console/form-field";
+import { useDisplayPlace } from "@/components/display-context";
 import { FormDialog } from "@/components/school/form-dialog";
 import { ChoiceSelect } from "@/components/tutor-directory/choice-select";
 import { useProblemText, useTutorMutation } from "@/components/tutors/shared";
@@ -13,7 +14,8 @@ import { DIRECTORY_GC_MS, REFERENCE_STALE_MS, dk, fetchCurriculum } from "@/lib/
 import { levelsOf, localName } from "@/lib/tutor-directory/view";
 import { EMPTY_LEARNER, FIRST_NAME_MAX, createBody, draftOf, hasProblems, learnerProblems, updateBody, type LearnerDraft } from "@/lib/tutoring/learners";
 import { createLearner, tgk, updateLearner } from "@/lib/tutoring/queries";
-import type { Learner } from "@/lib/tutoring/types";
+import { civilMonthIn } from "@/lib/tutoring/week";
+import type { Learner, LearnerCreate, LearnerUpdate } from "@/lib/tutoring/types";
 
 /** The month's name in the viewer's language ("March"), from its number. */
 export function monthName(month: number, locale: string): string {
@@ -32,7 +34,9 @@ export function LearnerDialog({ learner, now, onClose }: { learner?: Learner; no
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<LearnerDraft>(learner ? draftOf(learner) : EMPTY_LEARNER);
   const [submitted, setSubmitted] = useState(false);
-  const [clock] = useState(() => now ?? { year: new Date().getFullYear(), month: new Date().getMonth() + 1 });
+  // "This month" is the month on the person's own calendar (their zone, D42), not the device's.
+  const zone = useDisplayPlace()?.timeZone;
+  const [clock] = useState(() => now ?? civilMonthIn(Date.now(), zone));
   const curriculum = useQuery({ queryKey: dk.curriculum, queryFn: fetchCurriculum, gcTime: DIRECTORY_GC_MS, staleTime: REFERENCE_STALE_MS, retry: false });
   const problems = learnerProblems(draft, clock);
   const shown = submitted ? problems : {};
@@ -41,10 +45,9 @@ export function LearnerDialog({ learner, now, onClose }: { learner?: Learner; no
 
   // Adding a child keeps its `Idempotency-Key` while the same form is retried (the hook renews it after a success).
   const save = useTutorMutation(
-    async (_vars: void, key) => {
-      if (!learner?.id) return createLearner(createBody(draft), key);
-      const body = updateBody(draft, learner);
-      return body ? updateLearner(learner.id, body) : learner;
+    async (vars: { create: LearnerCreate } | { update: LearnerUpdate | null }, key) => {
+      if ("create" in vars) return createLearner(vars.create, key);
+      return vars.update && learner?.id ? updateLearner(learner.id, vars.update) : (learner as Learner);
     },
     async () => {
       await queryClient.invalidateQueries({ queryKey: tgk.learners });
@@ -63,7 +66,8 @@ export function LearnerDialog({ learner, now, onClose }: { learner?: Learner; no
       onClose={onClose}
       onSubmit={() => {
         setSubmitted(true);
-        if (!hasProblems(problems)) save.mutate();
+        if (hasProblems(problems)) return;
+        save.mutate(learner?.id ? { update: updateBody(draft, learner) } : { create: createBody(draft) });
       }}
     >
       <FormField label={t("firstName")} hint={t("firstNameHint", { max: FIRST_NAME_MAX })} error={shown.firstName ? t(`problem.${shown.firstName}`, { max: FIRST_NAME_MAX }) : null}>

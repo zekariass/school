@@ -25,7 +25,7 @@ import {
   updateBody,
   type ServiceDraft,
 } from "@/lib/tutoring/service-form";
-import type { DeliveryChoice, MediaFormat, ServiceView, ServicesView } from "@/lib/tutoring/types";
+import type { DeliveryChoice, MediaFormat, ServiceCreate, ServiceUpdate, ServiceView, ServicesView } from "@/lib/tutoring/types";
 import type { TutorProfile } from "@/lib/tutors/types";
 import { useProblemText, useRefreshProfile, useTutorMutation } from "./shared";
 
@@ -49,13 +49,11 @@ export function ServiceDialog({ mode, service, view, profile, onClose }: { mode:
   const set = (patch: Partial<ServiceDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const home = draft.deliveryMode === "HOME";
 
-  // A create keeps its `Idempotency-Key` while the same form is retried (the hook renews it after a success).
+  // The request is the mutation's variable: a create keeps its `Idempotency-Key` only while the same request is retried.
   const save = useTutorMutation(
-    async (_vars: void, key) => {
-      if (!currency) throw new Error("no currency");
-      if (!service?.id) return createService(createBody(draft, currency), key);
-      const body = updateBody(draft, service, currency);
-      return body ? updateService(service.id, body) : service;
+    async (vars: { create: ServiceCreate } | { update: ServiceUpdate | null }, key) => {
+      if ("create" in vars) return createService(vars.create, key);
+      return vars.update && service?.id ? updateService(service.id, vars.update) : (service as ServiceView);
     },
     async () => {
       await Promise.all([queryClient.invalidateQueries({ queryKey: tgk.services }), refreshProfile()]);
@@ -82,7 +80,8 @@ export function ServiceDialog({ mode, service, view, profile, onClose }: { mode:
       onClose={onClose}
       onSubmit={() => {
         setSubmitted(true);
-        if (isValid(problems) && currency) save.mutate();
+        if (!isValid(problems) || !currency) return;
+        save.mutate(service?.id ? { update: updateBody(draft, service, currency) } : { create: createBody(draft, currency) });
       }}
       className="sm:max-w-2xl"
     >

@@ -10,6 +10,9 @@ export const SLOT_WINDOW_DAYS = 14;
 /** The strip shows one week at a time (always inside the window the API allows). */
 export const WEEK_DAYS = 7;
 
+import { dayLabel, weekdayName } from "@/lib/calendar/format";
+import { toDisplay, weekdayOf, type CalendarSystem } from "@/lib/calendar/dates";
+
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** Milliseconds the zone is ahead of UTC at an instant (negative to the west). */
@@ -110,18 +113,15 @@ export function formatClock(instant: string, zone: string, locale: string): stri
   return new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: zone }).format(new Date(instant));
 }
 
-/** "Thursday 10 December", a strip day written in the viewer's language (noon UTC so no zone can move it a day). */
-export function formatDayLong(day: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`));
+/** "Thursday, December 10, 2026" or "Thursday, Tahsas 1, 2019 E.C.": a strip day in the person's display calendar and language. */
+export function formatDayLong(day: string, locale: string, calendar: CalendarSystem = "gregorian"): string {
+  return dayLabel(day, calendar, locale);
 }
 
-/** The short weekday of a strip day ("Thu") and its day number. */
-export function dayParts(day: string, locale: string): { weekday: string; number: string } {
-  const date = new Date(`${day}T12:00:00Z`);
-  return {
-    weekday: new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(date),
-    number: new Intl.DateTimeFormat(locale, { day: "numeric", timeZone: "UTC" }).format(date),
-  };
+/** The short weekday of a strip day ("Thu") and its day number in the display calendar (Ethiopian days differ from Gregorian ones). */
+export function dayParts(day: string, locale: string, calendar: CalendarSystem = "gregorian"): { weekday: string; number: string } {
+  const weekday = weekdayName(weekdayOf(day), locale, "short");
+  return { weekday, number: new Intl.NumberFormat(locale).format(toDisplay(day, calendar).day) };
 }
 
 /** "Africa/Nairobi (GMT+3)": the zone's name and its offset at an instant, so nobody has to guess what a time means. */
@@ -135,7 +135,28 @@ export function zoneLabel(zone: string, at: string | Date, locale: string): stri
   return offset ? `${zone} (${offset})` : zone;
 }
 
-/** The tutor's zone is mentioned only when it is not the viewer's. */
-export function showsTutorZone(viewerZone: string, tutorZone: string | undefined): boolean {
-  return Boolean(tutorZone) && tutorZone !== viewerZone;
+/**
+ * The tutor's zone is mentioned only when its clock differs from the viewer's at the time shown (`at`): two zones with another
+ * name but the same offset then, or the same zone, need no second sentence. Without `at` only the names are compared.
+ */
+export function showsTutorZone(viewerZone: string, tutorZone: string | undefined, at?: string | Date): boolean {
+  if (!tutorZone || tutorZone === viewerZone) return false;
+  if (at === undefined) return true;
+  const moment = new Date(at).getTime();
+  if (Number.isNaN(moment)) return true;
+  try {
+    return zoneOffsetMs(viewerZone, moment) !== zoneOffsetMs(tutorZone, moment);
+  } catch {
+    return true;
+  }
+}
+
+/** The year and month of "now" on the civil calendar of a zone (the person's), else of the device when the zone is not known yet. */
+export function civilMonthIn(now: number, zone: string | undefined): { year: number; month: number } {
+  if (zone) {
+    const [year, month] = dayIn(now, zone).split("-").map(Number);
+    if (year && month) return { year, month };
+  }
+  const date = new Date(now);
+  return { year: date.getFullYear(), month: date.getMonth() + 1 };
 }

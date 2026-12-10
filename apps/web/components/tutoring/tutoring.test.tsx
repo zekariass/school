@@ -9,6 +9,7 @@ import type { DirectoryCapabilities, DirectoryCard, DirectoryProfile } from "@/l
 import { tgk } from "@/lib/tutoring/queries";
 import type { BookableSlots, Learner, ProfileService } from "@/lib/tutoring/types";
 import { weekWindow } from "@/lib/tutoring/week";
+import { tik } from "@/lib/tutor-inquiries/keys";
 import { tk } from "@/lib/tutors/queries";
 import { TutorCard } from "../tutor-directory/tutor-card";
 import { DirectoryTutor } from "../tutor-directory/directory-tutor";
@@ -23,7 +24,7 @@ import { SaveTutorButton } from "./save-button";
 import { TutoringTabs, activeTab } from "./tutoring-tabs";
 
 let pathname = "/tutoring/saved";
-vi.mock("@/components/calendar-preference", () => ({ useFormatDate: () => (date: string) => date }));
+vi.mock("@/components/calendar-preference", () => ({ useFormatDate: () => (date: string) => date, useCalendarPreference: () => ({ calendar: "gregorian", calendars: ["gregorian"] }) }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...rest}>
@@ -377,6 +378,35 @@ describe("the tutor's profile page", () => {
     expect(html).toContain("&lt;b&gt;now&lt;/b&gt;");
     expect(html).toContain('data-testid="booking-panel"');
     expect(html).not.toMatch(/mailto:|tel:|href="\/messages/);
+  });
+});
+
+describe("the profile's contact button follows the booking panel", () => {
+  const inquiry = { mayInquire: true, isTutor: false, familyNotice: { versionId: "v", title: "t", body: "b" }, dailyNewInquiries: 5, firstMessageMaxChars: 1000, ageBands: ["PRIMARY"] };
+  const base: DirectoryProfile = { tutorId: TUTOR, displayName: "Amina W.", verified: true, subjects: [{ name: "Maths" }], settings: { acceptingLearners: true }, services: [] };
+  const seed = (profile: DirectoryProfile) => (client: QueryClient) => {
+    client.setQueryData(dk.capabilities, caps());
+    client.setQueryData(dk.profile(TUTOR), profile);
+    client.setQueryData(tik.capabilities, inquiry);
+  };
+
+  it("no services: there is no panel, so the contact button is offered with the profile", () => {
+    const html = render(<DirectoryTutor tutorId={TUTOR} today={TODAY} />, seed(base));
+    expect(html).not.toContain('data-testid="booking-panel"');
+    expect(html).toContain('data-testid="contact-tutor"');
+  });
+
+  it("only group or paused services: still no panel, still the contact button", () => {
+    const html = render(<DirectoryTutor tutorId={TUTOR} today={TODAY} />, seed({ ...base, services: [service({ teachingType: "GROUP" })] }));
+    expect(html).not.toContain('data-testid="booking-panel"');
+    expect(html).toContain('data-testid="contact-tutor"');
+  });
+
+  it("with a panel, it offers the one Message tutor button and the profile block keeps no second one", () => {
+    const html = render(<DirectoryTutor tutorId={TUTOR} today={TODAY} />, seed({ ...base, services: [service()] }));
+    expect(html).toContain('data-testid="booking-panel"');
+    expect(html).not.toContain('data-testid="contact-tutor"');
+    expect(html.match(/data-testid="message-tutor"/g)).toHaveLength(1);
   });
 });
 
