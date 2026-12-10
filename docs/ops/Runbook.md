@@ -524,3 +524,100 @@ Acknowledge an alert after you acted on it. Alerts also show in the system healt
 ### 18.5 When a provider changes or is dropped
 
 Add the new provider and make it first in each country's list while the old one stays second; after a day of clean delivery remove the old one from the countries, switch it off, delete its variables from `.env`, revoke its key at the provider. A provider that is the only one of a country that sends codes cannot be switched off (the API answers 409).
+
+## 19. Online classroom: the video provider (Cloudflare RealtimeKit, M45)
+
+Live tutoring lessons (D56) run through Cloudflare RealtimeKit; the `classroom` module creates rooms and seats and mints one token per
+join. **Everything ships off:** the adapter is switched off, `classroom.provider` is `SIMULATED` (a deployed instance has no simulated
+adapter, so every join is refused with 503 until this section is done), and no product module joins anybody until M46. Do the steps **in
+staging first**. Rules: `apps/backend/src/main/java/com/nemaz/school/classroom/README.md`; what was built and what must still be
+confirmed: `docs/as-built/M45.md`.
+
+### 19.1 At Cloudflare (owner or operator)
+
+1. A Cloudflare account (the same one as the edge, or a separate one for media), with RealtimeKit enabled. Note the **account id**.
+2. Create a **RealtimeKit app** (one per environment: staging and production never share an app). Note the **app id**.
+3. Create the **five presets** in the app and write their exact names down. Every preset: **no recording permission**, no
+   livestream, no transcription; chat not persisted beyond the provider's default.
+   - **Host, video** and **host, audio** (the tutor): camera (video preset only) and microphone, screen share allowed, no recording;
+     meeting type Video or Audio respectively (the meeting type sets the price).
+   - **Learner, video** and **learner, audio** (the booking adult's device, shown with the child's first name): camera (video only) and
+     microphone; **no private chat, no kicking, no muting others, no screen share, no recording**; meeting type Video or Audio.
+   - **Observer** (an adult who watches): view only: no camera, no microphone, no chat, no kicking, no recording. The cost estimate
+     counts observers at the video rate.
+   - **Whiteboard plugin: not enabled** in any preset (D62: the provider keeps boards indefinitely and cannot delete them; the platform
+     refuses `classroom.whiteboard_enabled` in this release).
+4. Create an **API token** with the RealtimeKit permission of this account only (no other Cloudflare permission). Store it in the
+   password manager (section 6).
+5. **Webhooks:** register `https://<API_HOST>/api/v1/classroom/webhooks/realtimekit` for the events `meeting.started`, `meeting.ended`,
+   `meeting.participantJoined` and `meeting.participantLeft` (nothing else is needed). The provider signs each notice (`rtk-signature`,
+   RSA-SHA256 over the body) with the key it publishes at `https://api.realtime.cloudflare.com/.well-known/webhooks.json`; the API
+   fetches that key itself. Nothing in Caddy or Cloudflare may require a login or a browser challenge on this path (add a WAF skip rule
+   for that path only, as for the payment webhooks).
+
+### 19.2 On the server (`/opt/school/.env`)
+
+Set the variables of `infra/deploy/.env.example` ("online classroom"):
+
+- `SCHOOL_CLASSROOM_REALTIMEKIT_ENABLED=true`, `SCHOOL_CLASSROOM_REALTIMEKIT_ACCOUNT_ID`, `SCHOOL_CLASSROOM_REALTIMEKIT_APP_ID`.
+- The token **by name**: `SCHOOL_CLASSROOM_REALTIMEKIT_API_TOKEN_REF=SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN` and the token itself in
+  `SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN` (a reference may only name a `SCHOOL_CLASSROOM_SECRET_...` variable). Pass both to the backend
+  service in `infra/deploy/docker-compose.yml`.
+- Optional: `SCHOOL_CLASSROOM_REALTIMEKIT_WEBHOOK_PUBLIC_KEY`, a pinned PEM public key (`-----BEGIN PUBLIC KEY-----`), only if the
+  operator wants to pin the provider's key instead of fetching it; a pinned key is never refreshed, so a rotation at the provider then
+  needs a new value here.
+- The API calls only `api.cloudflare.com` (the API) and `api.realtime.cloudflare.com` (the webhook key), over https; any other host
+  is refused (the adapter refuses to start, `DeploymentConfigValidator` refuses the start). If outbound traffic is filtered, allow those
+  two hosts.
+
+Deploy (section 5). The backend refuses to start with the adapter switched on and the account, app, token reference or the token
+missing or a sample value, a host other than the two above, or the simulated provider switched on (`DeploymentConfigValidator`; the
+message names variables, never values).
+
+### 19.3 In the console (platform settings)
+
+As a platform administrator, `PUT /api/v1/platform/settings` at platform scope, in this order:
+
+1. `classroom.presets.host_video`, `host_audio`, `learner_video`, `learner_audio`, `observer`: the exact preset names of 19.1.
+2. `classroom.provider` = `REALTIMEKIT`. Refused (409 `classroom.provider_not_configured`) while the adapter is not configured on the
+   instance, and (409 `classroom.presets_missing`) while a preset is blank; a preset cannot be blanked while REALTIMEKIT is chosen.
+   Existing rooms keep the provider they were created with.
+3. `classroom.join_opens_minutes` (10; 0 to 30): how early people may join.
+4. Leave `classroom.whiteboard_enabled` and `classroom.chat_persist` off (both are refused on in this release).
+5. Cost rates (`classroom.cost.*`, defined with the tutoring settings of M44): the provider's price per participant-minute in micro-USD
+   (video 2000 = $0.002, audio-only 500 = $0.0005 as of 10 December 2026; check the provider's pricing page). While they are not set,
+   estimated costs count zero.
+
+At start the log says, by name only, when the chosen provider has no adapter (INFO for the default `SIMULATED`, ERROR for
+`REALTIMEKIT`) or a preset is missing (ERROR).
+
+### 19.4 Before switching on (checklist)
+
+- Presets checked by a second person against 19.1 (no recording permission anywhere, learner presets without private chat, kicking or
+  screen share, observer view only, no whiteboard).
+- The create-meeting request is confirmed in staging: the adapter sends only `title` (our opaque room reference) and
+  `record_on_start: false`; other fields of the create call are not confirmed and not sent (`docs/as-built/M45.md`).
+- A staging smoke test with the test owner of a later milestone (M46): a join answers a token that expires 15 minutes after the lesson;
+  a notice with a wrong signature is answered 401 and stores nothing; the provider's notices appear in `classroom_webhook_events`
+  (`select event_type, status, outcome, count(*) from classroom_webhook_events group by 1, 2, 3`); after a lesson,
+  `classroom_usage` has the seconds of each seat; the nightly `classroom.usage-reconcile` marks rooms reconciled.
+- The log contains no token, no API token and no learner's name (search for the token's first characters).
+- The family notice of the video provider (`TUTORING_FAMILY_NOTICE`, counsel) exists before any family joins (D56, M46).
+
+### 19.5 What the provider keeps (data retention, as documented on 10 December 2026)
+
+Meeting and participant records indefinitely; chat 7 days unless persisted (the platform does not persist it); recordings 7 days (the
+platform never records: no preset may record, `record_on_start` is never sent); whiteboards indefinitely with no delete (the whiteboard
+stays off). The provider receives a random seat reference (`custom_participant_id`, never a user id), the first name the owner supplied,
+the preset name and the token's validity; never a picture, a surname, a school, an age or a lesson text. On our side: rooms, seats,
+presence and usage for 400 days (`SCHOOL_CLASSROOM_ROOM_RETENTION`), first names on seats 30 days after the lesson
+(`SCHOOL_CLASSROOM_DISPLAY_NAME_RETENTION`), webhook event ids 30 days (`classroom.retention`, nightly).
+
+### 19.6 Watch
+
+The weekly checklist of section 7 gains: `classroom_rooms` with `status in ('CLOSED', 'REVOKED') and provider_closed_at is null` (the
+provider could not be told to end a cancelled lesson; the nightly job retries, and a join notice into such a room ends it again);
+repeated `realtimekit_unauthorized` or `realtimekit_http_4xx` errors (token or preset wrong); `Classroom webhook refused` warnings
+(a burst means someone is probing the endpoint; a steady stream after a rotation means the key could not be fetched); and the job
+`classroom.usage-reconcile` in the health overview. To rotate the API token: create the new token, put it in
+`SCHOOL_CLASSROOM_SECRET_RTK_API_TOKEN`, restart the backend, then delete the old token at Cloudflare.

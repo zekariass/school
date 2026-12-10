@@ -692,3 +692,35 @@ on conflict (key) do update
       default_value = excluded.default_value,
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
+
+-- M45 online classroom core (module classroom; docs/Tutor_Marketplace.md sections 7 and 8, D56, D62). Own statement so that other
+-- lanes' additions merge cleanly. Platform scope only (a platform administrator, PUT /platform/settings, audited);
+-- classroom.application.ClassroomSettingsGuard adds the rules: REALTIMEKIT only when its adapter is configured on the instance and
+-- every preset is named; the whiteboard and persisted chat cannot be switched on in this milestone. The cost rates
+-- (classroom.cost.*) are defined by the tutoring lane (M44); the classroom reads them by key and counts zero while they do not exist.
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values
+  ('classroom.provider', 'classroom', '{"type": "string", "enum": ["SIMULATED", "REALTIMEKIT"]}', '"SIMULATED"',
+   array['PLATFORM'], 'The video provider of new classrooms. SIMULATED exists only in local development and tests (a deployed instance has no such adapter, so joins are refused until REALTIMEKIT is configured and chosen); a room keeps the provider it was created with'),
+  ('classroom.join_opens_minutes', 'classroom', '{"type": "integer", "minimum": 0, "maximum": 30}', '10',
+   array['PLATFORM'], 'Minutes before a lesson starts from which its participants may join; joining closes at the lesson''s end, and a token expires 15 minutes after it'),
+  ('classroom.whiteboard_enabled', 'classroom', '{"type": "boolean"}', 'false',
+   array['PLATFORM'], 'The provider''s hosted whiteboard (D62: the provider keeps every board indefinitely and cannot delete it). Stays off: it cannot be switched on until the notice to families and tutors exists'),
+  ('classroom.presets.host_video', 'classroom', '{"type": "string", "pattern": "^$|^[A-Za-z0-9_-]{1,64}$"}', '""',
+   array['PLATFORM'], 'The provider preset of a tutor in a video lesson (created by the operator: no recording permission; Runbook)'),
+  ('classroom.presets.host_audio', 'classroom', '{"type": "string", "pattern": "^$|^[A-Za-z0-9_-]{1,64}$"}', '""',
+   array['PLATFORM'], 'The provider preset of a tutor in an audio-only lesson (no recording permission; Runbook)'),
+  ('classroom.presets.learner_video', 'classroom', '{"type": "string", "pattern": "^$|^[A-Za-z0-9_-]{1,64}$"}', '""',
+   array['PLATFORM'], 'The provider preset of a learner seat in a video lesson (no recording, no private chat, no kicking, no screen-share; Runbook)'),
+  ('classroom.presets.learner_audio', 'classroom', '{"type": "string", "pattern": "^$|^[A-Za-z0-9_-]{1,64}$"}', '""',
+   array['PLATFORM'], 'The provider preset of a learner seat in an audio-only lesson (no recording, no private chat, no kicking, no screen-share; Runbook)'),
+  ('classroom.presets.observer', 'classroom', '{"type": "string", "pattern": "^$|^[A-Za-z0-9_-]{1,64}$"}', '""',
+   array['PLATFORM'], 'The provider preset of an adult who watches a lesson (view only: no camera, microphone, chat, kicking or recording; Runbook)'),
+  ('classroom.chat_persist', 'classroom', '{"type": "boolean"}', 'false',
+   array['PLATFORM'], 'Whether the provider keeps lesson chat beyond its default 7 days. Stays off: it cannot be switched on in this release')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;
