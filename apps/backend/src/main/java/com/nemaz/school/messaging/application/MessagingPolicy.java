@@ -19,6 +19,7 @@ import com.nemaz.school.common.security.SchoolGate;
 import com.nemaz.school.guardians.GuardianAccess;
 import com.nemaz.school.guardians.GuardianPermission;
 import com.nemaz.school.messaging.domain.ActingAs;
+import com.nemaz.school.messaging.domain.ConversationType;
 import com.nemaz.school.messaging.domain.DirectKind;
 import com.nemaz.school.messaging.domain.GroupKind;
 import com.nemaz.school.messaging.infrastructure.Eligibility;
@@ -26,6 +27,9 @@ import com.nemaz.school.messaging.infrastructure.MessagingRows;
 import com.nemaz.school.messaging.infrastructure.MessagingRows.ConversationRow;
 import com.nemaz.school.messaging.infrastructure.MessagingRows.MemberRow;
 import com.nemaz.school.messaging.infrastructure.MessagingSettings;
+import com.nemaz.school.messaging.infrastructure.TutorInquiryRows;
+import com.nemaz.school.messaging.infrastructure.TutorInquiryRows.InquiryRow;
+import com.nemaz.school.tutors.TutorContacts;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -66,8 +70,10 @@ public class MessagingPolicy {
 
 	private final SchoolGate gate;
 
+	private final TutorContacts tutors;
+
 	MessagingPolicy(JdbcClient jdbc, Eligibility eligibility, MessagingSettings settings, SchoolPeople people,
-			GuardianAccess guardians, ClassAccess classes, SchoolGate gate) {
+			GuardianAccess guardians, ClassAccess classes, SchoolGate gate, TutorContacts tutors) {
 		this.jdbc = jdbc;
 		this.eligibility = eligibility;
 		this.settings = settings;
@@ -75,6 +81,7 @@ public class MessagingPolicy {
 		this.guardians = guardians;
 		this.classes = classes;
 		this.gate = gate;
+		this.tutors = tutors;
 	}
 
 	/** A conversation the user may use now and their membership of it. */
@@ -112,7 +119,8 @@ public class MessagingPolicy {
 	/** Like {@link #access} but empty instead of 404 (the feature flag still answers 403 to a live member). */
 	public Optional<Access> find(UUID userId, UUID conversationId, boolean failOnFeature) {
 		ConversationRow conv = conversation(conversationId).orElse(null);
-		if (conv == null) {
+		// a tutor conversation (R14) has no school: no school path reads, writes or moderates it (TutorInquiryAccess does)
+		if (conv == null || conv.schoolId() == null) {
 			return Optional.empty();
 		}
 		MemberRow member = this.jdbc.sql("select " + MessagingRows.MEMBER_COLUMNS
@@ -473,7 +481,7 @@ public class MessagingPolicy {
 	 * moderates without being able to read. 404 for everybody else who cannot use the conversation, 403 for members who may not moderate.
 	 */
 	public Moderation moderation(CurrentUser user, UUID conversationId) {
-		ConversationRow conv = conversation(conversationId).orElseThrow(MessagingPolicy::notFound);
+		ConversationRow conv = conversation(conversationId).filter((c) -> c.schoolId() != null).orElseThrow(MessagingPolicy::notFound);
 		requireFeature(conv.schoolId());
 		Optional<Access> member = find(user.userId(), conversationId, false);
 		Moderation moderation = tryModeration(user, conv, member.orElse(null));
@@ -510,6 +518,196 @@ public class MessagingPolicy {
 
 	/** A conversation the caller moderates; {@code member} is null for a moderator who is not a member. */
 	public record Moderation(ConversationRow conversation, MemberRow member) {
+	}
+
+
+	// ---------------------------------------------------------------------------------------------------------------
+	// the tutor branch (rule book R14): a TUTOR_INQUIRY conversation has no school, exactly two people (one tutor, one verified adult)
+	// and never a child. None of the school paths above can reach it (they 404 a conversation without a school); these are its rules,
+	// asked by every read and write of the tutor inquiry API.
+
+	/** A tutor conversation the user may use now, their membership and the inquiry. */
+	public record TutorAccess(ConversationRow conversation, MemberRow member, InquiryRow inquiry) {
+
+		public boolean tutorSide() {
+			return this.member.actingAs() == ActingAs.TUTOR;
+		}
+
+		public UUID userId() {
+			return this.member.userId();
+		}
+
+		public UUID otherUserId() {
+			return this.inquiry.otherOf(this.member.userId());
+		}
+
+	}
+
+	/** What starting an inquiry with a tutor is allowed to rely on: the country both share and the tutor's subjects. */
+	public record TutorPlan(UUID tutorId, String countryCode, List<String> subjects) {
+	}
+
+	public static ApiException tutorInquiryNotFound() {
+		return ApiException.notFound("tutor_inquiry.not_found");
+	}
+
+	/** The child rule of R4.6 and R14.2: a student or managed account learns nothing (the directory's own 404). */
+	public static ApiException childNotFound() {
+		return ApiException.notFound("tutor.directory_not_found");
+	}
+
+	public Optional<InquiryRow> inquiry(UUID inquiryId) {
+		return this.jdbc.sql("select " + TutorInquiryRows.COLUMNS + " from tutor_inquiries ti where ti.id = :id")
+			.param("id", inquiryId)
+			.query((rs, i) -> TutorInquiryRows.inquiry(rs))
+			.optional();
+	}
+
+	public Optional<InquiryRow> inquiryOfConversation(UUID conversationId) {
+		return this.jdbc.sql("select " + TutorInquiryRows.COLUMNS + " from tutor_inquiries ti where ti.conversation_id = :c")
+			.param("c", conversationId)
+			.query((rs, i) -> TutorInquiryRows.inquiry(rs))
+			.optional();
+	}
+
+	/**
+	 * The tutor conversation the user may read now (R14.1, R14.2): a live member (an ACTIVE plain account that never was a student;
+	 * the inquirer still a verified adult) and, for the tutor, in good standing (VERIFIED, no suspension by a case or a reviewer).
+	 * Empty for everybody else: school staff, reviewers and platform staff included (a moderator reads only through a case).
+	 */
+	public Optional<TutorAccess> findTutorInquiry(UUID userId, UUID inquiryId) {
+		return inquiry(inquiryId).flatMap((inq) -> tutorAccessOf(userId, inq));
+	}
+
+	public Optional<TutorAccess> findTutorInquiryOfConversation(UUID userId, UUID conversationId) {
+		return inquiryOfConversation(conversationId).flatMap((inq) -> tutorAccessOf(userId, inq));
+	}
+
+	private Optional<TutorAccess> tutorAccessOf(UUID userId, InquiryRow inquiry) {
+		if (!userId.equals(inquiry.tutorId()) && !userId.equals(inquiry.inquirerId())) {
+			return Optional.empty();
+		}
+		ConversationRow conv = conversation(inquiry.conversationId()).orElse(null);
+		if (conv == null || conv.schoolId() != null || conv.type() != ConversationType.TUTOR_INQUIRY) {
+			return Optional.empty();
+		}
+		MemberRow member = this.jdbc.sql("select " + MessagingRows.MEMBER_COLUMNS
+				+ " from conversation_members m where m.conversation_id = :c and m.user_id = :u and m.left_at is null")
+			.param("c", conv.id())
+			.param("u", userId)
+			.query((rs, i) -> MessagingRows.member(rs))
+			.optional()
+			.orElse(null);
+		if (member == null || !this.eligibility.isTutorInquiryMember(conv.id(), userId)) {
+			return Optional.empty();
+		}
+		if (member.actingAs() == ActingAs.TUTOR && !this.tutors.inGoodStanding(userId)) {
+			return Optional.empty();
+		}
+		// switching the directory off for the tutor's country closes the area: existing conversations are not reachable either
+		if (!this.tutors.directoryOpenFor(inquiry.tutorId())) {
+			return Optional.empty();
+		}
+		return Optional.of(new TutorAccess(conv, member, inquiry));
+	}
+
+	/**
+	 * The tutor conversation of which the user is one of the two parties (an ACTIVE, plain account that never was a student), even when
+	 * they may no longer read it (a lapsed verified status, a suspended tutor): what they were sent can always be reported (R14.7).
+	 */
+	public Optional<ConversationRow> tutorInquiryParty(UUID userId, UUID conversationId) {
+		boolean party = this.jdbc.sql("""
+				select exists (select 1 from conversations c join conversation_members m on m.conversation_id = c.id
+				               join users u on u.id = m.user_id
+				               where c.id = :c and c.conversation_type = 'TUTOR_INQUIRY' and c.school_id is null
+				                 and m.user_id = :u and m.left_at is null and m.acting_as in ('TUTOR', 'INQUIRER')
+				                 and u.status = 'ACTIVE' and u.deleted_at is null and u.account_type = 'STANDARD'
+				                 and not exists (select 1 from student_profiles s where s.user_id = u.id))""")
+			.param("c", conversationId)
+			.param("u", userId)
+			.query(Boolean.class)
+			.single();
+		return party ? conversation(conversationId) : Optional.empty();
+	}
+
+	/** {@link #findTutorInquiry} or 404 {@code tutor_inquiry.not_found} (the same answer as an id that does not exist). */
+	public TutorAccess tutorAccess(CurrentUser user, UUID inquiryId) {
+		return findTutorInquiry(user.userId(), inquiryId).orElseThrow(MessagingPolicy::tutorInquiryNotFound);
+	}
+
+	/** Whether the other side may still take part (a live member; a tutor in good standing). */
+	public boolean otherSideLive(TutorAccess access) {
+		UUID other = access.otherUserId();
+		if (!this.eligibility.isTutorInquiryMember(access.conversation().id(), other)) {
+			return false;
+		}
+		return !other.equals(access.inquiry().tutorId()) || this.tutors.inGoodStanding(other);
+	}
+
+	/**
+	 * Why the member may not write to the tutor conversation now, or null (never throws, see {@link #postRefusal}): a closed inquiry
+	 * or conversation is read-only (409 {@code messaging.conversation_closed}); the other side gone, a block by them or a tutor whose
+	 * listing is not live is the generic {@code messaging.not_allowed}; a block by the writer is {@code messaging.you_blocked}.
+	 */
+	public ApiException tutorPostRefusal(TutorAccess access) {
+		if (!access.inquiry().live() || !access.conversation().active()) {
+			return ApiException.conflict("messaging.conversation_closed");
+		}
+		Block block = tutorBlockBetween(access.userId(), access.otherUserId());
+		if (block == Block.BY_ME) {
+			return ApiException.forbidden("messaging.you_blocked");
+		}
+		if (block == Block.BY_OTHER || !otherSideLive(access)) {
+			return notAllowed();
+		}
+		// (added by the implementer) while the tutor's listing is not live (a lapsed subscription, a listing back in review) the
+		// conversation is read-only for both sides; a paused listing only stops new inquiries
+		if (!this.tutors.listingLive(access.inquiry().tutorId())) {
+			return notAllowed();
+		}
+		return null;
+	}
+
+	/** Whether either of the two blocked the other in a tutor context (a block by {@code me} wins); school blocks are separate. */
+	public Block tutorBlockBetween(UUID me, UUID other) {
+		List<UUID> blockers = this.jdbc.sql("""
+				select blocker_id from tutor_inquiry_blocks
+				where (blocker_id = :a and blocked_id = :b) or (blocker_id = :b and blocked_id = :a)""")
+			.param("a", me)
+			.param("b", other)
+			.query(UUID.class)
+			.list();
+		if (blockers.contains(me)) {
+			return Block.BY_ME;
+		}
+		return blockers.isEmpty() ? Block.NONE : Block.BY_OTHER;
+	}
+
+	/**
+	 * Who may start an inquiry with {@code tutorId} (R14.2, R14.3). A child account (a student profile now or ever, or a managed
+	 * account) meets the directory's 404; a tutor never starts one, not even with another tutor; only a verified adult of the tutor's
+	 * country, while the tutor's listing is live, the tutor accepts learners and neither blocked the other. Everything else is the
+	 * generic {@code messaging.not_allowed} (a block by the caller is {@code messaging.you_blocked}). The counting limits are the
+	 * caller's, under the inquiry's locks.
+	 */
+	public TutorPlan planTutorInquiry(CurrentUser caller, UUID tutorId) {
+		UUID me = caller.userId();
+		if (this.tutors.isChildAccount(me)) {
+			throw childNotFound();
+		}
+		if (tutorId == null || tutorId.equals(me) || this.tutors.isTutor(me)) {
+			throw notAllowed();
+		}
+		String country = this.tutors.inquirerCountry(me).orElseThrow(MessagingPolicy::notAllowed);
+		Block block = tutorBlockBetween(me, tutorId);
+		if (block == Block.BY_ME) {
+			throw ApiException.forbidden("messaging.you_blocked");
+		}
+		if (block == Block.BY_OTHER) {
+			throw notAllowed();
+		}
+		TutorContacts.Contactable tutor = this.tutors.contactable(tutorId, country).orElseThrow(MessagingPolicy::notAllowed);
+		return new TutorPlan(tutor.tutorId(), tutor.countryCode(), tutor.subjects());
 	}
 
 }

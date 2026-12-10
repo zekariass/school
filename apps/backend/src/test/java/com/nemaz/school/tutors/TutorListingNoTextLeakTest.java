@@ -29,6 +29,7 @@ class TutorListingNoTextLeakTest extends TutorListingTestSupport {
 		price(123_456);
 		Persona tutor = adult("leak-tutor");
 		call(HttpMethod.POST, TUTORS + "/me", tutor, map("countryCode", COUNTRY, "adultConfirmed", true, "headline", MARKER + "-headline", "bio", MARKER + "-bio"), 201);
+		acceptTerms(tutor);
 		call(HttpMethod.PUT, TUTORS + "/me/subjects", tutor, map("subjects", List.of(MARKER + "-subject")), 200);
 		UUID doc = readyDocument(tutor);
 		attach(tutor, "NATIONAL_ID", doc, 200);

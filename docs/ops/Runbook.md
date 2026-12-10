@@ -469,6 +469,13 @@ The weekly checklist of section 7 gains: payments stuck in `PENDING` past their 
 
 ## 17. Open the tutor listing subscription for a country (M27 part B)
 
+0. **The ban marker key.** Set `SCHOOL_TUTORS_BAN_MARKERS_KEYS_K1` (base64 of 32 random bytes) and `SCHOOL_TUTORS_BAN_MARKERS_ACTIVE_KEY_ID=k1` before
+   any tutor can sign up (without them profile creation answers 503). To rotate, add `..._K2`, switch the active id, and keep the old key
+   listed for as long as markers made with it may exist (the retention setting `tutor_listing.ban_marker_retention_days`).
+0. **The tutor terms and the family notice are DRAFT placeholders.** `R__60_policies.sql` publishes `TUTOR_TERMS` and `TUTOR_FAMILY_NOTICE`
+   (and the contact-details notice of the message bundles) in every environment, marked "DRAFT: requires legal review". Before any price
+   is set or `tutor_directory.enabled` is switched on in production, publish lawyer-approved texts for the country as a new version label
+   (both languages), never by editing a published version.
 1. The country needs an enabled payment provider (section 16) that collects the currency (a price in another currency is refused, 422 `billing.currency_not_collectable`), and `tutor_directory.enabled` on for it. **Rollout order: set the `TUTOR_PRO` prices of a country before switching `tutor_directory.enabled` on for it.** A listing without a live subscription run (trial, paid period or grace) is hidden, and tutors already listed are not grandfathered: once the directory is on and the subscription exists, every tutor needs a trial or a payment to show.
 2. Set the price as a platform administrator: `POST /api/v1/platform/billing/plans/TUTOR_PRO/prices` (`countryCode`, `currencyCode`, `amountMinor`, `kind` STANDARD, optional `effectiveFrom`). Nothing is seeded: **a country without a price cannot be subscribed**. A price is for the plan's billing period at the time it is added: if the plan's period is changed later, the old prices stop being quoted and every country needs a new price. A change is a new version; a promotion is a `PROMOTION` version with an end; `.../prices/{id}/retire` stops offering a price. Every change is audited; invoices already issued keep their price.
 3. Trial, grace, reminder offsets, invoice validity and the directory search limits are settings (`tutor_listing.*`, `tutor_directory.search_*`), changed through `PUT /api/v1/platform/settings` at platform or country scope (floors and ceilings are in the definitions).

@@ -85,8 +85,9 @@ class CaseWorkflowTest extends ModerationTestSupport {
 	@Test
 	void aTargetOfALaterMilestoneNeedsOnlyTheSpisAndAPlatformScopeTargetGoesToThePlatformQueue() throws Exception {
 		Msg m = school("wf-platform-scope");
-		// a type nobody owns yet is refused; a type registered through the SPIs works with no change to moderation
-		assertThat(code(report(m.g1(), "TUTOR_PROFILE", UUID.randomUUID(), "OTHER", null, 400))).isEqualTo("moderation.target_type_unsupported");
+		// a type registered through the SPIs works with no change to moderation (since M27a every type has an owner: TUTOR_PROFILE is the
+		// tutors module's, so an unknown id of it is the generic 404)
+		assertThat(code(report(m.g1(), "TUTOR_PROFILE", UUID.randomUUID(), "OTHER", null, 404))).isEqualTo("moderation.target_not_found");
 		UUID resource = this.fake.resource(m.lead().userId(), m.g1().userId());
 		assertThat(code(report(m.g2(), FakeModerationTarget.TYPE, resource, "COPYRIGHT", null, 404))).isEqualTo("moderation.target_not_found");
 		report(m.g1(), FakeModerationTarget.TYPE, resource, "COPYRIGHT");

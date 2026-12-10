@@ -50,6 +50,12 @@ school:
       keys:
         dev: Hf9wPtZqZ8P5OV7B9Mok7tIpN72WnK1OVDcjtLwgMRA=
       qr-key: 6hFNRriTkGy3V2iYiHYqwAjOttPd7WiG+Iymfduxxlg=
+  tutors:
+    ban-markers:
+      # DEVELOPMENT KEY, not a secret: it is in the repository, so a deployed profile refuses it (DeploymentConfigValidator).
+      active-key-id: dev
+      keys:
+        dev: 9iTsYeIHtVb1T1yQe2nX7kFq3m4xPzRw8cLdA5uJb0s=
   documents:
     secrets:
       # DEVELOPMENT KEY, not a secret: it is in the repository, so a deployed profile refuses it (DeploymentConfigValidator).

@@ -15,6 +15,7 @@ import com.nemaz.school.moderation.ReportTarget;
 import com.nemaz.school.moderation.ReviewContent;
 import com.nemaz.school.moderation.TargetRef;
 import com.nemaz.school.moderation.TargetTypes;
+import com.nemaz.school.tutors.TutorContacts;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -56,14 +57,17 @@ class MessagingModeration implements ReportTarget, ModerationTarget {
 
 	private final Clock clock;
 
+	private final TutorContacts tutors;
+
 	MessagingModeration(JdbcClient jdbc, MessagingPolicy policy, MessageQueries queries, ModerationService moderation,
-			Doorbell doorbell, Clock clock) {
+			Doorbell doorbell, Clock clock, TutorContacts tutors) {
 		this.jdbc = jdbc;
 		this.policy = policy;
 		this.queries = queries;
 		this.moderation = moderation;
 		this.doorbell = doorbell;
 		this.clock = clock;
+		this.tutors = tutors;
 	}
 
 	@Override
@@ -93,6 +97,17 @@ class MessagingModeration implements ReportTarget, ModerationTarget {
 		MessageFacts facts = facts(id).orElse(null);
 		if (facts == null) {
 			return Optional.empty();
+		}
+		// a message of a tutor conversation (R14.7): reportable by its two members while they may read it; no school, so the
+		// case goes to the platform queue
+		// a party keeps the right to report what they were sent even when they may no longer read the conversation
+		ConversationRow tutorConversation = this.policy.tutorInquiryParty(reporter.userId(), facts.conversationId()).orElse(null);
+		if (tutorConversation != null) {
+			boolean visible = this.jdbc.sql("select exists (select 1 from messages where id = :m and status in ('SENT', 'EDITED'))")
+				.param("m", id)
+				.query(Boolean.class)
+				.single();
+			return visible ? Optional.of(ref(tutorConversation, id, facts.senderId())) : Optional.empty();
 		}
 		Access access = this.policy.find(reporter.userId(), facts.conversationId(), false).orElse(null);
 		if (access == null) {
@@ -133,7 +148,8 @@ class MessagingModeration implements ReportTarget, ModerationTarget {
 				select c.school_id from conversation_members a
 				join conversation_members b on b.conversation_id = a.conversation_id and b.left_at is null and b.user_id = :other
 				join conversations c on c.id = a.conversation_id
-				where a.user_id = :me and a.left_at is null and c.status = 'ACTIVE' order by c.school_id limit 1""")
+				where a.user_id = :me and a.left_at is null and c.status = 'ACTIVE' and c.school_id is not null
+				order by c.school_id limit 1""")
 			.param("me", reporterId)
 			.param("other", otherId)
 			.query(UUID.class)
@@ -144,7 +160,8 @@ class MessagingModeration implements ReportTarget, ModerationTarget {
 	@Override
 	@Transactional
 	public void onReportAccepted(UUID reportId, UUID reporterId, TargetRef target, String reasonCode, String details) {
-		if (TargetTypes.MESSAGE.equals(target.type())) {
+		// a tutor conversation has no school and no school review path: its reports live in the platform case only
+		if (TargetTypes.MESSAGE.equals(target.type()) && target.schoolId() != null) {
 			this.moderation.recordExternalReport(reportId, reporterId, target.id(), messagingReason(reasonCode));
 		}
 	}
@@ -201,6 +218,8 @@ class MessagingModeration implements ReportTarget, ModerationTarget {
 				.update();
 		}
 		ring(id);
+		// a confirmed case against a tutor's message suspends the tutor's listing at once (R14.7; the inquiries close)
+		tutorSender(id).ifPresent((tutor) -> this.tutors.suspendForCase(tutor, caseId));
 	}
 
 	@Override
@@ -214,6 +233,17 @@ class MessagingModeration implements ReportTarget, ModerationTarget {
 			.param("id", id)
 			.update();
 		ring(id);
+		tutorSender(id).ifPresent((tutor) -> this.tutors.liftCaseSuspension(tutor, caseId));
+	}
+
+	/** The tutor who sent this message, when it is a tutor's message of a tutor conversation. */
+	private Optional<UUID> tutorSender(UUID messageId) {
+		return this.jdbc.sql("""
+				select m.sender_id from messages m join conversation_members cm on cm.id = m.sender_member_id
+				 where m.id = :m and m.school_id is null and cm.acting_as = 'TUTOR'""")
+			.param("m", messageId)
+			.query(UUID.class)
+			.optional();
 	}
 
 	private void ring(UUID messageId) {
@@ -231,7 +261,8 @@ class MessagingModeration implements ReportTarget, ModerationTarget {
 	@Transactional(readOnly = true)
 	public ReviewContent read(String type, UUID id) {
 		UUID conversation = facts(id).map(MessageFacts::conversationId).orElseThrow(() -> ApiException.notFound("messaging.message_not_found"));
-		return ReviewContent.pointer(conversation);
+		boolean tutorInquiry = this.policy.conversation(conversation).map((c) -> c.schoolId() == null).orElse(false);
+		return tutorInquiry ? ReviewContent.tutorInquiryPointer(conversation) : ReviewContent.pointer(conversation);
 	}
 
 }

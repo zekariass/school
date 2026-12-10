@@ -76,6 +76,14 @@ public class SecurityTestConfiguration {
 		return new RecordingMessages();
 	}
 
+	// t4 tutor inquiries (M27a)
+	/** The tutor's listing state: the real one unless a test lets a subscription lapse at once. */
+	@Bean
+	@Primary
+	ControllableTutorListingStatus controllableTutorListingStatus(org.springframework.context.ApplicationContext context) {
+		return new ControllableTutorListingStatus(context);
+	}
+
 	// t3 payments (M22a)
 	/** A payable type of a later milestone, registered through the payments SPI only (see its Javadoc). */
 	@Bean

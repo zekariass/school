@@ -1,14 +1,11 @@
 package com.nemaz.school.tutors.application;
 
 import java.time.Clock;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.UUID;
 
 import com.nemaz.school.common.error.ApiException;
-import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
-import com.nemaz.school.guardians.GuardianAccess;
+import com.nemaz.school.identity.AdultConfirmation;
 import com.nemaz.school.tenancy.CountryResolver;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -23,9 +20,9 @@ import org.springframework.stereotype.Component;
  * nothing about the directory, not even whether it is on. (Messaging_Rules R4.6; a minor never contacts a tutor.)</li>
  * <li><b>Only a verified adult may browse</b> (a plain, ACTIVE, not deleted account that never was a student, and either (a) a
  * verified phone and a date of birth showing 18 or over, or (b) an ACTIVE, not custody-restricted guardian link that a school
- * verified, with no date of birth under 18). Anything else is 403 {@code tutor.directory_not_available}. This is the rule R14
- * names for {@code users.adult_confirmed_at}; until M27 stores that column, this class computes it live, so a link that was revoked
- * stops counting at once. M27 replaces {@link #verifiedAdult} with the column and nothing else changes.</li>
+ * verified, with no date of birth under 18). Anything else is 403 {@code tutor.directory_not_available}. Since M27 this is the
+ * column {@code users.adult_confirmed_at} (derived by the database, cleared at once when its basis goes, so a link that was revoked
+ * stops counting at once) plus the live floor, through {@link AdultConfirmation}.</li>
  * <li><b>One country.</b> A visitor searches the tutors of their own country (their home country, else the platform default) and
  * only while the directory is on there ({@code tutor_directory.enabled}, the country's value wins): 403
  * {@code tutor.directory_disabled} otherwise. A tutor of another country is simply not found.</li>
@@ -48,8 +45,6 @@ public class TutorDirectoryAccess {
 			and exists (select 1 from subscriptions ls where ls.subscriber_type = 'TUTOR' and ls.tutor_id = p.user_id
 			            and ls.status in ('TRIALING', 'ACTIVE', 'PAST_DUE') and ls.grace_ends_at > :listingNow)""";
 
-	private static final int ADULT_YEARS = 18;
-
 	/** What a signed-in caller is to the directory. */
 	public record Audience(UUID userId, String countryCode) {
 	}
@@ -60,15 +55,15 @@ public class TutorDirectoryAccess {
 
 	private final CountryResolver countries;
 
-	private final GuardianAccess guardians;
+	private final AdultConfirmation adults;
 
 	private final Clock clock;
 
-	TutorDirectoryAccess(JdbcClient jdbc, TutorAccess tutors, CountryResolver countries, GuardianAccess guardians, Clock clock) {
+	TutorDirectoryAccess(JdbcClient jdbc, TutorAccess tutors, CountryResolver countries, AdultConfirmation adults, Clock clock) {
 		this.jdbc = jdbc;
 		this.tutors = tutors;
 		this.countries = countries;
-		this.guardians = guardians;
+		this.adults = adults;
 		this.clock = clock;
 	}
 
@@ -134,34 +129,13 @@ public class TutorDirectoryAccess {
 	}
 
 	/**
-	 * A verified adult in the sense of R14: (a) a verified phone and a date of birth showing 18 or over, or (b) an ACTIVE guardian
-	 * link verified by a school (and no known date of birth under 18). Never a student account, never an inactive or deleted one.
+	 * A verified adult in the sense of R14 (M27): {@code users.adult_confirmed_at} is set ((a) a verified phone and a date of birth
+	 * showing 18 or over, or (b) an ACTIVE, not custody-restricted guardian link verified by a school, never a known minor; derived
+	 * by the database and cleared at once when it stops holding) and the live floor holds (an ACTIVE, plain, not deleted account
+	 * that is not and never was a student). See {@link AdultConfirmation}.
 	 */
 	boolean verifiedAdult(UUID userId) {
-		record Facts(boolean plain, boolean phone, LocalDate born) {
-		}
-		Facts facts = this.jdbc.sql("""
-				select u.account_type = 'STANDARD' and u.status = 'ACTIVE' and u.deleted_at is null
-				       and not exists (select 1 from student_profiles s where s.user_id = u.id) as plain,
-				       u.phone_verified_at is not null as phone, u.date_of_birth
-				  from users u where u.id = :id""")
-			.param("id", userId)
-			.query((rs, i) -> new Facts(rs.getBoolean("plain"), rs.getBoolean("phone"), Rows.date(rs, "date_of_birth")))
-			.optional()
-			.orElse(null);
-		if (facts == null || !facts.plain()) {
-			return false;
-		}
-		LocalDate today = LocalDate.ofInstant(this.clock.instant(), ZoneOffset.UTC);
-		boolean adultByBirth = facts.born() != null && !facts.born().isAfter(today.minusYears(ADULT_YEARS));
-		boolean minorByBirth = facts.born() != null && !adultByBirth;
-		if (minorByBirth) {
-			return false;
-		}
-		if (adultByBirth && facts.phone()) {
-			return true;
-		}
-		return !this.guardians.childrenOf(userId).isEmpty();
+		return this.adults.isVerifiedAdult(userId);
 	}
 
 }

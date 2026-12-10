@@ -87,7 +87,8 @@ class ReportingTest extends ModerationTestSupport {
 			assertThat(code(report(m.g1(), removed, post, "OTHER", null, 400))).isEqualTo("moderation.target_type_invalid");
 		}
 		assertThat(code(report(m.g1(), "POST", post, "NOPE", null, 400))).isEqualTo("moderation.reason_invalid");
-		assertThat(code(report(m.g1(), "TUTOR_PROFILE", post, "OTHER", null, 400))).isEqualTo("moderation.target_type_unsupported");
+		// M27a: every type now has an owner (TUTOR_PROFILE is the tutors module's): an id that is not one of its targets is the generic 404
+		assertThat(code(report(m.g1(), "TUTOR_PROFILE", post, "OTHER", null, 404))).isEqualTo("moderation.target_not_found");
 		assertThat(code(report(m.g1(), "POST", post, "OTHER", "x".repeat(1001), 400))).isEqualTo("moderation.details_too_long");
 		// bounded and cleaned: control and invisible characters go, 1,000 characters are fine
 		report(m.g1(), "POST", post, "OTHER", "  hello\u0000‮world \r\n" + "y".repeat(900), 201);

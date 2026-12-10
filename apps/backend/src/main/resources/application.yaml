@@ -131,6 +131,13 @@ school:
       # development values live in application-local.yaml only.
       active-key-id: ${SCHOOL_ATTENDANCE_SECRETS_ACTIVE_KEY_ID:}
       qr-key: ${SCHOOL_ATTENDANCE_SECRETS_QR_KEY:}
+  tutors:
+    ban-markers:
+      # Tutor ban markers (M27a, docs/ops/Runbook.md section 6): the HMAC keys of the markers of tutors removed by a moderation case are a
+      # map (SCHOOL_TUTORS_BAN_MARKERS_KEYS_K1=<base64 of 32 random bytes>, ..._K2 for rotation; key ids are lower case), the ACTIVE one
+      # hashes new markers and every listed one still matches. The tutor directory ships switched off: while no key is configured no
+      # tutor profile can be created. The development key lives in application-local.yaml only.
+      active-key-id: ${SCHOOL_TUTORS_BAN_MARKERS_ACTIVE_KEY_ID:}
   documents:
     # Report cards and transcripts (M41, docs/ops/Runbook.md section 6): the HMAC keys of the verification tokens are a map
     # (SCHOOL_DOCUMENTS_SECRETS_KEYS_K1=<base64 of 32 random bytes>, ..._K2 for rotation; key ids are lower case), the ACTIVE
