@@ -62,8 +62,8 @@ export interface StartDraft {
   /** One of the tutor's listed subjects, or empty. */
   subject: string;
   body: string;
-  /** The person read the family notice shown to them. */
-  noticeSeen: boolean;
+  /** The version of the family notice the person ticked as read: it counts only while it is the version in force. */
+  noticeSeenVersionId: string | null;
   /** The id of this request: kept for a retry of the same content, renewed when the content changed. */
   requestId: string;
   /** The content of the last attempt under `requestId` (null before any). */
@@ -71,7 +71,7 @@ export interface StartDraft {
 }
 
 export function newStartDraft(id: () => string = newIdempotencyKey): StartDraft {
-  return { role: "PARENT", ageBand: "", subject: "", body: "", noticeSeen: false, requestId: id(), attempt: null };
+  return { role: "PARENT", ageBand: "", subject: "", body: "", noticeSeenVersionId: null, requestId: id(), attempt: null };
 }
 
 /** The age bands offered for a role, out of those the API listed: a parent asks for a child, a learner is an adult. */
@@ -106,7 +106,7 @@ export function charsLeft(text: string, max: number): number {
 }
 
 function fingerprintOf(draft: StartDraft): string {
-  return JSON.stringify([draft.role, draft.ageBand, draft.subject, draft.body.trim()]);
+  return JSON.stringify([draft.role, draft.ageBand, draft.subject, draft.body.trim(), draft.noticeSeenVersionId]);
 }
 
 export type StartCheck = { ok: true; request: StartRequest; draft: StartDraft } | { ok: false; problem: StartProblem };
@@ -119,7 +119,7 @@ export type StartCheck = { ok: true; request: StartRequest; draft: StartDraft } 
 export function checkStart(draft: StartDraft, tutorId: string, capabilities: InquiryCapabilities | undefined, id: () => string = newIdempotencyKey): StartCheck {
   const notice = capabilities?.familyNotice;
   if (!notice) return { ok: false, problem: "noNotice" };
-  if (!draft.noticeSeen) return { ok: false, problem: "noticeUnseen" };
+  if (draft.noticeSeenVersionId !== notice.versionId) return { ok: false, problem: "noticeUnseen" };
   if (!draft.ageBand) return { ok: false, problem: "ageBand" };
   const body = draft.body.trim();
   if (body.length === 0) return { ok: false, problem: "empty" };

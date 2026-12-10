@@ -189,7 +189,7 @@ function CaseBody({ detail, caseId }: { detail: CaseDetail; caseId: string }) {
       ) : null}
 
       <ReportsList reports={detail.reports ?? []} identityVisible={!!detail.reporterIdentityVisible} />
-      <ContentPanel caseId={caseId} />
+      <ContentPanel caseId={caseId} targetId={summary?.targetId} />
       <HistoryList actions={detail.actions ?? []} userId={scope.viewer.userId} />
 
       {dialog?.kind === "decide" ? (

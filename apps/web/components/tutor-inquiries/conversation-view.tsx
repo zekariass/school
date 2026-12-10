@@ -127,7 +127,7 @@ function Body({ view, messagesQuery, inquiryId }: { view: InquiryView; messagesQ
         ) : null}
       </header>
 
-      {view.safetyNotice ? <NoticeCard title={view.safetyNotice.title} content={view.safetyNotice.content} versionLabel={view.safetyNotice.versionLabel} testId="inquiry-safety-notice" /> : null}
+      {view.safetyNotice ? <NoticeCard title={view.safetyNotice.title} content={view.safetyNotice.content} versionLabel={view.safetyNotice.versionLabel} lang={view.safetyNotice.languageCode} testId="inquiry-safety-notice" /> : null}
 
       {messagesQuery.isError && messages.length === 0 ? <ErrorNotice message={problemText(messagesQuery.error, t("messagesFailed"))} onRetry={() => void messagesQuery.refetch()} /> : null}
       {messagesQuery.isPending ? <LoadingRows rows={3} /> : null}

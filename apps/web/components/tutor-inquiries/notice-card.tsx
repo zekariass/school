@@ -17,6 +17,7 @@ export function NoticeCard({
   title,
   content,
   versionLabel,
+  lang,
   scroll = false,
   testId = "inquiry-notice",
   className,
@@ -24,6 +25,8 @@ export function NoticeCard({
   title: string;
   content: string;
   versionLabel: string;
+  /** The language of the text as the API sent it (`languageCode`): it may differ from the page's, so screen readers and fonts need it. */
+  lang?: string;
   /** A box with its own scroll for places where the text would push the form out of view (a dialog). */
   scroll?: boolean;
   testId?: string;
@@ -33,7 +36,7 @@ export function NoticeCard({
   const headingId = useId();
   const draft = isDraftNotice({ versionLabel });
   return (
-    <section aria-labelledby={headingId} className={cn("flex flex-col gap-2 rounded-2xl border border-warning/50 bg-warning/10 p-4", className)} data-testid={testId}>
+    <section lang={lang} aria-labelledby={headingId} className={cn("flex flex-col gap-2 rounded-2xl border border-warning/50 bg-warning/10 p-4", className)} data-testid={testId}>
       <div className="flex flex-wrap items-center gap-2">
         <ShieldAlertIcon className="size-5 shrink-0 text-warning" aria-hidden />
         <h2 id={headingId} className="min-w-0 flex-1 text-base font-bold break-words">

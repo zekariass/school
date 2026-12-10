@@ -12,7 +12,7 @@ import { submitListing } from "@/lib/tutors/queries";
 import type { TutorProfile } from "@/lib/tutors/types";
 import { listingStep } from "@/lib/tutors/view";
 import { DirectoryPreviewCard } from "./preview-card";
-import { TermsGate } from "./terms-gate";
+import { TermsCard, TermsGate } from "./terms-gate";
 import { SubscriptionCard } from "./subscription-card";
 import { InlineProblem, ReasonLine, ToneBadge, useApplyProfile, useTutorMutation } from "./shared";
 
@@ -37,6 +37,8 @@ export function ListingTab({ profile }: { profile: TutorProfile }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* The terms are drawn once for the whole page; the gates around the buttons below only wait for them. */}
+      <TermsCard />
       <Card>
         <CardHeader>
           <CardTitle className="flex flex-wrap items-center gap-3">

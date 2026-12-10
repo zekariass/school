@@ -78,12 +78,12 @@ export function StartInquiryDialog({
     >
       {notice ? (
         <>
-          <NoticeCard title={notice.title} content={notice.content} versionLabel={notice.versionLabel} scroll testId="start-notice" />
+          <NoticeCard title={notice.title} content={notice.content} versionLabel={notice.versionLabel} lang={notice.languageCode} scroll testId="start-notice" />
           <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5" data-testid="start-notice-seen-label">
             <input
               type="checkbox"
-              checked={draft.noticeSeen}
-              onChange={(event) => setDraft({ ...draft, noticeSeen: event.target.checked })}
+              checked={draft.noticeSeenVersionId === notice.versionId}
+              onChange={(event) => setDraft({ ...draft, noticeSeenVersionId: event.target.checked ? notice.versionId : null })}
               className="mt-0.5 size-5 shrink-0 accent-primary"
               data-testid="start-notice-seen"
               aria-describedby={problem === "noticeUnseen" ? "start-notice-problem" : undefined}

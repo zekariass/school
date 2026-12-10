@@ -23,7 +23,7 @@ import { TutorCaseRead } from "./tutor-case-read";
  * screen (`gcTime` 0: leaving the page drops it) and never copied into a URL, storage, the page title or a toast. Text
  * is shown as text (no links, no markup). A message is not read here: the API answers a pointer to the messaging review.
  */
-export function ContentPanel({ caseId, skip }: { caseId: string; skip?: boolean }) {
+export function ContentPanel({ caseId, targetId, skip }: { caseId: string; /** The reported thing: a message of a tutor conversation is marked in the case-bound read. */ targetId?: string; skip?: boolean }) {
   const t = useTranslations("moderation.content");
   const [asked, setAsked] = useState(false);
   const query = useQuery({
@@ -74,18 +74,18 @@ export function ContentPanel({ caseId, skip }: { caseId: string; skip?: boolean 
           </div>
         </div>
       ) : null}
-      {query.data ? <ContentBody content={query.data} caseId={caseId} /> : null}
+      {query.data ? <ContentBody content={query.data} caseId={caseId} targetId={targetId} /> : null}
     </section>
   );
 }
 
 /** What the API sent: text items (with the reported one highlighted) or the pointer to the messaging review. */
-export function ContentBody({ content, caseId }: { content: ReviewContent; caseId?: string }) {
+export function ContentBody({ content, caseId, targetId }: { content: ReviewContent; caseId?: string; targetId?: string }) {
   const t = useTranslations("moderation.content");
   const scope = useModerationScope();
   // A message of a tutor conversation (no school owns it): read only through the case-bound, reason-bound, audited read.
   if (content.kind === "TUTOR_INQUIRY_REVIEW") {
-    return caseId && content.reviewConversationId ? <TutorCaseRead caseId={caseId} conversationId={content.reviewConversationId} /> : <p className="text-sm text-muted-foreground">{t("none")}</p>;
+    return caseId && content.reviewConversationId ? <TutorCaseRead caseId={caseId} conversationId={content.reviewConversationId} targetId={targetId} /> : <p className="text-sm text-muted-foreground">{t("none")}</p>;
   }
   if (content.kind === "MESSAGING_REVIEW") {
     return (

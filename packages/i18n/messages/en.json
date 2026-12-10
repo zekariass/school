@@ -5442,7 +5442,8 @@
         "LINK": "Contains a link",
         "CONTACT": "Names another contact service",
         "PAYMENT": "Asks for a payment outside the platform"
-      }
+      },
+      "reportedMessage": "The reported message"
     }
   },
   "safeguarding": {

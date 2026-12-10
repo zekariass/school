@@ -32,6 +32,24 @@ const read = (path: string) =>
     .replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
 const name = (path: string) => relative(WEB, path);
 
+/** The source of every call `callee(...)`, found by balancing the brackets (not by guessing where it ends). */
+function calls(source: string, callee: string): string[] {
+  const out: string[] = [];
+  let from = 0;
+  for (;;) {
+    const start = source.indexOf(`${callee}(`, from);
+    if (start < 0) return out;
+    let depth = 0;
+    let end = start + callee.length;
+    for (; end < source.length; end++) {
+      if (source[end] === "(") depth++;
+      else if (source[end] === ")" && --depth === 0) break;
+    }
+    out.push(source.slice(start, end + 1));
+    from = end;
+  }
+}
+
 describe("what the tutor inquiry screens never do", () => {
   it.each([
     ["use browser storage", /localStorage|sessionStorage|indexedDB|document\.cookie/],
@@ -60,8 +78,14 @@ describe("what the tutor inquiry screens never do", () => {
 
   it("gives every query a short life, and the messages none", () => {
     const hooks = read(join(WEB, "components", "tutor-inquiries", "use-inquiries.ts"));
-    for (const match of hooks.matchAll(/use(?:Infinite)?Query\(\{[\s\S]*?\n  \}\);/g)) expect(match[0]).toMatch(/gcTime: (INQUIRY_GC_MS|MESSAGES_GC_MS)/);
-    expect(hooks).toMatch(/queryKey: tik\.messages\(inquiryId\),[\s\S]*?gcTime: MESSAGES_GC_MS/);
+    const queries = [...calls(hooks, "useQuery"), ...calls(hooks, "useInfiniteQuery")];
+    expect(queries.length).toBeGreaterThanOrEqual(5);
+    for (const call of queries) expect(call).toMatch(/gcTime: (INQUIRY_GC_MS|MESSAGES_GC_MS)/);
+    expect(calls(hooks, "useInfiniteQuery").find((call) => call.includes("tik.messages(inquiryId)"))).toMatch(/gcTime: MESSAGES_GC_MS/);
+    // The terms of a tutor are the only other query of these screens: a few minutes, memory only.
+    const terms = calls(read(join(WEB, "components", "tutors", "terms-gate.tsx")), "useQuery");
+    expect(terms).toHaveLength(1);
+    expect(terms[0]).toMatch(/gcTime: TUTOR_GC_MS/);
     const keys = read(join(WEB, "lib", "tutor-inquiries", "keys.ts"));
     expect(keys).toMatch(/MESSAGES_GC_MS = 0/);
     // The key names hold ids and a role only: never a name, a subject or a word.
@@ -71,7 +95,9 @@ describe("what the tutor inquiry screens never do", () => {
 
   it("keeps every mutation out of the cache and every personal request out of a header", () => {
     const hooks = read(join(WEB, "components", "tutor-inquiries", "use-inquiries.ts"));
-    for (const match of hooks.matchAll(/useMutation\(\{[\s\S]*?\n  \}\);/g)) expect(match[0]).toMatch(/gcTime: 0/);
+    const mutations = calls(hooks, "useMutation");
+    expect(mutations.length).toBeGreaterThanOrEqual(6);
+    for (const call of mutations) expect(call).toMatch(/gcTime: 0/);
     const queries = read(join(WEB, "lib", "tutor-inquiries", "queries.ts"));
     // The first message carries an Idempotency-Key (its request id); a later one is idempotent by its own id and sends no key.
     expect(queries.match(/Idempotency-Key/g)).toHaveLength(1);
@@ -95,5 +121,37 @@ describe("what the tutor inquiry screens never do", () => {
     const notice = read(join(WEB, "components", "tutor-inquiries", "notice-card.tsx"));
     expect(notice).toMatch(/\{content\}/);
     expect(notice).not.toMatch(/useTranslations\("[^"]*"\)\("(content|body)"/);
+  });
+
+  it("ties the acknowledgement to the version shown and starts again when the version changes", () => {
+    const dialog = read(join(WEB, "components", "tutor-inquiries", "start-dialog.tsx"));
+    expect(dialog).toMatch(/checked=\{draft\.noticeSeenVersionId === notice\.versionId\}/);
+    expect(dialog).not.toMatch(/noticeSeen:/);
+    const terms = read(join(WEB, "components", "tutors", "terms-gate.tsx"));
+    expect(terms).toMatch(/<AcceptTerms key=\{terms\.data\.versionId\}/);
+    // The API says the notice in force changed: the new one is loaded.
+    const hooks = read(join(WEB, "components", "tutor-inquiries", "use-inquiries.ts"));
+    expect(hooks).toMatch(/hasProblemCode\(error, "tutor_inquiry\.notice_required"\)\) void queryClient\.invalidateQueries\(\{ queryKey: tik\.capabilities \}\)/);
+  });
+
+  it("gives every notice the language the API sent it in", () => {
+    for (const [file, pattern] of [
+      ["components/tutor-inquiries/start-dialog.tsx", /lang=\{notice\.languageCode\}/],
+      ["components/tutor-inquiries/conversation-view.tsx", /lang=\{view\.safetyNotice\.languageCode\}/],
+      ["components/tutors/terms-gate.tsx", /lang=\{terms\.languageCode\}/],
+      ["components/tutors/terms-gate.tsx", /lang=\{terms\.data\.languageCode\}/],
+    ] as const) expect(read(join(WEB, ...file.split("/"))), file).toMatch(pattern);
+  });
+
+  it("draws the tutor terms once on the page that gates several buttons", () => {
+    const listing = read(join(WEB, "components", "tutors", "listing-tab.tsx"));
+    expect(listing.match(/<TermsCard \/>/g)).toHaveLength(1);
+    for (const file of ["listing-tab.tsx", "subscription-card.tsx"]) expect(read(join(WEB, "components", "tutors", file)), file).toMatch(/<TermsGate>/);
+    expect(read(join(WEB, "components", "tutors", "subscription-card.tsx"))).not.toMatch(/TermsCard/);
+  });
+
+  it("marks the reported message in the case-bound read", () => {
+    expect(read(join(WEB, "components", "moderation", "case-view.tsx"))).toMatch(/<ContentPanel caseId=\{caseId\} targetId=\{summary\?\.targetId\}/);
+    expect(read(join(WEB, "components", "moderation", "content-panel.tsx"))).toMatch(/<TutorCaseRead caseId=\{caseId\} conversationId=\{content\.reviewConversationId\} targetId=\{targetId\}/);
   });
 });

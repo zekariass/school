@@ -96,8 +96,8 @@ describe("the first message", () => {
   });
 
   it("keeps the form's own checks to what the person can fix", () => {
-    const base = { ...newStartDraft(ids), ageBand: "PRIMARY" as const, body: "Hello", noticeSeen: true };
-    expect(checkStart({ ...base, noticeSeen: false }, TUTOR, caps())).toEqual({ ok: false, problem: "noticeUnseen" });
+    const base = { ...newStartDraft(ids), ageBand: "PRIMARY" as const, body: "Hello", noticeSeenVersionId: NOTICE.versionId };
+    expect(checkStart({ ...base, noticeSeenVersionId: null }, TUTOR, caps())).toEqual({ ok: false, problem: "noticeUnseen" });
     expect(checkStart(base, TUTOR, caps({ familyNotice: undefined }))).toEqual({ ok: false, problem: "noNotice" });
     expect(checkStart({ ...base, ageBand: "" }, TUTOR, caps())).toEqual({ ok: false, problem: "ageBand" });
     expect(checkStart({ ...base, body: "   " }, TUTOR, caps())).toEqual({ ok: false, problem: "empty" });
@@ -108,8 +108,23 @@ describe("the first message", () => {
     expect(charsLeft("  abc ", 10)).toBe(7);
   });
 
+  it("counts the tick only for the notice version that is in force", () => {
+    const base = { ...newStartDraft(ids), ageBand: "PRIMARY" as const, body: "Hello", noticeSeenVersionId: NOTICE.versionId };
+    const newer = caps({ familyNotice: { ...NOTICE, versionId: "99999999-9999-4999-8999-999999999999" } });
+    // The version changed after the person ticked (a refetch while the dialog was open): the tick no longer counts.
+    expect(checkStart(base, TUTOR, newer)).toEqual({ ok: false, problem: "noticeUnseen" });
+    const ticked = checkStart({ ...base, noticeSeenVersionId: "99999999-9999-4999-8999-999999999999" }, TUTOR, newer);
+    expect(ticked.ok && ticked.request.familyNoticeVersionId).toBe("99999999-9999-4999-8999-999999999999");
+    // A tick on another version is another request: the id is renewed.
+    const first = checkStart(base, TUTOR, caps(), ids);
+    if (!first.ok) throw new Error("unexpected");
+    const again = checkStart({ ...first.draft, noticeSeenVersionId: "99999999-9999-4999-8999-999999999999" }, TUTOR, newer, ids);
+    if (!again.ok) throw new Error("unexpected");
+    expect(again.request.clientRequestId).not.toBe(first.request.clientRequestId);
+  });
+
   it("sends the notice version, the role, the band and a subject, never a name", () => {
-    const draft = { ...newStartDraft(ids), ageBand: "LOWER_SECONDARY" as const, subject: "Maths", body: " Hello tutor ", noticeSeen: true };
+    const draft = { ...newStartDraft(ids), ageBand: "LOWER_SECONDARY" as const, subject: "Maths", body: " Hello tutor ", noticeSeenVersionId: NOTICE.versionId };
     const check = checkStart(draft, TUTOR, caps());
     expect(check.ok).toBe(true);
     if (!check.ok) return;
@@ -120,7 +135,7 @@ describe("the first message", () => {
   });
 
   it("keeps the request id for a retry of the same content and renews it when the content changed", () => {
-    const draft = { ...newStartDraft(ids), ageBand: "PRIMARY" as const, body: "Hello", noticeSeen: true };
+    const draft = { ...newStartDraft(ids), ageBand: "PRIMARY" as const, body: "Hello", noticeSeenVersionId: NOTICE.versionId };
     const first = checkStart(draft, TUTOR, caps(), ids);
     if (!first.ok) throw new Error("unexpected");
     const retry = checkStart(first.draft, TUTOR, caps(), ids);

@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { tik } from "@/lib/tutor-inquiries/keys";
 import type { InquiryCapabilities, InquiryMessage, InquirySummary, InquiryView, TutorTerms } from "@/lib/tutor-inquiries/types";
 import type { DirectoryProfile } from "@/lib/tutor-directory/types";
-import { TermsGate } from "@/components/tutors/terms-gate";
+import { TermsCard, TermsGate } from "@/components/tutors/terms-gate";
 import { InquiriesEntryCard } from "./entry-card";
 import { ProfileActions } from "./contact-tutor";
 import { ConversationView } from "./conversation-view";
@@ -14,7 +14,7 @@ import { InquiryInbox } from "./inbox-view";
 import { InquiryGate } from "./inquiry-gate";
 import { MessageList } from "./message-list";
 import { NoticeCard } from "./notice-card";
-import { TutorCaseRead } from "@/components/moderation/tutor-case-read";
+import { CaseReadMessages, TutorCaseRead } from "@/components/moderation/tutor-case-read";
 
 vi.mock("@/components/calendar-preference", () => ({ useFormatInstant: () => (instant: string) => instant }));
 vi.mock("@/components/messaging/use-messaging", () => ({ usePollInterval: () => false, useDocumentHidden: () => false }));
@@ -249,26 +249,72 @@ describe("the notice card", () => {
 });
 
 describe("the tutor terms gate", () => {
-  const terms = (accepted: boolean): TutorTerms => ({ accepted, content: "DRAFT: terms text", effectiveFrom: "2026-01-01T00:00:00Z", languageCode: "en", title: "Terms for tutors", versionId: NOTICE.versionId, versionLabel: "2026-12-draft" });
+  const terms = (accepted: boolean, over: Partial<TutorTerms> = {}): TutorTerms => ({ accepted, content: "DRAFT: terms text", effectiveFrom: "2026-01-01T00:00:00Z", languageCode: "en", title: "Terms for tutors", versionId: NOTICE.versionId, versionLabel: "2026-12-draft", ...over });
 
-  it("shows the terms and one accept box instead of the buttons until the API says accepted", () => {
-    const html = render(<TermsGate><button>Submit</button></TermsGate>, (client) => client.setQueryData(tik.terms, terms(false)));
+  it("hides the buttons behind one sentence until the API says accepted, and the card holds the terms and the one accept box", () => {
+    const html = render(
+      <>
+        <TermsCard />
+        <TermsGate><button>Submit</button></TermsGate>
+      </>,
+      (client) => client.setQueryData(tik.terms, terms(false)),
+    );
     expect(html).toContain('data-testid="terms-gate"');
     expect(html).toContain("DRAFT: terms text");
     expect(html).toContain('data-testid="notice-draft"');
+    expect(html).toContain('data-testid="terms-needed"');
     expect(html).not.toContain("Submit");
   });
 
-  it("shows the buttons (and the terms to read again) once they are accepted", () => {
-    const html = render(<TermsGate><button>Submit</button></TermsGate>, (client) => client.setQueryData(tik.terms, terms(true)));
+  it("draws the terms once when several gates stand on the same page", () => {
+    const html = render(
+      <>
+        <TermsCard />
+        <TermsGate><button>Submit</button></TermsGate>
+        <TermsGate><button>Subscribe</button></TermsGate>
+      </>,
+      (client) => client.setQueryData(tik.terms, terms(false)),
+    );
+    expect(html.match(/data-testid="terms-gate"/g)).toHaveLength(1);
+    expect(html.match(/data-testid="terms-text"/g)).toHaveLength(1);
+    expect(html.match(/data-testid="terms-needed"/g)).toHaveLength(2);
+  });
+
+  it("shows the buttons, and the terms to read again in the card, once they are accepted", () => {
+    const html = render(
+      <>
+        <TermsCard />
+        <TermsGate><button>Submit</button></TermsGate>
+      </>,
+      (client) => client.setQueryData(tik.terms, terms(true)),
+    );
     expect(html).toContain("Submit");
     expect(html).not.toContain('data-testid="terms-gate"');
     expect(html).toContain('data-testid="terms-accepted"');
   });
 
+  it("gives the text the language the API sent it in", () => {
+    const html = render(<TermsCard />, (client) => client.setQueryData(tik.terms, terms(false, { languageCode: "am" })));
+    expect(html).toMatch(/<section lang="am"/);
+  });
+
   it("shows nothing but a loading state before the API answers", () => {
     const html = render(<TermsGate><button>Submit</button></TermsGate>);
     expect(html).not.toContain("Submit");
+    expect(render(<TermsCard />)).toBe("");
+  });
+});
+
+describe("the language of a notice", () => {
+  it("is the language the API sent, not the page's", () => {
+    expect(render(<NoticeCard title="T" content="C" versionLabel="2027-01" lang="am" />)).toMatch(/<section lang="am"/);
+    expect(render(<NoticeCard title="T" content="C" versionLabel="2027-01" />)).not.toContain("lang=");
+    const conversation = render(<ConversationView inquiryId={INQUIRY} />, (client) => {
+      seedCaps(caps())(client);
+      client.setQueryData(tik.inquiry(INQUIRY), { ...view(), safetyNotice: { ...NOTICE, languageCode: "am" } });
+      client.setQueryData(tik.messages(INQUIRY), pagesOf([msg("a")]));
+    });
+    expect(conversation).toMatch(/<section lang="am"[^>]*data-testid="inquiry-safety-notice"/);
   });
 });
 
@@ -280,5 +326,32 @@ describe("the moderator's case-bound read", () => {
     expect(html).toContain("disabled");
     expect(html).not.toContain('data-testid="tutor-case-messages"');
     expect(html).toContain(messages.en.moderation.tutorRead.intro);
+  });
+});
+
+describe("the reported message in the case-bound read", () => {
+  const read = (id: string, over: Record<string, unknown> = {}) => ({ id, senderUserId: "88888888-8888-4888-8888-888888888888", senderRole: "INQUIRER", status: "SENT", body: "text " + id, sentAt: "2026-12-09T09:00:00Z", noticeKinds: [], ...over });
+  const page = { inquiryId: INQUIRY, tutorId: TUTOR, inquirerId: "88888888-8888-4888-8888-888888888888", inquirerRole: "PARENT" as const, ageBand: "PRIMARY" as const, status: "OPEN", items: [read("b"), read("a")] };
+
+  it("marks the message the case is about, with a label from the catalog, and no other", () => {
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale="en" messages={messages.en}>
+        <CaseReadMessages pages={[page]} inquirerRole="PARENT" targetId="b" />
+      </NextIntlClientProvider>,
+    );
+    expect(html.match(/data-reported="true"/g)).toHaveLength(1);
+    expect(html.match(/data-testid="tutor-case-reported"/g)).toHaveLength(1);
+    expect(html).toContain(messages.en.moderation.tutorRead.reportedMessage);
+    expect(html.indexOf('data-reported="true"')).toBeGreaterThan(html.indexOf("text a"));
+  });
+
+  it("marks nothing for a case about the tutor's profile", () => {
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale="en" messages={messages.en}>
+        <CaseReadMessages pages={[page]} inquirerRole="PARENT" targetId="not-a-message" />
+      </NextIntlClientProvider>,
+    );
+    expect(html).not.toContain('data-reported="true"');
+    expect(html).not.toContain("tutor-case-reported");
   });
 });

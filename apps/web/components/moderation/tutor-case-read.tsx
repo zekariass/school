@@ -27,7 +27,7 @@ const MESSAGE_STATUSES = ["SENT", "EDITED", "HIDDEN", "DELETED", "OTHER"] as con
  * goes when the panel is left. Text is shown as text (no links, no markup); nothing here goes to a URL, storage, the title, a
  * toast or a log.
  */
-export function TutorCaseRead({ caseId, conversationId }: { caseId: string; conversationId: string }) {
+export function TutorCaseRead({ caseId, conversationId, targetId }: { caseId: string; conversationId: string; /** The reported message, when the case is about one: it is marked in the conversation. */ targetId?: string }) {
   const t = useTranslations("moderation.tutorRead");
   const [reason, setReason] = useState("");
   const [asked, setAsked] = useState<string | null>(null);
@@ -82,7 +82,7 @@ export function TutorCaseRead({ caseId, conversationId }: { caseId: string; conv
       ) : null}
 
       {pages[0] ? <Header page={pages[0]} /> : null}
-      {pages.length > 0 ? <Messages pages={pages} inquirerRole={pages[0]?.inquirerRole ?? "PARENT"} /> : null}
+      {pages.length > 0 ? <CaseReadMessages pages={pages} inquirerRole={pages[0]?.inquirerRole ?? "PARENT"} targetId={targetId} /> : null}
       {last?.nextCursor && asked ? (
         <div>
           <Button type="button" variant="outline" disabled={read.isPending} onClick={() => read.mutate({ reason: asked, cursor: last.nextCursor })} data-testid="tutor-case-read-older">
@@ -107,7 +107,7 @@ function Header({ page }: { page: CaseRead }) {
   );
 }
 
-function Messages({ pages, inquirerRole }: { pages: readonly CaseRead[]; inquirerRole: "PARENT" | "LEARNER" }) {
+export function CaseReadMessages({ pages, inquirerRole, targetId }: { pages: readonly CaseRead[]; inquirerRole: "PARENT" | "LEARNER"; targetId?: string }) {
   const t = useTranslations("moderation.tutorRead");
   const ta = useTranslations("tutorInquiries");
   // Every page is older than the one before; each page is newest first.
@@ -128,9 +128,16 @@ function Messages({ pages, inquirerRole }: { pages: readonly CaseRead[]; inquire
         const kinds = message.noticeKinds.filter((kind): kind is (typeof NOTICE_KINDS)[number] => (NOTICE_KINDS as readonly string[]).includes(kind));
         const text = messageText({ body: message.body, status: "SENT" });
         return (
-          <li key={message.id} className="flex flex-col gap-1 rounded-xl border bg-background p-3" data-testid="tutor-case-message" data-status={message.status}>
+          <li
+            key={message.id}
+            className={cn("flex flex-col gap-1 rounded-xl border p-3", message.id === targetId ? "border-primary bg-primary/5" : "bg-background")}
+            data-testid="tutor-case-message"
+            data-status={message.status}
+            data-reported={message.id === targetId ? "true" : "false"}
+          >
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
               <span className="font-semibold">{message.senderRole === "TUTOR" ? ta("role.TUTOR") : ta(`role.${inquirerRole}`)}</span>
+              {message.id === targetId ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary" data-testid="tutor-case-reported">{t("reportedMessage")}</span> : null}
               {message.status !== "SENT" ? <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold">{t(`messageStatus.${knownOr(message.status, MESSAGE_STATUSES, "OTHER")}`)}</span> : null}
               {kinds.map((kind) => (
                 <span key={kind} className="rounded-full border border-warning/60 bg-warning/10 px-2 py-0.5 text-xs font-semibold">

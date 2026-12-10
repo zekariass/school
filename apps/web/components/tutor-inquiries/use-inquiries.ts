@@ -1,6 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { hasProblemCode } from "@/lib/console/errors";
 import { usePollInterval } from "@/components/messaging/use-messaging";
 import {
   blockInquiryPerson,
@@ -88,6 +89,10 @@ export function useStartInquiry() {
     mutationFn: (request: StartRequest) => startInquiry(request),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: tik.inboxAll });
+    },
+    // The notice in force changed since it was shown: load the new one, so the box unticks and the person reads it again.
+    onError: (error) => {
+      if (hasProblemCode(error, "tutor_inquiry.notice_required")) void queryClient.invalidateQueries({ queryKey: tik.capabilities });
     },
   });
 }
