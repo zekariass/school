@@ -1,4 +1,4 @@
-import { ActivityIcon, BookOpenCheckIcon, BuildingIcon, FlagIcon, GaugeIcon, GraduationCapIcon, LifeBuoyIcon, ScaleIcon, ScrollTextIcon, SchoolIcon, ShieldAlertIcon, ShieldCheckIcon, SlidersHorizontalIcon, UserSearchIcon, type LucideIcon } from "lucide-react";
+import { ActivityIcon, BookOpenCheckIcon, BuildingIcon, CircleDollarSignIcon, FlagIcon, GaugeIcon, GraduationCapIcon, LifeBuoyIcon, ScaleIcon, ScrollTextIcon, SchoolIcon, ShieldAlertIcon, ShieldCheckIcon, SlidersHorizontalIcon, UserSearchIcon, type LucideIcon } from "lucide-react";
 import type { SectionId } from "@/lib/console/permissions";
 
 /** The icon of each console section, shared by the navigation, the overview and the page headers. */
@@ -17,6 +17,7 @@ export const SECTION_ICONS: Record<SectionId, LucideIcon> = {
   support: LifeBuoyIcon,
   health: ActivityIcon,
   releaseGates: GaugeIcon,
+  billing: CircleDollarSignIcon,
 };
 
 /** Soft tile colours per section (theme palette, light and dark). */
@@ -35,4 +36,5 @@ export const SECTION_TONES: Record<SectionId, string> = {
   support: "bg-meadow-100 text-meadow-800 dark:bg-meadow-900/60 dark:text-meadow-200",
   health: "bg-grape-100 text-grape-700 dark:bg-grape-900/60 dark:text-grape-200",
   releaseGates: "bg-sunshine-100 text-sunshine-800 dark:bg-sunshine-900/60 dark:text-sunshine-200",
+  billing: "bg-meadow-100 text-meadow-800 dark:bg-meadow-900/60 dark:text-meadow-200",
 };

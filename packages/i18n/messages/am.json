@@ -3552,13 +3552,15 @@
       "groups": {
         "configuration": "ትምህርት ቤቶችና ቅንብሮች",
         "safety": "ደህንነት",
-        "operations": "ሥራዎች"
+        "operations": "ሥራዎች",
+        "billing": "ክፍያዎች"
       },
       "badge": "የመድረክ ኮንሶል",
       "releaseGates": "የመልቀቂያ መስፈርቶች",
       "tutors": "አስተማሪዎች",
       "curriculum": "ሥርዓተ ትምህርት",
-      "dataGovernance": "የመረጃ አስተዳደር"
+      "dataGovernance": "የመረጃ አስተዳደር",
+      "billing": "የአስተማሪ ክፍያዎች"
     },
     "overview": {
       "schools": "ትምህርት ቤቶችን ይፍጠሩ፣ እቅዳቸውን ይወስኑ እና የሚያስተዳድሯቸውን ይምረጡ።",
@@ -3574,7 +3576,8 @@
       "releaseGates": "የሙከራ ጊዜው ዝግጁ መሆኑን የሚያሳዩ ሳምንታዊ አሃዞች፦ አጠቃቀም፣ የቤተሰብ ተሳትፎ፣ የክፍል ሥራ፣ ትምህርትና ደህንነት። በትምህርት ቤት ደረጃ ቁጥሮችና ምጣኔዎች ብቻ፣ የግል መረጃ የለም።",
       "tutors": "ለመዘረዝ የሚያመለክቱ አስተማሪዎችን ይገምግሙ፦ የመታወቂያ ሰነዶች፣ ብቃቶች እና የዝርዝር ጽሑፍ። እያንዳንዱ የጥያቄ መክፈት ይመዘገባል።",
       "curriculum": "የትምህርት ሥርዓቶች፣ ስሪቶቻቸውና ይዘታቸው፣ እንዲሁም የሥርዓተ ትምህርት ፋይል (CSV) ማስገባት። ረቂቆች ይስተካከላሉ፤ ንቁ ስሪቶች ለንባብ ብቻ ናቸው።",
-      "dataGovernance": "የመረጃ ማቆያ ጊዜዎች፣ ሕጋዊ ማገጃዎች እና ሰዎች መረጃቸውን ለማየት ወይም ለማጥፋት የሚያቀርቡት ጥያቄዎች።"
+      "dataGovernance": "የመረጃ ማቆያ ጊዜዎች፣ ሕጋዊ ማገጃዎች እና ሰዎች መረጃቸውን ለማየት ወይም ለማጥፋት የሚያቀርቡት ጥያቄዎች።",
+      "billing": "የአስተማሪ ዝርዝር ዋጋዎች፣ ሙከራ፣ ትዕግሥትና ገደቦች፣ እንዲሁም የመድረኩ ደረሰኞች።"
     },
     "filters": {
       "status": "ሁኔታ",
@@ -4600,6 +4603,200 @@
         "refuse": "ከልክል",
         "decided": "ውሳኔው ተቀምጧል።",
         "decideFailed": "ውሳኔውን ማስቀመጥ አልተቻለም።"
+      }
+    },
+    "billing": {
+      "title": "የአስተማሪ ክፍያዎች",
+      "subtitle": "የአስተማሪ ዝርዝር ዕቅድና በየአገሩ ያለው ዋጋው፣ የሙከራ ጊዜው፣ የትዕግሥት ጊዜውና ገደቦቹ፣ እንዲሁም የመድረኩ ደረሰኞች። ሁሉም አስተዳዳሪው እዚህ የሚያስቀምጠው መረጃ ነው።",
+      "tabsLabel": "የአስተማሪ ክፍያ ክፍሎች",
+      "tabs": {
+        "prices": "ዕቅዶችና ዋጋዎች",
+        "settings": "ሙከራ፣ ትዕግሥትና ገደቦች",
+        "invoices": "ደረሰኞች"
+      },
+      "loadFailed": "ይህን መጫን አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+      "saveFailed": "ለውጦችዎን ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+      "saving": "በማስቀመጥ ላይ…",
+      "save": "አስቀምጥ",
+      "yes": "አዎ",
+      "period": {
+        "MONTHLY": "ወርሃዊ",
+        "TERMLY": "የትምህርት ወቅት",
+        "YEARLY": "ዓመታዊ"
+      },
+      "state": {
+        "SCHEDULED": "የተያዘ",
+        "CURRENT": "ሥራ ላይ ያለ",
+        "SUPERSEDED": "የተተካ",
+        "EXPIRED": "ያበቃ",
+        "RETIRED": "የተነሳ"
+      },
+      "kind": {
+        "STANDARD": "መደበኛ ዋጋ",
+        "PROMOTION": "ማስተዋወቂያ"
+      },
+      "plans": {
+        "empty": "እስካሁን የአስተማሪ ዕቅድ የለም።",
+        "active": "ለሽያጭ የቀረበ",
+        "inactive": "ለሽያጭ ያልቀረበ",
+        "period": "የክፍያ ጊዜ",
+        "canBeBought": "አስተማሪዎች ይህን ዕቅድ መመዝገብ ይችላሉ",
+        "activeHint": "ዋጋ ባለው አገር ያሉ አስተማሪዎች መመዝገብ ይችላሉ።",
+        "inactiveHint": "አዲስ ምዝገባም ሆነ ደረሰኝ መጀመር አይችልም። ቀደም ብለው የተሰጡ ደረሰኞች መከፈል ይችላሉ።",
+        "saved": "ዕቅዱ ተቀምጧል።"
+      },
+      "prices": {
+        "title": "በየአገሩ ያሉ ዋጋዎች",
+        "intro": "ዋጋ አንድ ስሪት ነው። ለውጥ ከአንድ ቀን ጀምሮ ይሠራል፤ ማስተዋወቂያ ደግሞ መጨረሻ ያለው ዝቅተኛ ዋጋ ነው። ምንም አይስተካከልም ወይም አይሰረዝም፤ ስለዚህ ታሪኩ ይቆያል፣ የተሰጡ ደረሰኞችም ዋጋቸውን ይጠብቃሉ።",
+        "none": "ዋጋ አልተወሰነም፦ በዚህ አገር ያሉ አስተማሪዎች መመዝገብም ሆነ ሙከራ መጀመር አይችሉም።",
+        "set": "ዋጋ ወስን",
+        "change": "አዲስ ዋጋ",
+        "addPromotion": "ማስተዋወቂያ ጨምር",
+        "inForce": "አሁን ሥራ ላይ ያለ",
+        "promotion": "ሥራ ላይ ያለ ማስተዋወቂያ",
+        "standard": "መደበኛ ዋጋ",
+        "scheduled": "በኋላ የሚጀምር",
+        "showHistory": "ታሪክ አሳይ ({count})",
+        "hideHistory": "ታሪክ ደብቅ",
+        "retire": "አንሳ",
+        "from": "ከ{when}",
+        "until": "እስከ {when}",
+        "retiredAt": "{when} ላይ የተነሳ",
+        "saved": "ዋጋው ተቀምጧል።",
+        "auditLink": "ዋጋዎችን ማን እንደለወጠ በኦዲት መዝገብ ይመልከቱ"
+      },
+      "form": {
+        "standardTitle": "ለ{country} አዲስ ዋጋ",
+        "promotionTitle": "ለ{country} አዲስ ማስተዋወቂያ",
+        "standardDescription": "አስተማሪዎች የሚከፍሉት መደበኛ ዋጋ። በመረጡት ቀን ይጀምራል፣ ለአዲስ ደረሰኞች ብቻ ይሠራል።",
+        "promotionDescription": "በተመሳሳይ ገንዘብ ጊዜያዊ ዝቅተኛ ዋጋ። የመጨረሻ ቀን ያስፈልገዋል።",
+        "kind": "ዓይነት",
+        "amount": "መጠን ({currency})",
+        "amountHint": "እንደሚጽፉት ያስገቡ። ይህ ገንዘብ ከነጥብ በኋላ {decimals} ዲጂት አለው።",
+        "effectiveFrom": "ይጀምራል (ባዶ ከተተወ አሁን)",
+        "effectiveUntil": "ያበቃል",
+        "zoneNote": "ሰዓቶች በ{zone} ናቸው።",
+        "submit": "ዋጋ አስቀምጥ",
+        "problems": {
+          "amountInvalid": "ገንዘቡ ካለው የዲጂት ብዛት የማይበልጥ መጠን ያስገቡ።",
+          "amountZero": "መጠኑ ከዜሮ መብለጥ አለበት።",
+          "effectiveInvalid": "ትክክለኛ ቀንና ሰዓት ያስገቡ።",
+          "effectivePast": "መጀመሪያው ያለፈ ጊዜ ሊሆን አይችልም።",
+          "untilRequired": "ማስተዋወቂያ መጨረሻ ያስፈልገዋል።",
+          "untilInvalid": "ትክክለኛ ቀንና ሰዓት ያስገቡ።",
+          "untilBeforeStart": "መጨረሻው ከመጀመሪያው በኋላ መሆን አለበት።"
+        },
+        "preview": "እንደ {amount} ይቀመጣል።"
+      },
+      "retire": {
+        "title": "ይህ ዋጋ ይነሳ?",
+        "description": "ከታች ካለው ቀን ጀምሮ {amount} ማቅረብ ያቁሙ (ባዶ ከሆነ አሁን)። ቀደም ብሎ የተሰጠ ደረሰኝ በዋጋው መከፈል ይችላል።",
+        "descriptionScheduled": "የ{amount} ዋጋ ሳይጀምር ያንሱት። ቀደም ብሎ የተሰጠ ደረሰኝ በዋጋው መከፈል ይችላል።",
+        "warnStandard": "ይህ ሥራ ላይ ያለው መደበኛ ዋጋ ከሆነ፣ አዲስ መደበኛ ዋጋ እስኪጨመር ድረስ በዚህ አገር ያሉ አስተማሪዎች መመዝገብም ሆነ ማደስ አይችሉም።",
+        "at": "ከ (ባዶ ከተተወ አሁን)",
+        "submit": "ዋጋውን አንሳ",
+        "atScheduled": "ከ (ባዶ ከተተወ በሚጀምርበት ጊዜ ይነሳል)"
+      },
+      "settings": {
+        "noAccess": "እነዚህን ቁጥሮች ለመለወጥ የመድረክ ቅንብሮችን የማስተዳደር ፈቃድ ያስፈልጋል።",
+        "intro": "ዝርዝሩና ማውጫው እነዚህን ቁጥሮች በሚጠቀሙበት ጊዜ ያነባሉ። የአገር እሴት ከመድረኩ እሴት ይበልጣል። እያንዳንዳቸው ኤፒአይው የሚያስከብረው ዝቅተኛና ከፍተኛ ወሰን አላቸው።",
+        "pickCountry": "አገር ይምረጡ።",
+        "empty": "ለዚህ ደረጃ የተወሰኑ የአስተማሪ ቁጥራዊ ቅንብሮች የሉም።",
+        "auditLink": "ቅንብሮችን ማን እንደለወጠ በኦዲት መዝገብ ይመልከቱ",
+        "saved": "ቅንብሩ ተቀምጧል።",
+        "resetDone": "ቅንብሩ ወደ መጀመሪያው ተመልሷል።",
+        "set": "እዚህ የተወሰነ",
+        "inheritsPlatform": "ከመድረኩ የተወረሰ",
+        "inheritsDefault": "ነባሪ",
+        "reset": "መልስ",
+        "default": "ነባሪ፦ {value}",
+        "none": "ምንም",
+        "range": "ከ{min} እስከ {max} ያለ ሙሉ ቁጥር",
+        "atMost": "ሙሉ ቁጥር፣ ቢበዛ {max}",
+        "atLeast": "ሙሉ ቁጥር፣ ቢያንስ {min}",
+        "listMax": "እስከ {max} እሴቶች",
+        "listEach": "እያንዳንዱ ከ{min} እስከ {max}",
+        "listEachMax": "እያንዳንዱ ቢበዛ {max}",
+        "listEachMin": "እያንዳንዱ ቢያንስ {min}",
+        "listRange": "{count}፣ {each}",
+        "listHint": "ሙሉ ቁጥሮችን በነጠላ ሰረዝ ለይተው ይጻፉ፣ ለምሳሌ 7, 1። ምንም ለማድረግ ባዶ ይተዉ።",
+        "names": {
+          "tutor_listing__trial_days": "ነፃ ሙከራ (ቀናት)",
+          "tutor_listing__grace_days": "ክፍያ ከተዘለለ በኋላ ያለ የትዕግሥት ጊዜ (ቀናት)",
+          "tutor_listing__renewal_reminder_days": "የማደስ ማስታወሻዎች (ከማብቂያው ስንት ቀን በፊት)",
+          "tutor_listing__grace_reminder_days": "ዝርዝሩ ከመደበቁ በፊት ማስታወሻ (ትዕግሥቱ ከማብቃቱ ስንት ቀን በፊት)",
+          "tutor_listing__invoice_valid_days": "ደረሰኝ የሚከፈልባቸው ቀናት",
+          "tutor_directory__search_per_hour": "በአንድ ሰው በሰዓት የፍለጋ ብዛት",
+          "tutor_directory__search_per_day": "በአንድ ሰው በቀን የፍለጋ ብዛት",
+          "tutor_directory__profile_reads_per_hour": "በአንድ ሰው በሰዓት የሚከፈቱ መገለጫዎች"
+        },
+        "problems": {
+          "notNumber": "ሙሉ ቁጥሮችን ብቻ ያስገቡ።",
+          "range": "ከወሰን ውጭ፦ {range}።",
+          "count": "የእሴቶቹ ብዛት ትክክል አይደለም፦ {range}።",
+          "duplicate": "እያንዳንዱ እሴት አንድ ጊዜ ብቻ ሊታይ ይችላል።"
+        }
+      },
+      "invoices": {
+        "status": "ሁኔታ",
+        "any": "ሁሉም",
+        "country": "አገር",
+        "anyCountry": "ሁሉም አገሮች",
+        "tutorId": "የአስተማሪ መለያ",
+        "tutorIdHint": "በደረሰኙ ላይ እንደሚታየው የአስተማሪው መለያ። ስሞችና ስልክ ቁጥሮች እዚህ አይፈለጉም።",
+        "tutorIdInvalid": "ይህ ትክክለኛ መለያ አይደለም።",
+        "apply": "ማጣሪያዎችን ተግብር",
+        "empty": "የሚመሳሰል ደረሰኝ የለም።",
+        "rowMeta": "{plan} · {country} · {period}",
+        "tutorShort": "አስተማሪ …{id}",
+        "due": "የሚከፈልበት ቀን {date}",
+        "detailTitle": "ደረሰኝ",
+        "detailDescription": "እንደተሰጠ። ደረሰኝ አይለወጥም፤ ሁኔታው ብቻ ይቀየራል።",
+        "auditLink": "ደረሰኞችን ማን እንደሰረዘ በኦዲት መዝገብ ይመልከቱ"
+      },
+      "invoiceStatus": {
+        "ISSUED": "ክፍት",
+        "PAID": "የተከፈለ",
+        "OVERDUE": "ጊዜው ያለፈ",
+        "VOID": "የተሻረ"
+      },
+      "detail": {
+        "status": "ሁኔታ",
+        "amount": "መጠን",
+        "listAmount": "የዋጋ ዝርዝር መጠን",
+        "promotional": "የማስተዋወቂያ ዋጋ",
+        "plan": "ዕቅድ",
+        "country": "አገር",
+        "tutor": "የአስተማሪ መለያ",
+        "tutorErased": "ተወግዷል (አስተማሪው መገለጫውን አጥፍቷል)",
+        "period": "ጊዜ",
+        "issued": "የተሰጠበት",
+        "due": "የመጨረሻ የመክፈያ ቀን",
+        "paid": "የተከፈለበት",
+        "provider": "የሰበሰበው",
+        "voided": "የተሻረበት",
+        "voidReason": "የመሻር ምክንያት"
+      },
+      "voidReason": {
+        "REFUNDED": "ገንዘቡ ተመልሷል",
+        "MISTAKE": "በስህተት የተሰጠ",
+        "FRAUD": "ማጭበርበር",
+        "OTHER": "ሌላ",
+        "EXPIRED": "በጊዜው አልተከፈለም"
+      },
+      "void": {
+        "button": "ደረሰኙን ሻር",
+        "reverseButton": "ሻርና መልስ",
+        "title": "ይህ ደረሰኝ ይሻር?",
+        "description": "የ{amount} ደረሰኝ ቁጥር {number} ይሰረዛል፣ መከፈልም አይችልም። ይህ በኦዲት መዝገብ ይመዘገባል።",
+        "submit": "ደረሰኙን ሻር",
+        "reverseTitle": "ይህ የተከፈለ ደረሰኝ ይመለስ?",
+        "reverseDescription": "የ{amount} ደረሰኝ ቁጥር {number} ተከፍሏል። መሻሩ ገንዘቡ ከሥርዓቱ ውጭ መመለሱን ይመዘግባል። ይህ በኦዲት መዝገብ ይመዘገባል።",
+        "reverseSubmit": "ሻርና መልስ",
+        "reverseWarning": "አስተማሪው ይህ ደረሰኝ የገዛውን ጊዜ ያጣል (ዝርዝሩ ያጥራል ወይም ያበቃል)፣ ይነገረዋልም። መጀመሪያ ገንዘቡ መመለሱን ያረጋግጡ።",
+        "reason": "ምክንያት",
+        "reasonChoose": "ምክንያት ይምረጡ",
+        "reasonRequired": "ምክንያት ይምረጡ።"
       }
     }
   },
@@ -15787,8 +15984,8 @@
         "SUSPENDED": "መገለጫዎ ታግዷል።",
         "LISTING_NOT_APPROVED": "ዝርዝርዎ አልጸደቀም።",
         "ACCOUNT_INACTIVE": "መለያዎ ንቁ አይደለም።",
-        "NO_SUBSCRIPTION": "እስካሁን የደንበኝነት ምዝገባ የለዎትም። ከላይ ባለው የዝርዝር እና የደንበኝነት ምዝገባ ክፍል ነጻ ሙከራዎን ይጀምሩ ወይም ይመዝገቡ።",
-        "SUBSCRIPTION_ENDED": "የደንበኝነት ምዝገባዎ አብቅቷል። እንደገና ለመዘረዝ ከላይ ባለው የዝርዝር እና የደንበኝነት ምዝገባ ክፍል ለአዲስ ጊዜ ይክፈሉ።"
+        "NO_SUBSCRIPTION": "እስካሁን የዝርዝር ምዝገባ የለዎትም።",
+        "SUBSCRIPTION_ENDED": "የዝርዝር ምዝገባዎ አብቅቷል።"
       }
     },
     "subscription": {

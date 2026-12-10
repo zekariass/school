@@ -5016,6 +5016,21 @@
           }
         }, {
           "in" : "query",
+          "name" : "countryCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subscriberId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
           "name" : "cursor",
           "required" : false,
           "schema" : {
@@ -5052,7 +5067,7 @@
             "description" : "Error (RFC 9457 problem details)"
           }
         },
-        "summary" : "The platform's invoices, newest first (keyset), optionally of one status (ISSUED, PAID, OVERDUE, VOID) or subscriber type (TUTOR). Ids, amounts, dates and codes only: no name. 400 invalid_cursor. platform.billing.manage",
+        "summary" : "The platform's invoices, newest first (keyset), optionally of one status (ISSUED, PAID, OVERDUE, VOID), subscriber type (TUTOR), country or subscriber (the tutor's id). Ids, amounts, dates and codes only: no name. 400 invalid_cursor. platform.billing.manage",
         "tags" : [ "platform-billing" ]
       }
     },

@@ -66,17 +66,21 @@ public class PlatformInvoiceAdmin {
 		this.clock = clock;
 	}
 
-	/** Invoices newest first, optionally of one status or subscriber type (keyset). Ids and amounts only: no name of a person. */
+	/** Invoices newest first, optionally of one status, subscriber type, country or subscriber (keyset). Ids and amounts only: no name of a person. */
 	@Transactional(readOnly = true)
-	public CursorPage<PlatformInvoice> list(String status, String subscriberType, String cursor, Integer limit) {
+	public CursorPage<PlatformInvoice> list(String status, String subscriberType, String countryCode, UUID subscriberId, String cursor, Integer limit) {
 		int size = Cursors.clampLimit(limit);
 		List<String> after = (cursor != null) ? Cursors.decode(cursor, 2) : null;
 		var sql = this.jdbc.sql("select " + DefaultPlatformInvoices.COLUMNS + DefaultPlatformInvoices.FROM + " where (cast(:status as text) is null or i.status = :status)"
 				+ " and (cast(:type as text) is null or i.subscriber_type = :type)"
+				+ " and (cast(:country as text) is null or i.country_code = :country)"
+				+ " and (cast(:subscriber as uuid) is null or i.tutor_id = :subscriber)"
 				+ ((after != null) ? " and (i.issued_at, i.id) < (cast(:at as timestamptz), cast(:id as uuid))" : "")
 				+ " order by i.issued_at desc, i.id desc limit :limit")
 			.param("status", status)
 			.param("type", subscriberType)
+			.param("country", (countryCode != null) ? countryCode.toUpperCase(java.util.Locale.ROOT) : null)
+			.param("subscriber", subscriberId)
 			.param("limit", size + 1);
 		if (after != null) {
 			sql = sql.param("at", Timestamp.from(DefaultPlatformInvoices.parseInstant(after.get(0)))).param("id", DefaultPlatformInvoices.parseId(after.get(1)));
