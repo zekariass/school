@@ -89,4 +89,22 @@ describe('tutor marketplace privacy (learners, saved tutors, free times, the tut
     const requests = text(join(SRC, 'lib', 'tutoring', 'requests.ts'));
     expect(requests.match(/'Idempotency-Key'/g)).toHaveLength(3);
   });
+
+  it('limits the first-name field to the length the form validates (no silent cut, no longer text accepted)', () => {
+    const sheet = text(join(SRC, 'components', 'tutoring', 'learner-sheet.tsx'));
+    expect(sheet).toMatch(/maxLength=\{FIRST_NAME_MAX\}/);
+  });
+
+  it('offers a tutor\'s services on the home screens of the roles an adult tutor can hold, from the tutor capabilities only', () => {
+    for (const screen of [['(guardian)', 'home.tsx'], ['(teacher)', 'classes.tsx']]) {
+      expect(text(join(SRC, 'app', screen[0]!, screen[1]!))).toMatch(/<TutorServicesEntry \/>/);
+    }
+    expect(text(join(SRC, 'components', 'tutor-services', 'entry.tsx'))).toMatch(/showsServicesEntry\(capabilities\.data\)/);
+  });
+
+  it('names the zones of the booking sheet at the week shown, not at today', () => {
+    const sheet = text(join(SRC, 'components', 'tutoring', 'booking-sheet.tsx'));
+    expect(sheet).toMatch(/dayStart\(day \?\? start, zone\)/);
+    expect(sheet).not.toMatch(/zoneNote\([^)]*now\)/);
+  });
 });

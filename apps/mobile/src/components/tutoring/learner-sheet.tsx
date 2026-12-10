@@ -13,7 +13,7 @@ import { localName } from '@/lib/tutor-directory/model';
 import { useCurriculum } from '@/lib/tutor-directory/queries';
 import { attemptFor, type Attempt } from '@/lib/tutoring/attempt';
 import { LEARNER_PROBLEM_LABEL } from '@/lib/tutoring/labels';
-import { EMPTY_LEARNER, createBody, draftOf, hasProblems, learnerProblems, monthNames, updateBody, type LearnerDraft, type LearnerProblems } from '@/lib/tutoring/learners';
+import { EMPTY_LEARNER, FIRST_NAME_MAX, createBody, draftOf, hasProblems, learnerProblems, monthNames, updateBody, type LearnerDraft, type LearnerProblems } from '@/lib/tutoring/learners';
 import { learnersKey } from '@/lib/tutoring/keys';
 import { createLearner, updateLearner } from '@/lib/tutoring/requests';
 import type { Learner } from '@/lib/tutoring/types';
@@ -83,7 +83,7 @@ export function LearnerSheet({ learner, onClose }: { learner: Learner | null; on
         error={problems.firstName ? t(LEARNER_PROBLEM_LABEL[problems.firstName]) : undefined}
         value={draft.firstName}
         onChangeText={(firstName) => set({ firstName })}
-        maxLength={60}
+        maxLength={FIRST_NAME_MAX}
         autoCorrect={false}
         autoComplete="off"
         textContentType="none"

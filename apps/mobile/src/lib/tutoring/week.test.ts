@@ -31,6 +31,12 @@ describe('the strip', () => {
   it('writes a day by its weekday and number whatever the zone of the phone', () => {
     expect(dayParts('2026-12-12', 'en')).toEqual({ weekday: 'Sat', number: '12' });
   });
+
+  it('numbers a day in the person\'s display calendar: 10 Dec 2026 is 1 Tahsas, and the weekday stays', () => {
+    expect(dayParts('2026-12-10', 'en', 'ethiopian')).toEqual({ weekday: 'Thu', number: '1' });
+    expect(dayParts('2026-12-09', 'en', 'ethiopian').number).toBe('30');
+    expect(dayParts('2026-12-10', 'en', 'gregorian').number).toBe('10');
+  });
 });
 
 describe('the slots', () => {
@@ -69,6 +75,18 @@ describe('the zone shown', () => {
     expect(zoneNote('Europe/London', winter)).toBe('Europe/London (GMT)');
     expect(zoneNote('Europe/London', summer)).toBe('Europe/London (GMT+1)');
     expect(zoneNote('Africa/Addis_Ababa', winter)).toBe('Africa/Addis Ababa (GMT+3)');
+  });
+
+  it('judges a zone at the time shown, so a clock change between today and then counts', () => {
+    const march = Date.UTC(2026, 2, 20, 12);
+    const april = Date.UTC(2026, 3, 10, 12);
+    // London moves to summer time on 29 March 2026; Nairobi does not move.
+    expect(showsTutorZone('Europe/London', 'Africa/Nairobi', march)).toBe(true);
+    expect(offsetText('Europe/London', march)).toBe('GMT');
+    expect(offsetText('Europe/London', april)).toBe('GMT+1');
+    // Lisbon follows London's clock all year: never mentioned, in either week.
+    expect(showsTutorZone('Europe/London', 'Europe/Lisbon', march)).toBe(false);
+    expect(showsTutorZone('Europe/London', 'Europe/Lisbon', april)).toBe(false);
   });
 
   it('shows the tutor\'s zone only when its clock differs from the viewer\'s', () => {

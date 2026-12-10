@@ -5,6 +5,8 @@
  * only changes how a day is written (`useFormatCivilDate`). The same rules as the web's `lib/tutoring/week.ts`.
  */
 import { addDays, type IsoDate } from '@/lib/calendar/civil';
+import type { CalendarPreference } from '@/lib/calendar/format-instant';
+import { dayInCalendar } from '@/lib/calendar/grid';
 import { clockIn, dateIn, dayStart, offsetMinutes, usableZone } from '@/lib/calendar/zone';
 
 import type { BookableSlot } from './types';
@@ -67,16 +69,16 @@ export function firstDayWithSlots(days: ReadonlyMap<IsoDate, unknown[]>, strip: 
 /** The start of a slot in the viewer's zone and language ("2:30 PM", "14:30"). */
 export const slotClock = (startsAt: string, zone: string, locale: string): string => clockIn(Date.parse(startsAt), zone, locale);
 
-/** The short weekday of a strip day ("Thu") and its day number, written at noon UTC so no zone can move them a day. */
-export function dayParts(day: IsoDate, locale: string): { weekday: string; number: string } {
-  const date = new Date(`${day}T12:00:00Z`);
+/**
+ * The short weekday of a strip day ("Thu") and its day number in the person's display calendar (10 Dec 2026 is 1 in Tahsas in the
+ * Ethiopian calendar). The weekday does not depend on the calendar; it is written at noon UTC so no zone can move it a day.
+ */
+export function dayParts(day: IsoDate, locale: string, calendar: CalendarPreference = 'gregorian'): { weekday: string; number: string } {
+  const number = String(dayInCalendar(day, calendar).day);
   try {
-    return {
-      weekday: new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(date),
-      number: new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'UTC' }).format(date),
-    };
+    return { weekday: new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`)), number };
   } catch {
-    return { weekday: '', number: String(Number(day.slice(8, 10))) };
+    return { weekday: '', number };
   }
 }
 

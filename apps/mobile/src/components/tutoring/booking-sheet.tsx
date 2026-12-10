@@ -11,6 +11,7 @@ import type { DirectoryProfile, ProfileService } from '@/lib/tutor-directory/typ
 import { bookingBlock, defaultService, individualServices, pricesByLength, serviceKind } from '@/lib/tutoring/lessons';
 import { BLOCK_LABEL, KIND_LABEL } from '@/lib/tutoring/labels';
 import { useSlots } from '@/lib/tutoring/queries';
+import { dayStart } from '@/lib/calendar/zone';
 import { dayIn, deviceZone, firstDayWithSlots, groupByDay, previousStart, showsTutorZone, slotClock, weekDays, weekLimits, weekWindow, zoneNote } from '@/lib/tutoring/week';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
@@ -55,6 +56,8 @@ export function BookingSheet({ profile, onClose }: { profile: DirectoryProfile; 
   const limits = weekLimits(start, today, service?.bookingHorizonDays);
   const dayTimes = day ? (byDay.get(day) ?? []) : [];
   const tutorZone = slots.data?.timeZone;
+  // The zones are named as they are on the week shown (a clock change between today and then moves an offset).
+  const shownAt = dayStart(day ?? start, zone);
   const loaded = slots.data !== undefined;
 
   const moveTo = (next: string) => {
@@ -160,8 +163,8 @@ export function BookingSheet({ profile, onClose }: { profile: DirectoryProfile; 
               </View>
             </View>
           ) : null}
-          <Text variant="caption">{t('mobile.tutoring.book.zone', { zone: zoneNote(zone, now) })}</Text>
-          {showsTutorZone(zone, tutorZone, now) && tutorZone ? <Text variant="caption">{t('mobile.tutoring.book.tutorZone', { zone: zoneNote(tutorZone, now) })}</Text> : null}
+          <Text variant="caption">{t('mobile.tutoring.book.zone', { zone: zoneNote(zone, shownAt) })}</Text>
+          {showsTutorZone(zone, tutorZone, shownAt) && tutorZone ? <Text variant="caption">{t('mobile.tutoring.book.tutorZone', { zone: zoneNote(tutorZone, shownAt) })}</Text> : null}
         </>
       ) : null}
 

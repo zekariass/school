@@ -34,7 +34,7 @@ export function WeekStrip({
   onNext: () => void;
 }) {
   const t = useTranslations();
-  const { locale } = usePreferences();
+  const { locale, calendar } = usePreferences();
   const { colors, radii, spacing, minTouchTarget } = useAppTheme();
 
   const arrow = (ios: string, android: string, label: string, enabled: boolean, onPress: () => void) => (
@@ -54,7 +54,7 @@ export function WeekStrip({
       {arrow('chevron.left', 'chevron_left', t('mobile.tutoring.book.earlierWeek'), limits.canGoBack, onPrevious)}
       <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
         {days.map((day) => {
-          const { weekday, number } = dayParts(day, locale);
+          const { weekday, number } = dayParts(day, locale, calendar);
           const enabled = day >= today && hasSlots(day);
           const on = day === selected;
           return (
