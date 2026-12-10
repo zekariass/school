@@ -3489,7 +3489,12 @@ class AuthorizationMatrixTest {
 		cases.add(new M13Case("PATCH a billing plan", HttpMethod.PATCH, (f) -> BILLING + "/plans/TUTOR_PRO", (f) -> Map.of("billingPeriod", "MONTHLY"),
 				m13(200, "PLATFORM_ADMIN"), 403));
 		cases.add(new M13Case("GET the prices of a plan", HttpMethod.GET, (f) -> BILLING + "/plans/TUTOR_PRO/prices", null, m13(200, "PLATFORM_ADMIN"), 403));
-		cases.add(new M13Case("POST a price of a plan", HttpMethod.POST, (f) -> BILLING + "/plans/TUTOR_PRO/prices",
+		cases.add(new M13Case("POST a price of a plan", HttpMethod.POST, (f) -> {
+			this.jdbc.update("""
+					insert into country_payment_providers (country_code, provider_code, is_enabled, sort_order) values ('ET', 'SIMULATED', true, 0)
+					on conflict (country_code, provider_code) do update set is_enabled = true""");
+			return BILLING + "/plans/TUTOR_PRO/prices";
+		},
 				(f) -> Map.of("countryCode", "ET", "currencyCode", "ETB", "amountMinor", 100000, "kind", "STANDARD"), m13(201, "PLATFORM_ADMIN"), 403));
 		cases.add(new M13Case("POST retire a price of a plan", HttpMethod.POST, (f) -> BILLING + "/plans/TUTOR_PRO/prices/" + m27Price() + "/retire", null,
 				m13(200, "PLATFORM_ADMIN"), 403));

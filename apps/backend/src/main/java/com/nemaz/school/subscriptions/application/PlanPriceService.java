@@ -17,6 +17,7 @@ import com.nemaz.school.common.error.ApiException;
 import com.nemaz.school.common.id.Ids;
 import com.nemaz.school.common.persistence.Rows;
 import com.nemaz.school.common.security.CurrentUser;
+import com.nemaz.school.subscriptions.PriceCurrencyPolicy;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.CreatePlanPriceRequest;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.PlanPriceList;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.PlanPriceView;
@@ -26,6 +27,7 @@ import com.nemaz.school.subscriptions.application.PlanPriceModels.PriceKind;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.PriceState;
 import com.nemaz.school.subscriptions.application.PlanPriceModels.RetirePlanPriceRequest;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -66,7 +68,10 @@ public class PlanPriceService {
 
 	private final Clock clock;
 
-	PlanPriceService(JdbcClient jdbc, AuditLog audit, Clock clock) {
+	private final ObjectProvider<PriceCurrencyPolicy> currencies;
+
+	PlanPriceService(JdbcClient jdbc, AuditLog audit, Clock clock, ObjectProvider<PriceCurrencyPolicy> currencies) {
+		this.currencies = currencies;
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.clock = clock;
@@ -119,14 +124,14 @@ public class PlanPriceService {
 	@Transactional(readOnly = true)
 	public PlanPriceList prices(String planCode, String countryCode) {
 		Plan plan = plan(planCode, false);
-		Instant now = this.clock.instant();
+		Instant now = now();
 		List<Row> rows = rows(plan.id(), countryCode);
 		return new PlanPriceList(plan.code(), rows.stream().map((r) -> view(plan.code(), r, rows, now)).toList());
 	}
 
 	public PlanPriceView create(CurrentUser user, String planCode, CreatePlanPriceRequest r) {
 		Plan plan = lockPlan(planCode);
-		Instant now = this.clock.instant();
+		Instant now = now();
 		long amount = r.amountMinor();
 		long floor = "TUTOR".equals(plan.audience()) ? 1 : 0;
 		if (amount < floor || amount > MAX_AMOUNT_MINOR) {
@@ -138,16 +143,21 @@ public class PlanPriceService {
 		if (!exists("select exists (select 1 from currencies where code = :v)", r.currencyCode())) {
 			throw ApiException.badRequest("billing.currency_invalid");
 		}
-		Instant from = (r.effectiveFrom() != null) ? r.effectiveFrom() : now;
+		// a price nobody can pay would make a trial unconvertible: the country must have an enabled provider that collects the currency
+		PriceCurrencyPolicy collectable = this.currencies.getIfAvailable();
+		if (amount > 0 && collectable != null && !collectable.collectable(r.countryCode(), r.currencyCode())) {
+			throw ApiException.unprocessable("billing.currency_not_collectable");
+		}
+		Instant from = (r.effectiveFrom() != null) ? micros(r.effectiveFrom()) : now;
 		if (from.isBefore(now.minus(SKEW))) {
 			throw ApiException.badRequest("billing.effective_in_past");
 		}
 		if (from.isAfter(now.plus(MAX_AHEAD))) {
 			throw ApiException.badRequest("billing.effective_too_far");
 		}
-		Instant until = r.effectiveUntil();
+		Instant until = (r.effectiveUntil() != null) ? micros(r.effectiveUntil()) : null;
 		Row standardAtStart = rows(plan.id(), r.countryCode()).stream()
-			.filter((x) -> x.kind() == PriceKind.STANDARD && !x.from().isAfter(from))
+			.filter((x) -> x.kind() == PriceKind.STANDARD && !x.from().isAfter(from) && java.util.Objects.equals(x.period(), plan.period()))
 			.findFirst()
 			.orElse(null);
 		if (r.kind() == PriceKind.STANDARD) {
@@ -192,8 +202,8 @@ public class PlanPriceService {
 		}
 		UUID id = Ids.newId();
 		this.jdbc.sql("""
-				insert into plan_prices (id, plan_id, country_code, currency_code, amount_minor, kind, effective_from, effective_until, created_by)
-				values (:id, :plan, :c, :cur, :amount, :kind, :from, :until, :by)""")
+				insert into plan_prices (id, plan_id, country_code, currency_code, amount_minor, kind, effective_from, effective_until, created_by, billing_period)
+				values (:id, :plan, :c, :cur, :amount, :kind, :from, :until, :by, :period)""")
 			.param("id", id)
 			.param("plan", plan.id())
 			.param("c", r.countryCode())
@@ -203,6 +213,7 @@ public class PlanPriceService {
 			.param("from", Timestamp.from(from))
 			.param("until", (until != null) ? Timestamp.from(until) : null)
 			.param("by", user.userId())
+			.param("period", plan.period())
 			.update();
 		this.audit.record(AuditEntry.of("billing.price.create", AuditOutcome.SUCCESS)
 			.target("plan_price", id)
@@ -211,6 +222,7 @@ public class PlanPriceService {
 			.metadata("currency", r.currencyCode())
 			.metadata("amountMinor", amount)
 			.metadata("kind", r.kind().name())
+			.metadata("billingPeriod", plan.period())
 			.metadata("effectiveFrom", from.toString())
 			.metadata("effectiveUntil", (until != null) ? until.toString() : null));
 		return one(plan, id, now);
@@ -218,13 +230,13 @@ public class PlanPriceService {
 
 	public PlanPriceView retire(CurrentUser user, String planCode, UUID priceId, RetirePlanPriceRequest r) {
 		Plan plan = lockPlan(planCode);
-		Instant now = this.clock.instant();
+		Instant now = now();
 		Row row = rows(plan.id(), null).stream().filter((x) -> x.id().equals(priceId)).findFirst()
 			.orElseThrow(() -> ApiException.notFound("billing.price_not_found"));
 		if (row.retiredAt() != null) {
 			throw ApiException.conflict("billing.price_retired");
 		}
-		Instant at = (r != null && r.effectiveAt() != null) ? r.effectiveAt() : now;
+		Instant at = (r != null && r.effectiveAt() != null) ? micros(r.effectiveAt()) : now;
 		if (at.isBefore(now.minus(SKEW)) || at.isBefore(row.from())) {
 			throw ApiException.badRequest("billing.effective_in_past");
 		}
@@ -247,20 +259,32 @@ public class PlanPriceService {
 
 	// --- helpers -----------------------------------------------------------------------------------
 
+	/**
+	 * The clock at the precision the database keeps (microseconds): a price that starts "now" is stored rounded, and with the
+	 * nanoseconds of a Linux clock it would otherwise read as one instant in the future (SCHEDULED) right after it was created.
+	 */
+	private Instant now() {
+		return micros(this.clock.instant());
+	}
+
+	private static Instant micros(Instant instant) {
+		return instant.truncatedTo(java.time.temporal.ChronoUnit.MICROS);
+	}
+
 	private record Row(UUID id, String country, String currency, long amount, PriceKind kind, Instant from, Instant until, Instant retiredAt,
-			Instant createdAt) {
+			Instant createdAt, String period) {
 	}
 
 	private static Row row(ResultSet rs, int i) throws SQLException {
 		return new Row(Rows.uuid(rs, "id"), rs.getString("country_code").trim(), rs.getString("currency_code").trim(), rs.getLong("amount_minor"),
 				PriceKind.valueOf(rs.getString("kind")), Rows.instant(rs, "effective_from"), Rows.instant(rs, "effective_until"),
-				Rows.instant(rs, "retired_at"), Rows.instant(rs, "created_at"));
+				Rows.instant(rs, "retired_at"), Rows.instant(rs, "created_at"), rs.getString("billing_period"));
 	}
 
 	/** The plan's price rows, newest standard first within a country (so the first started standard row is the one in force). */
 	private List<Row> rows(UUID planId, String country) {
 		return this.jdbc.sql("""
-				select id, country_code, currency_code, amount_minor, kind, effective_from, effective_until, retired_at, created_at
+				select id, country_code, currency_code, amount_minor, kind, effective_from, effective_until, retired_at, created_at, billing_period
 				  from plan_prices where plan_id = :plan and (cast(:country as text) is null or country_code = :country)
 				 order by country_code, kind desc, effective_from desc, id""")
 			.param("plan", planId)
@@ -291,7 +315,7 @@ public class PlanPriceService {
 				.anyMatch((x) -> x.kind() == PriceKind.STANDARD && x.country().equals(r.country()) && x.from().isAfter(r.from()) && !x.from().isAfter(now));
 			state = newer ? PriceState.SUPERSEDED : PriceState.CURRENT;
 		}
-		return new PlanPriceView(r.id(), planCode, r.country(), r.currency(), r.amount(), r.kind(), r.from(), r.until(), r.retiredAt(), state,
+		return new PlanPriceView(r.id(), planCode, r.period(), r.country(), r.currency(), r.amount(), r.kind(), r.from(), r.until(), r.retiredAt(), state,
 				r.createdAt());
 	}
 

@@ -99,6 +99,8 @@ public class PlatformInvoiceAdmin {
 		record Locked(String type, UUID subscriber, String status, UUID planId, String planCode, String period, String country, String currency, long amount,
 				String invoiceNo, UUID subscriptionId, UUID paymentId, Instant paidAt) {
 		}
+		// the subscriber first, then the invoice: the order every path of the module uses
+		this.subscribers.lockSubscriberOf(id);
 		Locked inv = this.jdbc.sql("""
 				select i.subscriber_type, i.tutor_id, i.status, i.plan_id, p.code as plan_code, i.billing_period, i.country_code, i.currency_code,
 				       i.amount_minor, i.invoice_no, i.subscription_id, i.paid_payment_id, i.paid_at
@@ -138,7 +140,7 @@ public class PlatformInvoiceAdmin {
 
 	/**
 	 * The expiry job's pass: an invoice nobody paid by its last valid day is void ({@code EXPIRED}), unless a payment of it is still
-	 * open at the provider (that one is settled or ends first). A late verified success of an expired invoice is still applied.
+	 * open at the provider or confirmed and not settled yet (that one is settled or ends first). A late verified success of an expired invoice is still applied.
 	 * Returns how many.
 	 */
 	public Integer expireStale() {
@@ -146,7 +148,8 @@ public class PlatformInvoiceAdmin {
 		List<UUID> expired = this.jdbc.sql("""
 				update platform_invoices i set status = 'VOID', void_reason_code = 'EXPIRED', voided_at = :now, updated_at = :now, version = version + 1
 				 where i.status in ('ISSUED', 'OVERDUE') and i.due_date < :today
-				   and not exists (select 1 from payments p where p.platform_invoice_id = i.id and p.status in ('INITIATED', 'PENDING'))
+				   and not\s""" + DefaultPlatformInvoices.PAYMENT_IN_PROGRESS.formatted("i.id") + """
+
 				returning i.id""")
 			.param("now", Timestamp.from(now))
 			.param("today", java.sql.Date.valueOf(LocalDate.ofInstant(now, ZoneOffset.UTC)))
