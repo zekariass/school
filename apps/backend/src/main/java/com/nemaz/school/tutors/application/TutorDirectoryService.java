@@ -196,17 +196,18 @@ public class TutorDirectoryService {
 				|| q.maxPrice() != null;
 		boolean homeArea = q.areaId() != null && q.deliveryMode() == ServiceDelivery.HOME;
 		if (q.teachingType() == TeachingType.GROUP) {
-			// M47: tutors with a published group class that takes enrolments now (the booking module's one definition)
-			java.util.Set<UUID> offering = new java.util.HashSet<>();
+			// M47: tutors with a published group class that takes enrolments now (the booking module's one definition, as a subquery)
+			List<String> predicates = new ArrayList<>();
 			for (com.nemaz.school.tutors.GroupClassDirectory directory : this.groupClasses) {
-				offering.addAll(directory.offeringTutors(audience.countryCode(), this.clock.instant()));
+				directory.offeringPredicate(audience.countryCode()).ifPresent(predicates::add);
 			}
-			if (offering.isEmpty()) {
+			if (predicates.isEmpty()) {
 				where.append(" and false");
 			}
 			else {
-				where.append(" and p.user_id in (:groupTutors)");
-				params.put("groupTutors", List.copyOf(offering));
+				where.append(" and (").append(String.join(" or ", predicates)).append(')');
+				params.put(com.nemaz.school.tutors.GroupClassDirectory.COUNTRY_PARAM, audience.countryCode());
+				params.put(com.nemaz.school.tutors.GroupClassDirectory.NOW_PARAM, java.sql.Timestamp.from(this.clock.instant()));
 			}
 		}
 		else if (serviceFilter || homeArea) {

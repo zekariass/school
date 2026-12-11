@@ -37,6 +37,12 @@ class GroupClassroomPolicy implements ClassroomOwnerPolicy {
 		return GroupLifecycle.OWNER_TYPE;
 	}
 
+	/** Several families share a room: learners and observers see and hear only the tutor (the group presets). */
+	@Override
+	public boolean hostCentred() {
+		return true;
+	}
+
 	@Override
 	public boolean mayJoin(UUID ownerId, UUID userId, SeatRole role, Instant now) {
 		if (ownerId == null || userId == null || role == null) {

@@ -122,19 +122,33 @@ class GroupPlatformTest extends GroupTestSupport {
 		// not named by any class: nobody but the tutor
 		assertThat(policy.canRead(asFamily, info)).isFalse();
 		UUID classId = publishedClass(tutor, "Drawing", 1, 4, 40_000);
-		this.jdbc.update("update tutoring_group_classes set image_media_id = ? where id = ?", media, classId);
+		this.jdbc.update("update tutoring_group_classes set image_media_id = ?, approved_image_media_id = ? where id = ?", media, media, classId);
 		// a published class without a weekly time that takes enrolments is not offered
 		assertThat(policy.canRead(asFamily, info)).isFalse();
-		publishedSection(tutor, classId, 6, 9, 2, null);
+		UUID section = publishedSection(tutor, classId, 6, 9, 2, null);
 		assertThat(policy.canRead(asFamily, info)).isTrue();
 		assertThat(policy.canRead(asChild, info)).isFalse();
 		// the image a class names cannot be deleted by the tutor
 		assertThat(policy.canManage(asTutor, info)).isFalse();
-		// back in review: families no longer read it
-		this.jdbc.update("update tutoring_group_classes set status = 'PENDING_REVIEW' where id = ?", classId);
+		// an enrolled family; then the tutor puts a new image up for review: the families read only the last approved one
+		Persona enrolled = adult("group-image-enrolled");
+		enrolled(enrolled, learner(enrolled, "Painter"), section);
+		CurrentUser asEnrolled = new CurrentUser(enrolled.userId(), Ids.newId(), Locale.ENGLISH, List.of());
+		UUID pending = Ids.newId();
+		this.jdbc.update("""
+				insert into media (id, owner_id, purpose, context_type, context_id, bucket, object_key, mime_type, media_kind, size_bytes, status, original_filename)
+				values (?, ?, 'GROUP_CLASS', 'USER', ?, 'school-media-test', ?, 'image/jpeg', 'IMAGE', 1000, 'READY', 'new.jpg')""", pending, tutor.id(), tutor.id(),
+				"users/" + tutor.id() + "/group-class/" + pending + "/original");
+		MediaInfo pendingInfo = new MediaInfo(pending, tutor.id(), MediaPurpose.GROUP_CLASS, MediaContext.user(tutor.id()), null, MediaStatus.READY,
+				MediaKind.IMAGE, "image/jpeg");
+		this.jdbc.update("update tutoring_group_classes set image_media_id = ?, status = 'PENDING_REVIEW' where id = ?", pending, classId);
+		assertThat(policy.canRead(asEnrolled, info)).isTrue();
+		assertThat(policy.canRead(asEnrolled, pendingInfo)).isFalse();
+		assertThat(policy.canRead(asTutor, pendingInfo)).isTrue();
+		// back in review: families who are not enrolled no longer read it
 		assertThat(policy.canRead(asFamily, info)).isFalse();
-		this.jdbc.update("update tutoring_group_classes set image_media_id = null where id = ?", classId);
-		this.jdbc.update("delete from media where id = ?", media);
+		this.jdbc.update("update tutoring_group_classes set image_media_id = null, approved_image_media_id = null where id = ?", classId);
+		this.jdbc.update("delete from media where id in (?, ?)", media, pending);
 	}
 
 	@Test

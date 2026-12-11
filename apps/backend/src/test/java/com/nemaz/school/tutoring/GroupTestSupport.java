@@ -43,7 +43,8 @@ abstract class GroupTestSupport extends BookingTestSupport {
 	static final String PLATFORM_GROUPS = "/api/v1/platform/tutoring";
 
 	static final List<String> GROUP_KEYS = List.of("tutoring.group_classes_enabled", "classroom.cost.fx.ETB", "tutoring.group_max_learners",
-			"tutoring.group_max_sessions");
+			"tutoring.group_max_sessions", "classroom.presets.group_learner_video", "classroom.presets.learner_video", "classroom.presets.host_video",
+			"classroom.presets.group_observer");
 
 	@Autowired
 	protected GroupJobs groupJobs;
@@ -104,14 +105,19 @@ abstract class GroupTestSupport extends BookingTestSupport {
 		return this.jdbc.queryForObject("select id from tutor_subjects where tutor_id = ? limit 1", UUID.class, tutor.id());
 	}
 
-	/** A PUBLISHED class of the tutor (written with SQL: the review has its own test), video, 60 minutes, for everybody. */
+	/** A PUBLISHED class of the tutor (written with SQL: the review has its own test), video, 60 minutes, for children (D64). */
 	protected UUID publishedClass(Tutor tutor, String title, int min, int max, long pricePerSession) {
+		return publishedClass(tutor, title, min, max, pricePerSession, "{PRIMARY,LOWER_SECONDARY,UPPER_SECONDARY}");
+	}
+
+	/** The same with the given age groups (a text-array literal: {ADULT} or children's groups). */
+	protected UUID publishedClass(Tutor tutor, String title, int min, int max, long pricePerSession, String ageGroups) {
 		UUID id = Ids.newId();
 		this.jdbc.update("""
-				insert into tutoring_group_classes (id, tutor_id, title, description, tutor_subject_id, media_format, price_per_session_minor, currency_code,
-				                                    country_code, session_minutes, min_learners, max_learners, status, submitted_at, published_at)
-				values (?, ?, ?, 'Weekly practice in a small group', ?, 'VIDEO', ?, 'ETB', ?, 60, ?, ?, 'PUBLISHED', now(), now())""", id, tutor.id(), title,
-				subjectOf(tutor), pricePerSession, COUNTRY, min, max);
+				insert into tutoring_group_classes (id, tutor_id, title, description, tutor_subject_id, age_groups, media_format, price_per_session_minor,
+				                                    currency_code, country_code, session_minutes, min_learners, max_learners, status, submitted_at, published_at)
+				values (?, ?, ?, 'Weekly practice in a small group', ?, cast(? as text[]), 'VIDEO', ?, 'ETB', ?, 60, ?, ?, 'PUBLISHED', now(), now())""", id,
+				tutor.id(), title, subjectOf(tutor), ageGroups, pricePerSession, COUNTRY, min, max);
 		return id;
 	}
 

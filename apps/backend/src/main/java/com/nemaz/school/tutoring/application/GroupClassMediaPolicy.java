@@ -25,10 +25,12 @@ import org.springframework.stereotype.Component;
  * <ul>
  * <li><b>Upload</b>: a tutor (a profile) into their own context, while group classes are on in the tutor's country.</li>
  * <li><b>Read</b>: the tutor; holders of {@code platform.tutors.review} while the image belongs to one of the tutor's classes (the review
- * queue shows it); a verified adult of the tutor's country only while it is the image of a class offered now
+ * queue shows it); a verified adult of the tutor's country only while it is the <b>approved</b> image of a class offered now
  * ({@link GroupDirectoryService#OFFERED}) by a tutor the directory shows; the booking adult of an enrolment in one of the class's weekly
- * times. Nobody else, a school role included. Evaluated on every signed-URL request; nothing cached.</li>
- * <li>The tutor cannot delete an image a class names.</li>
+ * times, the <b>last approved</b> image only (a new image waiting for the review is the tutor's and the reviewers'). Nobody else, a school
+ * role included. Evaluated on every signed-URL request; nothing cached. The image must show nobody but the tutor (no identifiable child):
+ * the reviewers refuse the listing otherwise.</li>
+ * <li>The tutor cannot delete an image a class names (current or approved).</li>
  * </ul>
  */
 @Component
@@ -84,7 +86,8 @@ class GroupClassMediaPolicy implements MediaPurposePolicy {
 		if (tutorId.equals(user.userId())) {
 			return true;
 		}
-		boolean named = this.jdbc.sql("select exists (select 1 from tutoring_group_classes where tutor_id = :t and image_media_id = :m)")
+		boolean named = this.jdbc.sql("""
+				select exists (select 1 from tutoring_group_classes where tutor_id = :t and (image_media_id = :m or approved_image_media_id = :m))""")
 			.param("t", tutorId)
 			.param("m", media.id())
 			.query(Boolean.class)
@@ -98,7 +101,7 @@ class GroupClassMediaPolicy implements MediaPurposePolicy {
 		boolean enrolled = this.jdbc.sql("""
 				select exists (select 1 from tutoring_group_enrolments e join tutoring_group_sections s on s.id = e.section_id
 				                join tutoring_group_classes c on c.id = s.class_id
-				                where c.image_media_id = :m and e.booked_by = :u and e.status in ('HELD', 'CONFIRMED', 'COMPLETED', 'CANCELLED'))""")
+				                where c.approved_image_media_id = :m and e.booked_by = :u and e.status in ('HELD', 'CONFIRMED', 'COMPLETED', 'CANCELLED'))""")
 			.param("m", media.id())
 			.param("u", user.userId())
 			.query(Boolean.class)
@@ -113,7 +116,7 @@ class GroupClassMediaPolicy implements MediaPurposePolicy {
 		if (!this.settings.enabled(country) || !this.settings.groupClassesEnabled(country)) {
 			return false;
 		}
-		boolean offered = this.jdbc.sql("select exists (select 1 from tutoring_group_classes c where c.image_media_id = :m and c.tutor_id = :t "
+		boolean offered = this.jdbc.sql("select exists (select 1 from tutoring_group_classes c where c.approved_image_media_id = :m and c.tutor_id = :t "
 				+ "and c.country_code = :country and " + GroupDirectoryService.OFFERED + ")")
 			.param("m", media.id())
 			.param("t", tutorId)
@@ -129,7 +132,7 @@ class GroupClassMediaPolicy implements MediaPurposePolicy {
 		if (!media.ownerId().equals(user.userId())) {
 			return false;
 		}
-		return !this.jdbc.sql("select exists (select 1 from tutoring_group_classes where image_media_id = :m)")
+		return !this.jdbc.sql("select exists (select 1 from tutoring_group_classes where image_media_id = :m or approved_image_media_id = :m)")
 			.param("m", media.id())
 			.query(Boolean.class)
 			.single();

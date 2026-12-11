@@ -287,15 +287,17 @@ public class GroupDirectoryService implements GroupClassDirectory {
 			.param("id", classId)
 			.param("country", country)
 			.param("now", Timestamp.from(now))
-			.query((rs, i) -> new Head(Rows.uuid(rs, "tutor_id"), rs.getString("title"), rs.getString("description"), Rows.uuid(rs, "image_media_id"),
+			.query((rs, i) -> new Head(Rows.uuid(rs, "tutor_id"), rs.getString("title"), rs.getString("description"), Rows.uuid(rs, "approved_image_media_id"),
 					Rows.uuid(rs, "tutor_subject_id"), ages(rs.getArray("age_groups")), rs.getString("media_format"), rs.getInt("session_minutes"),
 					rs.getInt("min_learners"), rs.getInt("max_learners"), rs.getLong("price_per_session_minor"), rs.getString("currency_code").trim()))
 			.optional()
 			.filter((h) -> this.listings.isContactable(h.tutorId()))
 			.orElseThrow(() -> ApiException.notFound("tutoring.group_class_not_found"));
+		List<PublicSection> times = weeklyTimes(List.of(classId), now).getOrDefault(classId, List.of());
+		// the price families pay is the weekly time's (copied when it was published), not the class's current one
+		long price = times.isEmpty() ? head.price() : times.get(0).pricePerSessionMinor();
 		return new ClassDetail(classId, head.title(), head.description(), head.image(), subjectName(head.subject()), head.ages(), MediaFormat.valueOf(head.media()),
-				head.minutes(), head.min(), head.max(), head.price(), head.currency(), tutors(List.of(head.tutorId())).get(head.tutorId()),
-				weeklyTimes(List.of(classId), now).getOrDefault(classId, List.of()));
+				head.minutes(), head.min(), head.max(), price, head.currency(), tutors(List.of(head.tutorId())).get(head.tutorId()), times);
 	}
 
 	// --- building cards --------------------------------------------------------------------------------
@@ -320,7 +322,7 @@ public class GroupDirectoryService implements GroupClassDirectory {
 		}
 		Map<UUID, CardRow> rows = new HashMap<>();
 		this.jdbc.sql("""
-				select c.id, c.tutor_id, c.title, c.image_media_id, ts.subject_name, c.age_groups, c.media_format, c.price_per_session_minor, c.currency_code,
+				select c.id, c.tutor_id, c.title, c.approved_image_media_id as image_media_id, ts.subject_name, c.age_groups, c.media_format, c.price_per_session_minor, c.currency_code,
 				       c.session_minutes, c.max_learners
 				  from tutoring_group_classes c left join tutor_subjects ts on ts.id = c.tutor_subject_id where c.id in (:ids)""")
 			.param("ids", ids)
@@ -335,8 +337,10 @@ public class GroupDirectoryService implements GroupClassDirectory {
 		for (UUID id : ids) {
 			CardRow r = rows.get(id);
 			if (r != null) {
-				cards.add(new ClassCard(r.id(), r.title(), r.image(), r.subject(), r.ages(), MediaFormat.valueOf(r.media()), r.price(), r.currency(), r.minutes(),
-						r.max(), tutors.get(r.tutorId()), times.getOrDefault(id, List.of()), relevance.getOrDefault(id, 0)));
+				List<PublicSection> own = times.getOrDefault(id, List.of());
+				long price = own.isEmpty() ? r.price() : own.get(0).pricePerSessionMinor();   // the soonest weekly time's (copied) price
+				cards.add(new ClassCard(r.id(), r.title(), r.image(), r.subject(), r.ages(), MediaFormat.valueOf(r.media()), price, r.currency(), r.minutes(),
+						r.max(), tutors.get(r.tutorId()), own, relevance.getOrDefault(id, 0)));
 			}
 		}
 		return cards;
@@ -387,15 +391,13 @@ public class GroupDirectoryService implements GroupClassDirectory {
 	// --- the directory's questions (tutors.GroupClassDirectory) ----------------------------------------
 
 	@Override
-	public Set<UUID> offeringTutors(String countryCode, Instant now) {
+	public java.util.Optional<String> offeringPredicate(String countryCode) {
 		if (!this.lessonSettings.enabled(countryCode) || !this.lessonSettings.groupClassesEnabled(countryCode)) {
-			return Set.of();
+			return java.util.Optional.empty();
 		}
-		return Set.copyOf(this.jdbc.sql("select distinct c.tutor_id from tutoring_group_classes c where c.country_code = :country and " + OFFERED)
-			.param("country", countryCode)
-			.param("now", Timestamp.from(now))
-			.query(UUID.class)
-			.list());
+		// the one definition (OFFERED) as a subquery of the directory's search: parameters renamed so they never meet the search's own
+		return java.util.Optional.of("exists (select 1 from tutoring_group_classes c where c.tutor_id = p.user_id and c.country_code = :" + COUNTRY_PARAM
+				+ " and " + OFFERED.replace(":now", ":" + NOW_PARAM) + ")");
 	}
 
 	@Override

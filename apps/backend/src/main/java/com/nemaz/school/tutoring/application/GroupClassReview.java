@@ -40,7 +40,8 @@ class GroupClassReview implements ReviewedListingContent {
 	@Override
 	public void approved(UUID tutorId, Instant at) {
 		this.jdbc.sql("""
-				update tutoring_group_classes set status = 'PUBLISHED', published_at = coalesce(published_at, :at), updated_at = :at, version = version + 1
+				update tutoring_group_classes set status = 'PUBLISHED', published_at = coalesce(published_at, :at), approved_image_media_id = image_media_id,
+				       updated_at = :at, version = version + 1
 				 where tutor_id = :t and status = 'PENDING_REVIEW'""")
 			.param("t", tutorId)
 			.param("at", BookingStore.ts(at))

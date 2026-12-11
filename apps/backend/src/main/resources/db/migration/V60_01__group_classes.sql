@@ -29,8 +29,10 @@ create table tutoring_group_classes (
   title                    text check (title is null or char_length(title) between 3 and 80),               -- public text: listing review
   description              text check (description is null or char_length(description) between 1 and 2000), -- public text: listing review
   tutor_subject_id         uuid references tutor_subjects (id) on delete set null,
-  age_groups               text[] check (age_groups is null
-                             or (cardinality(age_groups) between 1 and 4 and age_groups <@ array['PRIMARY', 'LOWER_SECONDARY', 'UPPER_SECONDARY', 'ADULT']::text[])),
+  -- D64: a class is EITHER for adults (exactly ADULT) OR for children (children's groups only); never mixed, never "everybody"
+  age_groups               text[] not null check (cardinality(age_groups) between 1 and 3
+                             and age_groups <@ array['PRIMARY', 'LOWER_SECONDARY', 'UPPER_SECONDARY', 'ADULT']::text[]
+                             and (age_groups = array['ADULT']::text[] or not ('ADULT' = any(age_groups)))),
   delivery_mode            text not null default 'ONLINE' check (delivery_mode = 'ONLINE'),  -- HOME: a later milestone (no money, a venue note)
   media_format             text not null check (media_format in ('VIDEO', 'AUDIO')),
   price_per_session_minor  bigint not null check (price_per_session_minor > 0 and price_per_session_minor <= 1000000000000),
@@ -40,6 +42,7 @@ create table tutoring_group_classes (
   min_learners             smallint not null check (min_learners >= 1),
   max_learners             smallint not null check (max_learners <= 100),
   image_media_id           uuid references media (id) on delete set null,          -- purpose GROUP_CLASS, reviewed like the listing photo
+  approved_image_media_id  uuid references media (id) on delete set null,          -- the image the last listing approval saw (what enrolled families read)
   status                   text not null default 'DRAFT' check (status in ('DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'ARCHIVED')),
   submitted_at             timestamptz,
   published_at             timestamptz,
@@ -78,6 +81,9 @@ create table tutoring_group_sections (
   session_minutes          smallint check (session_minutes between 5 and 480),
   min_learners             smallint check (min_learners >= 1),
   max_learners             smallint,
+  age_groups               text[] check (age_groups is null or (cardinality(age_groups) between 1 and 3
+                             and age_groups <@ array['PRIMARY', 'LOWER_SECONDARY', 'UPPER_SECONDARY', 'ADULT']::text[]
+                             and (age_groups = array['ADULT']::text[] or not ('ADULT' = any(age_groups))))),
   status                   text not null default 'DRAFT'
                              check (status in ('DRAFT', 'OPEN', 'MIN_REACHED', 'FULL', 'RUNNING', 'COMPLETED', 'CANCELLED')),
   published_at             timestamptz,
@@ -92,7 +98,7 @@ create table tutoring_group_sections (
   version                  int not null default 0,
   check (status = 'DRAFT' or (published_at is not null and price_per_session_minor is not null and currency_code is not null
                               and country_code is not null and media_format is not null and session_minutes is not null
-                              and min_learners is not null and max_learners is not null)),
+                              and min_learners is not null and max_learners is not null and age_groups is not null)),
   check (min_learners is null or max_learners is null or min_learners <= max_learners),
   check ((status = 'CANCELLED') = (cancelled_at is not null and cancel_reason is not null)),
   check (status <> 'COMPLETED' or completed_at is not null)
@@ -208,7 +214,7 @@ create table tutoring_learner_blocks (
   id           uuid primary key default uuidv7(),
   learner_id   uuid not null references tutoring_learners (id) on delete cascade,
   period       tstzrange not null,
-  source_type  text not null check (source_type in ('BOOKING', 'GROUP_ENROLMENT')),
+  source_type  text not null check (source_type in ('BOOKING', 'GROUP_ENROLMENT', 'HOME_LESSON')),
   source_id    uuid not null,
   session_id   uuid references tutoring_group_sessions (id),     -- GROUP_ENROLMENT: the session of the enrolment
   active       boolean not null default true,
@@ -248,11 +254,74 @@ insert into tutoring_learner_blocks (learner_id, period, source_type, source_id,
 select learner_id, tstzrange(starts_at, ends_at, '[)'), 'BOOKING', id, status in ('HELD', 'CONFIRMED', 'IN_PROGRESS')
   from tutoring_bookings where learner_id is not null;
 
+-- The lessons agreed in a home request (M48) are the learner's commitments too: an AGREED time writes its learner block (a clash is the
+-- constraint's refusal: HomeRequestService answers tutoring.learner_busy), the request's status keeps it live only while ACCEPTED, and
+-- whatever removes the time removes the block (the release function of M48, extended).
+create function tutoring_home_request_times_learner_block() returns trigger language plpgsql as $$
+begin
+  insert into tutoring_learner_blocks (learner_id, period, source_type, source_id, active)
+  select r.learner_id, tstzrange(new.starts_at, new.starts_at + make_interval(mins => new.duration_minutes), '[)'), 'HOME_LESSON', new.id, true
+    from tutoring_home_requests r where r.id = new.request_id;
+  return new;
+end;
+$$;
+create trigger tr_tutoring_home_request_times_learner_block after insert on tutoring_home_request_times
+  for each row when (new.kind = 'AGREED') execute function tutoring_home_request_times_learner_block();
+
+create or replace function tutoring_home_request_times_release() returns trigger language plpgsql as $$
+begin
+  if old.kind = 'AGREED' then
+    delete from tutor_time_blocks where source_type = 'HOME_LESSON' and source_id = old.id;
+    delete from tutoring_learner_blocks where source_type = 'HOME_LESSON' and source_id = old.id;
+  end if;
+  return old;
+end $$;
+
+create function tutoring_home_requests_learner_blocks() returns trigger language plpgsql as $$
+begin
+  update tutoring_learner_blocks b set active = (new.status = 'ACCEPTED')
+    from tutoring_home_request_times t
+   where t.request_id = new.id and t.kind = 'AGREED' and b.source_type = 'HOME_LESSON' and b.source_id = t.id
+     and b.active <> (new.status = 'ACCEPTED');
+  return new;
+end;
+$$;
+create trigger tr_tutoring_home_requests_learner_blocks after update of status on tutoring_home_requests
+  for each row when (new.status is distinct from old.status) execute function tutoring_home_requests_learner_blocks();
+
+-- back-fill the agreed lessons of accepted requests; one that overlaps something already written is kept inactive (the data predates the rule)
+do $$
+declare
+  t record;
+begin
+  for t in select h.id, r.learner_id, h.starts_at, h.duration_minutes, r.status
+             from tutoring_home_request_times h join tutoring_home_requests r on r.id = h.request_id
+            where h.kind = 'AGREED' order by h.starts_at, h.id loop
+    begin
+      insert into tutoring_learner_blocks (learner_id, period, source_type, source_id, active)
+      values (t.learner_id, tstzrange(t.starts_at, t.starts_at + make_interval(mins => t.duration_minutes), '[)'), 'HOME_LESSON', t.id,
+              t.status = 'ACCEPTED');
+    exception when exclusion_violation then
+      insert into tutoring_learner_blocks (learner_id, period, source_type, source_id, active)
+      values (t.learner_id, tstzrange(t.starts_at, t.starts_at + make_interval(mins => t.duration_minutes), '[)'), 'HOME_LESSON', t.id, false);
+    end;
+  end loop;
+end $$;
+
 -- --- 6. money: the ledger, refunds and the typed payment column, for enrolments -------------------------------------------------
 
 alter table tutor_wallet_entries add column group_enrolment_id uuid references tutoring_group_enrolments (id);
 alter table tutor_wallet_entries add column group_session_id uuid references tutoring_group_sessions (id);
-alter table tutor_wallet_entries drop constraint tutor_wallet_entries_check1;
+-- the source CHECK of M46 (a booking unless a payout) is replaced: dropped by its definition, not by a generated name
+do $$
+declare
+  c record;
+begin
+  for c in select conname from pg_constraint
+           where conrelid = 'tutor_wallet_entries'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%booking_id IS NOT NULL%' loop
+    execute format('alter table tutor_wallet_entries drop constraint %I', c.conname);
+  end loop;
+end $$;
 alter table tutor_wallet_entries add constraint ck_tutor_wallet_entries_source check (
   entry_type in ('PAYOUT', 'PAYOUT_RETURNED')
   or (booking_id is not null and group_enrolment_id is null and group_session_id is null)

@@ -233,6 +233,22 @@ Rules every change must keep:
     what has not happened quietly (then `GroupEnrolmentsErased` tells the other side), nulls the person's links, erases a tutor's class words and image
     and deletes draft times; accounting rows stay (`LEGAL_RECORD`). The canary is `GroupSessionsTest#aLearnersFirstNameAndAClassTitleStayInTheirOwnRows`.
 14. A new endpoint needs its case in `AuthorizationMatrixTest.groupCases()`.
+15. **Since the review (D64):**
+    - **A class is for adults OR for children**: `age_groups` is required and either exactly `ADULT` or children's groups only (400
+      `tutoring.group_age_groups_invalid`; a CHECK on the class and the section). The age groups are **copied onto the section when it is published**
+      and every rule reads the section's (hold, payment settlement, join, the minors rule, `tutorMayHost`), so a later edit of the class never
+      changes who may take part in a time families paid for.
+    - **Group rooms are host-centred** (`GroupClassroomPolicy.hostCentred()`): learners and observers get the group presets (they see and hear
+      only the tutor, no participant list, no other names, no chat, polls, files or plugins); a blank group preset is 503. Seat names stay first
+      names only.
+    - **A payment for a HELD enrolment whose hold ran out** (the job not run yet) takes the late-payment path with its full re-checks.
+    - **Images:** families see only the image the last listing approval saw (`approved_image_media_id`), the enrolled ones included; the
+      reviewers refuse an image showing anybody but the tutor.
+    - **Home lessons (M48) are learner blocks too:** an AGREED home time writes its `tutoring_learner_blocks` row by trigger (live while the request
+      is ACCEPTED, deleted with the time); a clash is 409 `tutoring.learner_busy` in `HomeRequestService`.
+    - **A tutor who loses standing or the checks for minors** (`TutorListingChanged` VERIFICATION_CHANGED, `GroupTutorEvents`) loses their live
+      times (all of them, or those for children), refunded for the sessions not held, the families told once (`TUTOR_CHECKS_CHANGED` /
+      `TUTOR_SUSPENDED`). Sections are locked in id order when several are cancelled at once.
 
 ## Not here
 

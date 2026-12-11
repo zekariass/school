@@ -45,6 +45,17 @@ class GroupClassesTest extends GroupTestSupport {
 		assertThat(code(call(HttpMethod.POST, classes, tutor.persona(), map("title", "Algebra circle", "description", "Algebra", "subjectId", UUID.randomUUID(),
 				"mediaFormat", "VIDEO", "pricePerSessionMinor", 40_000, "sessionMinutes", 60, "minLearners", 2, "maxLearners", 4), 400)))
 			.isEqualTo("tutoring.group_class_invalid");
+		// D64: who a class is for is required and never mixed (adults only, or children's groups only)
+		for (Object ages : new Object[] { List.of("ADULT", "PRIMARY"), List.of() }) {
+			assertThat(code(call(HttpMethod.POST, classes, tutor.persona(), map("title", "Algebra circle", "description", "Algebra", "subjectId",
+					subjectOf(tutor), "ageGroups", ages, "mediaFormat", "VIDEO", "pricePerSessionMinor", 40_000, "sessionMinutes", 60, "minLearners", 1,
+					"maxLearners", 4), 400))).isEqualTo("tutoring.group_age_groups_invalid");
+		}
+		assertThat(code(call(HttpMethod.POST, classes, tutor.persona(), map("title", "Algebra circle", "description", "Algebra", "subjectId", subjectOf(tutor),
+				"mediaFormat", "VIDEO", "pricePerSessionMinor", 40_000, "sessionMinutes", 60, "minLearners", 1, "maxLearners", 4), 400)))
+			.isEqualTo("tutoring.group_age_groups_invalid");
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> publishedClass(tutor, "Mixed", 1, 4, 40_000, "{ADULT,PRIMARY}"))
+			.hasMessageContaining("check");
 		JsonNode created = call(HttpMethod.POST, classes, tutor.persona(), map("title", "Algebra circle", "description", "We practise algebra together",
 				"subjectId", subjectOf(tutor), "ageGroups", List.of("LOWER_SECONDARY"), "mediaFormat", "VIDEO", "pricePerSessionMinor", 40_000, "sessionMinutes",
 				60, "minLearners", 1, "maxLearners", 4), 201);
@@ -249,6 +260,69 @@ class GroupClassesTest extends GroupTestSupport {
 		assertThat(code(enrol(other, otherLearner, section, 409))).isEqualTo("tutoring.learner_busy");
 		// one place per learner and time
 		assertThat(code(enrol(family, learner, section, 409))).isEqualTo("tutoring.already_enrolled");
+	}
+
+	@Test
+	void aWeeklyTimeKeepsTheAgeGroupsItWasPublishedWithAndAnAdultNeverJoinsAChildrensTime() throws Exception {
+		Tutor tutor = tutor("group-ages-tutor");
+		UUID classId = publishedClass(tutor, "Reading", 1, 4, 40_000);
+		UUID section = publishedSection(tutor, classId, 5, 9, 2, null);
+		assertThat(this.jdbc.queryForObject("select array_to_string(age_groups, ',') from tutoring_group_sections where id = ?", String.class, section))
+			.isEqualTo("PRIMARY,LOWER_SECONDARY,UPPER_SECONDARY");
+		// the class becomes adults-only: the time families may already have paid for is still for children
+		call(HttpMethod.PATCH, TEACHING + "/group-classes/" + classId, tutor.persona(), map("ageGroups", List.of("ADULT")), 200);
+		Persona family = adult("group-ages-family");
+		enrolled(family, learner(family, "Child"), section);
+		assertThat(code(enrol(family, selfLearner(family), section, 422))).isEqualTo("tutoring.learner_not_eligible");
+	}
+
+	@Test
+	void aPaymentForAHoldThatRanOutBeforeTheJobIsCheckedLikeALatePayment() throws Exception {
+		Tutor tutor = tutor("group-expired-tutor");
+		UUID classId = publishedClass(tutor, "Grammar", 1, 1, 40_000);
+		UUID section = publishedSection(tutor, classId, 5, 15, 2, null);
+		Persona slow = adult("group-expired-slow");
+		UUID enrolment = id(enrol(slow, learner(slow, "Slow"), section, 201));
+		UUID payment = id(call(HttpMethod.POST, "/api/v1/payments", slow, map("payableType", "GROUP_ENROLMENT", "payableId", enrolment), 201));
+		this.clock.advance(Duration.ofMinutes(16));
+		// no job ran: the hold is still HELD in the table, but over; the place is free, so the late payment confirms it after the checks
+		this.groupPayments.settle(payment, enrolment, 80_000, "ETB");
+		assertThat(enrolmentStatus(enrolment)).isEqualTo("CONFIRMED");
+		assertThat(sectionStatus(section)).isEqualTo("FULL");
+		// another expired hold whose place is gone meanwhile is refunded, never over capacity
+		UUID second = this.jdbc.queryForObject("select id from tutoring_group_sections where id = ?", UUID.class, section);
+		Persona other = adult("group-expired-other");
+		assertThat(code(enrol(other, learner(other, "Other"), second, 409))).isEqualTo("tutoring.section_full");
+	}
+
+	@Test
+	void anAgreedHomeLessonIsTheLearnersTimeTooAndFollowsItsRequest() throws Exception {
+		Tutor tutor = tutor("group-home-tutor");
+		UUID classId = publishedClass(tutor, "Spelling", 1, 4, 40_000);
+		UUID section = publishedSection(tutor, classId, 6, 10, 2, null);
+		Persona family = adult("group-home-family");
+		UUID learner = learner(family, "Homebody");
+		enrolled(family, learner, section);
+		Instant first = this.jdbc.queryForObject("select starts_at from tutoring_group_sessions where section_id = ? and seq = 1", java.sql.Timestamp.class, section)
+			.toInstant();
+		UUID area = this.jdbc.queryForObject("select id from administrative_areas where country_code = ? limit 1", UUID.class, COUNTRY);
+		UUID request = com.nemaz.school.common.id.Ids.newId();
+		this.jdbc.update("""
+				insert into tutoring_home_requests (id, learner_id, requested_by, tutor_id, area_id, time_zone, status, expires_at)
+				values (?, ?, ?, ?, ?, 'UTC', 'REQUESTED', now() + interval '1 day')""", request, learner, family.userId(), tutor.id(), area);
+		// an agreed home lesson at a group session's time is refused by the learner blocks' constraint
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> this.jdbc.update("""
+				insert into tutoring_home_request_times (request_id, kind, position, starts_at, duration_minutes) values (?, 'AGREED', 1, ?, 60)""", request,
+				java.sql.Timestamp.from(first.plus(Duration.ofMinutes(30))))).hasMessageContaining("ex_tutoring_learner_blocks_overlap");
+		// another time writes the learner's block; the request's end makes it stop counting
+		this.jdbc.update("insert into tutoring_home_request_times (request_id, kind, position, starts_at, duration_minutes) values (?, 'AGREED', 1, ?, 60)", request,
+				java.sql.Timestamp.from(first.plus(Duration.ofHours(3))));
+		assertThat(count("select count(*) from tutoring_learner_blocks where source_type = 'HOME_LESSON' and learner_id = ? and active", learner)).isEqualTo(1);
+		this.jdbc.update("""
+				update tutoring_home_requests set status = 'DECLINED', expires_at = null, closed_at = now(), closed_by = 'TUTOR' where id = ?""", request);
+		assertThat(count("select count(*) from tutoring_learner_blocks where source_type = 'HOME_LESSON' and learner_id = ? and active", learner)).isZero();
+		this.jdbc.update("delete from tutoring_home_requests where id = ?", request);
+		assertThat(count("select count(*) from tutoring_learner_blocks where source_type = 'HOME_LESSON' and learner_id = ?", learner)).isZero();
 	}
 
 }

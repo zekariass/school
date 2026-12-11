@@ -150,12 +150,27 @@ public class GroupClassService {
 		return d;
 	}
 
-	/** The age groups as a text-array literal (closed enum names only), or null for "everybody". */
+	/** The age groups as a text-array literal (closed enum names only), or null when none were given. */
 	private static String ageArray(List<AgeGroup> groups) {
 		if (groups == null || groups.isEmpty()) {
 			return null;
 		}
 		return "{" + String.join(",", new LinkedHashSet<>(groups).stream().map(Enum::name).toList()) + "}";
+	}
+
+	/**
+	 * D64: a class is either for adults (exactly ADULT) or for children (children's groups only): required, never mixed (400
+	 * {@code tutoring.group_age_groups_invalid}). The database's CHECK is the same rule.
+	 */
+	static List<AgeGroup> checkAges(List<AgeGroup> groups) {
+		if (groups == null || groups.isEmpty() || groups.contains(null)) {
+			throw ApiException.badRequest("tutoring.group_age_groups_invalid");
+		}
+		List<AgeGroup> distinct = List.copyOf(new LinkedHashSet<>(groups));
+		if (distinct.contains(AgeGroup.ADULT) && distinct.size() > 1) {
+			throw ApiException.badRequest("tutoring.group_age_groups_invalid");
+		}
+		return distinct;
 	}
 
 	/** The numbers of a class: the subject, the length, the seats and the price floor. */
@@ -214,7 +229,7 @@ public class GroupClassService {
 			.param("title", title)
 			.param("d", description)
 			.param("s", r.subjectId())
-			.param("ages", ageArray(r.ageGroups()))
+			.param("ages", ageArray(checkAges(r.ageGroups())))
 			.param("m", r.mediaFormat().name())
 			.param("p", r.pricePerSessionMinor())
 			.param("c", tutor.currencyCode())
@@ -281,7 +296,7 @@ public class GroupClassService {
 			.param("img", image)
 			.param("s", subject)
 			.param("agesGiven", r.ageGroups() != null)
-			.param("ages", ageArray(r.ageGroups()))
+			.param("ages", (r.ageGroups() == null) ? null : ageArray(checkAges(r.ageGroups())))
 			.param("m", mediaFormat)
 			.param("min", minutes)
 			.param("lo", min)
@@ -523,8 +538,9 @@ public class GroupClassService {
 		}
 		this.store.move(s, SectionStatus.OPEN, now, """
 				published_at = :at, price_per_session_minor = :p, currency_code = :c, country_code = :country, media_format = :m, session_minutes = :min,
-				min_learners = :lo, max_learners = :hi""", "at", now, "p", c.priceMinor(), "c", c.currencyCode(), "country", c.countryCode(), "m",
-				c.mediaFormat(), "min", c.sessionMinutes(), "lo", c.minLearners(), "hi", c.maxLearners());
+				min_learners = :lo, max_learners = :hi, age_groups = cast(:ages as text[])""", "at", now, "p", c.priceMinor(), "c", c.currencyCode(),
+				"country", c.countryCode(), "m", c.mediaFormat(), "min", c.sessionMinutes(), "lo", c.minLearners(), "hi", c.maxLearners(), "ages",
+				ageArray(c.ageGroups()));
 		this.audit.record(AuditEntry.of("tutoring.group_section.publish", AuditOutcome.SUCCESS).target("tutoring_group_section", s.id())
 			.metadata("class", c.id().toString())
 			.metadata("sessionCount", s.sessionCount()));

@@ -52,15 +52,6 @@ class GroupStore {
 			String currencyCode, String countryCode, int sessionMinutes, int minLearners, int maxLearners, UUID imageMediaId, ClassStatus status,
 			Instant submittedAt, Instant publishedAt, Instant erasedAt, Instant createdAt) {
 
-		/** Whether a learner under 18 may join (no age groups: everybody). */
-		boolean openToChildren() {
-			return this.ageGroups == null || this.ageGroups.stream().anyMatch((a) -> a != AgeGroup.ADULT);
-		}
-
-		boolean openToAdults() {
-			return this.ageGroups == null || this.ageGroups.contains(AgeGroup.ADULT);
-		}
-
 		@Override
 		public String toString() {
 			return "GroupClass[id=" + this.id + ", status=" + this.status + ", title=redacted]";
@@ -70,8 +61,19 @@ class GroupStore {
 
 	record Section(UUID id, UUID classId, UUID tutorId, int dayOfWeek, LocalTime startTime, String timeZone, LocalDate firstSessionOn, int sessionCount,
 			Instant enrolmentDeadline, Instant deadlineMovedAt, Long priceMinor, String currencyCode, String countryCode, String mediaFormat,
-			Integer sessionMinutes, Integer minLearners, Integer maxLearners, SectionStatus status, Instant publishedAt, Instant completedAt,
-			Instant cancelledAt, UUID cancelledBy, String cancelledByRole, String cancelReason, Instant belowMinimumNoticedAt, Instant createdAt) {
+			Integer sessionMinutes, Integer minLearners, Integer maxLearners, List<AgeGroup> ageGroups, SectionStatus status, Instant publishedAt,
+			Instant completedAt, Instant cancelledAt, UUID cancelledBy, String cancelledByRole, String cancelReason, Instant belowMinimumNoticedAt,
+			Instant createdAt) {
+
+		/** D64: a published time is either for children (no ADULT group) or for adults (exactly ADULT), copied from its class when published. */
+		boolean openToChildren() {
+			return this.ageGroups != null && !this.ageGroups.contains(AgeGroup.ADULT);
+		}
+
+		boolean openToAdults() {
+			return this.ageGroups != null && this.ageGroups.contains(AgeGroup.ADULT);
+		}
+
 	}
 
 	record Session(UUID id, UUID sectionId, int seq, Instant startsAt, Instant endsAt, SessionStatus status, Instant settledAt) {
@@ -110,18 +112,20 @@ class GroupStore {
 	static final String SECTION_COLUMNS = """
 			s.id, s.class_id, s.tutor_id, s.day_of_week, s.start_time, s.time_zone, s.first_session_on, s.session_count, s.enrolment_deadline,
 			s.deadline_moved_at, s.price_per_session_minor, s.currency_code, s.country_code, s.media_format, s.session_minutes, s.min_learners,
-			s.max_learners, s.status, s.published_at, s.completed_at, s.cancelled_at, s.cancelled_by, s.cancelled_by_role, s.cancel_reason,
+			s.max_learners, s.age_groups, s.status, s.published_at, s.completed_at, s.cancelled_at, s.cancelled_by, s.cancelled_by_role, s.cancel_reason,
 			s.below_minimum_noticed_at, s.created_at""";
 
 	static Section sectionRow(ResultSet rs, int i) throws SQLException {
 		String currency = rs.getString("currency_code");
 		String country = rs.getString("country_code");
 		Long price = (Long) rs.getObject("price_per_session_minor", Long.class);
+		java.sql.Array groups = rs.getArray("age_groups");
+		List<AgeGroup> ages = (groups == null) ? null : Arrays.stream((String[]) groups.getArray()).map(AgeGroup::valueOf).toList();
 		return new Section(Rows.uuid(rs, "id"), Rows.uuid(rs, "class_id"), Rows.uuid(rs, "tutor_id"), rs.getInt("day_of_week"),
 				rs.getObject("start_time", LocalTime.class), rs.getString("time_zone"), rs.getObject("first_session_on", LocalDate.class),
 				rs.getInt("session_count"), Rows.instant(rs, "enrolment_deadline"), Rows.instant(rs, "deadline_moved_at"), price,
 				(currency == null) ? null : currency.trim(), (country == null) ? null : country.trim(), rs.getString("media_format"),
-				Rows.integer(rs, "session_minutes"), Rows.integer(rs, "min_learners"), Rows.integer(rs, "max_learners"),
+				Rows.integer(rs, "session_minutes"), Rows.integer(rs, "min_learners"), Rows.integer(rs, "max_learners"), ages,
 				SectionStatus.valueOf(rs.getString("status")), Rows.instant(rs, "published_at"), Rows.instant(rs, "completed_at"),
 				Rows.instant(rs, "cancelled_at"), Rows.uuid(rs, "cancelled_by"), rs.getString("cancelled_by_role"), rs.getString("cancel_reason"),
 				Rows.instant(rs, "below_minimum_noticed_at"), Rows.instant(rs, "created_at"));

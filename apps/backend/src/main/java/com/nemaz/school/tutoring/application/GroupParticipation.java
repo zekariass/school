@@ -8,7 +8,6 @@ import com.nemaz.school.tutoring.application.GroupModels.EnrolmentStatus;
 import com.nemaz.school.tutoring.application.GroupModels.SectionStatus;
 import com.nemaz.school.tutoring.application.GroupModels.SessionStatus;
 import com.nemaz.school.tutoring.application.GroupStore.Enrolment;
-import com.nemaz.school.tutoring.application.GroupStore.GroupClass;
 import com.nemaz.school.tutoring.application.GroupStore.Section;
 import com.nemaz.school.tutoring.application.GroupStore.Session;
 
@@ -51,13 +50,12 @@ class GroupParticipation {
 		if (s == null || !(s.status() == SectionStatus.MIN_REACHED || s.status() == SectionStatus.FULL || s.status() == SectionStatus.RUNNING)) {
 			return null;
 		}
-		GroupClass c = this.store.findClass(s.classId(), false).orElseThrow();
 		List<Enrolment> paying = this.store.enrolmentsOf(s.id(), EnrolmentStatus.CONFIRMED, EnrolmentStatus.CANCELLED)
 			.stream()
 			.filter((e) -> e.pays(session.seq()))
 			.toList();
 		if (userId.equals(s.tutorId())) {
-			return new Participation(s, session, true, this.basis.tutorMayHost(c, paying), List.of());
+			return new Participation(s, session, true, this.basis.tutorMayHost(s, paying), List.of());
 		}
 		List<Enrolment> mine = paying.stream().filter((e) -> userId.equals(e.bookedBy())).toList();
 		if (mine.isEmpty()) {
@@ -65,7 +63,7 @@ class GroupParticipation {
 		}
 		List<String> names = new ArrayList<>();
 		for (Enrolment e : mine) {
-			this.basis.learner(e).filter((l) -> this.basis.minorsRule(c, l)).ifPresent((l) -> names.add(l.firstName()));
+			this.basis.learner(e).filter((l) -> this.basis.minorsRule(s, l)).ifPresent((l) -> names.add(l.firstName()));
 		}
 		return new Participation(s, session, false, false, names);
 	}

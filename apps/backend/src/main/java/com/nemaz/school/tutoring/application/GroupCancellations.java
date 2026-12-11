@@ -76,12 +76,12 @@ public class GroupCancellations {
 		if (learnerIds.isEmpty()) {
 			return List.of();
 		}
-		return cancelAll(this.store.enrolments("where e.learner_id = any(:l) and e.status in ('HELD', 'CONFIRMED') order by e.id",
+		return cancelAll(this.store.enrolments("where e.learner_id = any(:l) and e.status in ('HELD', 'CONFIRMED') order by e.section_id, e.id",
 				Map.of("l", learnerIds.toArray(UUID[]::new))), reason, notify);
 	}
 
 	List<UUID> forBookingAdult(UUID userId, CancelReason reason, boolean notify) {
-		return cancelAll(this.store.enrolments("where e.booked_by = :u and e.status in ('HELD', 'CONFIRMED') order by e.id", Map.of("u", userId)), reason,
+		return cancelAll(this.store.enrolments("where e.booked_by = :u and e.status in ('HELD', 'CONFIRMED') order by e.section_id, e.id", Map.of("u", userId)), reason,
 				notify);
 	}
 

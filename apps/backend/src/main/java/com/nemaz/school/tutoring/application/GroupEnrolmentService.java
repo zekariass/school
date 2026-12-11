@@ -160,13 +160,14 @@ public class GroupEnrolmentService {
 		if (listed.status() == SectionStatus.DRAFT) {
 			throw ApiException.notFound("tutoring.group_section_not_found");
 		}
+		// the time's own age groups (copied from the class when it was published; D64: for children or for adults)
 		if (!this.settings.paymentsEnabled(c.countryCode())) {
 			throw ApiException.conflict("tutoring.payments_disabled");
 		}
 		if (owner.equals(c.tutorId())) {
 			throw ApiException.unprocessable("tutoring.learner_not_eligible");
 		}
-		if (learner.minor() ? !(c.openToChildren() && this.safeguarding.mayTeachMinors(c.tutorId())) : !c.openToAdults()) {
+		if (learner.minor() ? !(listed.openToChildren() && this.safeguarding.mayTeachMinors(c.tutorId())) : !listed.openToAdults()) {
 			throw ApiException.unprocessable("tutoring.learner_not_eligible");
 		}
 		Instant now = this.clock.instant();

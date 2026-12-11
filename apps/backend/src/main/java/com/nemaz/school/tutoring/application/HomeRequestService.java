@@ -751,16 +751,22 @@ public class HomeRequestService {
 			Instant end = t.startsAt().plus(Duration.ofMinutes(t.durationMinutes()));
 			lastEnd = (lastEnd == null || end.isAfter(lastEnd)) ? end : lastEnd;
 		}
-		List<UUID> lessons = insertTimes(row.id(), "AGREED", chosen);
 		// a hold of an online booking that ran out frees its time at the instant it ends (as a new hold does)
 		this.store.expireHolds(now, row.tutorId(), null, 100);
 		try {
+			// M47: an agreed time also writes the learner's block (a trigger): the learner blocks' constraint refuses a lesson or group
+			// session of the same learner at that time
+			List<UUID> lessons = insertTimes(row.id(), "AGREED", chosen);
 			for (int i = 0; i < chosen.size(); i++) {
 				this.blocks.insert(row.tutorId(), lessons.get(i), chosen.get(i).startsAt(), chosen.get(i).durationMinutes(), offer.bufferMinutes());
 			}
 		}
 		catch (DataAccessException ex) {
-			if (BookingStore.exclusionViolated(ex) != null) {
+			String constraint = BookingStore.exclusionViolated(ex);
+			if (BookingStore.LEARNER_OVERLAP.equals(constraint)) {
+				throw ApiException.conflict("tutoring.learner_busy");
+			}
+			if (constraint != null) {
 				throw ApiException.conflict("tutoring.home_times_busy");
 			}
 			throw ex;

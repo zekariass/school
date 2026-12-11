@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -21,8 +20,18 @@ public interface GroupClassDirectory {
 	record Summary(UUID classId, String title, long pricePerSessionMinor, String currencyCode, int sessionMinutes, Instant nextStartsAt) {
 	}
 
-	/** The tutors of the country who offer a group class open for enrolment now (empty while group classes are off there). */
-	Set<UUID> offeringTutors(String countryCode, Instant now);
+	/** The parameter the predicate's country is bound to (the visitor's country). */
+	String COUNTRY_PARAM = "groupCountry";
+
+	/** The parameter the predicate's instant is bound to (now). */
+	String NOW_PARAM = "groupNow";
+
+	/**
+	 * A SQL predicate over {@code p} ({@code tutor_profiles}): the tutor offers a group class open for enrolment now in the country, to be
+	 * used as a subquery of the directory's search with {@link #COUNTRY_PARAM} and {@link #NOW_PARAM} bound; empty while group classes are
+	 * off there (nothing is offered).
+	 */
+	java.util.Optional<String> offeringPredicate(String countryCode);
 
 	/** Per tutor, the group classes open for enrolment now (at most {@code perTutor} each, soonest first); tutors without one are absent. */
 	Map<UUID, List<Summary>> summaries(Collection<UUID> tutorIds, String countryCode, Instant now, int perTutor);

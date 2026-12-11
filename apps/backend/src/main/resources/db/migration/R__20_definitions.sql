@@ -756,7 +756,14 @@ values
   ('tutoring.group_max_learners', 'tutoring', '{"type": "integer", "minimum": 2, "maximum": 50}', '12', array['PLATFORM'],
    'The most learners a tutor may admit to one weekly time of a group class'),
   ('tutoring.group_max_sessions', 'tutoring', '{"type": "integer", "minimum": 1, "maximum": 52}', '12', array['PLATFORM'],
-   'The most weekly sessions one weekly time of a group class may have (all paid when enrolling)')
+   'The most weekly sessions one weekly time of a group class may have (all paid when enrolling)'),
+  -- the host-centred presets of group sessions (classroom module; ClassroomSettingsGuard: named before REALTIMEKIT is chosen; Runbook)
+  ('classroom.presets.group_learner_video', 'classroom', '{"type": "string", "pattern": "^$|^[A-Za-z0-9_-]{1,64}$"}', '""', array['PLATFORM'],
+   'The provider preset of a learner seat in a group video session: sees and hears the host only (no participant list, other names hidden, no chat, polls, files, plugins, recording or screen-share; Runbook)'),
+  ('classroom.presets.group_learner_audio', 'classroom', '{"type": "string", "pattern": "^$|^[A-Za-z0-9_-]{1,64}$"}', '""', array['PLATFORM'],
+   'The provider preset of a learner seat in a group audio-only session: hears the host only (no participant list, other names hidden, no chat, polls, files, plugins or recording; Runbook)'),
+  ('classroom.presets.group_observer', 'classroom', '{"type": "string", "pattern": "^$|^[A-Za-z0-9_-]{1,64}$"}', '""', array['PLATFORM'],
+   'The provider preset of an adult who watches a group session: view only, the host only (no camera, microphone, participant list, chat or recording; Runbook)')
 on conflict (key) do update
   set module = excluded.module,
       value_schema = excluded.value_schema,

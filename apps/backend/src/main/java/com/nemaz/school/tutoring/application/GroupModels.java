@@ -95,7 +95,8 @@ public final class GroupModels {
 			A new group class (DRAFT): title (3 to 80 characters) and description (at most 2,000) are reviewed with the listing; subjectId is one \
 			of the tutor's subjects; sessionMinutes one of tutoring.durations; minLearners at least 1, maxLearners at most \
 			tutoring.group_max_learners; the price of one session per learner in minor units of the tutor's currency (at least the price \
-			floor); imageMediaId an upload of purpose GROUP_CLASS""")
+			floor); ageGroups is required and either [ADULT] or children's groups only (400 tutoring.group_age_groups_invalid); imageMediaId an \
+			upload of purpose GROUP_CLASS (it must show nobody but the tutor: no identifiable child)""")
 	public record ClassCreateRequest(@NotNull(message = "validation.required") @Size(max = 200, message = "validation.tooLong") String title,
 			@NotNull(message = "validation.required") @Size(max = 4000, message = "validation.tooLong") String description,
 			@NotNull(message = "validation.required") UUID subjectId, @Size(max = 4) List<AgeGroup> ageGroups,

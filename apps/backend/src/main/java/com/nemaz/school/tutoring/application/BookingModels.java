@@ -39,12 +39,13 @@ public final class BookingModels {
 			Why a lesson was cancelled (a closed list; no text). A family may give SCHEDULE_CHANGE, NO_LONGER_NEEDED, LEARNER_UNWELL, \\
 			TECHNICAL_PROBLEM, OTHER; a tutor TUTOR_UNAVAILABLE, TECHNICAL_PROBLEM, OTHER; platform operations SAFETY, TUTOR_SUSPENDED, \\
 			PLATFORM_ERROR, TECHNICAL_PROBLEM, OTHER. LEARNER_LINK_ENDED, ACCOUNT_ERASED and MIN_NOT_REACHED (a group class's weekly time below its \\
-			minimum at the enrolment deadline) are the platform's own (never given by a person)""")
+			minimum at the enrolment deadline) and TUTOR_CHECKS_CHANGED (the tutor no longer passes the checks a weekly time needs) are the \\
+			platform's own (never given by a person)""")
 	public enum CancelReason {
 
 		SCHEDULE_CHANGE("FAMILY"), NO_LONGER_NEEDED("FAMILY"), LEARNER_UNWELL("FAMILY"), TUTOR_UNAVAILABLE("TUTOR"),
 		TECHNICAL_PROBLEM("FAMILY", "TUTOR", "PLATFORM"), OTHER("FAMILY", "TUTOR", "PLATFORM"), SAFETY("PLATFORM"), TUTOR_SUSPENDED("PLATFORM"),
-		PLATFORM_ERROR("PLATFORM"), LEARNER_LINK_ENDED(), ACCOUNT_ERASED(), MIN_NOT_REACHED();
+		PLATFORM_ERROR("PLATFORM"), LEARNER_LINK_ENDED(), ACCOUNT_ERASED(), MIN_NOT_REACHED(), TUTOR_CHECKS_CHANGED();
 
 		private final java.util.Set<String> roles;
 

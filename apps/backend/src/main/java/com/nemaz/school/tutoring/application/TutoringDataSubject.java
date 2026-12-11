@@ -296,7 +296,7 @@ class TutoringDataSubject implements PersonalDataHook {
 				   and not exists (select 1 from tutoring_group_sessions x where x.section_id = s.id)""").param("id", id).update();
 		Timestamp now = Timestamp.from(this.clock.instant());
 		int classes = this.jdbc.sql("""
-				update tutoring_group_classes set title = null, description = null, image_media_id = null, erased_at = coalesce(erased_at, :now),
+				update tutoring_group_classes set title = null, description = null, image_media_id = null, approved_image_media_id = null, erased_at = coalesce(erased_at, :now),
 				       status = 'ARCHIVED', archived_at = coalesce(archived_at, :now), updated_at = :now, version = version + 1
 				 where tutor_id = :id and erased_at is null""")
 			.param("id", id)

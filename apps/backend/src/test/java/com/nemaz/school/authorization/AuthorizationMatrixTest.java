@@ -3790,9 +3790,9 @@ class AuthorizationMatrixTest {
 		this.jdbc.update("insert into tutor_subjects (id, tutor_id, subject_name) values (?, ?, ?)", subject, tutor, "Matrix group " + subject.toString().substring(24));
 		UUID id = Ids.newId();
 		this.jdbc.update("""
-				insert into tutoring_group_classes (id, tutor_id, title, description, tutor_subject_id, media_format, price_per_session_minor, currency_code,
-				                                    country_code, session_minutes, min_learners, max_learners, status, published_at)
-				values (?, ?, 'Matrix class', 'A matrix class', ?, 'VIDEO', 10000, 'ETB', 'ET', 60, 1, 6, ?, case when ? = 'PUBLISHED' then now() end)""", id,
+				insert into tutoring_group_classes (id, tutor_id, title, description, tutor_subject_id, age_groups, media_format, price_per_session_minor,
+				                                    currency_code, country_code, session_minutes, min_learners, max_learners, status, published_at)
+				values (?, ?, 'Matrix class', 'A matrix class', ?, array['ADULT'], 'VIDEO', 10000, 'ETB', 'ET', 60, 1, 6, ?, case when ? = 'PUBLISHED' then now() end)""", id,
 				tutor, subject, status, status);
 		return id;
 	}
@@ -3808,10 +3808,11 @@ class AuthorizationMatrixTest {
 		this.jdbc.update("""
 				insert into tutoring_group_sections (id, class_id, tutor_id, day_of_week, start_time, time_zone, first_session_on, session_count, enrolment_deadline,
 				                                     price_per_session_minor, currency_code, country_code, media_format, session_minutes, min_learners,
-				                                     max_learners, status, published_at)
-				values (?, ?, ?, ?, ?, 'UTC', ?, 2, ?, ?, ?, ?, ?, ?, ?, ?, 'DRAFT', null)""", id, classId, tutor, start.getDayOfWeek().getValue(),
-				start.toLocalTime(), start.toLocalDate(), java.sql.Timestamp.from(first.minusSeconds(60)), published ? 10000L : null, published ? "ETB" : null,
-				published ? "ET" : null, published ? "VIDEO" : null, published ? 60 : null, published ? 1 : null, published ? 6 : null);
+				                                     max_learners, age_groups, status, published_at)
+				values (?, ?, ?, ?, ?, 'UTC', ?, 2, ?, ?, ?, ?, ?, ?, ?, ?, cast(? as text[]), 'DRAFT', null)""", id, classId, tutor,
+				start.getDayOfWeek().getValue(), start.toLocalTime(), start.toLocalDate(), java.sql.Timestamp.from(first.minusSeconds(60)),
+				published ? 10000L : null, published ? "ETB" : null, published ? "ET" : null, published ? "VIDEO" : null, published ? 60 : null,
+				published ? 1 : null, published ? 6 : null, published ? "{ADULT}" : null);
 		if (published) {
 			for (int seq = 1; seq <= 2; seq++) {
 				UUID session = Ids.newId();
@@ -3880,8 +3881,8 @@ class AuthorizationMatrixTest {
 			m25Reset("fresh");
 			m44Service(this.m25Tutor);
 			return teaching + "/group-classes";
-		}, (f) -> Map.of("title", "Matrix circle", "description", "A matrix class", "subjectId", this.m44Subject, "mediaFormat", "VIDEO", "pricePerSessionMinor",
-				10_000, "sessionMinutes", 60, "minLearners", 1, "maxLearners", 4), m13(201, "TUTOR"), 404));
+		}, (f) -> Map.of("title", "Matrix circle", "description", "A matrix class", "subjectId", this.m44Subject, "ageGroups", List.of("ADULT"), "mediaFormat",
+				"VIDEO", "pricePerSessionMinor", 10_000, "sessionMinutes", 60, "minLearners", 1, "maxLearners", 4), m13(201, "TUTOR"), 404));
 		cases.add(new M13Case("GET one of my tutoring group classes", HttpMethod.GET, (f) -> {
 			m47On();
 			m25Reset("fresh");

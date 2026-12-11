@@ -4293,10 +4293,10 @@ surname, a phone number, an address or a family's words.
 tutoring_group_classes (
   id uuid pk, tutor_id uuid not null references users,
   title text (3..80), description text (1..2000),        -- reviewed with the listing; null only after the tutor's erasure (erased_at)
-  tutor_subject_id uuid references tutor_subjects on delete set null, age_groups text[] (the directory's groups; null = everybody),
+  tutor_subject_id uuid references tutor_subjects on delete set null, age_groups text[] not null (D64: exactly {ADULT} or children's groups only),
   delivery_mode text check = 'ONLINE', media_format text check in ('VIDEO','AUDIO'),
   price_per_session_minor bigint > 0, currency_code, country_code (the tutor's), session_minutes (5..480),
-  min_learners >= 1, max_learners (>= min; the cap is tutoring.group_max_learners), image_media_id uuid references media (purpose GROUP_CLASS),
+  min_learners >= 1, max_learners (>= min; the cap is tutoring.group_max_learners), image_media_id uuid references media (purpose GROUP_CLASS), approved_image_media_id (what the last approval saw),
   status text check in ('DRAFT','PENDING_REVIEW','PUBLISHED','ARCHIVED'), submitted_at, published_at, archived_at, erased_at,
   created_at, updated_at, version
 );
@@ -4306,7 +4306,7 @@ tutoring_group_sections (                                -- one weekly time: pai
   day_of_week smallint (1..7, ISO), start_time time, time_zone text, first_session_on date, session_count smallint (1..52),
   enrolment_deadline timestamptz, deadline_moved_at timestamptz (moved once),
   -- copied from the class when published (null while DRAFT): price_per_session_minor, currency_code, country_code, media_format,
-  -- session_minutes, min_learners, max_learners
+  -- session_minutes, min_learners, max_learners, age_groups (D64; every rule reads the section's)
   status text check in ('DRAFT','OPEN','MIN_REACHED','FULL','RUNNING','COMPLETED','CANCELLED'), published_at, completed_at,
   cancelled_at, cancelled_by, cancelled_by_role text check in ('TUTOR','PLATFORM'), cancel_reason (code), below_minimum_noticed_at,
   created_at, updated_at, version
@@ -4331,10 +4331,11 @@ tutoring_group_enrolments (
 
 tutoring_learner_blocks (                                -- a learner's committed times, whatever their kind
   id uuid pk, learner_id uuid not null references tutoring_learners on delete cascade, period tstzrange,
-  source_type text check in ('BOOKING','GROUP_ENROLMENT'), source_id uuid, session_id uuid references tutoring_group_sessions,
+  source_type text check in ('BOOKING','GROUP_ENROLMENT','HOME_LESSON'), source_id uuid, session_id uuid references tutoring_group_sessions,
   active boolean,
   exclude using gist (learner_id with =, period with &&) where (active)
-);  -- BOOKING rows are kept by a trigger on tutoring_bookings (live while HELD, CONFIRMED, IN_PROGRESS); GROUP_ENROLMENT rows per session
+);  -- BOOKING rows are kept by a trigger on tutoring_bookings (live while HELD, CONFIRMED, IN_PROGRESS); GROUP_ENROLMENT rows per session;
+   -- HOME_LESSON rows by triggers on the AGREED tutoring_home_request_times (live while the request is ACCEPTED)
 
 alter table tutor_wallet_entries add group_enrolment_id uuid references tutoring_group_enrolments,
                                  add group_session_id uuid references tutoring_group_sessions;

@@ -121,14 +121,17 @@ public class ClassroomService implements Classroom {
 		}
 		String code = (existing != null) ? existing.provider() : this.settings.provider();
 		VideoRoomProvider adapter = this.providers.adapter(code).orElseThrow(ClassroomService::notConfigured);
-		String preset = this.settings.preset(request.role(), request.mediaFormat());
+		// a host-centred room (group sessions) gives learners and observers presets that show them the host only
+		boolean hostCentred = policy.hostCentred();
+		String preset = this.settings.preset(request.role(), request.mediaFormat(), hostCentred);
 		if (preset.isEmpty()) {
 			if (!adapter.simulated()) {
 				log.error("Classroom join refused: the preset {} is not named (Runbook, classroom)",
-						ClassroomSettings.presetKey(request.role(), request.mediaFormat()));
+						ClassroomSettings.presetKey(request.role(), request.mediaFormat(), hostCentred));
 				throw notConfigured();
 			}
-			preset = "simulated_" + request.role().name().toLowerCase(java.util.Locale.ROOT);
+			preset = "simulated_" + (hostCentred && request.role() != com.nemaz.school.classroom.SeatRole.HOST ? "group_" : "")
+					+ request.role().name().toLowerCase(java.util.Locale.ROOT);
 		}
 		Room room = ensureRoom(ownerType, ownerId, request, adapter, now);
 		if (room.finished()) {

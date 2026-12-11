@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.nemaz.school.IntegrationTest;
+import com.nemaz.school.classroom.infrastructure.SimulatedVideoRoomProvider;
 import com.nemaz.school.classroom.ClassroomOwnerPolicy;
 import com.nemaz.school.classroom.SeatRole;
 import com.nemaz.school.common.id.Ids;
@@ -44,6 +45,45 @@ class GroupSessionsTest extends GroupTestSupport {
 	@Autowired
 	List<PersonalDataHook> hooks;
 
+	@Autowired
+	SimulatedVideoRoomProvider videoProvider;
+
+	@Autowired
+	org.springframework.context.ApplicationEventPublisher publisher;
+
+	@Test
+	void aTutorWhoLosesStandingLosesTheirLiveTimesBeforeASessionIsMissed() throws Exception {
+		Tutor tutor = tutor("group-standing-tutor");
+		UUID children = publishedSection(tutor, publishedClass(tutor, "Phonics", 1, 4, 40_000), 6, 10, 2, null);
+		UUID adults = publishedSection(tutor, publishedClass(tutor, "Business English", 1, 4, 40_000, "{ADULT}"), 6, 14, 2, null);
+		Persona family = adult("group-standing-family");
+		UUID enrolment = enrolled(family, learner(family, "Phonic"), children);
+		Persona grownUp = adult("group-standing-adult");
+		UUID adultEnrolment = enrolled(grownUp, selfLearner(grownUp), adults);
+		boolean strict = count("select count(*) from verification_requirements where country_code = ? and required_for_minors", COUNTRY) > 0;
+		if (strict) {
+			// the checks for minors are gone: the time for children ends (refunded, the family told once); the adults' time goes on
+			this.jdbc.update("update tutor_verification_documents set status = 'REJECTED' where request_id in (select id from tutor_verification_requests where tutor_id = ?)",
+					tutor.id());
+			this.tx.executeWithoutResult((s) -> this.publisher.publishEvent(new com.nemaz.school.tutors.TutorListingChanged(tutor.id(),
+					com.nemaz.school.tutors.TutorListingChanged.Reason.VERIFICATION_CHANGED, true, this.clock.instant())));
+			await().atMost(Duration.ofSeconds(20)).untilAsserted(() -> assertThat(sectionStatus(children)).isEqualTo("CANCELLED"));
+			assertThat(this.jdbc.queryForObject("select cancel_reason from tutoring_group_sections where id = ?", String.class, children))
+				.isEqualTo("TUTOR_CHECKS_CHANGED");
+			assertThat(refunded(enrolment)).isEqualTo(80_000);
+			assertThat(sectionStatus(adults)).isEqualTo("MIN_REACHED");
+			await().atMost(Duration.ofSeconds(15)).until(() -> notices(family.userId(), "TUTORING_GROUP_SECTION_CANCELLED") == 1);
+		}
+		// the tutor's file goes back to review: no longer in good standing, every live time ends
+		this.jdbc.update("update tutor_profiles set verification_status = 'PENDING_REVIEW' where user_id = ?", tutor.id());
+		this.tx.executeWithoutResult((s) -> this.publisher.publishEvent(new com.nemaz.school.tutors.TutorListingChanged(tutor.id(),
+				com.nemaz.school.tutors.TutorListingChanged.Reason.VERIFICATION_CHANGED, false, this.clock.instant())));
+		await().atMost(Duration.ofSeconds(20)).untilAsserted(() -> assertThat(sectionStatus(adults)).isEqualTo("CANCELLED"));
+		assertThat(refunded(adultEnrolment)).isEqualTo(80_000);
+		assertThat(sectionStatus(children)).isEqualTo("CANCELLED");
+		await().atMost(Duration.ofSeconds(15)).until(() -> notices(grownUp.userId(), "TUTORING_GROUP_SECTION_CANCELLED") == 1);
+	}
+
 	private ClassroomOwnerPolicy policy() {
 		return this.policies.stream().filter((p) -> "GROUP_SESSION".equals(p.ownerType())).findFirst().orElseThrow();
 	}
@@ -71,6 +111,10 @@ class GroupSessionsTest extends GroupTestSupport {
 		UUID a = enrolled(joiner, learner(joiner, "Joiner"), section);
 		UUID b = enrolled(absent, learner(absent, "Absent"), section);
 		Instant first = startOf(sessions.get(0));
+		// the rooms are host-centred: a learner seat gets the group preset (the host only), never the one-to-one learner preset
+		set("classroom.presets.group_learner_video", "grp_learner_v");
+		set("classroom.presets.learner_video", "one_learner_v");
+		set("classroom.presets.host_video", "host_v");
 		// not before the window; the policy is asked again at every join
 		assertThat(joinSession(joiner, sessions.get(0), false).getStatus()).isEqualTo(409);
 		this.clock.moveTo(first.minus(Duration.ofMinutes(2)));
@@ -86,6 +130,10 @@ class GroupSessionsTest extends GroupTestSupport {
 		assertThat(this.jdbc.queryForObject("""
 				select s.display_name from classroom_seats s join classroom_rooms r on r.id = s.room_id
 				 where r.owner_id = ? and s.role = 'LEARNER'""", String.class, sessions.get(0))).isEqualTo("Joiner");
+		String meeting = this.jdbc.queryForObject("select provider_meeting_id from classroom_rooms where owner_type = 'GROUP_SESSION' and owner_id = ?",
+				String.class, sessions.get(0));
+		assertThat(this.videoProvider.participantsOf(meeting).stream().map(SimulatedVideoRoomProvider.Participant::presetName))
+			.containsExactlyInAnyOrder("host_v", "grp_learner_v");
 		Instant now = this.clock.instant();
 		assertThat(policy().mayJoin(sessions.get(0), joiner.userId(), SeatRole.HOST, now)).isFalse();
 		assertThat(policy().mayJoin(sessions.get(0), tutor.id(), SeatRole.LEARNER, now)).isFalse();

@@ -540,7 +540,7 @@ confirmed: `docs/as-built/M45.md`.
 
 1. A Cloudflare account (the same one as the edge, or a separate one for media), with RealtimeKit enabled. Note the **account id**.
 2. Create a **RealtimeKit app** (one per environment: staging and production never share an app). Note the **app id**.
-3. Create the **five presets** in the app and write their exact names down. Every preset: **no recording permission**, no
+3. Create the **eight presets** in the app and write their exact names down. Every preset: **no recording permission**, no
    livestream, no transcription; **chat, polls, file upload and plugins OFF in every preset (host, learner and observer)**: the kit's
    chat is an unmoderated side channel between an adult and a child (it can carry files and keeps drafts in the browser), so
    nothing in a lesson may let participants message each other. The web classroom also removes those elements from the kit's UI
@@ -552,6 +552,11 @@ confirmed: `docs/as-built/M45.md`.
      microphone; **no private chat, no kicking, no muting others, no screen share, no recording**; meeting type Video or Audio.
    - **Observer** (an adult who watches): view only: no camera, no microphone, no chat, no kicking, no recording. The cost estimate
      counts observers at the video rate.
+   - **Group learner, video** and **group learner, audio**, and **group observer** (M47 group sessions: several families in one room;
+     D64): **host-centred**. The participant sees and hears **only the host**: subscribe to the host's audio and video only, **no
+     participant list, the names of the other participants hidden**, no chat, no polls, no files, no plugins, no private chat, no kicking,
+     no muting others, no screen share, no recording. The learner presets keep the camera (video only) and microphone for the host to
+     see and hear; the group observer has neither. Meeting type Video or Audio. Never reuse the one-to-one learner presets for groups.
    - **Whiteboard plugin: not enabled** in any preset (D62: the provider keeps boards indefinitely and cannot delete them; the platform
      refuses `classroom.whiteboard_enabled` in this release).
 4. Create an **API token** with the RealtimeKit permission of this account only (no other Cloudflare permission). Store it in the
@@ -585,7 +590,9 @@ message names variables, never values).
 
 As a platform administrator, `PUT /api/v1/platform/settings` at platform scope, in this order:
 
-1. `classroom.presets.host_video`, `host_audio`, `learner_video`, `learner_audio`, `observer`: the exact preset names of 19.1.
+1. `classroom.presets.host_video`, `host_audio`, `learner_video`, `learner_audio`, `observer`, `group_learner_video`,
+   `group_learner_audio`, `group_observer`: the exact preset names of 19.1 (eight presets; a group seat never falls back to a one-to-one
+   preset: a blank group preset refuses the join with 503).
 2. `classroom.provider` = `REALTIMEKIT`. Refused (409 `classroom.provider_not_configured`) while the adapter is not configured on the
    instance, and (409 `classroom.presets_missing`) while a preset is blank; a preset cannot be blanked while REALTIMEKIT is chosen.
    Existing rooms keep the provider they were created with.

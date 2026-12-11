@@ -17,7 +17,6 @@ import com.nemaz.school.payments.PaymentFailed;
 import com.nemaz.school.payments.PaymentSucceeded;
 import com.nemaz.school.tutoring.application.GroupModels.EnrolmentStatus;
 import com.nemaz.school.tutoring.application.GroupStore.Enrolment;
-import com.nemaz.school.tutoring.application.GroupStore.GroupClass;
 import com.nemaz.school.tutoring.application.GroupStore.Section;
 import com.nemaz.school.tutoring.application.GroupStore.Session;
 
@@ -150,8 +149,7 @@ public class GroupPayments implements PayableSource {
 			refundOnly(e, paymentId, amountMinor, currencyCode, "AMOUNT_MISMATCH", now);
 			return;
 		}
-		GroupClass c = this.store.findClass(s.classId(), false).orElseThrow();
-		if ((e.status() == EnrolmentStatus.HELD || e.status() == EnrolmentStatus.EXPIRED) && !this.basis.holds(e, c)) {
+		if ((e.status() == EnrolmentStatus.HELD || e.status() == EnrolmentStatus.EXPIRED) && !this.basis.holds(e, s)) {
 			if (e.status() == EnrolmentStatus.HELD) {
 				this.store.move(e, EnrolmentStatus.EXPIRED, now, null);
 				this.store.setLearnerBlocks(e.id(), false, 0);
@@ -159,6 +157,13 @@ public class GroupPayments implements PayableSource {
 			}
 			refundExpired(e, paymentId, "BASIS_GONE", now);
 			return;
+		}
+		if (e.status() == EnrolmentStatus.HELD && !e.holdExpiresAt().isAfter(now)) {
+			// the hold ran out but the job has not expired it yet: the same full re-checks as a late payment (the place, the deadline, the
+			// learner's times), never a confirmation on a hold that is over
+			this.store.move(e, EnrolmentStatus.EXPIRED, now, null);
+			this.store.setLearnerBlocks(e.id(), false, 0);
+			e = this.store.findEnrolment(e.id(), true).orElseThrow();
 		}
 		switch (e.status()) {
 			case HELD -> this.lifecycle.confirm(s, e, paymentId, now);
