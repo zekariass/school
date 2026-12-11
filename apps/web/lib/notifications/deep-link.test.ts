@@ -14,6 +14,15 @@ describe("resolveDeepLink", () => {
     expect(resolveDeepLink({ path: "/children/other" })).toBe("/children/other");
   });
 
+  it("opens a home request: the family's path as it is, the tutor's API path as the tutor's own page", () => {
+    const id = "0198b3a2-7c1e-7b34-9f4d-2a6c8e1d5f70";
+    expect(resolveDeepLink({ path: `/tutoring/home-requests/${id}` })).toBe(`/tutoring/home-requests/${id}`);
+    expect(resolveDeepLink({ path: `/tutors/me/home-requests/${id}` })).toBe(`/tutor/home-requests/${id}`);
+    // Only a well-formed id is carried over.
+    expect(resolveDeepLink({ path: "/tutors/me/home-requests/../../x" })).not.toBe("/tutor/home-requests/../../x");
+    expect(resolveDeepLink({ path: "/tutors/me/home-requests/not-an-id" })).not.toContain("/tutor/home-requests/");
+  });
+
   it("opens the families page for a connection waiting to be checked", () => {
     expect(resolveDeepLink({ path: "/s/hope/guardian-links" })).toBe("/s/hope/families");
     expect(resolveDeepLink({ path: "/s/hope/guardian-links/x" })).toBe("/s/hope/guardian-links/x");
