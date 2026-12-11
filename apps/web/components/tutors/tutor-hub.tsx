@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { GraduationCapIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ErrorNotice, EmptyNotice, LoadingRows } from "@/components/console/states";
+import { TutorGroupsTab } from "@/components/groups/tutor-groups-tab";
 import { TutorRequestsTab } from "@/components/home/tutor-requests-tab";
 import { NothingHere } from "@/components/moderation/nothing-here";
 import { TutorLessonsTab } from "@/components/lessons/tutor-lessons-tab";
@@ -12,6 +13,8 @@ import { PageHeader } from "@/components/school/page-header";
 import { InquiriesLink } from "@/components/tutor-inquiries/entry-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { errorMessage } from "@/lib/console/errors";
+import { hasProblemCode } from "@/lib/console/errors";
+import { GROUPS_GC_MS, fetchMyClasses, gk } from "@/lib/groups/queries";
 import { TUTOR_GC_MS, fetchCapabilities, fetchProfile, tk } from "@/lib/tutors/queries";
 import { tutorGate, verificationTone } from "@/lib/tutors/view";
 import { fetchMyServices, tgk } from "@/lib/tutoring/queries";
@@ -52,13 +55,17 @@ export function TutorHub({ userId, initialTab }: { userId: string; initialTab?: 
   return <ProfileArea userId={userId} initialTab={initialTab} />;
 }
 
-const TABS = ["profile", "teaching", "services", "lessons", "home", "wallet", "qualifications", "verification", "listing"] as const;
+const TABS = ["profile", "teaching", "services", "groups", "lessons", "home", "wallet", "qualifications", "verification", "listing"] as const;
 
 function ProfileArea({ userId, initialTab }: { userId: string; initialTab: string | undefined }) {
   const t = useTranslations("tutors");
   const profile = useQuery({ queryKey: tk.profile, queryFn: fetchProfile, gcTime: TUTOR_GC_MS, retry: false });
   const services = useQuery({ queryKey: tgk.services, queryFn: fetchMyServices, gcTime: TUTOR_GC_MS, retry: false });
   const homeOpen = services.data?.homeEnabled === true;
+  // "Group classes" is offered once the API lets this tutor read their classes (it answers 403 `tutoring.group_classes_disabled` while the
+  // platform has them off) and where a link (a notification, Back) opens it directly. The tab's own read is the same query.
+  const classes = useQuery({ queryKey: gk.mine, queryFn: fetchMyClasses, gcTime: GROUPS_GC_MS, refetchOnWindowFocus: false, retry: false });
+  const groupsOpen = classes.isSuccess || (classes.isError && !hasProblemCode(classes.error, "tutoring.group_classes_disabled") && initialTab === "groups");
 
   if (profile.isError) {
     return <ErrorNotice message={errorMessage(profile.error, t("loadFailed"))} onRetry={() => void profile.refetch()} />;
@@ -67,7 +74,7 @@ function ProfileArea({ userId, initialTab }: { userId: string; initialTab: strin
   const data = profile.data;
   // "Home requests" is offered once the platform has home lessons open (the services answer's `homeEnabled`) and where a link (a
   // notification, Back) opens it directly. The API decides every call again.
-  const tabs = TABS.filter((tab) => tab !== "home" || homeOpen || initialTab === "home");
+  const tabs = TABS.filter((tab) => (tab !== "home" || homeOpen || initialTab === "home") && (tab !== "groups" || groupsOpen || initialTab === "groups"));
 
   return (
     <div className="flex flex-col gap-6" data-testid="tutor-area">
@@ -103,6 +110,9 @@ function ProfileArea({ userId, initialTab }: { userId: string; initialTab: strin
         </TabsContent>
         <TabsContent value="services">
           <ServicesTab profile={data} />
+        </TabsContent>
+        <TabsContent value="groups">
+          <TutorGroupsTab profile={data} />
         </TabsContent>
         <TabsContent value="lessons">
           <TutorLessonsTab />

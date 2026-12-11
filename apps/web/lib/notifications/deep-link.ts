@@ -103,6 +103,10 @@ export function resolveDeepLink(
   // The id is checked as a UUID and nothing else (never a name, an area or an address) is in the link.
   const tutorHome = TUTOR_HOME_REQUEST.exec(base);
   if (tutorHome) return `/tutor/home-requests/${tutorHome[1]}`;
+  // Group classes (`TUTORING_GROUP_*`, M47): the family's path (`/tutoring/group-enrolments/{id}`) is a page of the web as it is; the
+  // tutor's is an API path (`/tutoring/teaching/group-sections/{id}`) and opens the tutor's own page of that weekly time. Ids only.
+  const tutorGroup = TUTOR_GROUP_SECTION.exec(base);
+  if (tutorGroup) return `/tutor/group-sections/${tutorGroup[1]}`;
   // Messaging: `/messages/{conversation}`, the approvals queue and the reviewers' page (ids are checked as UUIDs).
   const messaging = messagingDeepLink(base);
   if (messaging) return messaging;
@@ -141,6 +145,7 @@ const PORTFOLIO_ITEM = /^\/portfolio\/items\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4
 const PORTFOLIO_COLLECTION = /^\/portfolio\/collections\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const ASSIGNMENT = /^\/assignments\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const TUTOR_HOME_REQUEST = /^\/tutors\/me\/home-requests\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const TUTOR_GROUP_SECTION = /^\/tutoring\/teaching\/group-sections\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const GRADES = "/grades";
 const DOCUMENTS = "/documents";
 const FEE_INVOICE = /^\/fees\/invoices\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;

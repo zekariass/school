@@ -67,8 +67,9 @@ describe("what the family screens of the marketplace never do", () => {
     for (const path of SCREENS.filter((p) => p.endsWith(".tsx") || p.endsWith("use-saved.ts"))) {
       const source = read(path);
       for (const match of source.matchAll(/use(?:Infinite)?Query\(\{[\s\S]*?\}\)(?=;|\.)/g)) {
-        expect(match[0], name(path)).toMatch(/gcTime: (TUTORING|LEARNERS|DIRECTORY|TUTOR)_GC_MS/);
-        expect(match[0], name(path)).toMatch(/retry: false/);
+        // The group classes' search spreads `GROUP_COUNTED_READ` (a short gcTime, no refetch, no retry: the API counts searches).
+        expect(match[0], name(path)).toMatch(/gcTime: (TUTORING|LEARNERS|DIRECTORY|TUTOR)_GC_MS|\.\.\.GROUP_COUNTED_READ/);
+        expect(match[0], name(path)).toMatch(/retry: false|\.\.\.GROUP_COUNTED_READ/);
       }
     }
     const queries = read(join(WEB, "lib", "tutoring", "queries.ts"));

@@ -113,7 +113,7 @@ describe("the classroom's token", () => {
   it("is asked for in one place, by a mutation that is dropped at once, and copied into component state", () => {
     const calls = SCREENS.filter((path) => /joinLesson\(/.test(read(path)) && !path.endsWith("queries.ts"));
     expect(calls.map(name)).toEqual([name(file("components", "lessons", "classroom-view.tsx"))]);
-    expect(classroom).toMatch(/useMutation\(\{\s*gcTime: 0,\s*mutationFn: \(\) => joinLesson\(bookingId, watch\)/);
+    expect(classroom).toMatch(/useMutation\(\{\s*gcTime: 0,\s*mutationFn: \(\) => \(group \? joinGroupSession\(bookingId, watch\) : joinLesson\(bookingId, watch\)\)/);
     expect(classroom).toMatch(/useState<JoinTicket \| null>\(null\)/);
     expect(classroom).toMatch(/if \(isSuccess\) reset\(\)/);
     // The join is never a query: nothing can refetch, cache or persist the seat.

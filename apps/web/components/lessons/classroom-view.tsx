@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { FlagIcon, LogOutIcon, VideoIcon, VideoOffIcon } from "lucide-react";
+import { EyeIcon, FlagIcon, LogOutIcon, VideoIcon, VideoOffIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -11,6 +11,8 @@ import { ReportDialog } from "@/components/moderation/report-dialog";
 import { PageHeader } from "@/components/school/page-header";
 import { useProblemText } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
+import { joinGroupSession } from "@/lib/groups/queries";
+import { backAfterGroupRoom } from "@/lib/groups/rules";
 import { LESSONS_GC_MS, fetchBooking, joinLesson, lk } from "@/lib/lessons/queries";
 import { backAfterClassroom, isSimulatedProvider, joinProblemOf } from "@/lib/lessons/rules";
 import type { JoinTicket } from "@/lib/lessons/types";
@@ -33,14 +35,14 @@ const RealtimeRoom = dynamic(() => import("./realtime-room"), {
  * are headers of this document and a client-side navigation would keep the headers of the page before it. `host` ("the tutor
  * came from the tutor's lessons") only decides where Back and Leave go; the API decides who may join.
  */
-export function ClassroomView({ bookingId, watch, host = false }: { bookingId: string; watch: boolean; host?: boolean }) {
+export function ClassroomView({ bookingId, watch, host = false, group = false }: { bookingId: string; watch: boolean; host?: boolean; group?: boolean }) {
   const t = useTranslations("lessons.classroom");
   const problemText = useProblemText();
   const [ticket, setTicket] = useState<JoinTicket | null>(null);
   const [roomFailed, setRoomFailed] = useState(false);
   const join = useMutation({
     gcTime: 0,
-    mutationFn: () => joinLesson(bookingId, watch),
+    mutationFn: () => (group ? joinGroupSession(bookingId, watch) : joinLesson(bookingId, watch)),
     onSuccess: (answer) => setTicket(answer),
   });
   // The answer is copied into state above; the mutation's own copy of it is dropped at once.
@@ -57,13 +59,19 @@ export function ClassroomView({ bookingId, watch, host = false }: { bookingId: s
 
   return (
     <div className="flex w-full flex-col gap-6" data-testid="classroom">
-      <PageHeader icon={VideoIcon} title={t("title")} description={watch ? t("watchLead") : t("lead")} />
+      <PageHeader icon={VideoIcon} title={group ? t("groupTitle") : t("title")} description={watch ? t("watchLead") : group ? t("groupLead") : t("lead")} />
       <p className="flex items-start gap-2 rounded-2xl bg-muted p-4 text-sm" data-testid="not-recorded">
         <VideoOffIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
         {t("notRecorded")}
       </p>
+      {group ? (
+        <p className="flex items-start gap-2 rounded-2xl bg-muted p-4 text-sm" data-testid="host-centred-note">
+          <EyeIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {host ? t("groupHostNote") : t("groupHostOnly")}
+        </p>
+      ) : null}
       {ticket ? (
-        <Stage ticket={ticket} bookingId={bookingId} host={host} onLeave={leave} onFailed={failed} />
+        <Stage ticket={ticket} bookingId={bookingId} host={host} group={group} onLeave={leave} onFailed={failed} />
       ) : (
         <div className="flex flex-col gap-4 rounded-3xl border bg-card p-6" data-testid="classroom-before">
           <p className="text-muted-foreground">{t("before")}</p>
@@ -91,7 +99,7 @@ export function ClassroomView({ bookingId, watch, host = false }: { bookingId: s
               {join.isPending ? t("joining") : watch ? t("watch") : t("join")}
             </Button>
             <Button asChild variant="outline" className="min-h-12">
-              <DocumentLink href={backAfterClassroom(host)} data-testid="classroom-back">
+              <DocumentLink href={group ? backAfterGroupRoom(host) : backAfterClassroom(host)} data-testid="classroom-back">
                 {host ? t("backTutor") : t("back")}
               </DocumentLink>
             </Button>
@@ -106,7 +114,7 @@ export function ClassroomView({ bookingId, watch, host = false }: { bookingId: s
  * The room (the provider's, or the placeholder) with Leave and Report. Leave ends the meeting (the room registered its leave
  * function), drops the token from memory and goes back with a full document load, so the next page has its own policy.
  */
-export function Stage({ ticket, bookingId, host, onLeave, onFailed }: { ticket: JoinTicket; bookingId: string; host?: boolean; onLeave: () => void; onFailed?: () => void }) {
+export function Stage({ ticket, bookingId, host, group = false, onLeave, onFailed }: { ticket: JoinTicket; bookingId: string; host?: boolean; group?: boolean; onLeave: () => void; onFailed?: () => void }) {
   const t = useTranslations("lessons.classroom");
   const load = useLoadDocument();
   const [reporting, setReporting] = useState(false);
@@ -116,13 +124,13 @@ export function Stage({ ticket, bookingId, host, onLeave, onFailed }: { ticket: 
   }, []);
   const seatIsHost = host === true || ticket.role === "HOST";
   // A family seat can report the lesson (target TUTORING_LESSON, the booking's id, once the booking is known); the tutor's seat reports from its lessons list.
-  const booking = useQuery({ queryKey: lk.booking(bookingId), queryFn: () => fetchBooking(bookingId), enabled: !seatIsHost, gcTime: LESSONS_GC_MS, staleTime: 60_000, refetchOnWindowFocus: false, retry: false });
+  const booking = useQuery({ queryKey: lk.booking(bookingId), queryFn: () => fetchBooking(bookingId), enabled: !seatIsHost && !group, gcTime: LESSONS_GC_MS, staleTime: 60_000, refetchOnWindowFocus: false, retry: false });
   const hasBooking = Boolean(booking.data?.id);
   const finish = useCallback(() => {
     leaveRoom.current?.();
     onLeave();
-    load(backAfterClassroom(seatIsHost));
-  }, [onLeave, load, seatIsHost]);
+    load(group ? backAfterGroupRoom(seatIsHost) : backAfterClassroom(seatIsHost));
+  }, [onLeave, load, seatIsHost, group]);
 
   return (
     <div className="flex flex-col gap-4" data-testid="classroom-stage">

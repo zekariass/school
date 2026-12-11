@@ -49,7 +49,7 @@ describe("pages with their own policy are never reached by a client-side navigat
       expect(source, file.join("/")).not.toMatch(/\bhref=\{?[`"][^`"]*classroom/);
     }
     expect(read("components", "lessons", "lesson-actions.tsx")).toMatch(/<DocumentLink href=\{classroomLink\(/);
-    expect(read("components", "lessons", "classroom-view.tsx")).toMatch(/load\(backAfterClassroom\(seatIsHost\)\)/);
+    expect(read("components", "lessons", "classroom-view.tsx")).toMatch(/load\(group \? backAfterGroupRoom\(seatIsHost\) : backAfterClassroom\(seatIsHost\)\)/);
   });
 
   it("has no other link to either page that goes through the client router", () => {
