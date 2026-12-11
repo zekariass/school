@@ -57,6 +57,8 @@ export const knownSeatRole = (role: string | undefined): SeatRole => (role === '
 export interface RoomControls {
   microphone: boolean;
   camera: boolean;
+  /** Whether other people's video is drawn: only in a video lesson (an audio lesson shows names only). */
+  showVideo: boolean;
   leave: true;
   chat: false;
   polls: false;
@@ -72,7 +74,7 @@ export interface RoomControls {
  */
 export function roomControls(role: SeatRole, mediaFormat: MediaFormat | undefined): RoomControls {
   const watching = role === 'OBSERVER';
-  return { microphone: !watching, camera: !watching && mediaFormat !== 'AUDIO', leave: true, chat: false, polls: false, files: false, plugins: false, screenShare: false, recording: false };
+  return { microphone: !watching, camera: !watching && mediaFormat !== 'AUDIO', showVideo: mediaFormat !== 'AUDIO', leave: true, chat: false, polls: false, files: false, plugins: false, screenShare: false, recording: false };
 }
 
 // --- the screen's state ---------------------------------------------------------------------------------------------------------------

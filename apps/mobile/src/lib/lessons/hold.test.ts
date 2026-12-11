@@ -25,6 +25,12 @@ describe('the key of a hold', () => {
     expect(holdAttemptAfter(attempt, { ok: false, status: 503 })).toBe(attempt);
   });
 
+  it('is kept while the server says the first request with this key is still running', () => {
+    const attempt = holdAttemptFor(null, body, make);
+    expect(holdAttemptAfter(attempt, { ok: false, status: 409, code: 'idempotency.in_progress' })).toBe(attempt);
+    expect(holdAttemptAfter(attempt, { ok: false, status: 409, code: 'tutoring.slot_taken' })).toBeNull();
+  });
+
   it('ends with any answer the server gave: a success, the notice, a taken slot, a 422, a 429', () => {
     const attempt = holdAttemptFor(null, body, make);
     expect(holdAttemptAfter(attempt, { ok: true })).toBeNull();

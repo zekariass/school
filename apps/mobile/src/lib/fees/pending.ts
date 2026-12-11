@@ -6,6 +6,7 @@
  * known (the invoices and receipts show what the server recorded). Both are dropped at sign-out and when the session ends.
  */
 
+import { clearStartedKind, noteStartedKind } from './last-started';
 import { isUuid } from './model';
 
 export interface PendingPayment {
@@ -15,7 +16,6 @@ export interface PendingPayment {
 
 let pending: PendingPayment | null = null;
 let last: PendingPayment | null = null;
-let lastAt = 0;
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -27,7 +27,7 @@ export function rememberPendingPayment(next: PendingPayment): void {
   if (!isUuid(next.paymentId) || !isUuid(next.invoiceId)) return;
   pending = { paymentId: next.paymentId, invoiceId: next.invoiceId };
   last = pending;
-  lastAt = Date.now();
+  noteStartedKind('fees');
   emit();
 }
 
@@ -38,11 +38,6 @@ export function getPendingPayment(): PendingPayment | null {
 /** The payment a way back from the provider's page is about. */
 export function getLastPayment(): PendingPayment | null {
   return last;
-}
-
-/** When that payment was started (for choosing between it and the newest lesson payment, `lib/lessons/pending.ts`). */
-export function getLastPaymentAt(): number {
-  return lastAt;
 }
 
 /** The payment settled, or the server does not know it. `paymentId` guards against forgetting a newer one. */
@@ -56,7 +51,7 @@ export function forgetPendingPayment(paymentId: string): void {
 export function clearPendingPayments(): void {
   pending = null;
   last = null;
-  lastAt = 0;
+  clearStartedKind();
   emit();
 }
 

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiRequestError } from '@/lib/api-error';
+import { lastStartedKind } from '@/lib/fees/last-started';
 import { clearPayKeys } from '@/lib/fees/pay-key';
 import type { PayDeps } from '@/lib/fees/pay-flow';
 import { endFeesEpoch } from '@/lib/fees/session-epoch';
@@ -59,7 +60,7 @@ describe('paying a held lesson', () => {
     expect(d.read).not.toHaveBeenCalled();
     const last = getLastLessonPayment();
     expect(last).toMatchObject({ paymentId: PAYMENT, bookingId: BOOKING });
-    expect(Object.keys(last!).sort()).toEqual(['at', 'bookingId', 'paymentId']);
+    expect(Object.keys(last!).sort()).toEqual(['bookingId', 'paymentId']);
   });
 
   it('opens and remembers nothing for a link that is not https', async () => {
@@ -150,9 +151,11 @@ describe('the lesson payment this phone started last', () => {
     expect(getLastLessonPayment()).toBeNull();
     rememberLessonPayment({ paymentId: PAYMENT, bookingId: 'x' });
     expect(getLastLessonPayment()).toBeNull();
-    rememberLessonPayment({ paymentId: PAYMENT, bookingId: BOOKING }, 5);
-    expect(getLastLessonPayment()).toEqual({ paymentId: PAYMENT, bookingId: BOOKING, at: 5 });
+    rememberLessonPayment({ paymentId: PAYMENT, bookingId: BOOKING });
+    expect(getLastLessonPayment()).toEqual({ paymentId: PAYMENT, bookingId: BOOKING });
+    expect(lastStartedKind()).toBe('lesson');
     clearLessonPayments();
     expect(getLastLessonPayment()).toBeNull();
+    expect(lastStartedKind()).toBeNull();
   });
 });

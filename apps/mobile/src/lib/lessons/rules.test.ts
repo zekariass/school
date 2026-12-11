@@ -5,6 +5,7 @@ import { ApiRequestError } from '@/lib/api-error';
 import {
   CANCEL_CODES,
   DISPUTE_NOTE_MAX,
+  HOLD_CHECK_MS,
   HOLD_REFRESH_MS,
   LAST_MINUTE_MS,
   MAX_PAGES,
@@ -140,10 +141,16 @@ describe('the hold countdown and the pay step', () => {
     expect(payStepOf({ ...held, capabilities: undefined }, now)).toBe('pay');
   });
 
-  it('is expired when the clock ran out or the API says so, and says nothing was charged either way', () => {
-    expect(payStepOf({ status: 'HELD', holdExpiresAt: '2030-01-01T11:59:59Z', capabilities: { canPay: true } }, now)).toBe('expired');
-    expect(payStepOf({ status: 'HELD', holdExpiresAt: '2030-01-01T12:00:00Z', capabilities: { canPay: true } }, now)).toBe('expired');
+  it('is expired only when the API says EXPIRED; a hold past the phone\'s clock is "checking" (the clock may be wrong, a payment may be on its way)', () => {
     expect(payStepOf({ status: 'EXPIRED' }, now)).toBe('expired');
+    expect(payStepOf({ status: 'HELD', holdExpiresAt: '2030-01-01T11:59:59Z', capabilities: { canPay: true } }, now)).toBe('checking');
+    expect(payStepOf({ status: 'HELD', holdExpiresAt: '2030-01-01T12:00:00Z', capabilities: { canPay: true } }, now)).toBe('checking');
+    expect(payStepOf({ status: 'HELD', capabilities: { canPay: true } }, now)).toBe('checking');
+  });
+
+  it('asks the server often while it is checking, and not at all once the booking left HELD', () => {
+    expect(HOLD_CHECK_MS).toBeLessThan(HOLD_REFRESH_MS);
+    expect(HOLD_CHECK_MS).toBeGreaterThanOrEqual(2_000);
   });
 
   it('is paid for every state after payment and over for the rest', () => {

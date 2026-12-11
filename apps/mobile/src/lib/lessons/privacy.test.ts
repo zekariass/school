@@ -3,6 +3,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { messages } from '@school/i18n';
+
 const SRC = join(__dirname, '..', '..');
 const MOBILE = join(SRC, '..');
 
@@ -105,7 +107,7 @@ describe('individual lessons privacy (a child\'s first name, a tutor, a price, a
   });
 
   it('polls the held booking at a rate the data saver slows down', () => {
-    expect(text(join(SRC, 'lib', 'lessons', 'queries.ts'))).toMatch(/scaledInterval\(HOLD_REFRESH_MS, getDataSaver\(\)\)/);
+    expect(text(join(SRC, 'lib', 'lessons', 'queries.ts'))).toMatch(/scaledInterval\(holdRemainingMs\(booking\.holdExpiresAt, Date\.now\(\)\) <= 0 \? HOLD_CHECK_MS : HOLD_REFRESH_MS, getDataSaver\(\)\)/);
   });
 });
 
@@ -127,10 +129,14 @@ describe('the join token (a credential)', () => {
 
   it('is handed to the kit once and cleared from the room\'s own copy at once', () => {
     const room = code(ROOM);
-    expect(room.match(/roomOptions\(/g)).toHaveLength(1);
     expect(room.match(/initMeeting\(/g)).toHaveLength(1);
     expect(room).toMatch(/tokenRef\.current = ''/);
     expect(room).toMatch(/callbacks\.current\.onTokenTaken\(\)/);
+    const session = code(join(SRC, 'lib', 'lessons', 'room-session.ts'));
+    expect(session.match(/roomOptions\(/g)).toHaveLength(1);
+    // Only while the screen is in front.
+    expect(session.indexOf('deps.isFocused()')).toBeGreaterThan(-1);
+    expect(session.indexOf('deps.isFocused()')).toBeLessThan(session.indexOf('roomOptions('));
   });
 
   it('is never a query, a key, a toast or a log (no query reads the join endpoint)', () => {
@@ -157,14 +163,15 @@ describe('the classroom: only the core of the provider\'s kit, with nothing betw
 
   it('ends the seat on every exit and starts nothing on', () => {
     const room = code(ROOM);
-    expect(room).toMatch(/bindLeave\(/);
+    expect(room).toMatch(/createRoomSession</);
+    expect(room).toMatch(/isFocused: \(\) => navigation\.isFocused\(\)/);
+    expect(room).toMatch(/session\.dispose\(\)/);
     expect(room).toMatch(/useFocusEffect\(useCallback\(\(\) => \(\) => leave\(\), \[leave\]\)\)/);
     expect(room).toMatch(/AppState\.addEventListener\('change'/);
     expect(room).toMatch(/createBackgroundGuard\(/);
     expect(room).toMatch(/self\.on\('roomLeft'/);
     expect(room).toMatch(/removeListener\('roomLeft'/);
     expect(room).toMatch(/onPress=\{onLeave\}/);
-    expect(room).toMatch(/leaveRef\.current\?\.dispose\(\)/);
     expect(room).toMatch(/useRealtimeKitClient\(CLIENT_PARAMS\)/);
     expect(room).toMatch(/activateKeepAwakeAsync\('lesson'\)/);
     expect(room).toMatch(/deactivateKeepAwake\('lesson'\)/);
@@ -205,8 +212,33 @@ describe('the native configuration of the classroom', () => {
     expect(String(kit[1].cameraPermission)).toMatch(/online lesson/);
   });
 
-  it('declares no background mode (the lesson ends when the app is left) and drops the storage and overlay permissions the kit adds', () => {
+  it('declares no background mode (the lesson ends when the app is left) and drops the storage, overlay, location, Bluetooth and capture permissions the kit adds (D38: no location)', () => {
     expect(app.expo.ios.infoPlist.UIBackgroundModes).toEqual([]);
-    expect(app.expo.android.blockedPermissions).toEqual(expect.arrayContaining(['android.permission.WRITE_EXTERNAL_STORAGE', 'android.permission.READ_EXTERNAL_STORAGE', 'android.permission.SYSTEM_ALERT_WINDOW']));
+    expect(app.expo.android.blockedPermissions).toEqual(
+      expect.arrayContaining([
+        'android.permission.WRITE_EXTERNAL_STORAGE',
+        'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.SYSTEM_ALERT_WINDOW',
+        'android.permission.ACCESS_FINE_LOCATION',
+        'android.permission.ACCESS_COARSE_LOCATION',
+        'android.permission.CAPTURE_VIDEO_OUTPUT',
+        'android.permission.BLUETOOTH',
+        'android.permission.BLUETOOTH_CONNECT',
+      ]),
+    );
+  });
+
+  it('lists the lesson-room plugin before the two kit plugins (the last listed runs first, so this one then cleans what they added)', () => {
+    const at = (name: string) => names.indexOf(name);
+    expect(at('./plugins/with-lesson-room')).toBeGreaterThan(-1);
+    expect(at('./plugins/with-lesson-room')).toBeLessThan(at('@cloudflare/react-native-webrtc'));
+    expect(at('./plugins/with-lesson-room')).toBeLessThan(at('@cloudflare/realtimekit-react-native'));
+  });
+
+  it('says only the camera and the microphone in the join explanation (Bluetooth is blocked and the kit treats it as not granted)', () => {
+    const note = (messages.en as unknown as { mobile: { lessons: { classroom: { permissionNote: string } } } }).mobile.lessons.classroom.permissionNote;
+    expect(note).toMatch(/camera/);
+    expect(note).toMatch(/microphone/);
+    expect(note).not.toMatch(/bluetooth|location|storage|photos|files/i);
   });
 });

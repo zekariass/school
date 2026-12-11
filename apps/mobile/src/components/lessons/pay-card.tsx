@@ -30,7 +30,7 @@ export function PayCard({ booking }: { booking: Booking }) {
   const step = payStepOf(booking, now);
   const remaining = holdRemainingMs(booking.holdExpiresAt, now);
   const lastMinute = step === 'pay' && remaining <= LAST_MINUTE_MS;
-  useAnnounce(lastMinute ? t('mobile.lessons.pay.lastMinute') : step === 'expired' && held ? t('mobile.lessons.pay.expiredTitle') : null);
+  useAnnounce(lastMinute ? t('mobile.lessons.pay.lastMinute') : step === 'expired' ? t('mobile.lessons.pay.expiredTitle') : step === 'checking' ? t('mobile.lessons.pay.checking') : null);
 
   const onStarted = useCallback(
     (paymentId: string) => {
@@ -48,6 +48,15 @@ export function PayCard({ booking }: { booking: Booking }) {
         {booking.tutor?.id ? (
           <Button label={t('mobile.lessons.pay.again')} onPress={() => router.replace({ pathname: '/tutor-directory/[tutorId]', params: { tutorId: booking.tutor!.id! } })} />
         ) : null}
+      </Card>
+    );
+  }
+  if (step === 'checking') {
+    // The countdown reached zero on this phone, but only the server says whether the hold ran out or a payment arrived.
+    return (
+      <Card accessibilityRole="alert">
+        <Text variant="heading">{t('mobile.lessons.pay.checkingTitle')}</Text>
+        <Text>{t('mobile.lessons.pay.checking')}</Text>
       </Card>
     );
   }

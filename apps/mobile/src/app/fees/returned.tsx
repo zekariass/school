@@ -3,7 +3,8 @@ import { useEffect } from 'react';
 import { ActivityIndicator } from 'react-native';
 
 import { Screen } from '@/components/ui';
-import { getLastPayment, getLastPaymentAt } from '@/lib/fees/pending';
+import { lastStartedKind } from '@/lib/fees/last-started';
+import { getLastPayment } from '@/lib/fees/pending';
 import { getLastLessonPayment } from '@/lib/lessons/pending';
 
 /**
@@ -17,8 +18,8 @@ export default function Returned() {
   useEffect(() => {
     const payment = getLastPayment();
     const lesson = getLastLessonPayment();
-    // The newest payment this phone started wins: a lesson's goes back to its own status screen.
-    if (lesson && lesson.at >= getLastPaymentAt()) {
+    // The kind of the payment this phone started last decides: a lesson's goes back to its own status screen.
+    if (lesson && lastStartedKind() === 'lesson') {
       router.dismissTo({ pathname: '/tutor-directory/lesson-payment/[paymentId]', params: { paymentId: lesson.paymentId, bookingId: lesson.bookingId } });
       return;
     }

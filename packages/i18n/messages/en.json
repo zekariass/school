@@ -3981,7 +3981,7 @@
         "holdHint": "The time is held for you until the countdown ends.",
         "lastMinute": "Less than a minute left to pay.",
         "expiredTitle": "The hold ran out",
-        "expiredBody": "Nothing was charged. You can choose a time again.",
+        "expiredBody": "The hold ran out. If you did not pay, nothing was charged. You can choose a time again.",
         "again": "Choose a time",
         "confirmTitle": "Pay on the payment page",
         "confirmBody": "You will leave the app and pay on the payment provider's page. When you come back, we ask the payment service and show the result.",
@@ -3990,7 +3990,9 @@
         "failedBody": "Nothing was charged. Please try again.",
         "unsafe": "We could not open the payment page. Please try again, and contact support if it keeps happening.",
         "pay": "Pay",
-        "payAmount": "Pay {amount}"
+        "payAmount": "Pay {amount}",
+        "checkingTitle": "Checking your time",
+        "checking": "We are checking with the server whether your time is still held or a payment arrived. If you did not pay, nothing was charged."
       },
       "return": {
         "checking": "Checking with the payment service",
@@ -3999,34 +4001,34 @@
         "toInvoice": "Back to the lesson",
         "toReceipts": "My lessons",
         "toFees": "My lessons",
-        "loadFailed": "We could not check the payment right now.",
+        "loadFailed": "We couldn't check the payment right now.",
         "succeeded": {
           "title": "Payment confirmed",
-          "body": "The payment service confirmed it. Your lesson is booked."
+          "body": "The payment service confirmed it. Your lesson is booked once we have recorded the payment, which takes a moment. Open the lesson to see it."
         },
         "pending": {
           "title": "Not confirmed yet",
-          "body": "We are still waiting for the payment service. We keep checking, so you can leave this page. If you did pay, do not pay again."
+          "body": "We are still waiting for the payment service. We keep checking, so you can leave this page. If you did not finish paying, open the lesson and pay before the hold runs out. If you did pay, do not pay again."
         },
         "review": {
           "title": "This payment is being checked",
-          "body": "What the payment service reported does not match, so a person has to look at it. Do not pay again."
+          "body": "What the payment service reported does not match, so a person has to look at it. Do not pay again. The lesson is not changed until it is checked."
         },
         "failed": {
           "title": "The payment did not go through",
-          "body": "If money left your account anyway, it is recorded once the payment service confirms it and the lesson is booked or refunded."
+          "body": "If money left your account anyway, it is recorded once the payment service confirms it. Check your lesson in a few minutes."
         },
         "cancelled": {
           "title": "The payment was not completed",
-          "body": "It was cancelled or ran out of time. If the hold is still running you can try again from the lesson. If money left your account, do not pay again."
+          "body": "It was cancelled or ran out of time. If the hold is still running you can try again from the lesson. If money left your account, do not pay again: it is recorded once the payment service confirms it."
         },
         "reversed": {
           "title": "This payment was reversed",
-          "body": "The money was returned. The lesson is not booked."
+          "body": "Your lessons show where things stand."
         },
         "unknown": {
-          "title": "We cannot tell which payment this was",
-          "body": "Your lessons show what has been confirmed. If you paid and it does not appear, wait a few minutes, and do not pay again."
+          "title": "We can't tell which payment this was",
+          "body": "Your lessons show what has been confirmed. If you paid and the lesson does not appear as booked, wait a few minutes, and do not pay again."
         }
       },
       "detail": {

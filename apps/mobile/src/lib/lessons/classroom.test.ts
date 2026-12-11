@@ -55,6 +55,13 @@ describe('what a seat may do in the room', () => {
     expect(roomControls('HOST', 'AUDIO')).toMatchObject({ microphone: true, camera: false });
   });
 
+  it('draws other people\'s video only in a video lesson (an audio lesson shows names only)', () => {
+    expect(roomControls('HOST', 'VIDEO').showVideo).toBe(true);
+    expect(roomControls('OBSERVER', 'VIDEO').showVideo).toBe(true);
+    expect(roomControls('LEARNER', undefined).showVideo).toBe(true);
+    for (const role of ['HOST', 'LEARNER', 'OBSERVER'] as const) expect(roomControls(role, 'AUDIO').showVideo).toBe(false);
+  });
+
   it('lets an observer only watch', () => {
     expect(roomControls('OBSERVER', 'VIDEO')).toMatchObject({ microphone: false, camera: false });
   });

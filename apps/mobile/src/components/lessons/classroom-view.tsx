@@ -114,7 +114,7 @@ export function ClassroomView({ bookingId, seat }: { bookingId: string; seat: Se
           <Text variant="heading">{t('mobile.lessons.classroom.updateTitle')}</Text>
           <Text>{t('mobile.lessons.classroom.updateBody')}</Text>
         </Card>
-        <Button variant="ghost" label={t('mobile.lessons.classroom.backFamily')} onPress={back} />
+        <Button variant="ghost" label={t(host ? 'mobile.lessons.classroom.backTutor' : 'mobile.lessons.classroom.backFamily')} onPress={back} />
       </>,
     );
   }

@@ -94,18 +94,22 @@ export function formatCountdown(ms: number): string {
 /** The last minute of a hold is announced (once, politely) so nobody pays into a hold that is about to run out unaware. */
 export const LAST_MINUTE_MS = 60_000;
 
-export type PayStep = 'pay' | 'expired' | 'paid' | 'over';
+/** How often a held booking whose countdown reached zero is read again, until the API says what became of it. */
+export const HOLD_CHECK_MS = 5_000;
+
+export type PayStep = 'pay' | 'checking' | 'expired' | 'paid' | 'over';
 
 /**
- * Which step a booking is on, from what the API says: a HELD one with `canPay` and time left is the pay step; EXPIRED, or a hold
- * whose time ran out, is expired (nothing was charged: start again); a paid one (any status after HELD that is not EXPIRED) is
- * paid; the rest are over.
+ * Which step a booking is on, from what the API says: a HELD one with `canPay` and time left is the pay step; **only the API's
+ * EXPIRED is "expired"** (the hold ran out: if the person did not pay, nothing was charged); a HELD one whose countdown ran out on
+ * the phone's clock is `checking` (the phone's clock may be wrong, a payment may be on its way, and the server decides: the page
+ * keeps asking and says nothing certain); a paid one (any status after HELD that is not EXPIRED) is paid; the rest are over.
  */
 export function payStepOf(booking: Pick<Booking, 'status' | 'holdExpiresAt' | 'capabilities'>, now: number): PayStep {
   const status = booking.status;
   if (status === 'EXPIRED') return 'expired';
   if (status === 'HELD') {
-    if (holdRemainingMs(booking.holdExpiresAt, now) <= 0) return 'expired';
+    if (holdRemainingMs(booking.holdExpiresAt, now) <= 0) return 'checking';
     return booking.capabilities?.canPay === false ? 'over' : 'pay';
   }
   if (status === 'CONFIRMED' || status === 'IN_PROGRESS' || status === 'COMPLETED' || status === 'DISPUTED') return 'paid';

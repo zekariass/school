@@ -6,7 +6,7 @@ import { TUTORING_GC_MS } from '@/lib/tutoring/keys';
 
 import { BOOKING_STALE_MS, bookingKey, bookingsKey, lessonKey, lessonsKey, noticeKey, walletEntriesKey, walletKey } from './keys';
 import { fetchBooking, fetchBookings, fetchFamilyNotice, fetchLesson, fetchLessons, fetchWallet, fetchWalletEntries } from './requests';
-import { HOLD_REFRESH_MS, nextPage } from './rules';
+import { HOLD_CHECK_MS, HOLD_REFRESH_MS, holdRemainingMs, nextPage } from './rules';
 import type { Booking, BookingPage, LessonPage, Scope, WalletPage } from './types';
 
 const MEMORY = { gcTime: TUTORING_GC_MS, networkMode: 'online', retry: false } as const;
@@ -35,7 +35,12 @@ export const useBooking = (bookingId: string | undefined, enabled = true) =>
     ...MEMORY,
     staleTime: BOOKING_STALE_MS,
     refetchOnWindowFocus: false,
-    refetchInterval: (query) => ((query.state.data as Booking | undefined)?.status === 'HELD' ? scaledInterval(HOLD_REFRESH_MS, getDataSaver()) : false),
+    refetchInterval: (query) => {
+      const booking = query.state.data as Booking | undefined;
+      if (booking?.status !== 'HELD') return false;
+      // Once the countdown is at zero the server is asked often, until it says EXPIRED or that the payment arrived.
+      return scaledInterval(holdRemainingMs(booking.holdExpiresAt, Date.now()) <= 0 ? HOLD_CHECK_MS : HOLD_REFRESH_MS, getDataSaver());
+    },
   });
 
 export const useFamilyNotice = (enabled: boolean) => useQuery({ queryKey: noticeKey, queryFn: fetchFamilyNotice, enabled, ...MEMORY, staleTime: 0 });

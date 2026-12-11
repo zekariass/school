@@ -47,6 +47,11 @@ describe('permissions of the QR check-in', () => {
     expect(am.ios.NSMicrophoneUsageDescription).toBeTruthy();
   });
 
+  it('blocks the location permissions the lesson kit declares (D38), in the Android config', () => {
+    const blocked = (app.expo as unknown as { android: { blockedPermissions: string[] } }).android.blockedPermissions;
+    expect(blocked).toEqual(expect.arrayContaining(['android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION']));
+  });
+
   it('has no location or extra media-library permission, in the config or in the Amharic strings', () => {
     const names = app.expo.plugins.map((plugin) => (Array.isArray(plugin) ? plugin[0] : plugin));
     expect(names).not.toContain('expo-location');

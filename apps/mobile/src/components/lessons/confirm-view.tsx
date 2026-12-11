@@ -68,7 +68,7 @@ export function ConfirmView({ link }: { link: BookingLink }) {
         attempt.current = null;
         return held;
       } catch (error) {
-        attempt.current = holdAttemptAfter(current, { ok: false, status: error instanceof ApiRequestError ? error.status : undefined });
+        attempt.current = holdAttemptAfter(current, { ok: false, status: error instanceof ApiRequestError ? error.status : undefined, code: error instanceof ApiRequestError ? error.problem?.code : undefined });
         throw error;
       }
     },
