@@ -59,7 +59,7 @@ export function ClassroomView({ bookingId, watch, host = false, group = false }:
 
   return (
     <div className="flex w-full flex-col gap-6" data-testid="classroom">
-      <PageHeader icon={VideoIcon} title={group ? t("groupTitle") : t("title")} description={watch ? t("watchLead") : group ? t("groupLead") : t("lead")} />
+      <PageHeader icon={VideoIcon} title={group ? t("groupTitle") : t("title")} description={group ? (watch ? t("groupWatchLead") : t("groupLead")) : watch ? t("watchLead") : t("lead")} />
       <p className="flex items-start gap-2 rounded-2xl bg-muted p-4 text-sm" data-testid="not-recorded">
         <VideoOffIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
         {t("notRecorded")}
@@ -123,6 +123,7 @@ export function Stage({ ticket, bookingId, host, group = false, onLeave, onFaile
     leaveRoom.current = leave;
   }, []);
   const seatIsHost = host === true || ticket.role === "HOST";
+  // The second lock of D64 follows the seat the API gave (its role), never the address: a learner with `host=1` in the link still gets it.
   // A family seat can report the lesson (target TUTORING_LESSON, the booking's id, once the booking is known); the tutor's seat reports from its lessons list.
   const booking = useQuery({ queryKey: lk.booking(bookingId), queryFn: () => fetchBooking(bookingId), enabled: !seatIsHost && !group, gcTime: LESSONS_GC_MS, staleTime: 60_000, refetchOnWindowFocus: false, retry: false });
   const hasBooking = Boolean(booking.data?.id);
@@ -137,7 +138,7 @@ export function Stage({ ticket, bookingId, host, group = false, onLeave, onFaile
       {isSimulatedProvider(ticket.provider) || !ticket.token ? (
         <SimulatedRoom role={ticket.role} expiresAt={ticket.expiresAt} />
       ) : (
-        <RealtimeRoom authToken={ticket.token} onLeft={finish} onFailed={onFailed ?? onLeave} registerLeave={register} label={t("roomLabel")} connecting={t("connecting")} />
+        <RealtimeRoom authToken={ticket.token} onLeft={finish} onFailed={onFailed ?? onLeave} registerLeave={register} label={t("roomLabel")} connecting={t("connecting")} hostOnly={group && ticket.role !== "HOST"} />
       )}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" className="min-h-11" onClick={finish} data-testid="classroom-leave">

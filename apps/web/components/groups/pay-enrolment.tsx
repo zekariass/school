@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ClockIcon, CreditCardIcon, TimerOffIcon } from "lucide-react";
+import { ClockIcon, CreditCardIcon, Loader2Icon, TimerOffIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useOnce } from "@/components/fees/use-once";
@@ -43,6 +43,7 @@ export function PayEnrolmentPanel({ enrolment, now: nowOverride }: { enrolment: 
   }, [ranOut, enrolment.id, client]);
 
   if (step === "expired") return <HoldExpired classId={enrolment.classId} />;
+  if (step === "checking") return <PaymentChecking />;
   if (step !== "pay") return null;
 
   return (
@@ -71,6 +72,26 @@ export function PayEnrolmentPanel({ enrolment, now: nowOverride }: { enrolment: 
         {t("pay")}
       </Button>
       {dialog ? <PayEnrolmentDialog enrolment={enrolment} onClose={() => setDialog(false)} /> : null}
+    </section>
+  );
+}
+
+/**
+ * A held place whose payment has started but is not confirmed (the API says `canPay: false` while the hold still runs): the page
+ * says it is being checked and leads to the payment return page, which asks the server. It never says the payment worked.
+ */
+export function PaymentChecking() {
+  const t = useTranslations("groupClasses.pay");
+  return (
+    <section className="flex flex-col items-start gap-3 rounded-3xl border bg-card p-5" role="status" data-testid="group-payment-checking">
+      <h2 className="flex items-center gap-2 text-lg font-semibold">
+        <Loader2Icon className="size-5 text-primary motion-safe:animate-spin" aria-hidden />
+        {t("checkingTitle")}
+      </h2>
+      <p className="text-muted-foreground">{t("checkingBody")}</p>
+      <Button asChild variant="outline" className="min-h-11">
+        <Link href={PAYMENT_RETURN_PATH}>{t("checkStarted")}</Link>
+      </Button>
     </section>
   );
 }

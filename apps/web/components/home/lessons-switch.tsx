@@ -22,9 +22,12 @@ function useHomeProbe(): boolean {
   return (probe.data?.items.length ?? 0) > 0;
 }
 
-/** Whether the family has any group-class enrolment (one row of each scope; a country with group classes off answers 403). */
+/**
+ * Whether the family has any group-class enrolment (one row of each scope). The API has no "group classes are on" flag to read first, so
+ * a country with them off answers 403 once: that answer is kept for the query's life and not asked again on every mount (`retryOnMount: false`).
+ */
 function useGroupProbe(): boolean {
-  const probe = useQuery({ queryKey: gk.probe, queryFn: probeEnrolments, gcTime: GROUPS_GC_MS, refetchOnWindowFocus: false, retry: false });
+  const probe = useQuery({ queryKey: gk.probe, queryFn: probeEnrolments, gcTime: GROUPS_GC_MS, refetchOnWindowFocus: false, retry: false, retryOnMount: false });
   return probe.data === true;
 }
 

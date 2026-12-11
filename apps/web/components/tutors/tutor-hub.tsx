@@ -64,7 +64,7 @@ function ProfileArea({ userId, initialTab }: { userId: string; initialTab: strin
   const homeOpen = services.data?.homeEnabled === true;
   // "Group classes" is offered once the API lets this tutor read their classes (it answers 403 `tutoring.group_classes_disabled` while the
   // platform has them off) and where a link (a notification, Back) opens it directly. The tab's own read is the same query.
-  const classes = useQuery({ queryKey: gk.mine, queryFn: fetchMyClasses, gcTime: GROUPS_GC_MS, refetchOnWindowFocus: false, retry: false });
+  const classes = useQuery({ queryKey: gk.mine, queryFn: fetchMyClasses, gcTime: GROUPS_GC_MS, refetchOnWindowFocus: false, retry: false, retryOnMount: false });
   const groupsOpen = classes.isSuccess || (classes.isError && !hasProblemCode(classes.error, "tutoring.group_classes_disabled") && initialTab === "groups");
 
   if (profile.isError) {

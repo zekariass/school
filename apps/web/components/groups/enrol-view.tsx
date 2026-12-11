@@ -18,8 +18,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiRequestError } from "@/lib/api-error";
-import { GROUP_COUNTED_READ, fetchGroupClass, gk, holdEnrolment } from "@/lib/groups/queries";
-import { defaultEligibleId, enrolmentHref, groupClassHref, groupHoldProblemOf, groupSendsBackToTimes, isFullTime, shownPrice, splitLearners, timeById, type GroupHoldProblem } from "@/lib/groups/rules";
+import { GROUPS_GC_MS, GROUP_COUNTED_READ, fetchEnrolments, fetchGroupClass, gk, holdEnrolment } from "@/lib/groups/queries";
+import { ENROLMENTS_HREF, defaultEligibleId, enrolmentHref, enrolmentInSection, groupClassHref, groupHoldProblemOf, groupSendsBackToTimes, isFullTime, shownPrice, splitLearners, timeById, type GroupHoldProblem } from "@/lib/groups/rules";
 import type { GroupClass } from "@/lib/groups/types";
 import { LEARNERS_GC_MS, OWN_STALE_MS, createLearner, fetchLearners, tgk } from "@/lib/tutoring/queries";
 import { usePriceLines, useRhythm, ZoneNote } from "./parts";
@@ -54,6 +54,10 @@ function Enrol({ classId, sectionId, initial }: { classId: string; sectionId: st
   const [noticeNeeded, setNoticeNeeded] = useState(initial?.noticeNeeded ?? false);
   const [problem, setProblem] = useState<GroupHoldProblem | null>(initial?.problem ?? null);
 
+  // Only when the hold was refused because the learner already has a place here: find that enrolment to link to it.
+  const alreadyEnrolled = problem === "alreadyEnrolled";
+  const mine = useQuery({ queryKey: gk.existing(sectionId), queryFn: () => fetchEnrolments("UPCOMING", undefined, 50), enabled: alreadyEnrolled, gcTime: GROUPS_GC_MS, staleTime: 0, refetchOnWindowFocus: false, retry: false });
+  const existing = enrolmentInSection(mine.data?.items, sectionId);
   const data = query.data;
   const split = splitLearners(learners.data?.items ?? [], data?.ageGroups);
   const chosenId = pickedId && split.eligible.some((l) => l.id === pickedId) ? pickedId : defaultEligibleId(split.eligible);
@@ -163,6 +167,11 @@ function Enrol({ classId, sectionId, initial }: { classId: string; sectionId: st
       {holdError !== undefined && !noticeNeeded ? (
         <div role="alert" className="flex flex-col gap-2 rounded-2xl bg-destructive/10 p-4 text-sm text-destructive" data-testid={`enrol-problem-${problem ?? "other"}`}>
           <p className="font-medium">{problemText(holdError, t("holdFailed"))}</p>
+          {problem === "alreadyEnrolled" ? (
+            <Link href={existing ? enrolmentHref(existing) : ENROLMENTS_HREF} className="font-semibold underline underline-offset-4" data-testid="enrol-existing">
+              {t("existingAction")}
+            </Link>
+          ) : null}
           {problem && groupSendsBackToTimes(problem) ? (
             <Link href={backHref} className="font-semibold underline underline-offset-4">
               {problem === "sectionFull" ? t("fullAction") : t("chooseAnother")}

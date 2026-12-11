@@ -18435,7 +18435,8 @@
       "groupTitle": "Group class",
       "groupLead": "Join when you are ready.",
       "groupHostOnly": "In this class you see and hear only the tutor. Other learners are not shown, and there is no chat.",
-      "groupHostNote": "You are the host. Learners and observers see and hear only you, and nobody can chat or share files."
+      "groupHostNote": "You are the host. Learners and observers see and hear only you, and nobody can chat or share files.",
+      "groupWatchLead": "You are watching this class. You see and hear only the tutor, and you don't take part."
     },
     "tutor": {
       "title": "Lessons",
@@ -18998,7 +18999,8 @@
       "fullAction": "Choose another time",
       "holding": "Holding a place…",
       "next": "Next",
-      "holdNote": "We hold a place for a few minutes while you pay. You are not charged until you pay."
+      "holdNote": "We hold a place for a few minutes while you pay. You are not charged until you pay.",
+      "existingAction": "See the place you already have"
     },
     "pay": {
       "title": "Pay for the class",
@@ -19017,7 +19019,9 @@
       "failed": "We couldn't start the payment. Trying again is safe: you are not charged twice.",
       "unsafeLink": "The payment page could not be opened safely. Nothing was charged. Please try again later.",
       "cannotOpen": "There is no payment page to open for this payment right now.",
-      "checkStarted": "Check its status"
+      "checkStarted": "Check its status",
+      "checkingTitle": "We're checking your payment",
+      "checkingBody": "A payment for this place has started, and we are waiting for the payment service to confirm it. The place stays held while we check. Nothing is confirmed until then, and you should not pay again."
     },
     "return": {
       "checking": "Checking with the payment service",
@@ -19105,7 +19109,7 @@
     "cancel": {
       "button": "Cancel my place",
       "title": "Cancel your place?",
-      "bodyRefund": "The classes that start at least a day from now are refunded. You get back {amount}; classes that are sooner stay paid. A reason from the list is required.",
+      "bodyRefund": "The classes that start at least a day from now are refunded. You get back about {amount}, as of now; classes that are sooner stay paid. A reason from the list is required.",
       "bodyNothing": "No class is far enough away to be refunded, so nothing would come back. The tutor still teaches the paid classes. Please choose a reason if you still want to cancel.",
       "confirm": "Cancel my place",
       "reason": "Why are you cancelling?",

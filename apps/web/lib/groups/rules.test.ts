@@ -10,6 +10,7 @@ import {
   defaultEligibleId,
   draftOfClass,
   enrolHref,
+  enrolmentInSection,
   firstInstantOf,
   groupClassroomLink,
   groupFilterProblems,
@@ -180,7 +181,7 @@ describe("an enrolment's steps", () => {
   it("pays while a hold runs, expires with the clock or the API, and is paid or over after", () => {
     expect(groupPayStepOf({ status: "HELD", holdExpiresAt: "2026-12-11T10:10:00.000Z", capabilities: { canPay: true } }, NOW)).toBe("pay");
     expect(groupPayStepOf({ status: "HELD", holdExpiresAt: "2026-12-11T09:59:00.000Z", capabilities: { canPay: true } }, NOW)).toBe("expired");
-    expect(groupPayStepOf({ status: "HELD", holdExpiresAt: "2026-12-11T10:10:00.000Z", capabilities: { canPay: false } }, NOW)).toBe("over");
+    expect(groupPayStepOf({ status: "HELD", holdExpiresAt: "2026-12-11T10:10:00.000Z", capabilities: { canPay: false } }, NOW)).toBe("checking");
     expect(groupPayStepOf({ status: "EXPIRED" }, NOW)).toBe("expired");
     expect(groupPayStepOf({ status: "CONFIRMED" }, NOW)).toBe("paid");
     expect(groupPayStepOf({ status: "CANCELLED" }, NOW)).toBe("over");
@@ -188,9 +189,14 @@ describe("an enrolment's steps", () => {
 
   const session = (over: Partial<GroupSession> = {}): GroupSession => ({ id: A, seq: 1, status: "SCHEDULED", paid: true, canJoin: false, joinOpensAt: "2026-12-15T12:50:00.000Z", startsAt: "2026-12-15T13:00:00.000Z", endsAt: "2026-12-15T13:25:00.000Z", ...over });
 
-  it("opens Join from the API's flag or the clock, and never for a session that is over or not paid for", () => {
+  it("follows the API's flag whenever it is there, the clock only when it is absent, and never opens for a session that is over or not paid for", () => {
     expect(sessionJoinState(session(), Date.parse("2026-12-15T12:00:00.000Z"))).toBe("later");
-    expect(sessionJoinState(session(), Date.parse("2026-12-15T12:51:00.000Z"))).toBe("open");
+    // `canJoin: false` stays false even when the clock has passed the opening time (the page reads the enrolment again).
+    expect(sessionJoinState(session(), Date.parse("2026-12-15T12:51:00.000Z"))).toBe("later");
+    const without = session();
+    delete without.canJoin;
+    expect(sessionJoinState(without, Date.parse("2026-12-15T12:51:00.000Z"))).toBe("open");
+    expect(sessionJoinState(without, Date.parse("2026-12-15T12:00:00.000Z"))).toBe("later");
     expect(sessionJoinState(session({ canJoin: true }), Date.parse("2026-12-15T12:00:00.000Z"))).toBe("open");
     expect(sessionJoinState(session(), Date.parse("2026-12-15T13:30:00.000Z"))).toBe("closed");
     expect(sessionJoinState(session({ paid: false }), Date.parse("2026-12-15T13:00:00.000Z"))).toBe("closed");
@@ -203,6 +209,18 @@ describe("an enrolment's steps", () => {
     expect(sessionProgress(sessions)).toEqual({ done: 1, total: 2 });
     expect(sessionsNeedRefresh(sessions, Date.parse("2026-12-15T12:49:30.000Z"))).toBe(true);
     expect(sessionsNeedRefresh(sessions, Date.parse("2026-12-12T12:00:00.000Z"))).toBe(false);
+  });
+
+  it("finds the live enrolment that already holds a place in a weekly time", () => {
+    const list = [
+      { id: "a", sectionId: "s1", status: "CANCELLED" as const },
+      { id: "b", sectionId: "s1", status: "HELD" as const },
+      { id: "c", sectionId: "s2", status: "CONFIRMED" as const },
+    ];
+    expect(enrolmentInSection(list, "s1")).toBe("b");
+    expect(enrolmentInSection(list, "s2")).toBe("c");
+    expect(enrolmentInSection(list, "s3")).toBeUndefined();
+    expect(enrolmentInSection(undefined, "s1")).toBeUndefined();
   });
 
   it("totals the refunds by state", () => {

@@ -252,11 +252,12 @@ export const groupSendsBackToTimes = (problem: GroupHoldProblem): boolean => pro
 
 // --- an enrolment -------------------------------------------------------------------------------------------------------------
 
-export type GroupPayStep = "pay" | "expired" | "paid" | "over";
+export type GroupPayStep = "pay" | "checking" | "expired" | "paid" | "over";
 
 /**
- * Which step an enrolment is on from what the API says: a HELD one with `canPay` and time left is the pay step; EXPIRED, or a hold
- * whose time ran out, is expired (start again); a paid one is paid; the rest are over.
+ * Which step an enrolment is on from what the API says: a HELD one with `canPay` and time left is the pay step, one with time left
+ * but `canPay` false is being checked (a payment started); EXPIRED, or a hold whose time ran out, is expired (start again); a paid
+ * one is paid; the rest are over.
  */
 export function groupPayStepOf(enrolment: Pick<GroupEnrolment, "status" | "holdExpiresAt" | "capabilities">, now: number): GroupPayStep {
   const status = enrolment.status;
@@ -264,7 +265,8 @@ export function groupPayStepOf(enrolment: Pick<GroupEnrolment, "status" | "holdE
   if (status === "HELD") {
     const end = enrolment.holdExpiresAt ? Date.parse(enrolment.holdExpiresAt) : Number.NaN;
     if (Number.isNaN(end) || end - now <= 0) return "expired";
-    return enrolment.capabilities?.canPay === false ? "over" : "pay";
+    // A hold that is still running but cannot be paid: a payment for it has started and the API is waiting for the provider.
+    return enrolment.capabilities?.canPay === false ? "checking" : "pay";
   }
   if (status === "CONFIRMED" || status === "COMPLETED") return "paid";
   return "over";
@@ -321,18 +323,19 @@ export function sessionTone(status: SessionStatus | undefined): Tone {
 export type SessionJoinState = "open" | "later" | "closed";
 
 /**
- * Whether Join is on for a session. The API's `canJoin` wins; when it says no only because the answer is older than the opening
- * time, the clock may have passed `joinOpensAt` since (the join call checks again). A session that is not scheduled, not paid for by
- * this enrolment, or over, never opens.
+ * Whether Join is on for a session. The API's `canJoin` wins whenever it is present: `true` opens, `false` waits (the page reads the
+ * enrolment again as the opening time nears, `sessionsNeedRefresh`, so a stale answer does not stay stale); only an answer without
+ * the flag falls back to the clock against `joinOpensAt`. A session that is not scheduled, not paid for by this enrolment, or over,
+ * never opens.
  */
 export function sessionJoinState(session: Pick<GroupSession, "status" | "paid" | "canJoin" | "joinOpensAt" | "endsAt">, now: number): SessionJoinState {
   if (session.status !== "SCHEDULED" || session.paid === false) return "closed";
   const end = session.endsAt ? Date.parse(session.endsAt) : Number.NaN;
   if (!Number.isNaN(end) && now >= end) return "closed";
   if (session.canJoin === true) return "open";
+  if (session.canJoin === false) return "later";
   const opens = session.joinOpensAt ? Date.parse(session.joinOpensAt) : Number.NaN;
-  if (!Number.isNaN(opens) && now >= opens) return "open";
-  return "later";
+  return !Number.isNaN(opens) && now >= opens ? "open" : "later";
 }
 
 /** The first session of an enrolment that is still ahead (or running) and paid for by it. */
@@ -346,6 +349,11 @@ export function nextSessionOf(sessions: readonly GroupSession[] | undefined, now
 export function sessionProgress(sessions: readonly GroupSession[] | undefined): { done: number; total: number } {
   const paid = (sessions ?? []).filter((s) => s.paid !== false);
   return { done: paid.filter((s) => s.status === "COMPLETED").length, total: paid.length };
+}
+
+/** The enrolment that already holds a place in a weekly time (a live one: held or paid), from a page of the family's own list. */
+export function enrolmentInSection(enrolments: readonly Pick<GroupEnrolment, "id" | "sectionId" | "status">[] | undefined, sectionId: string): string | undefined {
+  return (enrolments ?? []).find((e) => e.sectionId === sectionId && (e.status === "HELD" || e.status === "CONFIRMED"))?.id;
 }
 
 /** Whether a session is one this enrolment no longer pays for (refunded or kept after a cancellation). */

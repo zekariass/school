@@ -8,10 +8,14 @@ import {
   KIT_STORAGE_PREFIXES,
   bindLeave,
   clearKitStorage,
+  GROUP_SEAT_FORBIDDEN_ELEMENTS,
   elementsOf,
+  hostOnlyMeeting,
   isGoogleFontHref,
+  isHostParticipant,
   removeGoogleFontLinks,
   restrictClassroomConfig,
+  restrictGroupSeatConfig,
   type LinkLike,
   type StorageLike,
   type UiConfigLike,
@@ -204,5 +208,107 @@ describe("leaving the meeting", () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(rejecting.leave).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a group room's learner and observer seat (D64: host-centred, the second lock)", () => {
+  const base = createDefaultConfig() as UiConfigLike;
+  const seat = restrictGroupSeatConfig(base);
+  const host = restrictClassroomConfig(base);
+
+  it("starts from a default config that does show counts, name tags, joined notices and a transcript", () => {
+    // If the kit's default changes, this says so and the list of removed elements must be looked at again.
+    const names = elementsOf(base);
+    for (const tag of ["rtk-participant-count", "rtk-viewer-count", "rtk-name-tag", "rtk-notifications", "rtk-transcripts", "rtk-grid"]) expect(names, tag).toContain(tag);
+  });
+
+  it("has no participant count, viewer count, name tag (tile or shared screen), notice, caption, transcript or page of tiles", () => {
+    const names = elementsOf(seat);
+    for (const tag of ["rtk-participant-count", "rtk-viewer-count", "rtk-name-tag", "rtk-notifications", "rtk-transcripts", "rtk-caption-toggle", "rtk-grid-pagination"]) expect(names, tag).not.toContain(tag);
+    for (const tag of GROUP_SEAT_FORBIDDEN_ELEMENTS) expect(names, tag).not.toContain(tag);
+    // The name tag is gone from the tile and from the shared screen's view in particular.
+    const root = seat.root as Record<string, { children?: unknown[] } | unknown[]>;
+    expect(JSON.stringify(root["rtk-participant-tile"])).not.toContain("rtk-name-tag");
+    expect(JSON.stringify(root["rtk-screenshare-view"])).not.toContain("rtk-name-tag");
+  });
+
+  it("keeps everything the chat lock removes removed, and the call itself: the host's picture, sound, microphone, camera and leave", () => {
+    const names = elementsOf(seat);
+    for (const tag of FORBIDDEN_ELEMENTS) expect(names, tag).not.toContain(tag);
+    for (const tag of ["rtk-stage", "rtk-grid", "rtk-simple-grid", "rtk-participants-audio", "rtk-controlbar", "rtk-mic-toggle", "rtk-camera-toggle", "rtk-leave-button"]) expect(names, tag).toContain(tag);
+  });
+
+  it("turns the joined and left notices and their sounds off, and hides the removed elements by style too", () => {
+    const config = seat.config as { notifications: Record<string, boolean>; notification_sounds: Record<string, boolean>; participant_joined_sound_notification_limit: number };
+    for (const key of ["participant_joined", "participant_left", "participant_joined_waitlist", "chat", "polls"]) {
+      expect(config.notifications[key], key).toBe(false);
+      expect(config.notification_sounds[key], key).toBe(false);
+    }
+    expect(config.participant_joined_sound_notification_limit).toBe(0);
+    for (const tag of GROUP_SEAT_FORBIDDEN_ELEMENTS) expect(seat.styles?.[tag], tag).toEqual({ display: "none" });
+  });
+
+  it("leaves the host's own config with its learners' tiles and name tags (a host sees who is there), and never changes its base", () => {
+    const names = elementsOf(host);
+    expect(names).toContain("rtk-name-tag");
+    expect(names).toContain("rtk-participant-count");
+    expect(elementsOf(base)).toContain("rtk-name-tag");
+    expect(JSON.stringify(base)).toBe(JSON.stringify(createDefaultConfig()));
+  });
+});
+
+describe("the participants a learner's or observer's kit is given", () => {
+  const person = (id: string, presetName?: string) => ({ id, presetName });
+  const mapOf = (people: ReturnType<typeof person>[]) => {
+    const listeners: string[] = [];
+    return {
+      toArray: () => [...people],
+      get: (id: string) => people.find((p) => p.id === id),
+      addListener: (name: string) => listeners.push(name),
+      listeners,
+      note: "plain",
+    };
+  };
+  const meeting = () => {
+    const people = [person("h", "group-host-video"), person("l1", "group-learner-video"), person("l2", "Group learner, audio"), person("o", "group-observer"), person("me", "group-learner-video"), person("x")];
+    return {
+      self: { presetName: "group-learner-video" },
+      leave: () => "left",
+      participants: { active: mapOf(people), pinned: mapOf(people), joined: mapOf(people), waitlisted: mapOf(people), other: 7 },
+    };
+  };
+
+  it("takes the host and nobody else for the host: not another learner, an observer, oneself or a nameless seat", () => {
+    expect(isHostParticipant({ presetName: "group-host-video" }, "group-learner-video")).toBe(true);
+    expect(isHostParticipant({ presetName: "Tutor" }, "group-observer")).toBe(true);
+    expect(isHostParticipant({ presetName: "group-learner-audio" }, "group-learner-video")).toBe(false);
+    expect(isHostParticipant({ presetName: "Group observer" }, "group-learner-video")).toBe(false);
+    expect(isHostParticipant({ presetName: "group-learner-video" }, "group-learner-video")).toBe(false);
+    expect(isHostParticipant({ presetName: "same-name" }, "same-name")).toBe(false);
+    expect(isHostParticipant({}, "group-learner-video")).toBe(false);
+  });
+
+  it("lists only the host in the active, pinned, joined and waiting lists, so the grid draws one tile", () => {
+    const given = hostOnlyMeeting(meeting());
+    for (const name of ["active", "pinned", "joined", "waitlisted"] as const) {
+      const list = given.participants[name] as ReturnType<typeof mapOf>;
+      expect(list.toArray().map((p) => p.id), name).toEqual(["h"]);
+      expect(list.get("l1")).toBeUndefined();
+      expect(list.get("h")?.id).toBe("h");
+    }
+    expect([...(given.participants.joined as unknown as Iterable<{ id: string }>)].map((p) => p.id)).toEqual(["h"]);
+  });
+
+  it("leaves everything that is not a participant list as the SDK's own, and the real meeting untouched", () => {
+    const real = meeting();
+    const given = hostOnlyMeeting(real);
+    expect((given as unknown as { leave: () => string }).leave()).toBe("left");
+    expect(given.participants.other).toBe(7);
+    (given.participants.active as ReturnType<typeof mapOf>).addListener("participantJoined");
+    expect(real.participants.active.listeners).toEqual(["participantJoined"]);
+    expect(real.participants.active.toArray()).toHaveLength(6);
+    // A meeting without lists is returned as it is.
+    const bare = { self: {}, participants: undefined as never };
+    expect(hostOnlyMeeting(bare)).toBe(bare);
   });
 });

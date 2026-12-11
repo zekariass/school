@@ -255,7 +255,17 @@ function CancelEnrolment({ id, refundMinor, currency }: { id: string; refundMino
   });
   return (
     <>
-      <Button type="button" variant="outline" className="min-h-11 self-start" onClick={() => setOpen(true)} data-testid="cancel-enrolment">
+      <Button
+        type="button"
+        variant="outline"
+        className="min-h-11 self-start"
+        onClick={() => {
+          // The figure in the dialog is what the API says now: ask again as it opens (the page may have been open for a while).
+          void client.invalidateQueries({ queryKey: gk.enrolment(id) });
+          setOpen(true);
+        }}
+        data-testid="cancel-enrolment"
+      >
         <XCircleIcon aria-hidden />
         {t("button")}
       </Button>

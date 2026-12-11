@@ -54,6 +54,7 @@ export const gk = {
   detail: (classId: string) => ["groups", "class", classId] as const,
   enrolments: (scope: EnrolmentScope) => ["groups", "enrolments", scope] as const,
   enrolmentsRoot: ["groups", "enrolments"] as const,
+  existing: (sectionId: string) => ["groups", "existing", sectionId] as const,
   probe: ["groups", "probe"] as const,
   enrolment: (enrolmentId: string) => ["groups", "enrolment", enrolmentId] as const,
   mine: ["groups", "mine"] as const,

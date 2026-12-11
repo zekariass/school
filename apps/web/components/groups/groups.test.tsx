@@ -22,6 +22,7 @@ import { OpsGroupSectionDetail } from "@/components/console/groups-section-detai
 import { OpsGroupSectionsView } from "@/components/console/groups-sections-view";
 import { RefundRow } from "@/components/console/lessons-refunds-view";
 import { GroupClassesView } from "@/components/tutoring/group-classes-view";
+import { ClassroomView } from "@/components/lessons/classroom-view";
 import { ClassBody, ClassDetailView } from "./class-detail-view";
 import { ClassFormDialog } from "./class-form-dialog";
 import { EnrolView } from "./enrol-view";
@@ -382,6 +383,19 @@ describe("the confirm page", () => {
     expect(html).toContain(esc(en.groupClasses.enrol.fullAction));
   });
 
+  it("links a refused 'already enrolled' to the place the learner already has, or to the list when it is not found", () => {
+    const refused = { problem: "alreadyEnrolled", holdError: problem(409, "tutoring.already_enrolled", "This learner already has a place.") } as const;
+    const found = render(<EnrolView link={link} initial={refused} />, (client) => {
+      seed([learner()])(client);
+      client.setQueryData(gk.existing(SECTION), { items: [{ id: ENROLMENT, sectionId: SECTION, status: "HELD" }] });
+    });
+    expect(found).toContain('data-testid="enrol-existing"');
+    expect(found).toContain(`href="/tutoring/group-enrolments/${ENROLMENT}"`);
+    const missing = render(<EnrolView link={link} initial={refused} />, seed([learner()]));
+    expect(missing).toContain('href="/tutoring/group-enrolments"');
+    expect(missing).toContain("This learner already has a place.");
+  });
+
   it("says when it is rate limited, with the wait the API asked for", () => {
     const html = render(<EnrolView link={link} initial={{ problem: "rateLimited", holdError: problem(429, "tutoring.rate_limited", "Too many tries.") }} />, seed([learner()]));
     expect(html).toContain("Too many tries.");
@@ -458,6 +472,23 @@ describe("an enrolment's page", () => {
     expect(html).not.toContain('data-testid="group-session"');
   });
 
+  it("says a payment is being checked when the hold runs but the API says it cannot be paid, and never claims success", () => {
+    const held = enrolment({ status: "HELD", holdExpiresAt: "2026-12-11T10:10:00.000Z", capabilities: { canPay: false }, sessions: [] });
+    const html = render(<EnrolmentDetail enrolmentId={ENROLMENT} now={NOW} />, seed(held));
+    expect(html).toContain('data-testid="group-payment-checking"');
+    expect(html).toContain(esc(en.groupClasses.pay.checkingTitle));
+    expect(html).toContain('href="/payments/return"');
+    expect(html).not.toContain('data-testid="group-pay-now"');
+    expect(html).not.toContain(en.groupClasses.enrolmentStatus.CONFIRMED);
+  });
+
+  it("follows the API's flag for Join: a session whose answer says it cannot be joined yet waits, even if the clock has passed its opening", () => {
+    const stale = enrolment({ sessions: [{ id: SESSION, seq: 1, status: "SCHEDULED", paid: true, canJoin: false, startsAt: "2026-12-11T10:05:00.000Z", endsAt: "2026-12-11T10:30:00.000Z", joinOpensAt: "2026-12-11T09:55:00.000Z" }] });
+    const html = render(<EnrolmentDetail enrolmentId={ENROLMENT} now={NOW} />, seed(stale));
+    expect(html).toContain('data-testid="group-join-later"');
+    expect(html).not.toContain('data-testid="group-join-now"');
+  });
+
   it("warns in the last minute", () => {
     const held = enrolment({ status: "HELD", holdExpiresAt: "2026-12-11T10:00:40.000Z", capabilities: { canPay: true }, sessions: [] });
     expect(render(<EnrolmentDetail enrolmentId={ENROLMENT} now={NOW} />, seed(held))).toContain('data-testid="group-hold-last-minute"');
@@ -503,6 +534,17 @@ describe("an enrolment's page", () => {
     });
     expect(html).toContain('data-testid="nothing-here"');
     expect(html).not.toContain('data-testid="group-enrolment"');
+  });
+});
+
+describe("the group classroom's wording", () => {
+  it("tells an observer of a group class that they see and hear only the tutor, and a learner the room is host-centred", () => {
+    const watching = render(<ClassroomView bookingId={SESSION} watch group />);
+    expect(watching).toContain(esc(en.lessons.classroom.groupWatchLead));
+    expect(watching).not.toContain(esc(en.lessons.classroom.watchLead));
+    expect(watching).toContain('data-testid="host-centred-note"');
+    const learner = render(<ClassroomView bookingId={SESSION} watch={false} group />);
+    expect(learner).toContain(esc(en.lessons.classroom.groupHostOnly));
   });
 });
 
