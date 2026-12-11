@@ -4255,7 +4255,8 @@
       "billing": "Tutor billing",
       "sms": "SMS delivery",
       "tutoringBookings": "Lesson bookings",
-      "tutoringRefunds": "Lesson refunds"
+      "tutoringRefunds": "Lesson refunds",
+      "marketplace": "Tutor marketplace"
     },
     "overview": {
       "schools": "Create schools, set their plan and choose who administers them.",
@@ -4275,7 +4276,8 @@
       "billing": "Prices, trial, grace and limits of the tutor listing, and the platform's invoices.",
       "sms": "How sign-in codes reach people: providers per country, limits and budgets, alerts and what was delivered. Counts only, never a code or a number.",
       "tutoringBookings": "Individual online lessons: their state, money and disputes. Cancel a lesson, refund a completed one and decide a dispute.",
-      "tutoringRefunds": "Refunds of online lessons: approve, then record the return made outside the system with its reference."
+      "tutoringRefunds": "Refunds of online lessons: approve, then record the return made outside the system with its reference.",
+      "marketplace": "Commission, price floor, listing runs, tutors' payouts, group classes, home requests and the finance report of the tutor marketplace."
     },
     "filters": {
       "status": "Status",
@@ -5725,6 +5727,575 @@
           "NOT_CONFIGURED": "The application started without a ready country. Configure a provider and a country.",
           "OTHER": "See the delivery summary.",
           "DEFERRAL_STILL_SET": "Everything is ready, but the first-start exception is still set. Remove SCHOOL_SMS_DEFER_CONFIG_CHECK so a later start with a broken configuration is refused."
+        }
+      }
+    },
+    "marketplace": {
+      "title": "Tutor marketplace",
+      "subtitle": "Settings, listing runs, payouts, classes and the finance report of the tutor marketplace.",
+      "tabsLabel": "Marketplace pages",
+      "loadFailed": "We couldn't load this. Please try again.",
+      "tabs": {
+        "overview": "Overview",
+        "settings": "Settings",
+        "subscriptions": "Listing runs",
+        "payouts": "Payouts",
+        "classes": "Classes",
+        "reports": "Report"
+      },
+      "filters": {
+        "status": "Status",
+        "any": "All",
+        "country": "Country",
+        "anyCountry": "All countries",
+        "tutorId": "Tutor id",
+        "tutorIdHint": "The tutor's id as shown in a row. Names and phone numbers are not searched here.",
+        "tutorIdInvalid": "That is not a valid id.",
+        "apply": "Apply",
+        "currency": "Currency",
+        "currencyHint": "Three letters, for example the code shown on a row.",
+        "currencyInvalid": "Use the three-letter code of a currency."
+      },
+      "overview": {
+        "settings": "Commission, the classroom cost and the price floor, the listing's trial and grace, payout limits, lesson rules and the switches, per platform or country.",
+        "subscriptions": "Each tutor's listing run: extend, suspend or reinstate it with a reason, and read a tutor's history.",
+        "payouts": "Tutors' payout requests, their payout accounts and the payout methods of each country.",
+        "classes": "Weekly times of group classes with their enrolments, and home tutorial requests.",
+        "reports": "Counts and money of the marketplace for a range of dates, per currency, with a CSV download.",
+        "related": "Related pages",
+        "relatedTitle": {
+          "bookings": "Lesson bookings",
+          "refunds": "Lesson refunds",
+          "prices": "Listing plan prices"
+        },
+        "relatedBody": {
+          "bookings": "Individual online lessons: their state, money and disputes.",
+          "refunds": "Approve refunds of lessons and record the returns made outside the system.",
+          "prices": "The price of a tutor's listing per country, set in tutor billing."
+        }
+      },
+      "kind": {
+        "BANK": "Bank",
+        "MOBILE_WALLET": "Mobile wallet"
+      },
+      "settings": {
+        "title": "Marketplace settings",
+        "subtitle": "The numbers and switches the marketplace reads when it is used. A country's value wins over the platform's.",
+        "intro": "Each value has a floor and a ceiling that the API enforces. Money settings need the finance permission, switches the operations permission; a refusal is shown on the card.",
+        "pickCountry": "Choose a country.",
+        "auditLink": "See who changed settings in the audit log",
+        "groups": {
+          "commission": {
+            "title": "Commission and price floor",
+            "body": "The platform's commission, what the classroom provider costs, and the exchange rates used to turn that cost into the lowest price a tutor may set."
+          },
+          "listing": {
+            "title": "Directory and listing",
+            "body": "Whether a listing is paid, the free trial, the grace after a missed payment, the reminders and how long an invoice can be paid."
+          },
+          "money": {
+            "title": "Money and payouts",
+            "body": "The smallest payout, the amounts above which a second finance person must approve, how long earnings wait and the processing cost."
+          },
+          "lessons": {
+            "title": "Lessons",
+            "body": "Free cancellation, the tutor's presence, lesson lengths, holds while a family pays, and the size of group classes."
+          },
+          "switches": {
+            "title": "Switches",
+            "body": "Turn the marketplace and its parts on or off. Everything ships switched off."
+          }
+        },
+        "renewalStatement": "Automatic renewal: disabled · Renewal: manual",
+        "renewalBody": "A listing never renews by itself: the tutor pays an invoice for each period. The plan's prices are set in tutor billing.",
+        "pricesLink": "Set the listing's plan prices",
+        "groupEmpty": "None of these settings can be set at this level.",
+        "decimalRange": "Number from {min} to {max}.",
+        "decimal": "A number.",
+        "emptyIsUnset": "Leave empty for no value.",
+        "patternHint": "Must match {pattern}.",
+        "fxName": "Exchange rate of {currency}",
+        "saveFailed": "We couldn't save this. Please try again.",
+        "notSet": "Not set",
+        "on": "On",
+        "off": "Off",
+        "modes": {
+          "FREE": "Free (no listing payment)",
+          "PAID": "Paid (a live listing run is needed)"
+        },
+        "problems": {
+          "notNumber": "Enter a number in the form shown.",
+          "range": "Out of range: {range}",
+          "count": "Too many or too few values: {range}",
+          "duplicate": "Each value can appear once.",
+          "choice": "Choose one of the options.",
+          "pattern": "This does not have the required form: {range}",
+          "required": "Enter a value."
+        },
+        "names": {
+          "tutoring__commission_enabled": "Commission on",
+          "tutoring__commission_bps": "Commission (hundredths of a percent)",
+          "classroom__cost__video_per_minute_micro_usd": "Video cost per participant-minute (millionths)",
+          "classroom__cost__audio_per_minute_micro_usd": "Audio cost per participant-minute (millionths)",
+          "classroom__cost__safety_factor_pct": "Safety factor of the cost estimate (percent)",
+          "classroom__cost__currency": "Currency the classroom provider bills in",
+          "classroom__cost__included_minutes_video": "Video minutes included each month",
+          "classroom__cost__included_minutes_audio": "Audio minutes included each month",
+          "tutor_listing__mode": "Listing mode",
+          "tutor_listing__trial_days": "Free trial (days, 0 = no trial)",
+          "tutor_listing__grace_days": "Grace after a missed payment (days)",
+          "tutor_listing__renewal_reminder_days": "Renewal reminders (days before the end)",
+          "tutor_listing__grace_reminder_days": "Reminder before the listing is hidden (days before the grace ends)",
+          "tutor_listing__invoice_valid_days": "Days an invoice can be paid",
+          "tutoring__payout_min_minor": "Smallest payout (minor units)",
+          "tutoring__payout_second_approval_minor": "Payouts above this need a second approver (minor units)",
+          "tutoring__refund_second_approval_minor": "Refunds above this need a second person (minor units)",
+          "tutoring__earnings_hold_days": "Days earnings stay pending",
+          "tutoring__settlement_wait_hours": "Hours before a lesson's money is settled",
+          "tutoring__processing_cost_bps": "Processing cost (hundredths of a percent)",
+          "tutoring__cancel_free_hours": "Free cancellation until (hours before the lesson)",
+          "tutoring__min_tutor_presence_pct": "Tutor's least presence for a held lesson (percent)",
+          "tutoring__durations": "Lesson lengths (minutes)",
+          "tutoring__hold_minutes": "Minutes a time is held while a family pays",
+          "tutoring__holds_per_hour": "Holds per person per hour",
+          "tutoring__max_live_holds": "Holds one person may have at once",
+          "tutoring__group_max_learners": "Most learners in a group class",
+          "tutoring__group_max_sessions": "Most sessions in a group class",
+          "tutoring__enabled": "Tutor marketplace",
+          "tutoring__payments_enabled": "Payments for lessons",
+          "tutoring__home_enabled": "Home tutorials",
+          "tutoring__group_classes_enabled": "Group classes",
+          "tutoring__reviews_enabled": "Reviews of tutors"
+        }
+      },
+      "floor": {
+        "title": "Price floor sample",
+        "intro": "The lowest price a tutor may set for one lesson, worked out by the API from the settings above.",
+        "country": "Country",
+        "countryRequired": "Choose a country.",
+        "minutes": "Lesson length",
+        "minutesValue": "{minutes} min",
+        "noDurations": "No lesson lengths are set.",
+        "learners": "Paying learners",
+        "learnersHint": "From 1 to {max}.",
+        "learnersInvalid": "Enter a whole number in the range shown.",
+        "media": "Media",
+        "mediaFormat": {
+          "VIDEO": "Video",
+          "AUDIO": "Audio only"
+        },
+        "calculate": "Work out the floor",
+        "failed": "We couldn't work out the floor. Please try again.",
+        "floor": "Lowest price: {amount}",
+        "unavailable": {
+          "COMMISSION_OFF": "No floor: the commission is off, so the platform carries the classroom cost.",
+          "FX_RATE_MISSING": "No floor: no exchange rate is set for this country's currency, so online prices in it are refused.",
+          "UNREACHABLE": "No floor: no price can cover the cost with these settings.",
+          "other": "No floor ({code})."
+        },
+        "rate": "Provider rate per minute",
+        "safety": "Safety factor",
+        "percent": "{value} %",
+        "commission": "Commission",
+        "commissionOff": "Off",
+        "exchangeRate": "Exchange rate",
+        "rateValue": "{rate} {currency} for 1 {cost}",
+        "noRate": "Not set",
+        "cost": "Estimated classroom cost",
+        "inputs": "For",
+        "inputsValue": "{minutes} min, {learners} paying, {media}"
+      },
+      "subscriptions": {
+        "title": "Listing runs",
+        "subtitle": "Each tutor's latest listing run, newest first. Extend, suspend or reinstate it with a reason.",
+        "empty": "No listing runs match.",
+        "manualRenewal": "Renewal is manual: a listing never renews by itself. Extending a run gives days without an invoice.",
+        "tutor": "Tutor …{id}",
+        "visibilityLine": "In the directory: {visibility}",
+        "trialEnds": "Trial ends",
+        "periodEnd": "Period ends",
+        "graceEnds": "Grace ends",
+        "verification": "Verification",
+        "reason": "Reason",
+        "actionFailed": "That did not work. Please try again.",
+        "status": {
+          "TRIALING": "Free trial",
+          "ACTIVE": "Active",
+          "PAST_DUE": "Payment overdue",
+          "SUSPENDED": "Suspended",
+          "EXPIRED": "Ended",
+          "CANCELLED": "Cancelled"
+        },
+        "visibility": {
+          "DRAFT": "Draft",
+          "PENDING_REVIEW": "Waiting for review",
+          "VISIBLE": "Shown",
+          "GRACE": "Shown, payment overdue",
+          "HIDDEN_UNPAID": "Hidden, not paid",
+          "REJECTED": "Rejected",
+          "SUSPENDED": "Suspended"
+        },
+        "actions": {
+          "extend": "Extend",
+          "suspend": "Suspend",
+          "reinstate": "Reinstate",
+          "history": "History"
+        },
+        "reasons": {
+          "GOODWILL": "Goodwill",
+          "SERVICE_OUTAGE": "A service outage",
+          "PAYMENT_PROBLEM": "A payment problem",
+          "BILLING_ERROR": "A billing mistake",
+          "POLICY_VIOLATION": "A policy violation",
+          "UNDER_REVIEW": "Under review",
+          "RESOLVED": "Resolved",
+          "OTHER": "Another reason"
+        },
+        "extend": {
+          "title": "Extend the listing run",
+          "body": "The period and the grace move by the days you give, without an invoice. The tutor is not charged for them.",
+          "confirm": "Extend",
+          "days": "Days",
+          "daysHint": "From {min} to {max} days.",
+          "daysInvalid": "Enter a whole number of days from {min} to {max}."
+        },
+        "suspend": {
+          "title": "Suspend the listing run",
+          "body": "The tutor leaves the directory at once. Their data is kept and the run can be reinstated.",
+          "confirm": "Suspend"
+        },
+        "reinstate": {
+          "title": "Reinstate the listing run",
+          "body": "The run goes back to the state its dates allow: trial, active, overdue or ended.",
+          "confirm": "Reinstate"
+        }
+      },
+      "history": {
+        "title": "Listing history of tutor …{id}",
+        "subtitle": "The tutor's listing runs, the acts of operations on them and the invoices.",
+        "back": "Back to listing runs",
+        "runs": "Listing runs",
+        "noRuns": "No listing runs.",
+        "actions": "Acts of operations",
+        "noActions": "Nobody has extended, suspended or reinstated a run.",
+        "invoices": "Invoices",
+        "noInvoices": "No invoices.",
+        "action": {
+          "EXTEND": "Extended",
+          "SUSPEND": "Suspended",
+          "REINSTATE": "Reinstated"
+        },
+        "days": "days: {days}",
+        "statusChange": "Status: {from} → {to}",
+        "endChange": "End: {from} → {to}",
+        "by": "by …{id}",
+        "invoicePeriod": "{from} to {to}"
+      },
+      "payouts": {
+        "title": "Payouts",
+        "subtitle": "Tutors' payout requests, their payout accounts and the payout methods of each country. The transfer itself is made outside the system.",
+        "tabsLabel": "Payout pages",
+        "tabs": {
+          "requests": "Requests",
+          "accounts": "Accounts",
+          "methods": "Methods"
+        },
+        "empty": "No payout requests match.",
+        "tutor": "Tutor …{id}",
+        "secondApproval": "Needs a second approver",
+        "account": "Account",
+        "requested": "Requested",
+        "available": "Still available besides this",
+        "approvedBy": "Approved by",
+        "secondApprovedBy": "Second approval by",
+        "paidAt": "Paid",
+        "reference": "Transfer reference",
+        "rejectReason": "Reason for rejecting",
+        "failReason": "Why it came back",
+        "reason": "Reason",
+        "actionFailed": "That did not work. Please try again.",
+        "status": {
+          "REQUESTED": "Requested",
+          "UNDER_REVIEW": "Under review",
+          "APPROVED": "Approved",
+          "PAID": "Paid",
+          "REJECTED": "Rejected",
+          "FAILED": "Came back"
+        },
+        "actions": {
+          "review": "Take into review",
+          "approve": "Approve",
+          "secondApprove": "Second approval",
+          "reject": "Reject",
+          "paid": "Record transfer",
+          "failed": "Mark as came back"
+        },
+        "review": {
+          "title": "Take the payout into review",
+          "body": "{amount} moves to review. Nothing is paid yet.",
+          "confirm": "Take into review"
+        },
+        "approve": {
+          "title": "Approve the payout",
+          "body": "Approve {amount}. Above the second-approval amount another finance person must approve it too.",
+          "confirm": "Approve"
+        },
+        "secondApprove": {
+          "title": "Give the second approval",
+          "body": "Approve {amount} as the second finance person. You cannot be the person who gave the first approval.",
+          "confirm": "Approve"
+        },
+        "reject": {
+          "title": "Reject the payout",
+          "body": "{amount} is not paid and is available to the tutor again.",
+          "confirm": "Reject"
+        },
+        "failed": {
+          "title": "The transfer came back",
+          "body": "{amount} was not received. The amount is available to the tutor again.",
+          "confirm": "Mark as came back"
+        },
+        "paid": {
+          "title": "Record the transfer",
+          "body": "Record that {amount} was transferred outside the system, with the reference of the transfer.",
+          "confirm": "Record",
+          "reference": "Transfer reference",
+          "referenceHint": "Letters, digits, spaces and . _ / # : - only, at most {max} characters.",
+          "problems": {
+            "required": "Enter the reference of the transfer.",
+            "tooLong": "Use at most {max} characters.",
+            "characters": "Use letters, digits, spaces and . _ / # : - only."
+          }
+        },
+        "rejectReasons": {
+          "ACCOUNT_PROBLEM": "A problem with the account",
+          "BALANCE_CHANGED": "The balance changed",
+          "UNDER_INVESTIGATION": "Under investigation",
+          "DUPLICATE": "A duplicate request",
+          "OTHER": "Another reason"
+        },
+        "failReasons": {
+          "RETURNED_BY_BANK": "Returned by the bank",
+          "ACCOUNT_CLOSED": "The account is closed",
+          "WRONG_ACCOUNT": "The wrong account",
+          "OTHER": "Another reason"
+        }
+      },
+      "accounts": {
+        "empty": "No payout accounts match.",
+        "tutor": "Tutor …{id}",
+        "removed": "Removed by the tutor",
+        "holder": "Holder",
+        "number": "Number",
+        "added": "Added",
+        "verifiedAt": "Verified",
+        "rejectReason": "Reason for refusing",
+        "fullNumber": "Full number",
+        "holderLine": "Holder: {name}",
+        "show": "Show full number",
+        "hide": "Hide",
+        "revealNote": "Shown here only, until you hide it. Every opening is recorded.",
+        "revealFailed": "We couldn't show the number.",
+        "reason": "Reason",
+        "actionFailed": "That did not work. Please try again.",
+        "status": {
+          "UNVERIFIED": "Not checked",
+          "VERIFIED": "Verified",
+          "REJECTED": "Refused"
+        },
+        "verify": {
+          "action": "Mark as verified",
+          "title": "Mark the account as verified",
+          "body": "Do this only after the holder and the number were checked with the bank or the wallet.",
+          "confirm": "Verify"
+        },
+        "reject": {
+          "action": "Refuse",
+          "title": "Refuse the account",
+          "body": "The tutor is asked to add another account. An account an open payout is waiting for cannot be refused.",
+          "confirm": "Refuse"
+        },
+        "rejectReasons": {
+          "NAME_MISMATCH": "The name does not match",
+          "ACCOUNT_NOT_FOUND": "The account was not found",
+          "METHOD_NOT_SUPPORTED": "The method is not supported",
+          "DOCUMENTS_NEEDED": "Documents are needed",
+          "OTHER": "Another reason"
+        }
+      },
+      "methods": {
+        "add": "Add a method",
+        "intro": "Banks and wallets tutors can be paid to, per country. Switch a method off instead of removing it.",
+        "empty": "No payout methods yet.",
+        "sortValue": "order {order}",
+        "on": "On",
+        "off": "Off",
+        "edit": "Edit",
+        "editLabel": "Edit {name}",
+        "addTitle": "Add a payout method",
+        "editTitle": "Change the payout method",
+        "formBody": "A method stays in its country. The account pattern checks the numbers tutors type.",
+        "save": "Save",
+        "saveFailed": "We couldn't save the method. Please try again.",
+        "code": "Code",
+        "codeHint": "Capital letters, digits and _, starting with a letter. It cannot change later.",
+        "country": "Country",
+        "countryFixed": "Country: {country} (fixed)",
+        "kindLabel": "Kind",
+        "name": "Name",
+        "pattern": "Account pattern (optional)",
+        "patternHint": "A regular expression the account number must match. Empty: 4 to 34 letters and digits.",
+        "sortOrder": "Order (optional)",
+        "enabled": "Offered to tutors",
+        "problems": {
+          "code": "Use capital letters, digits and _, starting with a letter (2 to 40).",
+          "country": "Choose a country.",
+          "kind": "Choose a kind.",
+          "name": "Use 2 to {max} characters.",
+          "pattern": "Enter a valid regular expression of at most {max} characters.",
+          "sortOrder": "Enter a whole number from 0 to 1000."
+        }
+      },
+      "classes": {
+        "title": "Classes",
+        "subtitle": "Weekly times of group classes and home tutorial requests. Ids, times, places and money only: never a name, an address or what a family wrote.",
+        "tabsLabel": "Kinds of classes",
+        "tabs": {
+          "groups": "Group classes",
+          "home": "Home requests"
+        },
+        "groupsEmpty": "No group classes match.",
+        "sectionStatus": {
+          "DRAFT": "Draft",
+          "OPEN": "Open for enrolment",
+          "MIN_REACHED": "Will run",
+          "FULL": "Full",
+          "RUNNING": "Running",
+          "COMPLETED": "Completed",
+          "CANCELLED": "Cancelled"
+        },
+        "sessionStatus": {
+          "SCHEDULED": "Scheduled",
+          "COMPLETED": "Held",
+          "TUTOR_ABSENT": "Tutor absent",
+          "CANCELLED": "Cancelled"
+        },
+        "when": "{day} at {time} ({zone})",
+        "ids": "Class …{section} · tutor …{tutor}",
+        "places": "Places",
+        "placesValue": "{taken} taken (at least {min}, at most {max})",
+        "pricePerSession": "Price per session",
+        "sessions": "Sessions",
+        "firstSession": "First session",
+        "showDetails": "Show sessions and enrolments",
+        "hideDetails": "Hide details",
+        "detailFailed": "We couldn't load the details.",
+        "tutorCancellations": "Weekly times this tutor cancelled: {count}",
+        "sessionsHeading": "Sessions",
+        "noSessions": "No sessions yet.",
+        "sessionLine": "Session {seq}: {when}",
+        "attended": "learners present: {count}",
+        "enrolmentsHeading": "Enrolments",
+        "noEnrolments": "No enrolments yet.",
+        "enrolmentIds": "Enrolment …{enrolment} · learner …{learner}",
+        "sessionsPaid": "sessions paid: {paid}, kept: {kept}",
+        "refunds": "Refunds: {count}",
+        "reason": "Reason",
+        "actionFailed": "That did not work. Please try again.",
+        "cancelSection": {
+          "action": "Cancel the class",
+          "title": "Cancel the weekly time",
+          "body": "Every family is refunded the sessions that have not started. This cannot be undone.",
+          "confirm": "Cancel the class"
+        },
+        "cancelEnrolment": {
+          "action": "Cancel the enrolment",
+          "title": "Cancel one enrolment",
+          "body": "The family is refunded the sessions that have not started.",
+          "confirm": "Cancel the enrolment"
+        },
+        "homeNote": "Addresses, requirements and names are never shown here.",
+        "homeEmpty": "No home requests match.",
+        "homeIds": "Request …{request} · tutor …{tutor} · family …{family}",
+        "created": "Made",
+        "expires": "Expires",
+        "accepted": "Accepted",
+        "closed": "Closed"
+      },
+      "reports": {
+        "title": "Marketplace report",
+        "subtitle": "Counts and money of the marketplace for a range of dates. Every reading is recorded.",
+        "from": "From",
+        "to": "To",
+        "country": "Country",
+        "anyCountry": "All countries (dates in UTC)",
+        "rangeHint": "Dates are days of the country's time zone, at most 366 days.",
+        "rangeProblems": {
+          "invalid": "Choose both dates.",
+          "order": "The first day must not be after the last.",
+          "tooLong": "Choose at most 366 days."
+        },
+        "teachingType": "Teaching",
+        "deliveryMode": "Delivery",
+        "any": "All",
+        "teaching": {
+          "INDIVIDUAL": "Individual",
+          "GROUP": "Group"
+        },
+        "delivery": {
+          "ONLINE": "Online",
+          "HOME": "At home"
+        },
+        "show": "Show the report",
+        "csv": "Download CSV",
+        "csvFailed": "We couldn't download the CSV. Please try again.",
+        "pick": "Choose the dates and filters, then show the report.",
+        "loadFailed": "We couldn't load the report. Please try again.",
+        "generated": "{from} to {to} · made {when}",
+        "countsHeading": "Key figures",
+        "visibleListings": "Tutors shown now",
+        "headline": {
+          "tutorsRegistered": "Tutors registered",
+          "trialsStarted": "Trials started",
+          "runsPaid": "Listing periods paid",
+          "bookingsPaid": "Individual lessons paid",
+          "groupSectionsPublished": "Group classes published",
+          "groupEnrolmentsPaid": "Group enrolments paid",
+          "homeRequestsCreated": "Home requests made"
+        },
+        "runsHeading": "Tutors by listing status",
+        "none": "Nothing in this range.",
+        "classroomHeading": "Classroom use",
+        "totalMinutes": "Minutes in all: {minutes}",
+        "classroom": {
+          "INDIVIDUAL_VIDEO": "Individual, video",
+          "INDIVIDUAL_AUDIO": "Individual, audio",
+          "GROUP_VIDEO": "Group, video",
+          "GROUP_AUDIO": "Group, audio"
+        },
+        "seatsMinutes": "Seats: {seats} · minutes: {minutes}",
+        "providerCost": "Classroom provider cost: estimated {estimated}, reconciled {reconciled}",
+        "included": "Included each month: video minutes {video}, audio minutes {audio}",
+        "moneyHeading": "Money per currency",
+        "moneyNote": "Amounts are never added up across currencies. Processing cost: {pct} %.",
+        "noMoney": "No money moved in this range.",
+        "otherHeading": "Other figures",
+        "money": {
+          "familyPayments": "Family payments ({count})",
+          "commission": "Commission",
+          "earningsAccrued": "Tutors' earnings",
+          "tutorPending": "Tutors' pending balance",
+          "tutorAvailable": "Tutors' available balance",
+          "payoutsPaid": "Payouts paid ({count})",
+          "payoutsPending": "Payouts open ({count})",
+          "refunds": "Refunds decided ({count})",
+          "refundsRecorded": "Refunds returned",
+          "processingCost": "Processing cost",
+          "providerEstimated": "Classroom cost, estimated",
+          "providerReconciled": "Classroom cost, reconciled",
+          "contribution": "Contribution",
+          "exchangeRate": "Exchange rate",
+          "rateMissing": "No exchange rate is set for {currency}: the classroom cost and the contribution are not shown."
         }
       }
     }

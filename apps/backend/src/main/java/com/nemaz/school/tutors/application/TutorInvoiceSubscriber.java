@@ -94,6 +94,9 @@ class TutorInvoiceSubscriber implements PlatformInvoiceSubscriber {
 		Instant now = this.clock.instant();
 		ZoneId zone = this.countries.forCountry(p.countryCode()).zone();
 		TutorSubscription current = this.subscriptions.current(p.userId()).orElse(null);
+		if (current != null && current.status() == SubscriptionStatus.SUSPENDED) {
+			return settledWhileSuspended(p, current, invoice, now, zone);
+		}
 		ListingPeriods.Period period = ListingPeriods.next(current, now, zone, months(invoice.billingPeriod()), this.settings.graceDays(p.countryCode()));
 		boolean renewal = current != null && current.live();
 		TutorSubscription run = renewal ? this.subscriptions.renew(current.id(), period.end(), period.graceEnds())
@@ -107,6 +110,27 @@ class TutorInvoiceSubscriber implements PlatformInvoiceSubscriber {
 		this.events.changed(p.userId(), renewal ? Reason.SUBSCRIPTION_RENEWED : Reason.SUBSCRIPTION_STARTED);
 		this.notices.once(TutorListingNotices.PAID, p.userId(), "TUTOR_LISTING_PAYMENT", invoice.invoiceId());
 		return new Applied(run.id(), LocalDate.ofInstant(period.start(), zone), LocalDate.ofInstant(period.end(), zone));
+	}
+
+	/**
+	 * An invoice issued before platform operations suspended the run (M49) was paid afterwards: the money is honoured by adding its period
+	 * to the suspended run (from its end, or from now when that is past), which stays SUSPENDED and hidden; a reinstatement shows it again
+	 * with the time paid for. No second run is started beside a suspended one.
+	 */
+	private Applied settledWhileSuspended(Profile p, TutorSubscription current, PaidInvoice invoice, Instant now, ZoneId zone) {
+		Instant base = current.periodEnd().isAfter(now) ? current.periodEnd() : now;
+		Instant end = ListingPeriods.plusMonths(base, zone, months(invoice.billingPeriod()));
+		Instant grace = end.plus(Duration.ofDays(this.settings.graceDays(p.countryCode())));
+		this.subscriptions.restore(current.id(), SubscriptionStatus.SUSPENDED, current.periodStart(), end, grace, now);
+		this.audit.record(AuditEntry.of("tutor.listing.paid", AuditOutcome.SUCCESS)
+			.target("subscription", current.id())
+			.metadata("tutor", p.userId().toString())
+			.metadata("invoiceId", invoice.invoiceId().toString())
+			.metadata("renewal", true)
+			.metadata("suspended", true)
+			.metadata("periodEnd", end.toString()));
+		this.notices.once(TutorListingNotices.PAID, p.userId(), "TUTOR_LISTING_PAYMENT", invoice.invoiceId());
+		return new Applied(current.id(), LocalDate.ofInstant(base, zone), LocalDate.ofInstant(end, zone));
 	}
 
 	/**

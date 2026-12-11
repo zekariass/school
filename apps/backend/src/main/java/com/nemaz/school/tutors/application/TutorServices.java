@@ -120,6 +120,46 @@ public class TutorServices {
 		return p;
 	}
 
+	// --- the console's sample (M49) --------------------------------------------------------------------
+
+	/**
+	 * The floor of a sample lesson with the settings in force for the country, for the marketplace console: the same formula and
+	 * rounding as every check ({@link PriceFloor}), the inputs it used, and why there is none (commission off, no exchange rate, a
+	 * configuration whose floor does not fit a number).
+	 */
+	@Transactional(readOnly = true)
+	public TutorServiceModels.FloorPreview floorPreview(String country, ServiceMedia media, int minutes, int payingLearners) {
+		if (!this.jdbc.sql("select exists (select 1 from countries where code = :c)").param("c", country).query(Boolean.class).single()) {
+			throw ApiException.badRequest("tutoring.country_unknown");
+		}
+		String currency = currencyOf(country);
+		boolean enabled = this.settings.commissionEnabled(country);
+		int bps = this.settings.commissionBps(country);
+		long rate = this.settings.ratePerMinuteMicro(media);
+		int safety = this.settings.safetyFactorPct();
+		String costCurrency = this.settings.costCurrency();
+		java.math.BigDecimal fx = this.settings.exchangeRate(currency).orElse(null);
+		long costMicro = PriceFloor.costMicro(rate, minutes, payingLearners, safety);
+		String reason = null;
+		Long floor = null;
+		if (!PriceFloor.applies(enabled, bps)) {
+			reason = "COMMISSION_OFF";
+		}
+		else if (fx == null) {
+			reason = "FX_RATE_MISSING";
+		}
+		else {
+			try {
+				floor = PriceFloor.minimumMinor(new PriceFloor.Inputs(rate, minutes, payingLearners, safety, bps, fx, minorUnits(currency)));
+			}
+			catch (ArithmeticException ex) {
+				reason = "UNREACHABLE";
+			}
+		}
+		return new TutorServiceModels.FloorPreview(country, currency, minorUnits(currency), media, minutes, payingLearners, rate, safety, bps, enabled,
+				costCurrency, fx, costMicro, floor, reason);
+	}
+
 	// --- reading -----------------------------------------------------------------------------------
 
 	@Transactional(readOnly = true)

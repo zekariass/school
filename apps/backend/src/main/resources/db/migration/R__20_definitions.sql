@@ -770,3 +770,16 @@ on conflict (key) do update
       default_value = excluded.default_value,
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
+
+-- M49 wallet payouts and finance reports (module tutoring; docs/Tutor_Marketplace.md §6.5, §10). Own statement so that other lanes'
+-- additions merge cleanly. Needs platform.tutoring.finance (tutors.application.TutoringSettingsGuard).
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values
+  ('tutoring.processing_cost_bps', 'tutoring', '{"type": "integer", "minimum": 0, "maximum": 2000}', '0', array['PLATFORM', 'COUNTRY'],
+   'The payment providers'' fee on a family''s payment as an estimate in basis points (250 = 2.5 percent), used only by the finance reports while no fee data is recorded; 0 until finance sets it')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;

@@ -4360,6 +4360,67 @@ alter table payments add group_enrolment_id uuid references tutoring_group_enrol
 - **Authorization:** the tutor of a class, the booking adult of an enrolment (anything else 404); families find classes under the
   directory's audience rules; platform operations and finance at platform scope.
 
+### 4.43 Wallet payouts, listing administration and marketplace figures (tutor marketplace, M49, D60)
+
+Module `tutoring` (payouts; rules: its README, "Wallet payouts and reports"), module `tutors` (listing administration), module
+`analytics` (the marketplace's daily counts). Design: `docs/Tutor_Marketplace.md` 4.6, 5, 6.5, 10, 11. Ships off: nothing moves money; a
+payout is a **record of a transfer** that platform finance made outside the system.
+
+```sql
+tutor_payout_methods (                 -- the banks and wallets of a country: DATA kept by platform finance, never a list in code
+  code text pk (^[A-Z][A-Z0-9_]{1,39}$), country_code char(2) fk, kind ('BANK','MOBILE_WALLET'), name (2..80),
+  account_pattern text null,           -- a regular expression the account number must match; null = 4 to 34 letters and digits
+  is_enabled bool, sort_order, std
+)
+tutor_payout_accounts (
+  id uuid pk, tutor_id fk users, method_code fk tutor_payout_methods, country_code fk,
+  holder_name (2..100) null,           -- erased when the account is removed
+  account_envelope text null,          -- AES-GCM envelope v1.<keyId>.<nonce>.<ct> (the tutoring keys), bound to payout-account:<id>:number
+  account_last4 (^[A-Za-z0-9]{1,4}$),  -- the only part in the clear: every answer is ****1234
+  status ('UNVERIFIED','VERIFIED','REJECTED'), reject_reason_code, verified_by/at, rejected_by/at, removed_at, std,
+  CHECK verified_by <> tutor_id and rejected_by <> tutor_id,   -- nobody checks their own account
+  CHECK (removed_at is null) = (account_envelope and holder_name present)
+)
+tutor_payout_requests (
+  id uuid pk, tutor_id fk users, account_id fk tutor_payout_accounts, country_code, amount_minor (1..10^12), currency_code,
+  second_approval_required bool,       -- above tutoring.payout_second_approval_minor when requested
+  status ('REQUESTED','UNDER_REVIEW','APPROVED','PAID','REJECTED','FAILED'), requested_at,
+  reviewed_by/at, approved_by/at, second_approved_by/at, paid_by/at, transfer_reference (^[A-Za-z0-9 ._/#:-]{1,100}$),
+  rejected_by/at (rejected_by null = the system: ACCOUNT_ERASED), reject_reason_code, failed_by/at, fail_reason_code, version,
+  CHECK second_approved_by <> approved_by; CHECK the tutor is none of the actors; CHECKs tie each state to its fields
+)
+unique (tutor_id) where status in ('REQUESTED','UNDER_REVIEW','APPROVED')   -- one open request per tutor
+trigger: REQUESTED→UNDER_REVIEW|APPROVED|REJECTED, UNDER_REVIEW→APPROVED|REJECTED, APPROVED→PAID|REJECTED, PAID→FAILED; nothing else
+
+alter table tutor_wallet_entries add payout_request_id uuid fk;   -- PAYOUT (at PAID) and PAYOUT_RETURNED (at FAILED) name their request
+unique (payout_request_id, entry_type) where payout_request_id is not null
+
+alter table subscriptions: status adds 'SUSPENDED' (tutor runs only); the live-run unique index of a tutor counts SUSPENDED too
+tutor_listing_actions (                -- what platform operations did to a run
+  id, subscription_id fk, tutor_id fk users null (null after the tutor's erasure), action ('EXTEND','SUSPEND','REINSTATE'),
+  reason_code, note (1..500) null,     -- the operator's words: here only, never audit or logs; erased with the tutor
+  days (EXTEND only, 1..366), status_before, status_after, period_end_before, period_end_after, acted_by, acted_at
+)
+analytics_marketplace_daily (          -- D44 rules: a country-local day, a country, a metric (marketplace.*), a code, two numbers
+  day date, country_code char(2) fk, metric (^marketplace\.[a-z][a-z0-9_.]{0,52}$), dimension (^[A-Z0-9_]{0,40}$),
+  count bigint >= 0, sum bigint null, pk (day, country_code, metric, dimension)
+)
+```
+
+- **Balances** stay sums of the one ledger; the **available** balance a request may take is the ledger's (released − reversals of released −
+  payouts + returned) **less the open requests**, read under a per-tutor advisory lock (`pg_advisory_xact_lock(hashtextextended('tutor-wallet:'
+  || tutor))`) that every debit of the available balance (a refund after release, a payout) also takes. Nothing is reserved in the ledger.
+- **Setting** `tutoring.processing_cost_bps` (0 to 2,000, default 0, platform or country, finance): the payment providers' fee as an estimate
+  for the reports while no fee data is stored.
+- **Written** by `tutoring.application.PayoutAccounts` (methods, accounts), `Payouts` (requests and their ledger entries), `TutorWallet`
+  (the entries and the lock), `tutors.application.TutorListingAdmin` (runs and actions; through `subscriptions.TutorSubscriptions.restore`),
+  `analytics.application.MarketplaceComputation` (the nightly job, idempotent by overwrite).
+- **Retention:** payout requests and the ledger are accounting records (`LEGAL_RECORD`); a tutor's erasure erases the accounts' names and
+  sealed numbers, rejects an open request (`ACCOUNT_ERASED`) and nulls the person and the note on listing actions. Marketplace aggregates are
+  purged with the school ones (`school.analytics.retention`).
+- **Authorization:** a tutor their own accounts and requests (anything else 404); `platform.tutoring.finance` the methods, accounts,
+  payouts and reports; `platform.tutoring.manage` the listing runs' acts and the home requests' list; platform scope only.
+
 ---
 
 ## 5. Authorization paths (server-side, §82, §99–§103)

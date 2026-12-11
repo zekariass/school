@@ -77,7 +77,7 @@ describe("visibleSections", () => {
       ["configuration", ["schools", "organizations", "featureFlags", "settings", "curriculum"]],
       ["safety", ["moderation", "safeguarding", "users", "tutors", "dataGovernance"]],
       ["operations", ["audit", "support", "health", "sms", "releaseGates", "tutoringBookings"]],
-      ["billing", ["billing", "tutoringRefunds"]],
+      ["billing", ["billing", "tutoringRefunds", "marketplace"]],
     ]);
   });
 
@@ -101,15 +101,22 @@ describe("visibleSections", () => {
       "billing",
       "tutoringBookings",
       "tutoringRefunds",
+      "marketplace",
     ]);
   });
 
   it("opens the lesson bookings with either tutoring permission and the refund queue with finance only (M46)", () => {
-    expect(ids([P.tutoringManage])).toEqual(["tutoringBookings"]);
-    expect(ids([P.tutoringFinance])).toEqual(["tutoringBookings", "tutoringRefunds"]);
+    expect(ids([P.tutoringManage])).toEqual(["tutoringBookings", "marketplace"]);
+    expect(ids([P.tutoringFinance])).toEqual(["tutoringBookings", "tutoringRefunds", "marketplace"]);
     expect(ids([P.billingManage, P.auditRead, P.tutorsReview])).not.toContain("tutoringBookings");
     expect(P.tutoringManage).toBe("platform.tutoring.manage");
     expect(P.tutoringFinance).toBe("platform.tutoring.finance");
+  });
+
+  it("opens the marketplace with either tutoring permission, and nothing else does (M49)", () => {
+    expect(ids([P.tutoringManage])).toContain("marketplace");
+    expect(ids([P.tutoringFinance])).toContain("marketplace");
+    expect(ids([P.billingManage, P.settingsManage, P.auditRead, P.tutorsReview])).not.toContain("marketplace");
   });
 
   it("opens SMS delivery with platform.sms.read or platform.sms.manage only", () => {

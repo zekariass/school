@@ -53,7 +53,8 @@ export type SectionId =
   | "billing"
   | "sms"
   | "tutoringBookings"
-  | "tutoringRefunds";
+  | "tutoringRefunds"
+  | "marketplace";
 
 /** The navigation groups, in the order they are shown. A group without a visible section is not shown. */
 export const NAV_GROUPS = ["configuration", "safety", "operations", "billing"] as const;
@@ -99,6 +100,9 @@ export const SECTIONS: readonly Section[] = [
   { id: "tutoringBookings", group: "operations", href: "/platform/tutoring/bookings", anyOf: [P.tutoringManage, P.tutoringFinance] },
   // The refund queue of those lessons: finance only (approve, then record the return made outside the system).
   { id: "tutoringRefunds", group: "billing", href: "/platform/tutoring/refunds", anyOf: [P.tutoringFinance] },
+  // M49: the tutor marketplace's settings, listing runs, payouts, group classes and home requests, and the finance report
+  // (operations and finance; each page asks for its own permission and the API checks every call again).
+  { id: "marketplace", group: "billing", href: "/platform/marketplace", anyOf: [P.tutoringManage, P.tutoringFinance] },
 ];
 
 /** The sections a user with these permissions (held at any scope) sees. The API still checks every call. */

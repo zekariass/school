@@ -26,14 +26,17 @@ public class AnalyticsJob {
 
 	private final AnalyticsComputation computation;
 
+	private final MarketplaceComputation marketplace;
+
 	private final AnalyticsProperties props;
 
 	private final JdbcClient jdbc;
 
 	private final Clock clock;
 
-	AnalyticsJob(AnalyticsComputation computation, AnalyticsProperties props, JdbcClient jdbc, Clock clock) {
+	AnalyticsJob(AnalyticsComputation computation, MarketplaceComputation marketplace, AnalyticsProperties props, JdbcClient jdbc, Clock clock) {
 		this.computation = computation;
+		this.marketplace = marketplace;
 		this.props = props;
 		this.jdbc = jdbc;
 		this.clock = clock;
@@ -59,7 +62,17 @@ public class AnalyticsJob {
 				log.warn("Analytics computation failed for a school: {}", ex.getClass().getName());
 			}
 		}
-		log.info("Analytics wrote {} rows ({} schools failed)", rows, failed);
+		// M49: the tutor marketplace's counts per country (no school)
+		for (MarketplaceComputation.CountryZone country : this.marketplace.countries()) {
+			try {
+				rows += this.marketplace.computeLatest(country, this.props.recomputeDays());
+			}
+			catch (RuntimeException ex) {
+				failed++;
+				log.warn("Marketplace analytics failed for a country: {}", ex.getClass().getName());
+			}
+		}
+		log.info("Analytics wrote {} rows ({} schools or countries failed)", rows, failed);
 		return rows;
 	}
 
@@ -74,6 +87,9 @@ public class AnalyticsJob {
 	public Integer purge() {
 		LocalDate today = LocalDate.ofInstant(this.clock.instant(), ZoneOffset.UTC);
 		int n = this.jdbc.sql("delete from analytics_daily where day < :cutoff")
+			.param("cutoff", Date.valueOf(today.minus(this.props.retention())))
+			.update();
+		n += this.jdbc.sql("delete from analytics_marketplace_daily where day < :cutoff")
 			.param("cutoff", Date.valueOf(today.minus(this.props.retention())))
 			.update();
 		if (n > 0) {

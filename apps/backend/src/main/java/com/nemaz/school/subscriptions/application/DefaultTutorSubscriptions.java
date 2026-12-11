@@ -46,7 +46,7 @@ class DefaultTutorSubscriptions implements TutorSubscriptions {
 	public Optional<TutorSubscription> current(UUID tutorId) {
 		return this.jdbc.sql("select " + COLUMNS + " " + """
 				 from subscriptions where subscriber_type = 'TUTOR' and tutor_id = :tutor
-				 order by (status in ('TRIALING', 'ACTIVE', 'PAST_DUE')) desc, created_at desc, id desc limit 1""")
+				 order by (status in ('TRIALING', 'ACTIVE', 'PAST_DUE', 'SUSPENDED')) desc, created_at desc, id desc limit 1""")
 			.param("tutor", tutorId)
 			.query(DefaultTutorSubscriptions::row)
 			.optional();
@@ -127,7 +127,7 @@ class DefaultTutorSubscriptions implements TutorSubscriptions {
 	public int cancelLive(UUID tutorId, Instant now) {
 		return this.jdbc.sql("""
 				update subscriptions set status = 'CANCELLED', cancel_at = :now, updated_at = now(), version = version + 1
-				 where subscriber_type = 'TUTOR' and tutor_id = :tutor and status in ('TRIALING', 'ACTIVE', 'PAST_DUE')""")
+				 where subscriber_type = 'TUTOR' and tutor_id = :tutor and status in ('TRIALING', 'ACTIVE', 'PAST_DUE', 'SUSPENDED')""")
 			.param("tutor", tutorId)
 			.param("now", Timestamp.from(now))
 			.update();

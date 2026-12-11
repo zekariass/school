@@ -268,9 +268,19 @@ class AppendOnlyTablesTest {
 	void tutorWalletEntriesRefuseEditsAndOnlyTheRetentionHatchDeletes() {
 		UUID tutor = newUser();
 		UUID id = Ids.newId();
+		// M49: a payout entry names its payout request (a method, an account and a PAID request of the tutor)
+		UUID account = Ids.newId();
+		UUID payout = Ids.newId();
+		this.jdbc.update("insert into tutor_payout_methods (code, country_code, kind, name) values ('M49_LEDGER_BANK', 'ET', 'BANK', 'Ledger bank') on conflict do nothing");
 		this.jdbc.update("""
-				insert into tutor_wallet_entries (id, tutor_id, entry_type, amount_minor, currency_code, created_at)
-				values (?, ?, 'PAYOUT', 1000, 'ETB', now())""", id, tutor);
+				insert into tutor_payout_accounts (id, tutor_id, method_code, country_code, holder_name, account_envelope, account_last4)
+				values (?, ?, 'M49_LEDGER_BANK', 'ET', 'Ledger Tutor', 'v1.test.nonce.sealed-number-placeholder', '0000')""", account, tutor);
+		this.jdbc.update("""
+				insert into tutor_payout_requests (id, tutor_id, account_id, country_code, amount_minor, currency_code, second_approval_required, requested_at)
+				values (?, ?, ?, 'ET', 1000, 'ETB', false, now())""", payout, tutor, account);
+		this.jdbc.update("""
+				insert into tutor_wallet_entries (id, tutor_id, payout_request_id, entry_type, amount_minor, currency_code, created_at)
+				values (?, ?, ?, 'PAYOUT', 1000, 'ETB', now())""", id, tutor, payout);
 		try {
 			assertRefused("tutor_wallet_entries", "update tutor_wallet_entries set amount_minor = 1 where id = ?", id);
 			assertRefused("tutor_wallet_entries", "delete from tutor_wallet_entries where id = ?", id);
@@ -287,6 +297,8 @@ class AppendOnlyTablesTest {
 		}
 		finally {
 			assertThat(purge("delete from tutor_wallet_entries where id = ?", id)).isEqualTo(1);
+			this.jdbc.update("delete from tutor_payout_requests where id = ?", payout);
+			this.jdbc.update("delete from tutor_payout_accounts where id = ?", account);
 		}
 	}
 

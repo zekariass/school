@@ -46,9 +46,27 @@ public class TutorWallet {
 
 	// --- writing (inside the caller's transaction) ---------------------------------------------------
 
+	/**
+	 * The tutor's wallet lock (M49): a transaction-scoped advisory lock per tutor, taken by every <b>debit</b> of the available balance
+	 * (a REVERSAL of a released earning, a PAYOUT) and by every payout step that reads a balance before acting on it. So a payout request
+	 * and a refund after release never interleave: whichever comes second sees what the first wrote. Credits take no lock (they only
+	 * add, and the release jobs touch many tutors in one transaction). It is always the last lock taken (after a booking, enrolment or
+	 * payout row), so it adds no lock-order cycle.
+	 */
+	void lock(UUID tutorId) {
+		this.jdbc.sql("select 1 from (select pg_advisory_xact_lock(hashtextextended(:k, 0))) as locked")
+			.param("k", "tutor-wallet:" + tutorId)
+			.query(Integer.class)
+			.single();
+	}
+
 	private boolean entry(UUID tutorId, UUID bookingId, String type, long amount, String currency, Boolean fromReleased, Instant now) {
 		if (amount <= 0) {
 			return false;
+		}
+		if ("REVERSAL".equals(type) && Boolean.TRUE.equals(fromReleased)) {
+			// a debit of the available balance: serialised with payout requests (credits need no lock: they only add)
+			lock(tutorId);
 		}
 		return this.jdbc.sql("""
 				insert into tutor_wallet_entries (tutor_id, booking_id, entry_type, amount_minor, currency_code, from_released, created_at)
@@ -157,6 +175,41 @@ public class TutorWallet {
 		return released;
 	}
 
+	// --- payouts (M49): one entry per request and type ------------------------------------------------
+
+	/** A payout was recorded as PAID: the amount leaves the available balance. False when it was written before. */
+	boolean paidOut(UUID tutorId, UUID payoutId, long amount, String currency, Instant now) {
+		return payoutEntry(tutorId, payoutId, "PAYOUT", amount, currency, now);
+	}
+
+	/** A paid payout came back (FAILED): the amount is available again. False when it was written before. */
+	boolean payoutReturned(UUID tutorId, UUID payoutId, long amount, String currency, Instant now) {
+		return payoutEntry(tutorId, payoutId, "PAYOUT_RETURNED", amount, currency, now);
+	}
+
+	private boolean payoutEntry(UUID tutorId, UUID payoutId, String type, long amount, String currency, Instant now) {
+		lock(tutorId);
+		return this.jdbc.sql("""
+				insert into tutor_wallet_entries (tutor_id, payout_request_id, entry_type, amount_minor, currency_code, created_at)
+				values (:t, :p, :type, :a, :c, :now)
+				on conflict (payout_request_id, entry_type) where payout_request_id is not null do nothing""")
+			.param("t", tutorId)
+			.param("p", payoutId)
+			.param("type", type)
+			.param("a", amount)
+			.param("c", currency)
+			.param("now", BookingStore.ts(now))
+			.update() == 1;
+	}
+
+	/**
+	 * The available balance of the tutor in one currency, summed from the ledger (released earnings, less reversals of released
+	 * earnings, less payouts, plus returned payouts). The caller holds {@link #lock} when it acts on the answer.
+	 */
+	long available(UUID tutorId, String currency) {
+		return balances(tutorId).stream().filter((b) -> b.currencyCode().equals(currency)).mapToLong(WalletBalance::availableMinor).findFirst().orElse(0L);
+	}
+
 	private Long amount(UUID bookingId, String type) {
 		return this.jdbc.sql("select amount_minor from tutor_wallet_entries where booking_id = :b and entry_type = :t")
 			.param("b", bookingId)
@@ -224,7 +277,8 @@ public class TutorWallet {
 			}
 		}
 		List<WalletEntryView> rows = this.jdbc.sql("""
-				select id, entry_type, amount_minor, currency_code, from_released, booking_id, group_enrolment_id, group_session_id, created_at from tutor_wallet_entries
+				select id, entry_type, amount_minor, currency_code, from_released, booking_id, group_enrolment_id, group_session_id, created_at, payout_request_id
+				  from tutor_wallet_entries
 				 where tutor_id = :t and (cast(:at as timestamptz) is null or (created_at, id) < (:at, :after))
 				 order by created_at desc, id desc limit :n""")
 			.param("t", user.userId())
@@ -233,7 +287,7 @@ public class TutorWallet {
 			.param("n", n + 1)
 			.query((rs, i) -> new WalletEntryView(Rows.uuid(rs, "id"), rs.getString("entry_type"), rs.getLong("amount_minor"),
 					rs.getString("currency_code").trim(), (Boolean) rs.getObject("from_released"), Rows.uuid(rs, "booking_id"), Rows.uuid(rs, "group_enrolment_id"),
-					Rows.uuid(rs, "group_session_id"), Rows.instant(rs, "created_at")))
+					Rows.uuid(rs, "group_session_id"), Rows.instant(rs, "created_at"), Rows.uuid(rs, "payout_request_id")))
 			.list();
 		return CursorPage.fromOverfetch(rows, n, (e) -> Cursors.encode(e.createdAt().toString(), e.id().toString()));
 	}

@@ -697,3 +697,36 @@ A family pays for a whole weekly time of a group class at once; refunds use the 
 4. **Jobs:** `tutoring.group-sections` (every minute: holds, deadlines, the minimum, RUNNING), `tutoring.group-settlement` (every five minutes:
    sessions, then releases) and `tutoring.group-reminders`. A session still SCHEDULED a day after its end means the settlement job is failing:
    check the health overview.
+
+### 20.2 Payouts, payout accounts and the marketplace reports (finance, M49)
+
+A payout is a **record of a transfer** finance makes outside the system (a bank or mobile-wallet transfer, D60). The platform never calls a
+payout API. Everything is in the console's **Marketplace** section (`/platform/marketplace`), or the endpoints under
+`/api/v1/platform/tutoring/payout-*` and `/payouts` (`platform.tutoring.finance`, platform administrators).
+
+1. **Payout methods first.** A tutor can only add an account of a method of their country. Add each bank or wallet once
+   (`PUT .../payout-methods/{CODE}`: country, kind BANK or MOBILE_WALLET, the institution's name, optionally a regular expression the account
+   number must match, e.g. `^[0-9]{13}$`). A method stays in its country; switch it off (`enabled: false`) rather than deleting it.
+2. **Check new accounts** (Payouts, tab Accounts, `status=UNVERIFIED`). Press **Show number** only when you are about to check it with the
+   bank or wallet (each read is audited and limited to 60 an hour); compare the holder's name, then **Verify** or **Reject** with a reason code.
+   Never copy the number into a ticket, chat or spreadsheet. You cannot check your own account (ask a colleague). A verified account that turns
+   out wrong can be rejected unless a payout to it is open.
+3. **Work the payout queue** (tab Requests, oldest first). Each open request shows what the tutor may still be paid besides it. **Review**
+   (optional) → **Approve** → above `tutoring.payout_second_approval_minor` (per country) a **different** finance person gives the second
+   approval → make the transfer → **Mark paid** with the transfer's reference (only after the money left). Paying writes the `PAYOUT` ledger
+   entry; the tutor gets a generic notice. **Reject** (with a reason code) any open request you will not pay: nothing was paid and the amount
+   is available again. If the bank returns the money, **Mark failed** with a reason: the amount is credited back (`PAYOUT_RETURNED`).
+4. **409 `tutoring.payout_exceeds_balance` when approving or paying** means a refund after release took money back since the request was
+   made: reject the request (`BALANCE_CHANGED`); the tutor can ask again for what is left. A negative available balance blocks new requests
+   until lessons earn it back. Nobody may act on their own payout (409 `tutoring.payout_own`).
+5. **Settings** (Marketplace → Settings, `platform.settings.manage` plus `platform.tutoring.finance` for money keys):
+   `tutoring.payout_min_minor`, `tutoring.payout_second_approval_minor`, `tutoring.refund_second_approval_minor`, the commission, the classroom
+   cost rates and **the exchange rate of every currency a country prices lessons in** (`classroom.cost.fx.<CUR>`: without it online prices in
+   that currency are refused and the reports show no provider cost), and `tutoring.processing_cost_bps` (the providers' fee estimate for the
+   reports; 0 until set). The plan prices of the listing stay under Billing. Listing renewal is always manual.
+6. **Reports** (Marketplace → Reports): counts come from the nightly aggregates (`analytics.daily`, 02:40 UTC: through yesterday), money is
+   summed live per currency (never added across currencies). Contribution = commission − provider cost − processing cost; a missing exchange
+   rate shows as "no rate" rather than a guess. The CSV export is audited and limited (20 an hour); it contains totals only, never a person.
+7. **Listing administration** (Marketplace → Subscriptions, `platform.tutoring.manage`): extend a live run (1 to 366 days, no charge),
+   suspend it (hidden at once and frozen; paid lessons are not cancelled; use the reviewers' suspension of the profile for safety) or reinstate
+   it, always with a reason code and, if useful, a short note (kept only with the action). You cannot act on your own listing.

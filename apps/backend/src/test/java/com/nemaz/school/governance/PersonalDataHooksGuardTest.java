@@ -30,7 +30,7 @@ class PersonalDataHooksGuardTest {
 
 	/** Modules that hold no personal data, with the reason (reviewed: a change here needs the same care as a new hook). */
 	static final Map<String, String> NO_PERSONAL_DATA = Map.of(
-			"analytics", "daily per-school aggregates only (no person, no text: AnalyticsSchemaTest)",
+			"analytics", "daily per-school aggregates and per-country marketplace counts only (no person, no text: AnalyticsSchemaTest)",
 			"common", "the shared kernel: no tables",
 			"meta", "public platform metadata: no tables",
 			"realtime", "socket sessions in memory and Redis pub/sub doorbells (ids only, never stored)",

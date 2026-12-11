@@ -154,6 +154,48 @@ class TutoringDataSubject implements PersonalDataHook {
 		if (!wallet.isEmpty()) {
 			sections.put("walletEntries", wallet);
 		}
+		// M49: the tutor's payout accounts (the bank and the last four only: the sealed number is never exported) and payout requests
+		List<Map<String, Object>> accounts = this.jdbc.sql("""
+				select id, method_code, holder_name, account_last4, status, created_at, removed_at from tutor_payout_accounts where tutor_id = :id
+				 order by created_at, id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("id", rs.getObject("id").toString());
+				row.put("methodCode", rs.getString("method_code"));
+				put(row, "holderName", rs.getString("holder_name"));
+				row.put("accountMasked", PayoutAccounts.masked(rs.getString("account_last4")));
+				row.put("status", rs.getString("status"));
+				row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+				put(row, "removedAt", (rs.getTimestamp("removed_at") == null) ? null : rs.getTimestamp("removed_at").toInstant().toString());
+				return row;
+			})
+			.list();
+		if (!accounts.isEmpty()) {
+			sections.put("payoutAccounts", accounts);
+		}
+		List<Map<String, Object>> payouts = this.jdbc.sql("""
+				select id, account_id, amount_minor, currency_code, status, requested_at, paid_at, transfer_reference, reject_reason_code, fail_reason_code
+				  from tutor_payout_requests where tutor_id = :id order by requested_at, id""")
+			.param("id", id)
+			.query((rs, i) -> {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("id", rs.getObject("id").toString());
+				row.put("accountId", rs.getObject("account_id").toString());
+				row.put("amountMinor", rs.getLong("amount_minor"));
+				row.put("currencyCode", rs.getString("currency_code").trim());
+				row.put("status", rs.getString("status"));
+				row.put("requestedAt", rs.getTimestamp("requested_at").toInstant().toString());
+				put(row, "paidAt", (rs.getTimestamp("paid_at") == null) ? null : rs.getTimestamp("paid_at").toInstant().toString());
+				put(row, "transferReference", rs.getString("transfer_reference"));
+				put(row, "rejectReasonCode", rs.getString("reject_reason_code"));
+				put(row, "failReasonCode", rs.getString("fail_reason_code"));
+				return row;
+			})
+			.list();
+		if (!payouts.isEmpty()) {
+			sections.put("payoutRequests", payouts);
+		}
 		// M47: the person's group enrolments (their own money and refunds; never another family) and, as a tutor, their classes and weekly times
 		List<Map<String, Object>> enrolments = this.jdbc.sql("""
 				select e.id, e.section_id, s.class_id, e.status, e.learner_id, e.amount_minor, e.currency_code, e.sessions_paid, e.kept_sessions,
@@ -302,6 +344,21 @@ class TutoringDataSubject implements PersonalDataHook {
 			.param("id", id)
 			.param("now", now)
 			.update();
+		// M49: the tutor's payout accounts lose the name and the sealed number (the bank and the last four stay for the payouts made); an open
+		// payout request is rejected (nothing was paid), the paid ones stay as accounting records
+		int accounts = this.jdbc.sql("""
+				update tutor_payout_accounts set holder_name = null, account_envelope = null, removed_at = :now, updated_at = now(), version = version + 1
+				 where tutor_id = :id and removed_at is null""")
+			.param("id", id)
+			.param("now", now)
+			.update();
+		this.jdbc.sql("""
+				update tutor_payout_requests set status = 'REJECTED', rejected_by = null, rejected_at = :now, reject_reason_code = 'ACCOUNT_ERASED',
+				       version = version + 1
+				 where tutor_id = :id and status in ('REQUESTED', 'UNDER_REVIEW', 'APPROVED')""")
+			.param("id", id)
+			.param("now", now)
+			.update();
 		// the home requests of the person (with their sealed addresses and calendar blocks) first (M48)
 		int removed = this.homeRequests.erase(id);
 		removed += this.jdbc.sql("delete from tutoring_learners where owner_user_id = :id or student_id = :id").param("id", id).update();
@@ -310,12 +367,14 @@ class TutoringDataSubject implements PersonalDataHook {
 				select exists (select 1 from tutor_wallet_entries where tutor_id = :id)
 				    or exists (select 1 from tutoring_bookings where tutor_id = :id and payment_id is not null)
 				    or exists (select 1 from tutoring_group_enrolments where tutor_id = :id and payment_id is not null)
-				    or exists (select 1 from tutoring_refunds where approved_by = :id or recorded_by = :id)""")
+				    or exists (select 1 from tutoring_refunds where approved_by = :id or recorded_by = :id)
+				    or exists (select 1 from tutor_payout_requests where tutor_id = :id)
+				    or exists (select 1 from tutor_payout_requests where approved_by = :id or second_approved_by = :id or paid_by = :id)""")
 			.param("id", id)
 			.query(Boolean.class)
 			.single();
 		Set<RetainedReason> kept = records ? EnumSet.of(RetainedReason.LEGAL_RECORD) : Set.of();
-		return ErasureResult.of(cancelled + groupIds.size() + notes + booked + enrolled + classes + removed > 0, kept);
+		return ErasureResult.of(cancelled + groupIds.size() + notes + booked + enrolled + classes + removed + accounts > 0, kept);
 	}
 
 	private static void put(Map<String, Object> row, String key, Object value) {
