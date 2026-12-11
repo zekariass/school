@@ -475,7 +475,7 @@ describe("the tutor's wallet", () => {
     { id: "e3", entryType: "COMMISSION", amountMinor: 37500, currencyCode: "KES", createdAt: "2026-12-11T09:00:00.000Z" },
   ];
 
-  it("shows the balances per currency, the history with signs, and says payouts come later", () => {
+  it("shows the balances per currency, the history with signs, and the payout screens below them", () => {
     const html = render(<TutorWalletTab />, (client) => {
       client.setQueryData(lk.wallet, wallet);
       client.setQueryData(lk.walletEntries, infinite(entries));
@@ -484,12 +484,11 @@ describe("the tutor's wallet", () => {
     for (const key of ["pending", "available", "commission", "payouts"]) expect(html).toContain(`data-testid="wallet-${key}"`);
     expect(html).toContain("2,125.00");
     expect(html).toContain("5,000.00");
-    expect(html).toContain('data-testid="payouts-later"');
-    expect(html).toContain(esc(en.lessons.wallet.payoutsLater));
+    expect(html).toContain('data-testid="payouts-panel"');
+    expect(html).not.toContain("payouts-later");
     expect(html).toContain("+");
     expect(html).toMatch(/-<!-- -->|-KES|-\s?KES|>-/);
     expect(html.match(/data-testid="wallet-entry"/g)).toHaveLength(3);
-    expect(html).not.toMatch(/<button|request payout/i);
   });
 
   it("says nothing has been earned when there is nothing", () => {

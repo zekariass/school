@@ -4233,6 +4233,10 @@ class AuthorizationMatrixTest {
 			m49Method();
 			return wallet + "/payout-methods";
 		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("GET my tutor payout terms", HttpMethod.GET, (f) -> {
+			m49TutorClean();
+			return wallet + "/payout-terms";
+		}, null, m13(200, "TUTOR"), 404));
 		cases.add(new M13Case("GET my tutor payout accounts", HttpMethod.GET, (f) -> {
 			m49TutorClean();
 			return wallet + "/payout-accounts";
@@ -4259,6 +4263,15 @@ class AuthorizationMatrixTest {
 					insert into tutor_payout_requests (id, tutor_id, account_id, country_code, amount_minor, currency_code, second_approval_required, requested_at)
 					values (?, ?, ?, 'ET', 10000, 'ETB', false, now())""", id, this.m25Tutor, account);
 			return wallet + "/payouts/" + id;
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST withdraw one of my tutor payouts", HttpMethod.POST, (f) -> {
+			m49TutorClean();
+			UUID account = m49Account(this.m25Tutor, "VERIFIED");
+			UUID id = Ids.newId();
+			this.jdbc.update("""
+					insert into tutor_payout_requests (id, tutor_id, account_id, country_code, amount_minor, currency_code, second_approval_required, requested_at)
+					values (?, ?, ?, 'ET', 10000, 'ETB', false, now())""", id, this.m25Tutor, account);
+			return wallet + "/payouts/" + id + "/withdraw";
 		}, null, m13(200, "TUTOR"), 404));
 		cases.add(new M13Case("POST a tutor payout request", HttpMethod.POST, (f) -> {
 			m49TutorClean();

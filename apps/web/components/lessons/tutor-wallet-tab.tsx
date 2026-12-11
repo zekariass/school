@@ -1,9 +1,10 @@
 "use client";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { InfoIcon, WalletIcon } from "lucide-react";
+import { WalletIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { EmptyNotice, ErrorNotice, LoadMore, LoadingRows } from "@/components/console/states";
+import { PayoutsPanel } from "@/components/payouts/payouts-panel";
 import { useProblemText } from "@/components/tutors/shared";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LESSONS_GC_MS, fetchWallet, fetchWalletEntries, lk } from "@/lib/lessons/queries";
@@ -13,8 +14,8 @@ import { useAmount, useWhen } from "./hooks";
 
 /**
  * The tutor's wallet: per currency the pending earnings (inside the dispute window), the available balance, the commission
- * the platform kept and the payouts so far (all summed from the ledger by the API), and the ledger itself, newest first, keyset
- * paged. Payouts arrive with a later release, and this tab says so; nothing here can be withdrawn yet.
+ * the platform kept and the payouts so far (all summed from the ledger by the API), the payout screens (ask for a payout, follow
+ * the requests, keep the accounts: `components/payouts`), and the ledger itself, newest first, keyset paged.
  */
 export function TutorWalletTab() {
   const t = useTranslations("lessons.wallet");
@@ -30,10 +31,6 @@ export function TutorWalletTab() {
           <CardDescription>{t("hint")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <p role="note" className="flex items-start gap-2 rounded-2xl bg-muted p-3 text-sm" data-testid="payouts-later">
-            <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {t("payoutsLater")}
-          </p>
           {wallet.isPending ? <LoadingRows rows={2} /> : null}
           {wallet.isError ? <ErrorNotice message={problemText(wallet.error, t("loadFailed"))} onRetry={() => void wallet.refetch()} /> : null}
           {wallet.data && walletIsEmpty(wallet.data.balances) ? <EmptyNotice icon={WalletIcon}>{t("empty")}</EmptyNotice> : null}
@@ -42,6 +39,7 @@ export function TutorWalletTab() {
           ))}
         </CardContent>
       </Card>
+      <PayoutsPanel />
       <Ledger />
     </div>
   );

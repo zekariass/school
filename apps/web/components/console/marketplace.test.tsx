@@ -124,7 +124,7 @@ describe("the payout queue", () => {
     expect(html).not.toContain(TUTOR);
     for (const step of ["review", "approve", "reject"]) expect(html).toContain(`data-testid="payout-${step}"`);
     expect(html).not.toContain('data-testid="payout-paid"');
-    for (const status of ["REQUESTED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED"]) expect(html).toContain(`data-testid="payout-filter-status-${status}"`);
+    for (const status of ["REQUESTED", "UNDER_REVIEW", "APPROVED", "PAID", "REJECTED", "FAILED", "WITHDRAWN"]) expect(html).toContain(`data-testid="payout-filter-status-${status}"`);
   });
 
   it("says when nothing waits", () => {

@@ -726,6 +726,7 @@ payout API. Everything is in the console's **Marketplace** section (`/platform/m
    approval → make the transfer → **Mark paid** with the transfer's reference (only after the money left). Paying writes the `PAYOUT` ledger
    entry; the tutor gets a generic notice. **Reject** (with a reason code) any open request you will not pay: nothing was paid and the amount
    is available again. If the bank returns the money, **Mark failed** with a reason: the amount is credited back (`PAYOUT_RETURNED`).
+   A tutor can **withdraw** their own request while it is still REQUESTED (status WITHDRAWN in the queue's filter, no notice, nothing in the ledger); once you have taken a request in (Review or Approve) the tutor can no longer withdraw it, and a request you open at the same moment is decided by whoever reaches it first (the other gets 409 `tutoring.payout_invalid_state`).
 4. **A transfer that was made is always recorded.** Marking an APPROVED payout PAID is never refused for the balance: if a refund after release
    took money back after the approval, the tutor's available balance goes negative, which blocks new requests until lessons earn it back (follow
    up with the tutor if needed). **409 `tutoring.payout_exceeds_balance` when approving** means the money is no longer there before anything was

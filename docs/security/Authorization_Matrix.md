@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 1100 |
-| Endpoints with at least one matrix case | 1087 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 1102 |
+| Endpoints with at least one matrix case | 1089 |
 | Endpoints outside the matrix on the justified allow-list | 13 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 31 |
-| Matrix cases | 1170 (941 in the main suite, 229 in the moderation and safeguarding suite) |
+| Matrix cases | 1172 (941 in the main suite, 231 in the moderation and safeguarding suite) |
 | Personas | 31 (22 fixture personas, 9 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -1363,7 +1363,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### tutoring
 
-89 of 89 endpoints have a matrix case; 89 cases.
+91 of 91 endpoints have a matrix case; 91 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -1445,9 +1445,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `POST /api/v1/tutoring/wallet/payout-accounts` | POST a tutor payout account | **201**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `DELETE /api/v1/tutoring/wallet/payout-accounts/{accountId}` | DELETE a tutor payout account | **204**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/tutoring/wallet/payout-methods` | GET my tutor payout methods | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/tutoring/wallet/payout-terms` | GET my tutor payout terms | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/tutoring/wallet/payouts` | GET my tutor payouts | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/tutoring/wallet/payouts` | POST a tutor payout request | **201**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/tutoring/wallet/payouts/{payoutId}` | GET one of my tutor payouts | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/tutoring/wallet/payouts/{payoutId}/withdraw` | POST withdraw one of my tutor payouts | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/tutors/me/home-requests` | GET home requests addressed to me | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/tutors/me/home-requests/{id}` | GET a home request addressed to me | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/tutors/me/home-requests/{id}/accept` | POST accept a home request | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
