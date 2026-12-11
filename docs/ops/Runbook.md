@@ -275,7 +275,7 @@ What a browser gets, and where it comes from (the web app and Caddy set the same
 
 The page policy, as shipped: `default-src 'self'`; `script-src 'self' 'nonce-…'` plus the hashes of two fixed inline scripts (the theme bootstrap and React's timing marker), no `'unsafe-inline'`, `'unsafe-eval'` only under `next dev`; `style-src 'self' 'unsafe-inline'` (styles only, see the comment in `csp.ts`); `img-src 'self' data: blob:` plus `MEDIA_ORIGINS`; `connect-src 'self'` plus `MEDIA_ORIGINS` and the origin of `NEXT_PUBLIC_REALTIME_URL`; `media-src 'self'` plus `MEDIA_ORIGINS` (the library's audio player plays a signed link); `font-src`, `worker-src`, `manifest-src 'self'`; `frame-src`, `object-src`, `base-uri`, `frame-ancestors 'none'`; `form-action 'self'`; `upgrade-insecure-requests` when the build is production and `APP_ORIGIN` is https. `'strict-dynamic'` is not used: the page shells that Next.js prerenders at build time load same-origin `<script src>` tags without a nonce, which `'strict-dynamic'` would block.
 
-**The online classroom page (M46)** gets a policy of its own, only for `/{locale}/tutoring/classroom/{bookingId}` (`isClassroomPath` in `csp.ts`): on top of the above, `connect-src` adds `https://api.realtime.cloudflare.com`, `https://rtk-assets.realtime.cloudflare.com`, `wss://realtime.cloudflare.com` and `wss://*.realtime.cloudflare.com` (the provider's API and log endpoint, its asset host and its signalling sockets: the one wildcard anywhere in the policy), `img-src` and `media-src` add the asset host (the kit's pictures and sounds) and `worker-src` adds `blob:` (the SDK keeps its timers in a worker made from a blob). No script origin is added (the kit is part of our bundle), no font host (the page never passes `googleFont`, so no Google font is requested), WebRTC media and TURN are not governed by CSP. The exact signalling host was read from the SDK's bundle (RealtimeKit 2.1.0), not from a live meeting: **confirm it in staging with the browser console open (section 19.4); if the console shows a `Refused to connect` for another provider host, add that one host to `CLASSROOM_*_ORIGINS` in `csp.ts` with a test.**
+**The online classroom page (M46)** gets a policy of its own, only for `/{locale}/tutoring/classroom/{bookingId}` (`isClassroomPath` in `csp.ts`): on top of the above, `connect-src` adds `https://api.realtime.cloudflare.com`, `https://rtk-assets.realtime.cloudflare.com`, `wss://realtime.cloudflare.com` and `wss://*.realtime.cloudflare.com` (the provider's API and log endpoint, its asset host and its signalling sockets: the one wildcard anywhere in the policy), `img-src` and `media-src` add the asset host (the kit's pictures and sounds) and `worker-src` adds `blob:` (the SDK keeps its timers in a worker made from a blob). No script origin is added (the kit is part of our bundle), no font host (the page never passes `googleFont`, so no Google font is requested), WebRTC media and TURN are not governed by CSP. The exact signalling host was read from the SDK's bundle (RealtimeKit 2.1.0), not from a live meeting: **confirm it in staging with the browser console open (section 19.4); if the console shows a `Refused to connect` for another provider host, add that one host to `CLASSROOM_*_ORIGINS` in `csp.ts` with a test.** **TODO after the staging check: replace `wss://*.realtime.cloudflare.com` with the exact signalling host(s) seen in the network panel and drop the wildcard.**
 
 Settings: `MEDIA_ORIGINS` (run time, web service; the compose file passes the API's `SCHOOL_STORAGE_PUBLIC_ENDPOINT`), `NEXT_PUBLIC_REALTIME_URL` (build time), `APP_ORIGIN` (run time). An image or upload that fails with a `Refused to load` / `Refused to connect` message in the browser console means the storage origin in `MEDIA_ORIGINS` is not the one the API signs links for.
 
@@ -540,7 +540,11 @@ confirmed: `docs/as-built/M45.md`.
 1. A Cloudflare account (the same one as the edge, or a separate one for media), with RealtimeKit enabled. Note the **account id**.
 2. Create a **RealtimeKit app** (one per environment: staging and production never share an app). Note the **app id**.
 3. Create the **five presets** in the app and write their exact names down. Every preset: **no recording permission**, no
-   livestream, no transcription; chat not persisted beyond the provider's default.
+   livestream, no transcription; **chat, polls, file upload and plugins OFF in every preset (host, learner and observer)**: the kit's
+   chat is an unmoderated side channel between an adult and a child (it can carry files and keeps drafts in the browser), so
+   nothing in a lesson may let participants message each other. The web classroom also removes those elements from the kit's UI
+   (`apps/web/lib/lessons/classroom-config.ts`), but that is the second lock: the preset is the first, because the provider's
+   permissions are enforced on its side whatever a client shows.
    - **Host, video** and **host, audio** (the tutor): camera (video preset only) and microphone, screen share allowed, no recording;
      meeting type Video or Audio respectively (the meeting type sets the price).
    - **Learner, video** and **learner, audio** (the booking adult's device, shown with the child's first name): camera (video only) and
@@ -608,7 +612,14 @@ At start the log says, by name only, when the chosen provider has no adapter (IN
   browser console open: the room loads and both hear each other, the console shows no `Refused to ...` / `violates the following
   Content-Security-Policy directive` message (the classroom's origins are in `apps/web/lib/server/csp.ts`, section 9.1), the
   browser asks for the camera and the microphone only after the person presses a button in the kit, and the same asks are refused on
-  any other page (`Permissions-Policy`). Nothing in the address, in `localStorage`/`sessionStorage` or in the network panel's
+  any other page (`Permissions-Policy`). The class-code sign-in (`/{locale}/student-code`) and the classroom are reached by whole
+  document loads (plain links, not client-side navigation: the headers belong to the document), so open them from the sign-in page,
+  the landing page and a lesson in a fresh tab and confirm the camera (and microphone) prompt appears there and the CSP console is
+  clean. **Network panel, filter `fonts.g`:** the classroom page must make no request to `fonts.googleapis.com` or
+  `fonts.gstatic.com` (the kit's default config asks for a Google font; ours does not, and removes any such link). **Chat, polls,
+  files and plugins:** none of them appears in the room's controls for the tutor, the learner or the observer, and `localStorage`
+  holds no `rtk-*`, `Realtimekit::*` or `[Realtimekit]*` key after Leave. **Leave:** after Leave, closing the tab and navigating
+  away, the seat shows as left in the provider's dashboard and `classroom_presence` has the leave interval of that seat. Nothing in the address, in `localStorage`/`sessionStorage` or in the network panel's
   page requests carries the seat's token other than the one join call and the provider's own connection.
 - The family notice of the video provider (`TUTORING_FAMILY_NOTICE`, counsel) exists before any family joins (D56, M46).
 

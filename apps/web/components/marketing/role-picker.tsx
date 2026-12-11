@@ -1,5 +1,6 @@
 import { BackpackIcon, HeartHandshakeIcon, PresentationIcon, SchoolIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { DocumentLink } from "@/components/document-link";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -19,9 +20,12 @@ export function RolePicker() {
         {t("hero.pickerTitle")}
       </h2>
       <ul aria-labelledby="role-picker" className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {ROLES.map(({ key, href, icon: Icon, tone }) => (
+        {ROLES.map(({ key, href, icon: Icon, tone }) => {
+          // The class-code sign-in is a whole document load: its camera is allowed on its own response (Permissions-Policy).
+          const Anchor = href === "/student-code" ? DocumentLink : Link;
+          return (
           <li key={key}>
-            <Link
+            <Anchor
               href={href}
               className="group flex h-full flex-col items-center gap-2 rounded-2xl border bg-card p-4 text-center shadow-xs transition-all outline-none hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
@@ -30,9 +34,10 @@ export function RolePicker() {
               </span>
               <span className="text-base font-bold">{t(`roles.${key}`)}</span>
               <span className="text-xs leading-snug text-muted-foreground">{t(`roles.${key}Hint`)}</span>
-            </Link>
+            </Anchor>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </div>
   );

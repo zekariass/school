@@ -6,9 +6,9 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useProblemText } from "@/components/tutors/shared";
 import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { DocumentLink } from "@/components/document-link";
 import { cancelBooking, cancelLesson, disputeBooking, lk } from "@/lib/lessons/queries";
-import { DISPUTE_NOTE_MAX, classroomHref, joinStateOf, type JoinState } from "@/lib/lessons/rules";
+import { DISPUTE_NOTE_MAX, classroomLink, joinStateOf, type JoinState } from "@/lib/lessons/rules";
 import { DISPUTE_REASONS, FAMILY_CANCEL_REASONS, TUTOR_CANCEL_REASONS, type BookingCapabilities, type BookingStatus, type CancelReason, type DisputeReason } from "@/lib/lessons/types";
 import { useWhen } from "./hooks";
 import { LessonReasonDialog } from "./reason-dialog";
@@ -22,7 +22,8 @@ export interface LessonLike {
 }
 
 /**
- * "Join" (and, for the family, "Watch the lesson"): links to the classroom page, which asks the API for the seat when the person
+ * "Join" (and, for the family, "Watch the lesson"): plain links (full document loads, so the classroom page gets its own CSP and
+ * Permissions-Policy; a client-side navigation would keep the headers of this page) to the classroom page, which asks the API for the seat when the person
  * presses its own button there (the token is therefore never carried from one page to the next). On from the API's
  * `canJoin`, or once the clock has passed `joinOpensAt` (the API checks again at the join); before that it says when it opens.
  */
@@ -37,10 +38,10 @@ export function JoinControls({ lesson, role, now }: { lesson: LessonLike; role: 
       <div className="flex flex-wrap gap-2">
         {state === "open" ? (
           <Button asChild className="min-h-12" data-testid="join-now">
-            <Link href={classroomHref(id)}>
+            <DocumentLink href={classroomLink(id, role === "tutor" ? "tutor" : "family")}>
               <VideoIcon aria-hidden />
               {role === "tutor" ? t("hostNow") : t("joinNow")}
-            </Link>
+            </DocumentLink>
           </Button>
         ) : (
           <Button type="button" className="min-h-12" disabled data-testid="join-later">
@@ -50,10 +51,10 @@ export function JoinControls({ lesson, role, now }: { lesson: LessonLike; role: 
         )}
         {role === "family" && state === "open" ? (
           <Button asChild variant="outline" className="min-h-12" data-testid="watch-now">
-            <Link href={`${classroomHref(id)}?watch=1`}>
+            <DocumentLink href={classroomLink(id, "watch")}>
               <EyeIcon aria-hidden />
               {t("watch")}
-            </Link>
+            </DocumentLink>
           </Button>
         ) : null}
       </div>

@@ -8,7 +8,7 @@ import { ApiRequestError } from "@/lib/api-error";
 import { hasProblemCode } from "@/lib/console/errors";
 import type { Tone } from "@/lib/tutors/view";
 import type { Learner } from "@/lib/tutoring/types";
-import type { Booking, BookingCapabilities, BookingStatus, RefundView } from "./types";
+import { DECISION_REASONS, type Booking, type BookingCapabilities, type BookingStatus, type RefundView } from "./types";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (value: string | null | undefined): value is string => !!value && UUID.test(value);
@@ -46,6 +46,28 @@ export function parseBookingLink(input: { tutorId: string | undefined; serviceId
 export const lessonHref = (bookingId: string) => `/tutoring/lessons/${bookingId}`;
 /** The address of the classroom of one lesson. */
 export const classroomHref = (bookingId: string) => `/tutoring/classroom/${bookingId}`;
+
+/** An address as `getPathname` takes it: a path and, where one is needed, a query of plain strings. */
+export interface PathAndQuery {
+  pathname: string;
+  query?: Record<string, string>;
+}
+
+/**
+ * Where a person goes after the classroom (and where "Back" leads before joining): the family to My lessons, the tutor to the
+ * Lessons tab of the tutor area. Both are loaded as whole documents (`components/document-link.tsx`).
+ */
+export function backAfterClassroom(host: boolean): PathAndQuery {
+  return host ? { pathname: "/tutor", query: { tab: "lessons" } } : { pathname: "/tutoring/lessons" };
+}
+
+/** The classroom's address for a seat: the tutor's carries `host=1` and the observer's `watch=1` (they only decide where Back and Leave go, and which seat is asked for). */
+export function classroomLink(bookingId: string, seat: "family" | "tutor" | "watch"): PathAndQuery {
+  const pathname = classroomHref(bookingId);
+  if (seat === "tutor") return { pathname, query: { host: "1" } };
+  if (seat === "watch") return { pathname, query: { watch: "1" } };
+  return { pathname };
+}
 
 // --- how the hold's refusal is read -----------------------------------------------------------------------------------------
 
@@ -167,6 +189,23 @@ export type CancelCode = (typeof CANCEL_CODES)[number];
 /** A cancellation's reason code the screen has words for; a code the app does not know yet is "another reason", never a raw code. */
 export function knownCancelCode(code: string | undefined): CancelCode {
   return (CANCEL_CODES as readonly string[]).includes(code ?? "") ? (code as CancelCode) : "OTHER";
+}
+
+/** The settlement the API records for a settled lesson. */
+export function knownSettlement(value: string | undefined): "TUTOR_PRESENT" | "TUTOR_ABSENT" | null {
+  return value === "TUTOR_PRESENT" || value === "TUTOR_ABSENT" ? value : null;
+}
+
+/** A dispute's outcome: the two states a decision can leave a booking in. */
+export function knownOutcome(value: string | undefined): "COMPLETED" | "REFUNDED" | null {
+  return value === "COMPLETED" || value === "REFUNDED" ? value : null;
+}
+
+export type DecisionReasonCode = (typeof DECISION_REASONS)[number];
+
+/** A decision's reason code the screen has words for; any other code (the API takes any well-formed one) is "another reason". */
+export function knownDecisionReason(value: string | undefined): DecisionReasonCode {
+  return (DECISION_REASONS as readonly string[]).includes(value ?? "") ? (value as DecisionReasonCode) : "OTHER";
 }
 
 export type RefundLine = "owed" | "approved" | "returned";

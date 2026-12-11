@@ -280,8 +280,9 @@ describe("a lesson's page", () => {
   it("turns Join on from ten minutes before and links the classroom by the booking's id only", () => {
     const html = render(<LessonDetail bookingId={BOOKING} now={Date.parse("2026-12-12T08:50:00.000Z")} />, seed(booking()));
     expect(html).toContain('data-state="open"');
-    expect(html).toContain(`href="/tutoring/classroom/${BOOKING}"`);
-    expect(html).toContain(`href="/tutoring/classroom/${BOOKING}?watch=1"`);
+    // Plain anchors with the language, not client-side links: the classroom's CSP and Permissions-Policy belong to its own document.
+    expect(html).toMatch(new RegExp(`<a [^>]*href="/en/tutoring/classroom/${BOOKING}"`));
+    expect(html).toMatch(new RegExp(`<a [^>]*href="/en/tutoring/classroom/${BOOKING}\\?watch=1"`));
     expect(html).not.toContain('data-testid="join-later"');
   });
 
@@ -391,6 +392,20 @@ describe("the classroom", () => {
     expect(html).toContain(esc(en.lessons.classroom.notRecorded));
     expect(html).toContain('data-testid="classroom-join"');
     expect(html).not.toContain("classroom-stage");
+  });
+
+  it("goes back with a whole document load: to My lessons for a family, to the tutor's lessons tab for a tutor", () => {
+    const family = render(<ClassroomView bookingId={BOOKING} watch={false} />);
+    expect(family).toMatch(/<a [^>]*href="\/en\/tutoring\/lessons"/);
+    expect(family).toContain(en.lessons.classroom.back);
+    const tutor = render(<ClassroomView bookingId={BOOKING} watch={false} host />);
+    expect(tutor).toMatch(/<a [^>]*href="\/en\/tutor\?tab=lessons"/);
+    expect(tutor).toContain(en.lessons.classroom.backTutor);
+  });
+
+  it("is entered by the tutor with a plain link that says where Back goes", () => {
+    const html = render(<JoinControls lesson={{ id: BOOKING, status: "CONFIRMED", endsAt: END, capabilities: { canJoin: true } }} role="tutor" now={NOW} />);
+    expect(html).toMatch(new RegExp(`<a [^>]*href="/en/tutoring/classroom/${BOOKING}\\?host=1"`));
   });
 
   it("says Watch when the person came to watch", () => {

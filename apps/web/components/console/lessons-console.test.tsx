@@ -150,6 +150,21 @@ describe("one booking", () => {
     expect(html).toContain('data-testid="ops-refund-line"');
   });
 
+  it("shows the settlement, a dispute's outcome and the decision reason in the catalog's words, never as raw codes", () => {
+    const html = render(
+      <OpsBookingDetail bookingId={BOOKING} />,
+      seed(booking({ status: "REFUNDED", settlement: "TUTOR_ABSENT", dispute: { status: "DECIDED", outcome: "REFUNDED", reasonCode: "TUTOR_ABSENT", decisionReason: "NO_FAULT_FOUND" } })),
+    );
+    expect(html).toContain("the tutor was absent");
+    expect(html).toContain("the lesson was refunded");
+    expect(html).toContain(en.lessons.ops.detail.decisionReasons.NO_FAULT_FOUND);
+    expect(html).not.toMatch(/TUTOR_ABSENT<|NO_FAULT_FOUND<|: REFUNDED/);
+    // A code the app does not know yet reads as "another reason" and never as the code.
+    const other = render(<OpsBookingDetail bookingId={BOOKING} />, seed(booking({ status: "REFUNDED", dispute: { status: "DECIDED", outcome: "REFUNDED", decisionReason: "SOMETHING_NEW" } })));
+    expect(other).toContain(en.lessons.ops.detail.decisionReasons.OTHER);
+    expect(other).not.toContain("SOMETHING_NEW");
+  });
+
   it.each([
     ["CONFIRMED", ["ops-cancel"], ["ops-refund", "ops-decide-completed"]],
     ["IN_PROGRESS", ["ops-cancel"], ["ops-refund", "ops-decide-completed"]],

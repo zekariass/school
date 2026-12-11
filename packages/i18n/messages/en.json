@@ -17850,7 +17850,9 @@
         "HOST": "Tutor",
         "LEARNER": "Learner",
         "OBSERVER": "Observer"
-      }
+      },
+      "connecting": "Connecting to the classroom…",
+      "backTutor": "Back to my lessons"
     },
     "tutor": {
       "title": "Lessons",
@@ -17966,6 +17968,14 @@
           "CONDUCT": "A problem with conduct",
           "NO_FAULT_FOUND": "No fault found",
           "OTHER": "Another reason"
+        },
+        "settlementValues": {
+          "TUTOR_PRESENT": "the tutor was present",
+          "TUTOR_ABSENT": "the tutor was absent"
+        },
+        "outcomes": {
+          "COMPLETED": "the lesson stands as completed",
+          "REFUNDED": "the lesson was refunded"
         }
       },
       "refunds": {

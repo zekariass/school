@@ -17850,7 +17850,9 @@
         "HOST": "አስተማሪ",
         "LEARNER": "ተማሪ",
         "OBSERVER": "ተመልካች"
-      }
+      },
+      "connecting": "ከክፍሉ ጋር በመገናኘት ላይ…",
+      "backTutor": "ወደ ትምህርቶቼ ተመለስ"
     },
     "tutor": {
       "title": "ትምህርቶች",
@@ -17966,6 +17968,14 @@
           "CONDUCT": "የአመለካከት ወይም የባህሪ ችግር",
           "NO_FAULT_FOUND": "ጥፋት አልተገኘም",
           "OTHER": "ሌላ ምክንያት"
+        },
+        "settlementValues": {
+          "TUTOR_PRESENT": "አስተማሪው ተገኝቷል",
+          "TUTOR_ABSENT": "አስተማሪው አልተገኘም"
+        },
+        "outcomes": {
+          "COMPLETED": "ትምህርቱ እንደተጠናቀቀ ይቆያል",
+          "REFUNDED": "ትምህርቱ ተመልሷል"
         }
       },
       "refunds": {

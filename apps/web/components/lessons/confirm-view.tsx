@@ -94,7 +94,8 @@ function Confirm({ link, now: nowOverride, initial }: { link: BookingLink; now?:
   const passed = Number.isNaN(startMs) || startMs <= now;
   const serviceMissing = !!data && (!service || service.teachingType !== "INDIVIDUAL" || service.deliveryMode !== "ONLINE");
   const blocked = serviceMissing ? "serviceGone" : service && service.canBook === false ? "cannotBook" : passed ? "passed" : null;
-  const canNext = !!chosenId && !blocked && !hold.isPending && !!data && !noticeNeeded;
+  // After a hold the page is on its way to the pay step: a second press would ask for a second hold.
+  const canNext = !!chosenId && !blocked && !hold.isPending && !hold.isSuccess && !!data && !noticeNeeded;
   const backHref = `/tutor-directory/${link.tutorId}` as const;
 
   return (

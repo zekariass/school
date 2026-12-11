@@ -28,7 +28,7 @@ import { VerificationTab } from "./verification-tab";
  * account without a profile is offered the one form that creates it. What a tutor typed or uploaded lives in TanStack
  * memory for a few minutes and nowhere else (no storage, address, title, toast or log).
  */
-export function TutorHub({ userId }: { userId: string }) {
+export function TutorHub({ userId, initialTab }: { userId: string; initialTab?: string | undefined }) {
   const t = useTranslations("tutors");
   const capabilities = useQuery({ queryKey: tk.capabilities, queryFn: fetchCapabilities, gcTime: TUTOR_GC_MS, retry: false });
   const gate = tutorGate(capabilities.data);
@@ -47,10 +47,12 @@ export function TutorHub({ userId }: { userId: string }) {
     );
   }
   if (gate === "create") return <CreateProfile countryCode={capabilities.data?.countryCode ?? ""} />;
-  return <ProfileArea userId={userId} />;
+  return <ProfileArea userId={userId} initialTab={initialTab} />;
 }
 
-function ProfileArea({ userId }: { userId: string }) {
+const TABS = ["profile", "teaching", "services", "lessons", "wallet", "qualifications", "verification", "listing"] as const;
+
+function ProfileArea({ userId, initialTab }: { userId: string; initialTab: string | undefined }) {
   const t = useTranslations("tutors");
   const profile = useQuery({ queryKey: tk.profile, queryFn: fetchProfile, gcTime: TUTOR_GC_MS, retry: false });
 
@@ -78,9 +80,9 @@ function ProfileArea({ userId }: { userId: string }) {
           {t("returnedToReview")}
         </p>
       ) : null}
-      <Tabs defaultValue="profile">
+      <Tabs defaultValue={TABS.find((tab) => tab === initialTab) ?? "profile"}>
         <TabsList aria-label={t("tabs.label")} className="w-full flex-wrap justify-start gap-1 group-data-[orientation=horizontal]/tabs:h-auto">
-          {(["profile", "teaching", "services", "lessons", "wallet", "qualifications", "verification", "listing"] as const).map((tab) => (
+          {TABS.map((tab) => (
             <TabsTrigger key={tab} value={tab} className="h-11 flex-none px-4">
               {t(`tabs.${tab}`)}
             </TabsTrigger>

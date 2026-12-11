@@ -37,6 +37,9 @@ const read = (path: string) =>
 const name = (path: string) => relative(WEB, path);
 const file = (...parts: string[]) => join(WEB, ...parts);
 
+// The room's one reading of the browser's storage is the removal of the kit's own keys (see "the classroom's hardening").
+const NOT_THE_ROOM = (paths: string[]) => paths.filter((path) => !path.endsWith("realtime-room.tsx"));
+
 describe("what the lesson screens never do", () => {
   it.each([
     ["use browser storage", /localStorage|sessionStorage|indexedDB|document\.cookie/],
@@ -47,8 +50,8 @@ describe("what the lesson screens never do", () => {
     ["use an unsafe HTML sink or make links out of text", /dangerouslySetInnerHTML|innerHTML|linkify|PlainText/],
     ["name a country, currency or zone", /["'](ET|ETB|\+251|Africa\/[A-Za-z_]+)["']/],
     ["offer a way around the platform", /mailto:|tel:/],
-  ])("does not %s", (_what, pattern) => {
-    for (const path of SCREENS) expect(read(path), name(path)).not.toMatch(pattern);
+  ])("does not %s", (what, pattern) => {
+    for (const path of what === "use browser storage" ? NOT_THE_ROOM(SCREENS) : SCREENS) expect(read(path), name(path)).not.toMatch(pattern);
   });
 
   it("leaves for the payment provider through the one checkout link and nowhere else", () => {
@@ -127,7 +130,7 @@ describe("the classroom's token", () => {
     expect(classroom).toContain("authToken={ticket.token}");
     const room = read(file("components", "lessons", "realtime-room.tsx"));
     expect(room.match(/authToken/g)!.length).toBe(3);
-    expect(room).not.toMatch(/setItem|sessionStorage|localStorage|console\./);
+    expect(room).not.toMatch(/setItem|getItem|sessionStorage|console\./);
     // Nothing is switched on before the person chooses it, and no Google font is requested.
     expect(room).toContain("defaults: { audio: false, video: false }");
     expect(room).not.toMatch(/googleFont/);
@@ -160,6 +163,53 @@ describe("what a lesson's money screens claim", () => {
   });
 
   it("does not store a payment anywhere but the one tab-scoped memory of the payment screens", () => {
-    for (const path of SCREENS) expect(read(path), name(path)).not.toMatch(/sessionStorage|localStorage/);
+    for (const path of NOT_THE_ROOM(SCREENS)) expect(read(path), name(path)).not.toMatch(/sessionStorage|localStorage/);
+  });
+});
+
+describe("the classroom's hardening", () => {
+  const room = read(file("components", "lessons", "realtime-room.tsx"));
+  const view = read(file("components", "lessons", "classroom-view.tsx"));
+  const config = read(file("lib", "lessons", "classroom-config.ts"));
+
+  it("gives the kit a config without messaging and without a Google font, and keeps it from loading the preset's own", () => {
+    expect(room).toMatch(/restrictClassroomConfig\(createDefaultConfig\(\)\)/);
+    expect(room).toMatch(/config=\{config\} loadConfigFromPreset=\{false\}/);
+    expect(room).toContain("overrides={CLASSROOM_OVERRIDES}");
+    expect(room).not.toMatch(/googleFont/);
+    // Whatever font link still appears is removed, as it appears.
+    expect(room).toMatch(/new MutationObserver\(\(\) => removeGoogleFontLinks\(document\)\)/);
+    expect(room).toMatch(/observer\.observe\(document\.head, \{ childList: true \}\)/);
+    // The config module itself never names a font host except to refuse it.
+    expect(config.match(/fonts\.g/g)!.length).toBe(2);
+  });
+
+  it("reads the browser's storage only to remove the kit's own keys", () => {
+    expect(room.match(/localStorage/g)).toHaveLength(1);
+    expect(room).toContain("return window.localStorage;");
+    expect(room).toMatch(/clearKitStorage\(kitStorage\(\)\)/);
+    expect(config).not.toMatch(/setItem|getItem|\.clear\(\)/);
+  });
+
+  it("leaves the meeting on every way out: the Leave button, the kit's own leave, unmount and the page being hidden", () => {
+    expect(room).toContain("leaveOnUnmount");
+    expect(room).toMatch(/bindLeave\(meeting, \{/);
+    expect(room).toMatch(/window\.addEventListener\("pagehide", listener\)/);
+    expect(room).toMatch(/registerLeave\(bound\.leave\)/);
+    expect(room).toMatch(/bound\.dispose\(\)/);
+    expect(room).toMatch(/meeting\.self\.on\("roomLeft", left\)/);
+    // The Leave button ends the meeting before the token is dropped and the page is replaced.
+    expect(view).toMatch(/leaveRoom\.current\?\.\(\);\s*onLeave\(\);\s*load\(/);
+  });
+
+  it("drops the seat and says so when the room cannot be opened, without reading or logging what the SDK says", () => {
+    expect(room).toMatch(/initMeeting\([^)]*\)\)?\.catch\(\(\) => failed\.current\(\)\)/);
+    expect(view).toMatch(/setTicket\(null\);\s*setRoomFailed\(true\)/);
+    expect(view).toContain('data-testid="room-failed"');
+    expect(room).not.toMatch(/catch \(\w+\)|\.catch\(\(\w+\)/);
+  });
+
+  it("does not offer a second hold once one was made", () => {
+    expect(read(file("components", "lessons", "confirm-view.tsx"))).toMatch(/!hold\.isSuccess/);
   });
 });

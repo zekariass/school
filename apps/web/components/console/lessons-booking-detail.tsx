@@ -15,7 +15,7 @@ import { ApiRequestError } from "@/lib/api-error";
 import { P } from "@/lib/console/permissions";
 import { fetchOpsBooking, lk, opsCancelBooking, opsDecideDispute, opsRefundBooking } from "@/lib/lessons/queries";
 import { opsActionsFor } from "@/lib/lessons/ops";
-import { knownCancelCode, refundLineOf } from "@/lib/lessons/rules";
+import { knownCancelCode, knownDecisionReason, knownOutcome, knownSettlement, refundLineOf } from "@/lib/lessons/rules";
 import { DECISION_REASONS, PLATFORM_CANCEL_REASONS, REFUND_REASONS, type CancelReason, type PlatformBooking } from "@/lib/lessons/types";
 import { useCan } from "./console-context";
 import { ErrorNotice, LoadingRows } from "./states";
@@ -102,7 +102,7 @@ function Detail({ booking, canManage }: { booking: PlatformBooking; canManage: b
     <>
       <div className="flex flex-wrap items-center gap-3">
         <StatusChip status={booking.status} />
-        {booking.settlement ? <span className="text-sm text-muted-foreground">{t("settlement", { settlement: booking.settlement })}</span> : null}
+        {knownSettlement(booking.settlement) ? <span className="text-sm text-muted-foreground">{t("settlement", { settlement: t(`settlementValues.${knownSettlement(booking.settlement)!}`) })}</span> : null}
       </div>
       <dl className="grid gap-x-6 gap-y-3 rounded-3xl border bg-card p-5 text-sm sm:grid-cols-[12rem_1fr]" data-testid="ops-booking-detail">
         <dt className="text-muted-foreground">{t("booking")}</dt>
@@ -150,14 +150,14 @@ function Detail({ booking, canManage }: { booking: PlatformBooking; canManage: b
             <FlagIcon className="size-5 text-primary" aria-hidden />
             {t("dispute")}
           </h2>
-          <p>{booking.dispute.status === "DECIDED" ? t("disputeDecided", { outcome: booking.dispute.outcome ?? "" }) : t("disputeOpen")}</p>
+          <p>{booking.dispute.status === "DECIDED" ? t("disputeDecided", { outcome: knownOutcome(booking.dispute.outcome) ? t(`outcomes.${knownOutcome(booking.dispute.outcome)!}`) : "" }) : t("disputeOpen")}</p>
           {booking.dispute.reasonCode ? <p className="text-muted-foreground">{td(booking.dispute.reasonCode)}</p> : null}
           {booking.dispute.note ? (
             <p className="rounded-2xl bg-muted/60 p-3 whitespace-pre-wrap break-words" data-testid="ops-dispute-note">
               {booking.dispute.note}
             </p>
           ) : null}
-          {booking.dispute.decisionReason ? <p className="text-muted-foreground">{t("decisionReason", { reason: booking.dispute.decisionReason })}</p> : null}
+          {booking.dispute.decisionReason ? <p className="text-muted-foreground">{t("decisionReason", { reason: t(`decisionReasons.${knownDecisionReason(booking.dispute.decisionReason)}`) })}</p> : null}
         </section>
       ) : null}
 
