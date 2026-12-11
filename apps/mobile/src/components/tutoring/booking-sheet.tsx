@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -6,6 +7,7 @@ import { addDays } from '@/lib/calendar/civil';
 import { useFormatCivilDate } from '@/lib/calendar/use-format-instant';
 import { usePlace } from '@/lib/country/place';
 import { formatMoney } from '@/lib/fees/money';
+import { bookingParams } from '@/lib/lessons/rules';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import type { DirectoryProfile, ProfileService } from '@/lib/tutor-directory/types';
 import { bookingBlock, defaultService, individualServices, pricesByLength, serviceKind } from '@/lib/tutoring/lessons';
@@ -24,8 +26,9 @@ import { WeekStrip } from './week-strip';
 
 /**
  * The booking sheet: the service and the lesson length, a week strip, the free times of the chosen day in the viewer's zone (the
- * zone named, the tutor's own mentioned when it differs) and Continue. **Continue is always off in this milestone**: booking
- * arrives with M46, so nothing is reserved or faked; the sheet says why (this tutor can't be booked yet, or booking opens soon) and
+ * zone named, the tutor's own mentioned when it differs) and Continue. **Continue is on only when the API says the service can be
+ * booked (`canBook`) and a time is chosen**: it closes the sheet and opens the confirm screen (M46), with two ids, the chosen start
+ * and the length in the route and nothing else. Otherwise the sheet says why (this tutor can't be booked yet, or choose a time) and
  * still offers "Message tutor". Free times are not even asked for while the API says the service cannot be booked.
  */
 export function BookingSheet({ profile, onClose }: { profile: DirectoryProfile; onClose: () => void }) {
@@ -59,6 +62,14 @@ export function BookingSheet({ profile, onClose }: { profile: DirectoryProfile; 
   // The zones are named as they are on the week shown (a clock change between today and then moves an offset).
   const shownAt = dayStart(day ?? start, zone);
   const loaded = slots.data !== undefined;
+
+  const canContinue = block === null && !!chosenSlot && !!service?.id && !!profile.tutorId && duration !== undefined;
+  const goToConfirm = () => {
+    if (!canContinue || !chosenSlot || !service?.id || !profile.tutorId || duration === undefined) return;
+    const params = bookingParams({ tutorId: profile.tutorId, serviceId: service.id, startsAt: chosenSlot, durationMinutes: duration });
+    onClose();
+    router.push({ pathname: '/tutor-directory/book/[tutorId]/[serviceId]', params });
+  };
 
   const moveTo = (next: string) => {
     setStart(next);
@@ -168,9 +179,9 @@ export function BookingSheet({ profile, onClose }: { profile: DirectoryProfile; 
         </>
       ) : null}
 
-      <Button label={t('common.continue')} disabled onPress={() => undefined} />
+      <Button label={t('common.continue')} disabled={!canContinue} onPress={goToConfirm} />
       <Text variant="caption" accessibilityRole="summary">
-        {t(BLOCK_LABEL[block])}
+        {block ? t(BLOCK_LABEL[block]) : !chosenSlot ? t('mobile.tutoring.book.chooseTime') : ''}
       </Text>
       <MessageTutorButton tutorId={profile.tutorId} accepting={profile.settings?.acceptingLearners} />
     </Sheet>

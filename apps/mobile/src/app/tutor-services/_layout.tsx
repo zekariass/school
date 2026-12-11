@@ -11,6 +11,8 @@ export default function TutorServicesStack() {
   return (
     <Stack screenOptions={{ ...header, title: t('mobile.tutorServices.title'), headerLeft: () => <HeaderBack /> }}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="lessons" />
+      <Stack.Screen name="wallet" />
       <Stack.Screen name="time-off" options={{ title: t('mobile.tutorServices.timeOff.title') }} />
     </Stack>
   );

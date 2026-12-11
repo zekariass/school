@@ -75,9 +75,8 @@ export const TIME_OFF_PROBLEM_LABEL = {
   windowOrder: 'mobile.tutorServices.timeOff.problem.windowOrder',
 } as const satisfies Record<TimeOffProblem, string>;
 
-/** Why Continue is off: the API's reason when it names one, else the general sentence. */
+/** Why Continue is off: the API's reason when it names one, else the general sentence (none when the service can be booked). */
 export const BLOCK_LABEL = {
-  opensSoon: 'mobile.tutoring.book.opensSoon',
   cannotBook: 'mobile.tutoring.book.cannotBook',
   MARKETPLACE_OFF: 'mobile.tutoring.book.reason.MARKETPLACE_OFF',
   MINORS_REQUIREMENTS_MISSING: 'mobile.tutoring.book.reason.MINORS_REQUIREMENTS_MISSING',

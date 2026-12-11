@@ -1,0 +1,30 @@
+import type { ComponentType } from 'react';
+
+import type { RoomControls } from '@/lib/lessons/classroom';
+
+export interface RealtimeRoomProps {
+  /** The provider's token: handed to the kit once and never kept. */
+  token: string;
+  controls: RoomControls;
+  /** Called as soon as the kit has taken the token: the screen drops its own copy. */
+  onTokenTaken: () => void;
+  onConnected: () => void;
+  onFailed: () => void;
+  onLeft: () => void;
+}
+
+/**
+ * Loads the room built on the provider's phone kit, the one place that does. The kit and its native module are required lazily
+ * (so their start-up work, such as the global polyfills, happens only when a lesson is opened) and inside a `try`: a phone whose
+ * installed app was built before the kit was added has no native module, the load fails, and the screen says "update the app"
+ * instead of crashing. Returns null when the kit is not there.
+ */
+export function loadRealtimeRoom(): ComponentType<RealtimeRoomProps> | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const loaded = require('./realtime-room') as { default: ComponentType<RealtimeRoomProps> };
+    return loaded.default;
+  } catch {
+    return null;
+  }
+}

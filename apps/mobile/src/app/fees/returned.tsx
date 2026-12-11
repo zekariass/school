@@ -3,7 +3,9 @@ import { useEffect } from 'react';
 import { ActivityIndicator } from 'react-native';
 
 import { Screen } from '@/components/ui';
+import { lastStartedKind } from '@/lib/fees/last-started';
 import { getLastPayment } from '@/lib/fees/pending';
+import { getLastLessonPayment } from '@/lib/lessons/pending';
 
 /**
  * Where a link from the payment provider's page lands (`+native-intent` maps `/payments/return` here and drops everything the
@@ -15,6 +17,12 @@ import { getLastPayment } from '@/lib/fees/pending';
 export default function Returned() {
   useEffect(() => {
     const payment = getLastPayment();
+    const lesson = getLastLessonPayment();
+    // The kind of the payment this phone started last decides: a lesson's goes back to its own status screen.
+    if (lesson && lastStartedKind() === 'lesson') {
+      router.dismissTo({ pathname: '/tutor-directory/lesson-payment/[paymentId]', params: { paymentId: lesson.paymentId, bookingId: lesson.bookingId } });
+      return;
+    }
     router.dismissTo(
       payment
         ? { pathname: '/fees/payment/[paymentId]', params: { paymentId: payment.paymentId, invoiceId: payment.invoiceId } }
