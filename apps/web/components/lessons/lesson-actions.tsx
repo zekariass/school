@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { DocumentLink } from "@/components/document-link";
 import { cancelBooking, cancelLesson, disputeBooking, lk } from "@/lib/lessons/queries";
 import { DISPUTE_NOTE_MAX, classroomLink, joinStateOf, type JoinState } from "@/lib/lessons/rules";
-import { DISPUTE_REASONS, FAMILY_CANCEL_REASONS, TUTOR_CANCEL_REASONS, type BookingCapabilities, type BookingStatus, type CancelReason, type DisputeReason } from "@/lib/lessons/types";
+import { DISPUTE_REASONS, FAMILY_CANCEL_REASONS, TUTOR_CANCEL_REASONS, type BookingCapabilities, type BookingStatus, type CancelReason, type DisputeReason, type FamilyCancelReason, type TutorCancelReason } from "@/lib/lessons/types";
 import { useWhen } from "./hooks";
 import { LessonReasonDialog } from "./reason-dialog";
 
@@ -78,7 +78,7 @@ export function CancelLesson({ id, role, freeUntil, onDone }: { id: string; role
   const [open, setOpen] = useState(false);
   const cancel = useMutation({
     gcTime: 0,
-    mutationFn: (reason: CancelReason) => (role === "tutor" ? cancelLesson(id, reason) : cancelBooking(id, reason)),
+    mutationFn: (reason: CancelReason) => (role === "tutor" ? cancelLesson(id, reason as TutorCancelReason) : cancelBooking(id, reason as FamilyCancelReason)),
     onSuccess: async () => {
       await Promise.all([client.invalidateQueries({ queryKey: lk.family }), client.invalidateQueries({ queryKey: lk.tutorRoot })]);
       setOpen(false);

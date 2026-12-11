@@ -49,7 +49,7 @@ export function isOpenCase(status: string | undefined): boolean {
 }
 
 /** Content a decision can act on: the owner can hide or remove it. A person (USER) can only be warned, suspended or escalated. */
-const CONTENT_TARGETS: readonly string[] = ["POST", "POST_COMMENT", "STORY", "MESSAGE", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "LIBRARY_RESOURCE", "TUTOR_PROFILE"];
+const CONTENT_TARGETS: readonly string[] = ["POST", "POST_COMMENT", "STORY", "MESSAGE", "PORTFOLIO_ITEM", "ANNOUNCEMENT", "LIBRARY_RESOURCE", "TUTOR_PROFILE", "TUTORING_LESSON"];
 
 export function isContentTarget(targetType: string | undefined): boolean {
   return !!targetType && CONTENT_TARGETS.includes(targetType);

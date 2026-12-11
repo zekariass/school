@@ -1738,7 +1738,7 @@ create table content_reports (                   -- R-18 step 1
   id              uuid primary key default uuidv7(),
   reporter_id     uuid not null references users,
   school_id       uuid references schools,
-  target_type     text not null,                 -- POST|POST_COMMENT|STORY|MESSAGE|USER|PORTFOLIO_ITEM|ANNOUNCEMENT|TUTOR_PROFILE|LIBRARY_RESOURCE|MEDIA
+  target_type     text not null,                 -- POST|POST_COMMENT|STORY|MESSAGE|USER|PORTFOLIO_ITEM|ANNOUNCEMENT|TUTOR_PROFILE|LIBRARY_RESOURCE|MEDIA|TUTORING_LESSON (a paid tutoring booking, M46b; platform queue)
   target_id       uuid not null,
   reason_code     text not null,                 -- SPAM|HARASSMENT|INAPPROPRIATE|SAFETY_CONCERN|COPYRIGHT|PRIVACY|INACCURATE|OTHER
   details         text,

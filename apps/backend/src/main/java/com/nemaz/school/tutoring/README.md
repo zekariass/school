@@ -169,6 +169,26 @@ Rules every change must keep:
       `tutoring.refund_own`). A narrowed guardian link cancels the learner's lessons to come and keeps the row. A late payment for a start the
       service no longer offers is refunded. An erasure cancels quietly and its event (`TutoringLessonsErased`, ids) tells the remaining person.
 
+17. **API gaps closed (M46b, `docs/as-built/M46b.md`; additive, every earlier field stays):**
+    - **Receipt** `GET /tutoring/bookings/{id}/receipt`: the booking adult only (anybody else, the tutor included, is 404 `tutoring.booking_not_found`), only for a
+      booking with a verified successful payment of its own (404 `tutoring.receipt_not_found` for a hold). It is read from the booking and its `payments` row (no table
+      of its own): reference, tutor's public name, times and zone, length, amount, paid at, provider code and reference, the booking's status and refund (a receipt is
+      never withdrawn). No child's name. Its number `LRC-XXXX-XXXX` is derived from the payment id.
+    - **References** (`LessonReferences`): `LSN-XXXX-XXXX` from the booking's id, on the family, tutor and platform views and the hold answer. Derived, never stored, never
+      an authority (lookups still go by id); not guaranteed unique.
+    - **`canObserve`** on the family's `capabilities`: the join window, a learner who may still take part (the same `LessonBasis` the join asks) and a verified booking
+      adult. **Closed reason codes** are published as enums: `TutoringFamilyCancelReason`, `TutoringTutorCancelReason`, `TutoringPlatformCancelReason` (the three cancel
+      requests; a code of another role or an unknown one is 400 `tutoring.cancel_reason_invalid`), `TutoringPlatformRefundReason` and `TutoringDisputeDecisionReason`
+      (the refund and dispute-decision requests, strict enums now). The role enums must equal `CancelReason.allowedFor` (a test checks it).
+    - The dispute note is at most **1,000** characters everywhere (request 400 `validation_failed` above; the column's CHECK already said 1,000). The hold's 409 is
+      typed (`TutoringFamilyNoticeRequiredProblem`, `familyNoticeVersionId`). The join answer carries `mediaFormat`; the directory profile (`tutors`) carries `timeZone`.
+    - **`TUTORING_LESSON` is a reportable target** (`LessonModeration`, a `ReportTarget` and a `ModerationTarget`): the booking adult or the tutor of a **paid** lesson
+      (a hold, a child account, anybody else: the generic 404); the case is a platform case (no school) whose subject is the other party of the first reporter, and a
+      second party's report joins the same open case (moderators read both). **There is nothing to hide or remove** (nothing of a lesson is stored): HIDE and REMOVE
+      are 400 `moderation.decision_not_applicable`; a case is decided with NO_ACTION, WARN_USER, SUSPEND_USER or ESCALATE, and the tutor's listing is suspended
+      through the person's `TUTOR_PROFILE` path. The case-bound read is facts only (reference, state, times, zone, length, format, the two role labels and ids, the
+      tutor's public name and the learner's first name; never age, grade, school or contact). Canary: `TutoringLessonReportNoTextLeakTest`.
+
 ## Not here
 
 Saved tutors, the services of a tutor, the price floor, the slots and discovery are in `tutors` (the list returns directory cards, so it lives with the directory); see its

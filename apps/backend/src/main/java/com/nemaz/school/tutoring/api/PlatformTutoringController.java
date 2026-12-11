@@ -7,8 +7,8 @@ import com.nemaz.school.common.pagination.CursorPage;
 import com.nemaz.school.common.security.CurrentUser;
 import com.nemaz.school.common.security.Permissions;
 import com.nemaz.school.tutoring.application.BookingModels.BookingStatus;
-import com.nemaz.school.tutoring.application.BookingModels.CancelRequest;
 import com.nemaz.school.tutoring.application.BookingModels.DisputeDecisionRequest;
+import com.nemaz.school.tutoring.application.BookingModels.PlatformCancelRequest;
 import com.nemaz.school.tutoring.application.BookingModels.PlatformBookingView;
 import com.nemaz.school.tutoring.application.BookingModels.PlatformRefundRequest;
 import com.nemaz.school.tutoring.application.BookingModels.PlatformRefundView;
@@ -71,8 +71,8 @@ public class PlatformTutoringController {
 	@PostMapping("/bookings/{bookingId}/cancel")
 	@PreAuthorize(MANAGE)
 	@Operation(operationId = "cancelPlatformTutoringBooking", summary = "Cancel a paid lesson that has not ended, with a reason code: a full refund. 409 tutoring.invalid_state")
-	public PlatformBookingView cancel(@PathVariable UUID bookingId, @Valid @RequestBody CancelRequest request) {
-		return this.lessons.cancel(CurrentUser.require(), bookingId, request.reasonCode());
+	public PlatformBookingView cancel(@PathVariable UUID bookingId, @Valid @RequestBody PlatformCancelRequest request) {
+		return this.lessons.cancel(CurrentUser.require(), bookingId, request.reason());
 	}
 
 	@PostMapping("/bookings/{bookingId}/refund")
@@ -81,7 +81,7 @@ public class PlatformTutoringController {
 			Refund a COMPLETED lesson with a reason code: the tutor's earning and the commission are reversed (from the available balance when \\
 			already released). 409 tutoring.invalid_state""")
 	public PlatformBookingView refund(@PathVariable UUID bookingId, @Valid @RequestBody PlatformRefundRequest request) {
-		return this.lessons.refundCompleted(CurrentUser.require(), bookingId, request.reasonCode());
+		return this.lessons.refundCompleted(CurrentUser.require(), bookingId, request.reasonCode().name());
 	}
 
 	@PostMapping("/bookings/{bookingId}/dispute-decision")
@@ -90,7 +90,7 @@ public class PlatformTutoringController {
 			Decide a dispute: COMPLETED (the tutor is paid after the hold) or REFUNDED (a full refund; the earning is reversed), with a reason \\
 			code. 409 tutoring.invalid_state when the booking is not DISPUTED""")
 	public PlatformBookingView decide(@PathVariable UUID bookingId, @Valid @RequestBody DisputeDecisionRequest request) {
-		return this.lessons.decideDispute(CurrentUser.require(), bookingId, request.outcome(), request.reasonCode());
+		return this.lessons.decideDispute(CurrentUser.require(), bookingId, request.outcome(), request.reasonCode().name());
 	}
 
 	@GetMapping("/refunds")

@@ -41,6 +41,7 @@ import com.nemaz.school.tutoring.application.BookingModels.FamilyCapabilities;
 import com.nemaz.school.tutoring.application.BookingModels.JoinTicketView;
 import com.nemaz.school.tutoring.application.BookingModels.LearnerRef;
 import com.nemaz.school.tutoring.application.BookingModels.LessonLearner;
+import com.nemaz.school.tutoring.application.BookingModels.LessonReceiptView;
 import com.nemaz.school.tutoring.application.BookingModels.RefundStatus;
 import com.nemaz.school.tutoring.application.BookingModels.RefundView;
 import com.nemaz.school.tutoring.application.BookingModels.TutorCapabilities;
@@ -304,7 +305,7 @@ public class BookingService {
 			.metadata("learnerKind", learner.kind().name())
 			.metadata("durationMinutes", duration));
 		return new BookingHeldView(id, BookingStatus.HELD, learner.id(), offer.tutorId(), offer.serviceId(), offer.mediaFormat(), start, end, offer.timeZone(),
-				duration, offer.priceMinor(), offer.currencyCode(), holdEnds, LessonPayments.PAYABLE_TYPE, id);
+				duration, offer.priceMinor(), offer.currencyCode(), holdEnds, LessonPayments.PAYABLE_TYPE, id, LessonReferences.booking(id));
 	}
 
 	// --- cancelling ----------------------------------------------------------------------------------
@@ -391,7 +392,7 @@ public class BookingService {
 		this.tx.executeWithoutResult((status) -> this.store.find(b.id(), true)
 			.filter((current) -> current.status() == BookingStatus.CONFIRMED)
 			.ifPresent((current) -> this.store.move(current, BookingStatus.IN_PROGRESS, this.clock.instant(), "started_at = :at", "at", this.clock.instant())));
-		return new JoinTicketView(ticket.token(), ticket.expiresAt(), ticket.roomRef(), ticket.provider(), role.name());
+		return new JoinTicketView(ticket.token(), ticket.expiresAt(), ticket.roomRef(), ticket.provider(), role.name(), b.mediaFormat());
 	}
 
 	/** A name the provider may show: the given one (at most 40 characters), else the localized label of the key. */
@@ -511,6 +512,37 @@ public class BookingService {
 		return familyView(b, this.clock.instant());
 	}
 
+	/**
+	 * The receipt of a lesson the caller paid (M46b): the booking adult only (the tutor, anybody else and a booking that does not exist are
+	 * the same 404), and only for a booking with a verified successful payment of its own (404 {@code tutoring.receipt_not_found}
+	 * otherwise: a hold, a hold that ran out). The number and the booking reference are derived from ids ({@link LessonReferences}); a
+	 * receipt stays readable after a cancellation or refund and says so through the booking's status and refund.
+	 */
+	@Transactional(readOnly = true)
+	public LessonReceiptView receipt(CurrentUser user, UUID bookingId) {
+		requireNotChild(user);
+		limitReads(user);
+		Booking b = booked(user, bookingId, false);
+		record Paid(long amountMinor, String currencyCode, Instant paidAt, String providerCode, String providerReference) {
+		}
+		Paid paid = (b.paymentId() == null) ? null
+				: this.jdbc.sql("""
+						select amount_minor, currency_code, completed_at, provider_code, provider_reference from payments
+						 where id = :p and payer_id = :u and status in ('SUCCEEDED', 'REVERSED') and completed_at is not null""")
+					.param("p", b.paymentId())
+					.param("u", user.userId())
+					.query((rs, i) -> new Paid(rs.getLong("amount_minor"), rs.getString("currency_code").trim(), Rows.instant(rs, "completed_at"),
+							rs.getString("provider_code"), rs.getString("provider_reference")))
+					.optional()
+					.orElse(null);
+		if (paid == null) {
+			throw ApiException.notFound("tutoring.receipt_not_found");
+		}
+		return new LessonReceiptView(b.id(), LessonReferences.booking(b.id()), LessonReferences.receipt(b.paymentId()),
+				new TutorRef(b.tutorId(), this.tutors.displayName(b.tutorId())), b.startsAt(), b.endsAt(), b.timeZone(), b.durationMinutes(), b.mediaFormat(),
+				paid.amountMinor(), paid.currencyCode(), paid.paidAt(), paid.providerCode(), paid.providerReference(), b.status(), refund(b));
+	}
+
 	FamilyBookingView familyView(Booking b, Instant now) {
 		LearnerRef learner = new LearnerRef(b.learnerId(),
 				this.learners.usable(b.bookedBy(), b.learnerId()).map(LearnerView::firstName).orElse(null));
@@ -524,11 +556,14 @@ public class BookingService {
 		boolean canDispute = b.status() == BookingStatus.COMPLETED && disputeUntil != null && now.isBefore(disputeUntil) && !released(b.id())
 				&& dispute(b.id()) == null;
 		boolean canPay = b.status() == BookingStatus.HELD && b.holdExpiresAt().isAfter(now);
+		// the observer seat is the same window as the learner's, and what the join checks first: the learner may still take part (the adult
+		// is the caller, who may be anything but a child account); asked only inside the window, so lists stay cheap
+		boolean canObserve = joinable && this.basis.learnerMayTakePart(b) && this.adults.isVerifiedAdult(b.bookedBy());
 		FamilyCapabilities caps = new FamilyCapabilities(canPay, canCancel, (b.status() == BookingStatus.CONFIRMED) ? freeUntil : null, joinable, joinOpens,
-				canDispute, (b.status() == BookingStatus.COMPLETED || b.status() == BookingStatus.DISPUTED) ? disputeUntil : null);
+				canDispute, (b.status() == BookingStatus.COMPLETED || b.status() == BookingStatus.DISPUTED) ? disputeUntil : null, canObserve);
 		return new FamilyBookingView(b.id(), b.status(), learner, tutor, b.serviceId(), "ONLINE", b.mediaFormat(), b.startsAt(), b.endsAt(), b.timeZone(),
 				b.durationMinutes(), b.priceMinor(), b.currencyCode(), (b.status() == BookingStatus.HELD) ? b.holdExpiresAt() : null,
-				LessonPayments.PAYABLE_TYPE, b.id(), b.paymentId(), cancellation(b), refund(b), dispute(b.id()), caps);
+				LessonPayments.PAYABLE_TYPE, b.id(), b.paymentId(), cancellation(b), refund(b), dispute(b.id()), caps, LessonReferences.booking(b.id()));
 	}
 
 	static CancellationView cancellation(Booking b) {
@@ -603,7 +638,7 @@ public class BookingService {
 		boolean live = b.status() == BookingStatus.CONFIRMED || b.status() == BookingStatus.IN_PROGRESS;
 		boolean joinable = live && !now.isBefore(joinOpens) && now.isBefore(b.endsAt());
 		return new TutorLessonView(b.id(), b.status(), learner, b.serviceId(), b.mediaFormat(), b.startsAt(), b.endsAt(), b.timeZone(), b.durationMinutes(),
-				b.priceMinor(), b.currencyCode(), cancellation(b), new TutorCapabilities(joinable, joinOpens, live));
+				b.priceMinor(), b.currencyCode(), cancellation(b), new TutorCapabilities(joinable, joinOpens, live), LessonReferences.booking(b.id()));
 	}
 
 }
