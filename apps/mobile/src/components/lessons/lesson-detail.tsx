@@ -5,7 +5,7 @@ import { useTranslations } from 'use-intl';
 
 import { isGone } from '@/lib/tutor-directory/model';
 import { useBooking } from '@/lib/lessons/queries';
-import { joinStateOf, knownCancelCode, knownCancelledBy, knownOutcome, learnerNameOf, refundLineOf } from '@/lib/lessons/rules';
+import { canWatch, hasReceipt, isReportableLesson, joinStateOf, knownCancelCode, knownCancelledBy, knownOutcome, learnerNameOf, referenceOf, refundLineOf } from '@/lib/lessons/rules';
 import type { Booking } from '@/lib/lessons/types';
 import { serviceKind, type ServiceKind } from '@/lib/tutoring/lessons';
 import { KIND_LABEL } from '@/lib/tutoring/labels';
@@ -17,6 +17,7 @@ import { Button, Card, Text } from '../ui';
 
 import { CancelSheet, DisputeSheet } from './lesson-sheets';
 import { PayCard } from './pay-card';
+import { ReportLesson } from './report-lesson';
 import { StatusPill, useLessonTime } from './parts';
 import { useNow } from './use-now';
 
@@ -54,6 +55,7 @@ function Body({ booking }: { booking: Booking }) {
   const joinsAt = booking.capabilities?.joinOpensAt ? lessonTime(booking.capabilities.joinOpensAt).when : '';
   const learner = learnerNameOf(booking);
   const refund = refundLineOf(booking.refund);
+  const reference = referenceOf(booking.reference);
   const cancelledBy = knownCancelledBy(booking.cancellation?.byRole);
   const outcome = knownOutcome(booking.dispute?.outcome);
 
@@ -62,6 +64,11 @@ function Body({ booking }: { booking: Booking }) {
       <Card>
         <StatusPill status={booking.status} />
         <Text variant="heading">{booking.tutor?.displayName ?? t('mobile.lessons.confirm.tutorFallback')}</Text>
+        {reference ? (
+          <Text variant="caption" selectable accessibilityLabel={t('mobile.lessons.detail.referenceLabel', { reference })}>
+            {t('mobile.lessons.detail.reference', { reference })}
+          </Text>
+        ) : null}
         <Text>{t(KIND_LABEL[kindOf(booking)])}</Text>
         <Text variant="label">{learner ? t('mobile.lessons.detail.for', { name: learner }) : t('mobile.lessons.detail.forGone')}</Text>
         <Text variant="label">{time.when}</Text>
@@ -79,7 +86,7 @@ function Body({ booking }: { booking: Booking }) {
           {join === 'open' ? (
             <>
               <Button label={t('mobile.lessons.join.join')} onPress={() => router.push({ pathname: '/tutor-classroom/[bookingId]', params: { bookingId: booking.id! } })} />
-              <Button variant="ghost" label={t('mobile.lessons.join.watch')} onPress={() => router.push({ pathname: '/tutor-classroom/[bookingId]', params: { bookingId: booking.id!, watch: '1' } })} />
+              {canWatch(booking, join) ? <Button variant="ghost" label={t('mobile.lessons.join.watch')} onPress={() => router.push({ pathname: '/tutor-classroom/[bookingId]', params: { bookingId: booking.id!, watch: '1' } })} /> : null}
             </>
           ) : (
             <Text tone="muted">{join === 'later' ? (joinsAt ? t('mobile.lessons.join.opensAt', { time: joinsAt }) : t('mobile.lessons.join.opensSoon')) : t('mobile.lessons.join.closed')}</Text>
@@ -89,6 +96,8 @@ function Body({ booking }: { booking: Booking }) {
       ) : null}
 
       {booking.capabilities?.canCancel === true ? <Button variant="destructive" label={t('mobile.lessons.cancel.open')} onPress={() => setSheet('cancel')} /> : null}
+
+      {hasReceipt(booking.status) && booking.id ? <Button variant="ghost" label={t('mobile.lessons.detail.receipt')} onPress={() => router.push({ pathname: '/tutor-directory/receipt/[bookingId]', params: { bookingId: booking.id! } })} /> : null}
 
       {booking.status === 'CANCELLED' || booking.status === 'REFUNDED' ? (
         <Card accessibilityRole="summary">
@@ -115,6 +124,8 @@ function Body({ booking }: { booking: Booking }) {
       ) : null}
 
       {booking.capabilities?.canDispute === true ? <Button variant="ghost" label={t('mobile.lessons.dispute.open')} onPress={() => setSheet('dispute')} /> : null}
+
+      {isReportableLesson(booking.status) && booking.id ? <ReportLesson bookingId={booking.id} /> : null}
 
       {sheet === 'cancel' && booking.id ? <CancelSheet bookingId={booking.id} freeUntil={booking.capabilities?.cancelFreeUntil} onClose={() => setSheet(null)} /> : null}
       {sheet === 'dispute' && booking.id ? <DisputeSheet bookingId={booking.id} onClose={() => setSheet(null)} /> : null}

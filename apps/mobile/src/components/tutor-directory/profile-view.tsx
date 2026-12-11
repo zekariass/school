@@ -172,6 +172,7 @@ function ServiceBlock({ service }: { service: ProfileService }) {
           </Text>
         ) : null,
       )}
+      {service.deliveryMode === 'HOME' ? <Text variant="caption">{t('mobile.tutoring.profile.homePayment')}</Text> : null}
       {ages.length > 0 ? <Text variant="caption">{`${t('tutorDirectory.profile.ages')}: ${ages.join(', ')}`}</Text> : null}
       {service.minNoticeHours !== undefined || service.bookingHorizonDays !== undefined ? (
         <Text variant="caption">

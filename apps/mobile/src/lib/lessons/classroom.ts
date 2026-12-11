@@ -54,6 +54,17 @@ export type SeatRole = 'HOST' | 'LEARNER' | 'OBSERVER';
 
 export const knownSeatRole = (role: string | undefined): SeatRole => (role === 'HOST' || role === 'OBSERVER' ? role : 'LEARNER');
 
+/**
+ * The kind of room the seat is in. The join answer's `mediaFormat` (M46b) is what the room really is, so it wins; the booking's own
+ * format is the fallback (an older answer, or before the seat exists). Anything that is not VIDEO or AUDIO is unknown (a video room is assumed by the controls).
+ */
+export function seatMediaFormat(fromTicket: string | undefined, fromBooking: string | undefined): MediaFormat | undefined {
+  for (const candidate of [fromTicket, fromBooking]) {
+    if (candidate === 'AUDIO' || candidate === 'VIDEO') return candidate;
+  }
+  return undefined;
+}
+
 export interface RoomControls {
   microphone: boolean;
   camera: boolean;

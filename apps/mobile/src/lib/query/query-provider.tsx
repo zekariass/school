@@ -4,7 +4,7 @@ import Constants from 'expo-constants';
 import type { ReactNode } from 'react';
 
 import { QUERY_CACHE_MAX_AGE_MS, queryClient, queryPersister } from './query-client';
-import { isPersistableQuery } from './persistence';
+import { isPersistableQuery, shouldDehydrateMutation } from './persistence';
 
 /**
  * TanStack Query with the cache persisted to SQLite (kv-store) for 24 h, so lists open
@@ -25,6 +25,8 @@ export function AppQueryProvider({ children }: { children: ReactNode }) {
         // parent codes never enter a query at all.
         dehydrateOptions: {
           shouldDehydrateQuery: (query) => defaultShouldDehydrateQuery(query) && isPersistableQuery(query.queryKey),
+          // No mutation is ever persisted: a paused one would carry its variables (an address, a child's form) to disk.
+          shouldDehydrateMutation,
         },
       }}>
       {children}
