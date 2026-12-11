@@ -87,7 +87,8 @@ class BookingStore {
 				if (message.contains(TUTOR_OVERLAP)) {
 					return TUTOR_OVERLAP;
 				}
-				if (message.contains(LEARNER_OVERLAP)) {
+				// M47: a learner's group sessions are in the learner blocks, which the bookings' trigger also writes
+				if (message.contains(LEARNER_OVERLAP) || message.contains(GroupStore.LEARNER_BLOCK_OVERLAP)) {
 					return LEARNER_OVERLAP;
 				}
 				return "unknown";
@@ -228,7 +229,7 @@ class BookingStore {
 		return this.jdbc.sql("""
 				insert into tutoring_refunds (booking_id, payment_id, amount_minor, currency_code, reason_code, requested_by, requested_at)
 				values (:b, :p, :a, :c, :r, :by, :now)
-				on conflict (payment_id) do nothing""")
+				on conflict (payment_id) where group_session_id is null do nothing""")
 			.param("b", bookingId)
 			.param("p", paymentId)
 			.param("a", amount)

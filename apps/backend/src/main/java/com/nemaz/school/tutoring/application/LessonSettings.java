@@ -72,6 +72,19 @@ public class LessonSettings {
 		return this.settings.getObject("tutoring.refund_second_approval_minor", country(countryCode), Long.class).orElse(0L);
 	}
 
+	/** M47: group classes may be offered and joined in the country. */
+	boolean groupClassesEnabled(String countryCode) {
+		return this.settings.getBoolean("tutoring.group_classes_enabled", country(countryCode));
+	}
+
+	int groupMaxLearners() {
+		return this.settings.getInt("tutoring.group_max_learners", SettingScope.platform()).orElse(12);
+	}
+
+	int groupMaxSessions() {
+		return this.settings.getInt("tutoring.group_max_sessions", SettingScope.platform()).orElse(12);
+	}
+
 	int joinOpensMinutes() {
 		return this.settings.getInt("classroom.join_opens_minutes", SettingScope.platform()).orElse(10);
 	}

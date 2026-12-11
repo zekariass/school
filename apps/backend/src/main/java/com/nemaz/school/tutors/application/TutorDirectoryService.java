@@ -125,9 +125,16 @@ public class TutorDirectoryService {
 
 	private final Clock clock;
 
+	/** M47: the group classes of the booking module (the GROUP filter, the card's count, the profile's classes); none: nothing offered. */
+	private final List<com.nemaz.school.tutors.GroupClassDirectory> groupClasses;
+
+	/** How many of a tutor's group classes the profile lists. */
+	private static final int PROFILE_GROUP_CLASSES = 10;
+
 	TutorDirectoryService(JdbcClient jdbc, TutorDirectoryAccess access, TutorAccess tutors, TutorDirectoryData data, CurriculumCatalog catalog,
 			RateLimiter limiter, ListingSettings limits, TutorSubscriptions subscriptions, TutorServiceReads serviceReads, TutoringSettings marketplace,
-			Clock clock) {
+			Clock clock, List<com.nemaz.school.tutors.GroupClassDirectory> groupClasses) {
+		this.groupClasses = groupClasses;
 		this.serviceReads = serviceReads;
 		this.marketplace = marketplace;
 		this.limits = limits;
@@ -189,7 +196,18 @@ public class TutorDirectoryService {
 				|| q.maxPrice() != null;
 		boolean homeArea = q.areaId() != null && q.deliveryMode() == ServiceDelivery.HOME;
 		if (q.teachingType() == TeachingType.GROUP) {
-			where.append(" and false"); // group classes are a later milestone: the parameter exists, nothing matches yet
+			// M47: tutors with a published group class that takes enrolments now (the booking module's one definition)
+			java.util.Set<UUID> offering = new java.util.HashSet<>();
+			for (com.nemaz.school.tutors.GroupClassDirectory directory : this.groupClasses) {
+				offering.addAll(directory.offeringTutors(audience.countryCode(), this.clock.instant()));
+			}
+			if (offering.isEmpty()) {
+				where.append(" and false");
+			}
+			else {
+				where.append(" and p.user_id in (:groupTutors)");
+				params.put("groupTutors", List.copyOf(offering));
+			}
 		}
 		else if (serviceFilter || homeArea) {
 			StringBuilder service = new StringBuilder(
@@ -410,6 +428,12 @@ public class TutorDirectoryService {
 		if (viewer != null && !ids.isEmpty()) {
 			saved.addAll(this.jdbc.sql("select tutor_id from tutor_saves where user_id = :u and tutor_id in (:ids)").param("u", viewer).param("ids", ids).query(UUID.class).list());
 		}
+		Map<UUID, Integer> groupCounts = new java.util.HashMap<>();
+		if (!ids.isEmpty()) {
+			for (com.nemaz.school.tutors.GroupClassDirectory directory : this.groupClasses) {
+				directory.summaries(ids, country, this.clock.instant(), Integer.MAX_VALUE).forEach((tutor, list) -> groupCounts.merge(tutor, list.size(), Integer::sum));
+			}
+		}
 		List<DirectoryCard> cards = new ArrayList<>();
 		for (CardRow row : page) {
 			List<CardService> services = offered.getOrDefault(row.id(), List.of());
@@ -417,7 +441,8 @@ public class TutorDirectoryService {
 					languages.getOrDefault(row.id(), List.of()), areas.getOrDefault(row.id(), List.of()), row.online(), row.inPerson(), row.rate(),
 					row.accepting(), row.relevance(), LocalDate.ofEpochDay(row.act() * 7), services, startingPrices.get(row.id()),
 					services.stream().map(CardService::mediaFormat).filter(java.util.Objects::nonNull).distinct().sorted().toList(),
-					levels.getOrDefault(row.id(), List.of()), days.getOrDefault(row.id(), List.of()), saved.contains(row.id())));
+					levels.getOrDefault(row.id(), List.of()), days.getOrDefault(row.id(), List.of()), saved.contains(row.id()),
+					groupCounts.getOrDefault(row.id(), 0)));
 		}
 		return cards;
 	}
@@ -461,7 +486,20 @@ public class TutorDirectoryService {
 		return new DirectoryProfile(tutorId, head.name(), head.photo(), true, head.headline(), head.bio(), head.years(), this.data.directorySubjects(tutorId),
 				languages, this.data.locations(tutorId), this.data.settings(tutorId), this.data.availability(tutorId, true),
 				this.serviceReads.services(tutorId, country), this.serviceReads.qualifications(tutorId),
-				this.jdbc.sql("select exists (select 1 from tutor_saves where user_id = :u and tutor_id = :t)").param("u", viewer).param("t", tutorId).query(Boolean.class).single());
+				this.jdbc.sql("select exists (select 1 from tutor_saves where user_id = :u and tutor_id = :t)").param("u", viewer).param("t", tutorId).query(Boolean.class).single(),
+				groupClassesOf(tutorId, country));
+	}
+
+	/** M47: the tutor's group classes that take enrolments now, soonest first. */
+	private List<TutorDirectoryModels.DirectoryGroupClass> groupClassesOf(UUID tutorId, String country) {
+		List<TutorDirectoryModels.DirectoryGroupClass> found = new ArrayList<>();
+		for (com.nemaz.school.tutors.GroupClassDirectory directory : this.groupClasses) {
+			directory.summaries(List.of(tutorId), country, this.clock.instant(), PROFILE_GROUP_CLASSES)
+				.getOrDefault(tutorId, List.of())
+				.forEach((s) -> found.add(new TutorDirectoryModels.DirectoryGroupClass(s.classId(), s.title(), s.pricePerSessionMinor(), s.currencyCode(),
+						s.sessionMinutes(), s.nextStartsAt())));
+		}
+		return found;
 	}
 
 	private String countryCurrency(String country) {

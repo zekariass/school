@@ -3769,6 +3769,226 @@ class AuthorizationMatrixTest {
 		return cases;
 	}
 
+	// ---- t4 tutor marketplace: group classes (M47) ------------------------------------------------------------------------
+
+	/** Lessons' switches plus group classes. */
+	private void m47On() {
+		m46On();
+		this.settingsService.set("tutoring.group_classes_enabled", com.nemaz.school.tenancy.SettingScope.platform(), this.json.valueToTree(true),
+				userOf(PLATFORM_ADMIN));
+	}
+
+	/** Distinct start days for the matrix's weekly times (a tutor's sessions never overlap). */
+	private int m47Day;
+
+	/** A group class of the tutor in the given status (written with SQL), for everybody, 60 minutes, 2 to 6 learners. */
+	private UUID m47Class(UUID tutor, String status) {
+		UUID subject = Ids.newId();
+		this.jdbc.update("insert into tutor_subjects (id, tutor_id, subject_name) values (?, ?, ?)", subject, tutor, "Matrix group " + subject.toString().substring(24));
+		UUID id = Ids.newId();
+		this.jdbc.update("""
+				insert into tutoring_group_classes (id, tutor_id, title, description, tutor_subject_id, media_format, price_per_session_minor, currency_code,
+				                                    country_code, session_minutes, min_learners, max_learners, status, published_at)
+				values (?, ?, 'Matrix class', 'A matrix class', ?, 'VIDEO', 10000, 'ETB', 'ET', 60, 1, 6, ?, case when ? = 'PUBLISHED' then now() end)""", id,
+				tutor, subject, status, status);
+		return id;
+	}
+
+	/**
+	 * A weekly time of the class: DRAFT (no sessions), or published in {@code status} with two sessions, the first at {@code first}, the tutor's
+	 * time taken for each.
+	 */
+	private UUID m47Section(UUID classId, UUID tutor, String status, java.time.Instant first) {
+		UUID id = Ids.newId();
+		java.time.ZonedDateTime start = first.atZone(java.time.ZoneOffset.UTC);
+		boolean published = !"DRAFT".equals(status);
+		this.jdbc.update("""
+				insert into tutoring_group_sections (id, class_id, tutor_id, day_of_week, start_time, time_zone, first_session_on, session_count, enrolment_deadline,
+				                                     price_per_session_minor, currency_code, country_code, media_format, session_minutes, min_learners,
+				                                     max_learners, status, published_at)
+				values (?, ?, ?, ?, ?, 'UTC', ?, 2, ?, ?, ?, ?, ?, ?, ?, ?, 'DRAFT', null)""", id, classId, tutor, start.getDayOfWeek().getValue(),
+				start.toLocalTime(), start.toLocalDate(), java.sql.Timestamp.from(first.minusSeconds(60)), published ? 10000L : null, published ? "ETB" : null,
+				published ? "ET" : null, published ? "VIDEO" : null, published ? 60 : null, published ? 1 : null, published ? 6 : null);
+		if (published) {
+			for (int seq = 1; seq <= 2; seq++) {
+				UUID session = Ids.newId();
+				java.time.Instant at = first.plusSeconds(7L * 86_400 * (seq - 1));
+				this.jdbc.update("insert into tutoring_group_sessions (id, section_id, seq, starts_at, ends_at) values (?, ?, ?, ?, ?)", session, id, seq,
+						java.sql.Timestamp.from(at), java.sql.Timestamp.from(at.plusSeconds(3600)));
+				this.jdbc.update("""
+						insert into tutor_time_blocks (tutor_id, period, source_type, source_id) values (?, tstzrange(?, ?, '[)'), 'GROUP_SESSION', ?)""", tutor,
+						java.sql.Timestamp.from(at), java.sql.Timestamp.from(at.plusSeconds(3600)), session);
+			}
+			this.jdbc.update("update tutoring_group_sections set status = 'OPEN', published_at = now() where id = ?", id);
+			if (!"OPEN".equals(status)) {
+				this.jdbc.update("update tutoring_group_sections set status = ? where id = ?", status, id);
+			}
+		}
+		return id;
+	}
+
+	/**
+	 * A start a fresh number of days ahead at an hour that differs from the start a week later (weekly sessions of the matrix's tutor never
+	 * overlap one another).
+	 */
+	private java.time.Instant m47Start() {
+		int k = this.m47Day++;
+		return java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.DAYS).plusSeconds(86_400L * (3 + k) + 3_600L * (6 + (k % 14)));
+	}
+
+	/** A CONFIRMED enrolment of the matrix's verified adult (a fresh adult learner, a succeeded payment) in the weekly time. */
+	private UUID m47Enrolment(UUID section, UUID tutor) {
+		UUID id = Ids.newId();
+		UUID payment = Ids.newId();
+		this.jdbc.update("""
+				insert into tutoring_group_enrolments (id, section_id, learner_id, booked_by, tutor_id, amount_minor, currency_code, country_code, sessions_paid,
+				                                       status, hold_expires_at)
+				values (?, ?, ?, ?, ?, 20000, 'ETB', 'ET', 2, 'HELD', now() + interval '10 minutes')""", id, section, m46AdultLearner(), this.m27Adult, tutor);
+		this.jdbc.update("""
+				insert into payments (id, payable_type, payable_id, country_code, payer_id, provider_code, amount_minor, currency_code, status,
+				                      verification_status, merchant_reference, idempotency_key, initiated_at, expires_at, completed_at)
+				values (?, 'GROUP_ENROLMENT', ?, 'ET', ?, 'SIMULATED', 20000, 'ETB', 'SUCCEEDED', 'VERIFIED', ?, ?, now(), now() + interval '1 hour', now())""",
+				payment, id, this.m27Adult, "m47ref" + payment.toString().replace("-", ""), "m47-" + payment);
+		this.jdbc.update("update tutoring_group_enrolments set status = 'CONFIRMED', payment_id = ?, commission_bps = 1500, confirmed_at = now() where id = ?",
+				payment, id);
+		return id;
+	}
+
+	/** A published weekly time (MIN_REACHED) of a bookable tutor in the directory with one confirmed enrolment of the matrix's adult. */
+	private UUID[] m47Enrolled(java.time.Instant first) {
+		UUID tutor = m44Listed()[0];
+		UUID section = m47Section(m47Class(tutor, "PUBLISHED"), tutor, "MIN_REACHED", first);
+		return new UUID[] { section, m47Enrolment(section, tutor) };
+	}
+
+	List<M13Case> groupCases() {
+		List<M13Case> cases = new ArrayList<>();
+		String teaching = "/api/v1/tutoring/teaching";
+		String platform = "/api/v1/platform/tutoring";
+		Map<String, Integer> students = m13(404, "STUDENT_A1", "STUDENT_A2", "STUDENT_FORMER_A", "STUDENT_B1");
+		// --- the tutor's own classes and weekly times: the tutor succeeds, everybody else (students included) meets 404 "no profile"
+		cases.add(new M13Case("GET my tutoring group classes", HttpMethod.GET, (f) -> {
+			m47On();
+			m25Reset("fresh");
+			return teaching + "/group-classes";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST a tutoring group class", HttpMethod.POST, (f) -> {
+			m47On();
+			m25Reset("fresh");
+			m44Service(this.m25Tutor);
+			return teaching + "/group-classes";
+		}, (f) -> Map.of("title", "Matrix circle", "description", "A matrix class", "subjectId", this.m44Subject, "mediaFormat", "VIDEO", "pricePerSessionMinor",
+				10_000, "sessionMinutes", 60, "minLearners", 1, "maxLearners", 4), m13(201, "TUTOR"), 404));
+		cases.add(new M13Case("GET one of my tutoring group classes", HttpMethod.GET, (f) -> {
+			m47On();
+			m25Reset("fresh");
+			return teaching + "/group-classes/" + m47Class(this.m25Tutor, "DRAFT");
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("PATCH a tutoring group class", HttpMethod.PATCH, (f) -> {
+			m47On();
+			m25Reset("fresh");
+			return teaching + "/group-classes/" + m47Class(this.m25Tutor, "DRAFT");
+		}, (f) -> Map.of("pricePerSessionMinor", 12_000), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST submit a tutoring group class", HttpMethod.POST, (f) -> {
+			m47On();
+			m25Reset("fresh");
+			return teaching + "/group-classes/" + m47Class(this.m25Tutor, "DRAFT") + "/submit";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST archive a tutoring group class", HttpMethod.POST, (f) -> {
+			m47On();
+			m25Reset("fresh");
+			return teaching + "/group-classes/" + m47Class(this.m25Tutor, "PUBLISHED") + "/archive";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST a tutoring group section", HttpMethod.POST, (f) -> {
+			m47On();
+			m25Reset("fresh");
+			return teaching + "/group-classes/" + m47Class(this.m25Tutor, "PUBLISHED") + "/sections";
+		}, (f) -> {
+			java.time.ZonedDateTime start = m47Start().atZone(java.time.ZoneOffset.UTC);
+			return Map.of("dayOfWeek", start.getDayOfWeek().getValue(), "startTime", start.toLocalTime().toString(), "timeZone", "UTC", "firstSessionOn",
+					start.toLocalDate().toString(), "sessionCount", 2);
+		}, m13(201, "TUTOR"), 404));
+		cases.add(new M13Case("GET one of my tutoring group sections", HttpMethod.GET, (f) -> {
+			m47On();
+			m25Reset("fresh");
+			return teaching + "/group-sections/" + m47Section(m47Class(this.m25Tutor, "PUBLISHED"), this.m25Tutor, "OPEN", m47Start());
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("PATCH a tutoring group section", HttpMethod.PATCH, (f) -> {
+			m47On();
+			m25Reset("fresh");
+			return teaching + "/group-sections/" + m47Section(m47Class(this.m25Tutor, "PUBLISHED"), this.m25Tutor, "DRAFT", m47Start());
+		}, (f) -> Map.of("sessionCount", 3), m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST publish a tutoring group section", HttpMethod.POST, (f) -> {
+			m47On();
+			m25Reset("verified");
+			return teaching + "/group-sections/" + m47Section(m47Class(this.m25Tutor, "PUBLISHED"), this.m25Tutor, "DRAFT", m47Start()) + "/publish";
+		}, null, m13(200, "TUTOR"), 404));
+		cases.add(new M13Case("POST cancel a tutoring group section (the tutor)", HttpMethod.POST, (f) -> {
+			m47On();
+			m25Reset("fresh");
+			return teaching + "/group-sections/" + m47Section(m47Class(this.m25Tutor, "PUBLISHED"), this.m25Tutor, "OPEN", m47Start()) + "/cancel";
+		}, (f) -> Map.of("reasonCode", "TUTOR_UNAVAILABLE"), m13(200, "TUTOR"), 404));
+		// --- families: the search and a class are verified adults' (a student 404, everybody else 403)
+		Map<String, Integer> browsers200 = m13(m13(200, "GUARDIAN_A1", "GUARDIAN_OF_A2", "DIRECTORY_ADULT"), students);
+		cases.add(new M13Case("GET tutoring group classes (search)", HttpMethod.GET, (f) -> {
+			m47On();
+			return "/api/v1/tutoring/group-classes";
+		}, null, browsers200, 403));
+		cases.add(new M13Case("GET a tutoring group class", HttpMethod.GET, (f) -> {
+			m47On();
+			UUID tutor = m44Listed()[0];
+			UUID classId = m47Class(tutor, "PUBLISHED");
+			m47Section(classId, tutor, "OPEN", m47Start());
+			return "/api/v1/tutoring/group-classes/" + classId;
+		}, null, browsers200, 403));
+		// a hold: the verified adult's own learner (201); the other verified adults meet 404 for a learner that is not theirs
+		cases.add(new M13Case("POST a tutoring group enrolment (hold)", HttpMethod.POST, (f) -> {
+			m47On();
+			return "/api/v1/tutoring/group-enrolments";
+		}, (f) -> {
+			UUID tutor = m44Listed()[0];
+			return Map.of("learnerId", m46AdultLearner(), "sectionId", m47Section(m47Class(tutor, "PUBLISHED"), tutor, "OPEN", m47Start()));
+		}, m13(m13(201, "DIRECTORY_ADULT"), m13(m13(404, "GUARDIAN_A1", "GUARDIAN_OF_A2"), students)), 403));
+		// one's own enrolments need no verification: every adult gets their own (empty) list, a student 404
+		cases.add(new M13Case("GET tutoring group enrolments", HttpMethod.GET, (f) -> {
+			m47On();
+			return "/api/v1/tutoring/group-enrolments";
+		}, null, students, 200));
+		cases.add(new M13Case("GET a tutoring group enrolment", HttpMethod.GET, (f) -> {
+			m47On();
+			return "/api/v1/tutoring/group-enrolments/" + m47Enrolled(m47Start())[1];
+		}, null, m13(200, "DIRECTORY_ADULT"), 404));
+		cases.add(new M13Case("POST cancel a tutoring group enrolment", HttpMethod.POST, (f) -> {
+			m47On();
+			return "/api/v1/tutoring/group-enrolments/" + m47Enrolled(m47Start())[1] + "/cancel";
+		}, (f) -> Map.of("reasonCode", "OTHER"), m13(200, "DIRECTORY_ADULT"), 404));
+		// joining: the booking adult of a paid enrolment takes the learner's seat; the matrix's tutor is not this time's
+		cases.add(new M13Case("POST join a tutoring group session", HttpMethod.POST, (f) -> {
+			m47On();
+			UUID section = m47Enrolled(java.time.Instant.now().plusSeconds(300))[0];
+			UUID session = this.jdbc.queryForObject("select id from tutoring_group_sessions where section_id = ? and seq = 1", UUID.class, section);
+			return "/api/v1/tutoring/group-sessions/" + session + "/join";
+		}, (f) -> Map.of("observe", false), m13(200, "DIRECTORY_ADULT"), 404));
+		// --- the platform: operations (and finance for the reads) are platform administrators only
+		Map<String, Integer> admins = m13(200, "PLATFORM_ADMIN");
+		cases.add(new M13Case("GET platform tutoring group sections", HttpMethod.GET, (f) -> platform + "/group-sections", null, admins, 403));
+		cases.add(new M13Case("GET a platform tutoring group section", HttpMethod.GET, (f) -> {
+			m47On();
+			UUID tutor = this.personas.createUser("m47-get-tutor", "ACTIVE");
+			m25Profile(tutor, "VERIFIED", "LISTED");
+			return platform + "/group-sections/" + m47Section(m47Class(tutor, "PUBLISHED"), tutor, "OPEN", m47Start());
+		}, null, admins, 403));
+		cases.add(new M13Case("POST cancel a platform tutoring group section", HttpMethod.POST, (f) -> {
+			m47On();
+			return platform + "/group-sections/" + m47Enrolled(m47Start())[0] + "/cancel";
+		}, (f) -> Map.of("reasonCode", "SAFETY"), admins, 403));
+		cases.add(new M13Case("POST cancel a platform tutoring group enrolment", HttpMethod.POST, (f) -> {
+			m47On();
+			return platform + "/group-enrolments/" + m47Enrolled(m47Start())[1] + "/cancel";
+		}, (f) -> Map.of("reasonCode", "SAFETY"), admins, 403));
+		return cases;
+	}
+
 	List<M13Case> tutoringCases() {
 		List<M13Case> cases = new ArrayList<>();
 		String me = TUTORS + "/me";
@@ -3874,6 +4094,8 @@ class AuthorizationMatrixTest {
 		}, null, m13(m13(204, "DIRECTORY_ADULT"), m13(notOwners, students)), 403));
 		// --- individual online lessons (M46)
 		cases.addAll(lessonCases());
+		// --- group classes (M47)
+		cases.addAll(groupCases());
 		return cases;
 	}
 

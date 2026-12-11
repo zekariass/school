@@ -746,3 +746,18 @@ on conflict (key) do update
       default_value = excluded.default_value,
       allowed_scopes = excluded.allowed_scopes,
       description = excluded.description;
+
+-- M47 group classes (module tutoring; docs/Tutor_Marketplace.md §4.4, §8; D61). Own statement so that other lanes' additions merge cleanly.
+-- Both need platform.tutoring.manage (tutors.application.TutoringSettingsGuard).
+insert into setting_definitions (key, module, value_schema, default_value, allowed_scopes, description)
+values
+  ('tutoring.group_max_learners', 'tutoring', '{"type": "integer", "minimum": 2, "maximum": 50}', '12', array['PLATFORM'],
+   'The most learners a tutor may admit to one weekly time of a group class'),
+  ('tutoring.group_max_sessions', 'tutoring', '{"type": "integer", "minimum": 1, "maximum": 52}', '12', array['PLATFORM'],
+   'The most weekly sessions one weekly time of a group class may have (all paid when enrolling)')
+on conflict (key) do update
+  set module = excluded.module,
+      value_schema = excluded.value_schema,
+      default_value = excluded.default_value,
+      allowed_scopes = excluded.allowed_scopes,
+      description = excluded.description;

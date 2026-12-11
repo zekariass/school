@@ -76,7 +76,9 @@ class RateLimitCallersTest {
 			"classroom-webhook-ip", "classroom-join-user",
 			// M46 individual lessons: each hold takes a tutor's time (money follows), every booking write, the reads of lessons (children's first
 			// names) and the platform's read of a booking with the family's dispute note
-			"tutoring-hold-user", "tutoring-booking-write", "tutoring-booking-read", "tutoring-ops-read");
+			"tutoring-hold-user", "tutoring-booking-write", "tutoring-booking-read", "tutoring-ops-read",
+			// M47 group classes: reads and writes of classes, enrolments and sessions, and the directory-like search and class reads
+			"tutoring-group-read", "tutoring-group-write", "tutoring-group-search", "tutoring-group-search-day", "tutoring-group-class");
 
 	private static final Pattern CALL = Pattern.compile("\\.(consume|check|consumeStrict)\\(");
 

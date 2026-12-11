@@ -13,11 +13,11 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 | | Count |
 |---|---:|
-| HTTP endpoints under `/api` (from the Spring handler mappings) | 1031 |
-| Endpoints with at least one matrix case | 1018 |
+| HTTP endpoints under `/api` (from the Spring handler mappings) | 1053 |
+| Endpoints with at least one matrix case | 1040 |
 | Endpoints outside the matrix on the justified allow-list | 13 |
 | Endpoints whose cases expect no persona to succeed (denial or not-found rows only) | 31 |
-| Matrix cases | 1100 (941 in the main suite, 159 in the moderation and safeguarding suite) |
+| Matrix cases | 1122 (941 in the main suite, 181 in the moderation and safeguarding suite) |
 | Personas | 29 (22 fixture personas, 7 more in the moderation suite) plus the anonymous caller |
 
 ## How to read the tables
@@ -1360,7 +1360,7 @@ committed file is out of date. The same data as a full grid (one column per pers
 
 ### tutoring
 
-26 of 26 endpoints have a matrix case; 26 cases.
+48 of 48 endpoints have a matrix case; 48 cases.
 
 | Endpoint | Case | Expected status |
 |---|---|---|
@@ -1369,6 +1369,10 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `POST /api/v1/platform/tutoring/bookings/{bookingId}/cancel` | POST cancel a platform tutoring booking | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/tutoring/bookings/{bookingId}/dispute-decision` | POST decide a tutoring dispute | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/tutoring/bookings/{bookingId}/refund` | POST refund a platform tutoring booking | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/group-enrolments/{enrolmentId}/cancel` | POST cancel a platform tutoring group enrolment | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/group-sections` | GET platform tutoring group sections | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/platform/tutoring/group-sections/{sectionId}` | GET a platform tutoring group section | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
+| `POST /api/v1/platform/tutoring/group-sections/{sectionId}/cancel` | POST cancel a platform tutoring group section | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `GET /api/v1/platform/tutoring/refunds` | GET platform tutoring refunds | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/tutoring/refunds/{refundId}/approve` | POST approve a tutoring refund | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/platform/tutoring/refunds/{refundId}/record` | POST record a tutoring refund | **200**: `PLATFORM_ADMIN`<br>**401**: `SUSPENDED_USER`<br>**403**: all others<br>anonymous **401** |
@@ -1380,6 +1384,13 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `POST /api/v1/tutoring/bookings/{bookingId}/join` | POST join a tutoring booking | **200**: `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/tutoring/family-notice` | GET the tutoring family notice | **200**: `GUARDIAN_A1`, `GUARDIAN_OF_A2`, `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/tutoring/family-notice/accept` | POST accept the tutoring family notice | **200**: `GUARDIAN_A1`, `GUARDIAN_OF_A2`, `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/tutoring/group-classes` | GET tutoring group classes (search) | **200**: `GUARDIAN_A1`, `GUARDIAN_OF_A2`, `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/tutoring/group-classes/{classId}` | GET a tutoring group class | **200**: `GUARDIAN_A1`, `GUARDIAN_OF_A2`, `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/tutoring/group-enrolments` | GET tutoring group enrolments | **401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**200**: all others<br>anonymous **401** |
+| `POST /api/v1/tutoring/group-enrolments` | POST a tutoring group enrolment (hold) | **201**: `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`, `GUARDIAN_A1`, `GUARDIAN_OF_A2`<br>**403**: all others<br>anonymous **401** |
+| `GET /api/v1/tutoring/group-enrolments/{enrolmentId}` | GET a tutoring group enrolment | **200**: `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/tutoring/group-enrolments/{enrolmentId}/cancel` | POST cancel a tutoring group enrolment | **200**: `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/tutoring/group-sessions/{sessionId}/join` | POST join a tutoring group session | **200**: `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/tutoring/learners` | GET tutoring learners | **200**: `GUARDIAN_A1`, `GUARDIAN_OF_A2`, `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**403**: all others<br>anonymous **401** |
 | `POST /api/v1/tutoring/learners` | POST a tutoring learner | **201**: `GUARDIAN_A1`, `GUARDIAN_OF_A2`, `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`<br>**403**: all others<br>anonymous **401** |
 | `DELETE /api/v1/tutoring/learners/{learnerId}` | DELETE a tutoring learner | **204**: `DIRECTORY_ADULT`<br>**401**: `SUSPENDED_USER`<br>**404**: `STUDENT_A1`, `STUDENT_A2`, `STUDENT_FORMER_A`, `STUDENT_B1`, `GUARDIAN_A1`, `GUARDIAN_OF_A2`<br>**403**: all others<br>anonymous **401** |
@@ -1388,6 +1399,17 @@ committed file is out of date. The same data as a full grid (one column per pers
 | `GET /api/v1/tutoring/lessons` | GET my tutoring lessons | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/tutoring/lessons/{bookingId}` | GET one of my tutoring lessons | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `POST /api/v1/tutoring/lessons/{bookingId}/cancel` | POST cancel a tutoring lesson (the tutor) | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/tutoring/teaching/group-classes` | GET my tutoring group classes | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/tutoring/teaching/group-classes` | POST a tutoring group class | **201**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/tutoring/teaching/group-classes/{classId}` | GET one of my tutoring group classes | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `PATCH /api/v1/tutoring/teaching/group-classes/{classId}` | PATCH a tutoring group class | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/tutoring/teaching/group-classes/{classId}/archive` | POST archive a tutoring group class | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/tutoring/teaching/group-classes/{classId}/sections` | POST a tutoring group section | **201**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/tutoring/teaching/group-classes/{classId}/submit` | POST submit a tutoring group class | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `GET /api/v1/tutoring/teaching/group-sections/{sectionId}` | GET one of my tutoring group sections | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `PATCH /api/v1/tutoring/teaching/group-sections/{sectionId}` | PATCH a tutoring group section | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/tutoring/teaching/group-sections/{sectionId}/cancel` | POST cancel a tutoring group section (the tutor) | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
+| `POST /api/v1/tutoring/teaching/group-sections/{sectionId}/publish` | POST publish a tutoring group section | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/tutoring/wallet` | GET my tutor wallet | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 | `GET /api/v1/tutoring/wallet/entries` | GET my tutor wallet entries | **200**: `TUTOR`<br>**401**: `SUSPENDED_USER`<br>**404**: all others<br>anonymous **401** |
 

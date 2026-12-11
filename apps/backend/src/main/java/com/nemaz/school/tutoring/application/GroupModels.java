@@ -1,0 +1,286 @@
+package com.nemaz.school.tutoring.application;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.UUID;
+
+import com.nemaz.school.tutoring.application.BookingModels.AgeBand;
+import com.nemaz.school.tutoring.application.BookingModels.CancellationView;
+import com.nemaz.school.tutoring.application.BookingModels.LearnerRef;
+import com.nemaz.school.tutoring.application.BookingModels.RefundView;
+import com.nemaz.school.tutoring.application.BookingModels.TutorRef;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+/**
+ * The requests and views of group classes (M47, docs/Tutor_Marketplace.md 4.4, 5, 6, 11). Names are unique across the OpenAPI document.
+ * A family sees its own learners by first name and never another family, child or payment; a tutor sees the learners of a section as
+ * first name, age band and grade with the enrolment's status only; operations see ids, codes and money.
+ */
+public final class GroupModels {
+
+	private GroupModels() {
+	}
+
+	@Schema(name = "TutoringGroupClassStatus", description = """
+			DRAFT (the tutor's own), PENDING_REVIEW (submitted: the title, description and image wait for the listing review), PUBLISHED \
+			(families can find it), ARCHIVED (no new times)""")
+	public enum ClassStatus {
+
+		DRAFT, PENDING_REVIEW, PUBLISHED, ARCHIVED
+
+	}
+
+	@Schema(name = "TutoringGroupSectionStatus", description = """
+			DRAFT (the tutor's own, no sessions yet), OPEN (published: taking enrolments, below the minimum), MIN_REACHED, FULL, RUNNING (the \
+			first session started), COMPLETED, CANCELLED (every paid session that had not started was refunded)""")
+	public enum SectionStatus {
+
+		DRAFT, OPEN, MIN_REACHED, FULL, RUNNING, COMPLETED, CANCELLED;
+
+		/** Published and not started: the seats move with enrolments. */
+		public boolean beforeStart() {
+			return this == OPEN || this == MIN_REACHED || this == FULL;
+		}
+
+		/** Published and not over. */
+		public boolean live() {
+			return beforeStart() || this == RUNNING;
+		}
+
+	}
+
+	@Schema(name = "TutoringGroupSessionStatus", description = """
+			SCHEDULED; COMPLETED (the tutor taught it: paid); TUTOR_ABSENT (the tutor did not come: each family's share refunded); CANCELLED \
+			(the weekly time was cancelled before it: refunded)""")
+	public enum SessionStatus {
+
+		SCHEDULED, COMPLETED, TUTOR_ABSENT, CANCELLED
+
+	}
+
+	@Schema(name = "TutoringGroupEnrolmentStatus", description = """
+			HELD (a place held while the family pays), EXPIRED (the hold ran out, no money), CONFIRMED (paid), COMPLETED (every session \
+			settled), CANCELLED (ended early: the sessions not kept were refunded, see keptSessions and refunds), REFUNDED (a payment that \
+			arrived after the place was gone: owed back in full)""")
+	public enum EnrolmentStatus {
+
+		HELD, EXPIRED, CONFIRMED, COMPLETED, CANCELLED, REFUNDED
+
+	}
+
+	@Schema(name = "TutoringGroupAgeGroup", description = "Who a group class is for (the directory's age groups)")
+	public enum AgeGroup {
+
+		PRIMARY, LOWER_SECONDARY, UPPER_SECONDARY, ADULT
+
+	}
+
+	@Schema(name = "TutoringGroupMediaFormat", description = "VIDEO or AUDIO (online)")
+	public enum MediaFormat {
+
+		VIDEO, AUDIO
+
+	}
+
+	// --- requests: the tutor ---------------------------------------------------------------------------
+
+	@Schema(name = "TutoringGroupClassCreateRequest", description = """
+			A new group class (DRAFT): title (3 to 80 characters) and description (at most 2,000) are reviewed with the listing; subjectId is one \
+			of the tutor's subjects; sessionMinutes one of tutoring.durations; minLearners at least 1, maxLearners at most \
+			tutoring.group_max_learners; the price of one session per learner in minor units of the tutor's currency (at least the price \
+			floor); imageMediaId an upload of purpose GROUP_CLASS""")
+	public record ClassCreateRequest(@NotNull(message = "validation.required") @Size(max = 200, message = "validation.tooLong") String title,
+			@NotNull(message = "validation.required") @Size(max = 4000, message = "validation.tooLong") String description,
+			@NotNull(message = "validation.required") UUID subjectId, @Size(max = 4) List<AgeGroup> ageGroups,
+			@NotNull(message = "validation.required") MediaFormat mediaFormat,
+			@NotNull(message = "validation.required") @Min(1) @Max(1_000_000_000_000L) Long pricePerSessionMinor,
+			@NotNull(message = "validation.required") @Min(5) @Max(480) Integer sessionMinutes,
+			@NotNull(message = "validation.required") @Min(1) @Max(100) Integer minLearners,
+			@NotNull(message = "validation.required") @Min(1) @Max(100) Integer maxLearners, UUID imageMediaId) {
+
+		@Override
+		public String toString() {
+			return "ClassCreateRequest[title=redacted, description=redacted, subjectId=" + this.subjectId + "]";
+		}
+
+	}
+
+	@Schema(name = "TutoringGroupClassUpdateRequest", description = """
+			Changes to a group class (absent fields stay). A change of the title, description or image sends the class (and a listed listing) \
+			back to the review; removeImage=true removes the image. Numbers apply to weekly times published afterwards""")
+	public record ClassUpdateRequest(@Size(max = 200, message = "validation.tooLong") String title, @Size(max = 4000, message = "validation.tooLong") String description,
+			UUID subjectId, @Size(max = 4) List<AgeGroup> ageGroups, MediaFormat mediaFormat, @Min(1) @Max(1_000_000_000_000L) Long pricePerSessionMinor,
+			@Min(5) @Max(480) Integer sessionMinutes, @Min(1) @Max(100) Integer minLearners, @Min(1) @Max(100) Integer maxLearners, UUID imageMediaId,
+			Boolean removeImage) {
+
+		@Override
+		public String toString() {
+			return "ClassUpdateRequest[title=redacted, description=redacted, subjectId=" + this.subjectId + "]";
+		}
+
+	}
+
+	@Schema(name = "TutoringGroupSectionCreateRequest", description = """
+			A weekly time of a class (DRAFT until published): the ISO day (1 = Monday) and start time in timeZone (default: the tutor's zone), \
+			the date of the first session (on that day), the number of sessions (1 to tutoring.group_max_sessions) and, optionally, the \
+			enrolment deadline (default: a day before the first session; never after it)""")
+	public record SectionCreateRequest(@NotNull(message = "validation.required") @Min(1) @Max(7) Integer dayOfWeek,
+			@NotNull(message = "validation.required") LocalTime startTime, @Size(max = 64) String timeZone,
+			@NotNull(message = "validation.required") LocalDate firstSessionOn, @NotNull(message = "validation.required") @Min(1) @Max(52) Integer sessionCount,
+			Instant enrolmentDeadline) {
+	}
+
+	@Schema(name = "TutoringGroupSectionUpdateRequest", description = """
+			Changes to a weekly time. A DRAFT takes every field; a published time takes only a later enrolmentDeadline, once, before the \
+			deadline passed and never after the first session""")
+	public record SectionUpdateRequest(@Min(1) @Max(7) Integer dayOfWeek, LocalTime startTime, @Size(max = 64) String timeZone, LocalDate firstSessionOn,
+			@Min(1) @Max(52) Integer sessionCount, Instant enrolmentDeadline) {
+	}
+
+	// --- requests: the family --------------------------------------------------------------------------
+
+	@Schema(name = "TutoringGroupEnrolmentCreateRequest", description = """
+			Hold a place in a weekly time of a group class for one of the caller's learners while they pay (the whole time is paid at once)""")
+	public record EnrolmentCreateRequest(@NotNull(message = "validation.required") UUID learnerId, @NotNull(message = "validation.required") UUID sectionId) {
+	}
+
+	// --- views: the tutor ------------------------------------------------------------------------------
+
+	@Schema(name = "TutoringGroupClassMine", description = """
+			A group class as its tutor sees it, with its weekly times (summaries). The words are the tutor's own (approved or waiting for review)""")
+	public record TutorClassView(UUID id, ClassStatus status, String title, String description, UUID subjectId, String subjectName, List<AgeGroup> ageGroups,
+			String deliveryMode, MediaFormat mediaFormat, long pricePerSessionMinor, String currencyCode, int sessionMinutes, int minLearners, int maxLearners,
+			UUID imageMediaId, List<TutorSectionSummary> sections, Instant submittedAt, Instant publishedAt, Instant createdAt) {
+
+		@Override
+		public String toString() {
+			return "TutorClassView[id=" + this.id + ", status=" + this.status + ", title=redacted, description=redacted]";
+		}
+
+	}
+
+	@Schema(name = "TutoringGroupSectionSummary", description = "A weekly time of a class: status, rhythm, first session, places taken (held and paid) and paid")
+	public record TutorSectionSummary(UUID id, SectionStatus status, int dayOfWeek, LocalTime startTime, String timeZone, LocalDate firstSessionOn,
+			int sessionCount, Instant enrolmentDeadline, int seatsTaken, int confirmed) {
+	}
+
+	@Schema(name = "TutoringGroupRosterEntry", description = """
+			One learner of a weekly time as the tutor sees them: first name, age band and grade only, the enrolment's status (never a family's \
+			payment details) and the sessions (numbers) the learner's seat attended""")
+	public record RosterEntry(UUID enrolmentId, String firstName, AgeBand ageBand, LearnerModels.LevelRef grade, String gradeLabel, EnrolmentStatus status,
+			Integer keptSessions, List<Integer> attendedSessions) {
+
+		@Override
+		public String toString() {
+			return "RosterEntry[enrolmentId=" + this.enrolmentId + ", firstName=redacted, status=" + this.status + "]";
+		}
+
+	}
+
+	@Schema(name = "TutoringGroupSessionMine", description = "A session as the tutor sees it: times, status, how many learner seats attended and whether it may be joined now")
+	public record TutorSessionView(UUID id, int seq, Instant startsAt, Instant endsAt, SessionStatus status, int learnersAttended, boolean canJoin,
+			Instant joinOpensAt) {
+	}
+
+	@Schema(name = "TutoringGroupSectionMine", description = """
+			A weekly time as its tutor sees it: the rhythm, the money per session and in total, places, the deadline (and whether it can still \
+			be moved), the sessions and the roster""")
+	public record TutorSectionView(UUID id, UUID classId, SectionStatus status, int dayOfWeek, LocalTime startTime, String timeZone, LocalDate firstSessionOn,
+			int sessionCount, Instant enrolmentDeadline, boolean deadlineMovable, Long pricePerSessionMinor, Long totalMinor, String currencyCode,
+			Integer minLearners, Integer maxLearners, int seatsTaken, int confirmed, List<TutorSessionView> sessions, List<RosterEntry> roster,
+			CancellationView cancellation, boolean canCancel) {
+	}
+
+	// --- views: families (public reads) ----------------------------------------------------------------
+
+	@Schema(name = "TutoringGroupTutor", description = "The tutor of a group class as the directory shows them: id, public name, photo (a media id) and the VERIFIED badge")
+	public record ClassTutor(UUID id, String displayName, UUID photoMediaId, boolean verified, String headline) {
+	}
+
+	@Schema(name = "TutoringGroupWeeklyTime", description = """
+			A weekly time that takes enrolments: day (ISO) and start time in timeZone, the first session, sessions, places left (max minus held \
+			and paid), the price of a session and of the whole time, and the deadline to enrol""")
+	public record PublicSection(UUID id, int dayOfWeek, LocalTime startTime, String timeZone, Instant firstSessionAt, int sessionCount, int seatsLeft,
+			long pricePerSessionMinor, long totalMinor, String currencyCode, Instant enrolmentDeadline) {
+	}
+
+	@Schema(name = "TutoringGroupClassCard", description = """
+			One group class of the search: title, image, subject, age groups, the price of a session, its length, the most learners, the tutor \
+			and the weekly times that take enrolments (soonest first). relevance is 0 to 100 (0 without words); the order never depends on money""")
+	public record ClassCard(UUID id, String title, UUID imageMediaId, String subjectName, List<AgeGroup> ageGroups, MediaFormat mediaFormat,
+			long pricePerSessionMinor, String currencyCode, int sessionMinutes, int maxLearners, ClassTutor tutor, List<PublicSection> weeklyTimes, int relevance) {
+	}
+
+	@Schema(name = "TutoringGroupClassPage", description = "A page of group classes (at most 20, no total); nextCursor continues it")
+	public record ClassPage(List<ClassCard> items, String nextCursor) {
+
+		public ClassPage {
+			items = List.copyOf(items);
+		}
+
+	}
+
+	@Schema(name = "TutoringGroupClass", description = """
+			A group class as families read it (the approved words only): description, the rhythm (length, small group up to maxLearners), the \
+			age groups, the tutor and the weekly times that take enrolments""")
+	public record ClassDetail(UUID id, String title, String description, UUID imageMediaId, String subjectName, List<AgeGroup> ageGroups,
+			MediaFormat mediaFormat, int sessionMinutes, int minLearners, int maxLearners, long pricePerSessionMinor, String currencyCode, ClassTutor tutor,
+			List<PublicSection> weeklyTimes) {
+	}
+
+	// --- views: the family's enrolments ----------------------------------------------------------------
+
+	@Schema(name = "TutoringGroupSession", description = """
+			A session of the family's weekly time: times, status, whether this enrolment paid for it (false for sessions refunded after a \
+			cancellation) and whether it may be joined now""")
+	public record FamilySessionView(UUID id, int seq, Instant startsAt, Instant endsAt, SessionStatus status, boolean paid, boolean canJoin,
+			Instant joinOpensAt) {
+	}
+
+	@Schema(name = "TutoringGroupEnrolmentCapabilities", description = """
+			What the family may do now: pay (a HELD enrolment, before holdExpiresAt), cancel (refundIfCancelledNowMinor is what would come back: \
+			the sessions starting at least tutoring.cancel_free_hours from now)""")
+	public record EnrolmentCapabilities(boolean canPay, boolean canCancel, long refundIfCancelledNowMinor) {
+	}
+
+	@Schema(name = "TutoringGroupEnrolment", description = """
+			An enrolment as the booking adult sees it: the learner (first name), the tutor, the class's title, the weekly time and its \
+			sessions, the money paid (amountMinor for sessionsPaid sessions), the refunds and what may be done now. payableType/payableId are \
+			what POST /payments takes while it is HELD""")
+	public record FamilyEnrolmentView(UUID id, EnrolmentStatus status, LearnerRef learner, TutorRef tutor, UUID classId, String classTitle, UUID sectionId,
+			SectionStatus sectionStatus, int dayOfWeek, LocalTime startTime, String timeZone, String mediaFormat, int sessionsPaid, long amountMinor,
+			String currencyCode, Instant holdExpiresAt, String payableType, UUID payableId, UUID paymentId, CancellationView cancellation, Integer keptSessions,
+			List<RefundView> refunds, List<FamilySessionView> sessions, EnrolmentCapabilities capabilities) {
+	}
+
+	@Schema(name = "TutoringGroupEnrolmentHeld", description = """
+			The answer of a new hold (ids, the money and the hold's end only: it is kept by the idempotency store). Pay it with POST /payments \
+			{payableType: GROUP_ENROLMENT, payableId: id} before holdExpiresAt""")
+	public record EnrolmentHeldView(UUID id, EnrolmentStatus status, UUID learnerId, UUID sectionId, UUID classId, long pricePerSessionMinor, int sessionsPaid,
+			long amountMinor, String currencyCode, Instant holdExpiresAt, String payableType, UUID payableId) {
+	}
+
+	// --- views: the platform ---------------------------------------------------------------------------
+
+	@Schema(name = "TutoringPlatformGroupEnrolment", description = "An enrolment for platform operations and finance: ids, money and states (no names)")
+	public record PlatformEnrolmentView(UUID id, EnrolmentStatus status, UUID bookedBy, UUID learnerId, long amountMinor, String currencyCode, int sessionsPaid,
+			Integer commissionBps, UUID paymentId, Integer keptSessions, CancellationView cancellation, List<RefundView> refunds, Instant createdAt) {
+	}
+
+	@Schema(name = "TutoringPlatformGroupSection", description = """
+			A weekly time of a group class for platform operations: ids, the rhythm, money per session, seats, states and (in the single read) \
+			the sessions and enrolments; tutorCancellations counts the weekly times the tutor cancelled""")
+	public record PlatformSectionView(UUID id, UUID classId, UUID tutorId, SectionStatus status, int dayOfWeek, LocalTime startTime, String timeZone,
+			LocalDate firstSessionOn, int sessionCount, Instant enrolmentDeadline, Long pricePerSessionMinor, String currencyCode, String countryCode,
+			Integer minLearners, Integer maxLearners, int seatsTaken, int confirmed, CancellationView cancellation, List<TutorSessionView> sessions,
+			List<PlatformEnrolmentView> enrolments, Long tutorCancellations, Instant createdAt) {
+	}
+
+}

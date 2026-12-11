@@ -264,7 +264,10 @@ public class BookingService {
 		Instant now = this.clock.instant();
 		// one adult's holds change one at a time, so the limit on live holds cannot be passed by two calls together
 		this.jdbc.sql("select id from users where id = :id for no key update").param("id", owner).query(UUID.class).optional();
-		long live = this.jdbc.sql("select count(*) from tutoring_bookings where booked_by = :o and status = 'HELD' and hold_expires_at > :now")
+		// M47: group holds count too (one limit of unpaid holds per adult)
+		long live = this.jdbc.sql("""
+				select (select count(*) from tutoring_bookings where booked_by = :o and status = 'HELD' and hold_expires_at > :now)
+				     + (select count(*) from tutoring_group_enrolments where booked_by = :o and status = 'HELD' and hold_expires_at > :now)""")
 			.param("o", owner)
 			.param("now", BookingStore.ts(now))
 			.query(Long.class)

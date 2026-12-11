@@ -191,7 +191,15 @@ public final class TutorDirectoryModels {
 			Never a phone number, e-mail address, address, document or note""")
 	public record DirectoryProfile(UUID tutorId, String displayName, UUID photoMediaId, boolean verified, String headline, String bio,
 			Integer yearsExperience, List<DirectorySubject> subjects, List<LanguageView> languages, List<LocationView> locations, SettingsView settings,
-			List<AvailabilityView> availability, List<DirectoryService> services, List<DirectoryQualification> qualifications, boolean saved) {
+			List<AvailabilityView> availability, List<DirectoryService> services, List<DirectoryQualification> qualifications, boolean saved,
+			List<DirectoryGroupClass> groupClasses) {
+	}
+
+	@Schema(name = "TutorDirectoryGroupClass", description = """
+			A group class of the tutor that takes enrolments now (M47): the published title, the price of one session, its length and the next \
+			first session of a weekly time with places; open it with GET /tutoring/group-classes/{classId}""")
+	public record DirectoryGroupClass(UUID classId, String title, long pricePerSessionMinor, String currencyCode, int sessionMinutes,
+			java.time.Instant nextStartsAt) {
 	}
 
 	@Schema(name = "TutorDirectoryCardService", description = "A kind of lesson the tutor offers now: teaching type, delivery mode and media format (online)")
@@ -202,11 +210,12 @@ public final class TutorDirectoryModels {
 			One search result. relevance is 0 to 100 (0 without words); activeWeek is the first day of the week of the tutor's latest listing \
 			change; services, startingPrice (the lowest price of an active service, with its length) and mediaFormats come from the active services. \
 			subjectLevels are the subjects with the curriculum subject and the level range the tutor linked (as on the profile); availableDays are the ISO \
-			days (1 = Monday) that have an active weekly window; saved says whether the caller saved the tutor""")
+			days (1 = Monday) that have an active weekly window; saved says whether the caller saved the tutor; groupClassCount is the number of the \
+			tutor's group classes that take enrolments now (M47)""")
 	public record DirectoryCard(UUID tutorId, String displayName, UUID photoMediaId, boolean verified, String headline, Integer yearsExperience,
 			List<String> subjects, List<String> languages, List<AreaRef> areas, boolean teachesOnline, boolean teachesInPerson, RateView rate,
 			boolean acceptingLearners, int relevance, LocalDate activeWeek, List<CardService> services, PriceView startingPrice,
-			List<ServiceMedia> mediaFormats, List<DirectorySubject> subjectLevels, List<Integer> availableDays, boolean saved) {
+			List<ServiceMedia> mediaFormats, List<DirectorySubject> subjectLevels, List<Integer> availableDays, boolean saved, int groupClassCount) {
 	}
 
 	@Schema(name = "TutorSearchOrdering", description = "How the results are ordered, shown with every page. paidPlacement is always false")
