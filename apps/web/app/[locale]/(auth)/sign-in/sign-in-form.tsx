@@ -14,6 +14,7 @@ import { CodeSlots } from "@/components/auth/code-slots";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DocumentLink } from "@/components/document-link";
 import { Link } from "@/i18n/navigation";
 import { getBrowserApi } from "@/lib/api-client";
 import { resolvePostSignInPath } from "@/lib/post-sign-in";
@@ -225,10 +226,11 @@ function PhoneStep({ onSent }: { onSent: (phone: string, expiresIn: number, coun
             </Button>
             {/* A student signs in with the class code their teacher gave them (D41), not with a phone number. */}
             <Button asChild variant="outline" className="h-auto min-h-11 py-2.5">
-              <Link href="/student-code" data-testid="student-code-link">
+              {/* A whole document load: the camera is allowed on this page's own response (Permissions-Policy), not after a client-side navigation. */}
+              <DocumentLink href="/student-code" data-testid="student-code-link">
                 <BackpackIcon aria-hidden />
                 {t("auth.studentCode.link")}
-              </Link>
+              </DocumentLink>
             </Button>
           </div>
         </form>

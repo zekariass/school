@@ -10,10 +10,14 @@ export interface HeaderRule {
 }
 
 /** Browser features no page uses. */
-const DENIED_FEATURES = ["microphone", "geolocation", "payment", "usb", "serial", "hid", "browsing-topics"];
+const DENIED_FEATURES = ["geolocation", "payment", "usb", "serial", "hid", "browsing-topics"];
 
-export function permissionsPolicy(camera: "none" | "self"): string {
-  return [`camera=${camera === "self" ? "(self)" : "()"}`, ...DENIED_FEATURES.map((f) => `${f}=()`)].join(", ");
+/**
+ * The camera and the microphone are denied everywhere; a page that needs one names it as `(self)`: the class-code sign-in's
+ * QR scanner the camera, the online classroom of a lesson both.
+ */
+export function permissionsPolicy(camera: "none" | "self", microphone: "none" | "self" = "none"): string {
+  return [`camera=${camera === "self" ? "(self)" : "()"}`, `microphone=${microphone === "self" ? "(self)" : "()"}`, ...DENIED_FEATURES.map((f) => `${f}=()`)].join(", ");
 }
 
 /** One year; no `preload` (that is a separate, hard-to-undo decision for the domain owner). */
@@ -34,7 +38,9 @@ export function securityHeaders(production: boolean): { key: string; value: stri
 
 /**
  * Later rules override earlier ones for the same header: every route denies the camera except the class-code sign-in
- * (`/{locale}/student-code`), which scans the QR code a teacher printed (this page only, this origin only). The check of a
+ * (`/{locale}/student-code`), which scans the QR code a teacher printed (this page only, this origin only), and the camera and the
+ * microphone are allowed on the online classroom of a lesson (`/{locale}/tutoring/classroom/{bookingId}`, M46), nowhere else
+ * (the page asks the person before anything is switched on). The check of a
  * printed document (`/{locale}/verify/{token}`) carries the document's token in its address: it sends no referrer anywhere
  * and asks search engines to keep it out.
  */
@@ -42,6 +48,7 @@ export function securityHeaderRules(production: boolean): HeaderRule[] {
   return [
     { source: "/:path*", headers: securityHeaders(production) },
     { source: "/:locale/student-code", headers: [{ key: "Permissions-Policy", value: permissionsPolicy("self") }] },
+    { source: "/:locale/tutoring/classroom/:bookingId", headers: [{ key: "Permissions-Policy", value: permissionsPolicy("self", "self") }] },
     {
       source: "/:locale/verify/:token",
       headers: [

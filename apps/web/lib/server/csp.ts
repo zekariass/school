@@ -11,7 +11,8 @@
  *
  * Network destinations are exactly: this origin (pages, the BFF, Route Handlers), the object store's public origin(s) that
  * signed media links and direct uploads point at (`MEDIA_ORIGINS`), and the API's WebSocket gateway
- * (`NEXT_PUBLIC_REALTIME_URL`). Nothing is a wildcard. To allow another origin, add it here with a test
+ * (`NEXT_PUBLIC_REALTIME_URL`). Nothing is a wildcard, except the one subdomain pattern of the online classroom's provider, which
+ * is added to the classroom page's policy only (`CLASSROOM_SOCKET_ORIGINS`). To allow another origin, add it here with a test
  * (docs/ops/Runbook.md, "Content-Security-Policy").
  */
 import { createHash } from "node:crypto";
@@ -33,6 +34,26 @@ export interface CspConfig {
   selfOrigin?: string | null;
   /** Adds `upgrade-insecure-requests` (production over https). */
   upgradeInsecureRequests: boolean;
+  /** The online classroom page (`isClassroomPath`): adds the classroom provider's origins, on that page only. */
+  classroom?: boolean;
+}
+
+/**
+ * The online classroom's provider (Cloudflare RealtimeKit, M46; docs/ops/Runbook.md 9.1 and 19). Its UI kit and SDK, which run
+ * on the classroom page only, call the provider's API and log endpoint, load the kit's own pictures and sounds from its asset
+ * host and keep a WebSocket to the provider's signalling hosts, which are subdomains of `realtime.cloudflare.com` (the one
+ * wildcard of this policy: a subdomain of that one name, on that one page, and only for `connect-src`; check it against the
+ * browser console in staging, Runbook 19.4). The SDK's timers run in a worker made from a blob (`worker-src blob:`).
+ * WebRTC media and TURN are not governed by CSP. No script origin is added: the kit is part of our own bundle. No Google font
+ * is requested (the page never passes `googleFont`).
+ */
+export const CLASSROOM_API_ORIGINS: readonly string[] = ["https://api.realtime.cloudflare.com"];
+export const CLASSROOM_ASSET_ORIGINS: readonly string[] = ["https://rtk-assets.realtime.cloudflare.com"];
+export const CLASSROOM_SOCKET_ORIGINS: readonly string[] = ["wss://realtime.cloudflare.com", "wss://*.realtime.cloudflare.com"];
+
+/** The classroom page of a lesson, with or without a language prefix: `/{locale}/tutoring/classroom/{bookingId}`. */
+export function isClassroomPath(pathname: string): boolean {
+  return /^(\/[a-z]{2,3}(-[A-Za-z]{2,4})?)?\/tutoring\/classroom\/[0-9a-fA-F-]{36}\/?$/.test(pathname);
 }
 
 /** 128 random bits, base64: unguessable and new for every request. */
@@ -88,6 +109,7 @@ export function buildContentSecurityPolicy(config: CspConfig): string {
   const media = [...config.mediaOrigins];
   const realtime = websocketOrigin(config.realtimeUrl);
   const devSocket = config.development ? devSocketOrigin(config.selfOrigin) : null;
+  const classroom = config.classroom === true;
 
   const directives: [string, ...string[]][] = [
     ["default-src", "'self'"],
@@ -102,14 +124,21 @@ export function buildContentSecurityPolicy(config: CspConfig): string {
     // CSS variables next/font sets), and the shells that Cache Components prerender at build time cannot carry a
     // per-request nonce; a nonce would also switch `'unsafe-inline'` off for those attributes. Scripts never get this.
     ["style-src", "'self'", "'unsafe-inline'"],
-    ["img-src", "'self'", "data:", "blob:", ...media],
+    ["img-src", "'self'", "data:", "blob:", ...media, ...(classroom ? CLASSROOM_ASSET_ORIGINS : [])],
     ["font-src", "'self'"],
-    ["connect-src", "'self'", ...media, ...(realtime ? [realtime] : []), ...(devSocket ? [devSocket] : [])],
+    [
+      "connect-src",
+      "'self'",
+      ...media,
+      ...(realtime ? [realtime] : []),
+      ...(devSocket ? [devSocket] : []),
+      ...(classroom ? [...CLASSROOM_API_ORIGINS, ...CLASSROOM_ASSET_ORIGINS, ...CLASSROOM_SOCKET_ORIGINS] : []),
+    ],
     // The QR scanner's <video> shows a camera stream (srcObject, which no fetch directive governs) and decodes on the main
     // thread (jsQR, a same-origin chunk). The library's audio player (M19) plays a recording from the object store's signed
     // link, so `media-src` names the same `MEDIA_ORIGINS` as `img-src` and nothing else; workers come from nowhere else.
-    ["media-src", "'self'", ...media],
-    ["worker-src", "'self'"],
+    ["media-src", "'self'", ...media, ...(classroom ? CLASSROOM_ASSET_ORIGINS : [])],
+    ["worker-src", "'self'", ...(classroom ? ["blob:"] : [])],
     ["manifest-src", "'self'"],
     ["frame-src", "'none'"],
     ["object-src", "'none'"],
@@ -136,7 +165,7 @@ export interface CspEnvironment {
 const LOCAL_MEDIA_ORIGIN = "http://localhost:8343";
 const LOCAL_REALTIME_URL = "ws://localhost:8180/ws";
 
-export function cspConfigFor(env: CspEnvironment, requestUrl: string, nonce: string): CspConfig {
+export function cspConfigFor(env: CspEnvironment, requestUrl: string, nonce: string, pathname?: string): CspConfig {
   const production = env.nodeEnv === "production";
   const configuredMedia = parseOrigins(env.mediaOrigins);
   const selfOrigin = parseOrigins(env.appOrigin?.trim() || requestUrl)[0] ?? null;
@@ -147,5 +176,6 @@ export function cspConfigFor(env: CspEnvironment, requestUrl: string, nonce: str
     realtimeUrl: env.realtimeUrl?.trim() || (production ? null : LOCAL_REALTIME_URL),
     selfOrigin,
     upgradeInsecureRequests: production && selfOrigin?.startsWith("https:") === true,
+    classroom: pathname !== undefined && isClassroomPath(pathname),
   };
 }

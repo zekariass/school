@@ -30,6 +30,9 @@ export const P = {
   // SMS delivery of sign-in codes: providers, per-country routing, limits and budgets, alerts, the delivery summary; held at PLATFORM scope.
   smsRead: "platform.sms.read",
   smsManage: "platform.sms.manage",
+  // M46 (Tutor_Marketplace 11): operations read and cancel lessons and decide disputes; finance approves and records refunds. Both at PLATFORM scope.
+  tutoringManage: "platform.tutoring.manage",
+  tutoringFinance: "platform.tutoring.finance",
 } as const;
 
 export type SectionId =
@@ -48,7 +51,9 @@ export type SectionId =
   | "health"
   | "releaseGates"
   | "billing"
-  | "sms";
+  | "sms"
+  | "tutoringBookings"
+  | "tutoringRefunds";
 
 /** The navigation groups, in the order they are shown. A group without a visible section is not shown. */
 export const NAV_GROUPS = ["configuration", "safety", "operations", "billing"] as const;
@@ -90,6 +95,10 @@ export const SECTIONS: readonly Section[] = [
   { id: "releaseGates", group: "operations", href: "/platform/release-gates", anyOf: [P.analyticsRead] },
   // The tutor listing's plan, its prices per country, its numeric settings and the platform's invoices (platform administrators).
   { id: "billing", group: "billing", href: "/platform/billing", anyOf: [P.billingManage] },
+  // Individual online lessons: the bookings (operations and finance read them; the API gates each action again).
+  { id: "tutoringBookings", group: "operations", href: "/platform/tutoring/bookings", anyOf: [P.tutoringManage, P.tutoringFinance] },
+  // The refund queue of those lessons: finance only (approve, then record the return made outside the system).
+  { id: "tutoringRefunds", group: "billing", href: "/platform/tutoring/refunds", anyOf: [P.tutoringFinance] },
 ];
 
 /** The sections a user with these permissions (held at any scope) sees. The API still checks every call. */

@@ -32,6 +32,7 @@ vi.mock("@/i18n/navigation", () => ({
     </a>
   ),
   usePathname: () => pathname,
+  useRouter: () => ({ push: () => undefined, back: () => undefined }),
 }));
 vi.mock("@/components/media/media-image", () => ({
   MediaImage: ({ mediaId, alt, variant, fallback }: { mediaId?: string; alt: string; variant: string; fallback?: React.ReactNode }) =>
@@ -533,10 +534,10 @@ describe("group classes", () => {
 });
 
 describe("the navigation of the tutors area", () => {
-  it("has the four tabs, lights the one of the page and is a labelled navigation", () => {
+  it("has the five tabs, lights the one of the page and is a labelled navigation", () => {
     pathname = "/tutoring/saved";
     const html = render(<TutoringTabs />);
-    for (const href of ["/tutor-directory", "/tutoring/group-classes", "/tutoring/saved", "/tutoring/children"]) expect(html).toContain(`href="${href}"`);
+    for (const href of ["/tutor-directory", "/tutoring/group-classes", "/tutoring/lessons", "/tutoring/saved", "/tutoring/children"]) expect(html).toContain(`href="${href}"`);
     expect(html).toContain(`aria-label="${en.tutoring.tabs.label}"`);
     expect(html.slice(html.indexOf('aria-current="page"') - 120, html.indexOf('aria-current="page"'))).toContain('href="/tutoring/saved"');
     expect(html.match(/aria-current/g)).toHaveLength(1);
@@ -546,6 +547,10 @@ describe("the navigation of the tutors area", () => {
     expect(activeTab("/tutor-directory")).toBe("find");
     expect(activeTab("/tutor-directory/abc")).toBe("find");
     expect(activeTab("/tutoring/children")).toBe("children");
+    // "My lessons" is lit on a lesson's page, and Find a tutor on the confirm page of a booking (M46).
+    expect(activeTab("/tutoring/lessons")).toBe("lessons");
+    expect(activeTab("/tutoring/lessons/abc")).toBe("lessons");
+    expect(activeTab("/tutoring/book/abc/def")).toBe("find");
     expect(activeTab("/family")).toBeNull();
   });
 });
