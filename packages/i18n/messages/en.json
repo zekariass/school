@@ -3753,7 +3753,8 @@
           "CERTIFICATE": "Certificate",
           "TEACHING_LICENSE": "Teaching licence",
           "EXPERIENCE": "Experience"
-        }
+        },
+        "homePayment": "Payment for home lessons is arranged directly with the tutor, not through this platform."
       },
       "book": {
         "open": "Book a lesson",
@@ -4036,7 +4037,10 @@
         "loadFailed": "We couldn't load this lesson.",
         "for": "For {name}",
         "forGone": "For a learner who is no longer listed",
-        "cancelledTitle": "This lesson was cancelled"
+        "cancelledTitle": "This lesson was cancelled",
+        "reference": "Lesson reference: {reference}",
+        "referenceLabel": "Lesson reference {reference}",
+        "receipt": "View the receipt"
       },
       "join": {
         "title": "The lesson",
@@ -4136,7 +4140,6 @@
         "leftBody": "If you left by mistake, you can join again until the lesson ends.",
         "backTutor": "Back to my lessons",
         "backFamily": "Back to my lessons",
-        "report": "Report a problem with the tutor",
         "updateTitle": "Update the app to join",
         "updateBody": "This version of the app cannot open the lesson room. Update the app from the store, then join again.",
         "connecting": "Connecting to the lesson",
@@ -4155,7 +4158,8 @@
           "label": "Tutor sections",
           "services": "Services",
           "lessons": "Lessons",
-          "wallet": "Wallet"
+          "wallet": "Wallet",
+          "home": "Home requests"
         },
         "lessonsSubtitle": "Your paid lessons.",
         "loadFailed": "We couldn't load your lessons.",
@@ -4202,6 +4206,276 @@
           "PAYOUT_RETURNED": "Payout returned",
           "OTHER": "Other entry"
         }
+      },
+      "receipt": {
+        "title": "Lesson receipt",
+        "titleWith": "Receipt for {reference}",
+        "hint": "What you paid for this lesson.",
+        "none": "This lesson has no receipt: no payment of yours was recorded for it.",
+        "loadFailed": "We couldn't load the receipt. Please try again.",
+        "back": "Back to the lesson",
+        "fields": {
+          "number": "Receipt number",
+          "reference": "Lesson reference",
+          "service": "Kind of lesson",
+          "tutor": "Tutor",
+          "when": "When",
+          "length": "Length",
+          "amount": "Amount paid",
+          "paid": "Paid on",
+          "provider": "Paid with",
+          "providerReference": "Payment reference",
+          "status": "The lesson",
+          "refund": "Refund"
+        },
+        "note": "This receipt does not name the child."
+      },
+      "report": {
+        "button": "Report this lesson"
+      }
+    },
+    "home": {
+      "problem": {
+        "notAvailable": "This isn't available.",
+        "keyMissing": "The address can't be shared yet. Please try again later."
+      },
+      "status": {
+        "REQUESTED": "Waiting for the tutor",
+        "ACCEPTED": "Accepted",
+        "DECLINED": "Declined",
+        "PROPOSED": "Other times proposed",
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled"
+      },
+      "reasons": {
+        "NOT_AVAILABLE": "Not available then",
+        "OUTSIDE_AREA": "Outside the area I cover",
+        "SUBJECT_NOT_OFFERED": "I don't teach that subject",
+        "TIMES_DONT_FIT": "The times don't fit",
+        "CHANGED_MIND": "I changed my mind",
+        "FOUND_ANOTHER_TUTOR": "I found another tutor",
+        "UNAVAILABLE": "I can't make it",
+        "OTHER": "Another reason",
+        "EXPIRED": "Nobody answered in time"
+      },
+      "ageBand": {
+        "UNDER_6": "Under 6",
+        "FROM_6_TO_9": "6 to 9",
+        "FROM_10_TO_13": "10 to 13",
+        "FROM_14_TO_17": "14 to 17",
+        "ADULT": "Adult",
+        "UNKNOWN": "Age not given"
+      },
+      "payment": {
+        "note": "Payment is arranged directly with the tutor. Nothing is paid or charged through this platform for home lessons."
+      },
+      "action": {
+        "reason": "Why?",
+        "failed": "We couldn't do that. Please try again."
+      },
+      "switch": {
+        "label": "Kinds of lessons",
+        "online": "Online lessons",
+        "home": "Home requests"
+      },
+      "panel": {
+        "title": "Request a home lesson",
+        "how": "The tutor comes to the learner's home. Send up to five times that suit you and the tutor answers. You give your address only after the tutor accepts.",
+        "places": "Areas the tutor covers: {places}",
+        "notice": "Ask at least {hours} hours ahead.",
+        "request": "Request a home lesson",
+        "mine": "My home requests"
+      },
+      "times": {
+        "minutes": "{minutes} minutes",
+        "yourZone": "Times are in your time zone: {zone}."
+      },
+      "form": {
+        "title": "Request a home lesson",
+        "description": "Tell the tutor who the lesson is for, where you live and when it suits you.",
+        "submit": "Send the request",
+        "failed": "We couldn't send the request. Please try again.",
+        "addressLater": "You don't give your address now. You are asked for it only after the tutor accepts.",
+        "existsLink": "See your open request",
+        "child": "Who is the lesson for?",
+        "noLearners": "Add the child the lesson is for.",
+        "learnerRequired": "Choose who the lesson is for.",
+        "area": "Your area",
+        "areaHint": "Only areas the tutor covers are listed. This is the area you live in, not your address.",
+        "areaChoose": "Choose your area",
+        "areaRequired": "Choose your area.",
+        "times": "Times that suit you",
+        "timesHint": "Give one to five times. The tutor can accept them or propose other times.",
+        "notice": "The tutor needs at least {hours} hours' notice.",
+        "timeRow": "Time {n}",
+        "date": "Date",
+        "start": "Start",
+        "length": "Length",
+        "removeTime": "Remove time {n}",
+        "addTime": "Add another time",
+        "timesRequired": "Give at least one time.",
+        "timeProblem": {
+          "incomplete": "Choose a date, a start and a length.",
+          "invalid": "That time doesn't exist on that day. Choose another.",
+          "past": "Choose a time in the future.",
+          "tooSoon": "That is too soon. The tutor needs at least {hours} hours' notice.",
+          "tooFar": "That is too far ahead. Choose a nearer day.",
+          "duplicate": "You already gave that time."
+        },
+        "requirements": "What the learner needs (optional)",
+        "requirementsHint": "Subject, level, anything the tutor should know. At most {max} characters. Please don't write your address here.",
+        "requirementsTooLong": "Please use at most {max} characters.",
+        "startChoose": "Choose a start"
+      },
+      "list": {
+        "title": "My home requests",
+        "filter": "Show",
+        "loadFailed": "We couldn't load your requests. Please try again.",
+        "empty": "You haven't asked a tutor to come to your home yet. Find a tutor who teaches at home and send a request.",
+        "emptyFiltered": "No requests in this state.",
+        "find": "Find a tutor",
+        "with": "With {tutor}",
+        "for": "for {name}",
+        "first": {
+          "agreed": "Agreed: {when}",
+          "proposed": "Proposed: {when}",
+          "preferred": "You asked for: {when}"
+        },
+        "firstTutor": {
+          "agreed": "Agreed: {when}",
+          "proposed": "You proposed: {when}",
+          "preferred": "Asked for: {when}"
+        }
+      },
+      "detail": {
+        "loadFailed": "We couldn't load this request. Please try again.",
+        "title": "Home lesson with {name}",
+        "waiting": "Waiting for the tutor to answer. They have until {until}.",
+        "waitingNoDate": "Waiting for the tutor to answer.",
+        "accepted": "The tutor accepted. Give your address so they know where to come.",
+        "acceptedAddressGiven": "The tutor accepted and you gave the address.",
+        "learner": "For",
+        "learnerUnavailable": "A child you are linked to (their name is not available now)",
+        "requirements": "What you wrote",
+        "timesKind": {
+          "agreed": "Agreed times",
+          "proposed": "The tutor proposes",
+          "preferred": "Times you asked for",
+          "yourPreferred": "Times you first asked for"
+        },
+        "readableUntil": "You can read the address until {until}.",
+        "completedBody": "This home lesson arrangement is complete.",
+        "cancel": "Cancel the request",
+        "cancelTitle": "Cancel this request?",
+        "cancelBody": "The tutor is told. Please say why.",
+        "cancelBodyAccepted": "The tutor is told and the address is erased. Please say why.",
+        "cancelConfirm": "Cancel the request"
+      },
+      "closed": {
+        "title": "This request is over",
+        "expired": "Nobody answered in time, so the request ended.",
+        "bySystem": "The request was ended by the platform.",
+        "byTutor": "The tutor ended this request.",
+        "byFamily": "You ended this request.",
+        "byFamilyForTutor": "The family ended this request.",
+        "byYou": "You ended this request.",
+        "generic": "This request ended."
+      },
+      "proposal": {
+        "title": "The tutor proposes other times",
+        "body": "Choose the times that suit you and accept, or decline.",
+        "expired": "The time to answer has run out.",
+        "choose": "Times proposed",
+        "accept": "Accept",
+        "accepting": "Accepting…",
+        "acceptFailed": "We couldn't accept. Please try again.",
+        "decline": "Decline",
+        "declineTitle": "Decline the proposal?",
+        "declineBody": "The tutor is told. Please say why.",
+        "declineConfirm": "Decline",
+        "cancel": "Cancel the request",
+        "cancelTitle": "Cancel this request?",
+        "cancelConfirm": "Cancel the request"
+      },
+      "address": {
+        "title": "Address",
+        "shownLabel": "The address",
+        "requestedBy": "Asked by {name}",
+        "shownNote": "It is shown for a short time and is not kept on this device. Show it again when you need it.",
+        "hide": "Hide the address",
+        "hiddenFamily": "The address is hidden. Show it only when you need it.",
+        "hiddenTutor": "The address is hidden. Show it only when you need it. Each time it is shown is recorded.",
+        "show": "Show the address",
+        "showing": "Showing…",
+        "failed": "We couldn't show the address. Please try again.",
+        "formTitle": "Give your address",
+        "formTitleChange": "Change your address",
+        "formBody": "Only this tutor sees it, only now that they accepted, and it is erased when the arrangement ends.",
+        "field": "Address",
+        "fieldHint": "Plain text, {min} to {max} characters.",
+        "problem": {
+          "required": "Write the address.",
+          "short": "That is too short. Use at least {min} characters.",
+          "long": "That is too long. Use at most {max} characters."
+        },
+        "send": "Send the address",
+        "change": "Replace the address",
+        "sending": "Sending…",
+        "saved": "The address was saved. The tutor can see it now.",
+        "saveFailed": "We couldn't save the address. Please try again."
+      },
+      "tutor": {
+        "loadFailed": "We couldn't load this request. Please try again.",
+        "title": "Home lesson request",
+        "answerBy": "Please answer by {until}.",
+        "expired": "The time to answer has run out.",
+        "learner": "Learner",
+        "learnerWithheld": "Not shown once a request has ended.",
+        "area": "Family's area",
+        "areaInside": "Inside an area you cover",
+        "requirements": "What the family wrote",
+        "acceptTitle": "Accept",
+        "acceptBody": "Accept all the times, or untick the ones that don't suit you.",
+        "acceptChoose": "Times asked for",
+        "accept": "Accept",
+        "accepting": "Accepting…",
+        "acceptFailed": "We couldn't accept. Please try again.",
+        "propose": "Propose other times",
+        "decline": "Decline",
+        "declineTitle": "Decline this request?",
+        "declineBody": "The family is told. Please say why.",
+        "declineConfirm": "Decline",
+        "complete": "Mark as completed",
+        "completeTitle": "Mark this as completed?",
+        "completeBody": "Do this once the last lesson has taken place. The address is erased.",
+        "completeConfirm": "Mark as completed",
+        "completeFailed": "We couldn't mark it as completed. Please try again.",
+        "cancel": "Cancel",
+        "cancelTitle": "Cancel this arrangement?",
+        "cancelBody": "The family is told and the address is erased. Please say why.",
+        "cancelConfirm": "Cancel",
+        "proposedWaiting": "You proposed other times. The family has not answered yet.",
+        "addressNotYet": "The family has not given the address yet. You will be told when they do.",
+        "readableUntil": "You can read the address until {until}.",
+        "completedBody": "This arrangement is complete."
+      },
+      "propose": {
+        "title": "Propose other times",
+        "description": "Give one to five times that suit you. The family chooses.",
+        "submit": "Send the proposal",
+        "failed": "We couldn't send the proposal. Please try again.",
+        "times": "Times you propose",
+        "hint": "You can propose other times only once."
+      },
+      "tutorList": {
+        "title": "Home requests",
+        "hint": "Families asking you to come to the learner's home. You see the learner's first name, age and grade, never who the family is.",
+        "filter": "Show",
+        "loadFailed": "We couldn't load the requests. Please try again.",
+        "empty": "No home requests yet.",
+        "emptyFiltered": "No requests in this state.",
+        "withheld": "Request",
+        "subtitle": "Families asking you to come to a learner's home."
       }
     }
   },

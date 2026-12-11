@@ -4,9 +4,9 @@ import { getDataSaver } from '@/lib/data-saver/state';
 import { scaledInterval } from '@/lib/data-saver/rules';
 import { TUTORING_GC_MS } from '@/lib/tutoring/keys';
 
-import { BOOKING_STALE_MS, bookingKey, bookingsKey, lessonKey, lessonsKey, noticeKey, walletEntriesKey, walletKey } from './keys';
-import { fetchBooking, fetchBookings, fetchFamilyNotice, fetchLesson, fetchLessons, fetchWallet, fetchWalletEntries } from './requests';
-import { HOLD_CHECK_MS, HOLD_REFRESH_MS, holdRemainingMs, nextPage } from './rules';
+import { BOOKING_STALE_MS, bookingKey, bookingsKey, lessonKey, lessonsKey, noticeKey, receiptKey, walletEntriesKey, walletKey } from './keys';
+import { fetchBooking, fetchBookings, fetchFamilyNotice, fetchLesson, fetchLessons, fetchReceipt, fetchWallet, fetchWalletEntries } from './requests';
+import { HOLD_CHECK_MS, HOLD_REFRESH_MS, holdRemainingMs, nextPage, windowNeedsRefresh } from './rules';
 import type { Booking, BookingPage, LessonPage, Scope, WalletPage } from './types';
 
 const MEMORY = { gcTime: TUTORING_GC_MS, networkMode: 'online', retry: false } as const;
@@ -24,7 +24,7 @@ export const useBookings = (scope: Scope, learnerId: string | undefined) =>
   });
 
 /**
- * One lesson of the family. While it is held the page reads it again every 30 seconds (doubled with the data saver) so the
+ * One lesson of the family. While it is held (and while a paid lesson's join window is about to open) the page reads it again every 30 seconds (doubled with the data saver) so the
  * countdown and the pay step follow the server; `refetchInterval` is off for every other state.
  */
 export const useBooking = (bookingId: string | undefined, enabled = true) =>
@@ -37,11 +37,16 @@ export const useBooking = (bookingId: string | undefined, enabled = true) =>
     refetchOnWindowFocus: false,
     refetchInterval: (query) => {
       const booking = query.state.data as Booking | undefined;
+      // A paid lesson whose join window is about to open (or just did) is read again, so Join and Watch follow the API (M46b).
+      if (booking && windowNeedsRefresh(booking, Date.now())) return scaledInterval(HOLD_REFRESH_MS, getDataSaver());
       if (booking?.status !== 'HELD') return false;
       // Once the countdown is at zero the server is asked often, until it says EXPIRED or that the payment arrived.
       return scaledInterval(holdRemainingMs(booking.holdExpiresAt, Date.now()) <= 0 ? HOLD_CHECK_MS : HOLD_REFRESH_MS, getDataSaver());
     },
   });
+
+/** The receipt of a paid lesson: read when its screen opens, kept in memory for the usual three minutes. */
+export const useReceipt = (bookingId: string | undefined) => useQuery({ queryKey: receiptKey(bookingId ?? ''), queryFn: () => fetchReceipt(bookingId!), enabled: !!bookingId, ...MEMORY, staleTime: 0, refetchOnWindowFocus: false });
 
 export const useFamilyNotice = (enabled: boolean) => useQuery({ queryKey: noticeKey, queryFn: fetchFamilyNotice, enabled, ...MEMORY, staleTime: 0 });
 

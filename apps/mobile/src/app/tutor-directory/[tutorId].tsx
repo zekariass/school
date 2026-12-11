@@ -6,6 +6,7 @@ import { ContactSection } from '@/components/tutor-inquiries/contact-section';
 import { DirectoryGate } from '@/components/tutor-directory/gate';
 import { ProfileView } from '@/components/tutor-directory/profile-view';
 import { Failure, NeedsConnection, NothingHere } from '@/components/tutor-directory/states';
+import { HomeRequestCard } from '@/components/home/request-card';
 import { BookingBar } from '@/components/tutoring/booking-bar';
 import { Screen } from '@/components/ui';
 import { isGone } from '@/lib/tutor-directory/model';
@@ -38,6 +39,7 @@ function Profile({ tutorId, contentGap }: { tutorId: string; contentGap: number 
       return (
         <>
           <ProfileView profile={query.data} />
+          <HomeRequestCard tutorId={tutorId} services={query.data.services} />
           <ContactSection tutorId={tutorId} acceptingLearners={query.data.settings?.acceptingLearners} />
         </>
       );

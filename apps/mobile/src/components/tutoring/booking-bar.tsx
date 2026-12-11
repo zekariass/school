@@ -6,7 +6,8 @@ import { useTranslations } from 'use-intl';
 import { formatMoney } from '@/lib/fees/money';
 import { usePreferences } from '@/lib/preferences/preferences-provider';
 import type { DirectoryProfile } from '@/lib/tutor-directory/types';
-import { individualServices, lowestPrice } from '@/lib/tutoring/lessons';
+import { onlineServices } from '@/lib/home/services';
+import { lowestPrice } from '@/lib/tutoring/lessons';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
 import { Button, Text } from '../ui';
@@ -15,7 +16,7 @@ import { BookingSheet } from './booking-sheet';
 
 /**
  * The bar fixed to the bottom of a tutor's profile: "From <price> for <length>" and "Book a lesson", which opens the booking sheet.
- * A tutor with no individual lesson has no bar. The price is the API's lowest price of an active service, in its currency.
+ * A tutor with no individual online lesson has no bar (a home service has its own card). The price is the API's lowest price of an active service, in its currency.
  */
 export function BookingBar({ profile }: { profile: DirectoryProfile }) {
   const t = useTranslations();
@@ -23,7 +24,8 @@ export function BookingBar({ profile }: { profile: DirectoryProfile }) {
   const { colors, spacing } = useAppTheme();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
-  const services = individualServices(profile.services);
+  // A HOME service is asked for with its own card (no time grid, no price, no payment): the bar and the sheet carry online services only.
+  const services = onlineServices(profile.services);
   if (services.length === 0) return null;
   const price = lowestPrice(services);
   const text =

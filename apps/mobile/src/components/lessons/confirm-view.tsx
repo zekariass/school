@@ -96,7 +96,8 @@ export function ConfirmView({ link }: { link: BookingLink }) {
     return profile.fetchStatus === 'paused' || learners.fetchStatus === 'paused' ? <NeedsConnection onRetry={() => void profile.refetch()} /> : <ActivityIndicator color={colors.primary} />;
   }
 
-  const time = lessonTime(link.startsAt);
+  // The tutor's own zone (the profile's, M46b) is named when its clock differs from the person's at that moment.
+  const time = lessonTime(link.startsAt, profile.data.timeZone);
   const kind = service ? t(KIND_LABEL[serviceKind(service)]) : '';
   const chosenLearner = list.find((learner) => learner.id === learnerId);
   const canNext = !!learnerId && !hold.isPending && step !== 'notice';
@@ -115,6 +116,7 @@ export function ConfirmView({ link }: { link: BookingLink }) {
         <Text variant="heading">{t('mobile.lessons.confirm.schedule')}</Text>
         <Text variant="label">{time.when}</Text>
         <Text variant="caption">{time.zone}</Text>
+        {time.tutorZone ? <Text variant="caption">{time.tutorZone}</Text> : null}
         <Button variant="ghost" fullWidth={false} label={t('mobile.lessons.confirm.change')} accessibilityLabel={t('mobile.lessons.confirm.changeLabel')} onPress={() => router.back()} />
       </Card>
 
@@ -151,7 +153,7 @@ export function ConfirmView({ link }: { link: BookingLink }) {
   );
 }
 
-function LearnerChoice({ learner, selected, locale, onPress, minTouch, radius }: { learner: Learner; selected: boolean; locale: string; onPress: () => void; minTouch: number; radius: number }) {
+export function LearnerChoice({ learner, selected, locale, onPress, minTouch, radius }: { learner: Learner; selected: boolean; locale: string; onPress: () => void; minTouch: number; radius: number }) {
   const t = useTranslations();
   const { colors, spacing } = useAppTheme();
   const name = learner.kind === 'SELF' ? t('mobile.tutoring.children.you') : (learner.firstName ?? '');

@@ -4,7 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { usePreferences } from '@/lib/preferences/preferences-provider';
-import { joinStateOf, knownAgeBand, knownCancelCode, knownCancelledBy } from '@/lib/lessons/rules';
+import { isReportableLesson, joinStateOf, knownAgeBand, knownCancelCode, knownCancelledBy, referenceOf } from '@/lib/lessons/rules';
 import { useLessons } from '@/lib/lessons/queries';
 import type { Lesson, Scope } from '@/lib/lessons/types';
 import { localName } from '@/lib/tutor-directory/model';
@@ -16,6 +16,7 @@ import { Failure, NeedsConnection } from '../tutor-directory/states';
 import { Button, Card, EmptyState, SegmentedControl, Text } from '../ui';
 
 import { TutorCancelSheet } from './lesson-sheets';
+import { ReportLesson } from './report-lesson';
 import { StatusPill, useLessonTime } from './parts';
 import { useNow } from './use-now';
 
@@ -86,6 +87,7 @@ function LessonCard({ lesson }: { lesson: Lesson }) {
   const joinable = joinStateOf(lesson, now) === 'open';
   const kind = t(KIND_LABEL[serviceKind({ deliveryMode: 'ONLINE', mediaFormat: lesson.mediaFormat === 'AUDIO' ? 'AUDIO' : 'VIDEO' })]);
   const cancelledBy = knownCancelledBy(lesson.cancellation?.byRole);
+  const reference = referenceOf(lesson.reference);
 
   return (
     <Card>
@@ -95,9 +97,11 @@ function LessonCard({ lesson }: { lesson: Lesson }) {
       <Text variant="label">{time.when}</Text>
       <Text variant="caption">{time.zone}</Text>
       <Text variant="caption">{`${kind} · ${t('mobile.lessons.confirm.length', { minutes: lesson.durationMinutes ?? 0 })}`}</Text>
+      {reference ? <Text variant="caption" selectable>{reference}</Text> : null}
       {cancelledBy ? <Text variant="caption">{`${t(`mobile.lessons.cancelledBy.${cancelledBy}`)} · ${t(`mobile.lessons.reasons.${knownCancelCode(lesson.cancellation?.reasonCode)}`)}`}</Text> : null}
       {joinable && lesson.id ? <Button label={t('mobile.lessons.tutor.start')} onPress={() => router.push({ pathname: '/tutor-classroom/[bookingId]', params: { bookingId: lesson.id!, host: '1' } })} /> : null}
       {lesson.capabilities?.canCancel === true && lesson.id ? <Button variant="destructive" label={t('mobile.lessons.tutor.cancel')} onPress={() => setCancelling(true)} /> : null}
+      {isReportableLesson(lesson.status) && lesson.id ? <ReportLesson bookingId={lesson.id} /> : null}
       {cancelling && lesson.id ? <TutorCancelSheet bookingId={lesson.id} onClose={() => setCancelling(false)} /> : null}
     </Card>
   );

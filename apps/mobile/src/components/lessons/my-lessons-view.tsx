@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { joinStateOf, learnerFilterOptions, learnerNameOf } from '@/lib/lessons/rules';
+import { joinStateOf, learnerFilterOptions, learnerNameOf, referenceOf } from '@/lib/lessons/rules';
 import { useBookings } from '@/lib/lessons/queries';
 import type { Booking, Scope } from '@/lib/lessons/types';
 import { KIND_LABEL } from '@/lib/tutoring/labels';
@@ -11,6 +11,7 @@ import { serviceKind } from '@/lib/tutoring/lessons';
 import { useLearners } from '@/lib/tutoring/queries';
 import { useAppTheme } from '@/lib/theme/theme-provider';
 
+import { LessonsSwitch } from '../home/lessons-switch';
 import { Failure, NeedsConnection } from '../tutor-directory/states';
 import { ChipSelect } from '../tutoring/chips';
 import { Button, EmptyState, SegmentedControl, Text } from '../ui';
@@ -33,6 +34,7 @@ export function MyLessonsView() {
 
   return (
     <View style={{ gap: spacing[4] }}>
+      <LessonsSwitch active="online" />
       <SegmentedControl
         accessibilityLabel={t('mobile.lessons.list.scope')}
         options={[
@@ -96,13 +98,14 @@ function Row({ booking }: { booking: Booking }) {
   const tutor = booking.tutor?.displayName ?? t('mobile.lessons.confirm.tutorFallback');
   const kind = t(KIND_LABEL[serviceKind({ deliveryMode: 'ONLINE', mediaFormat: booking.mediaFormat === 'AUDIO' ? 'AUDIO' : 'VIDEO' })]);
   const joinable = joinStateOf(booking, now) === 'open';
+  const reference = referenceOf(booking.reference);
   const open = () => router.push({ pathname: '/tutor-directory/lesson/[bookingId]', params: { bookingId: booking.id! } });
 
   return (
     <View style={{ gap: spacing[2] }}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={[tutor, learner, time.when, kind, t(`mobile.lessons.status.${booking.status ?? 'HELD'}`)].filter(Boolean).join(', ')}
+        accessibilityLabel={[tutor, learner, time.when, kind, reference, t(`mobile.lessons.status.${booking.status ?? 'HELD'}`)].filter(Boolean).join(', ')}
         onPress={open}
         style={{ gap: spacing[1], padding: spacing[4], borderRadius: radii['2xl'], borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
         <StatusPill status={booking.status} />
@@ -110,6 +113,7 @@ function Row({ booking }: { booking: Booking }) {
         {learner ? <Text variant="label">{t('mobile.lessons.detail.for', { name: learner })}</Text> : null}
         <Text>{time.when}</Text>
         <Text variant="caption">{`${kind} · ${t('mobile.lessons.confirm.length', { minutes: booking.durationMinutes ?? 0 })}`}</Text>
+        {reference ? <Text variant="caption">{reference}</Text> : null}
       </Pressable>
       {joinable && booking.id ? <Button label={t('mobile.lessons.join.join')} onPress={() => router.push({ pathname: '/tutor-classroom/[bookingId]', params: { bookingId: booking.id! } })} /> : null}
     </View>
